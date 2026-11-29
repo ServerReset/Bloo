@@ -43,6 +43,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.update.UpdateInfo
+import com.bloo.bluelink.data.NoteSection
+import com.bloo.bluelink.data.ReleaseNotes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.bloo.uicommon.lowPowerSoft
 import com.bloo.uicommon.IconBadgeContainer
 import com.bloo.uicommon.ProgressBar
@@ -69,42 +75,45 @@ internal fun NestedGlassPanel(hazeState: dev.chrisbanes.haze.HazeState?, content
     )
 }
 
-/** The release notes, in full, under a "What's new" heading. */
+/**
+ * What this update changes, in sections (see [ReleaseNotes]): each area of the app the build touched under its own heading, its changes
+ * as a list. A long section shows its first few, with the rest a tap away. The release page's install guide is not shown here: the card
+ * itself is how this copy updates.
+ */
 @Composable
 internal fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze.HazeState? = null, flat: Boolean = false) {
-    val notes = info.run.releaseNotes?.trim().orEmpty()
-    if (notes.isBlank()) return
-    // Glass surface with unified blur styling. shadow = false -- shared by the pebble body AND
-    // SettingsHeroCard's expanded body (this composable's own doc), both of which already nest this
-    // inside another elevated card/group; see glassEdge's own doc for why a nested panel skips the
-    // second shadow.
-    val (patch, general) = splitReleaseNotes(notes)
-    // The footer's Releases link is the way out to GitHub, so the notes carry no link of their own.
-    // The patch notes come first, under What's new; the install help and the Play-or-APK note follow in their own panel.
-    if (patch.isNotBlank()) {
-        NotesBlock(flat, hazeState) {
-            Column(Modifier.padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                RevealText("What's new", style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold)
-                RevealText(
-                    patch,
-                    style = SecondaryTextStyle(),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+    val sections = remember(info.run.releaseNotes) { ReleaseNotes.sections(info.run.releaseNotes) }
+    if (sections.isEmpty()) return
+    NotesBlock(flat, hazeState) {
+        Column(Modifier.padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+            RevealText("What's new", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            sections.forEach { NoteSectionBlock(it) }
         }
     }
-    if (general.isNotBlank()) {
-        NotesBlock(flat, hazeState) {
-            Column(Modifier.padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                RevealText("Before you install", style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold)
-                RevealText(
-                    general,
-                    style = SecondaryTextStyle(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+}
+
+/** How many of a section's changes show before "Show N more". */
+private const val NotesShownPerSection = 4
+
+@Composable
+private fun NoteSectionBlock(section: NoteSection) {
+    var showAll by rememberSaveable(section.title) { mutableStateOf(false) }
+    val shown = if (showAll) section.items else section.items.take(NotesShownPerSection)
+    val hidden = section.items.size - shown.size
+    Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(GapRow / 2)) {
+        RevealText(section.title, style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+        shown.forEach { item ->
+            Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+                RevealText("•", style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                RevealText(item, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             }
+        }
+        if (hidden > 0 || showAll && section.items.size > NotesShownPerSection) {
+            MorphTextButton(
+                if (showAll) "Show less" else "Show $hidden more",
+                onClick = { showAll = !showAll },
+                emphasis = ButtonEmphasis.Tonal,
+            )
         }
     }
 }
@@ -113,20 +122,6 @@ internal fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze
 @Composable
 private fun NotesBlock(flat: Boolean, hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
     if (flat) content() else NestedGlassPanel(hazeState, content)
-}
-
-/**
- * Splits a release body into its patch notes and everything else. The release page writes the commit list after a "What's changed"
- * heading; everything before it is the general text (install help, Play or APK, the old-key note). With no heading, the whole body is
- * general text and there are no patch notes to show first.
- */
-internal fun splitReleaseNotes(body: String): Pair<String, String> {
-    val lines = body.lines()
-    val at = lines.indexOfFirst { line -> line.trim().trimStart('#').trim().equals("What's changed", ignoreCase = true) }
-    if (at < 0) return "" to body.trim()
-    val patch = lines.drop(at + 1).joinToString("\n").trim()
-    val general = lines.take(at).joinToString("\n").trim()
-    return patch to general
 }
 
 @Composable

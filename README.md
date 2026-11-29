@@ -101,10 +101,6 @@ The steps for each option are above. For the APK:
 
 Bloo can check for and install its own updates. With [Shizuku](https://shizuku.rikka.app/) running, it can do so without asking. Otherwise Android's installer asks you to confirm.
 
-### If an update says "App not installed"
-
-Android refuses an update whose signature differs from the copy already on your phone. If that happens, export your settings (**Settings → Backup & sync → Export**), uninstall Bloo, install the newest `Bloo.apk` from the [releases page](https://github.com/ServerReset/Bloo/releases), sign in again, and restore the backup.
-
 ---
 
 ## 🧑‍💻 For the curious

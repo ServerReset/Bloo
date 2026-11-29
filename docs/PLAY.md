@@ -337,42 +337,6 @@ And one Google service is deliberately in neither: **crash reporting.** Firebase
 the obvious pick, and it collects crash data -- which the app's privacy policy and its Play Data safety
 answers both say it does not do.
 
-## 8. How an install on the old key is told what to do
-
-Those installs read the Releases list with a rule compiled into them that cannot be changed:
-
-> the newest of the 10 most recent Releases that is not a draft and not a prerelease, whose tag
-> starts with `build-`, and which carries a **ready** asset named exactly **`Bloo.apk`**
-
-Two consequences, and they are why this is a text problem rather than a build problem:
-
-1. **The asset name is what selects the release**, so `Bloo.apk` can only ever mean one thing - and
-   it means the ordinary build. Those installs are therefore offered every new build, and every
-   install of one fails.
-2. **Only the first page is read** - ten releases. Anything older than ten pushes is invisible to
-   them, whatever it says.
-
-What does reach them is the text. The frozen code renders *our* release strings in two places, on
-every build, with nothing to maintain:
-
-| Surface | Comes from | What it says |
-|---|---|---|
-| the 12-hourly "update available" notification | the release **name** | *"Build #2950 · reinstall if the update won't install. Open Bloo to download and install."* |
-| the update tile's headline | the release **name** | the same line |
-| the update tile's "What's new" | everything after `### What's changed` | export first, uninstall, install the newest APK, sign in, restore |
-
-Both are produced in `android.yml`: the "Pick the release title" step and the "Generate changelog"
-step. The changelog paragraph is deliberately markdown-free, because that same string is the release
-page *and* the tile body, and the tile renders it verbatim.
-
-The **bridge** is the graceful path whenever it happens to be the newest release: an install on the
-old key updates in place, and the app then walks the user through the export and the reinstall with a
-button. It is published and immutable. **It can no longer be rebuilt** - the build mode that forced
-the dev key is deliberately gone, because no build from this repo may be signed with the development
-key again. If that release were ever lost, the text channel above still reaches everyone.
-
----
-
 ## 9. The two policy points to keep in mind
 
 - **The self-updater must not reach the Play artifact.** That is what the `play` flavor and the
