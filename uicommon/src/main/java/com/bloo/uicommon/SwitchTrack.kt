@@ -58,12 +58,6 @@ fun SwitchTrack(
         animationSpec = lowPowerSoft(Spring.StiffnessMediumLow),
         label = "toggleThumbOffset",
     )
-    // The thumb's own move, 0 at rest and 1 when it has arrived, for the moving-part blur: the thumb alone is soft while it slides.
-    val moveProgress by animateFloatAsState(
-        if (checked) 1f else 0f,
-        animationSpec = lowPowerSoft<Float>(Spring.StiffnessMediumLow),
-        label = "toggleMove",
-    )
     Box(
         modifier
             .size(trackWidth, trackHeight)

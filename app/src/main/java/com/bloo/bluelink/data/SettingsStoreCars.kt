@@ -352,10 +352,6 @@ fun SettingsStore.climateModel(vin: String, p: Preferences): ClimateModel? =
 suspend fun SettingsStore.climateModelNow(vin: String): ClimateModel? =
     climateModel(vin, context.settingsDataStore.data.first())
 
-suspend fun SettingsStore.setClimateModel(vin: String, model: ClimateModel) {
-    editTracked { it[stringPreferencesKey("climate_model_$vin")] = encodeClimateModel(model) }
-}
-
 /** What smart comfort has learned for a car, kept with the synced settings. Null until it has learned anything. */
 fun SettingsStore.comfortModel(key: String, p: Preferences): ComfortModel? =
     p[stringPreferencesKey("comfort_model_$key")]?.let { ComfortModel.decode(it) }

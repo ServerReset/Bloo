@@ -13,9 +13,6 @@ open class PullRefreshState {
     /** 0 at rest, 1 at the point a release arms a refresh, past 1 while the pull is resisted. */
     var pull by mutableFloatStateOf(0f)
 
-    /** Where the pull was when the finger lifted, so the indicator carries on from there instead of restarting. */
-    var lastPull by mutableFloatStateOf(0f)
-
     /**
      * Set the instant a release arms a refresh, before the caller's own refreshing flag flips, so the indicator holds its place
      * instead of sliding back up and dropping down again.

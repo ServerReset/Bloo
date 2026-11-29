@@ -2,13 +2,7 @@ package com.bloo.bluelink.svm3d
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.BitmapRegionDecoder
-import android.os.Build
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import com.bloo.bluelink.data.SurroundCapture
-import java.util.TimeZone
 
 /** One surround-view set, as the 3D scene reads it: when it was taken, its layout, and its image bytes. */
 class SvmShot(val utcTime: String?, val imageSize: List<Int>, private val read: () -> ByteArray) {
@@ -18,12 +12,6 @@ class SvmShot(val utcTime: String?, val imageSize: List<Int>, private val read: 
     val topHeight: Int? get() = imageSize.getOrNull(5)
 
     fun bytes(): ByteArray = read()
-
-    /** When the car took it, or null if Bluelink didn't say. */
-    val takenAt: Date?
-        get() = utcTime?.let {
-            runCatching { SimpleDateFormat("yyyyMMddHHmmss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(it) }.getOrNull()
-        }
 
     /** The views, top first: ("Top", bitmap), ("Front", …), ("Rear", …), ("Left", …), ("Right", …). */
     fun views(): List<Pair<String, Bitmap>> {
@@ -45,27 +33,6 @@ class SvmShot(val utcTime: String?, val imageSize: List<Int>, private val read: 
         listOf("Front", "Rear", "Left", "Right").forEachIndexed { i, name -> crop(i * w, w, h)?.let { out += name to it } }
         return out
     }
-
-    /** A small picture of the top view (or the whole strip), for lists. */
-    fun thumbnail(maxSide: Int = 240): Bitmap? = runCatching {
-        val data = bytes()
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
-        val w = frameWidth
-        val tw = topWidth
-        val th = topHeight
-        val region = if (w != null && tw != null && th != null && 4 * w + tw <= bounds.outWidth) {
-            android.graphics.Rect(4 * w, 0, 4 * w + tw, minOf(th, bounds.outHeight))
-        } else {
-            android.graphics.Rect(0, 0, bounds.outWidth, bounds.outHeight)
-        }
-        var sample = 1
-        while (maxOf(region.width(), region.height()) / (sample * 2) >= maxSide) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        @Suppress("DEPRECATION")
-        val decoder = if (Build.VERSION.SDK_INT >= 31) BitmapRegionDecoder.newInstance(data, 0, data.size) else BitmapRegionDecoder.newInstance(data, 0, data.size, false)
-        decoder.decodeRegion(region, opts).also { decoder.recycle() }
-    }.getOrNull()
 
     companion object {
         fun of(c: SurroundCapture) = SvmShot(c.utcTime, c.imageSize) { c.jpeg }

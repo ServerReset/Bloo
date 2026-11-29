@@ -292,8 +292,6 @@ class BlooTileService : TileService() {
         const val BLACK = 0xFF000000.toInt()
         /** The ring's inset from the display's edge, and the gaps between quarters, matching the face (dp at 227dp). */
         const val RING_INSET = 13f
-        /** A gap in the ring is an arc nothing is drawn in. */
-        const val CLEAR = 0x00000000
         /** The face's track: its ink at 16%. */
         const val RING_TRACK = 0x29E6E1E5
         const val TILE_GAP = 6f
