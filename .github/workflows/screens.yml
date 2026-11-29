@@ -201,3 +201,50 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash .github/realtest.sh
+
+  realtest-eu:
+    if: contains(github.event.head_commit.message, '[realtest-eu]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleSideloadDebug -q
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Sign in, lock, restart, sign in again
+        timeout-minutes: 40
+        env:
+          BLOO_TEST_USER: ${{ secrets.BLOO_TEST_EU_USER }}
+          BLOO_TEST_PASS: ${{ secrets.BLOO_TEST_EU_PASS }}
+          BLOO_TEST_PIN: ${{ secrets.BLOO_TEST_EU_PIN }}
+          BLOO_TEST_BRAND: HYUNDAI_EU
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash .github/realtest.sh
