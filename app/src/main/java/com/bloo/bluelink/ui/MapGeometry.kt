@@ -18,18 +18,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.min
 import kotlinx.coroutines.flow.first
 
 /** The size of a car that has gone off the edge, as a share of its icon: it shrinks into a pin as it reaches the edge. */
 internal const val EdgePinScale = 0.9f
-
-/** How transparent a car gets once it is fully an edge pin: 20%, so it reads as a car that has left the view rather than one still there. */
-internal const val EdgePinAlphaLoss = 0.2f
-
-/** How far past the edge a car travels while it morphs from its icon into its edge pin, in dp. */
-internal val EdgeMorphDp = 0.dp
 
 /** Where a car's icon is kept clear of the map's edges, in dp: the top and bottom carry the bar and the buttons. */
 internal val EdgeInsetSidesDp = 44.dp
@@ -38,31 +31,21 @@ internal val EdgeInsetSidesDp = 44.dp
 internal val EdgeMarginDp = 8.dp
 
 /**
- * Where a car shows, for its place [x], [y] from the map's centre in pixels, and a window of [halfW] by [halfH] round that centre. Inside the
- * window it is its icon, at its place. Past the window it slides to the window's edge on the line from the centre to it, and shrinks into a
- * pin there. The change is continuous: it starts the moment the car crosses the edge, and the pin keeps the car's direction.
+ * Where a car shows, for its place [x], [y] from the map's centre in pixels, and a window of [halfW] by [halfTop]/[halfBottom] round that
+ * centre. Inside the window it is its icon, at its place. Past it, it sits on the window's edge on the line from the centre to it, as a
+ * pin at [EdgePinScale] (the icon's own spring animates the change, see CarIconLayer).
  */
-internal data class EdgePin(val x: Float, val y: Float, val scale: Float, val alpha: Float = 1f)
+internal data class EdgePin(val x: Float, val y: Float, val scale: Float)
 
-internal fun edgePin(x: Float, y: Float, halfW: Float, halfTop: Float, halfBottom: Float, morphPx: Float): EdgePin {
+internal fun edgePin(x: Float, y: Float, halfW: Float, halfTop: Float, halfBottom: Float): EdgePin {
     // Before the map has a size there is no window to keep a car in: it stays where it is.
     if (halfW <= 0f || halfTop <= 0f || halfBottom <= 0f) return EdgePin(x, y, 1f)
-    val ax = abs(x)
-    val ay = abs(y)
     // The window is not symmetric (the bottom carries the buttons): each vertical side has its own half-height.
     val halfH = if (y > 0f) halfBottom else halfTop
     // How far along its own direction the window's edge is: 1 or more means the car is inside.
-    val t = min(if (ax > 0f) halfW / ax else Float.MAX_VALUE, if (ay > 0f) halfH / ay else Float.MAX_VALUE)
+    val t = min(if (x != 0f) halfW / abs(x) else Float.MAX_VALUE, if (y != 0f) halfH / abs(y) else Float.MAX_VALUE)
     if (t >= 1f) return EdgePin(x, y, 1f)
-    val edgeX = x * t
-    val edgeY = y * t
-    // How far past the edge the car is, in pixels, and how far through the morph it has got.
-    val beyond = hypot(x, y) - hypot(edgeX, edgeY)
-    val f = if (morphPx > 0f) (beyond / morphPx).coerceIn(0f, 1f) else 1f
-    // Never past the window itself: a marker that has morphed in still stays inside the map's edges and below the bar.
-    val px = (x + (edgeX - x) * f).coerceIn(-halfW, halfW)
-    val py = (y + (edgeY - y) * f).coerceIn(-halfTop, halfBottom)
-    return EdgePin(px, py, 1f - (1f - EdgePinScale) * f, 1f - EdgePinAlphaLoss * f)
+    return EdgePin((x * t).coerceIn(-halfW, halfW), (y * t).coerceIn(-halfTop, halfBottom), EdgePinScale)
 }
 
 /**
@@ -74,12 +57,11 @@ internal class EdgeWindow(
     private val margin: Float,
     /** The map's measured chrome, read at each placement: the window follows the real top bar and bottom buttons. */
     private val chrome: MapChromeInsets?,
-    private val morph: Float,
 ) {
     fun pin(x: Float, y: Float, viewport: IntSize): EdgePin {
         val top = margin + (chrome?.topPx() ?: 0f)
         val bottom = margin + (chrome?.bottomPx() ?: 0f)
-        return edgePin(x, y, viewport.width / 2f - sides, viewport.height / 2f - top, viewport.height / 2f - bottom, morph)
+        return edgePin(x, y, viewport.width / 2f - sides, viewport.height / 2f - top, viewport.height / 2f - bottom)
     }
 }
 
@@ -89,15 +71,11 @@ internal fun rememberEdgeWindow(): EdgeWindow {
     val chrome = LocalMapChrome.current
     return remember(density, chrome) {
         with(density) {
-            EdgeWindow(EdgeInsetSidesDp.toPx(), EdgeMarginDp.toPx(), chrome, EdgeMorphDp.toPx())
+            EdgeWindow(EdgeInsetSidesDp.toPx(), EdgeMarginDp.toPx(), chrome)
         }
     }
 }
 
-/**
- * Every car on the map as its own icon (its photo, or the car glyph), at the place the car is. A car that goes past the edge of the map
- * morphs into a small pin on that edge, pointing the way it is, and comes back into its icon as it returns. Tapping an icon selects that car.
- */
 /** Off-edge markers this close on screen, in dp, share one pill: the first of them in list order leads it. */
 internal val PillGroupRadiusDp = 28.dp
 
@@ -108,7 +86,7 @@ internal const val PillMaxPhotos = 10
 internal val PillPhotoSize = DpSize(34.dp, 24.dp)
 
 /** One car's marker this frame: where its icon's centre sits, the pin scale, and whether it is past the edge (moved off its own place). */
-internal class CarMarker(val vin: String, val x: Float, val y: Float, val scale: Float, val offEdge: Boolean, val alpha: Float = 1f)
+internal class CarMarker(val vin: String, val x: Float, val y: Float, val scale: Float, val offEdge: Boolean)
 
 /**
  * Pushes on-screen cars that overlap sideways, so they sit next to each other instead of on top of each other. Two cars count as overlapping
@@ -142,7 +120,7 @@ internal fun spreadApart(markers: List<CarMarker>, spacing: Float, rowHeight: Fl
             x[j] += dir * push
         }
     }
-    return markers.mapIndexed { i, m -> CarMarker(m.vin, x[i], y[i], m.scale, m.offEdge, m.alpha) }
+    return markers.mapIndexed { i, m -> CarMarker(m.vin, x[i], y[i], m.scale, m.offEdge) }
 }
 
 /**

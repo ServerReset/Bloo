@@ -296,7 +296,7 @@ internal fun BoxScope.CarIconLayer(
             val place = tilePlace(car.location.latitude, car.location.longitude, zoom, xTileF, yTileF, tilePx)
             val at = mapScreenOffset(place.x, place.y, state.panX, state.panY, panWeight(), state.scale)
             val pin = edge.pin(at.x, at.y, viewport)
-            CarMarker(car.vin, pin.x, pin.y, pin.scale, abs(pin.x - at.x) > 0.5f || abs(pin.y - at.y) > 0.5f, pin.alpha)
+            CarMarker(car.vin, pin.x, pin.y, pin.scale, abs(pin.x - at.x) > 0.5f || abs(pin.y - at.y) > 0.5f)
         },
         spacingPx,
         rowHeightPx,

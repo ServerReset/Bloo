@@ -26,7 +26,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -177,10 +176,8 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 // This card's own place for the map. The same car can be composed on two pages at once while the garage moves, so each
                 // card reports into its own slot, and the map uses whichever is on screen.
                 val cardSlot = remember(v.vin) { MapCardSlot(v.vin) }
-                val revealRequester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                 if (host != null) {
                     DisposableEffect(host, cardSlot) {
-                        cardSlot.reveal = { revealRequester.bringIntoView() }
                         host.addCard(cardSlot)
                         onDispose { host.removeCard(cardSlot) }
                     }
@@ -188,7 +185,6 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 val slot = Modifier.fillMaxWidth().height(if (glance) 130.dp else 220.dp)
                     .then(
                         if (host == null) Modifier else Modifier
-                            .bringIntoViewRequester(revealRequester)
                             .onGloballyPositioned {
                                 // Written only when it changed: a card that stays put writes nothing, so the map is not refreshed on frames where nothing moved.
                                 val r = Rect(it.positionOnScreen(), it.size.toSize())

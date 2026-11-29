@@ -35,8 +35,6 @@ import com.bloo.uicommon.LocalHaptics
 internal fun GarageScreen(
     state: State<UiState>,
     vm: AppViewModel,
-    /** The one expanded-map holder, shared with [CentralMapHost] which the screen draws above the status bar's blur. */
-    centralMap: CentralMap,
     /** Defaults to a fresh one for every existing caller's exact prior behavior. */
     hazeState: HazeState = remember { HazeState() },
 ) {

@@ -1,13 +1,12 @@
 package com.bloo.bluelink.ui
 
-import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class EdgePinTest {
-    // A window 200px wide each side, 150px up, 250px down, with a 60px morph band.
-    private fun pin(x: Float, y: Float) = edgePin(x, y, halfW = 200f, halfTop = 150f, halfBottom = 250f, morphPx = 60f)
+    // A window 200px wide each side, 150px up, 250px down.
+    private fun pin(x: Float, y: Float) = edgePin(x, y, halfW = 200f, halfTop = 150f, halfBottom = 250f)
 
     @Test
     fun insideTheWindowTheIconStaysPutAtFullSize() {
@@ -19,7 +18,7 @@ class EdgePinTest {
 
     @Test
     fun justPastTheEdgeTheIconIsStillItsIcon() {
-        // Exactly on the right edge: no morph yet.
+        // Exactly on the right edge: still inside.
         val p = pin(200f, 0f)
         assertEquals(200f, p.x, 0.001f)
         assertEquals(1f, p.scale, 0.001f)
@@ -30,8 +29,7 @@ class EdgePinTest {
         val p = pin(900f, 0f)
         assertEquals(200f, p.x, 0.001f)
         assertEquals(0f, p.y, 0.001f)
-        assertEquals(0.9f, p.scale, 0.001f)
-        assertEquals(0.8f, p.alpha, 0.001f)
+        assertEquals(EdgePinScale, p.scale, 0.001f)
     }
 
     @Test
@@ -43,22 +41,16 @@ class EdgePinTest {
     }
 
     @Test
-    fun theMorphIsContinuousAcrossTheEdge() {
-        // Walk a car out along x: the position and size never jump.
-        var last = pin(150f, 0f)
-        var x = 150f
-        while (x < 400f) {
-            x += 1f
-            val now = pin(x, 0f)
-            assertTrue(abs(now.x - last.x) <= 1.01f, "position jumped at x=$x")
-            assertTrue(abs(now.scale - last.scale) <= 0.02f, "scale jumped at x=$x")
-            last = now
-        }
+    fun aDiagonalCarIsPinnedWhereItsLineMeetsTheWindow() {
+        // Up and to the right, steeper than the window's corner: it meets the top edge, keeping its direction.
+        val p = pin(300f, -600f)
+        assertEquals(-150f, p.y, 0.001f)
+        assertEquals(75f, p.x, 0.001f)
     }
 
     @Test
     fun aMapWithNoSizeLeavesTheCarWhereItIs() {
-        val p = edgePin(500f, 0f, halfW = 0f, halfTop = 0f, halfBottom = 0f, morphPx = 60f)
+        val p = edgePin(500f, 0f, halfW = 0f, halfTop = 0f, halfBottom = 0f)
         assertEquals(500f, p.x, 0.001f)
         assertEquals(1f, p.scale, 0.001f)
     }

@@ -110,7 +110,6 @@ private fun visibleBand(root: Offset?, windowH: Float, statusTop: Float, searchC
 private const val MapOpenMs = 520
 private const val MapCloseMs = 440
 private val MapOpenEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
-private val MapCloseEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
 /** The pebble map's corner radius (its clip, StandardShape) and the sheet's top corners, which the map's own corners ease between. */
 private val PebbleMapCorner = 16.dp
@@ -187,7 +186,7 @@ internal fun ExpandableMapLayer(
     // overshoot before it settles; under reduce-motion or power saving, a short plain ease instead.
     val plainMotion = LocalReduceMotion.current || LocalPowerPolicy.current.lean
     val openSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapOpenMs, easing = MapOpenEasing)
-    val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapCloseMs, easing = MapCloseEasing)
+    val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapCloseMs, easing = MapOpenEasing)
     // The bars' spring is read here, not inside the coroutine: spring() is composable, and so only callable during composition.
     // The gap the top bar leaves above the screen's edge, read here: tokens are composable, so not inside the draw block below.
     val barGapPx = with(density) { GapSection.toPx() * 2f }

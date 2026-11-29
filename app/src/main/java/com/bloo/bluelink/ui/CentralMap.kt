@@ -30,9 +30,6 @@ import com.bloo.bluelink.data.MapTiles
 internal class MapCardSlot(val vin: String) {
     /** The card's map slot, in screen coordinates. Written by the card as it is laid out. */
     var bounds by mutableStateOf<Rect?>(null)
-
-    /** Scrolls the card's page so the map slot is in view. Set by the card. */
-    var reveal: (suspend () -> Unit)? = null
 }
 
 /**

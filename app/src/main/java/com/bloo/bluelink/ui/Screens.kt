@@ -237,7 +237,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
     AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
     ScreenScaffold(target, tilt, vm, stateHolder, appearance, loading, accounts.isNotEmpty(), refreshing, locked, unlockedThisSession,
-        centralMap, backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
+        backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
     }
     }
     // The map is drawn OUTSIDE the blur layer above, so the open map itself is never blurred; only the app behind it is. It sits over
@@ -306,7 +306,6 @@ private fun GarageLayer(
     unlockedThisSession: Boolean,
     stateHolder: State<UiState>,
     vm: AppViewModel,
-    centralMap: CentralMap,
     backdropHaze: HazeState,
     searchHazeState: HazeState,
 ) {
@@ -348,7 +347,7 @@ private fun GarageLayer(
             }
             // Cold-start lock: don't compose (and blur) the full garage behind a lock
             // the user hasn't passed; it composes once `locked` flips.
-            if (!(locked && !unlockedThisSession)) GarageScreen(stateHolder, vm, centralMap, hazeState = searchHazeState)
+            if (!(locked && !unlockedThisSession)) GarageScreen(stateHolder, vm, hazeState = searchHazeState)
             }
         }
 }
@@ -552,7 +551,6 @@ private fun ScreenPage(
     searchOpen: Boolean,
     locked: Boolean,
     unlockedThisSession: Boolean,
-    centralMap: CentralMap,
     backdropHaze: HazeState,
     searchHazeState: HazeState,
 ) {
@@ -568,7 +566,7 @@ private fun ScreenPage(
         // and the cars detected later.
         Screen.Onboarding -> OnboardingScreen(vm)
         is Screen.CarSetup -> OnboardingScreen(vm, OnboardingMode.NewCars(screen.vins))
-        Screen.Garage -> GarageLayer(appearance, refreshing, searchOpen, locked, unlockedThisSession, stateHolder, vm, centralMap, backdropHaze, searchHazeState)
+        Screen.Garage -> GarageLayer(appearance, refreshing, searchOpen, locked, unlockedThisSession, stateHolder, vm, backdropHaze, searchHazeState)
     }
 }
 
@@ -588,7 +586,6 @@ private fun ScreenScaffold(
     refreshing: Boolean,
     locked: Boolean,
     unlockedThisSession: Boolean,
-    centralMap: CentralMap,
     backdropHaze: HazeState,
     searchHazeState: HazeState,
     toasts: ToastState,
@@ -620,7 +617,7 @@ private fun ScreenScaffold(
             ) { state -> if (state == EnterExitState.Visible) 0f else 1f }
             Box(Modifier.fillMaxSize().screenTurnLayer { turn }) {
             // The garage draws full-bleed; other screens are inset by the Scaffold.
-            ScreenPage(screen, vm, stateHolder, padding, loading, hasAccounts, appearance, refreshing, searchOpen, locked, unlockedThisSession, centralMap, backdropHaze, searchHazeState)
+            ScreenPage(screen, vm, stateHolder, padding, loading, hasAccounts, appearance, refreshing, searchOpen, locked, unlockedThisSession, backdropHaze, searchHazeState)
             }
         }
         // Toasts pop up from BEHIND the search element, so they are drawn before it (and after the page).
