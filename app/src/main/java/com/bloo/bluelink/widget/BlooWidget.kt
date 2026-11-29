@@ -104,14 +104,8 @@ internal data class WidgetOptions(
  * state that shows no car data until the app is signed in after a restart.
  */
 class BlooWidget : BlooGlanceWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = loadWidgetCars(context)
-        provideContent {
-            androidx.compose.runtime.CompositionLocalProvider(LocalWidgetMetric provides data.metric) {
-                GlanceTheme { WidgetContent(data) }
-            }
-        }
-    }
+    @Composable
+    override fun Content(data: WidgetCars) = WidgetContent(data)
 }
 
 @Composable

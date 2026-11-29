@@ -77,15 +77,8 @@ internal fun stripControlCount(widthDp: Float, buttonDp: Float = 38f): Int =
  */
 class BlooStripWidget : BlooGlanceWidget() {
     // Exact: the strip lays itself out from its real size (a roomier one gains a state line and a charge bar).
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = loadWidgetCars(context)
-        provideContent {
-            androidx.compose.runtime.CompositionLocalProvider(LocalWidgetMetric provides data.metric) {
-                GlanceTheme { StripContent(data.cars) }
-            }
-        }
-    }
+    @Composable
+    override fun Content(data: WidgetCars) = StripContent(data.cars)
 }
 
 @Composable

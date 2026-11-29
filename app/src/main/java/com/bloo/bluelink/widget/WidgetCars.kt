@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.provideContent
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.bloo.bluelink.data.BootGate
 import com.bloo.bluelink.data.SnapshotStore
@@ -33,4 +34,17 @@ internal suspend fun loadWidgetCars(context: Context): WidgetCars {
 abstract class BlooGlanceWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
+
+    /** What this widget draws, from the cars [provideGlance] loaded: inside the app's theme and distance unit. */
+    @androidx.compose.runtime.Composable
+    internal abstract fun Content(data: WidgetCars)
+
+    final override suspend fun provideGlance(context: Context, id: androidx.glance.GlanceId) {
+        val data = loadWidgetCars(context)
+        provideContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalWidgetMetric provides data.metric) {
+                androidx.glance.GlanceTheme { Content(data) }
+            }
+        }
+    }
 }
