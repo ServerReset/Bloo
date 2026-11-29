@@ -156,7 +156,11 @@ jobs:
           BLOO_UPLOAD_STORE_PASSWORD: ${{ secrets.BLOO_UPLOAD_STORE_PASSWORD }}
           BLOO_UPLOAD_KEY_ALIAS: ${{ secrets.BLOO_UPLOAD_KEY_ALIAS }}
           BLOO_UPLOAD_KEY_PASSWORD: ${{ secrets.BLOO_UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew :shared:testDebugUnitTest :uicommon:testDebugUnitTest testSideloadDebugUnitTest testPlayDebugUnitTest :wear:testSideloadDebugUnitTest :wear:testPlayDebugUnitTest assembleSideloadRelease bundlePlayRelease :wear:assembleSideloadRelease :wear:bundlePlayRelease --stacktrace
+        # The compiler's own error lines are printed again at the end: on a failure the log's tail is a Gradle stack trace, and the
+        # "e: file:line" lines that say what broke are hundreds of lines above it.
+        run: |
+          set -o pipefail
+          ./gradlew :shared:testDebugUnitTest :uicommon:testDebugUnitTest testSideloadDebugUnitTest testPlayDebugUnitTest :wear:testSideloadDebugUnitTest :wear:testPlayDebugUnitTest assembleSideloadRelease bundlePlayRelease :wear:assembleSideloadRelease :wear:bundlePlayRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { echo "--- compiler and test errors:"; grep -E "^e: |FAILED$|Test.*FAILED|AssertionError|expected:<" "$RUNNER_TEMP/gradle.log" | head -60; exit 1; }
 
       # The Play artifact must never carry the restricted installer permissions. It does not today --
       # verified against the merged manifest, which is also what this checks on every run. Two things
