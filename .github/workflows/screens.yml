@@ -225,6 +225,18 @@ jobs:
           BLOO_LIVE_EU: "1"
         run: |
           chmod +x ./gradlew
+          # Off-device, OkHttp's Android build cannot read its public-suffix list (an app asset), which cookie handling needs. The
+          # desktop build carries the same file; put it on the test classpath, both where the Android build looks and the desktop
+          # path.
+          v=$(grep -o 'okhttp3:okhttp:[0-9.]*' shared/build.gradle.kts | cut -d: -f3)
+          curl -sfL -o /tmp/okhttp-jvm.jar "https://repo1.maven.org/maven2/com/squareup/okhttp3/okhttp-jvm/$v/okhttp-jvm-$v.jar"
+          curl -sfL -o /tmp/okhttp-android.aar "https://repo1.maven.org/maven2/com/squareup/okhttp3/okhttp-android/$v/okhttp-android-$v.aar"
+          unzip -l /tmp/okhttp-android.aar | grep -i suffix || true
+          psl=$(unzip -Z1 /tmp/okhttp-jvm.jar | grep -i 'PublicSuffixDatabase.list' | head -1)
+          mkdir -p shared/src/test/resources/okhttp3/internal/publicsuffix /tmp/psl
+          unzip -o -q -j /tmp/okhttp-jvm.jar "$psl" -d /tmp/psl
+          cp /tmp/psl/PublicSuffixDatabase.list shared/src/test/resources/PublicSuffixDatabase.list
+          cp /tmp/psl/PublicSuffixDatabase.list shared/src/test/resources/okhttp3/internal/publicsuffix/PublicSuffixDatabase.list
           ./gradlew :shared:testDebugUnitTest --tests 'com.bloo.bluelink.data.EuLiveProbeTest' -q || status=$?
           cat shared/build/eu-live.txt 2>/dev/null || echo "no report"
           exit ${status:-0}
