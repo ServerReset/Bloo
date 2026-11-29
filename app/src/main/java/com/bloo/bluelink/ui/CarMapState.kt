@@ -1,20 +1,36 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import com.bloo.bluelink.data.GeoLocation
 import com.bloo.bluelink.data.MapTiles
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
+import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * Live view state for one [CarMap]: zoom level, pixel pan offset from the car-centred origin, and
  * pinch scale.
  */
 internal class CarMapState {
+    private companion object {
+        /** Slower than this, a released drag just stops (px/s). */
+        const val MinFlingVelocity = 120f
+        const val DoubleTapZoomMs = 260
+    }
+
     var zoom by mutableIntStateOf(CarMapDefaultZoom)
         private set
     var panX by mutableFloatStateOf(0f)
@@ -59,32 +75,68 @@ internal class CarMapState {
     }
 
     /**
-     * The zoom level the map has just left, whose tiles stay on screen underneath the new level's until those arrive, so a pinch across a
-     * zoom step never shows a blank map. -1 when there is nothing to keep.
+     * One frame of a pinch: [ratio] times the size, about the point between the fingers, [aboutX]/[aboutY] screen px from the middle of the
+     * map, so the place under the fingers stays under them (it used to zoom about the middle, sliding the place away). A point w tile px
+     * from the anchor is drawn at (w + pan) * scale, so holding it still at c means pan' = pan + c/scale' - c/scale. Crossing a whole
+     * octave moves to the next tile level, doubling or halving the pan with it, which draws exactly the same.
      */
-    var ghostZoom by mutableIntStateOf(-1)
-
-    /**
-     * One frame of a pinch gesture's multiplicative ratio, folded straight into [scale] -- see that
-     * property's own doc.
-     */
-    fun pinch(ratio: Float) {
+    fun pinch(ratio: Float, aboutX: Float = 0f, aboutY: Float = 0f) {
         // A drag reports ratio 1f: nothing to fold in.
-        if (ratio == 1f) return
+        if (ratio == 1f || ratio <= 0f || ratio.isNaN()) return
         userAdjusted = true
-        scale *= ratio
+        val before = scale
+        // At the outermost levels the scale stops at its end of the octave: the tile grid is sized for scales 0.5..2.
+        val after = (scale * ratio).let {
+            when {
+                zoom >= CarMapMaxZoom -> it.coerceAtMost(2f)
+                zoom <= CarMapMinZoom -> it.coerceAtLeast(0.5f)
+                else -> it
+            }
+        }
+        panX += aboutX / after - aboutX / before
+        panY += aboutY / after - aboutY / before
+        scale = after
         while (scale >= 2f && zoom < CarMapMaxZoom) {
-            ghostZoom = zoom
             zoom++; panX *= 2f; panY *= 2f; scale /= 2f
         }
         while (scale <= 0.5f && zoom > CarMapMinZoom) {
-            ghostZoom = zoom
             zoom--; panX /= 2f; panY /= 2f; scale *= 2f
         }
-        // At the zoom ceiling/floor, clamp the continuous scale: CarMap's tile grid is sized for
-        // scale 1 (and over-fetches by 1/scale within this clamp), so a smaller scale would leave
-        // blank margins.
         scale = scale.coerceIn(0.5f, 2f)
+    }
+
+    /** The coast after a flick, or a double tap's zoom: stopped by the next touch. */
+    private var motion: Job? = null
+
+    fun stopMotion() {
+        motion?.cancel()
+        motion = null
+    }
+
+    /** Coasts on from a flick released at [velocity] px/s, slowing as a thrown page does. */
+    fun fling(scope: CoroutineScope, velocity: Velocity) {
+        stopMotion()
+        if (abs(velocity.x) < MinFlingVelocity && abs(velocity.y) < MinFlingVelocity) return
+        motion = scope.launch {
+            var last = Offset.Zero
+            Animatable(Offset.Zero, Offset.VectorConverter).animateDecay(Offset(velocity.x, velocity.y), exponentialDecay(frictionMultiplier = 1.6f)) {
+                val d = value - last
+                last = value
+                pan(d.x / scale, d.y / scale)
+            }
+        }
+    }
+
+    /** Doubles the size about a screen point (a double tap), animated, px from the middle of the map. */
+    fun zoomInAt(scope: CoroutineScope, aboutX: Float, aboutY: Float) {
+        stopMotion()
+        motion = scope.launch {
+            var applied = 1f
+            Animatable(1f).animateTo(2f, tween(DoubleTapZoomMs)) {
+                pinch(value / applied, aboutX, aboutY)
+                applied = value
+            }
+        }
     }
 
     /** Takes another map's zoom and pinch scale, so this view shows the same zoom. Its pan stays its own. */
@@ -106,12 +158,7 @@ internal class CarMapState {
         scale = 1f
     }
 
-    /**
-     * Zooms out (never in past [CarMapDefaultZoom]) just enough that both the car (which stays
-     * dead-centre, per [pan]'s own doc) and the device's own location fit on screen with a margin
-     * -- called automatically, once, the first time both fixes are available and the map is still
-     * at rest (see [userAdjusted]).
-     */
+    /** Pans (at the current zoom) so the device sits in the middle: the full-screen map's "Me" button. */
     fun showDevice(carLat: Double, carLon: Double, deviceLat: Double, deviceLon: Double) {
         userAdjusted = true
         scale = 1f

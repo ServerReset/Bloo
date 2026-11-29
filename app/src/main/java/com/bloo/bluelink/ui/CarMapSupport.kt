@@ -17,13 +17,6 @@ internal const val CarMapMaxZoom = 19
 /** Where every [CarMapState] starts: street level, car dead-centre. */
 internal const val CarMapDefaultZoom = 15
 
-/**
- * The inclusive tile-index range [CarMap] currently needs fetched -- see its own
- * `range`/`derivedStateOf` doc for why this is its own equatable value rather than four loose Ints
- * computed inline.
- */
-data class TileRange(val firstX: Int, val firstY: Int, val lastX: Int, val lastY: Int)
-
 /** Null (the default) when no host has set one up. See [CentralMap]'s own doc. */
 internal val LocalCentralMap = staticCompositionLocalOf<CentralMap?> { null }
 
