@@ -22,10 +22,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 
 /**
- * Client for Hyundai Bluelink Europe on the CCAPI platform ("CCS2" - E-GMP / 2023+ cars). One
- * shared API shape that Kia Connect EU and Genesis EU also ride (different host/client/login-form
- * host only), like the three Canada brands share [CanadaApi]; only Hyundai EU is wired today via
- * [Brand.isEurope].
+ * Client for Hyundai, Kia and Genesis Europe on the CCAPI platform ("CCS2" - E-GMP / 2023+ cars). One
+ * shared API shape that Kia Connect EU and Genesis EU also ride, like the three Canada brands share
+ * [CanadaApi]; what differs per brand lives in [EuBrandConfig].
  */
 class EuApi(private val brand: Brand) {
     init {
@@ -41,25 +40,26 @@ class EuApi(private val brand: Brand) {
 
     internal val clientSecret get() = brand.clientSecret
 
-    // Hyundai EU sign-in form / identity host and OAuth redirect target. When Kia/Genesis EU are
-    // added these become brand-keyed (idpconnect-eu.kia.com, redirect_uri .../oauth2/redirect for
-    // Kia).
-    internal val loginFormHost get() = "https://idpconnect-eu.hyundai.com"
+    /** Everything that differs between the three Europe brands; see [EuBrandConfig]. */
+    internal val config = EuBrandConfig.of(brand)
 
-    // --- OneApp/CCI login (Hyundai EU) --------------------------------------
-    // Hyundai's WAF blocks the LEGACY IDPConnect authorize by client_id, so the old
+    // Sign-in form / identity host (idpconnect-eu.<brand>.com).
+    internal val loginFormHost get() = config.loginFormHost
+
+    // --- OneApp/CCI login ---------------------------------------------------
+    // The brands' WAF blocks the LEGACY IDPConnect authorize by client_id, so the old
     // sign-in returns 403. The OneApp client_id is NOT on the block list; its authorize
-    // succeeds, and the resulting code is exchanged at cci-api-eu.hyundai.com for a CCI
-    // token set, then token-exchanged for a CCS token the legacy ccapi:8080 endpoints
+    // succeeds, and the resulting code is exchanged at cci-api-eu.<brand>.com for a CCI
+    // token set, then token-exchanged for a CCS token the legacy ccapi endpoints
     // still accept. Ported from hyundai_kia_connect_api KiaUvoApiEU._login_with_password_cci.
-    internal val oneAppClientId get() = "4f4953b5-02e1-4dbc-8599-87e983ee1be5"
-    internal val oneAppRedirectUri get() = "https://oneapp.hyundai.com/redirect"
-    internal val cciApiUrl get() = "https://cci-api-eu.hyundai.com"
-    internal val cciPackageId get() = "com.hyundai.oneapp.eu"
-    internal val cciClientName get() = "hyundai"
-    internal val cciClientVersion get() = "1.3.3"
-    internal val cciClientOsVersion get() = "18.7"
-    internal val cciNotificationProvider get() = "APNS"
+    internal val oneAppClientId get() = config.oneAppClientId
+    internal val oneAppRedirectUri get() = config.oneAppRedirectUri
+    internal val cciApiUrl get() = config.cciApiUrl
+    internal val cciPackageId get() = config.cciPackageId
+    internal val cciClientName get() = config.cciClientName
+    internal val cciClientVersion get() = config.cciClientVersion
+    internal val cciClientOsVersion get() = config.cciClientOsVersion
+    internal val cciNotificationProvider get() = config.cciNotificationProvider
 
     companion object {
         private const val USER_AGENT_OKHTTP = "okhttp/3.12.0"
@@ -91,7 +91,7 @@ class EuApi(private val brand: Brand) {
     internal val client: OkHttpClient get() = sharedClient
 
     // The CCAPI stamp binds to the request time in Unix SECONDS (see EuStamp).
-    internal fun nowStamp(): String = EuStamp.generate(unixSeconds = System.currentTimeMillis() / 1000)
+    internal fun nowStamp(): String = EuStamp.generate(config.appId, config.cfb, System.currentTimeMillis() / 1000)
 
     // --- Headers -------------------------------------------------------------
 
@@ -99,7 +99,7 @@ class EuApi(private val brand: Brand) {
     internal fun Request.Builder.apiHeaders(): Request.Builder = this
         .header("Content-Type", "application/json;charset=UTF-8")
         .header("ccsp-service-id", serviceId)
-        .header("ccsp-application-id", EuStamp.APP_ID)
+        .header("ccsp-application-id", config.appId)
         .header("Stamp", nowStamp())
         .header("Host", host)
         .header("Connection", "Keep-Alive")
@@ -137,7 +137,7 @@ class EuApi(private val brand: Brand) {
     suspend fun register(): String = withContext(Dispatchers.IO) {
         val body = buildJsonObject {
             put("pushRegId", UUID.randomUUID().toString().replace("-", "").take(64))
-            put("pushType", "GCM")
+            put("pushType", config.pushType)
             put("uuid", UUID.randomUUID().toString())
         }.toString().toRequestBody(jsonMedia)
         val req = Request.Builder().url(spa + "notifications/register").post(body).apiHeaders().build()

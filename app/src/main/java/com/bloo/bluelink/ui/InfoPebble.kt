@@ -301,7 +301,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
                 val keyApp = when (v.brand) {
                     Brand.HYUNDAI -> "com.hyundaiusa.hyundai.digitalcarkey"
                     Brand.GENESIS -> "com.genesisusa.genesis.digitalcarkey"
-                    Brand.KIA, Brand.HYUNDAI_CA, Brand.GENESIS_CA, Brand.KIA_CA, Brand.HYUNDAI_EU -> null
+                    Brand.KIA, Brand.HYUNDAI_CA, Brand.GENESIS_CA, Brand.KIA_CA, Brand.HYUNDAI_EU, Brand.KIA_EU, Brand.GENESIS_EU -> null
                 }
                 if (keyApp != null) {
                     MorphActionButton(

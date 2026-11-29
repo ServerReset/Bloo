@@ -64,7 +64,9 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
     // 2] -> door closed, == 1 -> door open`, nothing to do with whether a cable is actually
     // connected.
     val plug = green.path("ChargingInformation", "ConnectorFastening", "State").intLoose()
-        ?.let { if (it != 0) EvStatus.PLUG_TYPE_UNKNOWN else 0 }
+        // 0 is "cable out" only on Hyundai; Kia and Genesis also read 0 for a plugged, idle
+        // connector, so there it says nothing (ApiImplType1's Hyundai-only branch).
+        ?.let { if (it != 0) EvStatus.PLUG_TYPE_UNKNOWN else if (config.fasteningZeroMeansUnplugged) 0 else null }
     val chargeRemain = green.path("ChargingInformation", "Charging", "RemainTime").dbl()
     val rangeKm = (drivetrain.path("FuelSystem", "DTE", "Total")
         ?: drivetrain.path("FuelSystem", "DTE", "EV")).dbl()

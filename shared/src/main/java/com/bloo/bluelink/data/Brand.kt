@@ -85,8 +85,7 @@ enum class Brand(
     /**
      * Hyundai Bluelink Europe on the CCAPI ("CCS2") platform, served by [EuApi]/[EuRepository]. Kia
      * Connect EU and Genesis EU ride the SAME backend family (different host + client only) -
-     * exactly like the three Canada brands share [CanadaApi] - so they can later be added as
-     * sibling entries here with no new API code.
+     * exactly like the three Canada brands share [CanadaApi]; their differences are in [EuBrandConfig].
      */
     HYUNDAI_EU(
         code = "HEU",
@@ -98,6 +97,33 @@ enum class Brand(
         // BASIC_AUTHORIZATION token (see EuApi.login).
         clientSecret = "KUy49XxPzLpLuoK0xhBC77W6VXhmtQR9iQhmIFjjoY4IpxsV",
         label = "Hyundai (Europe)",
+    ),
+
+    /**
+     * Kia Connect Europe: the same CCAPI backend as [HYUNDAI_EU] on Kia's own host, signed in through Kia's OneApp (see
+     * [EuBrandConfig]). Values from hyundai_kia_connect_api KiaUvoApiEU.py (BRAND_KIA). The client secret only serves the legacy
+     * OAuth refresh, which a OneApp session never takes (it refreshes through its CCI tokens).
+     */
+    KIA_EU(
+        code = "KEU",
+        baseUrl = "https://prd.eu-ccapi.kia.com:8080",
+        host = "prd.eu-ccapi.kia.com",
+        clientId = "fdc85c00-0a2f-4c64-bcb4-2cfb1500730a",
+        clientSecret = "secret",
+        label = "Kia (Europe)",
+    ),
+
+    /**
+     * Genesis Connected Services Europe: the CCAPI backend on Genesis's own host, which is served on port 443 rather than the
+     * others' 8080. Values from hyundai_kia_connect_api KiaUvoApiEU.py (BRAND_GENESIS); the client secret as for [KIA_EU].
+     */
+    GENESIS_EU(
+        code = "GEU",
+        baseUrl = "https://prd-eu-ccapi.genesis.com",
+        host = "prd-eu-ccapi.genesis.com",
+        clientId = "3020afa2-30ff-412a-aa51-d28fbe901e10",
+        clientSecret = "secret",
+        label = "Genesis (Europe)",
     );
 
     /** Where an owner resets a forgotten password (or, where the brand has no such page, its owners area). */
@@ -109,6 +135,9 @@ enum class Brand(
         GENESIS_CA -> "https://www.genesis.com/ca/en/support/contact-us.html"
         KIA_CA -> "https://www.kia.ca/en/owners"
         HYUNDAI_EU -> "https://www.hyundai.com/eu/en/owners.html"
+        // Europe's sites redirect to the visitor's country; the account pages differ per country, so the root it is.
+        KIA_EU -> "https://www.kia.com/eu/"
+        GENESIS_EU -> "https://www.genesis.com/eu/"
     }
 
     /**
@@ -142,7 +171,8 @@ enum class Brand(
         GENESIS -> BrandCapabilities(surroundView = true, surround3D = true, chargeLimits = true)
         // Kia US rides its own API (KiaRepository), which has charge limits only; the photos and in-app features are not in it.
         KIA -> BrandCapabilities(chargeLimits = true)
-        HYUNDAI_EU -> BrandCapabilities(chargeLimits = true)
+        // The three Europe brands share one API (EuApi), so they share its features.
+        HYUNDAI_EU, KIA_EU, GENESIS_EU -> BrandCapabilities(chargeLimits = true)
         // Genesis and Kia Canada share the Canada API with Hyundai Canada, so they get the same features there.
         GENESIS_CA, KIA_CA -> BrandCapabilities(
             inAppCharging = true, store = true, surroundView = true, surround3D = true,
@@ -150,11 +180,8 @@ enum class Brand(
         )
     }
 
-    /**
-     * True for the Europe (CCAPI/CCS2) brands, served by [EuApi]/[EuRepository]. Only Hyundai EU
-     * today; Kia/Genesis EU would join this check.
-     */
-    val isEurope: Boolean get() = this == HYUNDAI_EU
+    /** True for the Europe (CCAPI/CCS2) brands, served by [EuApi]/[EuRepository]. */
+    val isEurope: Boolean get() = this == HYUNDAI_EU || this == KIA_EU || this == GENESIS_EU
 
     /**
      * Whether a status refresh can tell us if remote climate is actually RUNNING
@@ -179,7 +206,7 @@ enum class Brand(
          */
         fun brandsForRegion(region: String): List<Brand> = when (region) {
             REGION_CA -> listOf(HYUNDAI_CA, GENESIS_CA, KIA_CA)
-            REGION_EU -> listOf(HYUNDAI_EU)
+            REGION_EU -> listOf(HYUNDAI_EU, KIA_EU, GENESIS_EU)
             else -> listOf(HYUNDAI, GENESIS, KIA)
         }
 
@@ -202,6 +229,8 @@ enum class Brand(
             indicator == GENESIS_CA.code -> GENESIS_CA
             indicator == KIA_CA.code -> KIA_CA
             indicator == HYUNDAI_EU.code -> HYUNDAI_EU
+            indicator == KIA_EU.code -> KIA_EU
+            indicator == GENESIS_EU.code -> GENESIS_EU
             indicator.equals("G", ignoreCase = true) -> GENESIS
             indicator.equals("K", ignoreCase = true) -> KIA
             else -> HYUNDAI
@@ -323,6 +352,30 @@ val Brand.links: BrandLinks
             serviceScheduleUrl = "https://www.hyundai.com/eu",
             roadsidePhone = "",
             storeUrl = "https://www.hyundai.com/eu",
+        )
+        // Kia and Genesis Europe: the OneApp each brand now ships (its package is the CCI client id the sign-in presents), and the
+        // pan-European site root for the rest, as for Hyundai.
+        Brand.KIA_EU -> BrandLinks(
+            appPackage = "com.kia.oneapp.eu",
+            appName = "Kia",
+            ownersUrl = "https://www.kia.com/eu/",
+            dealerLabel = "Find a dealer",
+            dealerUrl = "https://www.kia.com/eu/",
+            manualsUrl = "https://www.kia.com/eu/",
+            serviceScheduleUrl = "https://www.kia.com/eu/",
+            roadsidePhone = "",
+            storeUrl = "https://www.kia.com/eu/",
+        )
+        Brand.GENESIS_EU -> BrandLinks(
+            appPackage = "com.genesis.oneapp.eu",
+            appName = "Genesis",
+            ownersUrl = "https://www.genesis.com/eu/",
+            dealerLabel = "Find a studio",
+            dealerUrl = "https://www.genesis.com/eu/",
+            manualsUrl = "https://www.genesis.com/eu/",
+            serviceScheduleUrl = "https://www.genesis.com/eu/",
+            roadsidePhone = "",
+            storeUrl = "https://www.genesis.com/eu/",
         )
     }
 

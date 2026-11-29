@@ -205,8 +205,8 @@ internal fun LoginScreen(
     // Brand-specific copy
     val emailLabel = when (brand) {
         Brand.HYUNDAI, Brand.HYUNDAI_CA, Brand.HYUNDAI_EU -> "Bluelink email"
-        Brand.GENESIS, Brand.GENESIS_CA -> "Genesis account email"
-        Brand.KIA, Brand.KIA_CA -> "Kia Connect email"
+        Brand.GENESIS, Brand.GENESIS_CA, Brand.GENESIS_EU -> "Genesis account email"
+        Brand.KIA, Brand.KIA_CA, Brand.KIA_EU -> "Kia Connect email"
     }
 
     // One screen, no scrolling: the sign-in form fits on a normal phone. Only a very short window scrolls, so nothing is cut off.
