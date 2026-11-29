@@ -255,7 +255,7 @@ internal fun HeroVisual(
         val cutout = isCutoutPhoto(imageUrl)
         val transparent = cutout && !contained
         // The photo arrives with a fade+slide+scale rather than popping (same language as
-        // ReorderColumn's intro).
+        // ReorderableRows's intro).
         val photoKey = remember(model) { model.toString() }
         // Already decoded this session (see HeroPhotoReady): shown at once, no stagger, no fade.
         val warm = remember(model) { HeroPhotoReady.has(photoKey) }

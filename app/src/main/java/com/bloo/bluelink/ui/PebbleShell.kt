@@ -238,7 +238,7 @@ internal fun PebbleShell(
                 // can be skipped while the pager moves); its own panels stay solid.
                 .then(if (edge) Modifier.pebbleCardEdge(pebbleShape) else Modifier),
             shape = pebbleShape,
-            // No shadow elevation: the whole card is scaled by ReorderColumn's drag lift and the
+            // No shadow elevation: the whole card is scaled by ReorderableRows's drag lift and the
             // cold-start intro (a graphicsLayer on the pebble's own Box above), and the default 1dp
             // shadow is a spot shadow baked into that layer -- so it re-rasterized on every frame
             // of the lift, which is exactly the drag/float chug.

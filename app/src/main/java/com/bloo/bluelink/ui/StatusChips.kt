@@ -43,7 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * Small status-chip widgets: MetaChip, StatusChip, the update-available chip/dot/badge family,
- * LastUpdatedLabel, and ReorderColumn.
+ * LastUpdatedLabel, and ReorderableRows.
  */
 
 /**

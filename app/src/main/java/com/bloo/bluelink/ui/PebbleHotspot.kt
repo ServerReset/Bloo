@@ -64,7 +64,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 private val UnpinTravel = 88.dp
 
 /**
- * The spring an unpinned pebble flies back into its stack slot on. Mirrors the ReorderColumn's own
+ * The spring an unpinned pebble flies back into its stack slot on. Mirrors the ReorderableRows's own
  * drop-flight spec, so pinning and unpinning are the same motion in opposite directions.
  */
 private val UnpinFlightProgressSpec = calmSpring<Float>(Spring.StiffnessMediumLow)
