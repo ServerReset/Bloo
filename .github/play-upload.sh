@@ -91,6 +91,13 @@ call GET "$api/edits/$edit/tracks" | jq -r '.tracks[]? | "  \(.track)"' || true
 # factor. The phone bundle is "app-play-release.aab", the watch one "wear-play-release.aab", and the
 # filenames are what say which is which.
 phone_codes=(); wear_codes=()
+# Watch only: publish a watch bundle Play already holds (by version code) without uploading anything or touching the phone. For a
+# run whose phone release committed but whose watch did not: a full re-run would re-upload a used version code.
+WEAR_ONLY="${PLAY_WEAR_ONLY_CODE:-}"
+if [ -n "$WEAR_ONLY" ]; then
+  echo "watch only: publishing the uploaded watch bundle $WEAR_ONLY; no upload, the phone is left as it is"
+  wear_codes=("$WEAR_ONLY"); FILES=()
+fi
 for f in "${FILES[@]}"; do
   echo "uploading $(basename "$f")"
   resp="$(curl -sS -X POST "${auth[@]}" -H "Content-Type: application/octet-stream" \
@@ -197,6 +204,10 @@ assign_to_edit() {
   printf '%s' "$out" | jq -r '.releases[]? | "  release: status=\(.status) versionCodes=\((.versionCodes // [])|join(","))"' >&2 || true
 }
 
+if [ -n "$WEAR_ONLY" ]; then
+  call DELETE "$api/edits/$edit" >/dev/null 2>&1 || true
+  verify_edit="$(call POST "$api/edits" | jq -r .id)"
+else
 for track in "${phone_tracks[@]}"; do
   assign_to_edit "$edit" "$track" "${phone_codes[@]}"
 done
@@ -243,6 +254,7 @@ for track in "${phone_tracks[@]}"; do
 done
 [ "$ok" = "1" ] || exit 1
 echo "PHONE PUBLISHED: $PKG -> $(printf '%s,' "${phone_tracks[@]}" | sed 's/,$//') holds $(printf '%s,' "${phone_codes[@]}" | sed 's/,$//')"
+fi
 
 # ---------------------------------------------------------------------------------------------------
 # The watch, in a SECOND edit, deliberately: its own commit, so a refused form-factor track cannot
@@ -266,21 +278,6 @@ watch_edit="$(call POST "$api/edits" | jq -r .id)"
 watch_ok=1
 for track in "${phone_tracks[@]}"; do
   assign_to_edit "$watch_edit" "wear:$track" "${wear_codes[@]}" || { watch_ok=0; continue; }
-  # Each form-factor track keeps its own testers. A wear: track with none means a tester on the phone's
-  # alpha sees the watch app as "not compatible" on their watch, because Play only lets them into the
-  # phone track. Copy the phone track's Google Groups across (GitHub issue #14). The API sees Google
-  # Groups only: an email list has to be added to the Wear OS track in the console by hand.
-  if t_groups="$(call GET "$api/edits/$watch_edit/testers/$track" 2>/dev/null)" && \
-     echo "$t_groups" | jq -e '(.googleGroups // []) | length > 0' >/dev/null 2>&1; then
-    t_payload="$(echo "$t_groups" | jq -c '{googleGroups: .googleGroups}')"
-    if call PUT "$api/edits/$watch_edit/testers/wear:$track" -d "$t_payload" >/dev/null 2>&1; then
-      echo "  wear:$track testers: copied $(echo "$t_groups" | jq '.googleGroups | length') Google Group(s) from $track"
-    else
-      echo "::warning::could not copy $track's testers to wear:$track"
-    fi
-  else
-    echo "  $track has no Google Group testers the API can see; add the testers to wear:$track in the console"
-  fi
 done
 if [ "$watch_ok" = "1" ]; then
   echo; echo "--- committing the watch release"
@@ -324,6 +321,7 @@ if [ "$watch_ok" = "1" ]; then
       call DELETE "$api/edits/$draft_edit" >/dev/null 2>&1 || true
     else
       echo "::warning::the watch commit was refused -- the phone is published, the watch is not"
+      echo "  Play said: ${wout:-<nothing>}"
       watch_ok=0
     fi
   fi
@@ -334,6 +332,32 @@ call DELETE "$api/edits/$verify_edit" >/dev/null || true
 
 if [ "$watch_ok" = "1" ]; then
   echo "WATCH PUBLISHED: $PKG -> wear:<track> holds $(printf '%s,' "${wear_codes[@]}" | sed 's/,$//')"
+  # Each form-factor track keeps its own testers. A wear: track with none shows the watch app as "not compatible" to a tester on
+  # the phone's alpha (GitHub issue #14), so copy the phone track's Google Groups across. In its OWN edit, after the release has
+  # committed: written into the release's edit it got that commit refused. Best effort; the API sees Google Groups only, so an
+  # email list has to be added to the Wear OS track in the console by hand.
+  echo; echo "--- watch testers"
+  t_edit="$(call POST "$api/edits" | jq -r .id)"
+  t_changed=0
+  for track in "${phone_tracks[@]}"; do
+    if t_groups="$(call GET "$api/edits/$t_edit/testers/$track" 2>/dev/null)" && \
+       echo "$t_groups" | jq -e '(.googleGroups // []) | length > 0' >/dev/null 2>&1; then
+      t_payload="$(echo "$t_groups" | jq -c '{googleGroups: .googleGroups}')"
+      if call PUT "$api/edits/$t_edit/testers/wear:$track" -d "$t_payload" >/dev/null 2>&1; then
+        echo "  wear:$track: $(echo "$t_groups" | jq '.googleGroups | length') Google Group(s) from $track"; t_changed=1
+      else
+        echo "::warning::could not copy $track's testers to wear:$track"
+      fi
+    else
+      echo "  $track has no Google Group testers the API can see; add its testers to wear:$track in the console"
+    fi
+  done
+  if [ "$t_changed" = "1" ]; then
+    if t_out="$(call POST "$api/edits/$t_edit:commit" 2>&1)"; then echo "  watch testers saved"
+    else echo "::warning::the watch testers were not saved: ${t_out:-no answer}"; fi
+  else
+    call DELETE "$api/edits/$t_edit" >/dev/null 2>&1 || true
+  fi
 else
   echo "::warning::the watch did not publish. The phone release is unaffected."
   echo "  Its bundle is uploaded and sits in the store's bundle library, so nothing is lost."

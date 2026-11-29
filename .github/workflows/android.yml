@@ -29,6 +29,10 @@ on:
         description: "What's new on Play for this upload, in plain text (Play caps it at 480 characters). Empty = the commit subjects since the last build."
         type: string
         default: ""
+      play_watch_code:
+        description: "Watch only: publish this already-uploaded watch version code to the play_track's wear: tracks, with no upload and the phone left as it is. Empty = a normal upload."
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -494,6 +498,7 @@ jobs:
           # as Play classed the app as a draft, which the foreground-service declaration changed.
           PLAY_STATUS: completed
           PLAY_BUNDLES: release/app-play-release.aab,release/wear-play-release.aab
+          PLAY_WEAR_ONLY_CODE: ${{ inputs.play_watch_code }}
         run: |
           set -euo pipefail
           if [ -z "${SA:-}" ]; then
