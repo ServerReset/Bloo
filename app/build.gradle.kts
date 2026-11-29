@@ -26,6 +26,7 @@ abstract class CopyPrivacyPolicy : DefaultTask() {
 android {
     namespace = "com.bloo.bluelink"
     compileSdk = 37
+    compileSdkMinor = 0
 
     defaultConfig {
         applicationId = "com.bloo.bluelink"
