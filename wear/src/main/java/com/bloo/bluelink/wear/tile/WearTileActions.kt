@@ -22,18 +22,7 @@ object WearTileActions {
      * tile never carries a button that would fail.
      */
     fun forCar(car: VehicleSnapshot, slots: List<String> = WearFaceControls.defaults): List<WearTileAction> =
-        slots.mapNotNull { key -> WearFaceControls.byKey(key)?.takeIf { it.available(car) } }.map { control ->
-            WearTileAction(
-                label = tileLabel(control.label(car)),
-                key = control.key,
-                // The fill tracks the CAR, not the button's verb: lit means the car is locked, exactly as lit on
-                // Climate means the climate is running. The label says what a tap will do, the fill says what is
-                // true -- and these two must not be the same thing, or a lit "Unlock" would read as "already
-                // unlocked".
-                active = control.active(car) || (control.key == "lock" && car.locked == true),
-                glyph = tileGlyph(control.key, car),
-            )
-        }
+        slots.mapNotNull { key -> actionFor(key, car) }
 
     /**
      * The four quarters in the face's own positions (top-left, top-right, bottom-left, bottom-right): the control chosen
@@ -41,14 +30,21 @@ object WearTileActions {
      * is laid out exactly as the face is.
      */
     fun forSlots(car: VehicleSnapshot, slots: List<String>): List<WearTileAction?> =
-        (0 until 4).map { i ->
-            val control = slots.getOrNull(i)?.let { WearFaceControls.byKey(it) }?.takeIf { it.available(car) } ?: return@map null
-            WearTileAction(
-                label = tileLabel(control.label(car)), key = control.key,
-                active = control.active(car) || (control.key == "lock" && car.locked == true),
-                glyph = tileGlyph(control.key, car),
-            )
-        }
+        (0 until 4).map { i -> slots.getOrNull(i)?.let { actionFor(it, car) } }
+
+    /** The button for control [key] on [car], or null when there is no such control or this car cannot do it. */
+    private fun actionFor(key: String, car: VehicleSnapshot): WearTileAction? {
+        val control = WearFaceControls.byKey(key)?.takeIf { it.available(car) } ?: return null
+        return WearTileAction(
+            label = tileLabel(control.label(car)),
+            key = control.key,
+            // The fill tracks the CAR, not the button's verb: lit means the car is locked, exactly as lit on Climate means the climate
+            // is running. The label says what a tap will do, the fill says what is true, or a lit "Unlock" would read as "already
+            // unlocked".
+            active = control.active(car) || (control.key == "lock" && car.locked == true),
+            glyph = tileGlyph(control.key, car),
+        )
+    }
 
     /**
      * Which of the tile's drawables a control wears -- the face's own glyph for it (see [WearFaceControls]): the

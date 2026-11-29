@@ -82,8 +82,8 @@ object WearNotifier {
      */
     fun onVehicles(context: Context, old: List<VehicleSnapshot>, new: List<VehicleSnapshot>) {
         val app = context.applicationContext
-        // The Tile shows the same cars, so it refreshes whenever they change.
-        if (old != new) runCatching { androidx.wear.tiles.TileService.getUpdater(app).requestUpdate(BlooTileService::class.java) }
+        // The tiles and complications show the same cars, so they all redraw whenever the cars change.
+        if (old != new) WearSurfaces.refresh(app)
         if (!canPost(app)) return
         val prefs = WearNotificationPrefs(app)
         ensureChannels(app)
