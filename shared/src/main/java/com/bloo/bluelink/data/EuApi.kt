@@ -179,7 +179,8 @@ class EuApi(internal val brand: Brand) {
         }
         val body = buildJsonObject { put("deviceId", session.deviceId); put("pin", cleanPin) }
             .toString().toRequestBody(jsonMedia)
-        val req = Request.Builder().url(userApi + "pin")
+        // "pin?token=", with the empty query, exactly as the reference (ApiImplType1._get_control_token) sends it.
+        val req = Request.Builder().url(userApi + "pin?token=")
             .header("Content-Type", "application/json")
             // Strip any prefix a stored session may still carry from the old CCI bug, so an existing
             // login is corrected on its first call instead of needing a re-login ("Bearer Bearer ..."

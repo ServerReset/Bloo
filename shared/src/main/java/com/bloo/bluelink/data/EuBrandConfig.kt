@@ -28,6 +28,13 @@ data class EuBrandConfig(
      * Kia and Genesis read 0 for a plugged, idle connector as well, so there 0 is "unknown", not "unplugged".
      */
     val fasteningZeroMeansUnplugged: Boolean,
+    /** The brand as the OneApp names itself in `X-Brand` and `client-name` ("Hyundai" -> "HyundaiEU"). */
+    val oneAppBrand: String,
+    /**
+     * The OneApp's X-Fingerprint signing constants (secret, piece, suffix, in that order). They rotate with app releases;
+     * these are the Android 1.4.0 ones the reference library verified live. See [EuCciFingerprint].
+     */
+    val fingerprintKey: List<String>,
 ) {
     val cciClientVersion: String get() = "1.3.3"
 
@@ -45,6 +52,8 @@ data class EuBrandConfig(
             cciClientOsVersion = "18.7",
             cciNotificationProvider = "APNS",
             fasteningZeroMeansUnplugged = true,
+            oneAppBrand = "Hyundai",
+            fingerprintKey = listOf("OsZDfDuCyVX", "yfqjCoA2JbX", "2MrLpGwNBC"),
         )
 
         val KIA = EuBrandConfig(
@@ -60,6 +69,8 @@ data class EuBrandConfig(
             cciClientOsVersion = "27",
             cciNotificationProvider = "IOS_APPSTORE",
             fasteningZeroMeansUnplugged = false,
+            oneAppBrand = "Kia",
+            fingerprintKey = listOf("yb4Z1n2nlKe", "ukNilE7QEdb", "KB34nStPVa"),
         )
 
         val GENESIS = EuBrandConfig(
@@ -75,6 +86,8 @@ data class EuBrandConfig(
             cciClientOsVersion = "18.7",
             cciNotificationProvider = "APNS",
             fasteningZeroMeansUnplugged = false,
+            oneAppBrand = "Genesis",
+            fingerprintKey = listOf("SGcyufLERcZ", "g8d7THY41KO", "8l1fHRfZZb"),
         )
 
         /** The configuration for a Europe [brand]. */

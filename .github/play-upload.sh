@@ -266,6 +266,21 @@ watch_edit="$(call POST "$api/edits" | jq -r .id)"
 watch_ok=1
 for track in "${phone_tracks[@]}"; do
   assign_to_edit "$watch_edit" "wear:$track" "${wear_codes[@]}" || { watch_ok=0; continue; }
+  # Each form-factor track keeps its own testers. A wear: track with none means a tester on the phone's
+  # alpha sees the watch app as "not compatible" on their watch, because Play only lets them into the
+  # phone track. Copy the phone track's Google Groups across (GitHub issue #14). The API sees Google
+  # Groups only: an email list has to be added to the Wear OS track in the console by hand.
+  if t_groups="$(call GET "$api/edits/$watch_edit/testers/$track" 2>/dev/null)" && \
+     echo "$t_groups" | jq -e '(.googleGroups // []) | length > 0' >/dev/null 2>&1; then
+    t_payload="$(echo "$t_groups" | jq -c '{googleGroups: .googleGroups}')"
+    if call PUT "$api/edits/$watch_edit/testers/wear:$track" -d "$t_payload" >/dev/null 2>&1; then
+      echo "  wear:$track testers: copied $(echo "$t_groups" | jq '.googleGroups | length') Google Group(s) from $track"
+    else
+      echo "::warning::could not copy $track's testers to wear:$track"
+    fi
+  else
+    echo "  $track has no Google Group testers the API can see; add the testers to wear:$track in the console"
+  fi
 done
 if [ "$watch_ok" = "1" ]; then
   echo; echo "--- committing the watch release"

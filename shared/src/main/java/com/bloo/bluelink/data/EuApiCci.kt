@@ -97,11 +97,12 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
         )
 
     // 4. exchange the code at the CCI API for the CCI token set.
-    val cci = cciPost(
-        service = "v1/auth/token",
-        body = null,
+    val cci = cciAuthPost(
+        signedPath = "/auth/v1/token",
+        legacyService = "v1/auth/token",
         query = "code=$code",
         deviceId = deviceId,
+        timezone = cciTimezoneOffset(),
     )
     val cciAccess = cci.path("accessToken").str().orEmpty()
     val nonCcs = cci.path("nonCcsToken").str().orEmpty()
@@ -140,11 +141,12 @@ internal suspend fun EuApi.ccsExchange(
     nonCcsToken: String,
     exchangeableToken: String,
 ): String {
-    val resp = cciPost(
-        service = "v1/auth/token-exchange",
-        body = null,
+    val resp = cciAuthPost(
+        signedPath = "/auth/v1/token-exchange",
+        legacyService = "v1/auth/token-exchange",
         query = "serviceType=CCS",
         deviceId = deviceId,
+        timezone = cciTimezoneOffset(),
         cciAccessToken = cciAccessToken,
         nonCcsToken = nonCcsToken,
         exchangeableToken = exchangeableToken,
@@ -172,15 +174,14 @@ internal suspend fun EuApi.refreshCci(session: EuSession): EuSession {
         append("\"idToken\":\"").append(session.cci.idToken.orEmpty()).append("\"")
         append("}")
     }
-    val data = cciPost(
-        service = "v2/auth/token-refresh",
-        body = body,
+    // The signed route carries no token headers: the token set is in the body, which the signature covers.
+    val data = cciAuthPost(
+        signedPath = "/auth/v2/token-refresh",
+        legacyService = "v2/auth/token-refresh",
         query = "",
         deviceId = deviceId,
-        cciAccessToken = session.cci.cciAccessToken,
-        nonCcsToken = session.cci.nonCcsToken,
-        exchangeableToken = session.cci.exchangeableToken,
-        jsonBody = true,
+        timezone = cciTimezoneOffset(),
+        body = body,
     )
     val cciAccess = data.path("accessToken").str() ?: session.cci.cciAccessToken.orEmpty()
     val nonCcs = data.path("nonCcsToken").str() ?: session.cci.nonCcsToken.orEmpty()
@@ -245,7 +246,7 @@ internal suspend fun EuApi.cciPost(
 }
 
 /** The current UTC offset of Europe/Berlin as "+HH:MM", which the CCI API expects. */
-private fun cciTimezoneOffset(): String {
+internal fun cciTimezoneOffset(): String {
     val offset = OffsetDateTime.now(ZoneId.of("Europe/Berlin")).offset
     val id = offset.id
     return when {

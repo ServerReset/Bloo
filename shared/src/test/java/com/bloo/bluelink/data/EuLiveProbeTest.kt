@@ -43,14 +43,24 @@ class EuLiveProbeTest {
             val authorizeUrl = "${api.loginFormHost}/auth/api/v2/user/oauth2/authorize" +
                 "?response_type=code&client_id=${api.oneAppClientId}&redirect_uri=${api.oneAppRedirectUri}" +
                 "&lang=en&state=ccsp&country=gb"
-            val (code, body) = runCatching {
+            val (authCode, body) = runCatching {
                 api.client.newCall(Request.Builder().url(authorizeUrl).build()).execute().use { it.code to it.body.string() }
             }.getOrElse { -1 to (it.message ?: "") }
-            val authorizeOk = code == 200 && !body.contains("abusing", true) &&
+            val authorizeOk = authCode == 200 && !body.contains("abusing", true) &&
                 !body.contains("invalid_client", true) && !body.contains("invalid client", true) &&
                 !(body.contains("redirect_uri", true) && body.contains("mismatch", true))
-            line("$brand authorize: ${if (authorizeOk) "PASS" else "FAIL"} (HTTP $code)")
+            line("$brand authorize: ${if (authorizeOk) "PASS" else "FAIL"} (HTTP $authCode)")
             if (!authorizeOk) failures += "$brand authorize"
+
+            // The signed code exchange with a made-up code: a good signature gets past the gate to a code error; a bad one is
+            // refused by the gate itself (9035/9036/9037). This checks each brand's signing constants live (issue #11).
+            val signed = runCatching {
+                api.cciSignedPost("/auth/v1/token", "code=bloo-probe-not-a-code", deviceId.getOrNull() ?: "x", cciTimezoneOffset())
+            }.getOrNull()
+            val signatureOk = signed != null && !EuCciFingerprint.isGateRejection(signed.status, signed.body) && signed.status in 200..499
+            val code = signed?.body?.let { Regex("\"code\"\\s*:\\s*\"?(\\d+)").find(it)?.groupValues?.get(1) }
+            line("$brand signed exchange: ${if (signatureOk) "PASS" else "FAIL"} (HTTP ${signed?.status}, code $code)")
+            if (!signatureOk) failures += "$brand signature"
 
             val signIn = runCatching {
                 runBlocking { api.loginCci("bloo.probe.nobody@example.com", "not-a-real-password-1", deviceId.getOrNull() ?: "x", null) }
