@@ -146,10 +146,22 @@ object AutoLockController {
     }
 
     /** Skip the remaining grace period and lock immediately (notification "Lock now"). */
+    /**
+     * "Lock now" from a notification: the tap is the person saying they have left, so it stands in for the walk and skips the
+     * countdown. With nothing running it starts an evaluation marked [forced], which goes straight to the pre-lock check.
+     */
     fun lockNow(context: Context, vin: String) {
         skipGrace.add(vin)
-        if (jobs[vin]?.isActive != true) onTriggerFired(context, vin)
+        if (jobs[vin]?.isActive != true) {
+            forced.add(vin)
+            onTriggerFired(context, vin)
+        } else {
+            onWalkingConfirmed(vin)
+        }
     }
+
+    /** Cars whose next evaluation was started by "Lock now": no walk to wait for, no countdown. */
+    private val forced = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
     fun onWalkingConfirmed(vin: String) {
         walkAwayConfirmed.add(vin)
@@ -193,18 +205,20 @@ object AutoLockController {
 
     private suspend fun runEvaluation(context: Context, vin: String, walked: Boolean = false) = mutexFor(vin).withLock {
         var startedActivityRecognition = false
+        val force = forced.remove(vin)
+        val walkCounted = walked || force
         // When the car was left: the recorded departure for a resumed one, else now (the disconnect has just started this).
         val departedAt = AutoLockPending.departedAt(context, vin) ?: System.currentTimeMillis()
         try {
-            skipGrace.remove(vin)
+            if (force) skipGrace.add(vin) else skipGrace.remove(vin)
             walkAwayConfirmed.remove(vin)
-            if (walked) walkAwayConfirmed.add(vin)
+            if (walkCounted) walkAwayConfirmed.add(vin)
             // A walk confirmed by Activity Recognition must follow the disconnect, unless the user turned that off for this car.
             val settings = SettingsStore(context).autoLockConfig(vin)
             if (!settings.enabled) return@withLock
 
             // Without Activity Recognition no walk can ever be confirmed, so every evaluation would end in silence. Say so instead.
-            if (settings.requireWalk && !ActivityRecognitionManager.hasPermission(context)) {
+            if (settings.requireWalk && !walkCounted && !ActivityRecognitionManager.hasPermission(context)) {
                 val carName = carNameFor(context, vin)
                 _state.update {
                     it + (vin to AutoLockEvalState(
@@ -219,11 +233,13 @@ object AutoLockController {
 
             val sm = LockStateMachine().also { machines[vin] = it }
             // A resumed departure already has its walk: the machine then goes straight to the countdown.
-            if (walked) sm.next(DetectionState.IDLE, DetectionEvent.WalkingConfirmed)
+            if (walkCounted) sm.next(DetectionState.IDLE, DetectionEvent.WalkingConfirmed)
             advance(vin, sm.next(DetectionState.IDLE, DetectionEvent.CarBluetoothDisconnected))
             AppLog.log("AutoLock: left the car ($vin) — evaluating.")
 
-            if (!settings.requireWalk) {
+            if (walkCounted) {
+                // The walk is already counted (a resumed departure, or "Lock now"): nothing to watch for.
+            } else if (!settings.requireWalk) {
                 // Disconnect alone: no walk to wait for, so straight on to the countdown.
                 AppLog.log("AutoLock: walk check is off for $vin; going straight to the countdown.")
                 advance(vin, sm.next(stateFor(vin).detection, DetectionEvent.WalkingConfirmed))
@@ -446,6 +462,8 @@ object AutoLockController {
             text = text,
             clears = false,
             channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
+            // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.
+            actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
         )
     }
 
@@ -460,6 +478,8 @@ object AutoLockController {
                 text = message,
                 clears = false,
                 channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
+                // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.
+                actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
             )
         }
     }
@@ -499,6 +519,8 @@ object AutoLockController {
             // Stays until it is dealt with, as above; the others about AutoLock clear themselves.
             clears = false,
             channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
+            // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.
+            actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
         )
     }
 

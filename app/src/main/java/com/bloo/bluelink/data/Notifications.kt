@@ -181,6 +181,28 @@ object Notifications {
      *    permission between the check and this call, and notify() would then
      *    throw a SecurityException that we don't want to crash the caller for.
      */
+    /**
+     * A notification button that runs [a]'s command on the car through [AlertActionReceiver], which then replaces notification
+     * [id] with whether it worked. Data is unique per (notification, action) so PendingIntents don't collapse, and the request
+     * code (`id * 16 + index`) keeps each button distinct. A button that drives the car needs the phone unlocked: with the screen
+     * locked, or the device in lockdown, Android asks to unlock first instead of running it from the lock screen.
+     */
+    fun commandAction(context: Context, id: Int, index: Int, a: Action): NotificationCompat.Action {
+        val actionIntent = Intent(context, AlertActionReceiver::class.java).apply {
+            action = AlertActionReceiver.ACTION_RUN
+            data = "bloo://alert/$id/${a.carAction}".toUri()
+            putExtra(AlertActionReceiver.EXTRA_VIN, a.vin)
+            putExtra(AlertActionReceiver.EXTRA_ACTION, a.carAction)
+            putExtra(AlertActionReceiver.EXTRA_NOTIF_ID, id)
+            putExtra(AlertActionReceiver.EXTRA_LABEL, a.label)
+        }
+        val actionPi = PendingIntent.getBroadcast(
+            context, id * 16 + index, actionIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Action.Builder(0, a.label, actionPi).setAuthenticationRequired(true).build()
+    }
+
     fun post(
         context: Context,
         id: Int,
@@ -206,24 +228,7 @@ object Notifications {
                 if (clears) clearsAfterAWhile()
             }
 
-        actions.forEachIndexed { i, a ->
-            val actionIntent = Intent(context, AlertActionReceiver::class.java).apply {
-                action = AlertActionReceiver.ACTION_RUN
-                // Unique data per (notification, action) so PendingIntents don't collapse.
-                data = "bloo://alert/$id/${a.carAction}".toUri()
-                putExtra(AlertActionReceiver.EXTRA_VIN, a.vin)
-                putExtra(AlertActionReceiver.EXTRA_ACTION, a.carAction)
-                putExtra(AlertActionReceiver.EXTRA_NOTIF_ID, id)
-                putExtra(AlertActionReceiver.EXTRA_LABEL, a.label)
-            }
-            val actionPi = PendingIntent.getBroadcast(
-                context, id * 16 + i, actionIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            // A button that drives the car needs the phone unlocked: with the screen locked, or the device in
-            // lockdown, Android asks to unlock first instead of running it from the lock screen.
-            builder.addAction(androidx.core.app.NotificationCompat.Action.Builder(0, a.label, actionPi).setAuthenticationRequired(true).build())
-        }
+        actions.forEachIndexed { i, a -> builder.addAction(commandAction(context, id, i, a)) }
         // NotificationManagerCompat.notify can throw if permission was revoked
         // between the hasPermission() check above and here; swallow rather than crash.
         //

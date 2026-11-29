@@ -10,6 +10,7 @@ import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.bloo.bluelink.R
+import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.Notifications
 import com.bloo.bluelink.data.ensureNotificationChannel
 import com.bloo.bluelink.Shortcuts
@@ -95,6 +96,9 @@ object AutoLockEventNotifier {
             // So an old "locked" is not mistaken for the latest one.
             .clearsAfterAWhile()
         builder.setContentIntent(contentIntent)
+        // Lock on this one too, so every AutoLock notification carries it: in testing mode nothing was sent, and otherwise a second
+        // lock is a quick way to be sure.
+        builder.addAction(Notifications.commandAction(context, notificationId(vin), 0, Notifications.Action("Lock", vin, CarAction.LOCK)))
 
         postBuilt(context, notificationId(vin), builder)
     }

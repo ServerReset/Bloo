@@ -169,8 +169,9 @@ class AutoLockService : Service() {
             ACTION_CANCEL -> {
                 AutoLockPending.clear(applicationContext, vin)
                 AutoLockController.cancel(vin)
-                startForegroundCompat(vin, DetectionState.ABORTED, 0)
-                scope.launch { delay(3000); finishTracking(vin) }
+                // Promote first if this is the service's first command (Android's five-second rule), then take it down.
+                if (!foregroundVins.contains(vin)) startForegroundCompat(vin, DetectionState.ABORTED, 0)
+                finishTracking(vin)
                 return startMode()
             }
             ACTION_LOCK_NOW -> {
@@ -232,16 +233,13 @@ class AutoLockService : Service() {
                         return@collect
                     }
                     sawState = true
-                    startForegroundCompat(vin, s.detection, s.graceRemaining)
                     if (s.detection.isTerminal) {
-                        // Let the user glance at the result, then tear this car's notification
-                        // down -- but only stop the whole SERVICE once every car it's tracking
-                        // has reached the same point.
-                        delay(4000)
-                        // Still finished? A new evaluation can have begun during that glance (a stale result from the
-                        // last run is what first read as terminal); tearing down then dropped the live countdown.
-                        if (AutoLockController.stateFor(vin).detection.isTerminal) finishTracking(vin)
+                        // Finished: the in-progress notification goes at once. The outcome is its own notification (locked,
+                        // didn't lock, couldn't lock), so showing a result here as well made two of them for one lock.
+                        finishTracking(vin)
+                        return@collect
                     }
+                    startForegroundCompat(vin, s.detection, s.graceRemaining)
                 }
             }
         }
@@ -286,7 +284,10 @@ class AutoLockService : Service() {
         carNames.remove(vin)
         // Out of the foreground set too, or a later evaluation for this car would take the `notify`
         // path and never promote the service at all.
-        foregroundVins.remove(vin)
+        val wasForeground = foregroundVins.remove(vin)
+        // Android ignores cancel() on the notification a foreground service stands behind, so detach it first: without this the
+        // last countdown frame ("Locking in 1s") stayed on screen after the lock.
+        if (wasForeground) runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         runCatching { NotificationManagerCompat.from(this).cancel(AutoLockNotification.notificationId(vin)) }
         when {
             observeJobs.isNotEmpty() -> reanchorForeground()

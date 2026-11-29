@@ -42,6 +42,9 @@ object AutoLockNotification {
 
     fun notificationId(vin: String): Int = 0x41_0000 or (vin.hashCode() and 0xFFFF)
 
+    /** How long an in-progress notification may stand without an update before the system takes it down. */
+    private const val STALE_AFTER_MS = 10 * 60 * 1000L
+
     /** [countdownStarted] is true for the first countdown update only: that one is heard, the per-second ticks after it are not. */
     fun build(
         context: Context,
@@ -80,10 +83,13 @@ object AutoLockNotification {
             .setAutoCancel(state.isTerminal)
             .setPriority(if (countdown) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW)
             .setContentIntent(openAppIntent(context))
-        if (state == DetectionState.GRACE) {
-            builder.addAction(0, "Lock now", actionIntent(context, vin, AutoLockService.ACTION_LOCK_NOW))
+        // A countdown or check left behind by a lost update must not stay on screen for good (it once sat at "Locking in 1s").
+        if (state != DetectionState.IDLE && !state.isTerminal) builder.setTimeoutAfter(STALE_AFTER_MS)
+        // Lock is on every AutoLock notification: it skips whatever is left (the walk, the countdown) and locks.
+        if (vin.isNotBlank() && !state.isTerminal && state != DetectionState.LOCKING && state != DetectionState.VERIFYING) {
+            builder.addAction(0, if (state == DetectionState.IDLE) "Lock" else "Lock now", actionIntent(context, vin, AutoLockService.ACTION_LOCK_NOW))
         }
-        if (!state.isTerminal) {
+        if (!state.isTerminal && state != DetectionState.IDLE) {
             builder.addAction(0, "Cancel", actionIntent(context, vin, AutoLockService.ACTION_CANCEL))
         }
         return builder.build()
