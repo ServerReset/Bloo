@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlinx.coroutines.flow.first
 
