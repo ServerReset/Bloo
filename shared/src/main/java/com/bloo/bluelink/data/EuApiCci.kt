@@ -45,7 +45,7 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
         val body = runCatching { resp.body.string() }.getOrDefault("")
         if (body.contains("abusing", ignoreCase = true)) {
             throw BlueLinkException(
-                "Europe sign-in was blocked by Hyundai's WAF. This is a server-side block, " +
+                "Europe sign-in was blocked by the ${Brand.shortLabel(brand)} server's firewall. This is a server-side block, " +
                     "not your credentials - try again later.",
             )
         }
@@ -81,7 +81,7 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
     ).execute().use { resp ->
         if (resp.code != 302) {
             throw BlueLinkException(
-                "Europe sign-in failed (HTTP ${resp.code}) - check your Bluelink email and password",
+                "Europe sign-in failed (HTTP ${resp.code}) - check your ${Brand.shortLabel(brand)} account email and password",
                 code = resp.code,
             )
         }
@@ -90,9 +90,9 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
     val code = Regex("[?&]code=([^&]+)").find(location)?.groupValues?.get(1)
         ?: throw BlueLinkException(
             if (location.contains("authorization", true)) {
-                "Bluelink needs a one-time consent in the official app/website first, then try again."
+                "${Brand.shortLabel(brand)} needs a one-time consent in the official app or website first, then try again."
             } else {
-                "Europe sign-in was rejected - check your Bluelink email and password."
+                "Europe sign-in was rejected - check your ${Brand.shortLabel(brand)} account email and password."
             },
         )
 

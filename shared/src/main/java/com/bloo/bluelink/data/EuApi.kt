@@ -26,7 +26,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * shared API shape that Kia Connect EU and Genesis EU also ride, like the three Canada brands share
  * [CanadaApi]; what differs per brand lives in [EuBrandConfig].
  */
-class EuApi(private val brand: Brand) {
+class EuApi(internal val brand: Brand) {
     init {
         require(brand.isEurope) { "EuApi requires a Europe brand, got $brand" }
     }
@@ -175,7 +175,7 @@ class EuApi(private val brand: Brand) {
         // Hyundai answers a missing or malformed PIN with a bare HTTP 400, which read as an outage.
         val cleanPin = pin.trim()
         if (cleanPin.length != 4 || !cleanPin.all { it.isDigit() }) {
-            throw BlueLinkException("Enter your 4-digit Bluelink service PIN to send commands")
+            throw BlueLinkException("Enter your 4-digit ${Brand.shortLabel(brand)} service PIN to send commands")
         }
         val body = buildJsonObject { put("deviceId", session.deviceId); put("pin", cleanPin) }
             .toString().toRequestBody(jsonMedia)
