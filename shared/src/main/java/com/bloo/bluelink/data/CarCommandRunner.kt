@@ -282,10 +282,13 @@ fun smartClimateRequest(
 suspend fun smartClimateRequestFor(context: Context, vin: String): ClimateRequest? {
     val snap = SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin } ?: return null
     if (snap.climateOn == true) return null
+    return smartClimateRequestFor(context, snap)
+}
+
+/** The smart-climate request for [snap] from the weather where it is parked, or null with no location or no weather. Network. */
+suspend fun smartClimateRequestFor(context: Context, snap: VehicleSnapshot): ClimateRequest? {
     val lat = snap.lat ?: return null
     val lon = snap.lon ?: return null
-    val choices = ClimateChoices.list(context, vin)
-    val caps = ComfortCaps.decode(snap.comfortCaps)
-    val model = snap.comfortModel?.let { ComfortModel.decode(it) }
-    return WeatherApi.fetch(lat, lon)?.let { smartClimateRequest(it, choices, caps, model) }
+    val weather = WeatherApi.fetch(lat, lon) ?: return null
+    return smartClimateRequest(weather, ClimateChoices.list(context, snap.vin), ComfortCaps.decode(snap.comfortCaps), snap.comfortModel?.let { ComfortModel.decode(it) })
 }

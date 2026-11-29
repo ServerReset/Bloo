@@ -105,15 +105,8 @@ object VehicleCommandRunner {
     }
 
     /** The smart target: the weather where the car is parked, through the same request the watch's smart climate builds. */
-    private suspend fun smartRequest(ctx: Context, snap: VehicleSnapshot): ClimateRequest {
-        val lat = snap.lat ?: error("No location for smart climate")
-        val lon = snap.lon ?: error("No location for smart climate")
-        val w = WeatherApi.fetch(lat, lon) ?: error("No weather for smart climate")
-        return smartClimateRequest(
-            w, ClimateChoices.list(ctx, snap.vin),
-            ComfortCaps.decode(snap.comfortCaps), snap.comfortModel?.let { ComfortModel.decode(it) },
-        )
-    }
+    private suspend fun smartRequest(ctx: Context, snap: VehicleSnapshot): ClimateRequest =
+        smartClimateRequestFor(ctx, snap) ?: error(if (snap.lat == null || snap.lon == null) "No location for smart climate" else "No weather for smart climate")
 
     /** The success wording the phone's toasts have always used, from the state the command started in. */
     private fun announce(action: String, snap: VehicleSnapshot, command: CarCommand): String {
