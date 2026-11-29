@@ -202,6 +202,33 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash .github/realtest.sh
 
+  eu-live:
+    # Every Europe brand against its live servers, no account needed (see EuLiveProbeTest).
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[eu-live]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Probe the Europe servers
+        env:
+          BLOO_LIVE_EU: "1"
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :shared:testDebugUnitTest --tests 'com.bloo.bluelink.data.EuLiveProbeTest' -q || status=$?
+          cat shared/build/eu-live.txt 2>/dev/null || echo "no report"
+          exit ${status:-0}
+
   realtest-eu:
     if: contains(github.event.head_commit.message, '[realtest-eu]')
     runs-on: ubuntu-latest
