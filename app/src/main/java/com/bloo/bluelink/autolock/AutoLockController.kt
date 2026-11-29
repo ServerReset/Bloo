@@ -199,12 +199,12 @@ object AutoLockController {
             skipGrace.remove(vin)
             walkAwayConfirmed.remove(vin)
             if (walked) walkAwayConfirmed.add(vin)
-            // Physical detection is mandatory: a walk must be confirmed by Activity Recognition before a lock, whatever is saved.
+            // A walk confirmed by Activity Recognition must follow the disconnect, unless the user turned that off for this car.
             val settings = SettingsStore(context).autoLockConfig(vin)
             if (!settings.enabled) return@withLock
 
             // Without Activity Recognition no walk can ever be confirmed, so every evaluation would end in silence. Say so instead.
-            if (!ActivityRecognitionManager.hasPermission(context)) {
+            if (settings.requireWalk && !ActivityRecognitionManager.hasPermission(context)) {
                 val carName = carNameFor(context, vin)
                 _state.update {
                     it + (vin to AutoLockEvalState(
@@ -223,9 +223,15 @@ object AutoLockController {
             advance(vin, sm.next(DetectionState.IDLE, DetectionEvent.CarBluetoothDisconnected))
             AppLog.log("AutoLock: left the car ($vin) — evaluating.")
 
-            arUsers.add(vin)
-            ActivityRecognitionManager.start(context)
-            startedActivityRecognition = true
+            if (!settings.requireWalk) {
+                // Disconnect alone: no walk to wait for, so straight on to the countdown.
+                AppLog.log("AutoLock: walk check is off for $vin; going straight to the countdown.")
+                advance(vin, sm.next(stateFor(vin).detection, DetectionEvent.WalkingConfirmed))
+            } else {
+                arUsers.add(vin)
+                ActivityRecognitionManager.start(context)
+                startedActivityRecognition = true
+            }
 
             // Wait for Activity Recognition to confirm a walk (CONFIRMING -> GRACE). With no walk by the deadline, skip: a Bluetooth
             // disconnect alone never locks.

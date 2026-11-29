@@ -362,6 +362,16 @@ private fun AutoLockSettings(
             AutoLockBesideCarRow(v.name)
 
             ToggleRow(
+                "Wait for a walk",
+                current.requireWalk,
+                description = if (current.requireWalk) {
+                    "On: locks only once your phone senses you walking away."
+                } else {
+                    "Off: locks when the car's Bluetooth disconnects, after the countdown."
+                },
+            ) { update(current.copy(requireWalk = it)) }
+
+            ToggleRow(
                 "Dry run (testing mode)",
                 current.dryRun,
                 description = if (current.dryRun) {

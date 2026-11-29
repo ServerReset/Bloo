@@ -19,8 +19,13 @@ data class AutoLockConfig(
     /** Runs the full detect -> verify flow but never sends the real lock command -- logs
      *  "would have locked" instead. Defaults on; the user turns it off once they trust it. */
     val dryRun: Boolean = true,
+    /**
+     * Whether a confirmed walk (Activity Recognition) must follow the disconnect before it locks. On by default. Off locks on the
+     * disconnect alone, after the countdown and the "still beside the car" check, for phones whose walk detection is unreliable
+     * (GitHub issue #15).
+     */
+    val requireWalk: Boolean = true,
 ) {
-    /** Whether this car has enough configured to ever actually trigger: the head unit whose disconnect starts an evaluation. The walk
-     *  that must follow it is always checked (physical detection is mandatory), so nothing else is a choice. */
+    /** Whether this car has enough configured to ever actually trigger: the head unit whose disconnect starts an evaluation. */
     val isUsable: Boolean get() = deviceAddress != null
 }
