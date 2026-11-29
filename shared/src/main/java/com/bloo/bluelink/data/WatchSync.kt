@@ -119,6 +119,8 @@ data class WatchNotifyPrefs(
 object WatchSyncProtocol {
     /** Phone → watch: the snapshot + lock config. Written by the phone, read by the watch. */
     const val PATH_SNAPSHOT = "/bloo/snapshot"
+    /** Phone → watch, a message: one car alert the phone has just raised, for the watch to raise as its own ([WatchAlert]). */
+    const val PATH_ALERT = "/bloo/alert"
     /**
      * Phone → watch: the full WATCH APK bytes for a seamless in-watch update. The phone downloads
      * the watch APK (it has the network; the watch does not) and streams it here as an asset; the
@@ -202,3 +204,21 @@ data class WatchClimateFeedback(val vin: String, val ambientF: Int, val deltaF: 
 /** A comfort choice made on the watch: the kind of day ([mode], a [SmartClimateMode] name) and the levels, as [comfortLevelsOf] reads them. */
 @Serializable
 data class WatchComfortChoice(val vin: String, val mode: String, val levels: List<Int>)
+
+/**
+ * A car alert the phone raised, sent to the watch as it is raised so the watch shows it as its own notification. The watch is set not
+ * to show the phone's bridged copy, so there is one notification on the wrist, and its [action] (Lock, say) runs from the watch: a tap
+ * on the alert runs it too. [id] is the phone's notification id, so a newer alert of the same kind replaces the older one.
+ */
+@Serializable
+data class WatchAlert(
+    val id: Int,
+    val title: String,
+    val text: String,
+    val vin: String? = null,
+    /** A [CarAction] the alert offers, or null for an alert to read only. */
+    val action: String? = null,
+    val actionLabel: String? = null,
+    /** Stays until it is dealt with, rather than clearing itself after a while. */
+    val lasting: Boolean = false,
+)

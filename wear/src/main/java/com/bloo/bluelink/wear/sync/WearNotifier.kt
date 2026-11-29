@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.data.IntentExtras
 import com.bloo.bluelink.data.WatchSyncProtocol
+import com.bloo.bluelink.data.WatchAlert
 import kotlinx.serialization.json.Json
 
 /** Which watch notifications the user wants. Plain prefs: nothing here is secret. */
@@ -200,6 +201,70 @@ object WearNotifier {
         app.getSystemService(NotificationManager::class.java).notify(idFor(vin, "autolock"), alert(app, title, text))
     }
 
+    /**
+     * A car alert the phone has just raised ([WatchAlert]), raised here as the watch's own: one notification on the wrist, with the
+     * alert's action (Lock, say) as its button, and a tap on the alert itself runs that action too, from the watch. An alert with no
+     * action opens the watch app.
+     */
+    fun phoneAlert(context: Context, bytes: ByteArray) {
+        val app = context.applicationContext
+        val alert = runCatching { Json.decodeFromString(WatchAlert.serializer(), bytes.decodeToString()) }.getOrNull() ?: return
+        if (!canPost(app)) return
+        ensureChannels(app)
+        val id = phoneAlertId(alert.id)
+        val run = if (alert.vin != null && alert.action != null) {
+            actionIntent(app, alert.vin, alert.action, notifId = id, label = alert.actionLabel)
+        } else {
+            null
+        }
+        val builder = NotificationCompat.Builder(app, CHANNEL_ALERTS)
+            .setSmallIcon(R.drawable.ic_stat_bloo)
+            .setContentTitle(alert.title)
+            .setContentText(alert.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(alert.text))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(run ?: openApp(app))
+        if (run != null) builder.addAction(0, alert.actionLabel ?: "Run", run)
+        if (!alert.lasting) builder.clearsAfterAWhile()
+        app.getSystemService(NotificationManager::class.java).notify(id, builder.build())
+    }
+
+    /** The watch's id for a phone alert: its own range, so it never lands on one of the watch's own alerts. */
+    private fun phoneAlertId(phoneId: Int): Int = ("phone" + phoneId).hashCode()
+
+    /** After an alert's action ran from the watch: how it went, in place of the alert. [ok] null means it was handed to the phone. */
+    internal fun actionResult(context: Context, notifId: Int, action: String, label: String?, ok: Boolean?) {
+        val app = context.applicationContext
+        if (!canPost(app)) return
+        val done = when (action) {
+            CarAction.LOCK -> "Locked"
+            CarAction.UNLOCK -> "Unlocked"
+            CarAction.CLIMATE_OFF -> "Climate off"
+            CarAction.CHARGE_OFF -> "Charging stopped"
+            else -> "${label ?: "Command"} done"
+        }
+        val (title, text) = when (ok) {
+            true -> done to "From your watch."
+            null -> "${label ?: "Command"} sent" to "Your phone is sending it to the car."
+            false -> "Couldn't ${(label ?: "do that").lowercase()}" to "It did not go through. Try again from the app."
+        }
+        app.getSystemService(NotificationManager::class.java).notify(notifId, alert(app, title, text))
+    }
+
+    /**
+     * Stops Android bridging the phone app's notifications to this watch: the phone sends its car alerts here instead and this watch
+     * raises them itself ([phoneAlert]), so the bridged copy would be a second notification for the same thing. Kept by the system;
+     * cheap to set again.
+     */
+    fun stopPhoneBridging(context: Context) {
+        runCatching {
+            androidx.wear.phone.interactions.notifications.BridgingManager.fromContext(context.applicationContext)
+                .setConfig(androidx.wear.phone.interactions.notifications.BridgingConfig.Builder(context.applicationContext, false).build())
+        }
+    }
+
     /** The id of the countdown before the watch's auto lock: one for the whole watch, since one trigger judges every car. */
     internal const val AUTOLOCK_COUNTDOWN_ID = 0x57414C
 
@@ -250,11 +315,16 @@ object WearNotifier {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun actionIntent(app: Context, vin: String, action: String): PendingIntent = PendingIntent.getBroadcast(
-        app, (vin + action).hashCode(),
-        Intent(app, WearActionReceiver::class.java).putExtra(WearActionReceiver.EXTRA_VIN, vin).putExtra(WearActionReceiver.EXTRA_ACTION, action),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+    private fun actionIntent(app: Context, vin: String, action: String, notifId: Int? = null, label: String? = null): PendingIntent =
+        PendingIntent.getBroadcast(
+            app, (vin + action + (notifId ?: "")).hashCode(),
+            Intent(app, WearActionReceiver::class.java)
+                .putExtra(WearActionReceiver.EXTRA_VIN, vin)
+                .putExtra(WearActionReceiver.EXTRA_ACTION, action)
+                .apply { if (notifId != null) putExtra(WearActionReceiver.EXTRA_NOTIF_ID, notifId) }
+                .apply { if (label != null) putExtra(WearActionReceiver.EXTRA_LABEL, label) },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
     private fun ensureChannels(app: Context) {
         ensureNotificationChannel(app, CHANNEL_CHARGING, "Charging", NotificationManager.IMPORTANCE_LOW, "Live charge progress", showBadge = false)
@@ -274,10 +344,14 @@ class WearActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val vin = intent.getStringExtra(EXTRA_VIN) ?: return
         val action = intent.getStringExtra(EXTRA_ACTION) ?: return
+        // An alert's action: the alert goes at once (the tap is the answer), and how it went takes its place.
+        val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, 0).takeIf { intent.hasExtra(EXTRA_NOTIF_ID) }
+        if (notifId != null) runCatching { context.getSystemService(NotificationManager::class.java).cancel(notifId) }
         val pending = goAsync()
         ioScope().launch {
             try {
-                runWatchCommand(context, vin, action)
+                val ok = runWatchCommandChecked(context, vin, action)
+                if (notifId != null) WearNotifier.actionResult(context, notifId, action, intent.getStringExtra(EXTRA_LABEL), ok)
             } finally {
                 pending.finish()
             }
@@ -287,5 +361,7 @@ class WearActionReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_VIN = IntentExtras.VIN
         const val EXTRA_ACTION = IntentExtras.ACTION
+        const val EXTRA_NOTIF_ID = "notif_id"
+        const val EXTRA_LABEL = "label"
     }
 }

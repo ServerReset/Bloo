@@ -20,6 +20,11 @@ import com.bloo.bluelink.suspendRunCatching
 class WatchDataListenerService : WearableListenerService() {
     private val scope = ioScope()
 
+    override fun onCreate() {
+        super.onCreate()
+        WearNotifier.stopPhoneBridging(this)
+    }
+
     override fun onDataChanged(dataEvents: DataEventBuffer) {
         for (event in dataEvents) {
             if (event.type != DataEvent.TYPE_CHANGED) continue
@@ -68,6 +73,7 @@ class WatchDataListenerService : WearableListenerService() {
             // The user cancelled on the phone: clear the code, so the watch is not left showing one
             // nobody is going to confirm.
             WatchSyncProtocol.PATH_CRED_CANCEL -> WearCredentialSync.cancel()
+            WatchSyncProtocol.PATH_ALERT -> WearNotifier.phoneAlert(applicationContext, messageEvent.data)
         }
     }
 }

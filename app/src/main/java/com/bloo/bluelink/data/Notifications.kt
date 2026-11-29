@@ -46,6 +46,9 @@ object Notifications {
 
     /** Kept as the alerts channel for the many existing call sites that mean "an alert". */
     private const val CHANNEL = CHANNEL_ALERTS
+
+    /** The channels whose notifications are car alerts the watch raises itself when it has Bloo (see [post]). */
+    private val WatchAlertChannels = setOf(CHANNEL_ALERTS, CHANNEL_EVENTS, CHANNEL_AUTOLOCK_PROBLEMS)
     /** Bloo's accent, used to tint the small icon in the shade. */
     private const val ACCENT = BlooColors.brandAccent
 
@@ -218,9 +221,19 @@ object Notifications {
     ): Boolean {
         if (!hasPermission(context)) return false
         ensureChannel(context, channelId)
+        // A car alert the watch can raise itself goes to it directly (see WatchAlerts), and this copy stays on the phone: one alert
+        // on the wrist, acted on from the wrist.
+        val toWatch = !localOnly && channelId in WatchAlertChannels && com.bloo.bluelink.wear.WatchAlerts.sendsToWatch(context)
+        if (toWatch) {
+            val first = actions.firstOrNull()
+            com.bloo.bluelink.wear.WatchAlerts.send(
+                context,
+                WatchAlert(id, title, text, vin = first?.vin, action = first?.carAction, actionLabel = first?.label, lasting = !clears),
+            )
+        }
         val pi = Shortcuts.openCardPendingIntent(context, vin = null)
         val builder = baseBuilder(context, channelId, title, text)
-            .setLocalOnly(localOnly)
+            .setLocalOnly(localOnly || toWatch)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .apply {

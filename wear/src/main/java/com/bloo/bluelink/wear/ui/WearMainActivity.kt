@@ -88,6 +88,7 @@ class WearMainActivity : ComponentActivity() {
         WearDataLayerSync.start(this)
         // Notifications need a one-time grant on Android 13+.
         if (!WearNotifier.canPost(this)) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 0)
+        WearNotifier.stopPhoneBridging(this)
         // The watch checks for its OWN updates over its own internet, independent of the phone.
         // Lean: not unasked; the watch has its own power budget.
         if (DeviceStatus.policy(this).pollIntervalMultiplier == 1) lifecycleScope.launch { WearUpdateChecker.check() }

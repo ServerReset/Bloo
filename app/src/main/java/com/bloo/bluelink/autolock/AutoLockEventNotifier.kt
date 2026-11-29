@@ -12,6 +12,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.bloo.bluelink.R
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.Notifications
+import com.bloo.bluelink.data.WatchAlert
+import com.bloo.bluelink.wear.WatchAlerts
 import com.bloo.bluelink.data.ensureNotificationChannel
 import com.bloo.bluelink.Shortcuts
 import com.bloo.bluelink.data.postBuilt
@@ -92,7 +94,8 @@ object AutoLockEventNotifier {
             // Said outright: shown on a paired watch as well as the phone (Wear OS bridges every notification that is not
             // local-only), so "my car locked itself" reaches the wrist. The watch's own AutoLock raises the same kind of
             // alert for itself (WearNotifier.autoLockResult), under the one "Auto lock" switch both devices share.
-            .setLocalOnly(false)
+            // On the watch as its own alert when it has Bloo (see WatchAlerts), else bridged.
+            .setLocalOnly(WatchAlerts.sendsToWatch(context))
             // So an old "locked" is not mistaken for the latest one.
             .clearsAfterAWhile()
         builder.setContentIntent(contentIntent)
@@ -100,7 +103,9 @@ object AutoLockEventNotifier {
         // lock is a quick way to be sure.
         builder.addAction(Notifications.commandAction(context, notificationId(vin), 0, Notifications.Action("Lock", vin, CarAction.LOCK)))
 
-        postBuilt(context, notificationId(vin), builder)
+        if (postBuilt(context, notificationId(vin), builder)) {
+            WatchAlerts.send(context, WatchAlert(notificationId(vin), title, text, vin = vin, action = CarAction.LOCK, actionLabel = "Lock"))
+        }
     }
 
     fun cancel(context: Context, vin: String) {
