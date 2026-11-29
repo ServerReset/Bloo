@@ -166,6 +166,8 @@ internal fun ExpandedCar(
                 Modifier.fillMaxSize().widthIn(max = 960.dp).verticalScroll(pebblesScroll)
                     .padding(horizontal = ScreenGutter),
             ) {
+              // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
+              androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
                 Spacer(Modifier.height(topInset))
                 ReflowPair(
                     expandedT = { expandedT.value },
@@ -196,6 +198,7 @@ internal fun ExpandedCar(
                     },
                 )
                 Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + 132.dp)))
+              }
             }
         }
         }

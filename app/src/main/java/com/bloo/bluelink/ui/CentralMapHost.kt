@@ -49,6 +49,12 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     LaunchedEffect(Unit) { snapshotFlow { pins }.collect { centralMap.cars = it } }
     val locations by remember { derivedStateOf(structuralEqualityPolicy()) { state.value.locations } }
     LaunchedEffect(centralMap.vin) { vm.setMapExpanded(centralMap.vin != null) }
+    // A car switched to while the map is open: its page scrolls behind the map so its card is where the first one was, and the close
+    // lands back on the same spot.
+    LaunchedEffect(centralMap.vin, centralMap.currentVin) {
+        val switchedTo = centralMap.currentVin
+        if (centralMap.vin != null && switchedTo != null) centralMap.alignCard(switchedTo)
+    }
     if (com.bloo.bluelink.BuildConfig.DEBUG) {
         LaunchedEffect(Unit) { DebugSampleGarage.openMapRequests.collect { centralMap.homeVin?.let(centralMap::open) } }
     }

@@ -3,6 +3,7 @@ package com.bloo.bluelink.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -30,7 +31,13 @@ import com.bloo.bluelink.data.MapTiles
 internal class MapCardSlot(val vin: String) {
     /** The card's map slot, in screen coordinates. Written by the card as it is laid out. */
     var bounds by mutableStateOf<Rect?>(null)
+
+    /** Scrolls the card's page by this many px (positive moves the content up). Set by the card from its page's [LocalPageScroll]. */
+    var scrollPage: (suspend (Float) -> Unit)? = null
 }
+
+/** The scroll of the car page a Location card is on, provided by the page (see ExpandedCar). */
+internal val LocalPageScroll = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.foundation.ScrollState?> { null }
 
 /**
  * The garage's one map. A single [mapState] and a single map instance serve every car: the map is anchored on the car it was opened for
@@ -56,6 +63,32 @@ internal class CentralMap {
 
     /** The car whose Location card shows the map while it is closed: the garage's current car. */
     var homeVin by mutableStateOf<String?>(null)
+
+    /** Where the card the map opened from was on screen (its top, px): every other car's card is lined up there (see [alignCard]). */
+    private var openedTop: Float? = null
+
+    /**
+     * Scrolls [car]'s page so its Location card sits where the card the map opened from was, so closing the map lands where it came
+     * from whichever car it closes onto: the same place on screen, however far down that car's card is on its own page. Waits for the
+     * card to be on screen across (its page may still be arriving behind the map), up to a moment. A page too short to scroll that far
+     * stops at its end; the close then lands on the card where it really is.
+     */
+    suspend fun alignCard(car: String) {
+        val target = openedTop ?: return
+        val slot = kotlinx.coroutines.withTimeoutOrNull(1500) {
+            snapshotFlow { bestSlot(car)?.takeIf { s -> s.scrollPage != null && s.bounds?.let { onScreenAcross(it) } == true } }
+                .first { it != null }
+        } ?: return
+        val delta = (slot.bounds ?: return).top - target
+        if (kotlin.math.abs(delta) >= 1f) slot.scrollPage?.invoke(delta)
+    }
+
+    /** Whether at least half of [r]'s width is on screen: its page has arrived, not just a neighbour peeking in. */
+    private fun onScreenAcross(r: Rect): Boolean {
+        if (screen == Size.Zero || r.width <= 0f) return false
+        val w = (minOf(r.right, screen.width) - maxOf(r.left, 0f)).coerceAtLeast(0f)
+        return w >= r.width / 2f
+    }
 
     /** The car the big map was last opened for. Kept after it closes, so a card can keep the big map's view offset to its own car. */
     private var anchorVin: String? = null
@@ -136,6 +169,7 @@ internal class CentralMap {
         AppLog.log("Map: expand tapped for $vin")
         this.vin = vin
         anchorVin = vin
+        openedTop = cardBounds(vin)?.top
         barShown = true
         currentVin = vin
         homeVin = vin

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.gestures.scrollBy
+
 /**
  * The Location pebble (map, address, distance to car, and the car's local weather where it is parked)
  * and its supporting pieces: CarMap, weatherIcon/weatherTint and the openUrl/openApp/dial launchers.
@@ -176,8 +178,13 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 // This card's own place for the map. The same car can be composed on two pages at once while the garage moves, so each
                 // card reports into its own slot, and the map uses whichever is on screen.
                 val cardSlot = remember(v.vin) { MapCardSlot(v.vin) }
+                val pageScroll = LocalPageScroll.current
                 if (host != null) {
-                    DisposableEffect(host, cardSlot) {
+                    DisposableEffect(host, cardSlot, pageScroll) {
+                        cardSlot.scrollPage = pageScroll?.let { scroll ->
+                            val byPx: suspend (Float) -> Unit = { by -> scroll.scrollBy(by) }
+                            byPx
+                        }
                         host.addCard(cardSlot)
                         onDispose { host.removeCard(cardSlot) }
                     }
