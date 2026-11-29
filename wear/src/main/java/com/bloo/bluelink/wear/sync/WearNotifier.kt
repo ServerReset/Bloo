@@ -212,11 +212,9 @@ object WearNotifier {
         if (!canPost(app)) return
         ensureChannels(app)
         val id = phoneAlertId(alert.id)
-        val run = if (alert.vin != null && alert.action != null) {
-            actionIntent(app, alert.vin, alert.action, notifId = id, label = alert.actionLabel)
-        } else {
-            null
-        }
+        val vin = alert.vin
+        val action = alert.action
+        val run = if (vin != null && action != null) actionIntent(app, vin, action, notifId = id, label = alert.actionLabel) else null
         val builder = NotificationCompat.Builder(app, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_bloo)
             .setContentTitle(alert.title)
