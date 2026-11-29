@@ -193,6 +193,8 @@ object AutoLockController {
 
     private suspend fun runEvaluation(context: Context, vin: String, walked: Boolean = false) = mutexFor(vin).withLock {
         var startedActivityRecognition = false
+        // When the car was left: the recorded departure for a resumed one, else now (the disconnect has just started this).
+        val departedAt = AutoLockPending.departedAt(context, vin) ?: System.currentTimeMillis()
         try {
             skipGrace.remove(vin)
             walkAwayConfirmed.remove(vin)
@@ -304,7 +306,7 @@ object AutoLockController {
                 return@withLock
             }
 
-            when (val decision = LockPolicy.decide(status)) {
+            when (val decision = LockPolicy.decide(status, departedAt)) {
                 is LockDecision.Skip -> {
                     _state.update {
                         it + (vin to AutoLockEvalState(detection = DetectionState.SKIPPED, lastOutcome = "Skipped. ${decision.reason}."))

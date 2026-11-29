@@ -3,6 +3,7 @@ package com.bloo.bluelink.ui
 import androidx.lifecycle.viewModelScope
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.LiveCharge
+import com.bloo.bluelink.data.newerStatus
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.liveChargeDismissed
 import com.bloo.bluelink.data.notificationPrefs
@@ -131,7 +132,13 @@ internal fun AppViewModel.loadStatus(
                 }
                 repoFor(v).status(v, refresh = refresh)
             }
-            s?.let { status ->
+            s?.let { fetched ->
+                // A plain fetch can answer with a server snapshot older than what is on screen (issue #13): keep the newer.
+                val held = _state.value.statuses[v.vin]
+                val status = newerStatus(held, fetched, refresh)
+                if (status !== fetched) {
+                    AppLog.log("status: the server's snapshot is older than the one shown; keeping the newer one")
+                }
                 // The status payload carries last-known GPS for free - use it so the map/location
                 // works without the rate-limited findMyCar call (this is what the official app
                 // does).

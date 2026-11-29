@@ -45,4 +45,25 @@ class LockPolicyTest {
         assertNull(LockRetry.nextDelayMs(failed("You have exceeded the daily remote service request limit"), attempt = 1))
         assertTrue(LockRetry.isLimit("Daily LIMIT reached"))
     }
+
+    // GitHub issue #15: the pre-lock check reads the server's cached status, which can predate the drive's end.
+    private val departed = 1_795_953_600_000L // 2026-11-29T12:00:00Z
+
+    @Test fun aLockedReportFromBeforeTheDriveDoesNotStopTheLock() {
+        val morning = VehicleStatus(doorLock = true, dateTime = "20261129070000")
+        assertEquals(LockDecision.Lock, LockPolicy.decide(morning, departed))
+        val midDrive = VehicleStatus(doorLock = false, engine = true, dateTime = "20261129113000")
+        assertEquals(LockDecision.Lock, LockPolicy.decide(midDrive, departed), "a report from mid-drive says nothing about now")
+    }
+
+    @Test fun aReportFromKeyOffIsTrusted() {
+        val keyOff = VehicleStatus(doorLock = true, dateTime = "20261129115800") // two minutes before the disconnect
+        assertTrue(LockPolicy.decide(keyOff, departed) is LockDecision.Skip)
+        val running = VehicleStatus(doorLock = false, engine = true, dateTime = "20261129120100")
+        assertTrue(LockPolicy.decide(running, departed) is LockDecision.Skip)
+    }
+
+    @Test fun aReportWithNoTimeCannotHoldTheLockBack() {
+        assertEquals(LockDecision.Lock, LockPolicy.decide(VehicleStatus(doorLock = true), departed))
+    }
 }

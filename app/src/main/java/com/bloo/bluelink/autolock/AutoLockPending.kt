@@ -17,6 +17,10 @@ internal object AutoLockPending {
         runCatching { context.privatePrefs(PREFS).edit { putLong(vin, atMs) } }
     }
 
+    /** When [vin]'s open departure was recorded, or null when there is none. */
+    fun departedAt(context: Context, vin: String): Long? =
+        runCatching { context.privatePrefs(PREFS).getLong(vin, -1L).takeIf { it > 0 } }.getOrNull()
+
     fun clear(context: Context, vin: String) {
         runCatching { context.privatePrefs(PREFS).edit { remove(vin) } }
     }

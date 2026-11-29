@@ -4,6 +4,7 @@ import com.bloo.bluelink.data.CarCommandResult
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.isDriving
+import com.bloo.bluelink.data.reportedAtMillis
 import kotlinx.coroutines.delay
 
 /** Outcome of evaluating a status snapshot against the auto-lock policy. */
@@ -23,11 +24,24 @@ object LockPolicy {
      * A lock state the car has not reported is locked too: locking is harmless on a locked car, and skipping left an unlocked one open.
      * A running engine is the one thing that stops it: someone else may be driving the car the phone has just walked away from.
      */
-    fun decide(status: VehicleStatus): LockDecision = when {
+    fun decide(status: VehicleStatus, departedAtMillis: Long? = null): LockDecision = when {
+        // The pre-lock check reads the server's cached status, which can be a report from before the drive ended: a "locked" from
+        // the morning, a "moving" from mid-drive (GitHub issue #15, "it believes the car is locked when it isn't"). A report from
+        // before the departure says nothing about the car now, so it cannot hold the lock back; locking a locked car is harmless.
+        departedAtMillis != null && !isCurrent(status, departedAtMillis) -> LockDecision.Lock
         status.doorLock == true -> LockDecision.Skip("Already locked")
         status.engine == true -> LockDecision.Skip("Engine running")
         status.isDriving -> LockDecision.Skip("Car is moving")
         else -> LockDecision.Lock
+    }
+
+    /** How long before the Bluetooth disconnect a report can be and still describe the parked car: it reports at key-off. */
+    const val REPORT_SLACK_MS = 10 * 60 * 1000L
+
+    /** Whether [status] was reported at or after the departure (less [REPORT_SLACK_MS]). A report with no readable time is not. */
+    fun isCurrent(status: VehicleStatus, departedAtMillis: Long): Boolean {
+        val at = status.reportedAtMillis() ?: return false
+        return at >= departedAtMillis - REPORT_SLACK_MS
     }
 
     /**
