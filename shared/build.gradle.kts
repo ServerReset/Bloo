@@ -52,3 +52,13 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
     testImplementation("org.json:json:20240303")
 }
+
+// Off-device unit tests run on a plain JVM, where OkHttp's Android build cannot read its public-suffix list (an app asset that
+// cookie handling needs): any test that takes cookies -- the Europe sign-in probe -- fails with "Unable to load
+// PublicSuffixDatabase.list". Those tests get OkHttp's JVM build, the same API with the list on its classpath; the app keeps the
+// Android build.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.squareup.okhttp3:okhttp")).using(module("com.squareup.okhttp3:okhttp-jvm:5.5.0"))
+    }
+}
