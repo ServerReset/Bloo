@@ -13,26 +13,20 @@ import androidx.compose.ui.Modifier
 // THE two text roles, shared by the phone and the watch: every line of text is one of these, so a reader always knows what it is.
 
 /**
- * The app's one style for "small text that is just there" -- captions, labels, muted one-liners.
- * Bigger and Medium-weight so it reads without squinting, full-strength onSurface so it clears the
- * contrast bar on glass, and a soft blurred halo in the surface colour behind the glyphs so it holds
- * its own over the aurora instead of melting into it. Every secondary-text helper routes through
- * here, so the treatment is identical everywhere.
+ * The one style for "small text that is just there" (captions, labels): Medium weight, full-strength
+ * onSurface for contrast on glass, and a soft surface-colour halo so it holds over the aurora.
  */
 @Composable
 fun secondaryTextStyle(): TextStyle {
     val base = MaterialTheme.typography.bodyMedium
     val shadow = secondaryTextShadow()
-    // Remembered: a copy per recomposition, over a hundred call sites, built the same style again and again.
+    // Remembered: this has over a hundred call sites.
     return remember(base, shadow) { base.copy(fontWeight = FontWeight.SemiBold, shadow = shadow) }
 }
 
 /**
- * THE two text roles of the app. Every line of text is one of these, so a reader always knows what it is:
- * - PRIMARY: what the line says (a name, a value, a title, a row's label). Body large, medium weight, full contrast.
- * - SECONDARY: what it is about (a caption, a status, a unit, a hint, an explanation). Body medium, semi-bold, muted,
- *   with the soft halo that lifts it off a busy backdrop.
- * Figures (the big percentage, the range) are a third thing, drawn by their own components, not text in either role.
+ * THE two text roles: PRIMARY is what the line says (body large, medium, full contrast); SECONDARY is
+ * what it is about (body medium, semi-bold, muted, with the halo). Figures are drawn by their own components.
  */
 @Composable
 fun PrimaryTextStyle(): TextStyle {

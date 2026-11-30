@@ -65,16 +65,13 @@ internal fun CarSettingsCard(
     ) {
         val advanced = state.settingsMode == "advanced"
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-        // Order is the order you would set a car up in: how it looks, what it is, what it can do,
-        // what it does by itself, and -- advanced only -- the paperwork.
+        // In setup order: looks, identity, capabilities, automation, and (advanced only) paperwork.
         SettingsGroup("Photo") {
             val storedImage = state.imageUrls[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
-            // Clear of the photo by default for a cut-out, which is where the text would otherwise cover the car. Any other picture, or
-            // the brand gradient, can be switched on the same way.
+            // Clear of the photo by default for a cut-out, where text would cover the car; switchable for anything else.
             val textClear = state.textClearPhotos[v.vin] ?: (storedImage != null && isCutoutPhoto(storedImage))
-            // A live preview, so the effect of a change is visible without leaving Settings. It is the hero as the car will show it, so it
-            // is there for the gradient too.
+            // A live preview of the hero as the car will show it (gradient included).
             HeroPhotoPreview(state, v, storedImage, LocalAppearance.current.metricDistance, clearOfText = textClear)
             CarPhotoButtons(hasPhoto, onPick = onPickPhoto, onClear = { vm.setVehicleImage(v.vin, "") })
             CarPictureButton(v, storedImage, vm)
@@ -133,8 +130,7 @@ internal fun CarSettingsCard(
 
         AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v))
 
-        // Service is shown in Simple mode too -- it feeds the "service due" alert -- not just
-        // Advanced. Only the identity paperwork (VIN, plate) stays advanced.
+        // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
         SettingsGroup(if (advanced) "Service & identity" else "Service") {
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
                 MilesField(state.lastServiceMiles[v.vin], "Last service (mi)", Modifier.weight(1f)) {

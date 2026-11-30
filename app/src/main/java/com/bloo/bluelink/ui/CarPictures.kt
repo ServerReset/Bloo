@@ -43,9 +43,8 @@ private val NonAlnum = Regex("[^a-z0-9]+")
 internal data class CarPicture(val group: String, val colour: String, val url: String)
 
 /**
- * The car pictures that ship inside the app (a transparent cut-out per model and paint colour, in assets/cars). The catalogue is
- * read off the file names (`car-ioniq-5-n-atlas-white-matte.webp` is the IONIQ 5 N in Atlas White Matte), so adding a picture
- * is dropping a file in the folder.
+ * Car cut-outs bundled in assets/cars, one per model and paint. The catalogue is read off file names
+ * (`car-ioniq-5-n-atlas-white-matte.webp`), so adding a picture is dropping in a file.
  */
 internal object CarPictures {
     private const val DIR = "cars"
@@ -87,9 +86,8 @@ internal object CarPictures {
 }
 
 /**
- * The bundled picture that is this car, or null when its model or its colour is not known well enough to say: the group is
- * found as [CarPictures.groupFor] does it and the colour must match a picture's colour (whole name, or one inside the other, a
- * plain colour preferred over its matte twin unless the car says matte). Wrong paint is worse than none, so no guess is made.
+ * The bundled picture of this car, or null unless model and colour are known well enough (whole or contained colour
+ * name; plain preferred over matte unless the car says matte). Wrong paint is worse than none, so no guess is made.
  */
 internal fun matchCarPicture(model: String, name: String, colour: String?, pictures: List<CarPicture>): CarPicture? {
     fun squash(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
@@ -117,8 +115,7 @@ internal fun matchCarPicture(model: String, name: String, colour: String?, pictu
         }
     val best = scored.maxOfOrNull { it.second } ?: return null
     val top = scored.filter { it.second == best }
-    // A loose match must be the only one: two different paints that fit equally (a bare "BLUE" on a model with two blues) means
-    // the account has not said which.
+    // A loose match must be unique: two paints fitting equally (a bare "BLUE") means the account has not said which.
     if (best < 4 && top.map { it.first.colour }.distinct().size > 1) return null
     return top.maxWithOrNull(compareBy<Triple<CarPicture, Int, Int>> { it.third }.thenBy { if (wantsMatte == it.first.colour.endsWith("Matte")) 1 else 0 })?.first
 }
@@ -191,10 +188,7 @@ private fun CarPictureGrid(
     }
 }
 
-/**
- * A car's photo in the shared [PhotoTile]: the picture from the car's photo URL, or the car glyph without one. The map's pins, cluster
- * chips and off-screen pointers all show a car this way.
- */
+/** A car's photo in the shared [PhotoTile], or the car glyph without one; used by map pins, cluster chips and pointers. */
 @Composable
 internal fun CarPhotoTile(
     photo: String?,

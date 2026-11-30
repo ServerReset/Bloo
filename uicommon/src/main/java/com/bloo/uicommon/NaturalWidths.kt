@@ -10,15 +10,14 @@ import androidx.compose.ui.unit.Density
  */
 class NaturalWidths {
     /**
-     * The per-line choice of which members show only their symbol, made from a resting pass and reused
-     * through every press (so a press can never add or drop a label); made again when the room changes.
+     * Per-line choice of symbol-only members, made on a resting pass and reused through every press so
+     * a press can never add or drop a label.
      */
     val decided = HashMap<Int, BooleanArray>()
 
     /**
-     * The standalone button's own single resting width, cached from its last resting measure. Only
-     * [SafeExpansiveButton]'s non-group path uses this; the group derives its widths from
-     * intrinsics instead ([content]/[compact]) and needs no measured cache at all.
+     * The standalone button's cached resting width ([SafeExpansiveButton]'s non-group path only; the
+     * group uses intrinsics).
      */
     var widths: IntArray? = null
 
@@ -36,9 +35,8 @@ class NaturalWidths {
 data class ExpressiveGroupData(
     val pressFraction: () -> Float,
     /**
-     * Share of the row's leftover space this member takes, 0 to opt out. The group's own answer to
-     * Modifier.weight, which cannot reach it: weight is RowScope parent data read by a Row's
-     * measure policy, and a child of this group is not a child of a Row.
+     * Share of the row's leftover space this member takes, 0 to opt out. Replaces Modifier.weight,
+     * which is RowScope parent data and cannot reach a child of this group.
      */
     val weight: Float,
 ) : ParentDataModifier {
@@ -46,9 +44,8 @@ data class ExpressiveGroupData(
 }
 
 /**
- * A [ExpressiveGroupData.weight] meaning "take spare room in proportion to my own label width". The
- * default for every labelled button ([MorphTextButton], [MorphActionButton]); icon-only buttons
- * keep 0 and therefore their size.
+ * [ExpressiveGroupData.weight] meaning "take spare room in proportion to my label width": the default
+ * for labelled buttons; icon-only buttons keep 0.
  */
 const val GroupWeightProportional = -1f
 

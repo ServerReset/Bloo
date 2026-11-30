@@ -19,14 +19,13 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.MapTiles
 
 /*
- * The app's one map. Every screen references this controller to open, select and dismiss the map; the map itself is drawn once, by
- * [CentralMapHost] at the root of the app, above the status bar's blur.
+ * The app's one map: screens use this controller to open, select and dismiss it; [CentralMapHost] draws it once at
+ * the app root, above the status bar's blur.
  */
 
 /**
- * One Location card's place for the map: where its map slot is on screen, and how to scroll it into view. A car can be on screen in more
- * than one card at a time (the garage pager can compose the same car on two pages while it moves), so each card holds its own slot and the
- * map picks the one that is actually on screen (see [CentralMap.cardBounds]).
+ * One Location card's map slot and how to scroll it into view. The pager can compose the same car twice, so each card
+ * holds its own slot and the map picks the one on screen (see [CentralMap.cardBounds]).
  */
 internal class MapCardSlot(val vin: String) {
     /** The card's map slot, in screen coordinates. Written by the card as it is laid out. */
@@ -40,13 +39,11 @@ internal class MapCardSlot(val vin: String) {
 internal val LocalPageScroll = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.foundation.ScrollState?> { null }
 
 /**
- * The garage's one map. A single [mapState] and a single map instance serve every car: the map is anchored on the car it was opened for
- * ([vin]), and every other car is an icon at its own place relative to that anchor. It is drawn only by [CentralMapHost]: closed, at the
- * Location card of the car the garage is on ([homeVin]); open, grown to the full screen.
+ * The garage's one map: a single [mapState] anchored on the car it was opened for ([vin]), other cars as icons around
+ * it. Drawn only by [CentralMapHost]: closed, in [homeVin]'s Location card; open, full screen.
  *
- * There is ONE car the app is on: the garage's current car ([currentVin]). The map's bar always shows that car, a swipe on the bar or a tap
- * on a pin changes it (through [select], which moves the garage too), and the map closes onto that car's card. Nothing else keeps its own
- * idea of "the selected car", so the bar, the garage and the close can never disagree.
+ * The garage's [currentVin] is the one selected car: the bar shows it, [select] changes it (moving the garage too),
+ * and the map closes onto its card, so nothing can disagree about "the selected car".
  */
 internal class CentralMap {
     /** The map's pan and zoom: the one state every view of the map uses. */
@@ -68,10 +65,8 @@ internal class CentralMap {
     private var openedTop: Float? = null
 
     /**
-     * Scrolls [car]'s page so its Location card sits where the card the map opened from was, so closing the map lands where it came
-     * from whichever car it closes onto: the same place on screen, however far down that car's card is on its own page. Waits for the
-     * card to be on screen across (its page may still be arriving behind the map), up to a moment. A page too short to scroll that far
-     * stops at its end; the close then lands on the card where it really is.
+     * Scrolls [car]'s page so its Location card sits where the opening card was, so closing lands where it came from.
+     * Waits briefly for the card to arrive on screen; a page too short to scroll that far stops at its end.
      */
     suspend fun alignCard(car: String) {
         val target = openedTop ?: return
@@ -160,9 +155,8 @@ internal class CentralMap {
     }
 
     /**
-     * Opens the map on [vin], showing that car in the bar. A map already open is not switched under the person. The garage is not moved:
-     * the map grows out of this car's card, which must stay where it is while it does (on a wide screen it can be any column, not only
-     * the first). The garage moves once a swipe or a pin tap chooses another car.
+     * Opens the map on [vin]; an already open map is not switched. The garage does not move, since the map grows out of
+     * this card (any column on a wide screen); it moves once a swipe or pin tap picks another car.
      */
     fun open(vin: String) {
         if (this.vin != null) return
@@ -175,10 +169,7 @@ internal class CentralMap {
         homeVin = vin
     }
 
-    /**
-     * Makes [car] the app's car: the garage moves to it, the bar shows it, and an open map glides to centre it. The one place the car
-     * changes, for a bar swipe and a pin tap alike.
-     */
+    /** Makes [car] the app's car (garage moves, bar shows it, open map glides to it): the one place the car changes. */
     fun select(car: String, glide: Boolean = true) {
         currentVin = car
         if (vin == null) homeVin = car
@@ -217,9 +208,7 @@ internal class CentralMap {
     @Composable
     fun CardContent(modifier: Modifier, inputs: MapInputs) {
         val own = rememberCarMapState()
-        // The card shows the big map's view exactly: its zoom and pinch scale, and its pan offset to the card's own car. The big map's
-        // view centres on the anchor (plus its pan); a card centred on its own car needs the same centre, so its pan is that offset.
-        // Kept in step on every change, so closing onto the card is no cut, and the card's copy under the big map is the same picture.
+        // The card mirrors the big map's zoom, scale and pan offset to its own car, kept in step so closing onto it is no cut.
         val cardCar by rememberUpdatedState(inputs.location)
         LaunchedEffect(own) {
             snapshotFlow {
@@ -277,10 +266,7 @@ internal fun panBetween(from: GeoLocation, to: GeoLocation, zoom: Int): Pair<Flo
     return tx to ty
 }
 
-/**
- * Eases the map's pan to a point over [GlideMs]. A plain animator on the main thread: a coroutine on Dispatchers.Main has no frame clock,
- * and crashed the app on the first tap.
- */
+/** Eases the map's pan over [GlideMs] with a main-thread animator: a Dispatchers.Main coroutine has no frame clock and crashes. */
 internal class MapGlide(private val state: CarMapState) {
     private var animator: android.animation.ValueAnimator? = null
 

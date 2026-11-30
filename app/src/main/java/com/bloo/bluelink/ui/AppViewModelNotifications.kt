@@ -12,21 +12,17 @@ import com.bloo.bluelink.wear.PhoneWatchSyncService
 import com.bloo.bluelink.work.LiveChargePollWorker
 import kotlinx.coroutines.launch
 
-// --- Notification preference setters (extracted from AppViewModel) --
+// --- Notification preference setters --
 
-// Simple notification-preference setters: each just fires a coroutine that writes one field to
-// SettingsStore's DataStore.
-
+// Each fires a coroutine that writes one SettingsStore field.
 
 
 
 
 
 
-/**
- * Turning the live charging bar off clears anything already posted at once, and kills the poll
- * chain, rather than leaving both to linger until they happen to notice the setting changed.
- */
+
+/** Turning the live charging bar off clears anything posted and kills the poll chain at once. */
 fun AppViewModel.setNotifyCharging(v: Boolean) = viewModelScope.launch {
     settingsStore.setNotifyCharging(v)
     PhoneWatchSyncService.pushNow(getApplication())

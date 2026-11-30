@@ -5,11 +5,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The app's vertical rhythm: one base unit that every gap and inset is a multiple of, scaled at half
- * the display scale. Provided by the theme, read through [LocalSpaceScale].
- *
- * Here rather than in the app because the button system is built on it, and the button system is now
- * shared. Nothing about the numbers changed; only where they are declared.
+ * The app's vertical rhythm: one base unit every gap and inset is a multiple of, scaled at half the
+ * display scale. Provided by the theme, read through [LocalSpaceScale].
  */
 
 val LocalSpaceScale = androidx.compose.runtime.compositionLocalOf { 1f }

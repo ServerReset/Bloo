@@ -21,9 +21,8 @@ import androidx.compose.ui.unit.dp
 private val ActivationKeys = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
 
 /**
- * Makes a custom-drawn control reachable and usable from a keyboard: it takes focus (Tab, arrow keys), shows a [ringColor] ring in
- * [shape] while it has it, and [onActivate] runs on Enter or Space. For controls whose touch handling is a gesture rather than a
- * `clickable` (which already does all of this), so they were silently skipped by the keyboard.
+ * Makes a custom-drawn control keyboard-usable: focusable, a [ringColor] ring in [shape] while focused, and
+ * [onActivate] on Enter or Space. For gesture-driven controls, which `clickable` doesn't cover.
  */
 @Composable
 fun Modifier.keyboardActivate(shape: Shape, ringColor: Color, enabled: Boolean = true, onActivate: () -> Unit): Modifier {

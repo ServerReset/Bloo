@@ -22,32 +22,17 @@ data class WorkflowRun(
     val htmlUrl: String,
     val displayTitle: String? = null,
     val phoneApkUrl: String? = null,
-    /**
-     * The release's markdown body -- install steps + generated changelog (see android.yml's
-     * "Publish build" step), shown as this build's patch notes in the update tile. Null for a
-     * release with no body.
-     */
+    /** The release's changelog (see android.yml's "Publish build" step), shown as patch notes. */
     val releaseNotes: String? = null,
-    /**
-     * The same release's WATCH APK asset URL, so a paired watch can be offered its update from the
-     * phone. Null when the release carries no watch asset -- an older release, or a watch build
-     * that failed to upload.
-     */
+    /** The same release's watch APK URL, offered to a paired watch; null when the release has none. */
     val watchApkUrl: String? = null,
 )
 
-/**
- * The one canonical user-facing build label, so every surface (phone Settings, update tile) shows
- * the version the same way - based on the GitHub Actions run number baked in at CI build time
- * (BuildConfig.BUILD_RUN_NUMBER).
- */
+/** The one user-facing build label, from the CI run number (BuildConfig.BUILD_RUN_NUMBER). */
 fun buildLabel(runNumber: Int, branch: String = ""): String {
     val base = if (runNumber <= 0) "dev build" else "build $runNumber"
     val b = branch.trim()
-    // Suppress the "· branch" suffix for the mainline the app actually builds from
-    // (DEFAULT_BRANCH), not just literal main/master - otherwise every ordinary CI build shows its
-    // internal branch name as the user-facing version, and disagrees with the update tile (which
-    // passes no branch).
+    // No "· branch" suffix for the mainline (DEFAULT_BRANCH too), matching the update tile.
     return if (b.isEmpty() || b == "main" || b == "master" || b == UpdateApi.DEFAULT_BRANCH) base else "$base · $b"
 }
 
@@ -64,23 +49,15 @@ object UpdateApi {
     /** The branch new builds land on - see UpdateChecker. */
     const val DEFAULT_BRANCH = "claude/great-faraday-QuX3x"
 
-    /**
-     * The GitHub Releases page - a manual "second source" the user can open in a browser to grab an
-     * APK directly, independent of the in-app checker.
-     */
+    /** The GitHub Releases page, a manual fallback to the in-app checker. */
     const val RELEASES_URL = "https://github.com/$OWNER/$REPO/releases"
 
     private val json = BlooLenientJson
 
-    // Short bounded timeouts: an update check should fail fast, not hold a screen. See
-    // ApiHttp.shortTimeoutClient.
+    // Short timeouts: an update check should fail fast.
     private val client: OkHttpClient = ApiHttp.shortTimeoutClient()
 
-    /**
-     * One file attached to a GitHub Release. [name] is matched against the known phone asset
-     * filename (see [PHONE_ASSET_NAME]) to pick out just the APK from whatever else a release might
-     * have attached.
-     */
+    /** One file attached to a GitHub Release, matched by [name]. */
     @Serializable
     private data class ReleaseAsset(
         val name: String = "",
@@ -93,10 +70,7 @@ object UpdateApi {
         val ready: Boolean get() = state == "uploaded" && size > 0 && browserDownloadUrl.isNotBlank()
     }
 
-    /**
-     * Minimal slice of GitHub's Release API response - only the fields this update flow actually
-     * reads out of what's normally a much larger payload (ignoreUnknownKeys drops everything else).
-     */
+    /** The fields read from GitHub's Release API response. */
     @Serializable
     private data class ReleaseResponse(
         @SerialName("tag_name") val tagName: String = "",
@@ -108,13 +82,7 @@ object UpdateApi {
         val assets: List<ReleaseAsset> = emptyList(),
     )
 
-    /**
-     * The latest published build release (from an ordinary push), or null on any failure.
-     *
-     * Takes no branch, deliberately. It used to: the parameter implied this was scoped to the build's
-     * own branch, and it never was -- the body reads the repository's RELEASES, which are not
-     * branch-scoped at all. A caller passing a branch was reading a promise the code did not keep.
-     */
+    /** The latest published build release, or null on any failure. Takes no branch: releases are not branch-scoped. */
     suspend fun fetchLatestSuccessfulRun(): WorkflowRun? = withContext(Dispatchers.IO) {
         suspendRunCatching {
             val url = "https://api.github.com/repos/$OWNER/$REPO/releases"
@@ -135,18 +103,10 @@ object UpdateApi {
         }.getOrNull()
     }
 
-    /**
-     * The newest finished build in a GitHub releases list ([body] is the API's JSON), or null. Pure, so the
-     * selection rules are tested: published, a "build-N" tag, a completely uploaded phone APK, and the HIGHEST N.
-     */
+    /** The newest finished build in a releases list: published, a "build-N" tag, a fully uploaded phone APK, highest N. */
     internal fun latestRunFrom(body: String): WorkflowRun? {
         val releases = json.decodeFromString(ListSerializer(ReleaseResponse.serializer()), body)
-        // "build-<N>" tags from the rolling per-push release; skips drafts and anything from the separate tagged
-        // "vN" release job, which doesn't follow this naming convention at all.
-        // Only a FINISHED release counts: published (not a draft or prerelease -- CI publishes it after the build and
-        // tests pass) and carrying a completely uploaded phone APK. A release that is still uploading is skipped in
-        // favour of the previous finished one. The HIGHEST build among them, not whichever the list happens to return
-        // first: overlapping runs can publish out of order, and the first-listed release can be the older build.
+        // Skips "vN" releases, drafts, prereleases and still-uploading APKs. Highest N, since overlapping runs publish out of order.
         val release = releases.filter { r ->
             !r.draft && !r.prerelease && r.tagName.startsWith("build-") &&
                 r.assets.any { it.name == PHONE_ASSET_NAME && it.ready }
@@ -163,10 +123,7 @@ object UpdateApi {
         )
     }
 
-    // The update tile already shows its own dedicated install-steps card, so showing the release
-    // body verbatim under "What's new" would duplicate those same 3 steps together with a raw,
-    // unrendered "###" markdown header -- only the changelog after the marker is what that section
-    // actually needs.
+    // Only the changelog after this marker: the tile shows install steps on its own.
     private const val CHANGELOG_MARKER = "### What's changed"
 
     private fun extractChangelog(body: String?): String? {
@@ -182,16 +139,12 @@ object UpdateApi {
             .takeIf { it.isNotBlank() }
     }
 
-    // A multi-MB download needs real headroom -- the 20s readTimeout on the metadata client above
-    // is tuned for a small JSON response, not a whole APK over a slow connection.
+    // A whole APK over a slow connection needs more than the metadata client's read timeout.
     private val downloadClient: OkHttpClient = client.newBuilder()
         .readTimeout(5, TimeUnit.MINUTES)
         .build()
 
-    /**
-     * Streams [url] to [destination], reporting 0-1 progress as bytes land (skipped/left at 0 if
-     * the server doesn't report Content-Length). Returns true only once the file is fully written.
-     */
+    /** Streams [url] to [destination] with 0-1 progress (when Content-Length is known); true only once fully written. */
     suspend fun downloadApk(url: String, destination: File, onProgress: (Float) -> Unit): Boolean =
         withContext(Dispatchers.IO) {
             suspendRunCatching {
@@ -201,9 +154,7 @@ object UpdateApi {
                     val responseBody = resp.body
                     val total = responseBody.contentLength()
                     destination.parentFile?.mkdirs()
-                    // Write to a temp file first -- a failed/cancelled download overwriting the
-                    // previous good APK in place would leave a truncated, uninstallable file behind
-                    // with no way to tell it apart from a real one.
+                    // Temp file first, so a failed download never leaves a truncated APK in place.
                     val tmp = File(destination.parentFile, "${destination.name}.tmp")
                     responseBody.byteStream().use { input ->
                         tmp.outputStream().use { output ->
@@ -218,8 +169,7 @@ object UpdateApi {
                             }
                         }
                     }
-                    // A 200 that is not the APK (a proxy's error page, a captive portal) or a short read must not be
-                    // staged as ready: check it is a zip (APKs start "PK") and, when the server said how long, complete.
+                    // A 200 that isn't the APK (captive portal) or a short read must not be staged: check "PK" and length.
                     val complete = (total <= 0 || tmp.length() == total) &&
                         tmp.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
                     if (!complete) {
@@ -232,11 +182,7 @@ object UpdateApi {
         }
 }
 
-/**
- * Hand an already-downloaded APK to the system package installer, returning whether the installer
- * actually launched. A content:// URI through FileProvider, never file://, which modern Android
- * rejects outright with FileUriExposedException.
- */
+/** Hand a downloaded APK to the installer via a FileProvider content:// URI; returns whether it launched. */
 fun installDownloadedApk(context: Context, apk: File): Boolean = runCatching {
     if (!context.packageManager.canRequestPackageInstalls()) {
         val settingsIntent = Intent(
@@ -244,8 +190,7 @@ fun installDownloadedApk(context: Context, apk: File): Boolean = runCatching {
             "package:${context.packageName}".toUri(),
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(settingsIntent)
-        // False: the installer did NOT launch, only the settings page. Returning success here made every caller's
-        // "allow installing apps, then tap again" branch dead code, so the user was left on that page with no word.
+        // False: only the settings page opened, so callers show their "allow, then tap again" hint.
         return@runCatching false
     }
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apk)
@@ -257,16 +202,9 @@ fun installDownloadedApk(context: Context, apk: File): Boolean = runCatching {
     true
 }.getOrDefault(false)
 
-/**
- * Only the pure predicates live here -- the caller keeps its own store reads/writes, its own
- * debounce interval, `setLastCheckedAt` timing, and its own result mapping.
- */
+/** The pure update-check predicates; callers keep their own storage and result mapping. */
 object UpdateGate {
-    /**
-     * Whether an update check should short-circuit without hitting the network: an unstamped local
-     * build (nothing to compare against), or -- unless [force] -- a check within [minIntervalMs] of
-     * the last, or an active snooze window.
-     */
+    /** Skip the check for an unstamped build, or (unless [force]) a recent check or an active snooze. */
     fun shouldSkipCheck(
         buildRunNumber: Int,
         force: Boolean,
@@ -275,14 +213,12 @@ object UpdateGate {
         snoozeUntil: Long,
         minIntervalMs: Long,
     ): Boolean {
-        // Nothing to compare against: a build not stamped by CI has no run number.
         if (buildRunNumber <= 0) return true
         if (force) return false
 
         if (withinWindow(now, lastCheckedAt, minIntervalMs)) return true
 
-        // Same reasoning for the snooze, with the bound expressed as "no snooze anyone can set
-        // reaches further out than this".
+        // A snooze further out than anyone can set (clock change) is ignored.
         if (now < snoozeUntil && snoozeUntil - now <= UPDATE_SNOOZE_MS) return true
 
         return false

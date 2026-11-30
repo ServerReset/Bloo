@@ -21,7 +21,7 @@ import com.bloo.bluelink.data.BootReauthNotice
 import com.bloo.bluelink.widget.BlooWidgetUpdater
 import kotlinx.coroutines.withContext
 
-// --- Lock timing and the biometric lock (extracted from AppViewModel) --
+// --- Lock timing and the biometric lock --
 
 /** Fix a wrong/locked service PIN without re-entering the whole account. */
 fun AppViewModel.updatePin(brand: Brand, pin: String) {
@@ -36,8 +36,7 @@ fun AppViewModel.updatePin(brand: Brand, pin: String) {
 
 /** The phone's lock (or the lock screen's own credential) has been passed: the app opens. */
 fun AppViewModel.unlocked() {
-    // Passing the lock from the sign-in screen (lockToLogin set addingAccount) must also leave that screen: Screens
-    // shows Login while addingAccount is set, so without clearing it the fingerprint unlocked and stayed on Login.
+    // Passing the lock from the sign-in screen must also leave it: Screens shows Login while addingAccount is set.
     _state.update { it.copy(locked = false, lockedToLogin = false, addingAccount = if (it.lockedToLogin) false else it.addingAccount) }
     // A launcher shortcut that arrived while the lock was up waits for this moment (see tryRunPendingShortcut).
     tryRunPendingShortcut()
@@ -60,16 +59,10 @@ fun AppViewModel.unlocked() {
     }
 }
 
-/**
- * From the lock overlay, back out to the login screen. Sets lockedToLogin so Cancel on the login
- * form re-locks instead of bypassing auth.
- */
+/** From the lock overlay, back out to login; lockedToLogin makes Cancel there re-lock instead of bypassing auth. */
 fun AppViewModel.lockToLogin() = _state.update { it.copy(locked = false, addingAccount = true, lockedToLogin = true) }
 
-/**
- * Persist how long after backgrounding the app should re-lock (see [maybeRelock], which reads this
- * back out of [SettingsStore] on the next foreground).
- */
+/** Persists how long after backgrounding the app re-locks (read back by [maybeRelock]). */
 fun AppViewModel.setLockTiming(value: LockTiming) {
     persist { setLockTiming(value) }
 }
@@ -81,13 +74,11 @@ fun AppViewModel.setLockTiming(value: LockTiming) {
 internal suspend fun AppViewModel.relockIfDue(backgroundedAtMs: Long, screenTurnedOff: Boolean) {
     if (_state.value.locked) return
     val a = settingsStore.appearance.first()
-    // The app lock re-arms when it is on and the device has a lock to unlock with: the device's own lock is the
-    // only unlock now (there is no app PIN).
+    // Re-arms when the lock is on and the device has a lock to unlock with (there is no app PIN).
     val armed = withContext(Dispatchers.IO) { a.biometricLock && canUseBiometrics() }
     if (!armed) return
     val elapsed = System.currentTimeMillis() - backgroundedAtMs
-    // See LockTiming.wireKey (exhaustive, so a new enum value must be mapped) and
-    // shouldRelockAfter's own doc for the legacy wire keys it still honours.
+    // See LockTiming.wireKey (exhaustive) and shouldRelockAfter for the legacy wire keys it honours.
     if (shouldRelockAfter(elapsed, a.lockTiming.wireKey, screenTurnedOff)) _state.update { it.copy(locked = true) }
 }
 
@@ -101,30 +92,20 @@ fun AppViewModel.maybeRelock(backgroundedAtMs: Long, screenTurnedOff: Boolean = 
     }
 }
 
-/**
- * Whether the device currently has usable biometrics (biometric/face) enrolled -- gates whether
- * [UiState.locked] / [maybeRelock] can ever apply, since there's nothing to authenticate against
- * otherwise.
- */
+/** Whether usable biometrics are enrolled; without them [UiState.locked] can never apply. */
 fun AppViewModel.canUseBiometrics(): Boolean =
     BiometricManager.from(getApplication())
         .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) ==
         BiometricManager.BIOMETRIC_SUCCESS
 
-/**
- * Turn the biometric app-lock on/off in Settings. Persists only -- the actual locking/unlocking
- * flow is driven separately by [maybeRelock] and [unlocked] reading this flag back out on each
- * foreground.
- */
+/** Persists the biometric app-lock switch; locking itself is driven by [maybeRelock] and [unlocked]. */
 fun AppViewModel.setBiometricLock(enabled: Boolean) {
     persist { setBiometricLock(enabled) }
 }
 
 /**
- * The sign-in step after a phone restart. Biometrics are not offered before it: the account details are typed on the form and must
- * match a stored account (checked on the phone, nothing is sent anywhere). Then ONE prompt, and only when there is something to unlock:
- * it unseals the sign-in secrets (it takes only what their key accepts, a strong biometric or the phone's own lock) and it is also this
- * sign-in's app lock, so nothing asks again after it. It used to take two: one for the secrets and another for the app lock.
+ * The sign-in after a phone restart: details typed on the form must match a stored account (checked locally), then
+ * one prompt, only if needed, that both unseals the sign-in secrets and serves as this sign-in's app lock.
  */
 fun AppViewModel.reauthAfterRestart(
     username: String,

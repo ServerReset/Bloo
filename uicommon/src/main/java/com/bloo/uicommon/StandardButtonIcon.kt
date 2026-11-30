@@ -60,8 +60,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.MaterialTheme
 
 /**
- * The standard glyph for a button label, keyed on the user-facing string so one decision ("Copy
- * takes the copy glyph") lives in one place.
+ * The standard glyph for a button label, keyed on the user-facing string so each choice lives in one place.
  */
 fun standardButtonIcon(label: String): ImageVector? = when (label) {
     // Dismissive
@@ -110,9 +109,8 @@ private fun MorphButtonGlyph(icon: ImageVector, pending: Boolean, iconSize: Dp, 
         LoadingIndicator(Modifier.size(iconSize))
     } else {
         val angle = rememberSpinAngle(spinning)
-        // The glyph cross-fades when it changes (lock to unlock, play to stop); the spin is on the
-        // wrapper, in the draw phase: `angle` loops `while (true)` while pending, so reading it
-        // through Modifier.rotate() recomposed the Icon on EVERY FRAME for as long as it ran.
+        // The glyph cross-fades when it changes; the spin is applied in the draw phase, since reading
+        // the looping `angle` through Modifier.rotate() recomposed the Icon every frame.
         androidx.compose.animation.Crossfade(
             targetState = icon,
             modifier = Modifier.size(iconSize).graphicsLayer { rotationZ = angle.value },
@@ -128,9 +126,8 @@ private fun MorphButtonGlyph(icon: ImageVector, pending: Boolean, iconSize: Dp, 
 val ButtonIconGap = 8.dp
 
 /**
- * A button's glyph and label as one layout that drops the label when it lacks room, the app's fit
- * rule. Intrinsics carry the contract: maxIntrinsicWidth is glyph + gap + label, minIntrinsicWidth
- * the glyph alone.
+ * A button's glyph and label as one layout that drops the label when it lacks room. maxIntrinsicWidth
+ * is glyph + gap + label, minIntrinsicWidth the glyph alone.
  */
 @Composable
 fun MorphButtonLabel(
@@ -140,9 +137,8 @@ fun MorphButtonLabel(
     iconSize: Dp = ButtonIconSize,
     spinning: Boolean = false,
     /**
-     * The label's type. A parameter rather than the constant because the same label layout is used by
-     * surfaces with their own type scale -- the watch has one, and a phone-sized button label is far
-     * too large on a 227dp face. Default unchanged, so no call site moves.
+     * The label's type: a parameter because the watch has its own type scale (a phone label is far
+     * too large on a 227dp face).
      */
     style: TextStyle = ButtonLabelStyle,
 ) {
@@ -155,8 +151,7 @@ fun MorphButtonLabel(
     Layout(
         content = {
             MorphButtonGlyph(icon, pending, iconSize, spinning)
-            // The label crossfades when its text changes, so a button that says "Update" then "Install" does not snap.
-            // The one button label style, shared with MorphTextButton.
+            // The label crossfades when its text changes, so "Update" to "Install" does not snap.
             AnimatedContent(
                 targetState = label,
                 transitionSpec = {
@@ -180,9 +175,8 @@ fun MorphButtonLabel(
                     val gapPx = gap.roundToPx()
                     val free = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity, minHeight = 0)
                     val glyph = measurables[0].measure(free)
-                    // Measure the label unbounded under the same `free` constraints so Compose
-                    // caches its layout; maxIntrinsicWidth() re-laid it out every frame of a
-                    // button-group press.
+                    // Measure the label under the same `free` constraints so Compose caches its layout;
+                    // maxIntrinsicWidth() re-laid it out every frame of a group press.
                     val text = measurables[1].measure(free)
                     // Whole label or no label -- anything in between is a truncated word.
                     if (constraints.maxWidth < glyph.width + gapPx + text.width) {

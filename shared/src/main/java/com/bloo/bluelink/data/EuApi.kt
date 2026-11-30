@@ -21,11 +21,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 
 
-/**
- * Client for Hyundai, Kia and Genesis Europe on the CCAPI platform ("CCS2" - E-GMP / 2023+ cars). One
- * shared API shape that Kia Connect EU and Genesis EU also ride, like the three Canada brands share
- * [CanadaApi]; what differs per brand lives in [EuBrandConfig].
- */
+/** Client for Hyundai, Kia and Genesis Europe on CCAPI ("CCS2"); per-brand differences live in [EuBrandConfig]. */
 class EuApi(internal val brand: Brand) {
     init {
         require(brand.isEurope) { "EuApi requires a Europe brand, got $brand" }
@@ -47,11 +43,8 @@ class EuApi(internal val brand: Brand) {
     internal val loginFormHost get() = config.loginFormHost
 
     // --- OneApp/CCI login ---------------------------------------------------
-    // The brands' WAF blocks the LEGACY IDPConnect authorize by client_id, so the old
-    // sign-in returns 403. The OneApp client_id is NOT on the block list; its authorize
-    // succeeds, and the resulting code is exchanged at cci-api-eu.<brand>.com for a CCI
-    // token set, then token-exchanged for a CCS token the legacy ccapi endpoints
-    // still accept. Ported from hyundai_kia_connect_api KiaUvoApiEU._login_with_password_cci.
+    // The WAF 403s the legacy IDPConnect client_id; the OneApp one's code is exchanged at cci-api-eu.<brand>.com,
+    // then token-exchanged for a CCS token ccapi accepts. Ported from KiaUvoApiEU._login_with_password_cci.
     internal val oneAppClientId get() = config.oneAppClientId
     internal val oneAppRedirectUri get() = config.oneAppRedirectUri
     internal val cciApiUrl get() = config.cciApiUrl
@@ -71,16 +64,12 @@ class EuApi(internal val brand: Brand) {
         /** A fresh device id (persisted; the ccsp-device-id is derived per login). */
         fun newDeviceId(): String = UUID.randomUUID().toString()
 
-        // Force-refresh polling: the car reports asynchronously (~20s live), so poll /latest this
-        // many times at this interval (≈20s cap) waiting for the snapshot timestamp to advance.
-        // Kept small for EU's strict rate limits.
+        // Force refresh polls /latest (≈20s cap) until the timestamp advances; small for EU's strict rate limits.
         private const val REFRESH_POLLS = 5
         private const val REFRESH_POLL_INTERVAL_MS = 4000L
 
-        // Same config as the shared parser -- see [ApiHttp.json].
         private val sharedJson = ApiHttp.json
 
-        // The one shared OkHttp stack -- see [ApiHttp].
         internal val sharedClient: OkHttpClient get() = ApiHttp.client
     }
 
@@ -109,18 +98,12 @@ class EuApi(internal val brand: Brand) {
     /** [apiHeaders] plus the bearer access token, device id and CCS2-support flag. */
     internal fun Request.Builder.authHeaders(session: EuSession, ccs2: Int): Request.Builder =
         apiHeaders()
-            // Strip any prefix a stored session may still carry from the old CCI bug, so an existing
-            // login is corrected on its first call instead of needing a re-login ("Bearer Bearer ..."
-            // is rejected with a 403).
+            // Stored sessions may already carry "Bearer "; doubled, it 403s.
             .header("Authorization", "Bearer " + session.token.removePrefix("Bearer ").trim())
             .header("ccsp-device-id", session.deviceId)
             .header("Ccuccs2protocolsupport", ccs2.toString())
 
-    /**
-     * [authHeaders] with the PIN-derived control token in both Authorization and AuthorizationCCSP
-     * - CCS2 control endpoints authenticate on the control token, not the plain access token.
-     * [controlToken] already carries "Bearer ".
-     */
+    /** [authHeaders] with the PIN-derived control token (already "Bearer ...") in Authorization and AuthorizationCCSP. */
     internal fun Request.Builder.commandHeaders(session: EuSession, ccs2: Int, controlToken: String): Request.Builder =
         authHeaders(session, ccs2)
             .header("Authorization", controlToken)
@@ -128,12 +111,7 @@ class EuApi(internal val brand: Brand) {
 
     // --- Auth ----------------------------------------------------------------
 
-    /**
-     * Registers this device with the CCAPI push channel and returns the `ccsp-device-id` all
-     * authenticated calls carry. Bloo doesn't use CCAPI push - it only needs the device id the
-     * register call mints from a generated push registration id. Ported from
-     * KiaUvoApiEU._get_device_id (no auth token).
-     */
+    /** Registers for CCAPI push only to mint the `ccsp-device-id`; ported from KiaUvoApiEU._get_device_id. */
     suspend fun register(): String = withContext(Dispatchers.IO) {
         val body = buildJsonObject {
             put("pushRegId", UUID.randomUUID().toString().replace("-", "").take(64))
@@ -147,8 +125,7 @@ class EuApi(internal val brand: Brand) {
 
     /** Exchange the refresh token for a fresh access token (no re-login). */
     suspend fun refresh(session: EuSession): EuSession = withContext(Dispatchers.IO) {
-        // A OneApp/CCI session refreshes through the CCI token set, not the legacy OAuth
-        // refresh_token grant (the CCS token can't be refreshed on its own). See [refreshCci].
+        // A OneApp/CCI session refreshes through its CCI tokens; the CCS token can't refresh alone.
         if (session.cci.cciAccessToken != null || session.cci.nonCcsToken != null) return@withContext refreshCci(session)
         val refresh = session.refresh
             ?: throw BlueLinkException("Session expired - please sign in again", code = 401)
@@ -166,13 +143,9 @@ class EuApi(internal val brand: Brand) {
         session.copy(token = access, refresh = root.path("refresh_token").str() ?: refresh)
     }
 
-    /**
-     * Mint the short-lived control token every command needs by verifying the PIN (PUT user/pin).
-     * Not cached here - [EuRepository] caches it and refetches on a 401, like [CanadaRepository]
-     * does with `pAuth`.
-     */
+    /** Mint the short-lived control token by verifying the PIN (PUT user/pin); [EuRepository] caches it. */
     suspend fun controlToken(session: EuSession, pin: String): String = withContext(Dispatchers.IO) {
-        // Hyundai answers a missing or malformed PIN with a bare HTTP 400, which read as an outage.
+        // A malformed PIN gets a bare 400, which reads as an outage.
         val cleanPin = pin.trim()
         if (cleanPin.length != 4 || !cleanPin.all { it.isDigit() }) {
             throw BlueLinkException("Enter your 4-digit ${Brand.shortLabel(brand)} service PIN to send commands")
@@ -182,9 +155,7 @@ class EuApi(internal val brand: Brand) {
         // "pin?token=", with the empty query, exactly as the reference (ApiImplType1._get_control_token) sends it.
         val req = Request.Builder().url(userApi + "pin?token=")
             .header("Content-Type", "application/json")
-            // Strip any prefix a stored session may still carry from the old CCI bug, so an existing
-            // login is corrected on its first call instead of needing a re-login ("Bearer Bearer ..."
-            // is rejected with a 403).
+            // As in authHeaders: never send "Bearer Bearer".
             .header("Authorization", "Bearer " + session.token.removePrefix("Bearer ").trim())
             .header("Host", host)
             .header("Accept-Encoding", "gzip")
@@ -200,10 +171,7 @@ class EuApi(internal val brand: Brand) {
 
     // --- Status / location ---------------------------------------------------
 
-    /**
-     * Latest CCS2 vehicle state (carstatus is on the v1 SPA API; only the ccs2 control commands are
-     * on v2).
-     */
+    /** Latest CCS2 state (carstatus is on v1; only control commands are on v2). */
     suspend fun status(session: EuSession, v: EuVehicleSummary, refresh: Boolean): VehicleStatus? =
         withContext(Dispatchers.IO) {
             val base = spa + "vehicles/${v.id}/ccs2/carstatus"
@@ -225,11 +193,7 @@ class EuApi(internal val brand: Brand) {
             (before ?: readLatest())?.let { parseStatus(it) }
         }
 
-    /**
-     * Last-known parked GPS via the dedicated `/location/park` endpoint (returns
-     * `resMsg.coord.lat/lon`) - the CCS2 carstatus snapshot doesn't reliably carry a position.
-     * Non-rate-limited (parked position), access-token auth.
-     */
+    /** Parked GPS via `/location/park` (carstatus doesn't reliably carry one); not rate-limited. */
     suspend fun location(session: EuSession, v: EuVehicleSummary): GeoLocation? = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(spa + "vehicles/${v.id}/location/park")
             .get().authHeaders(session, v.ccs2).build()
@@ -267,11 +231,7 @@ class EuApi(internal val brand: Brand) {
 
     // --- Plumbing ------------------------------------------------------------
 
-    /**
-     * RSA-PKCS1v1.5-encrypt [password] with the JWK public key ([nB64Url]/[eB64Url] are base64url
-     * modulus/exponent), returning lowercase hex - matching the reference's
-     * `cipher.encrypt(pw).hex()`.
-     */
+    /** RSA-PKCS1v1.5-encrypt [password] with the base64url JWK modulus/exponent, as lowercase hex (as the reference does). */
     internal fun rsaEncryptHex(password: String, nB64Url: String, eB64Url: String): String {
         fun decodeUrl(s: String): ByteArray {
             val padded = s + "=".repeat((4 - s.length % 4) % 4)
@@ -285,12 +245,7 @@ class EuApi(internal val brand: Brand) {
         return cipher.doFinal(password.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
     }
 
-    /**
-     * Runs [request] on [httpClient] and returns the parsed JSON body. Throws on non-2xx (401 ->
-     * [EuRepository] refreshes + retries) and on an in-band `retCode == "F"` error. The failing
-     * method+path is included in the message. See [ResponseFraming]: GET-only retry on a fresh
-     * connection for an unframable body.
-     */
+    /** Runs [request] and returns parsed JSON; throws on non-2xx or in-band `retCode == "F"` (expiry maps to 401). */
     internal fun call(request: Request, httpClient: OkHttpClient = this.client): JsonElement =
         ResponseFraming.retryOnceOnFreshConnection(request) { rawCall(it, httpClient) }
 
@@ -300,24 +255,17 @@ class EuApi(internal val brand: Brand) {
             val root = if (text.isBlank()) JsonObject(emptyMap())
             else runCatching { json.parseToJsonElement(text) }.getOrNull() ?: JsonObject(emptyMap())
             val where = "${request.method} ${request.url.encodedPath}"
-            // In-band CCAPI status (resCode/resMsg) can accompany EITHER a 2xx or a 4xx HTTP
-            // status. Codes from the reference's _check_response_for_errors.
+            // In-band resCode/resMsg can come with a 2xx or 4xx; codes from the reference's _check_response_for_errors.
             val resCode = root.path("resCode").str()
             val resMsg = root.path("resMsg").str()
 
-            // 4004 "Duplicate request": an identical command is already being processed server-side
-            // (e.g. a command fired right after a refresh, or a double-tap) - the request DID land,
-            // so treat it as an accepted no-op whatever the HTTP status, and never retry (that just
-            // duplicates again).
+            // 4004 "Duplicate request": the command already landed, so accept it and never retry.
             if (resCode == "4004") {
                 AppLog.log("$where: duplicate request - already accepted, ignoring")
                 return@use root
             }
 
-            // Only genuine token/device expiry retries (mapped to 401). 7501 = auth, 4002 = bad
-            // deviceId, or an explicit "token expired" message. A plain HTTP 401 counts too.
-            // Everything else is a terminal error (no retry) - notably we do NOT treat a bare 403
-            // as retryable.
+            // Only expiry retries (as 401): 7501 auth, 4002 bad deviceId, "token expired", or HTTP 401. A bare 403 is terminal.
             val expired = resp.code == 401 || resCode == "7501" || resCode == "4002" ||
                 (resMsg?.contains("token", true) == true && resMsg.contains("expired", true))
 
@@ -335,12 +283,8 @@ class EuApi(internal val brand: Brand) {
         }
 
     /**
-     * Filters the 12V auxiliary battery reading the way the reference project's own
-     * `normalize_battery_soc` does, which this file's raw `.intLoose()` read skipped entirely:
-     * `Electronics.Battery.SensorReliability == 1` means the CCS2 stack is flagging the reading
-     * itself as unreliable (an expected state after a 12V reset or during an ICCU fault on IONIQ 5
-     * / Kia EV, not an error to surface), and a raw value outside 0..100 is a sentinel (255/0xFF,
-     * -1) rather than a real percentage.
+     * 12V reading filtered as the reference's `normalize_battery_soc`: SensorReliability 1 flags it unreliable
+     * (e.g. after a 12V reset), and values outside 0..100 are sentinels.
      */
     internal fun normalizeBattery12V(level: Int?, sensorReliability: Int?): Int? {
         if (sensorReliability == 1) return null

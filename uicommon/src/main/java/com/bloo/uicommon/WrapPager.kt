@@ -14,9 +14,7 @@ fun wrapRealIndex(page: Int, realCount: Int): Int =
     if (realCount <= 1) 0 else ((page % realCount) + realCount) % realCount
 
 /**
- * Pure wrap arithmetic: the nearest virtual page whose real index is [target], without animating a long fly-through across the virtual
- * range. [currentPage] is the page the pager is on, [pageCount] is the pager's total virtual page count, [realCount] is the number of real
- * items.
+ * The nearest virtual page whose real index is [target], avoiding a long fly-through across the virtual range.
  */
 fun wrapPageToward(currentPage: Int, pageCount: Int, realCount: Int, target: Int): Int {
     if (realCount <= 1) return currentPage
@@ -52,8 +50,8 @@ interface VirtualPager {
 }
 
 /**
- * Wrap rules over a [VirtualPager] of [realCount] real items. Pages are keyed by raw virtual index by their pagers, never by [real]: real-index
- * keying made two virtual copies of one item share a composition slot and crashed.
+ * Wrap rules over a [VirtualPager] of [realCount] real items. Pagers must key pages by raw virtual index,
+ * never by [real]: two virtual copies of one item sharing a composition slot crashed.
  */
 class WrapPositions(private val pager: VirtualPager, val realCount: Int) {
     /** The real item a virtual page shows. */
@@ -77,8 +75,8 @@ class WrapPositions(private val pager: VirtualPager, val realCount: Int) {
     }
 
     /**
-     * Call after every settle, never mid-drag: if the pager has drifted near either edge of its virtual range, silently jump back to the page
-     * nearest the middle that maps to the same real item, so it has room to keep going in either direction.
+     * Call after every settle, never mid-drag: near either edge of the virtual range, silently jump to
+     * the middle page mapping to the same real item.
      */
     suspend fun recenterIfNearEdge() {
         if (realCount <= 1) return

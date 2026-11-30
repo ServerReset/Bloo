@@ -14,18 +14,10 @@ import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.privatePrefs
 
 /**
- * The watch's own AutoLock -- **beta**.
- *
- * The phone's AutoLock keys off the car's paired Bluetooth head unit, which the watch cannot see at
- * all. The watch, though, is ON the person: it can feel them set off. So this uses the hardware
- * significant-motion TRIGGER sensor -- the chip wakes the app for a single event and then sleeps, so
- * there is no polling and no wakelock, and the feature costs nothing while the wearer is still --
- * then waits [GRACE_MS] and, if the watch is signed in to a car whose engine is off and which is not
- * already locked, locks it.
- *
- * It is deliberately conservative and deliberately optional: off by default, tagged beta in the UI,
- * and it never locks a car that reports its engine running. A false trigger is harmless in the worst
- * case (locking an already-parked car); a missed one is just the phone's AutoLock's job instead.
+ * The watch's own AutoLock (beta). The phone's keys off the car's Bluetooth head unit, which the watch cannot see,
+ * so this uses the one-shot significant-motion TRIGGER sensor (no polling, no wakelock), waits [GRACE_MS], then
+ * locks signed-in cars whose engine is off and that aren't locked. Off by default and conservative: a false
+ * trigger only locks a parked car.
  */
 object WearAutoLock {
     /** It is a beta: the watch UI labels the toggle, and it defaults off. */
@@ -42,8 +34,8 @@ object WearAutoLock {
     internal const val ACTION_CANCEL = "com.bloo.bluelink.wear.AUTOLOCK_CANCEL"
 
     /**
-     * After an auto lock has run, further motion is ignored this long. Significant motion fires again and again on a walk, and each
-     * trigger used to judge the cars and lock again: a walk could send a run of lock commands against the brand's daily limit.
+     * After an auto lock runs, further motion is ignored this long: significant motion fires repeatedly on a walk,
+     * which could otherwise burn the brand's daily command limit.
      */
     internal const val COOLDOWN_MS = 10L * 60_000L
 
@@ -79,25 +71,20 @@ object WearAutoLock {
         WearNotifier.clearAutoLockCountdown(app)
     }
 
-    // Held so the registration is not collected while armed; the sensor is one-shot, so this is a
-    // single lightweight object, not a live stream.
+    // Held so the registration is not collected while armed.
     private var listener: TriggerEventListener? = null
     private var armedSensor: Sensor? = null
 
     /**
-     * (Re)register the one-shot significant-motion trigger. Safe to call any time; does nothing when
-     * the feature is off or the hardware has no such sensor.
+     * (Re)register the one-shot trigger. Safe any time; no-op when the feature is off or the sensor is missing.
      */
     fun arm(context: Context) {
         if (!isEnabled(context)) return
         val app = context.applicationContext
         val mgr = app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
         val sig = mgr.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) ?: return
-        // Cancel any registration already held BEFORE adding one, because arm() runs on every app
-        // open (WearMainActivity.startWork) as well as on enable and after a reboot. Re-arming used to
-        // overwrite the `listener` field and leave the old registration live: two triggers per motion,
-        // then four, and each one schedules its own grace alarm -- so a single walk-away could fire
-        // several locks. Cancelling is a no-op once a trigger has fired, which is the common case.
+        // Cancel any held registration first: arm() runs on every app open, enable and reboot, and stacking
+        // registrations multiplied grace alarms and locks per walk-away.
         listener?.let { runCatching { mgr.cancelTriggerSensor(it, armedSensor) } }
         val l = object : TriggerEventListener() {
             override fun onTrigger(event: TriggerEvent?) {

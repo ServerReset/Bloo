@@ -18,12 +18,11 @@ import com.bloo.bluelink.autolock.AutoLockController
 import com.bloo.bluelink.data.forgetRepository
 import kotlinx.coroutines.launch
 
-// --- Sign-out (extracted from AppViewModel) --
+// --- Sign-out --
 
 /**
- * Signs out of one brand. The server logout is best-effort; clearing credentials and dropping the
- * cached [VehicleRepository] always happens. The last account replaces [UiState] with a fresh login
- * state; otherwise the garage reloads.
+ * Signs out of one brand. Server logout is best-effort; credentials and the cached [VehicleRepository] are always
+ * dropped. The last account resets [UiState] to login; otherwise the garage reloads.
  */
 fun AppViewModel.logout(brand: Brand) {
     viewModelScope.launch {
@@ -34,30 +33,22 @@ fun AppViewModel.logout(brand: Brand) {
         AppLog.log("Signed out of ${brand.label}")
         val remaining = credentialStore.loadAll()
         if (remaining.isEmpty()) {
-            // Wipe account-derived telemetry from disk on full sign-out: the last-known car
-            // GPS/lock/charge state and reverse-geocoded place names persist as plaintext JSON and
-            // would otherwise re-load into the UI on the next cold start. Session tokens +
-            // credentials are already cleared above; this closes the derived-location leak.
+            // Full sign-out wipes account-derived telemetry (car GPS, lock, charge, place names) kept as plaintext JSON, so it
+            // cannot reload on the next cold start.
             runCatching { statusCache.clear() }
             runCatching { snapshotStore.saveVehicles(emptyList()) }
-            // AutoLock config is keyed by VIN; leaving it would make every Bluetooth event check a
-            // car that can never be found.
+            // AutoLock config is keyed by VIN; leaving it would make every Bluetooth event check a car that is gone.
             runCatching {
                 val autoLockVins = settingsStore.autoLockConfiguredVins()
                 AutoLockController.forgetAll(autoLockVins)
                 settingsStore.clearAllAutoLockConfigs()
-                // The receiver's synchronous mirror has to go with it, or a signed-out app would still
-                // match a car's Bluetooth disconnect and start an evaluation for a car that is gone.
+                // The receiver's mirror must go too, or a disconnect would still start an evaluation for a gone car.
                 runCatching { AutoLockAddresses.write(getApplication(), emptyMap()) }
             }
-            // `sessionFetched` is add-only and lives for the ViewModel's life, and [ensureStatus]
-            // returns immediately for any VIN in it. Belongs exactly here, beside the other two
-            // things being cleared because the account is gone.
+            // [ensureStatus] skips any VIN in the add-only `sessionFetched`, so it is cleared with the account.
             sessionFetched.clear()
-            // Preserve everything that is not account state across the full reset: device
-            // capability probes, Drive sync fields (the settings push gates on `syncUri`; the
-            // others are this device's sync identity) and `settingsMode`. defaultClimatePresets is
-            // keyed per VIN, so it is account state and not preserved.
+            // Keep non-account state across the reset: capability probes, Drive sync fields (push gates on `syncUri`) and
+            // `settingsMode`. defaultClimatePresets is per VIN, so it is account state.
             val keep = _state.value
             _state.value = UiState(
                 screen = Screen.Login, aiSupported = keep.aiSupported, aiEnabled = keep.aiEnabled,

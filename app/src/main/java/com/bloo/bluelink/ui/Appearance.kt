@@ -60,10 +60,7 @@ import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.SecondaryTextStyle
 
-/**
- * The round colour disc shared by every palette swatch: the colour, a ring + check and a small pop
- * when selected.
- */
+/** The round colour disc shared by every palette swatch: the colour, plus a ring, check and small pop when selected. */
 @Composable
 private fun SwatchDisc(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {
     val ring by animateDpAsState(if (selected) 3.dp else 0.dp, spring(stiffness = Spring.StiffnessMediumLow), label = "swatchRing")
@@ -72,14 +69,10 @@ private fun SwatchDisc(color: Color, selected: Boolean, description: String, onC
         bounceSpring(stiffness = Spring.StiffnessLow),
         label = "swatchScale",
     )
-    // The 58dp slot leaves room for the 1.12x pop. Exposed as a RadioButton so TalkBack announces
-    // name and state.
+    // The 58dp slot leaves room for the 1.12x pop. A RadioButton so TalkBack announces name and state.
     Box(
         Modifier.size(58.dp)
-            // The colour name was only ever rendered as a sibling Text below, outside this
-            // clickable's own semantics -- TalkBack announced an unlabelled "double tap to
-            // activate" with no colour name and no sense of which swatch is selected (the
-            // ring/check are purely visual).
+            // The colour name lives in a sibling Text, so it is set here or TalkBack announces an unlabelled swatch.
             .semantics {
                 contentDescription = description
                 role = Role.RadioButton
@@ -122,8 +115,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
         Spacer(Modifier.height(GapHairline))
         Row(horizontalArrangement = Arrangement.spacedBy(SplitSeam), verticalAlignment = Alignment.CenterVertically) {
             RevealText(palette.name, style = SecondaryTextStyle(), color = swatchLabelColor(selected))
-            // 32dp, not 48dp: it sits in a caption row inside a 58dp-wide swatch column in a tight
-            // grid.
+            // 32dp: it sits in a caption row inside a tight 58dp swatch column.
             MorphIconButton(onClick = onEdit, description = "Edit palette", modifier = Modifier.size(32.dp)) {
                 Icon(
                     AppIcons.Settings,
@@ -136,10 +128,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
     }
 }
 
-/**
- * Canvas-based colour picker: hue bar + saturation/value square. HSV state is seeded once from
- * [color] and never re-synced; drags report via [onColorChange].
- */
+/** Canvas colour picker (hue bar + saturation/value square), seeded once from [color]; drags report via [onColorChange]. */
 @Composable
 internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, modifier: Modifier = Modifier) {
     // Internal HSV state initialised from the incoming colour once.
@@ -168,13 +157,10 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
     val hueGradient = remember(Unit) {
         (0..12).map { i -> Color(android.graphics.Color.HSVToColor(floatArrayOf(i * 30f, 1f, 1f))) }
     }
-    // Both brushes only depend on colours that change far less often than the Canvas redraws while
-    // dragging (sat/value redraw on every pointer move): satValueBrush only needs to change when
-    // the hue itself changes, and hueBrush's gradient stops never change at all.
+    // Remembered: the square redraws on every drag move, but satValueBrush only changes with hue and hueBrush never.
     val satValueBrush = remember(pureHue) { Brush.horizontalGradient(listOf(Color.White, pureHue)) }
     val hueBrush = remember(hueGradient) { Brush.horizontalGradient(hueGradient) }
-    // A text field is the accessible alternative to the drag-only canvases (no TalkBack path).
-    // Re-synced only when the canvas changes the colour, so it never fights an in-progress edit.
+    // A text field as the accessible alternative to the drag-only canvases; re-synced only on canvas change.
     var hexInput by remember { mutableStateOf(picked.hexCode()) }
     var hexError by remember { mutableStateOf(false) }
     LaunchedEffect(picked) { if (hexInput != picked.hexCode()) { hexInput = picked.hexCode(); hexError = false } }
@@ -244,10 +230,7 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
             onValueChange = { hexInput = it; hexError = false },
             label = { RevealText("Hex colour") },
             singleLine = true,
-            // FieldShape, like every other text field in the app -- this one was the single call
-            // site that never passed it, so it drew M3's default 4dp corners directly above the
-            // "Name" field of the very dialog it lives in (which does pass FieldShape). Same field,
-            // two corner radii, one dialog.
+            // FieldShape, like every other text field (including the dialog's "Name" field just below).
             isError = hexError,
             supportingText = if (hexError) { { RevealText("Not a valid colour") } } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -257,16 +240,10 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
     }
 }
 
-/**
- * Rounds [v] to the nearest multiple of [step]: the colour picker only offers fixed values, never
- * free ones.
- */
+/** Rounds [v] to the nearest [step]: the picker only offers fixed values. */
 private fun snapStep(v: Float, step: Float): Float = Math.round(v / step) * step
 
-/**
- * A swatch caption's colour: full-strength when its swatch is the chosen one, muted otherwise --
- * the same pairing in both swatch rows.
- */
+/** A swatch caption's colour: full-strength when chosen, muted otherwise. */
 @Composable
 private fun SelectedCheck() {
     Icon(AppIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
@@ -280,10 +257,7 @@ private fun swatchLabelColor(selected: Boolean): Color =
 /** A colour as its web hex, "#RRGGBB" (the alpha is dropped). */
 internal fun Color.hexCode(): String = String.format(java.util.Locale.US, "#%06X", 0xFFFFFF and toArgb())
 
-/**
- * A press-and-drag picking surface: [onAt] gets every touch position while the finger is down (the press, then each move), with the
- * surface's own size in reach. The colour square and the hue bar both pick this way.
- */
+/** A press-and-drag picking surface: [onAt] gets every touch position while down, with the surface's size in reach. */
 private fun Modifier.dragPicker(onAt: androidx.compose.ui.input.pointer.PointerInputScope.(Offset) -> Unit): Modifier = pointerInput(Unit) {
     val scope = this
     awaitEachGesture {

@@ -16,19 +16,12 @@ import com.bloo.bluelink.data.DeviceStatus
 import kotlinx.coroutines.launch
 
 /**
- * The watch's only Activity. Hosts [WearApp]; everything else lives in the repository +
- * shared modules.
- *
- * It also receives the Tile's action buttons. A Tile click can only be an Action, so [BlooTileService]
- * launches this Activity with the chosen action in its extras and the screen runs it through the same
- * command layer as a tap on the face. That is the point: the watch keeps exactly one
- * place where a command can be authorised, and the tile is not it.
+ * The watch's only Activity, hosting [WearApp]. It also receives the Tile's actions (extras on launch) and runs them
+ * through the same command layer as a face tap, so the watch has exactly one place a command is authorised.
  */
 class WearMainActivity : ComponentActivity() {
     /**
-     * An action the Tile asked for. The sequence is not decoration: tapping "Charge" twice has to run
-     * twice, and two identical requests would otherwise be the same state, so the screen would not
-     * react to the second one.
+     * An action the Tile asked for. The sequence makes two identical requests distinct, so tapping "Charge" twice runs twice.
      */
     data class TileRequest(val seq: Int, val key: String, val slot: Int = -1)
 
@@ -46,8 +39,7 @@ class WearMainActivity : ComponentActivity() {
         val repo = WearSnapshotRepository(this)
         // The watch's own device lock holds it until the first unlock after a restart, so its work starts here.
         startWork()
-        // Only on a fresh start: a recreated activity (a font or locale change) is handed the SAME intent again, and
-        // would run the tile's action a second time.
+        // Only on a fresh start: a recreated activity is handed the SAME intent and would run the action again.
         if (savedInstanceState == null) readTileRequest(intent)
         setContent {
             WearTheme {
@@ -83,8 +75,7 @@ class WearMainActivity : ComponentActivity() {
     }
 
     private fun startWork() {
-        // Begin listening for the phone's pushes (real-time sync; the watch never hits the network
-        // for CAR data -- see WearDataLayerSync).
+        // Listen for the phone's pushes; the watch never hits the network for car data (see WearDataLayerSync).
         WearDataLayerSync.start(this)
         // Notifications need a one-time grant on Android 13+.
         if (!WearNotifier.canPost(this)) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 0)

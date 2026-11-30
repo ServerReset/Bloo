@@ -15,8 +15,8 @@ import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.RevealText
 
 /**
- * Sets the AC and DC charge limits on a Hyundai Canada car, in steps of 10 percent. Canadian cars do not report their current limits to
- * Bloo, so the dialog starts at 80 and does not show what the car has now. Setting them is the same PIN command the upstream app sends.
+ * Sets AC and DC charge limits on a Hyundai Canada car in 10% steps. Canadian cars do not report current limits, so it
+ * starts at 80. Uses the same PIN command as the upstream app.
  */
 @Composable
 internal fun ChargeLimitsSetOnlyDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit) {

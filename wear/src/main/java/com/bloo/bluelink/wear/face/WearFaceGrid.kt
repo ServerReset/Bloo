@@ -56,10 +56,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * The four actions on the face, as four quarters of the circle. Each quarter is a rounded annular sector that follows the display's edge.
- * The name of each action runs along the quarter's outer edge, and its glyph sits in the middle of the quarter. The outer edges never move:
- * pressing a quarter pushes the hub away from it, so the pressed quarter takes more of the middle and the others give up their inner sides.
- * All sizes are in face units (see [LocalFaceUnit]).
+ * The four actions on the face as four rounded annular quarters following the display's edge, each name along the
+ * outer edge and glyph in the middle. Outer edges never move: a press pushes the hub away instead. Sizes are in face
+ * units (see [LocalFaceUnit]).
  */
 
 /** How far every quarter's outer edge is kept in from the face's edge: past the ring and its gap. */
@@ -76,8 +75,7 @@ private const val QuarterGap = 3f
 private const val CornerRadius = 8f
 
 /**
- * How far a press pushes the hub away from the pressed quarter, in face units. Only the hub moves: every quarter keeps its outer edge, so the
- * pressed quarter takes more of the middle and the others give up their inner sides.
+ * How far a press pushes the hub away from the pressed quarter, in face units (only the hub moves).
  */
 private const val PushCentre = 5f
 
@@ -97,10 +95,8 @@ private const val GlyphSize = 26f
 private val QuarterStart = floatArrayOf(180f, -90f, 90f, 0f)
 
 /**
- * One of the car's actions on the watch face: one quarter of the face.
- *
- * The label is shown under the glyph and is the button's spoken description; with no [icon] the glyph comes from the app's own vocabulary
- * for the label (see [standardButtonIcon]).
+ * One of the car's actions on the watch face: one quarter. The label is its spoken description; with no [icon]
+ * the glyph comes from [standardButtonIcon].
  */
 data class WearQuickAction(
     val label: String,
@@ -114,9 +110,8 @@ data class WearQuickAction(
 
 
 /**
- * Up to four actions as the four quarters of the circle, with the hub in the middle. Each quarter's name runs along its outer edge and its
- * glyph sits in its middle. Pressing a quarter makes it grow and the others give way (see [QuadrantPress]). A long press on the hub calls
- * [onHold]. Order: top-left, top-right, bottom-left, bottom-right.
+ * Up to four actions as quarters of the circle around the hub (top-left, top-right, bottom-left, bottom-right).
+ * A pressed quarter grows and the others give way ([QuadrantPress]); a long press on the hub calls [onHold].
  */
 @Composable
 internal fun WearQuadrantGrid(
@@ -133,8 +128,7 @@ internal fun WearQuadrantGrid(
     val latestHold by rememberUpdatedState(onHold)
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
     val slots = (0 until 4).map { actions.getOrNull(it) }
-    // Each quarter eases to its colour when its control changes (lit when on, quiet when empty). Read in the draw phase, so the change
-    // animates without recomposing the grid.
+    // Each quarter eases to its colour when its control changes; read in the draw phase so it doesn't recompose.
     val fills = (0 until 4).map { q ->
         val target = when {
             slots[q] == null -> scheme.surfaceContainer
@@ -218,8 +212,8 @@ internal fun WearQuadrantGrid(
 }
 
 /**
- * The face's geometry for one frame. The face's centre and every outer edge are fixed; the hub moves with a press, away from the pressed
- * quarter, so the inner sides give way. Shared by the drawing, the glyphs, the hub and the touch.
+ * The face's geometry for one frame: centre and outer edges fixed, the hub pushed away from the pressed quarter.
+ * Shared by the drawing, the glyphs, the hub and the touch.
  */
 private class FaceGeometry(width: Float, height: Float, val pxU: Float, press: QuadrantPress?) {
     val centre = Offset(width / 2f, height / 2f)
@@ -248,8 +242,8 @@ private class FaceGeometry(width: Float, height: Float, val pxU: Float, press: Q
 }
 
 /**
- * The rounded quarter [q]: the region between the hub's gap and the face's edge, bounded by the two lines from the hub that divide the
- * quarters. Built as a polygon whose four corners are then rounded by a round-joined stroke of the same colour, so the corners are round.
+ * The rounded quarter [q] between the hub's gap and the face's edge: a polygon whose corners are rounded by a
+ * round-joined stroke of the same colour.
  */
 private fun quarterPath(g: FaceGeometry, q: Int): Path {
     val sx = QuarterSignX[q]
@@ -302,8 +296,8 @@ internal fun quadrantHubOffset(press: QuadrantPress?, width: Float, height: Floa
 }
 
 /**
- * The quarter's name, along its outer edge, reading upright: along the top it runs left to right with its tops outward; along the bottom it
- * runs left to right with its tops toward the middle, so it is never upside down. It sits inside the quarter's edge, clear of the ring.
+ * The quarter's name along its outer edge, never upside down (tops outward on top, toward the middle on the bottom),
+ * inside the edge and clear of the ring.
  */
 private fun DrawScope.drawNameOnEdge(name: String, g: FaceGeometry, q: Int, ink: Color, paint: Paint, alpha: Float) {
     val top = q < 2
@@ -312,8 +306,7 @@ private fun DrawScope.drawNameOnEdge(name: String, g: FaceGeometry, q: Int, ink:
     paint.color = ink.toArgb()
     paint.textSize = size
     paint.alpha = (alpha.coerceIn(0f, 1f) * 255f).roundToInt()
-    // The baseline: for the top, the letters rise outward from it, so it sits inside the edge by their height; for the bottom, they rise
-    // inward from it, so it sits at the edge.
+    // Top letters rise outward, so the baseline sits inside the edge by their height; bottom ones rise inward from the edge.
     val baseline = if (top) g.outer - inset - size * 0.72f else g.outer - inset
     val halfGapDeg = Math.toDegrees(((QuarterGap * g.pxU / 2f) / baseline).toDouble()).toFloat()
     val centreAngle = QuarterStart[q]

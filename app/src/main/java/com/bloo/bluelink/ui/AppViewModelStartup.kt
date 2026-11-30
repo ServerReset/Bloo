@@ -18,29 +18,19 @@ import com.bloo.bluelink.data.AiProbePolicy
 import kotlinx.coroutines.withContext
 
 /**
- * The cold-start path, run once from [AppViewModel]'s init block: probe on-device AI and Shizuku
- * (both gated features), kick off the self-update check, restore the last-known status from disk,
- * then silently auto-login every saved brand and load the garage (pausing on the lock screen when
- * one is required). Kept out of the constructor so the init block reads as a short summary of the
- * launch sequence rather than a hundred lines of it.
+ * The cold-start path, run once from init: probe AI and Shizuku, check for updates, restore cached status, then
+ * silently auto-login and load the garage (pausing on the lock screen when required).
  */
 internal fun AppViewModel.bootstrapColdStart() {
-    // Probe on-device Gemini Nano once; the AI toggle only appears if present. On
-    // Dispatchers.IO, like the probe below: ai.isSupported() builds an ML Kit client
-    // synchronously on first call, which on viewModelScope's Main.immediate landed on the main
-    // thread during cold start.
+    // Probe Gemini Nano once; the AI toggle only appears if present. Off the main thread: ai.isSupported() builds an
+    // ML Kit client synchronously.
     probeAi()
-    // Probe Shizuku; the "seamless install" toggle only appears if it's installed + running.
-    // pingBinder() is a cross-process binder call, so keep it off the main thread (like the AI
-    // probe above).
+    // The "seamless install" toggle needs Shizuku running; pingBinder() is a binder call, so off the main thread.
     refreshShizukuAvailable()
-    // Bloo isn't on the Play Store, so check its own build channel once per cold start
-    // (debounced internally - see UpdateChecker). Also re-run on every user-triggered refresh,
-    // see refreshStatus below.
+    // Not on the Play Store, so check our own build channel (debounced; see UpdateChecker). Also re-run on user refresh.
     checkForUpdate()
     StartupTrace.markIfStarting(StartupLabels.APP_VIEW_MODEL_INIT_TAIL_DONE)
-    // Restore the last-known status/location from disk so the UI shows stale-but-useful data
-    // immediately, before any network call returns.
+    // Restore last-known status/location so the UI shows useful data before any network call returns.
     viewModelScope.launch {
         val startedAt = System.currentTimeMillis()
         val cached = statusCache.load()
@@ -63,20 +53,15 @@ internal fun AppViewModel.bootstrapColdStart() {
 }
 
 /**
- * Cold-start auto-login: if any brand has saved credentials (from a previous session), silently
- * restore all of them and start loading the garage - the one-time launch path, separate from the
- * interactive login(). After a phone restart (see BootGate) it stops at the sign-in form instead and
- * runs again once the whole re-auth flow has passed.
+ * Cold-start auto-login: silently restores every brand with saved credentials and loads the garage. After a phone
+ * restart (see BootGate) it stops at the sign-in form and runs again once re-auth passes.
  */
 internal fun AppViewModel.coldStartAutoLogin(
     /** The person has just been confirmed (the restart sign-in's prompt): the app lock is not put up again on top of it. */
     justConfirmed: Boolean = false,
 ) {
-    // Debug-only sample garage. A store screenshot cannot sign in, and signing in is exactly what
-    // would put a real car's name and location on a public listing -- so the state is fabricated
-    // instead (see DebugSampleGarage). This is dead code in a release build: BuildConfig.DEBUG is
-    // false there, so the flag reads false and R8 drops the object entirely. It sits above every
-    // other check on purpose, because this function is the one place that decides Login vs Garage.
+    // Debug-only sample garage for store screenshots, so no real car's name or location is published (see
+    // DebugSampleGarage). BuildConfig.DEBUG is false in release, so R8 drops it. First, as this decides Login vs Garage.
     if (DebugSampleGarage.enabled(getApplication())) {
         val sampleLocked = DebugSampleGarage.locked(getApplication())
         logStartup("Cold start: DEBUG SAMPLE GARAGE (locked=$sampleLocked), not a real account")
@@ -97,26 +82,20 @@ internal fun AppViewModel.coldStartAutoLogin(
             return@launch
         }
         logStartup("Cold start: ${brands.size} saved login(s) (${brands.joinToString { it.label }})")
-        // repoFor(it) lazily creates+caches one VehicleRepository per brand in the `repos` map
-        // (see repoFor above) so later calls just reuse it.
+        // repoFor(it) lazily creates and caches one VehicleRepository per brand.
         try {
-            // The LOCK decision first: it puts the lock screen up, and needs only the
-            // appearance and the app lock, not repo construction or credentials (those run in
-            // parallel below).
+            // The lock decision first: it needs only appearance and the app lock, not repos or credentials (run in parallel below).
             val appearance = settingsStore.appearance.first()
             val lockMechanisms = withContext(Dispatchers.IO) { appearance.biometricLock && canUseBiometrics() }
-            // Straight after a reboot the device's own unlock is the one just passed (the app only starts once it is unlocked),
-            // so asking for the app's fingerprint again is a second prompt for the same person. Only in that window, and only
-            // once the device is unlocked: any later cold start still locks.
+            // Just after a reboot the device unlock was just passed, so skip the app's fingerprint in that window only, once the
+            // device is unlocked.
             val keyguard = getApplication<android.app.Application>().getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
             val justBooted = android.os.SystemClock.elapsedRealtime() < JUST_BOOTED_MS
             if (BootReauthPolicy.coldStartLocks(lockMechanisms, justBooted, keyguard.isDeviceLocked, justConfirmed)) {
                 logStartup("Cold start: lock screen required, deferring garage load until unlock")
                 _state.update { it.copy(locked = true) }
             }
-            // The garage load's two independent blocking pieces, started together: building
-            // each brand's shared OkHttp client, and the encrypted credential load (MasterKey +
-            // EncryptedSharedPreferences).
+            // The two independent blocking pieces, started together: each brand's OkHttp client and the encrypted credential load.
             val parallelIoStartedAt = System.currentTimeMillis()
             val accounts = withContext(Dispatchers.IO) {
                 coroutineScope {
@@ -148,13 +127,9 @@ private var lastAiProbeMs = 0L
 private var aiProbeJob: kotlinx.coroutines.Job? = null
 
 /**
- * Asks the system whether Gemini Nano is usable and records the ANSWER, including the reason when the
- * check fails, in [UiState.aiAvailability] and the log. A result that is not usable is retried a few
- * times with growing waits (the service can still be starting, or the first call can race the
- * foreground), and again whenever the app returns to the foreground. Nothing AI is shown unless the
- * result is usable: [UiState.aiSupported] follows it. One loop at a time; [restart] cancels a running
- * one (the Debug card's "Check again"). A transient exception never downgrades a model that already
- * answered "usable" -- only a definite "Unavailable" does.
+ * Asks whether Gemini Nano is usable and records the answer (with any failure reason) in [UiState.aiAvailability].
+ * Not usable is retried with growing waits and on foreground; [restart] cancels a running loop. A transient exception
+ * never downgrades a "usable" answer; only a definite "Unavailable" does.
  */
 internal fun AppViewModel.probeAi(restart: Boolean = false) {
     if (aiProbeJob?.isActive == true) {

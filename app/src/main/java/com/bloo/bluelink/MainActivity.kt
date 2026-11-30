@@ -54,12 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
  */
 class MainActivity : FragmentActivity() {
     companion object {
-        /**
-         * The most recently created MainActivity, for system-level integrations that have no view
-         * of their own -- currently only [StartupFrameMonitor] calling the platform's own
-         * `reportFullyDrawn()` once the first frame lands, which turns the app's internal timing
-         * into the same "fully drawn" number `adb shell am start -W` prints.
-         */
+        /** The most recently created MainActivity, for [StartupFrameMonitor]'s `reportFullyDrawn()`. */
         @Volatile
         var current: MainActivity? = null
             private set
@@ -72,10 +67,7 @@ class MainActivity : FragmentActivity() {
     private var backgroundedAt = 0L
     private var firstStart = true
 
-    // Wall-clock time the screen last turned off, for LockTiming.SCREEN_OFF. The re-lock predicate
-    // only counts a screen-off that happened AFTER the app was backgrounded (screenOffAt >
-    // backgroundedAt), so a screen timeout while the user is actively using the app never re-locks
-    // it.
+    // When the screen last turned off, for LockTiming.SCREEN_OFF; only a screen-off after backgrounding re-locks.
     @Volatile
     private var screenOffAt = 0L
 
@@ -85,15 +77,9 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    // Shizuku runtime-permission result → forward to the ViewModel so the update flow can proceed
-    // once the user grants it. Registered only while Shizuku is present.
-    // Shizuku's own listener type, registered through the interface: this build decides whether Shizuku
-    // exists at all, and the Activity should not have to import the library to find out.
+    // Shizuku permission result → the ViewModel's update flow. Typed via the interface so this
+    // Activity needn't import the library, which not every build has.
 
-    /**
-     * Runs once when the Activity's process/window is created (not on every foreground -- see
-     * [onStart]/[onStop] for that).
-     */
     override fun onCreate(savedInstanceState: Bundle?) {
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_ON_CREATE_BEGIN)
         super.onCreate(savedInstanceState)
@@ -111,21 +97,14 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
-        // Per-frame cost, main-thread stalls and the rest of the app's own performance numbers, for the activity log and the Debug card's report.
-        // The logging switches first: everything after this logs, and the monitor starts only if advanced logging was left on.
+        // Performance numbers for the log and Debug card. Logging switches first; the monitor starts only if advanced logging is on.
         DiagSettings.load(this)
         PerfMonitor.install(this)
         // A high-refresh screen steps down to a steady 60 Hz while the glass cannot keep up with it (see AdaptiveFrameRate).
         com.bloo.bluelink.perf.AdaptiveFrameRate.install(this)
-        // Seed com.bloo.bluelink.ui.inMultiWindowMode from the Activity's actual starting state --
-        // onMultiWindowModeChanged (below) only fires on a TRANSITION, so a cold start directly
-        // INTO split-screen/freeform would otherwise never set this at all and StatusBarScrim would
-        // blur empty space outside this window from the very first frame.
+        // Seed inMultiWindowMode: onMultiWindowModeChanged only fires on a transition, missing a cold start into split-screen.
         com.bloo.bluelink.ui.inMultiWindowMode = isInMultiWindowMode
-        // Each schedule() call does a synchronous Room round-trip inside WorkManager's
-        // enqueueUniquePeriodicWork (regardless of the ExistingPeriodicWorkPolicy), so running
-        // these on the main thread ahead of setContent() delays the first Compose frame on every
-        // cold start.
+        // Off main: each schedule() is a synchronous Room round-trip that would delay the first frame.
         lifecycleScope.launch(Dispatchers.Default) {
             AlertWorker.schedule(applicationContext)
             MainToMainSyncWorker.schedule(applicationContext)
@@ -134,9 +113,7 @@ class MainActivity : FragmentActivity() {
                 UpdateCheckWorker.schedule(applicationContext)
             }
         }
-        // Register unconditionally (binder-independent, cheap): if Shizuku is started AFTER launch
-        // and the user later grants permission, the result still routes to
-        // onShizukuPermissionResult. Removed in onDestroy under runCatching.
+        // Registered unconditionally so a Shizuku started after launch still routes its result. Removed in onDestroy.
         runCatching { shizukuInstall().registerPermissionResultListener { code, result -> viewModel.onShizukuPermissionResult(code, result) } }
         // Notification permission is requested from the onboarding screen (on a button tap), not
         // silently on first launch.
@@ -146,9 +123,7 @@ class MainActivity : FragmentActivity() {
             setIntent(Intent())
         }
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_PRE_SET_CONTENT_DONE)
-        // Touched HERE, before setContent, and deliberately not for its value. Six stores, five
-        // DataStore collectors and the auto-login kick-off all landed on the first-frame critical
-        // path.
+        // Touched before setContent, not for its value: constructs the ViewModel ahead of the first frame.
         @Suppress("UNUSED_EXPRESSION")
         viewModel
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_VIEW_MODEL_CONSTRUCTED)
@@ -180,20 +155,13 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /**
-     * Keeps [com.bloo.bluelink.ui.inMultiWindowMode] live across a drag into/out of split-screen or
-     * freeform while this Activity is already running -- see that flag's own doc for why
-     * [StatusBarScrim][com.bloo.bluelink.ui.StatusBarScrim] needs to know.
-     */
+    /** Keeps [com.bloo.bluelink.ui.inMultiWindowMode] live across split-screen/freeform changes. */
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
         com.bloo.bluelink.ui.inMultiWindowMode = isInMultiWindowMode
     }
 
-    /**
-     * Records the wall-clock time the Activity left the foreground, so the next [onStart] can
-     * measure how long the app was backgrounded for the app-lock check.
-     */
+    /** Records when the Activity left the foreground, for the next [onStart]'s app-lock check. */
     override fun onStop() {
         super.onStop()
         PerfMonitor.foreground(false)
@@ -208,10 +176,7 @@ class MainActivity : FragmentActivity() {
         viewModel.appForeground.value = true
         viewModel.recheckAiOnForeground()
         viewModel.summarizeMissingOnForeground()
-        // Reattach AutoLock's dynamic Bluetooth watcher for existing installs whose config was
-        // already enabled before the watcher existed. This is idempotent: starting the service
-        // again only refreshes its foreground notification and receiver, it does not start a car
-        // evaluation.
+        // Reattach AutoLock's Bluetooth watcher. Idempotent: it never starts an evaluation.
         viewModel.ensureAutoLockWatcher()
         // Recover the device-location collector after a permission granted from system settings
         // (the app's own dialog restarts it directly). Idempotent when the collector is healthy.
@@ -219,8 +184,7 @@ class MainActivity : FragmentActivity() {
         // Cold start is handled by the ViewModel; only re-evaluate on warm resumes.
         if (!firstStart) {
             viewModel.maybeRelock(backgroundedAt, screenOffAt > backgroundedAt)
-            // The user may have started Shizuku while away (its own app / ADB); re-probe so the
-            // "Updates" toggle appears without a cold restart. Off-main-thread.
+            // Re-probe Shizuku, which may have been started while away. Off main.
             viewModel.refreshShizukuAvailable()
         }
         refreshUpdates()
@@ -228,11 +192,8 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * Updates, for a copy Google Play installed: Play owns the download and the install, so the app
-     * hands it the foreground and stays out of the way. A copy installed from anywhere else uses the
-     * app's own updater instead (the update tile), which is why this is decided here, from the
-     * installer, and not from the build flavor -- Play will happily adopt a sideloaded copy when the
-     * signatures match, and that copy must stop updating itself the moment it does.
+     * Updates for a copy Google Play installed: Play owns them. Decided from the installer, not the
+     * flavor, since Play can adopt a sideloaded copy with matching signatures.
      */
     private fun refreshUpdates() {
         if (!com.bloo.bluelink.update.UpdateRuntime.usesGitHub(this)) PlayUpdates.onForeground(this)
@@ -254,12 +215,7 @@ class MainActivity : FragmentActivity() {
         super.onDestroy()
     }
 
-    /**
-     * Called instead of a fresh [onCreate] when this Activity is already running and receives a new
-     * launch Intent (e.g. tapping another shortcut/notification while the app is open) -- must
-     * replace the stored intent via [setIntent] so a later config change/recreation doesn't
-     * re-process the stale original intent.
-     */
+    /** A new launch Intent while running; [setIntent] so a later recreation doesn't re-process the old one. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -286,9 +242,8 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * The id must be the EXACT one [Shortcuts.refresh] registered: "cmd_vin" for a car shortcut,
-     * "bluelink_<brand>" for an "Open the <brand> app" shortcut. Best-effort by design: this is an
-     * analytics nicety, never a reason for a shortcut tap to fail.
+     * The id must be the EXACT one [Shortcuts.refresh] registered ("cmd_vin" or "bluelink_<brand>").
+     * Best-effort: never a reason for a shortcut tap to fail.
      */
     private fun reportShortcutUsage(vin: String, cmd: String) {
         val id = if (cmd == "bluelink") {

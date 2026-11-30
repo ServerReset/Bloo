@@ -14,12 +14,8 @@ import com.bloo.bluelink.data.ClimateRequest
 import kotlinx.coroutines.launch
 
 /**
- * The watch's one gateway to car state and car commands.
- *
- * Commands run ON the watch whenever it has been signed in by the phone
- * ([WearCredentialSync]), so it works on its own -- no phone nearby, no Bluetooth link. A watch
- * that hasn't been signed in yet hands the command to the phone instead. Vehicles arrive from
- * [WearDataLayerSync], pushed by the phone and refreshed by the watch's own commands.
+ * The watch's one gateway to car state and commands. Commands run on the watch once signed in ([WearCredentialSync]),
+ * else go to the phone; vehicles arrive from [WearDataLayerSync].
  */
 class WearSnapshotRepository(private val context: Context) {
     private val scope = ioScope()
@@ -97,10 +93,8 @@ internal suspend fun runWatchCommandChecked(
 }
 
 /**
- * Which commands are in flight, so a button can say "Sending..." and ignore a second tap instead of
- * firing the same command twice. A command the watch runs itself is done when it returns; one handed
- * to the phone is done when its result comes back (or after 20 seconds, so a lost link never leaves a
- * button stuck).
+ * Commands in flight, so a button shows "Sending..." and ignores a second tap. A phone-run command clears on its result
+ * or after 20 seconds, so a lost link never leaves a button stuck.
  */
 internal object WearCommands {
     private val _pending = MutableStateFlow<Set<String>>(emptySet())

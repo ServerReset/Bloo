@@ -50,43 +50,25 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 
 /**
- * The AutoLock countdown's own bounds: 0 (lock the moment the walk-away is confirmed) up to 30, in 5s
- * steps -- 0, 5, 10, 15, 20, 25, 30.
- *
- * Was 5..45. The long end was never useful -- 45s of standing there -- and the short end excluded the
- * people who want no wait at all, which the evaluation handles cleanly: a countdown of 0 simply does
- * not run (see AutoLockController's `for (remaining in graceSeconds downTo 1)`).
+ * The AutoLock countdown's bounds: 0 to 30 in 5s steps. A countdown of 0 simply does not run (see AutoLockController's
+ * `for (remaining in graceSeconds downTo 1)`).
  */
 private const val GraceMinSeconds = 0
 private const val GraceMaxSeconds = 30
 
 /**
- * AutoLock's per-car Settings section, in two shapes.
- *
- * Which shape you get is decided by the APP, not by this car. AutoLock needs four things that are
- * app-wide -- a Bluetooth permission, a notification permission, the background exemption, and the
- * watcher notification dealt with -- and they only have to be asked for once. So:
- *
- *  - **Setup**, on the first car to turn AutoLock on: the four things, in the order they have to
- *    happen, each showing its own state and the action that clears it. Nothing else is in the
- *    section. Not the toggle, not the grace slider, not the dry-run switch -- because an enabled
- *    AutoLock that cannot run is the one state that produces NOTHING at all: no trigger, no
- *    notification, no command, and no line saying why. That is indistinguishable from the feature
- *    being broken, and it is how it gets reported. The device row the user had scrolled past was the
- *    answer every time.
- *  - **Settings**, for every car once the first one is set up.
+ * AutoLock's per-car Settings section, in two shapes decided by the app, not this car:
+ *  - **Setup**, on the first car: the four app-wide prerequisites (Bluetooth and notification permissions, background
+ *    exemption, watcher notification) in order, and nothing else, because an enabled AutoLock that cannot run fails
+ *    silently and reads as broken.
+ *  - **Settings**, for every car once the first is set up.
  */
 @Composable
 internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean = false) {
     val context = LocalContext.current
     var config by remember(v.vin) { mutableStateOf<AutoLockConfig?>(null) }
-    // Whether this is the app's FIRST car to have AutoLock set up, which is what decides whether the
-    // section is the setup flow or the settings. Read from the store rather than from this car alone,
-    // so a second car is never asked for permissions the app already has.
-    //
-    // Set in the SAME effect as the config, and first: the section renders nothing until `config`
-    // lands (see the `?: return` below), so reading this here means the setup flow is never preceded
-    // by a frame of the settings it replaces.
+    // Whether this is the app's first AutoLock car (setup flow vs settings), read from the store so a second car is never
+    // re-asked. Set first in the config's effect, so setup is never preceded by a frame of settings.
     var firstCar by remember(v.vin) { mutableStateOf(false) }
     LaunchedEffect(v.vin) {
         firstCar = !vm.autoLockConfiguredElsewhere(v.vin)
@@ -94,9 +76,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
     }
     val current = config ?: return
 
-    // The background exemption and the notification channel are granted in SYSTEM screens, so re-read
-    // them every time we come back to Settings instead of only once -- otherwise the "allow
-    // background" and "hide the watcher" steps never clear.
+    // The exemption and channel are granted in system screens, so re-read them on every return or the steps never clear.
     var recheck by remember(v.vin) { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -109,9 +89,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
     val backgroundOk = remember(recheck) {
         runCatching { LiveCharge.isBackgroundUnrestricted(context) }.getOrDefault(true)
     }
-    // The watcher's own channel, NOT the events one: bloo_autolock is the quiet "AutoLock is on"
-    // notification, and hiding it leaves the "your car was locked" notice (bloo_autolock_events_v1)
-    // alone. Read back, so the step clears itself once it has been done.
+    // The watcher's own channel (bloo_autolock), not the events one (bloo_autolock_events_v1). Read back so the step clears.
     val watcherHidden = remember(recheck) {
         runCatching {
             context.getSystemService(NotificationManager::class.java)
@@ -139,9 +117,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
     val bluetoothConnectLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted -> if (granted) showDevicePicker = true }
-    // Motion is a soft confirmation (it promotes the evaluation early when it fires, and is simply
-    // skipped when it doesn't -- see AutoLockController), so ACTIVITY_RECOGNITION is requested
-    // alongside the other permissions but is not gating.
+    // Motion is a soft confirmation (see AutoLockController), so ACTIVITY_RECOGNITION is requested but not gating.
     val corePermissions = remember {
         buildList {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
@@ -175,8 +151,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
             onHideWatcher = { openWatcherChannel() },
         )
     } else {
-        // AutoLock cannot see a car's Bluetooth disconnect without BLUETOOTH_CONNECT, so when it is on and the permission is missing it
-        // asks at once, for any car, not only during first-car setup.
+        // Without BLUETOOTH_CONNECT AutoLock cannot see a disconnect, so it asks at once when on, for any car.
         LaunchedEffect(current.enabled, bluetoothOk) {
             if (current.enabled && !bluetoothOk) bluetoothConnectLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
         }
@@ -187,8 +162,8 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
         BluetoothDevicePicker(
             vm,
             onPick = { device ->
-                // Choosing a device is what turns AutoLock ON for this car, not the toggle: the toggle cannot appear until this
-                // is done (see above), so the pick IS the enable. Dry run is off (see AutoLockConfig): the car really locks.
+                // Choosing a device is what enables AutoLock for this car (the toggle appears only after). Dry run is off: the car
+                // really locks.
                 update(current.copy(deviceAddress = device.address, deviceName = device.name, enabled = true, dryRun = false))
                 showDevicePicker = false
             },
@@ -198,11 +173,8 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
 }
 
 /**
- * The first-car setup. Four rows, in the order they have to happen, each showing its own state and
- * the one action that clears it. They are genuinely ordered -- there is no paired-device list to pick
- * from without the Bluetooth permission, and nothing reacts in the background without the exemption
- * -- so the later rows are disabled until the earlier ones are done rather than letting the user tap
- * something that cannot work yet.
+ * The first-car setup: four rows in the order they must happen, each with its state and the action that clears it.
+ * Later rows are disabled until earlier ones are done.
  */
 @Composable
 private fun AutoLockSetup(
@@ -255,9 +227,7 @@ private fun AutoLockSetup(
 
         SectionDivider()
 
-        // Optional on purpose, and last: the watcher notification is a real feature (it is the only
-        // sign AutoLock is running), so hiding it is the user's call, not a prerequisite. Hiding it
-        // leaves the "your car was locked" notice alone -- different channel.
+        // Optional and last: the watcher notification is the only sign AutoLock runs, so hiding it is the user's call.
         StepRow("Watcher notification", if (watcherHidden) "Hidden" else "Showing")
         BodySmallText("A quiet notification while AutoLock runs.")
         MorphTextButton(
@@ -281,8 +251,7 @@ private fun AutoLockSettings(
 ) {
     val context = LocalContext.current
     var showDevicePicker by remember { mutableStateOf(false) }
-    // The slider drags locally and persists once, on settle: a DataStore write behind every frame of
-    // a drag is a write per frame.
+    // Drags locally and persists once on settle, not a DataStore write per frame.
     var grace by remember(current.graceSeconds) { mutableFloatStateOf(current.graceSeconds.toFloat()) }
     val notificationsOk = context.hasPermission(Manifest.permission.POST_NOTIFICATIONS, Build.VERSION_CODES.TIRAMISU)
 
@@ -301,9 +270,7 @@ private fun AutoLockSettings(
             onChange = { update(current.copy(enabled = it)) },
         )
 
-        // AutoLock's notification controls (its alerts, the watcher notification, and the
-        // permission and reliability prompts it depends on) are in Settings -> Notifications, next
-        // to every other reason an alert might or might not arrive.
+        // AutoLock's notification controls live in Settings -> Notifications, next to every other alert reason.
         if (current.enabled) {
             StatusRow("Car Bluetooth device", current.deviceName ?: "Not set")
             MorphTextButton(
@@ -311,9 +278,8 @@ private fun AutoLockSettings(
                 onClick = { showDevicePicker = true },
             )
 
-            // The reliability prompts, in the order they matter. Both are what actually lets AutoLock
-            // fire after you walk away -- a Doze-suspended process never reacts to the disconnect, and
-            // a missing notification permission makes every step silent.
+            // Reliability prompts in order of importance: Doze suspends the disconnect reaction, and a missing notification
+            // permission makes every step silent.
             if (!backgroundOk) {
                 BodySmallText(
                     "Needed so it can lock after you walk away.",
@@ -328,10 +294,7 @@ private fun AutoLockSettings(
                 )
             }
 
-            // The two waits are separate, and the user only ever sees the SECOND one. That is why this
-            // is spelled out: the confirmation happens first -- Android's own walk-away detection,
-            // usually 10 to 15 seconds and up to 20 -- and the grace period below is ADDITIONAL time
-            // on top of it. "Waits 15s" read as the whole delay when it was only half of it.
+            // Spelled out because the grace period is additional to Android's own walk-away confirmation (usually 10-20 s).
             BodySmallText(
                 "Android confirms you've left first: usually 10 to 15 seconds.",
             )
@@ -389,10 +352,7 @@ private fun AutoLockSettings(
                 onClick = { vm.simulateAutoLockLeaving(v) },
             )
 
-            // The shared StatusChip (Widgets.kt), not a one-off Surface: the Updates card elsewhere
-            // in Settings had hand-rolled the same live-status pill with a different fill and
-            // padding, and a detection state and an update state are the same kind of readout in
-            // the same kind of card.
+            // The shared StatusChip (Widgets.kt): a detection state is the same kind of readout as an update state.
             val evalStates by vm.autoLockState.collectAsStateWithLifecycle()
             evalStates[v.vin]?.takeIf { it.detection != DetectionState.IDLE }?.let { s ->
                 StatusChip(
@@ -400,9 +360,7 @@ private fun AutoLockSettings(
                         if (s.detection == DetectionState.GRACE) " · ${s.graceRemaining}s" else "",
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                // The detection says what happened; this says WHY, in the place the user is already
-                // standing. It is the one thing the old section never showed: a skip and a failure
-                // both looked like nothing at all from here.
+                // The detection says what happened; this says why (a skip and a failure otherwise look like nothing).
                 s.lastOutcome?.let { BodySmallText(it) }
             }
         }
@@ -424,8 +382,7 @@ private fun AutoLockSettings(
 @Composable
 private fun BluetoothDevicePicker(vm: AppViewModel, onPick: (PairedDevice) -> Unit, onDismiss: () -> Unit) {
     val devices = remember { vm.pairedBluetoothDevices() }
-    // GlassAlertDialog (Ambient.kt), like every other dialog in the app. Nothing about picking a Bluetooth device needs its
-    // own dialog treatment, and its dismiss action is a MorphTextButton like all the rest.
+    // GlassAlertDialog (Ambient.kt), like every other dialog.
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = Icons.Filled.Bluetooth,
@@ -461,10 +418,9 @@ private fun DetectionState.label(): String = when (this) {
 }
 
 /**
- * "Stay unlocked while you're beside it": AutoLock's one use of the phone's location. After a walk is detected, it reads where the
- * phone is, once, and holds the lock back while the phone is still beside the car (see WalkAwayGeometry). That read happens with the
- * app in the background, which on Android 10+ needs background location; this row asks for it, behind its own explanation first
- * (the prominent disclosure Google Play requires), and only when the person chooses to.
+ * "Stay unlocked while you're beside it": after a walk is detected, reads the phone's location once and holds the lock
+ * while it is beside the car (see WalkAwayGeometry). That needs background location on Android 10+, asked only on
+ * request behind its own explanation (the prominent disclosure Google Play requires).
  */
 @Composable
 private fun AutoLockBesideCarRow(carName: String) {
@@ -480,8 +436,8 @@ private fun AutoLockBesideCarRow(carName: String) {
     val backgroundOk = remember(recheck) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || context.hasPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
     }
-    // Whether this build asks for background location at all: the Play build holds it back until Play has approved its
-    // declaration (app/src/play/AndroidManifest.xml), and a request for an undeclared permission is silently refused.
+    // The Play build withholds background location until Play approves its declaration (app/src/play/AndroidManifest.xml);
+    // requesting an undeclared permission is silently refused.
     val declared = remember {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || runCatching {
             @Suppress("DEPRECATION")

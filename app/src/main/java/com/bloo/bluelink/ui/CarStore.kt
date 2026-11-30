@@ -32,8 +32,8 @@ private const val STORE_COOKIE = "t"
 private const val STORE_UA_SUFFIX = "_CCS_APP_AOS"
 
 /**
- * The Bluelink Store (Hyundai's features on demand), opened in the app the way the official app opens it: a token fetched for the car, set
- * as a cookie, then the store page loaded in a WebView. Shown full-screen; Close, or the back button, leaves it.
+ * The Bluelink Store (features on demand), opened as the official app does: a per-car token set as a cookie, then the
+ * store page in a full-screen WebView.
  */
 @Composable
 internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit) {

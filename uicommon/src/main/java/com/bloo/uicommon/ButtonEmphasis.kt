@@ -5,11 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Whether the UI is currently dark.
- *
- * The app honours its own Light/Dark override, so this cannot simply ask the system. The app provides
- * it from its appearance state at its root, and the default below falls back to the system for
- * anything that does not -- which is exactly what the watch wants.
+ * Whether the UI is currently dark. The app provides it from its own Light/Dark override; the default
+ * falls back to the system, which is what the watch wants.
  */
 val LocalIsDarkTheme = androidx.compose.runtime.staticCompositionLocalOf { false }
 

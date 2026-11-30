@@ -6,10 +6,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import com.bloo.bluelink.data.MapTiles
 
-/**
- * Zoom bounds for [CarMap]'s zoom, pinch or button-driven -- 3 is "half the continent", 19 is past
- * what OSM actually serves tiles for.
- */
+/** Zoom bounds for [CarMap]: 3 is "half the continent", 19 is past what OSM serves tiles for. */
 internal const val CarMapMinZoom = 3
 
 internal const val CarMapMaxZoom = 19
@@ -21,9 +18,8 @@ internal const val CarMapDefaultZoom = 15
 internal val LocalCentralMap = staticCompositionLocalOf<CentralMap?> { null }
 
 /**
- * Where a map point sits on screen from the map's centre. [placeX]/[placeY] are its place in tile pixels from the car (the map's origin),
- * [panWeight] is how much of the pan shows (0 to 1), and [scale] is the pinch. Every marker on the map (the car, the phone, other cars, their
- * clusters and their pointers) is placed by this one rule.
+ * Where a map point sits on screen from the map's centre, from its tile-pixel place relative to the car, the pan (at
+ * [panWeight]) and the pinch [scale]. Every marker on the map is placed by this one rule.
  */
 internal fun mapScreenOffset(placeX: Float, placeY: Float, panX: Float, panY: Float, panWeight: Float, scale: Float): Offset =
     Offset((placeX + panX * panWeight) * scale, (placeY + panY * panWeight) * scale)
@@ -39,9 +35,8 @@ internal fun tilePlace(lat: Double, lon: Double, zoom: Int, xTileF: Double, yTil
 
 
 /**
- * The map's chrome in window coordinates, measured by the layer: where the map is, and where its top bar and bottom buttons sit. The map's
- * markers read it, so their edge window follows the real bars on any screen rather than fixed insets. Closed, there are no bars, so the
- * insets are zero.
+ * The map's chrome in window coordinates, measured by the layer, so markers' edge window follows the real top bar and
+ * bottom buttons on any screen. Closed, the insets are zero.
  */
 internal class MapChromeInsets {
     /** True while the map's top bar and bottom buttons are shown (open, and their own track has come in). */

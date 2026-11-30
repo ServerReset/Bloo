@@ -34,16 +34,11 @@ import androidx.lifecycle.Lifecycle
 import com.bloo.uicommon.ChargeRampEasing
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
-/**
- * The hero's segmented charge bar and its layout math. Split out of HeroReadout.kt to separate this
- * self-contained visual from the numeric readouts (HeroNumbers/HeroMorphReadout) that call into it.
- */
+/** The hero's segmented charge bar and its layout math, split from the numeric readouts that call it. */
 
 /**
- * The hero's charge bar: three separately-rounded segments -- filled up to the current charge, a
- * track segment up to the limit, and a darker-backdrop dim segment past it -- or two when the
- * charge is already at (or past) its limit, since there's no "still charging toward the limit" zone
- * left to show separately.
+ * The hero's charge bar: three rounded segments (fill to charge, track to limit, dim past it), or two when the charge
+ * is already at or past its limit.
  */
 @Composable
 internal fun ChargeSegmentBar(
@@ -55,38 +50,26 @@ internal fun ChargeSegmentBar(
     /** Plugged in (charging or not): the already-full part gets a slight sheen while it is. */
     plugged: Boolean = charging,
     modifier: Modifier = Modifier,
-    /**
-     * True while the hero card is COLLAPSED (the small readout). The remaining/trailing track is
-     * drawn darker then, so the coloured fill reads clearly against it on the compact bar;
-     * expanded, the longer bar keeps the lighter track it always had.
-     */
+    /** True while the hero is collapsed: the trailing track is drawn darker so the fill reads on the compact bar. */
     collapsed: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val limit = limitPct?.takeIf { it in 1..99 }
-    // The trailing track has to read against whatever is ACTUALLY behind the bar, and that flips with
-    // the state:
-    //  - collapsed, the card is its plain surface (no photo), so the track is the surface's own
-    //    content tone -- dark on a light card, light on a dark one;
-    //  - expanded, the bar sits on the photo and its scrim, and the scrim is the theme's OPPOSITE
-    //    tone (black in light, white in dark), so the track is the on-photo colour.
-    // These two were swapped, which left the track nearly invisible in every combination.
+    // The track must read against what is actually behind it: collapsed, the plain card surface (its content tone);
+    // expanded, the photo's opposite-tone scrim (the on-photo colour).
     val trackColor = if (collapsed) scheme.onSurface.copy(alpha = 0.30f) else heroReadoutOnPhoto().copy(alpha = 0.42f)
-    // The past-the-limit zone. The trailing (dimmed) segments FLIP between collapsed and expanded,
-    // on top of the theme's own inversion.
-    // Expanded, the overlays take the READOUT text's tone (the scrim behind it is the opposite tone, and follows the photo now).
+    // The past-the-limit zone flips between collapsed and expanded, on top of the theme's inversion. Expanded, overlays take
+    // the readout text's tone.
     val readoutDark = LocalHeroTone.current.bottom?.darkText ?: appIsDarkTheme()
     val darkCardBehind = if (collapsed) appIsDarkTheme() else !readoutDark
     val heavyScrim = darkCardBehind
     val farBackdropColor = if (heavyScrim) Color.White.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.24f)
     val trackDimColor = if (heavyScrim) Color.White.copy(alpha = 0.13f) else Color.Black.copy(alpha = 0.14f)
-    // Springing both gradient stops gives that moment an actual transition instead of a colour
-    // popping mid-draw.
+    // Springing both gradient stops so the colour transitions rather than popping.
     val fill = rememberChargeFillColors(stuckAtLimit, lowPowerSoft(Spring.StiffnessLow))
     val limitAnim = remember { Animatable(0f) }
     var limitSeen by remember { mutableStateOf(false) }
-    // Read here, at composable scope, not inline inside the LaunchedEffect below --
-    // lowPowerAwareSpring is itself @Composable, so it can't be called from a suspend lambda.
+    // Read at composable scope: lowPowerAwareSpring is @Composable and cannot be called from the suspend lambda.
     val limitSpring = lowPowerCalm<Float>(Spring.StiffnessMediumLow)
     LaunchedEffect(limit) {
         val target = (limit ?: return@LaunchedEffect) / 100f
@@ -97,26 +80,18 @@ internal fun ChargeSegmentBar(
             limitAnim.snapTo(target)
         }
     }
-    // The charging shimmer's own travelling position, 0 at the fill's start and 1 at its end --
-    // built (not just gated) only while charging, so an idle/parked car pays nothing for an
-    // InfiniteTransition it will never render: no ticket, no per-frame invalidation, nothing
-    // running in the background of a page that's sitting on a fully charged or unplugged car.
-    // It steps at ~20fps rather than the display's rate (see rememberSlowShimmer): the band is a
-    // wide, slow sweep, so 20 steps a second is smooth and it is a third of the redraws of a 60Hz
-    // one -- a real drain on a phone that sits on the charge screen for an hour.
+    // The shimmer's travelling position, built only while plugged in so an idle car pays for no InfiniteTransition. It
+    // steps slower than the display (see rememberSlowShimmer) to cut redraws on a long charge.
     val shimmer: State<Float>? = if (plugged && LocalPowerPolicy.current.ambientMotion) {
         rememberSlowShimmer(periodMs = 1400L)
     } else {
         null
     }
-    // One Canvas pass costs nothing per frame that isn't already being paid for the fill's own
-    // animateFloatAsState.
+    // One Canvas pass: no per-frame cost beyond the fill's own animation.
     Canvas(modifier.fillMaxWidth().height(ChargeBarHeight)) {
         val h = size.height
         val radius = CornerRadius(h / 2f)
-        // The actual segment math lives in chargeBarLayout, a plain function with no
-        // Compose/DrawScope dependency, specifically so it's unit-testable -- this Canvas lambda
-        // cannot be.
+        // The segment math lives in chargeBarLayout, a plain function, so it is unit-testable.
         val layout = chargeBarLayout(
             totalWidth = size.width,
             barHeight = h,
@@ -135,15 +110,10 @@ internal fun ChargeSegmentBar(
                 size = Size(layout.fillWidth, h),
                 cornerRadius = radius,
             )
-            // The shimmer band: transparent everywhere except a soft white peak that travels with
-            // shimmerX. Drawn as a SECOND rounded rect the same size as the fill (rather than a
-            // separate clip) -- drawRoundRect only lights up the pixels its own shape covers, so
-            // this rides on top of the gradient above without needing to clip anything itself.
+            // The shimmer band: a second rounded rect the fill's size with a travelling soft white peak; no clip needed.
             if (shimmer != null) {
                 val bandWidth = layout.fillWidth * 0.35f
-                // -0.6 .. 1.6: starts off the left edge and runs off the right before the sawtooth
-                // restarts, so the band is fully clear of the fill at each wrap. Read here, in the
-                // DrawScope, so the 20fps step invalidates a DRAW rather than recomposing the bar.
+                // -0.6..1.6 so the band is clear of the fill at each wrap. Read in DrawScope, so a step invalidates draw only.
                 val bandCenter = layout.fillWidth * (-0.6f + shimmer.value * 2.2f)
                 drawRoundRect(
                     brush = Brush.linearGradient(
@@ -157,10 +127,7 @@ internal fun ChargeSegmentBar(
             }
         }
         if (layout.hasSingleTrack) {
-            // No limit at all, or already at/past it: one remaining segment, the ordinary track
-            // colour when there's no limit to speak of, the DARKER backdrop + dim tint when the
-            // charge is stuck there -- the whole remainder past the current charge means "won't
-            // fill further" in that case, not "still on the way".
+            // No limit, or at/past it: one remaining segment, ordinary track with no limit, darker backdrop and dim tint when stuck.
             if (layout.singleTrackWidth > 0f) {
                 val at = Offset(layout.singleTrackStart, 0f)
                 val sz = Size(layout.singleTrackWidth, h)
@@ -172,8 +139,7 @@ internal fun ChargeSegmentBar(
                 }
             }
         } else {
-            // Two remaining segments, each its own rounded piece: current -> limit (still filling
-            // toward it) and limit -> 100% (won't fill past it).
+            // Two remaining segments: current -> limit (still filling) and limit -> 100% (won't fill past it).
             if (layout.midWidth > 0f) {
                 drawRoundRect(
                     color = trackColor, topLeft = Offset(layout.midStart, 0f),
@@ -194,25 +160,20 @@ internal fun ChargeSegmentBar(
 private const val ShimmerStepNanos = 33_000_000L
 
 /**
- * A 0..1 sawtooth that advances at ~20fps rather than the display's refresh rate. It still rides the
- * frame clock (so it stops with the window, never ticks in the background), but only PUBLISHES a
- * value every [ShimmerStepNanos]; the bar's Canvas then redraws ~20 times a second instead of 60-120.
- * On a wide, slow shimmer band the step is invisible, and it is a real saving on a phone that sits on
- * the charging screen for an hour.
+ * A 0..1 sawtooth that publishes only every [ShimmerStepNanos], not every frame, so the bar redraws far less on a long
+ * charge; on a wide, slow band the step is invisible.
  */
 @Composable
 private fun rememberSlowShimmer(periodMs: Long): State<Float> {
     val state = remember { mutableFloatStateOf(0f) }
     val periodNanos = periodMs * 1_000_000L
-    // Only while the app is on screen: the composition outlives the screen (a backgrounded app keeps its bar), and a loop that
-    // outlived it would wake the CPU twenty times a second for a shimmer nobody can see.
+    // Only while on screen: a loop outliving it would wake the CPU for a shimmer nobody sees.
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(periodNanos, owner) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val start = System.nanoTime()
             while (true) {
-                // A plain delay, not withFrameNanos: waiting on every vsync kept the frame clock awake at the
-                // panel's full rate for as long as the car charged, only to skip most of those frames.
+                // A plain delay, not withFrameNanos, which kept the frame clock awake at the panel's full rate.
                 kotlinx.coroutines.delay(ShimmerStepNanos / 1_000_000L)
                 val now = System.nanoTime()
                 // The sheen's sweep follows the same ramp as the fill: it slows at each end of the band's travel.
@@ -224,27 +185,16 @@ private fun rememberSlowShimmer(periodMs: Long): State<Float> {
 }
 
 /**
- * Pure segment-boundary math for [ChargeSegmentBar], pulled out of its DrawScope specifically so it
- * can be unit-tested without a Compose runtime -- see ChargeSegmentBarTest.
- * [limitFrac]/[stuckAtLimit] mirror the composable's own params. [gap] is the physical break
- * reserved on BOTH sides of every internal boundary -- between the fill and whatever follows it,
- * and (when there's a limit and it hasn't been reached) between that and the far segment too -- so
- * every piece comes out as its own separately-rounded segment rather than any two of them reading
- * as one joined shape.
+ * Pure segment math for [ChargeSegmentBar], unit-testable without Compose (see ChargeSegmentBarTest). [gap] is the
+ * break reserved on both sides of every internal boundary, so each piece is its own rounded segment.
  */
 internal data class ChargeBarLayout(
     val fillWidth: Float,
-    /**
-     * True for the collapsed one-segment remainder (no limit at all, or already at/past it) --
-     * [midWidth]/[farWidth] are both 0 in that case, and vice versa.
-     */
+    /** True for the one-segment remainder (no limit, or at/past it); then [midWidth]/[farWidth] are 0, and vice versa. */
     val hasSingleTrack: Boolean,
     val singleTrackStart: Float,
     val singleTrackWidth: Float,
-    /**
-     * Dim track when stuck at the limit, ordinary track when there's no limit to speak of -- only
-     * meaningful when [hasSingleTrack].
-     */
+    /** Dim track when stuck at the limit, ordinary with no limit; only meaningful when [hasSingleTrack]. */
     val singleTrackDim: Boolean,
     val midStart: Float,
     val midWidth: Float,
@@ -261,17 +211,12 @@ internal fun chargeBarLayout(
     gap: Float,
 ): ChargeBarLayout {
     val clampedFrac = filledFrac.coerceIn(0f, 1f)
-    // Floored at the bar's own height when there is ANY charge: below that the 50% corner radius
-    // eats the whole shape, so 3% and 0% would otherwise draw the same nothing. This is the
-    // CONCEPTUAL current-charge boundary -- the fill segment's own width is derived from it below,
-    // shrunk by half the gap.
+    // Floored at the bar's height for any charge, or the 50% corner radius makes 3% draw like 0%. The conceptual
+    // boundary; the fill's own width is shrunk by half the gap below.
     val filledXRaw = if (clampedFrac <= 0f) 0f else minOf(totalWidth, maxOf(totalWidth * clampedFrac, barHeight))
     val halfGap = gap / 2f
-    // Every segment's own bound is coerced against its neighbour's, the same pattern repeated at
-    // each boundary: shrink towards the gap first, never past 0 width and never past the far edge
-    // of the bar, so a transient animation frame (the fill still catching up to a just-lowered
-    // limit, the limit sitting right next to the fill, a charge near 0% or 100%) can only ever
-    // yield the gap or a zero-width segment, never a negative one or an overflow.
+    // Each bound is coerced against its neighbour (never below 0, never past the edge), so a transient animation frame can
+    // only yield the gap or a zero-width segment, never negative or overflowing.
     val fillWidth = (filledXRaw - halfGap).coerceAtLeast(0f)
 
     if (limitFrac == null || stuckAtLimit) {

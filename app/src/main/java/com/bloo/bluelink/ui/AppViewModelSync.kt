@@ -27,13 +27,11 @@ import com.bloo.bluelink.wear.PhoneWatchSyncService
 import com.bloo.bluelink.wear.WatchPresence
 import androidx.core.content.FileProvider
 
-// --- Settings export/import and Drive auto-sync (extracted from AppViewModel) --
+// --- Settings export/import and Drive auto-sync --
 
 /**
- * Share a full settings backup (includes colours and palettes) via the share sheet, as a real file
- * - not raw EXTRA_TEXT, which most file-saving targets (Drive, Files, email attachments) don't
- * accept as a share destination at all, silently limiting "Export" to text-only apps and defeating
- * the whole point of producing something "Restore" can later read back in.
+ * Shares a full settings backup as a real file, not EXTRA_TEXT, which most file-saving targets (Drive, Files, email)
+ * do not accept.
  */
 fun AppViewModel.exportSettings(context: android.content.Context) = viewModelScope.launch {
     val json = settingsStore.exportSettingsJson()
@@ -79,15 +77,14 @@ fun AppViewModel.importSettings(context: android.content.Context, uri: android.n
     AppLog.log(if (error == null) "Settings imported from backup" else "⚠ Settings import: $error")
     _state.update { it.copy(message = error ?: "Settings restored", messageType = if (error == null) ToastKind.SUCCESS else ToastKind.ERROR) }
     if (error == null) {
-        // Refresh loaded vehicles' local config (seats, powertrain, photo) so the restore shows
-        // immediately.
+        // Refresh loaded cars' local config so the restore shows immediately.
         refreshLocalCarConfig()
     }
 }
 
 /**
- * Keeps the picked sync file reachable after the process dies: without a PERSISTED grant the picker's temporary access is
- * lost and every sync fails with a SecurityException, so sync is refused (with a message) rather than claimed enabled.
+ * Takes a persisted grant on the sync file; without one access is lost when the process dies and every sync fails, so
+ * sync is refused with a message instead.
  */
 private fun AppViewModel.persistSyncUriOrReport(uri: android.net.Uri): Boolean {
     val granted = runCatching {
@@ -107,9 +104,7 @@ private fun AppViewModel.persistSyncUriOrReport(uri: android.net.Uri): Boolean {
 fun AppViewModel.setSyncUri(uri: android.net.Uri) = viewModelScope.launch {
     if (!persistSyncUriOrReport(uri)) return@launch
     AppLog.log("Drive auto-sync enabled")
-    // Reset per-file sync gate state before pointing at the file: stale
-    // hash/synced-ever/lastSync/dirty would block adoption and convergence. This re-arms join-adopt
-    // (synced_ever=false).
+    // Reset per-file sync gate state first: stale hash/synced-ever/lastSync/dirty would block adoption. Re-arms join-adopt.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
     _state.update { it.copy(syncUri = uri.toString()) }
@@ -126,19 +121,14 @@ fun AppViewModel.clearSyncUri() = viewModelScope.launch {
     AppLog.log("Drive auto-sync disabled")
 }
 
-/**
- * Join an existing Drive sync file and set up auto-sync to it. We only need to (1) confirm the file
- * is readable, (2) take a persisted grant, (3) reset per-file gate state so join-adopt arms, then
- * (4) run one pass.
- */
+/** Joins an existing Drive sync file: confirm it is readable, take a persisted grant, reset gate state, run one pass. */
 fun AppViewModel.importSettingsAndSync(context: android.content.Context, uri: android.net.Uri) = viewModelScope.launch {
     importSettingsAndSyncSuspend(context, uri)
 }
 
 /**
- * Suspending body of [importSettingsAndSync], so [restoreFromSyncThenContinue] can await the whole
- * join. Returns whether the join succeeded (grant obtained, pass ran), not whether the file had
- * anything to adopt.
+ * Suspending body of [importSettingsAndSync], so [restoreFromSyncThenContinue] can await it. Returns whether the join
+ * succeeded, not whether there was anything to adopt.
  */
 internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.content.Context, uri: android.net.Uri): Boolean {
     // Read once only to confirm the file is reachable; do NOT import it here.
@@ -173,10 +163,7 @@ fun AppViewModel.syncNow() {
     }
 }
 
-/**
- * Designate [id] as the primary device (source of truth + tiebreaker); persisted locally and
- * written to the Drive file on the next pass.
- */
+/** Makes [id] the primary device (source of truth and tiebreaker); written to Drive on the next pass. */
 fun AppViewModel.setPrimaryDevice(id: String) {
     viewModelScope.launch {
         settingsStore.setPrimaryDevice(id)
@@ -196,16 +183,12 @@ fun AppViewModel.pullFromPrimary() {
     }
 }
 
-/**
- * Rename THIS device in the sync registry. Persists locally and republishes on the next sync pass
- * (name changes ride the registry heartbeat).
- */
+/** Renames this device in the sync registry; republished on the next pass. */
 fun AppViewModel.renameThisDevice(name: String) {
     val trimmed = name.trim()
     viewModelScope.launch {
         settingsStore.setSyncDeviceName(name)
-        // The devices list draws each row's name from the device entries, not from syncDeviceName, so the entry is renamed
-        // here too; otherwise the row keeps the old name until the next Drive pass.
+        // Rows draw names from the device entries, so rename the entry too or the row lags until the next pass.
         _state.update { s ->
             s.copy(
                 syncDeviceName = trimmed,
@@ -216,11 +199,7 @@ fun AppViewModel.renameThisDevice(name: String) {
     }
 }
 
-/**
- * "Kick" [id] out of the synced-devices list: a courtesy prune, not a ban (see
- * [SettingsStore.removeSyncedDevice]). Persists locally for instant UI feedback and writes the
- * removal to the Drive file on the next pass.
- */
+/** Removes [id] from the synced devices: a courtesy prune, not a ban (see [SettingsStore.removeSyncedDevice]). */
 fun AppViewModel.removeSyncedDevice(id: String) {
     viewModelScope.launch {
         settingsStore.removeSyncedDevice(id)
@@ -229,11 +208,7 @@ fun AppViewModel.removeSyncedDevice(id: String) {
     }
 }
 
-/**
- * Settings "Test sync" diagnostic: runs a non-destructive end-to-end round-trip against the real
- * Drive file (permission → read → write → verify) and reports pass/fail as a snackbar, so the user
- * can confirm sync actually works on their device/provider in one tap.
- */
+/** "Test sync": a non-destructive permission/read/write/verify round-trip on the real Drive file, reported as a snackbar. */
 fun AppViewModel.testSync() {
     viewModelScope.launch {
         val result = withContext(Dispatchers.IO) { settingsStore.testSyncRoundTrip() }
@@ -241,10 +216,7 @@ fun AppViewModel.testSync() {
     }
 }
 
-/**
- * Called right after [setSyncUri] and [importSettingsAndSync] so enabling sync pushes/pulls
- * immediately instead of waiting for the passive refresh collector.
- */
+/** Run right after enabling sync, so it pushes/pulls at once instead of waiting for the refresh collector. */
 internal suspend fun AppViewModel.runDriveSyncNow() {
     val watch = WatchPresence.watch.value
     val outcome = withContext(Dispatchers.IO) {
@@ -264,8 +236,7 @@ internal suspend fun AppViewModel.runDriveSyncNow() {
             it.copy(
                 lastSyncMs = outcome.syncedAtMs,
                 syncError = outcome.error,
-                // A transient download failure yields an empty device list; keep the last shown
-                // list.
+                // A transient download failure yields an empty list; keep the last shown one.
                 syncDevices = outcome.devices.ifEmpty { it.syncDevices },
                 syncPrimaryId = outcome.primaryDeviceId ?: it.syncPrimaryId,
                 thisDeviceId = outcome.selfDeviceId ?: it.thisDeviceId,

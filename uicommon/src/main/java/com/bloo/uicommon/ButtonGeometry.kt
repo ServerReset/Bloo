@@ -5,10 +5,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 /**
- * The shared button-geometry helpers, pulled out of the app so the pill
- * math - the corner percentages, the split-pill seams, the connected-group
- * silhouettes - lives in ONE place and every phone control builds
- * from byte-identical shapes.
+ * Shared button geometry (corner percentages, split-pill seams, connected-group silhouettes), so every
+ * control builds from identical shapes.
  */
 
 /** The standard text-field corner, shared by every input in both apps. */

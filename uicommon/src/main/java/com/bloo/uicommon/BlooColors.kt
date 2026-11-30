@@ -5,24 +5,14 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
 /**
- * Colour helper used by the phone's Compose UI.
- *
- * NOT to be confused with `com.bloo.bluelink.data.BlooColors` in :shared, which is a set of
- * packed-ARGB Int CONSTANTS usable from non-Compose surfaces (e.g. the notification builders).
- * This one holds Compose `Color` FUNCTIONS and depends on androidx.compose.ui.graphics, so it
- * cannot live in :shared and the two cannot merge. The name collision is deliberate-ish history;
- * import the right one for the surface.
- *
- * Foundation-only by design: no Material dependency, so it takes and returns bare `Color` and
- * never `MaterialTheme` colours.
+ * Compose colour helpers. Not `com.bloo.bluelink.data.BlooColors` in :shared (packed-ARGB Int constants for
+ * non-Compose surfaces); this one needs compose.ui.graphics so the two cannot merge. Foundation-only:
+ * bare `Color`, never `MaterialTheme`.
  */
 object BlooColors {
     /**
-     * The default button fill colour. Used by [MorphButton]
-     * so idle buttons read clearly against any surface they sit on, without
-     * needing a border. Pushes the highest available surface tone slightly
-     * toward `onSurface` - more in dark themes, less in light - so the
-     * button always contrasts the surface behind it.
+     * The default [MorphButton] fill: the highest surface tone pushed toward `onSurface` (more in dark
+     * themes) so idle buttons contrast any surface without a border.
      */
     fun buttonContainer(surface: Color, onSurface: Color): Color {
         val dark = surface.luminance() < 0.5f

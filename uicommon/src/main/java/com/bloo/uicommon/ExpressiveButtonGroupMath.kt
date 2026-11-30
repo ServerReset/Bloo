@@ -19,24 +19,16 @@ fun seamPressReserve(memberIdx: List<Int>, basis: IntArray): IntArray {
 }
 
 /**
- * How much width, at rest, a button keeps beyond its content as room for a neighbour's press. This is
- * the whole budget a press has to squash INTO: a seam's take is capped by the neighbour's slack, so a
- * row that is not stretched to fill can only give up this reserve and nothing more.
- *
- * Raised from 0.10 to 0.18 -- together with [ExpressivePressGrowth], which is the ceiling above it.
- * It is not free: it is visible as empty space inside every button of a row that is not stretched to
- * fill. It costs no layout decisions, though: wrapping and label-dropping are decided from content
- * widths ([chooseSymbolOnly]), never from this, and a line too tight to afford the reserve trims it
- * away before it takes a pixel of anything visible.
+ * Width a button keeps at rest beyond its content, as room for a neighbour's press: the whole budget
+ * a press can squash into. Visible as empty space in an unstretched row, but never affects wrapping or
+ * label-dropping, which use content widths ([chooseSymbolOnly]).
  */
 const val RestingPressReserve = 0.18f
 
 /**
- * Each member's exact width once pressed. A pressed member draws only on the seams it shares with
- * real neighbours; every seam delta is zero-sum, so a line's total holds and a squeezed member's
- * far edge stays put. Each side's gain is capped by the smaller of the two halves and by the
- * neighbour's slack above its content need, and a defensive floor never lets content shrink below
- * what it needs.
+ * Each member's exact width once pressed. Every seam delta is zero-sum, so a line's total holds and a
+ * squeezed member's far edge stays put; gains are capped by the neighbour's slack, and content never
+ * shrinks below its need.
  */
 fun redistributeForPress(memberIdx: List<Int>, base: DoubleArray, basis: IntArray, press: FloatArray): DoubleArray {
     val exact = DoubleArray(basis.size)
@@ -57,9 +49,8 @@ fun redistributeForPress(memberIdx: List<Int>, base: DoubleArray, basis: IntArra
 }
 
 /**
- * Final guarantee: a line's placed width never exceeds [total]. Claw any excess back from the
- * members with slack first, then proportionally, so the last member can never be pushed past the
- * edge of the row and off-screen.
+ * Final guarantee: a line's placed width never exceeds [total], so the last member can't be pushed
+ * off-screen. Excess is clawed back from members with slack first, then proportionally.
  */
 fun clampLineToBudget(memberIdx: List<Int>, exact: DoubleArray, basis: IntArray, total: Int) {
     val exactSum = memberIdx.sumOf { exact[it] }
@@ -83,9 +74,8 @@ fun clampLineToBudget(memberIdx: List<Int>, exact: DoubleArray, basis: IntArray,
 }
 
 /**
- * Largest-remainder rounding so integer widths sum to [total] exactly (no pixel breathing). Bounded
- * by construction: truncation can only leave a remainder smaller than the member count, but this
- * runs inside a measure pass, so it is bounded explicitly rather than trusting the arithmetic.
+ * Largest-remainder rounding so integer widths sum to [total] exactly (no pixel breathing). Loop is
+ * explicitly bounded since it runs inside a measure pass.
  */
 fun largestRemainderWidths(memberIdx: List<Int>, exact: DoubleArray, total: Int): IntArray {
     val target = IntArray(exact.size)
@@ -104,10 +94,8 @@ fun largestRemainderWidths(memberIdx: List<Int>, exact: DoubleArray, total: Int)
 }
 
 /**
- * Which members show only their symbol on a line [room] wide. None, if every label fits (with [margin] extra
- * needed when the line had dropped some before). Otherwise the members that save the most by dropping go
- * first, one at a time, until the line fits; every other member keeps its label. [compact] (the symbol-only
- * widths) is read only when something has to drop.
+ * Which members show only their symbol on a line [room] wide: none if every label fits (plus [margin]
+ * if some had dropped), else the biggest savers drop one at a time until it fits.
  */
 fun chooseSymbolOnly(
     memberIdx: List<Int>,

@@ -16,17 +16,13 @@ import kotlinx.coroutines.launch
 import com.bloo.bluelink.Shortcuts
 import com.bloo.uicommon.content
 
-// --- App-icon shortcuts and OEM app launch (extracted from AppViewModel) --
+// --- App-icon shortcuts and OEM app launch --
 
-/**
- * Handle an app-icon shortcut. If the garage isn't loaded yet the request is queued and run once it
- * is.
- */
+/** Handles an app-icon shortcut, queued until the garage loads. */
 fun AppViewModel.handleShortcut(vin: String, cmd: String, backgroundedAtMs: Long = 0L, screenTurnedOff: Boolean = false) {
     pendingShortcut = vin to cmd
     viewModelScope.launch {
-        // A shortcut tapped on a backgrounded app arrives before the activity's own re-lock check: decide the lock
-        // first, so the shortcut is never run while the app is due to be locked.
+        // Decide the re-lock first, so a shortcut on a backgrounded app never runs while it is due to lock.
         if (backgroundedAtMs > 0L) relockIfDue(backgroundedAtMs, screenTurnedOff)
         tryRunPendingShortcut()
     }
@@ -34,8 +30,7 @@ fun AppViewModel.handleShortcut(vin: String, cmd: String, backgroundedAtMs: Long
 
 internal fun AppViewModel.tryRunPendingShortcut() {
     val (vin, cmd) = pendingShortcut ?: return
-    // Locked: it waits (unlocked() runs it). A shortcut can lock, unlock or start the car, and the app lock must come first;
-    // it used to run behind the lock screen.
+    // Locked: it waits (unlocked() runs it); the app lock must come before any car command.
     if (_state.value.locked) return
     val v = _state.value.vehicles.firstOrNull { it.vin == vin } ?: return
     pendingShortcut = null
@@ -48,9 +43,7 @@ internal fun AppViewModel.tryRunPendingShortcut() {
         // Toggles: do the opposite of the last-known state.
         "doors" -> if (status?.doorLock == true) unlock(v) else lock(v)
         "climate" -> if (status?.airCtrlOn == true) stopClimate(v) else {
-            // Gate the start on !isDriving, matching the in-app control (which goes read-only while
-            // driving) -- the car rejects remote climate while moving, so firing it would only
-            // waste a serialized request slot and surface a spurious "command failed".
+            // Gate on !isDriving like the in-app control: the car rejects remote climate while moving.
             if (!_state.value.isDriving(v)) {
                 startClimate(v, ClimateRequest(tempF = DEFAULT_CLIMATE_TEMP_F, defrost = false, durationMinutes = DEFAULT_CLIMATE_DURATION_MIN))
             }

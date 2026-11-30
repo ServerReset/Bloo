@@ -37,9 +37,7 @@ fun blooFontFamily(choice: FontChoice): FontFamily = when (choice) {
 }
 
 /**
- * Apply the chosen typeface across the type scale, with the app's own defaults: every body, label and
- * title step is a notch bigger than Material's and carries at least Medium weight, so text stands out
- * instead of receding. One place decides this, so the whole app moves together.
+ * Every body, label and title step is a notch bigger than Material's and at least Medium weight, decided in one place.
  */
 /**
  * The app's typography for a choice of font, shared by the phone and the watch so both set text the same way. With [classicHeadings],

@@ -91,9 +91,8 @@ import androidx.compose.ui.text.TextStyle
  */
 
 /*
- * The watch's reusable screens. Every scrolling screen is a [WearListScreen] (so the clock, the scroll
- * indicator, the round-display padding and the "no per-card scaling, each element fits on its own" rule are
- * written once).
+ * The watch's reusable screens. Every scrolling screen is a [WearListScreen], so the clock, scroll indicator,
+ * round padding and "each element fits on its own" rule are written once.
  */
 
 /**
@@ -123,9 +122,8 @@ fun WearListScreen(
 }
 
 /**
- * A screen that can be backed out of -- the back button or gesture, or a swipe right across it -- calling [onBack]
- * for either. The face editor and its control list are screens of this kind: each swipe peels one layer, ending on
- * the face. (The swipe is read here rather than left to the system, which would close the whole app.)
+ * A screen backed out of with back or a swipe right, both calling [onBack]; each swipe peels one layer. The
+ * swipe is read here because the system's would close the whole app.
  */
 @Composable
 internal fun WearBackable(onBack: () -> Unit, content: @Composable () -> Unit) {
@@ -145,10 +143,8 @@ internal fun WearBackable(onBack: () -> Unit, content: @Composable () -> Unit) {
 }
 
 /**
- * A section of the watch: its glyph and title on one line, then its rows. No card behind it -- the rows already carry their
- * own glass, and the gap between sections (see [WearListScreen]) is what tells one group from the next.
- *
- * The body is a slot, so a section is whatever the caller puts under its title -- a list of rows, a block of text, a readout.
+ * A section of the watch: glyph and title, then its rows in a body slot. No card behind it: the rows carry
+ * their own glass and the gap between sections separates groups.
  */
 @Composable
 fun WearPebble(title: String, icon: ImageVector, modifier: Modifier = Modifier, body: @Composable () -> Unit) {
@@ -172,8 +168,7 @@ fun WearPebble(title: String, icon: ImageVector, modifier: Modifier = Modifier, 
 }
 
 /**
- * Opens the cascade for one watch pebble: the components inside pop in, in order, the first time the pebble is composed. It is the
- * same cascade the phone's pebbles use (:uicommon), so a row pops the same way on both.
+ * Opens the cascade for one watch pebble (the same :uicommon cascade as the phone's), popping its components in order.
  */
 @Composable
 internal fun WearCascade(content: @Composable () -> Unit) {
@@ -196,8 +191,7 @@ fun WearSubheading(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Side margin of the lists, and the gaps that keep their rows and sections apart -- the phone's own spacing tokens (a row gap
- * between rows, a block gap between sections), so the watch breathes in the same units the phone does.
+ * Side margin and row/section gaps of the lists, in the phone's own spacing tokens.
  */
 internal val ListInset = 18.dp
 internal val RowGap: Dp @Composable get() = GapRow

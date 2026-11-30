@@ -25,19 +25,16 @@ fun blurCapable(): Boolean =
         LocalPowerPolicy.current.blurBackdrops
 
 /**
- * The app's one inert (disabled) treatment: soften and fade whatever is inert, leaving its own
- * (morphing) shape alone. Disabled buttons, sliders and locked-out control groups all wear this, so
- * "disabled" looks identical everywhere instead of each deriving its own blur.
+ * The app's one inert (disabled) treatment: soften and fade, leaving the shape alone, so "disabled"
+ * looks identical everywhere.
  */
 @Composable
 fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
     val amount = animateFloatAsState(if (inert) 1f else 0f, tween(MotionLong), label = "inertFrost")
-    // A real blur is expensive; without it (older API, battery saver) the fade carries the whole effect. The device's capability is read
-    // here; the pause while the garage moves is read in the layer below, so a swipe starting or ending re-runs the layer instead of
-    // recomposing every inert control, and only drops the blur, leaving the fade as it was so the control does not jump in brightness.
+    // Without a real blur (older API, battery saver) the fade carries the effect. The garage-moving pause
+    // is read in the layer so a swipe only drops the blur, without recomposing or changing brightness.
     val canBlur = blurCapable()
-    // Driven from the layer block: the transition re-composites the layer instead of rebuilding the
-    // modifier chain (and the blur) on every frame, and an active control carries no effect at all.
+    // Driven from the layer block, so the transition re-composites rather than rebuilding the chain.
     return this.graphicsLayer {
         val a = amount.value
         if (a > 0.001f) {

@@ -17,19 +17,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 
-/**
- * AppViewModel's car selection, pebble and trip actions, as extensions of [AppViewModel], kept out
- * of the class so it stays readable.
- */
+/** AppViewModel's car selection, pebble and trip actions, as extensions. */
 
-/**
- * Evaluates [status] against the user's alert thresholds (see [CarAlerts]), posts a notification
- * per alert, and shows the first as an in-app message too. Called after every successful status
- * load.
- */
+/** Evaluates [status] against the alert thresholds ([CarAlerts]), notifying per alert and showing the first in-app. */
 internal suspend fun AppViewModel.checkAlerts(v: Vehicle, status: VehicleStatus) {
-    // The phone's tracked location is a better "driving" signal than the status alone, which often
-    // carries no location fix.
+    // The tracked phone location is a better "driving" signal than the status, which often has no fix.
     val alerts = CarAlerts.evaluate(settingsStore, v, status, driving = _state.value.isDriving(v))
     alerts.forEach { Notifications.post(getApplication(), it.id, it.title, it.text, it.actions, it.channelId, it.localOnly) }
     alerts.firstOrNull()?.let { a -> showError(a.text) }
@@ -39,23 +31,17 @@ internal suspend fun AppViewModel.checkAlerts(v: Vehicle, status: VehicleStatus)
 
 // --- Garage / vehicles ----------------------------------------------
 
-/**
- * Switch the visible car (swipe). Updates the index, and lazily loads this car's status only if we
- * don't already have it - so already-loaded cars are never re-fetched on a swipe, but a car that
- * failed to load at startup gets another chance when you view it.
- */
+/** Switches the visible car, loading its status only if missing, so a car that failed at startup retries when viewed. */
 fun AppViewModel.selectIndex(index: Int) {
     val v = _state.value.vehicles.getOrNull(index) ?: return
-    // A no-op selection must not emit: UiState is unstable, so an emission recomposes every
-    // composed car page, and the pager's settledPage flow re-fires on re-settles of the same car.
+    // A no-op selection must not emit: an emission recomposes every composed page, and settledPage re-fires on re-settles.
     if (_currentIndex.value == index) {
         ensureStatus(v)
         return
     }
     _currentIndex.value = index
     persist { setLastVehicleVin(v.vin) }
-    // After a beat, and only if this is still the car on screen: a fetch (and the state emission, disk
-    // writes and recomposition that follow it) started right at settle would land on the next swipe.
+    // After a beat, and only if still on screen: a fetch started at settle would land on the next swipe.
     viewModelScope.launch {
         kotlinx.coroutines.delay(SettleFetchDelayMs)
         if (_currentIndex.value == index) ensureStatus(v)
@@ -68,10 +54,7 @@ private const val SettleFetchDelayMs = 600L
 /** Persist a new car display order (drag-and-drop in Settings). */
 fun AppViewModel.reorderVehicles(order: List<Vehicle>) {
     _state.update { s ->
-        // Keep the same CAR selected across a reorder, not the same position -- selectIndex/expand
-        // always update currentIndex together with vehicles, but this was the one place that moved
-        // vehicles without it, so dragging a car above the currently selected one silently swapped
-        // which car the detail view showed.
+        // Keep the same car selected across a reorder, not the same position.
         val selectedVin = s.vehicles.getOrNull(_currentIndex.value)?.vin
         val newIndex = order.indexOfFirst { it.vin == selectedVin }
         if (newIndex >= 0) _currentIndex.value = newIndex
@@ -83,11 +66,7 @@ fun AppViewModel.reorderVehicles(order: List<Vehicle>) {
     }
 }
 
-/**
- * Publish after [textFieldPublishDebounceMs] of quiet on [key], superseding any pending publish for
- * that key. Raw text fields would otherwise run the full [persistSnapshots] fan-out on every
- * keystroke.
- */
+/** Publishes after [textFieldPublishDebounceMs] of quiet on [key], so text fields do not fan out every keystroke. */
 internal fun AppViewModel.publishDebounced(key: String) {
     pendingPublishes[key]?.cancel()
     pendingPublishes[key] = viewModelScope.launch {
@@ -97,10 +76,7 @@ internal fun AppViewModel.publishDebounced(key: String) {
     }
 }
 
-/**
- * Settings cards share this function via the placeholder [SettingsPseudoVehicle] (only its `vin` is
- * read), so they persist exactly like a car's pebble.
- */
+/** Settings cards use this too via [SettingsPseudoVehicle] (only `vin` is read), so they persist like a car's pebble. */
 fun AppViewModel.togglePebble(v: Vehicle, section: String) {
     val key = "${v.vin}:$section"
     val collapsedNow = key !in _state.value.collapsedPebbles
@@ -115,10 +91,7 @@ fun AppViewModel.loadTrips(v: Vehicle) {
     if (v.vin in _state.value.trips || _state.value.isPending(v.vin, "trips")) return
     viewModelScope.launch {
         _state.update { it.copy(pending = it.pending + "${v.vin}:trips") }
-        // Only cache the result on a successful fetch -- caching emptyList() on a transient failure
-        // looked identical to "genuinely no trips", and since the vin's presence in the map is what
-        // gates a re-fetch above, one bad network blip permanently stuck this car at "no trips" for
-        // the rest of the session with no way to retry.
+        // Cache only on success: a cached empty list on a blip would block any retry for the session.
         val fetched = runCatching { statusMutex.withLock { repoFor(v).trips(v) } }
             .onFailure { e -> AppLog.log("⚠ Trips for ${v.name}: ${e.message ?: "failed"}") }
             .getOrNull()
@@ -134,23 +107,15 @@ fun AppViewModel.loadTrips(v: Vehicle) {
 
 // --- Settings / nav --------------------------------------------------
 
-/**
- * Kept in sync by the pager settle effects (see [AppViewModel.onSettingsPageSlot]). A StateFlow only
- * emits on a real change, so repeated settles are free.
- */
+/** Kept in sync by the pager settle effects (see [AppViewModel.onSettingsPageSlot]); a StateFlow skips repeats. */
 fun AppViewModel.setOnSettingsPageSlot(value: Boolean) {
     _onSettingsPageSlot.value = value
 }
 
-/**
- * Set (or clear, with null) the saved preset the one-tap climate Start button runs; restored in
- * [bootstrapDriveSync] into [UiState.defaultClimatePresets].
- */
+/** Sets or clears the preset the one-tap climate Start runs; restored into [UiState.defaultClimatePresets]. */
 fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelScope.launch {
     settingsStore.setDefaultClimatePreset(vin, id)
-    // The STATE write, which was missing. UiState.defaultClimatePresets is populated exactly once
-    // per process, inside bootstrapDriveSync -- which is guarded by an AtomicBoolean and so never
-    // runs again.
+    // The state write too: UiState.defaultClimatePresets is otherwise populated only once per process in bootstrapDriveSync.
     _state.update {
         it.copy(
             defaultClimatePresets = if (id == null) {
@@ -162,11 +127,7 @@ fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelSc
     }
 }
 
-/**
- * Runs [block] under the app-wide loading spinner ([UiState.loading]), clearing stale messages
- * first and always clearing loading afterwards. Exceptions are logged and surfaced as a snackbar
- * message.
- */
+/** Runs [block] under the app-wide spinner, clearing stale messages first; exceptions become a snackbar. */
 internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
     viewModelScope.launch {
         busyCount.incrementAndGet()
@@ -178,8 +139,7 @@ internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
             val msg = e.message ?: "Something went wrong"
             reportError(msg)
         } finally {
-            // Only the last of overlapping operations lowers the spinner: the first to finish used to clear it
-            // while another (a garage load already running) was still going.
+            // Only the last of overlapping operations lowers the spinner.
             if (busyCount.decrementAndGet() <= 0) _state.update { it.copy(loading = false) }
         }
     }

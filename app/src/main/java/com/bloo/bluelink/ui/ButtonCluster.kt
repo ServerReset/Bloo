@@ -30,10 +30,7 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.MorphButton
 import com.bloo.uicommon.content
 
-/**
- * One button of a [ButtonCluster]. Its shape, its seams and its sizing are the cluster's job; this only says what
- * the button looks like and does.
- */
+/** One button of a [ButtonCluster]; shape, seams and sizing are the cluster's job. */
 internal class ClusterButton(
     val onClick: () -> Unit,
     val modifier: Modifier = Modifier,
@@ -57,11 +54,9 @@ internal class ClusterButton(
 )
 
 /**
- * The app's one framework for a row of connected buttons: the pebble header's action + chevron, the preset and
- * charge-limit pills, the lock group. One button is fully round (a circle when it is icon-only, a pill with a
- * label). Two or more share one silhouette: the outer ends are fully round, every seam between two buttons is a
- * small soft corner, the gap between them is [SplitSeam], and a press gives way to its neighbours without the
- * cluster changing size.
+ * The app's one framework for a row of connected buttons (pebble header action + chevron, preset and charge pills, lock
+ * group). One button is fully round; two or more share a silhouette with round ends, small soft seams [SplitSeam]
+ * apart, and a press gives way to neighbours without resizing the cluster.
  */
 @Composable
 internal fun ButtonCluster(
@@ -71,14 +66,10 @@ internal fun ButtonCluster(
 ) {
     if (buttons.isEmpty()) return
     val density = LocalDensity.current
-    // The floor for EVERY button: never narrower than the row is tall. A collapsed button is a pill
-    // (corner percent 50), so with width == height that floor makes it a true CIRCLE; expanded it
-    // morphs to the rounded square as before. A label wider than the row's height grows the button
-    // past it; nothing shrinks below a circle.
+    // Every button is at least as wide as the row is tall, so a collapsed pill is a true circle; a wider label grows it.
     var rowHeight by remember { mutableStateOf(0.dp) }
     val scheme = MaterialTheme.colorScheme
-    // 10.dp, not 14: the horizontal padding is what a header action takes out of the row, and at the
-    // app's bigger type scale 14 was eating the title beside it. Vertical stays GapRow.
+    // 10.dp horizontal: at the bigger type scale 14 ate the header title beside it.
     val standardPadding = PaddingValues(horizontal = 10.dp, vertical = GapRow)
     ExpressiveButtonGroup(
         modifier = modifier
@@ -89,8 +80,7 @@ internal fun ButtonCluster(
         horizontalAlignment = horizontalAlignment,
         // One connected control must never break onto two lines: when room runs out it compacts to symbols.
         wrap = false,
-        // A cluster of ONE is a standalone control (the pebble header chevron): it grows like any
-        // other button on press. A real cluster (two or more) must not balloon.
+        // A cluster of one (the header chevron) grows on press like any button; a real cluster must not balloon.
         growWhenAlone = buttons.size == 1,
     ) {
         buttons.forEachIndexed { i, b ->
@@ -108,11 +98,8 @@ internal fun ButtonCluster(
                     interactionSource = b.interactionSource ?: remember { MutableInteractionSource() },
                     onClickHaptic = b.onClickHaptic,
                     onLongClick = b.onLongClick,
-                    // A lone button is round at rest and squares off when it is open or pressed, like
-                    // any standalone button. Only a real cluster needs the connected-corner shape,
-                    // which reacts to press alone so a member's corners agree with its neighbours.
-                    // Remembered by position, not rebuilt from the list: a fresh lambda (capturing a fresh list) on
-                    // every recomposition kept every member button from ever skipping.
+                    // A lone button is round at rest and squares off when open or pressed; a real cluster's connected corners react to
+                    // press alone so neighbours agree. Remembered by position, so a fresh lambda does not stop members skipping.
                     shapeForCorner = run {
                         val size = buttons.size
                         remember(size, i) {

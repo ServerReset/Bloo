@@ -8,14 +8,11 @@ import android.os.VibratorManager
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
- * A carefully-tuned haptic vocabulary. Each interaction gets its own *distinct* feel, built from
- * [VibrationEffect] composition primitives on capable motors (API 31+) and graceful waveform
- * fallbacks below that.
+ * The haptic vocabulary: a distinct feel per interaction, from composition primitives on API 31+
+ * with waveform fallbacks below.
  */
 class Haptics(context: Context) {
-    // API 31 (S) moved vibrator access behind VibratorManager; below that the vibrator is fetched
-    // directly from the Context (deprecated but still the only path pre-S). Deferring them to first
-    // use keeps the first frame free of them.
+    // API 31 moved vibrator access behind VibratorManager. Lazy keeps the first frame free of it.
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
@@ -29,9 +26,8 @@ class Haptics(context: Context) {
     var enabled: Boolean = true
 
     /**
-     * Rich composition primitives are available (API 31+ with hardware support). The SDK check
-     * stays eager (so the API-30 `add` guard is visible to lint); the hardware probes are
-     * synchronous Binder calls deferred to first use.
+     * Composition primitives are available. The SDK check stays eager (so lint sees the API-30 `add`
+     * guard); the hardware probes are synchronous Binder calls deferred to first use.
      */
     private val composes: Boolean
         @androidx.annotation.ChecksSdkIntAtLeast(api = android.os.Build.VERSION_CODES.S)
@@ -48,16 +44,12 @@ class Haptics(context: Context) {
             }.getOrDefault(false)
     }
 
-    /**
-     * Whether the motor can vary vibration strength, not just on/off -- gates whether
-     * [oneShot]/[waveform] pass through a real amplitude or fall back to DEFAULT_AMPLITUDE.
-     */
+    /** Whether the motor can vary strength, so [oneShot]/[waveform] pass a real amplitude. */
     private val hasAmplitude: Boolean by lazy { vibrator?.hasAmplitudeControl() == true }
 
     /**
-     * Central gate every effect funnels through: skips entirely if haptics are disabled, there's no
-     * effect to play, or the device genuinely has no vibrator motor. Any platform exception from
-     * the actual vibrate() call is swallowed since a missed haptic is never worth crashing over.
+     * Every effect funnels through here: skipped when disabled or without a motor. Platform exceptions
+     * are swallowed, since a missed haptic is never worth a crash.
      */
     private fun play(effect: VibrationEffect?) {
         if (!enabled || effect == null) return
@@ -76,9 +68,7 @@ class Haptics(context: Context) {
     }
 
     /**
-     * Multi-step fallback for devices without composition primitives: [timings] and [amplitudes]
-     * are parallel arrays alternating off/on segments in milliseconds and 0-255 strength (the `-1`
-     * argument means "don't repeat, play once end-to-end").
+     * Fallback without composition primitives: parallel off/on timings (ms) and 0-255 amplitudes, played once.
      */
     private fun waveform(timings: LongArray, amplitudes: IntArray) {
         // No SDK guard, same reason as oneShot (minSdk 26 = O).
@@ -99,9 +89,8 @@ class Haptics(context: Context) {
     }
 
     /**
-     * A car page settling under the finger: a soft rise into a light landing, so the swipe reads as
-     * something physical arriving rather than a screen that simply stopped moving. Deliberately
-     * softer and longer than [click] (which is a tap) so the two never feel the same.
+     * A car page settling under the finger: a soft rise into a light landing, deliberately softer and
+     * longer than [click] so the two never feel the same.
      */
     fun pageTurn() {
         if (composes) composed {
@@ -111,16 +100,14 @@ class Haptics(context: Context) {
     }
 
     /**
-     * A gentle acknowledgement for something arriving on its own (a toast, a new readout): the
-     * lightest thing in the vocabulary, so ambient arrivals never feel like a tap.
+     * A gentle acknowledgement for something arriving on its own (a toast); the lightest effect.
      */
     fun arrive() {
         if (composes) composed { add(VibrationEffect.Composition.PRIMITIVE_TICK, 0.35f, 0) } else oneShot(6, 40)
     }
 
     /**
-     * One notch of a rising pull: [level] 0..1 scales the strength, so a run of these under a
-     * finger gets steadily stronger the closer it gets to its limit.
+     * One notch of a rising pull: [level] 0..1 scales the strength toward its limit.
      */
     fun ramp(level: Float) {
         val l = level.coerceIn(0f, 1f)
@@ -180,9 +167,8 @@ class Haptics(context: Context) {
      */
     fun slotSettle() {
         if (composes) {
-            // 16 ticks, each one both later (delay *= 1.22, capped at 150ms) and weaker (scale *=
-            // 0.92, floored at 0.25) than the last -- the growing gap plus shrinking strength
-            // together read as something spinning down to a stop.
+            // 16 ticks, each later (delay *= 1.22, cap 150ms) and weaker (scale *= 0.92, floor 0.25):
+            // reads as spinning down to a stop.
             val c = VibrationEffect.startComposition()
             var delay = 16
             var scale = 0.85f
@@ -246,15 +232,11 @@ class Haptics(context: Context) {
     // --- Composition helpers --------------------------------------------
 
     /**
-     * Small DSL so each effect above can declare its primitives as a plain `add(...)` list instead
-     * of manually managing a [VibrationEffect.Composition] builder; wraps the whole built sequence
-     * into one [play] call once [build] finishes adding steps.
+     * Small DSL so each effect lists its primitives as `add(...)` calls, played as one [play].
      */
     private inline fun composed(build: CompositionBuilder.() -> Unit) {
-        // startComposition/addPrimitive are API 30+; the `composes` gate above only lets callers
-        // through on API 31+, but the gate lives in a separate property and lint can't track that
-        // -- explicit guard keeps the invariant self-contained and absolutely crash-proof on API
-        // 26-29 devices (oneShot/waveform covers those).
+        // startComposition/addPrimitive are API 30+. `composes` already gates to 31+, but lint can't
+        // track that across properties, so this explicit guard keeps API 26-29 crash-proof.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val c = VibrationEffect.startComposition()
         CompositionBuilder(c).build()

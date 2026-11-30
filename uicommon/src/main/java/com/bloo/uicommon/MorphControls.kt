@@ -18,16 +18,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * The icon-only button: a [MorphButton] with a 40dp target and no padding. Quiet by default (no container, no rim:
- * close, copy, edit); [filled] gives it the tonal circle (or the [emphasis] colour), so it is the same button as every
- * other, just without a background until asked for one.
+ * The icon-only button: a [MorphButton] with a 40dp target and no padding. Quiet by default; [filled]
+ * gives it the tonal circle (or the [emphasis] colour).
  */
 @Composable
 fun MorphIconButton(
     onClick: () -> Unit,
     /**
-     * What a screen reader says for the button. Required: an icon has no words of its own, so every icon-only button is named here, and
-     * its icon is read as part of it rather than on its own.
+     * What a screen reader says for the button. Required: an icon has no words of its own.
      */
     description: String,
     modifier: Modifier = Modifier,
@@ -62,12 +60,10 @@ fun MorphIconButton(
 fun MorphChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     val haptics = LocalHaptics.current
     val chipSelected = selected
-    // Wrapped like every other button so a chip presses the same way (takes width from neighbours
-    // in an ExpressiveButtonGroup, grows on its own).
+    // Wrapped like every other button so a chip presses the same way.
     val chipSource = remember { MutableInteractionSource() }
     SafeExpansiveButton(interactionSource = chipSource, enabled = true) {
-    // The same MorphButton as everywhere: pill when idle, primary fill + rounded box when selected,
-    // with the shared default corner percents.
+    // Pill when idle, primary fill + rounded box when selected.
     MorphButton(
         onClick = { onClick() },
         onClickHaptic = { haptics?.tick() },
@@ -80,8 +76,7 @@ fun MorphChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: M
         // semantics{} `selected` resolves to the SemanticsPropertyReceiver's property.
         modifier = modifier.semantics { this.selected = chipSelected },
     ) {
-        // The shared label (standard glyph gap, compacts to glyphs when short on room). SemiBold
-        // when selected like every button label; the filled container already signals selection.
+        // The shared label (compacts to glyphs when short on room); the filled container signals selection.
         if (icon != null) {
             MorphButtonLabel(icon, label, pending = false)
         } else {

@@ -11,10 +11,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.max
 
 /**
- * One pop-in cascade: a surface (a pebble, a card) opening or closing, and the components on it that pop in one after another.
- *
- * Each component that calls [cascadeItem] claims an index in the order it is composed, so the cascade runs top to bottom as the
- * surface opens and bottom to top as it closes. Progress is read in the draw phase, so the cascade never recomposes the components.
+ * One pop-in cascade: a surface opening or closing, and its components popping in one after another.
+ * Each [cascadeItem] claims an index in composition order (top to bottom opening, reversed closing).
+ * Progress is read in the draw phase, so it never recomposes the components.
  */
 class Cascade internal constructor(
     private val progress: () -> Float,

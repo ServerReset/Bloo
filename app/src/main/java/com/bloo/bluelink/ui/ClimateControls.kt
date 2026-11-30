@@ -94,15 +94,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 
-/**
- * Reusable climate-control pieces: seat/wheel heat controls, preset pills and the charge-limit pill
- * (also used by EnergyPebble).
- */
+/** Reusable climate-control pieces (the charge-limit pill is also used by EnergyPebble). */
 
-/**
- * Seat colour by intensity: light-to-dark blue for cool, red for heat, on the canonical
- * [Cool]/[Heat] tokens.
- */
+/** Seat colour by intensity: light-to-dark blue for cool, red for heat, on the [Cool]/[Heat] tokens. */
 @Composable
 internal fun seatTint(level: SeatLevel): Color = when {
     level.isCool -> androidx.compose.ui.graphics.lerp(
@@ -150,8 +144,7 @@ internal fun ClimatePresetSection(
 
     ExpandVisibility(presets.isNotEmpty(), from = Alignment.Bottom) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // The heading lives inside the visibility gate so an empty section shows no heading and
-            // it animates away with the last preset.
+            // Inside the visibility gate, so an empty section has no heading and it animates away with the last preset.
             SectionLabel("Presets")
             Spacer(Modifier.height(GapHairline))
             // Full-width reorderable rows: drag handle to re-rank, tap to apply.
@@ -160,9 +153,8 @@ internal fun ClimatePresetSection(
                 keyOf = { it.id },
                 onReorder = onReorder,
             ) { preset, itemDragHandle, _ ->
-                // A preset's row is its pill, or its editor while it is open: the editor replaces the pill in place, so editing
-                // never opens a pop-up. The pill is the drag handle; an open editor is not, so its sliders take the touch.
-                // A deleted preset fades out in place, and the list closes up after it.
+                // A row is its pill, or its editor in place (no pop-up). The pill is the drag handle; an open editor is not, so its
+                // sliders take the touch. A deleted preset fades out in place and the list closes up.
                 val gone = preset.id in deletingIds
                 Column(Modifier.fillMaxWidth()) {
                     ExpandVisibility(editingId != preset.id) {
@@ -200,10 +192,7 @@ internal fun ClimatePresetSection(
     }
 }
 
-/**
- * A saved preset open for editing, in place of its pill: its name, what it sets (the same controls the climate section uses, without a
- * save of their own), and Save, Cancel and Delete.
- */
+/** A preset open for editing in place of its pill: its name, the climate controls (no save of their own), Save/Cancel/Delete. */
 @Composable
 private fun PresetEditor(
     preset: ClimatePreset,
@@ -230,7 +219,7 @@ private fun PresetEditor(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RevealText("Edit preset", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            // Delete sits in the editor's own header, as the popup's did. Opening the editor is the deliberate step, so it does not arm.
+            // Delete sits in the editor's header; opening the editor is the deliberate step, so it does not arm.
             MorphIconButton(
                 onClick = onDelete,
                 description = "Delete ${preset.name}",
@@ -255,9 +244,8 @@ private fun PresetEditor(
 }
 
 /**
- * One saved climate preset as a cluster of two buttons, each the height of the lock and unlock buttons: the preset's name at the start
- * (cut short with an ellipsis when it is long) and the temperature it sets at the end, with the primary fill while it is the one
- * running, and a pencil beside it that opens the preset's editor. The row is the drag handle, so holding it re-ranks the presets.
+ * One preset as a two-button cluster at lock-button height: the name (ellipsized) and its temperature, filled while
+ * running, plus a pencil to edit. The row is the drag handle.
  */
 @Composable
 internal fun PresetPill(
@@ -305,11 +293,7 @@ internal fun PresetPill(
 
 // --- Charge limits --------------------------------------------------------
 
-/**
- * Two-segment split pill for the charge-limit control, styled like the climate presets: wide left
- * half shows the current value and hosts the inline slider; narrow right half ("Set ⚡") sends the
- * command.
- */
+/** Split pill for the charge limit: the wide half shows the value and hosts the slider; the narrow "Set ⚡" half sends. */
 @Composable
 internal fun ChargeLimitPill(
     label: String,
@@ -348,8 +332,7 @@ internal fun ChargeLimitPill(
                         ButtonIcon(icon)
                         Spacer(Modifier.width(ButtonIconGap))
                         RevealText(label, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        // Held at the width "100%" takes, right-aligned: a three-digit value otherwise widened this half and narrowed
-                        // "Set", so the AC and DC rows stopped lining up.
+                        // Held at the width of "100%", right-aligned, so AC and DC rows line up.
                         Box(Modifier.widthIn(min = widestValue), contentAlignment = Alignment.CenterEnd) {
                             RollingNumber(text = "$limit%", style = valueStyle, fontWeight = FontWeight.Bold)
                         }
@@ -367,8 +350,7 @@ internal fun ChargeLimitPill(
                     else RevealText("Set", fontWeight = FontWeight.Bold, style = PrimaryTextStyle())
                 }
             ),
-            // The same target height as every other button (the 11dp content padding alone left
-            // these a few dp short of the standard control height).
+            // The standard target height (the content padding alone fell a few dp short).
             Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight),
         )
         Spacer(Modifier.height(GapRow))
@@ -392,10 +374,7 @@ internal fun stepTempF(tempF: Int, step: Int, fahrenheit: Boolean): Int {
     return cToF(c.toDouble()).roundToInt().coerceIn(CLIMATE_TEMP_RANGE_F.first, CLIMATE_TEMP_RANGE_F.last)
 }
 
-/**
- * A climate setting as a big value above the one slider. The value rolls when it changes, and the −/+ at either end step it by
- * [nextValue]. The temperature (big) and the run time both use this.
- */
+/** A climate setting as a big rolling value above one slider, with −/+ stepping by [nextValue]; for temperature and run time. */
 @Composable
 internal fun ClimateStepper(
     value: String,
@@ -411,8 +390,7 @@ internal fun ClimateStepper(
         RollingNumber(
             text = value,
             style = if (big) MaterialTheme.typography.displaySmall else SecondaryTextStyle(),
-            // Heavier than the rest of the panel's type: the values are the point of the row, and a Bold stroke read as thin on a tinted
-            // surface.
+            // Heavier than the rest: the values are the point, and Bold read thin on a tinted surface.
             fontWeight = if (big) FontWeight.Black else FontWeight.ExtraBold,
             color = tint,
         )

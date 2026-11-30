@@ -127,10 +127,7 @@ private fun ChargerRow(s: ChargingStation, onClick: (() -> Unit)?) {
     )
 }
 
-/**
- * Shows the price of charging at [station] (its first charger) and starts the charge only when the person taps Start. [onStarted] is
- * called with the charge that was started.
- */
+/** Shows the price at [station]'s first charger and starts only on Start; [onStarted] gets the started charge. */
 @Composable
 private fun ConfirmChargeDialog(
     vm: AppViewModel,

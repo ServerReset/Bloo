@@ -1,9 +1,8 @@
 package com.bloo.bluelink.ui
 
 /**
- * The decisions of the sign-in after a phone restart, apart from the prompts and stores they act on, so the rules can be tested:
- * the restart sign-in takes typed details only (never a fingerprint), and once they are in, the person is asked for their
- * fingerprint or screen lock at most ONCE before the app opens.
+ * The restart sign-in's rules, separated from prompts and stores so they can be tested: typed details only (never a
+ * fingerprint), then at most one fingerprint/screen-lock prompt before the app opens.
  */
 internal object BootReauthPolicy {
     /** What happens once the typed details have been checked. */
@@ -35,8 +34,8 @@ internal object BootReauthPolicy {
     fun offersFingerprint(canUseBiometrics: Boolean, bootReauth: Boolean): Boolean = canUseBiometrics && !bootReauth
 
     /**
-     * Whether a cold start puts the app lock up. Not straight after the restart sign-in's own prompt ([justConfirmed]), and not in the
-     * first minutes after a boot once the device is unlocked: either would be a second prompt for the same person.
+     * Whether a cold start puts the app lock up. Not right after the restart sign-in's prompt ([justConfirmed]), nor just
+     * after boot once the device is unlocked: either would be a second prompt.
      */
     fun coldStartLocks(lockOn: Boolean, justBooted: Boolean, deviceLocked: Boolean, justConfirmed: Boolean): Boolean =
         lockOn && !(justBooted && !deviceLocked) && !justConfirmed

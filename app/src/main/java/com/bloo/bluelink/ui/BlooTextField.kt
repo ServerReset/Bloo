@@ -21,10 +21,7 @@ import com.bloo.uicommon.RevealText
 import com.bloo.bluelink.data.ServicePin
 import com.bloo.uicommon.FieldShape
 
-/**
- * The app's one text field. Anything else is the stock [OutlinedTextField]'s, and a caller that
- * really needs a different shape or colours can still pass them.
- */
+/** The app's one text field; a caller needing a different shape or colours can still pass them. */
 @Composable
 internal fun BlooTextField(
     value: String,
@@ -51,10 +48,7 @@ internal fun BlooTextField(
     )
 }
 
-/**
- * The app's one PIN field: masked, number keypad, and (for the app PIN) digits only and capped at
- * [maxDigits].
- */
+/** The app's one PIN field: masked, number keypad, and (for the app PIN) digits only, capped at [maxDigits]. */
 @Composable
 internal fun PinField(
     value: String,

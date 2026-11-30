@@ -10,13 +10,8 @@ import androidx.compose.ui.graphics.lerp
 import com.bloo.bluelink.data.BlooColors
 
 /**
- * Maps a climate setpoint (default 62-82°F) to a blue -> green -> warm-red
- * accent, for the temperature slider's fill/label colour. Was defined
- * separately on phone and watch, each using a different one-off hex triple
- * that had drifted from [BlooColors]' own cool/tempMid/tempHot constants
- * (which turn out to be exactly the intended canonical values -- phone's
- * cool and watch's mid/warm had each drifted a stop away from them). The
- * watch's version also wasn't animated at all; the phone's now springs.
+ * Maps a climate setpoint (default 62-82°F) to a blue -> green -> warm-red accent for the temperature
+ * slider, using [BlooColors]' cool/tempMid/tempHot as the canonical stops for phone and watch.
  */
 @Composable
 fun tempColor(tempF: Int, rangeStart: Float = 62f, rangeEnd: Float = 82f): Color {

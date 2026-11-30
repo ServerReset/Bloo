@@ -4,9 +4,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
 /**
- * Carries out a keyboard [shortcut]. Actions on a car (lock, refresh, climate, switching) are done here against the car the pager
- * is on; the rest (help, search, settings, back) are broadcast on [AppViewModel.shortcutEvents] for the screen that owns them.
- * Nothing runs unless the garage is showing, so a shortcut can never reach a car from the sign-in or setup screens.
+ * Carries out a keyboard [shortcut]: car actions against the pager's car, the rest broadcast on
+ * [AppViewModel.shortcutEvents]. Nothing runs unless the garage is showing.
  */
 internal fun AppViewModel.onShortcut(shortcut: Shortcut) {
     val state = _state.value

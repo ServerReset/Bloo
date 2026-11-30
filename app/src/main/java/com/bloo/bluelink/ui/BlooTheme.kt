@@ -43,9 +43,7 @@ fun BlooTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
 
-    // The system bars follow the APP's theme, not the phone's: SystemBarStyle.auto (MainActivity)
-    // only sees the system setting, so an app forced Dark on a light phone had dark status icons on
-    // a dark screen (and the reverse).
+    // System bars follow the app's theme, not the phone's: SystemBarStyle.auto only sees the system setting.
     val barsView = androidx.compose.ui.platform.LocalView.current
     if (!barsView.isInEditMode) {
         androidx.compose.runtime.SideEffect {
@@ -59,10 +57,8 @@ fun BlooTheme(
     }
 
     val context = LocalContext.current
-    // The STATIC scheme is cheap and is what the FIRST frame paints. The dynamic (Material You)
-    // scheme extracts the user's wallpaper colours -- a synchronous binder call that can take well
-    // over a second on a cold start -- and was being computed in a `remember` on the main thread,
-    // i.e. ON the first frame.
+    // The static scheme is cheap and paints the first frame; the dynamic scheme's wallpaper extraction is a slow binder
+    // call that must stay off it.
     val staticScheme = remember(dark, colorPalette, customPalette, vibrancy) {
         blooColorScheme(
             context = context,
@@ -91,18 +87,13 @@ fun BlooTheme(
         }
     }
 
-    // So: effective = clamp(deviceFontScale, 1..MaxFontScale) * uiScale gives "huge fonts actually
-    // get bigger" while capping the blow-up at a point the fixed overlays and the space scale were
-    // tuned to survive. Spacing follows the SAME effective scale (see spaceScaleFor), so a bigger
-    // font gets breathing room, not clipping.
+    // Device font scale clamped to MaxFontScale, times uiScale: big fonts grow, capped where the fixed overlays still fit.
+    // Spacing follows the same scale (see spaceScaleFor).
     val density = LocalDensity.current
     val effectiveFontScale = density.fontScale.coerceIn(1f, MaxFontScale) * uiScale
     val scaledDensity = Density(density.density, effectiveFontScale)
 
-    // Keyed on the resolver rather than un-keyed, and read through a process-wide cache: this is a
-    // synchronous binder IPC to the settings provider, and it sat on the first-frame path inside
-    // composition. remember{} alone still pays it once per BlooTheme instance -- and the theme is
-    // applied on every screen -- so the answer is cached for the process instead.
+    // Process-wide cache: a synchronous binder IPC on the first-frame path, and the theme is applied on every screen.
     val reduceMotion = remember(context.contentResolver) { reduceMotionCached(context) }
     // Memoize typography and motion to avoid recomputing on every recomposition.
     val typography = remember(fontChoice, classicHeadings) { blooTypography(fontChoice, classicHeadings) }
@@ -113,13 +104,11 @@ fun BlooTheme(
         typography = typography,
         shapes = ExpressiveShapes,
     ) {
-        // The root Scaffold passes Color.Transparent, so contentColorFor yields Unspecified; set
-        // onBackground explicitly so bare Text() never falls back to an unthemed default.
+        // The root Scaffold passes Color.Transparent, so set onBackground explicitly or bare Text() is unthemed.
         CompositionLocalProvider(
             LocalDensity provides scaledDensity,
             LocalReduceMotion provides reduceMotion,
-            // The shared tones read this rather than the system, because the app honours its own
-            // Light/Dark override and the components have to agree with the theme around them.
+            // Shared tones read this, not the system, so components agree with the app's own Light/Dark override.
             LocalIsDarkTheme provides appIsDarkTheme(),
             // The gap scale follows the damped display scale (see spaceScaleFor).
             LocalSpaceScale provides spaceScaleFor(effectiveFontScale),
@@ -129,10 +118,7 @@ fun BlooTheme(
     }
 }
 
-/**
- * Honours the app's Light/Dark override; only SYSTEM falls through to the phone. Never read
- * `isSystemInDarkTheme()` directly. Matches how [BlooTheme] picks its colour scheme.
- */
+/** Honours the app's Light/Dark override (only SYSTEM follows the phone); never read `isSystemInDarkTheme()` directly. */
 @Composable
 internal fun appIsDarkTheme(): Boolean = when (LocalAppearance.current.themeMode) {
     ThemeMode.LIGHT -> false

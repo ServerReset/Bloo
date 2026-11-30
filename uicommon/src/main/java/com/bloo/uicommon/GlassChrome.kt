@@ -14,11 +14,8 @@ import com.bloo.uicommon.dropShadow
  * brighter along the top, fading down the sides, like a real card's edge catching ambient light.
  */
 fun Modifier.frostedRim(shape: Shape, onSurface: Color): Modifier =
-    // A single 1dp border stroke, but painted with a vertical gradient brush instead of a flat
-    // color: brightest at the top edge (0.24 alpha), dimmest through the middle (0.10), then a
-    // touch brighter again at the bottom (0.16) -- the top-lit/bottom-dim asymmetry is what reads
-    // as a physical highlight, since Compose's border draws this same brush uniformly all the way
-    // around the shape's outline.
+    // A 1dp border with a vertical gradient (0.24 top, 0.10 middle, 0.16 bottom): the top-lit asymmetry
+    // reads as a physical highlight.
     this.border(
         BorderStroke(
             1.dp,

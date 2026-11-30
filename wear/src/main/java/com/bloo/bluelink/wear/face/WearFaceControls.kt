@@ -9,9 +9,8 @@ import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.supportsHornLights
 
 /**
- * One control that can sit in a quarter of the watch face. The registry below is the single list: the face
- * reads it to draw and run a quarter, and the chooser reads it to offer the options, so adding a control is
- * one entry here and nothing else.
+ * One control that can sit in a quarter of the watch face. The registry below is the single list the face and
+ * the chooser both read, so adding a control is one entry here.
  */
 /** What a control acts on: the headings of the chooser, in the order they appear. */
 internal enum class FaceGroup(val title: String, val icon: ImageVector) {
@@ -45,8 +44,8 @@ internal data class FaceControl(
     /** The climate settings the command carries (a saved preset's); null for a control that has none. */
     val request: ((VehicleSnapshot) -> ClimateRequest?)? = null,
     /**
-     * True when pressing it cannot run yet because the wearer has to choose first: a quarter set to a climate preset this car
-     * no longer has (or to "a climate preset" without one picked). The page then shows the list instead of failing.
+     * True when the wearer has to choose first (a quarter set to a climate preset this car no longer has, or none
+     * picked); the page then shows the list instead of failing.
      */
     val needsChoice: (VehicleSnapshot) -> Boolean = { false },
 )
@@ -88,8 +87,7 @@ internal object WearFaceControls {
             label = { if (it.climateOn == true) "Climate off" else CarLabels.SMART_CLIMATE },
             icon = { AppIcons.SmartClimate }, action = CarAction.CLIMATE_SMART, active = { it.climateOn == true },
         ),
-        // Choosing this in the quarter chooser opens the list of climate presets (smart climate among them), and the quarter
-        // then holds the one picked. Stored as itself only before that pick, in which case a press asks again.
+        // Opens the climate preset list and the quarter then holds the pick; stored as itself only before that.
         FaceControl(
             key = CLIMATE_PICK, group = FaceGroup.Climate, hint = "A saved preset, or smart climate", choice = "Climate preset…", label = { "Climate" }, icon = { AppIcons.Thermostat },
             action = CarAction.CLIMATE_ON, active = { it.climateOn == true }, needsChoice = { true },
@@ -135,9 +133,8 @@ internal object WearFaceControls {
     const val PRESET_PREFIX = "preset:"
 
     /**
-     * A control that starts one saved climate preset (the phone's own, see [WearPresets]). Built on demand from the stored
-     * id, because which presets exist belongs to the phone. One the car does not have any more still answers a press, by
-     * asking which to use ([FaceControl.needsChoice]) rather than staying silent or failing.
+     * Starts one saved climate preset ([WearPresets]), built on demand from the stored id since presets belong to
+     * the phone. A missing one asks which to use ([FaceControl.needsChoice]) instead of failing.
      */
     private fun presetControl(id: String) = FaceControl(
         key = PRESET_PREFIX + id,
@@ -156,8 +153,7 @@ internal object WearFaceControls {
             ?: key.takeIf { it.startsWith(PRESET_PREFIX) && it.length > PRESET_PREFIX.length }?.let { presetControl(it.removePrefix(PRESET_PREFIX)) }
 
     /**
-     * Everything this car's quarter can be: the fixed controls it can do. Climate presets are not listed one by one: "Climate
-     * preset…" opens their own list (smart climate first), so the chooser stays short however many presets there are.
+     * The fixed controls this car can do. Presets aren't listed individually: "Climate preset…" opens their own list.
      */
     fun choicesFor(car: VehicleSnapshot): List<FaceControl> =
         all.filter { it.available(car) && it.key != CLIMATE_SMART_KEY }

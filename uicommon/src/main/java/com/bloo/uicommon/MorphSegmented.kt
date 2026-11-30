@@ -74,9 +74,8 @@ data class SegmentOption(val key: String, val label: String, val icon: ImageVect
 fun segmentsOf(vararg choices: Pair<String, String>): List<SegmentOption> = choices.map { SegmentOption(it.first, it.second, null) }
 
 /**
- * Bloo's full-width segmented selector: a pick-one control where the chosen segment STRETCHES and
- * the rest SQUASH to make room, all riding one bouncy spring, so the choice reads as the control
- * physically leaning toward what you picked.
+ * Bloo's full-width segmented selector: the chosen segment stretches and the rest squash, all on
+ * one bouncy spring.
  */
 @Composable
 fun MorphSegmented(
@@ -117,10 +116,8 @@ fun MorphSegmented(
     }
     val visualIndex = dragIndex ?: pendingIndex ?: selectedIndex
 
-    // ONE spring drives everything: the highlight's position along the track (0..n-1, fractional
-    // while it travels). The segment widths and the highlight are both derived from it every frame,
-    // so the highlight is literally the stretched segment sliding to its neighbour, never two
-    // things animating.
+    // ONE spring (the highlight's fractional position) drives everything; segment widths and the
+    // highlight derive from it each frame, so they never animate separately.
     val ratio = stretchRatio(n)
     val pos = remember(n) { Animatable(selectedIndex.toFloat()) }
     val shown = remember(n) { Animatable(if (visualIndex >= 0) 1f else 0f) }
@@ -139,13 +136,11 @@ fun MorphSegmented(
     // Equal widths while dragging, so the highlight is the same size under the finger all the way
     // along; the stretch springs back in on release.
     val stretch = remember { Animatable(1f) }
-    // The elastic budget at the first/last option, in option units: same fraction of the range the
-    // slider uses (see [EdgeOverscrollFraction]), so pulling past the end of either control
-    // stretches by the same proportion.
+    // The elastic budget at either end, in option units: the same fraction the slider uses
+    // ([EdgeOverscrollFraction]), so both controls stretch alike.
     val edgeOver = if (n > 1) (n - 1) * EdgeOverscrollFraction else 0f
-    // Physics-driven edge bounce, not a hard clamp: past the first/last option the highlight keeps
-    // moving under the finger but works for it (the shared asymptotic rubber band), and letting go
-    // hands it to the settle spring below, which carries it back with a little overshoot.
+    // Past either end the highlight rubber-bands under the finger; on release the settle spring
+    // carries it back with a little overshoot.
     fun posNow(): Float {
         val raw = if (dragFrac.isNaN()) pos.value else (dragFrac - lag.value)
         return when {
@@ -164,15 +159,13 @@ fun MorphSegmented(
             .then(if (borderColor != null) Modifier.border(BorderStroke(1.dp, borderColor), trackShape) else Modifier),
     ) {
         val gapPx = with(density) { gap.toPx() }
-        // A pick-one group runs out of room at a large display size: keep the labels while they fit,
-        // and fall back to the options' icons when they don't -- the standard for this control. A
-        // text-only picker (no icons to fall back to) keeps its labels, ellipsized.
+        // At a large display size, fall back to the options' icons when labels don't fit; a text-only
+        // picker keeps its labels, ellipsized.
         val iconPx = with(density) { 16.dp.toPx() }
         val iconGapPx = with(density) { 6.dp.toPx() }
         val padPx = with(density) { 4.dp.toPx() }
         val usablePx = with(density) { maxWidth.toPx() } - 2 * padPx - gapPx * (n - 1)
-        // Measured once per set of labels and style, not on every recomposition (this body re-runs whenever
-        // the selection springs or the parent recomposes; each measure is a real text layout per label).
+        // Remembered: this body re-runs on every spring frame, and each measure is a real text layout per label.
         val needWithLabels = remember(options, textStyle, density) {
             var need = 0f
             options.forEach { opt ->
@@ -264,8 +257,7 @@ fun MorphSegmented(
                             val land = Math.round(from).coerceIn(0, n - 1)
                             dragIndex = null
                             if (claimedHere) {
-                                // Hand the highlight back to its own spring from exactly where the
-                                // finger left it, and let it snap to the option it is over.
+                                // Hand the highlight back to its spring from where the finger left it.
                                 scope.launch {
                                     pos.snapTo(from)
                                     dragFrac = Float.NaN
@@ -330,9 +322,8 @@ fun MorphSegmented(
 }
 
 /**
- * The track's layout: [n] children sharing the width in proportion to [weights], which is read in
- * measure (and draw) only, so the spring that stretches and squashes them re-lays-out the track
- * every frame without ever recomposing it.
+ * The track's layout: [n] children sharing the width by [weights], read only in measure and draw so
+ * the spring re-lays-out the track every frame without recomposing it.
  */
 @Composable
 private fun SegmentTrack(
@@ -373,9 +364,7 @@ private fun SegmentTrack(
                 val f = p - i
                 val l = lefts[i] + (lefts[j] - lefts[i]) * f
                 val r = rights[i] + (rights[j] - rights[i]) * f
-                // A pane of tinted glass rather than a flat chip: the theme colour at ~three
-                // quarters so the track shows through, a bright sheen across the top, and a
-                // light-catching rim.
+                // Tinted glass, not a flat chip: theme colour at ~3/4 alpha, a top sheen and a bright rim.
                 val topLeft = Offset(l, 0f)
                 val sz = Size((r - l).coerceAtLeast(0f), size.height)
                 val corner = CornerRadius(12.dp.toPx())

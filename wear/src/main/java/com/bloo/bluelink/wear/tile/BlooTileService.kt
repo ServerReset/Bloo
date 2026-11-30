@@ -27,19 +27,9 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * The watch's Tile: the car in the carousel, and -- the part that makes it a widget rather than a
- * card -- the actions worth doing without opening the app.
- *
- * Three things it does now that it did not:
- *
- *  - It draws the car's charge as a RING, the same mechanic as the app's hero, so the tile and the
- *    app read as one product. Protolayout has the primitive (Arc + ArcLine), so this is the platform
- *    drawing it rather than a picture.
- *  - It carries up to three action buttons. A tile's button cannot run code -- a click can only be an
- *    Action -- so each one launches the app with the action in its extras, and the app runs it
- *    exactly as a tap on the watch face does.
- * *
- * It also has a content description, so the glance is one spoken sentence instead of four fragments.
+ * The watch's Tile: the car's charge as a protolayout ring (Arc + ArcLine) like the app's hero, plus up to three
+ * actions. A tile button can only be an Action, so each launches the app with the action in its extras and the app
+ * runs it as a face tap does. Has a content description so the glance is one spoken sentence.
  */
 class BlooTileService : TileService() {
     private val scope = ioScope()
@@ -49,8 +39,8 @@ class BlooTileService : TileService() {
 
     private suspend fun buildTile(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile {
         val car = loadTileCar(this)
-        // The quarters are sized from the display (not stretched to fill), so they are equal squares. Whatever goes wrong while drawing,
-        // the request is answered: an unset completer leaves the tile spinning for good, so a failure draws the plain "open Bloo" layout.
+        // Quarters are sized from the display so they stay equal squares. Always answer the request: an unset completer
+        // leaves the tile spinning for good, so a failure draws the plain "open Bloo" layout.
         val layout = suspendRunCatching { layoutFor(car, requestParams.tileSide(REFERENCE_SIDE)) }.getOrElse { layoutFor(null) }
         return tileOf(layout)
     }
@@ -76,8 +66,7 @@ class BlooTileService : TileService() {
         }
 
     private fun layoutFor(car: VehicleSnapshot?, side: Float = REFERENCE_SIDE): LayoutElement {
-        // The whole tile opens the app. The quarters and the hub are clickables of their own inside it, and the system
-        // routes the innermost hit, so a tap on "Charge" charges and a tap on the hub or anywhere else opens Bloo.
+        // The whole tile opens the app; the quarters and hub are inner clickables, and the system routes the innermost hit.
         val open = tileModifiers(clickableId = "open", onClick = tileLaunch(null))
         if (car != null) return faceLayout(car, open, side)
 
@@ -95,16 +84,14 @@ class BlooTileService : TileService() {
     }
 
     /**
-     * The tile as the face in the app: the charge ring round the edge, the four chosen controls as quarters inside it, the value in a hub
-     * where they meet, and the car's name along the bottom. Pressing a quarter runs that control (through the app, as a tap on the face
-     * does); pressing the hub opens the app.
+     * The tile as the app's face: charge ring round the edge, the four chosen controls as quarters, the value in a
+     * hub, and the car's name. A quarter runs its control through the app; the hub opens the app.
      */
     private fun faceLayout(car: VehicleSnapshot, open: ModifiersBuilders.Modifiers, side: Float): LayoutElement {
         // The presets a quarter may start live in prefs the app fills; the tile can run without the app having opened.
         WearPresets.ensureLoaded(applicationContext)
         val slots = WearTileActions.forSlots(car, WearFacePrefs.load(applicationContext))
-        // Sized from the display's side: the ring's inset at the edge, the name's band at the bottom, and the quarters square in what is
-        // left. The hub sits where the quarters meet, the middle of that square.
+        // Sized from the display's side: ring inset at the edge, name band on top, quarters square in what is left.
         val scale = side / REFERENCE_SIDE
         val inset = RING_INSET * scale
         val nameBand = NAME_BAND * scale
@@ -133,8 +120,7 @@ class BlooTileService : TileService() {
             width = expand(),
             height = expand(),
         )
-        // The name header, then the grid of quarters under it, and the hub where they meet.
-        // The name is a header across the top, inside the ring, centred like the rest of the tile's text.
+        // The name header across the top inside the ring, then the grid of quarters, and the hub where they meet.
         val face = tileColumn(
             tileSpace(height = inset),
             tileBox(tileText(car.name, 12f, NAME, bold = true), width = expand(), height = dp(nameBand)),
@@ -153,9 +139,8 @@ class BlooTileService : TileService() {
     }
 
     /**
-     * One quarter, as a disc quarter: the OUTER corner (on the display's edge) rounded by the tile's whole width, the inner
-     * corner (at the hub) a soft curve, the other two nearly square. [index]: 0 top-left, 1 top-right, 2 bottom-left,
-     * 3 bottom-right. A control the car cannot do is a quiet, inert quarter.
+     * One quarter, as a disc quarter: the outer corner rounded by the quarter's width, the inner (hub) corner a soft
+     * curve. [index]: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right. An unsupported control is an inert quarter.
      */
     private fun quarter(index: Int, action: WearTileAction?, size: Float, scale: Float): LayoutElement {
         // The outer corner is as round as the quarter is wide (a quarter disc); the inner one, at the hub, a soft curve.
@@ -222,8 +207,7 @@ class BlooTileService : TileService() {
         BlooColors.levelColor(car.percent, car.charging == true, INK)
 
     /**
-     * The car's charge as the face draws it: a thin track round the display's edge, the charge in the car's colour from the top, and a short
-     * mark where the car's charge limit sits. A car with no battery gets no ring.
+     * The car's charge as the face draws it: a thin edge track, the charge from the top, and a limit mark. No battery, no ring.
      */
     private fun edgeRing(car: VehicleSnapshot, side: Float, scale: Float): LayoutElement {
         val pct = (car.percent ?: 0).coerceIn(0, 100)

@@ -25,21 +25,10 @@ import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * The watch's window onto the phone: the cars are pushed from the
- * phone over the Wearable Data Layer and mirrored here in real time. Once the phone has signed the
- * watch in ([WearCredentialSync]) the watch also talks to the car's service itself, and uses the
- * phone only for what the phone owns.
- *
- * Two directions:
- *  - phone → watch: [WatchSyncProtocol.PATH_SNAPSHOT] carries the vehicles. Received here and
- *    mirrored into the local [SnapshotStore], so the existing repository/UI read the same shape
- *    as the phone.
- *  - watch → phone: a command is SENT (see [sendCommand]) as a [WatchCommandRequest]; the
- *    phone runs it and pushes [WatchSyncProtocol.PATH_COMMAND_RESULT] back, which clears the
- *    pending state and surfaces a failure.
- *
- * Live, not polled: the phone pushes on every snapshot write and the Data Layer delivers it
- * within a second or two of both sides being connected.
+ * The watch's window onto the phone over the Wearable Data Layer. Phone -> watch: [WatchSyncProtocol.PATH_SNAPSHOT]
+ * carries the vehicles, mirrored into [SnapshotStore]. Watch -> phone: [sendCommand] sends a [WatchCommandRequest]
+ * and the phone answers on [WatchSyncProtocol.PATH_COMMAND_RESULT]. Once signed in ([WearCredentialSync]) the watch
+ * also talks to the car's service itself. Live, not polled.
  */
 object WearDataLayerSync {
     private val scope = ioScope()
@@ -49,13 +38,8 @@ object WearDataLayerSync {
     val vehicles: StateFlow<List<VehicleSnapshot>> = _vehicles
 
     /**
-     * True once the phone has pushed a snapshot this session.
-     *
-     * Only ever set true, and that is correct rather than a gap in the plumbing. It is consulted in
-     * exactly one place -- the empty state -- and the empty state is only reachable when the phone
-     * pushed an EMPTY car list, which means the phone is right there and reachable. There is also no
-     * way to observe the opposite: NodeClient exposes getConnectedNodes() and no listener, so a flag
-     * that claimed to know about a disconnect would be guessing.
+     * True once the phone has pushed a snapshot this session. Only ever set true: it gates just the empty state (reached
+     * only via a pushed empty list), and NodeClient has no disconnect listener to clear it with.
      */
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected
@@ -72,19 +56,15 @@ object WearDataLayerSync {
     private var started = false
 
     /**
-     * Begin listening. Registers a Data Layer listener (via a [WearableListenerService]
-     * re-dispatch -- see [WatchDataListenerService]) AND seeds from whatever the phone has
-     * already pushed, so opening the app shows the last known state immediately.
+     * Begin listening, and seed from whatever the phone already pushed so the app opens on the last known state.
      */
     fun start(context: Context) {
         if (started) return
         started = true
         val app = context.applicationContext
         runCatching {
-            // Deliberately empty, and NOT the delivery path: the manifest-registered
-            // WatchDataListenerService receives everything, running or not. Kept rather than deleted
-            // because removing a Data Layer listener registration is a device-only question, and the
-            // cost of being wrong is that the watch stops hearing the phone at all.
+            // Not the delivery path (the manifest WatchDataListenerService is). Kept because removing a Data Layer
+            // registration is untestable off-device, and being wrong means the watch stops hearing the phone.
             Wearable.getDataClient(app).addListener { }
         }
         // Seed once from anything already on the Data Layer.
@@ -105,8 +85,7 @@ object WearDataLayerSync {
 
     /** Apply a snapshot payload: mirror it into SnapshotStore. */
     suspend fun mirrorSnapshot(context: Context, bytes: ByteArray?) {
-        // One at a time and oldest-never-wins: two pushes in quick succession used to finish in either order, and the
-        // older could leave stale cars behind the newer one.
+        // One at a time and oldest-never-wins, so an older push finishing late can't leave stale cars.
         if (bytes != null) mirrorLock.withLock { mirrorLocked(context, bytes) }
     }
 
@@ -137,17 +116,16 @@ object WearDataLayerSync {
         WearClimateChoices.applyFeedback(payload.climateFeedback)
         WearClimateChoices.applyModels(payload.climateModels)
         WearClimateChoices.applyComfort(payload.comfortCaps, payload.comfortModels)
-        // A cold process has no cars in memory yet; what was stored last time is the "before", or a charge that completed while
-        // the app was closed would raise nothing (a first sighting never alerts).
+        // A cold process has no cars in memory: use what was stored as the "before", or a charge completed while
+        // closed would raise nothing.
         val before = _vehicles.value.ifEmpty { suspendRunCatching { SnapshotStore(app).current().vehicles }.getOrDefault(emptyList()) }
         WearNotifier.onVehicles(app, before, payload.vehicles)
         // A push that carries the cars already held (the phone re-sends on every snapshot write) need not rewrite the store.
         val carsUnchanged = payload.vehicles == _vehicles.value
         _vehicles.value = payload.vehicles
         _connected.value = true
-        // Offer an update only when the phone advertises a NEWER watch build than this one.
-        // Never on a Play copy: Play updates it, and a GitHub APK is signed with a different key, so installing
-        // one over it fails (the checker's own check() stops at the same flag).
+        // Offer an update only when the phone advertises a NEWER watch build. Never on a Play copy: a GitHub APK is
+        // signed with a different key, so installing over it fails.
         _updateAdvice.value = payload.watchUpdateRunNumber
             ?.takeIf { !BuildConfig.PLAY_DISTRIBUTION && it > BuildConfig.BUILD_RUN_NUMBER }
             ?.let { run ->
@@ -160,8 +138,7 @@ object WearDataLayerSync {
     }
 
     /**
-     * Re-read the on-watch store after a command or refresh the watch ran ITSELF, so the UI shows
-     * what it just did, and report the command's outcome the same way the phone's reply would.
+     * Re-read the store after a command or refresh the watch ran itself, reporting the outcome as the phone's reply would.
      */
     suspend fun reloadFromStore(context: Context, result: CarCommandResult?) {
         val snapshot = SnapshotStore(context.applicationContext).current()

@@ -18,14 +18,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import com.bloo.bluelink.suspendRunCatching
 
-/**
- * Thin client over the real Hyundai Blue Link US telematics API. Base URL, credentials, paths and
- * headers come from the reverse-engineered community projects referenced in [Models].
- */
-/**
- * The endpoint and client values a brand's API reads from its [Brand]. The Hyundai and Genesis client and the Canada client both take them
- * from here, so the four reads are written once.
- */
+/** The endpoint and client values a brand's API reads from its [Brand], shared by the US and Canada clients. */
 interface BrandEndpoints {
     val brand: Brand
     val baseUrl: String get() = brand.baseUrl
@@ -34,29 +27,23 @@ interface BrandEndpoints {
     val clientSecret: String get() = brand.clientSecret
 }
 
+/**
+ * Thin client over the Hyundai/Genesis Blue Link US API; paths and headers come from the community projects
+ * referenced in [Models].
+ */
 class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
-    // These four all delegate straight to the [brand] passed at construction time, so one
-    // BlueLinkApi instance can be pointed at either Hyundai or Genesis (both share this same API
-    // shape, just different base URLs and OAuth credentials) just by constructing it with a
-    // different Brand.
     companion object {
-        // Two different User-Agent strings the real endpoints expect depending on which call is
-        // being made: plain okhttp's default-looking UA for most authenticated calls, and Postman's
-        // UA specifically for the OAuth token endpoints (mirrors what the reverse-engineered
-        // reference clients observed the real app sending to each).
+        // The okhttp UA for authenticated calls, Postman's for the OAuth token endpoints (as the reference clients observed).
         const val UA_OKHTTP = "okhttp/3.12.0"
         const val UA_POSTMAN = "PostmanRuntime/7.26.10"
 
-        // PROCESS-WIDE, not per-instance.
     }
 
     internal val json get() = ApiHttp.json
 
     internal val client: OkHttpClient get() = ApiHttp.client
 
-    // The two request-body content types this API's endpoints expect: plain JSON for most commands,
-    // and form-urlencoded specifically for lock/unlock (see [formCommand] below) - sending the
-    // wrong one for a given endpoint results in the server rejecting the body.
+    // JSON for most commands, form-urlencoded for lock/unlock ([formCommand]); the server rejects the wrong one.
     internal val jsonMedia = "application/json".toMediaType()
 
     internal val formMedia = "application/x-www-form-urlencoded".toMediaType()
@@ -75,11 +62,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         json.decodeFromString(TokenResponse.serializer(), call(tokenRequest("/v2/ac/oauth/token", body)))
     }
 
-    /**
-     * Exchange a still-valid refresh token for a new access token, without requiring the user's
-     * password again. Same request shape/endpoint family as [login], just a different path and body
-     * field.
-     */
+    /** Exchange a refresh token for a new access token. */
     suspend fun refresh(refreshToken: String): TokenResponse = execute {
         val body = json.encodeToString(
             JsonObject.serializer(),
@@ -90,8 +73,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         json.decodeFromString(TokenResponse.serializer(), call(tokenRequest("/v2/ac/oauth/token/refresh", body)))
     }
 
-    /** The OAuth token endpoints' own request shape: POST [path] with the JSON [body] and the
-     *  client_id/secret + Postman UA headers they expect. */
+    /** POST to an OAuth token endpoint with the client_id/secret + Postman UA headers it expects. */
     private fun tokenRequest(path: String, body: okhttp3.RequestBody): Request = Request.Builder()
         .url("$baseUrl$path")
         .post(body)
@@ -116,10 +98,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             .header("includeNonConnectedVehicles", "Y")
             .build()
         val body = call(request)
-        // Cold-start diagnostic: a real device log showed this whole suspend function (dispatch
-        // onto IO + call() + this) taking ~2.1s total while call()'s own body- read logged only
-        // 644ms of that -- ~1.5s unaccounted for. call() already times connect+headers+body-read as
-        // one number, so it can't say which SIDE of that gap the rest is on.
+        // Cold-start diagnostic: times decode + map separately from call()'s network timing.
         val decodeStartedAt = System.currentTimeMillis()
         val parsed = json.decodeFromString(EnrollmentResponse.serializer(), body)
         val paints = paintByVin(body)
@@ -135,12 +114,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
 
     // --- Commands --------------------------------------------------------
 
-    /**
-     * Fetch the car's current status. [refresh] controls whether the car is asked to report *fresh*
-     * telemetry (a live poll, slower and rate limited) via the REFRESH header, versus just
-     * returning whatever the server last cached from the car - the caller decides which trade-off
-     * it wants.
-     */
+    /** Fetch status; [refresh] sets the REFRESH header to poll the car live (slower, rate limited) instead of the server cache. */
     suspend fun status(token: String, username: String, pin: String, v: Vehicle, refresh: Boolean): VehicleStatus? =
         execute {
             val request = baseRequest("/ac/v2/rcs/rvs/vehicleStatus", token, username, pin, v)
@@ -171,11 +145,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             if (lat != null && lon != null) GeoLocation(lat, lon, parsed.speed?.value) else null
         }
 
-    /**
-     * Recent drives with (for EVs) energy breakdowns. Mirrors the community client's
-     * _get_ev_trip_details; cars whose head unit doesn't report trips return an empty list (the
-     * caller treats a failure here as "no trips").
-     */
+    /** Recent drives with EV energy breakdowns; ported from the community client's _get_ev_trip_details. */
     suspend fun tripDetails(token: String, username: String, pin: String, v: Vehicle): List<EvTrip> =
         execute {
             val request = baseRequest("/ac/v2/ts/alerts/maintenance/evTripDetails", token, username, pin, v)
@@ -185,10 +155,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             json.decodeFromString(EvTripDetailsResponse.serializer(), call(request)).tripdetails
         }
 
-    /**
-     * Lock the doors. Confusingly named endpoint: "rdo/off" locks (remote door operation, off =
-     * secured), not the other way around.
-     */
+    /** Lock the doors: "rdo/off" locks (remote door operation off = secured). */
     suspend fun lock(token: String, username: String, pin: String, v: Vehicle) =
         formCommand("/ac/v2/rcs/rdo/off", token, username, pin, v)
 
@@ -196,11 +163,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
     suspend fun unlock(token: String, username: String, pin: String, v: Vehicle) =
         formCommand("/ac/v2/rcs/rdo/on", token, username, pin, v)
 
-    /**
-     * Flash the hazard lights only. Reference client: rcs/rhl/light, same userName+vin JSON body
-     * and header set as lock/unlock. Hyundai/Genesis only -- Kia's US API has no equivalent
-     * endpoint.
-     */
+    /** Flash the hazard lights (rcs/rhl/light). Hyundai/Genesis only. */
     suspend fun flashLights(token: String, username: String, pin: String, v: Vehicle) =
         jsonCommand("/ac/v2/rcs/rhl/light", token, username, pin, v)
 
@@ -209,9 +172,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         jsonCommand("/ac/v2/rcs/rhl/hnl", token, username, pin, v)
 
     suspend fun stopClimate(token: String, username: String, pin: String, v: Vehicle): String = execute {
-        // Pure EVs use evc/fatc/stop (no engine). ICE and PHEVs use rcs/rsc/stop (remote engine
-        // start can be cancelled). The v.isEv flag comes from the enrollment API and is true only
-        // for pure EVs - PHEVs are false.
+        // Pure EVs use evc/fatc/stop; ICE and PHEVs (isEv false) use rcs/rsc/stop.
         val path = if (v.isEv) "/ac/v2/evc/fatc/stop" else "/ac/v2/rcs/rsc/stop"
         val request = baseRequest(path, token, username, pin, v)
             .post(ByteArray(0).toRequestBody(null))
@@ -235,10 +196,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         call(request)
     }
 
-    /**
-     * Shared body for the form-urlencoded commands (lock/unlock): a minimal `userName=...&vin=...`
-     * body posted with [formMedia], on top of the usual [baseRequest] auth/vehicle headers.
-     */
+    /** Form-urlencoded `userName=...&vin=...` command (lock/unlock). */
     internal suspend fun formCommand(path: String, token: String, username: String, pin: String, v: Vehicle): String = execute {
         val form = "userName=$username&vin=${v.vin}".toRequestBody(formMedia)
         val request = baseRequest(path, token, username, pin, v)
@@ -247,10 +205,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         call(request)
     }
 
-    /**
-     * Same userName+vin payload as [formCommand], but JSON -- the horn/lights endpoints reject the
-     * form-urlencoded body lock/unlock use.
-     */
+    /** [formCommand]'s payload as JSON: the horn/lights endpoints reject form bodies. */
     internal suspend fun jsonCommand(path: String, token: String, username: String, pin: String, v: Vehicle): String = execute {
         val body = json.encodeToString(
             JsonObject.serializer(),
@@ -265,20 +220,13 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         call(request)
     }
 
-    /**
-     * Builds the common header set every authenticated command request needs (auth token in two
-     * different header names, vehicle identifiers, locale/routing headers the API expects even
-     * though most of their values never vary) - [path] is joined onto [baseUrl] and the caller
-     * still needs to attach its own HTTP method + body before calling build().
-     */
+    /** The header set every authenticated command needs; the caller adds method and body. */
     internal fun baseRequest(
         path: String, token: String, username: String, pin: String, v: Vehicle,
     ): Request.Builder = Request.Builder()
         .url("$baseUrl$path")
         .header("access_token", token)
-        // The reference client also passes the access token as `accessToken` and the secret as
-        // `clientSecret` on every command; some endpoints (findMyCar, fatc) appear to validate
-        // these even though rdo does not.
+        // Some endpoints (findMyCar, fatc) validate `accessToken`/`clientSecret` too, as the reference client sends.
         .header("accessToken", token)
         .header("client_id", clientId)
         .header("clientSecret", clientSecret)
@@ -316,9 +264,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             delay(1500)
             call(request)
         } catch (t: Throwable) {
-            // A response whose body cannot be framed (see ResponseFraming) fails while READING the
-            // body, so the server already answered and the connection is the suspect. GETs only:
-            // re-sending a command POST could fire it twice.
+            // An unframeable body means the connection is suspect; retry GETs only (a POST could fire twice).
             if (ResponseFraming.isFramingFailure(t)) {
                 ResponseFraming.retryOnceOnFreshConnection(request) { call(it) }
             } else {
@@ -327,14 +273,9 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         }
     }
 
-    /**
-     * Executes [request] synchronously (must run off the main thread - all callers go through
-     * [execute]'s Dispatchers.IO) and returns the raw response body text.
-     */
+    /** Executes [request] synchronously (off main, via [execute]) and returns the body text. */
     internal fun call(request: Request): String {
-        // The HttpLoggingInterceptor's own logged "Nms" (BASIC level) times only chain.proceed() --
-        // which OkHttp returns as soon as the response STATUS LINE and HEADERS are parsed, with the
-        // body left as a lazy, unread stream tied to the live socket.
+        // The logging interceptor's time covers headers only; the body read is timed here.
         client.newCall(request).execute().use { resp ->
             val text = resp.bodyWithSlowReadLog()
             if (!resp.isSuccessful) {
@@ -351,9 +292,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         val message = runCatching {
             json.parseToJsonElement(body).let { el ->
                 (el as? JsonObject)?.let { obj ->
-                    // contentOrNull + the "null" sentinel guard, per key, BEFORE the `?:`.
-                    // Normalising each key to a real String? first fixes both: the "null" literal
-                    // is dropped and the fallback actually reaches errorSubMessage.
+                    // Normalise per key before `?:` so a "null" literal falls through to errorSubMessage.
                     fun field(key: String): String? =
                         (obj[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it != "null" }
                     field("errorMessage") ?: field("errorSubMessage")
@@ -363,22 +302,9 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         return message?.takeIf { it.isNotBlank() } ?: "Request failed (HTTP $code)"
     }
 
-    /**
-     * Runs [block] on the IO dispatcher (network calls shouldn't block the caller's thread) and
-     * normalises any thrown exception into a [BlueLinkException] - a [BlueLinkException] thrown
-     * deeper (e.g. by [call]) passes through unchanged so its HTTP code/message survive, while any
-     * other exception (IOException, SerializationException, etc.) is wrapped so every public method
-     * on this class has one exception type callers need to handle.
-     */
+    /** Runs [block] on IO and wraps any non-[BlueLinkException] in one, so callers handle one exception type. */
     internal suspend fun <T> execute(block: suspend () -> T): T {
-        // Logged only past a threshold, unconditionally (not just for the cold-start path -- see
-        // BlueLinkRepository/AppViewModel's own logStartupTiming for that): the mutex was proven
-        // instant and the actual HTTP request/response were both proven fast in a real report, yet
-        // several real seconds still elapsed somewhere between the two -- this
-        // withContext(Dispatchers.IO) hop is the next-most-likely place for that time to be hiding
-        // (a busy/starved IO dispatcher, or a slow one-time class-load the very first time this
-        // call shape runs), so it needs its own number rather than being assumed instant the way
-        // coroutine dispatch onto Main already was ruled out to be.
+        // Logs a slow hop onto IO (a starved dispatcher would otherwise hide here).
         val dispatchStartedAt = System.currentTimeMillis()
         return withContext(Dispatchers.IO) {
             val dispatchMs = System.currentTimeMillis() - dispatchStartedAt
@@ -398,13 +324,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
     }
 }
 
-/**
- * Flattens the API's nested [VehicleDetails] onto the UI-facing [Vehicle] shape, filling in
- * sensible fallbacks for anything the API left blank: an unnamed car falls back to its model name,
- * then to the last 6 VIN characters; a missing generation defaults to "2" (the most common case
- * among the reference clients' sample data); isEv is derived from the single-character evStatus
- * code ("E" specifically, case-insensitively).
- */
+/** Flattens [VehicleDetails] into a [Vehicle]; missing generation defaults to "2", isEv means evStatus "E". */
 private fun VehicleDetails.toVehicle(brand: Brand): Vehicle = Vehicle(
     vin = vin,
     modelYear = modelYear,
@@ -417,10 +337,7 @@ private fun VehicleDetails.toVehicle(brand: Brand): Vehicle = Vehicle(
     odometer = odometer,
 )
 
-/**
- * Logs WHICH fields the account lists for its cars (names only, never values), so what the API offers beyond what the app reads --
- * paint colour, trim, image links -- can be seen from a log instead of guessed at. Best effort: a body in any other shape logs nothing.
- */
+/** Logs which fields the account lists for its cars (names only, never values). Best effort. */
 private fun logVehicleFieldNames(body: String) {
     val names = runCatching {
         val cars = BlooJson.parseToJsonElement(body).jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return
@@ -429,7 +346,7 @@ private fun logVehicleFieldNames(body: String) {
             .toSortedSet()
     }.getOrNull() ?: return
     if (names.isNotEmpty()) AppLog.log("Account vehicle fields (names only): ${names.joinToString()}")
-    // The colour and trim themselves are not private (no VIN with them), and say whether pictures can be matched on their own.
+    // Colour and trim are not private (logged without the VIN).
     paintByVin(body).values.forEach { AppLog.log("Account vehicle paint: colour=${it.colour ?: "none"}, code=${it.colourCode ?: "none"}, trim=${it.trim ?: "none"}, model=${it.model ?: "none"}") }
 }
 

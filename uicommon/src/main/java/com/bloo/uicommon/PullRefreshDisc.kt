@@ -27,12 +27,9 @@ import androidx.compose.ui.unit.dp
 private val SpinnerDp = 44.dp
 
 /**
- * The pull-to-refresh disc, shared by the phone and the watch. It drops from off the top edge as the pull grows and settles at [restPx]; past
- * its arm point the pull keeps going, resisted, and the disc stretches downward; releasing springs it back onto the rest point. A refresh in
- * flight ([active]) holds it there with the spinner, and it springs away when the refresh lands.
- *
- * The disc itself is drawn by [surface], so each app supplies its own material: the phone's glass, the watch's translucent disc. The motion is
- * the same everywhere.
+ * The pull-to-refresh disc, shared by phone and watch: drops in as the pull grows, settles at [restPx],
+ * stretches resisted past the arm point, and holds with the spinner while [active]. Each app supplies
+ * the disc's material via [surface].
  *
  * @param pull 0 at rest, 1 at the point a release arms a refresh, past 1 while the pull is resisted (see [pullFingerPosition]).
  */
@@ -46,8 +43,7 @@ fun PullRefreshDisc(
     modifier: Modifier = Modifier,
     surface: @Composable (Modifier, @Composable () -> Unit) -> Unit,
 ) {
-    // The disc is driven directly by the finger while pulling (1:1, no spring lag): a pull that trails the finger on a spring reads as
-    // disconnected. Only the refreshing endpoint and the retract use a spring.
+    // Driven 1:1 by the finger while pulling (a spring lag reads as disconnected); only refreshing and the retract spring.
     val finger = pullFingerPosition(pull)
     val refreshSpring = remember { Animatable(0f) }
     // True only while the disc springs away after a refresh lands, so the retract is this spring rather than the pull's own zero-ing.
@@ -55,7 +51,7 @@ fun PullRefreshDisc(
     LaunchedEffect(active) {
         if (active) {
             retracting = false
-            // Continue from where the finger left the disc, including an over-pull below the rest point, so it springs up onto the rest point.
+            // Continue from where the finger left the disc, including an over-pull, so it springs onto the rest point.
             if (refreshSpring.value < 0.01f) refreshSpring.snapTo(finger)
             refreshSpring.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow))
         } else if (refreshSpring.value > 0.01f) {

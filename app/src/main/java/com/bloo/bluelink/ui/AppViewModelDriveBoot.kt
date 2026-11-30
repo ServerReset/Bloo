@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// --- Cold-start Drive sync bootstrap (extracted from AppViewModel) --
+// --- Cold-start Drive sync bootstrap --
 
 internal fun AppViewModel.bootstrapDriveSync() {
     if (!driveSyncBootstrapped.compareAndSet(false, true)) return
@@ -39,9 +39,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         StartupTrace.markIfStarting(StartupLabels.BOOTSTRAP_DRIVE_SYNC_PREFS_READ)
         val uri = settingsStore.syncUri(snap)
         val lastSync = settingsStore.lastSyncMs(snap)
-        // Restores a failure the background periodic worker hit while the app was closed, so it's
-        // visible in Settings on next launch instead of only ever surfacing if a foreground sync
-        // happens to fail too.
+        // Restores a failure the background worker hit while the app was closed, so Settings shows it on launch.
         var lastError = settingsStore.lastSyncError(snap)
         if (uri != null) {
             val stillGranted = runCatching {
@@ -56,13 +54,10 @@ internal fun AppViewModel.bootstrapDriveSync() {
         }
         val wifiOnly = settingsStore.syncWifiOnly(snap)
         val settingsMode = settingsStore.settingsMode(snap)
-        // Restore the cached device registry + primary + this-device identity so Settings shows
-        // "your devices" immediately on launch, before (and even without) the first live sync of
-        // the session.
+        // Restores the cached device registry, so Settings shows "your devices" before the first live sync.
         val cachedDevices = settingsStore.syncedDevices(snap)
         val cachedPrimary = settingsStore.syncPrimaryDeviceId(snap)
-        // Falls back to the suspend, id-minting overload only on the rare snapshot where no device
-        // id has ever been written yet.
+        // The suspend, id-minting overload only when no device id has ever been written.
         val myDeviceId = settingsStore.syncDeviceId(snap) ?: settingsStore.syncDeviceId()
         val myDeviceName = settingsStore.syncDeviceName(snap)
         val fileFingerprint = settingsStore.syncFileFingerprint(snap)
@@ -72,8 +67,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         _state.update {
             it.copy(
                 syncUri = uri, lastSyncMs = lastSync, syncError = lastError, syncWifiOnly = wifiOnly,
-                // defaultClimatePresets is NOT set here any more -- see seedDefaultClimatePresets.
-                // It is per-garage-load, and this block runs once per process.
+                // defaultClimatePresets is set per garage load (see seedDefaultClimatePresets); this block runs once per process.
                 settingsMode = settingsMode,
                 syncDevices = cachedDevices, syncPrimaryId = cachedPrimary,
                 thisDeviceId = myDeviceId, syncDeviceName = myDeviceName,
@@ -81,52 +75,36 @@ internal fun AppViewModel.bootstrapDriveSync() {
             )
         }
     }
-    // Bidirectional auto-sync on refresh: download newer settings from Drive, then upload our
-    // current settings (merge loop for cross-device sync).
+    // Bidirectional auto-sync on refresh: pull newer settings from Drive, then push ours.
     viewModelScope.launch {
-        // True only for the very first emission below (the launch-time bootstrap pass, per this
-        // block's own doc a few lines down) -- NOT for a real refresh finishing later, which should
-        // still sync immediately as before.
+        // True only for the launch-time bootstrap pass; a real refresh later still syncs immediately.
         var firstPass = true
         _state.map { it.refreshing }.distinctUntilChanged().collect { wasRefreshing ->
-            // Route through the single sync path so an imported remote is actually folded into
-            // UiState (refreshLocalCarConfig), not just lastSyncMs/syncError -- same handling as
-            // setSyncUri / syncNow.
+            // The single sync path, so an imported remote is folded into UiState (refreshLocalCarConfig), as in setSyncUri/syncNow.
             if (!wasRefreshing) {
                 if (firstPass) {
                     firstPass = false
-                    // Delaying just this ONE bootstrap pass (not the dirty-key auto-push above, and
-                    // not a REAL refresh finishing later) keeps settings syncing on every cold
-                    // start same as before, just not competing for the first few seconds a user is
-                    // actually staring at a loading screen for.
+                    // Only this bootstrap pass is delayed, so it does not compete with the first seconds of a cold start.
                     delay(DRIVE_SYNC_COLD_START_DELAY_MS)
                 }
                 runDriveSyncNow()
             }
         }
     }
-    // Auto-push on ANY tracked change: every editTracked() that touches a portable pref (a settings
-    // toggle, a pebble/section reorder, per-car config…) appends to the dirty set, so observing it
-    // here lets sync feel automatic and seamless instead of only firing on a data refresh or the 2h
-    // worker.
+    // Auto-push on any tracked change: every editTracked() of a portable pref adds to the dirty set.
     viewModelScope.launch {
         var pushJob: kotlinx.coroutines.Job? = null
-        // No .distinctUntilChanged() here: dirtyKeysFlow already dedupes, on the key set AND a
-        // biometric of those keys' values. Deduping on the bare set a second time would
-        // re-introduce exactly what that fixes -- re-editing one key after a failed push yields an
-        // identical set, so the retry never got scheduled.
+        // No .distinctUntilChanged(): dirtyKeysFlow already dedupes on keys and their values; deduping on the bare set would
+        // drop the retry after a failed push.
         settingsStore.dirtyKeysFlow
             .collect { dirty ->
-                // Empty = nothing pending (or a sync just cleared it) - cancel any scheduled push
-                // and wait for the next real change.
+                // Empty = nothing pending: cancel any scheduled push and wait for the next change.
                 if (dirty.isEmpty() || _state.value.syncUri == null) {
                     pushJob?.cancel()
                     return@collect
                 }
                 pushJob?.cancel()
-                // viewModelScope.launch (not a bare `launch`): the collect{} lambda's receiver is
-                // FlowCollector, not a CoroutineScope, so the debounce job is launched on the
-                // ViewModel's own scope.
+                // viewModelScope.launch: collect{}'s receiver is FlowCollector, not a CoroutineScope.
                 pushJob = viewModelScope.launch {
                     kotlinx.coroutines.delay(AUTO_PUSH_DEBOUNCE_MS)
                     runDriveSyncNow()
@@ -134,8 +112,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
             }
     }
 
-    // Near-real-time pull: while the app is on screen, check every few seconds whether another device
-    // wrote the file, and run a full pass the moment it did. Coming to the foreground checks at once.
+    // Near-real-time pull: while on screen, check every few seconds for another device's write; foreground checks at once.
     viewModelScope.launch {
         appForeground.collectLatest { foreground ->
             if (!foreground) return@collectLatest
@@ -150,9 +127,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         }
     }
 
-    // Sweep car photos no pref points at any more, once per launch. The crop screen writes a fresh
-    // timestamped file each time and only overwrites the img_$vin pref, so every re-crop stranded
-    // the previous full-resolution image on disk forever.
+    // Sweep car photos no pref points at, once per launch: each re-crop writes a new file and strands the old one.
     viewModelScope.launch {
         kotlinx.coroutines.delay(PHOTO_SWEEP_DELAY_MS)
         runCatching { settingsStore.migrateSchema() }

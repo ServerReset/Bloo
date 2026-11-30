@@ -5,11 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** Data models for the Hyundai Blue Link US telematics API. */
 
-/**
- * Response body from the Blue Link oauth token endpoint (login and refresh share this same shape).
- * [refreshToken] can be null on a refresh response that reuses the existing refresh token rather
- * than issuing a new one.
- */
+/** OAuth token response (login and refresh); [refreshToken] is null when a refresh reuses the existing one. */
 @Serializable
 data class TokenResponse(
     @SerialName("access_token") val accessToken: String,
@@ -20,20 +16,13 @@ data class TokenResponse(
 
 // --- Enrollment / vehicle list -------------------------------------------
 
-/**
- * Response body from the enrollment/details endpoint: every car the signed-in account has
- * registered with Blue Link.
- */
+/** Enrollment/details response: every car on the account. */
 @Serializable
 data class EnrollmentResponse(
     val enrolledVehicleDetails: List<EnrolledVehicle> = emptyList(),
 )
 
-/**
- * One wrapper layer the API adds around each vehicle's details for no apparent reason beyond
- * matching the real response shape; unwrapped by [toVehicle] into the flatter [Vehicle] the rest of
- * the app uses.
- */
+/** The API's wrapper around each vehicle's details; unwrapped by [toVehicle]. */
 @Serializable
 data class EnrolledVehicle(
     val vehicleDetails: VehicleDetails,
@@ -42,8 +31,7 @@ data class EnrolledVehicle(
 @Serializable
 data class VehicleDetails(
     val vin: String,
-    // Defaulted: the enrollment request asks for non-connected vehicles too, and those have no regid; a required field
-    // made one such car fail the whole list's decode and hide every car on the account.
+    // Defaulted: non-connected vehicles have no regid, and one failed decode would hide every car.
     val regid: String = "",
     val nickName: String? = null,
     val modelName: String? = null,
@@ -95,8 +83,7 @@ data class VehicleStatus(
     val battery: Battery12V? = null,
     val evStatus: EvStatus? = null,
     val dateTime: String? = null,
-    // Last-known GPS, included free with the status payload (no rate-limited findMyCar call
-    // needed). This is how the official app shows location.
+    // Last-known GPS, free with the status payload (no rate-limited findMyCar call).
     val vehicleLocation: VehicleLocation? = null,
     // Comfort / climate sub-features
     val steerWheelHeat: Int? = null,
@@ -135,10 +122,7 @@ data class SeatHeaterVentState(
     val rrSeatHeatState: Int? = null,
 )
 
-/**
- * Coarse tire-pressure reading; [all] is a single combined status (not broken out per wheel -
- * that's [TirePressureLamp] instead).
- */
+/** Coarse combined tire-pressure status; per wheel is [TirePressureLamp]. */
 @Serializable
 data class TirePressure(
     val all: Int? = null,
@@ -159,10 +143,7 @@ data class DoorOpen(
         get() = anyOpen(frontLeft, frontRight, backLeft, backRight)
 }
 
-/**
- * Tire-pressure warning lamp. Different vehicle generations use different key names for the same
- * data, so both variants are captured and merged.
- */
+/** Tire-pressure warning lamp; generations use different key names, so both are captured and merged. */
 @Serializable
 data class TirePressureLamp(
     val tirePressureLampAll: Int? = null,
@@ -187,21 +168,14 @@ data class TirePressureLamp(
         get() = listOf(all, frontLeft, frontRight, rearLeft, rearRight).any { it != null && it != 0 }
 }
 
-/**
- * Distance-to-empty: a numeric [value] plus a [unit] code (the API's own unit enum, not resolved
- * here - callers that care about miles vs km read this in conjunction with the user's own unit
- * preference).
- */
+/** Distance-to-empty: [value] plus the API's own [unit] code (not resolved here). */
 @Serializable
 data class Dte(
     val value: Double? = null,
     val unit: Int? = null,
 )
 
-/**
- * A climate setpoint as the API reports it: [value] is a numeric string (not a Double) because the
- * API itself sends it quoted; [unit] again is the API's own unit code.
- */
+/** A climate setpoint: [value] is a string because the API sends it quoted; [unit] is the API's code. */
 @Serializable
 data class TempValue(
     val value: String? = null,
@@ -212,9 +186,7 @@ data class TempValue(
 data class Battery12V(
     val batSoc: Int? = null,
     val batState: Int? = null,
-    // NB: batSignalReferenceValue is intentionally omitted - some vehicles (e.g. newer CCNC head
-    // units) return it as an object like {"batWarning":65} rather than a number, which would break
-    // parsing.
+    // batSignalReferenceValue omitted: some CCNC units send it as an object, which breaks parsing.
 ) {
     /** Every display goes through this. */
     val level: Int?
@@ -251,19 +223,13 @@ data class EvStatus(
         }
 
     companion object {
-        /**
-         * A cable is connected but the car does not say which kind (European cars report only "fastened"). Not 1: that is DC fast
-         * everywhere else in the app, and a home AC charge read as DC showed "DC fast" and the DC charge limit.
-         */
+        /** Plugged in, type unreported (EU cars say only "fastened"). Not 1, which means DC fast elsewhere. */
         const val PLUG_TYPE_UNKNOWN = 3
     }
 
-    /**
-     * Minutes until the battery is full, or null when the car isn't reporting a usable estimate.
-     * Non-positive means "no estimate", not "zero minutes".
-     */
+    /** Minutes until full, or null with no usable estimate (non-positive means none). */
     val minutesToFull: Int?
-        // Rounded up, not truncated: 0.6 minutes left truncated to 0, which reads as "no estimate" while the car is still charging.
+        // Rounded up: truncating 0.6 to 0 would read as "no estimate" while still charging.
         get() = remainTime2?.atc?.value?.takeIf { it > 0.0 }?.let { kotlin.math.ceil(it).toInt() }
 }
 
@@ -281,57 +247,36 @@ data class TimeValue(
     val unit: Int? = null,
 )
 
-/**
- * The reserved/charge-target info from the EV status: the AC/DC target state-of-charge entries,
- * looked up by plug type via [level].
- */
+/** The AC/DC target state-of-charge entries, looked up by plug type via [level]. */
 @Serializable
 data class ReservChargeInfos(
     val targetSOClist: List<TargetSOC> = emptyList(),
 ) {
-    /**
-     * Look up the target for a specific [plugType] (0 = DC fast, 1 = AC) by scanning the flat list
-     * the API returns - there's no guaranteed order or fixed index, so this is a linear search by
-     * the plug-type key rather than direct indexing.
-     */
+    /** Target for [plugType] (0 = DC fast, 1 = AC); the list has no guaranteed order. */
     fun level(plugType: Int): Int? =
         targetSOClist.firstOrNull { it.plugType == plugType }?.targetSOClevel
 }
 
-/**
- * One entry in the charge-limit list: which plug ([plugType], 0 = DC fast, 1 = AC - matching the
- * same encoding used elsewhere for battery plug type) and its configured target state-of-charge
- * percentage.
- */
+/** One charge-limit entry: [plugType] (0 = DC fast, 1 = AC) and its target percent. */
 @Serializable
 data class TargetSOC(
     val plugType: Int? = null,
     val targetSOClevel: Int? = null,
 )
 
-/**
- * Wraps the range figure for one fuel/energy source; the API models this as a list (see
- * [EvStatus.drvDistance]) even though in practice only the first entry (the car's primary energy
- * source) is ever read.
- */
+/** Range for one energy source; only the first list entry (primary source) is read. */
 @Serializable
 data class DrvDistance(
     val rangeByFuel: RangeByFuel? = null,
 )
 
-/**
- * The actual range value, one level deeper than [DrvDistance] - the API nests it this way to allow
- * (unused here) per-fuel-type breakdowns.
- */
+/** The range value, nested one level below [DrvDistance]. */
 @Serializable
 data class RangeByFuel(
     val totalAvailableRange: Dte? = null,
 )
 
-/**
- * Seat heater/ventilation levels for the US Blue Link climate command. Values follow the
- * community-documented encoding.
- */
+/** Seat heat/vent levels for the US climate command (community-documented encoding). */
 @Serializable
 enum class SeatLevel(val apiValue: Int, val label: String) {
     HIGH_COOL(5, "High cool"),

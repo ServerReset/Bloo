@@ -65,21 +65,16 @@ class WearNotificationPrefs(context: Context) {
 }
 
 /**
- * The watch's own notifications, raised whenever a car's state changes on the watch -- whether the
- * change came from the phone's push or from the watch's own refresh -- so they appear even with the
- * phone out of range. - an ongoing "Charging" card with a progress bar and a Stop action, while a
- * car charges; - "Charged" when a charge finishes near full; - "Low battery" when a car drops under
- * [WEAR_LOW_PERCENT] and isn't charging.
+ * The watch's own notifications, raised on any car state change (phone push or watch refresh) so they work with
+ * the phone out of range: an ongoing "Charging" card with Stop, "Charged" near full, and "Low battery" under
+ * [WEAR_LOW_PERCENT] when not charging.
  */
 object WearNotifier {
     private const val CHANNEL_CHARGING = "watch_charging"
     private const val CHANNEL_ALERTS = "watch_alerts"
     private const val CHANNEL_LIVE = "watch_live"
 
-    /**
-     * Compare [old] with [new] and raise/clear whatever changed. [old] empty means first sight: no
-     * alerts.
-     */
+    /** Compare [old] with [new] and raise/clear whatever changed. [old] empty means first sight: no alerts. */
     fun onVehicles(context: Context, old: List<VehicleSnapshot>, new: List<VehicleSnapshot>) {
         val app = context.applicationContext
         // The tiles and complications show the same cars, so they all redraw whenever the cars change.
@@ -107,19 +102,14 @@ object WearNotifier {
     }
 
     /**
-     * A notification id per (car, kind).
-     *
-     * These used to be `vin.hashCode()`, `+ 1` and `+ 2` -- ids that OVERLAP across cars: one car's
-     * "charged" alert lands on the same id as another car's charging card whenever the two hashes
-     * happen to be adjacent, so one silently replaces the other. Hashing the pair makes a collision as
-     * unlikely as it is for any single key, rather than near-certain for adjacent ones.
+     * A notification id per (car, kind). Hashing the pair, since `vin.hashCode()` + 1/+ 2 overlapped across
+     * cars and let one alert silently replace another.
      */
     private fun idFor(vin: String, kind: String): Int = (vin + kind).hashCode()
 
     /**
-     * The live charging card: an ongoing notification paired with an ongoing activity, so the car's charge shows on the watch face and in
-     * Recents while it charges, not only in the shade. The activity's status carries the percentage, and the card is rebuilt (and so
-     * re-applied) each time the car's state changes; stopping the charge cancels it.
+     * The live charging card: an ongoing notification plus ongoing activity, so the charge shows on the watch
+     * face and in Recents. Rebuilt on each state change; stopping the charge cancels it.
      */
     private fun chargingCard(app: Context, v: VehicleSnapshot): Notification = ongoingCard(
         app, v, kind = "charging", channel = CHANNEL_CHARGING, category = NotificationCompat.CATEGORY_PROGRESS,
@@ -150,8 +140,8 @@ object WearNotifier {
     }
 
     /**
-     * An ongoing card for [v]: an ongoing notification that opens the app, paired with an ongoing activity carrying [status], so it shows
-     * on the watch face and in Recents as well as in the shade. [extra] adds the card's own text, progress and actions.
+     * An ongoing notification that opens the app, paired with an ongoing activity carrying [status] (watch face
+     * and Recents). [extra] adds the card's own text, progress and actions.
      */
     private fun ongoingCard(
         app: Context,
@@ -182,12 +172,8 @@ object WearNotifier {
     }
 
     /**
-     * A one-shot alert. It takes no action button, and no longer takes an unused `action` parameter
-     * either: both call sites passed null, so the button it could have drawn never appeared.
-     */
-    /**
-     * What the watch's own Auto lock did, as a lasting alert: it locked the car, asked the phone to, or could not. [ok] true is
-     * done here, null is handed to the phone, false is a failure. Off only if the wearer turned the Auto lock alerts off.
+     * What the watch's Auto lock did, as a lasting alert. [ok] true is done here, null is handed to the phone,
+     * false is a failure. Off only if the wearer turned the Auto lock alerts off.
      */
     fun autoLockResult(context: Context, vin: String, carName: String, ok: Boolean?) {
         val app = context.applicationContext
@@ -202,9 +188,8 @@ object WearNotifier {
     }
 
     /**
-     * A car alert the phone has just raised ([WatchAlert]), raised here as the watch's own: one notification on the wrist, with the
-     * alert's action (Lock, say) as its button, and a tap on the alert itself runs that action too, from the watch. An alert with no
-     * action opens the watch app.
+     * A car alert the phone raised ([WatchAlert]), raised here as the watch's own, with the alert's action as its
+     * button and on tap. An alert with no action opens the watch app.
      */
     fun phoneAlert(context: Context, bytes: ByteArray) {
         val app = context.applicationContext
@@ -252,9 +237,8 @@ object WearNotifier {
     }
 
     /**
-     * Stops Android bridging the phone app's notifications to this watch: the phone sends its car alerts here instead and this watch
-     * raises them itself ([phoneAlert]), so the bridged copy would be a second notification for the same thing. Kept by the system;
-     * cheap to set again.
+     * Stops Android bridging the phone app's notifications here, since [phoneAlert] already raises them (a bridged
+     * copy would duplicate). Kept by the system; cheap to set again.
      */
     fun stopPhoneBridging(context: Context) {
         runCatching {
@@ -267,8 +251,7 @@ object WearNotifier {
     internal const val AUTOLOCK_COUNTDOWN_ID = 0x57414C
 
     /**
-     * "Locking in 45s": what the watch is about to do after it felt the wearer set off, with a Cancel. The watch cannot tell walking
-     * away from walking TO the car, so the person always gets the chance to stop it.
+     * "Locking in 45s" with a Cancel: the watch cannot tell walking away from walking TO the car, so the wearer can always stop it.
      */
     fun autoLockCountdown(context: Context, seconds: Int) {
         val app = context.applicationContext

@@ -20,10 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/**
- * Live view state for one [CarMap]: zoom level, pixel pan offset from the car-centred origin, and
- * pinch scale.
- */
+/** Live view state for one [CarMap]: zoom level, pixel pan from the car-centred origin, and pinch scale. */
 internal class CarMapState {
     private companion object {
         /** Slower than this, a released drag just stops (px/s). */
@@ -38,22 +35,19 @@ internal class CarMapState {
     var panY by mutableFloatStateOf(0f)
         private set
 
-    // Pinch scale, 1x at [zoom]'s tile resolution. CarMap applies it as a graphicsLayer scale every
-    // frame for continuous zoom; only crossing a whole octave (2x/0.5x) swaps tiles (see pinch()).
+    // Pinch scale, 1x at [zoom]'s tile resolution, applied as a graphicsLayer scale; only crossing an octave swaps tiles.
     var scale by mutableFloatStateOf(1f)
         private set
 
     /**
-     * True once the user has actually panned or pinched this map -- an automatic "fit both the car
-     * and the device in view" (see [fitBothLocations]) should only ever run BEFORE that, never
-     * yanking the view out from under a hand that's already deliberately looked somewhere else.
-     * [recenter] clears this, since that's an explicit "start over".
+     * True once the user has panned or pinched; [fitBothLocations] only runs before that, never yanking the view from a
+     * hand. [recenter] clears it.
      */
     private var userAdjusted = false
 
     /**
-     * Puts the map at exactly this pan (in the same pixels as [pan]): the car that far from the middle of the box. The full-screen map
-     * uses it to open with the car where it was in the pebble, and to hand the pan back to nothing when it closes.
+     * Puts the map at exactly this pan (in [pan]'s pixels). The full-screen map uses it to open with the car where it was
+     * in the pebble, and to hand the pan back when it closes.
      */
     fun panTo(x: Float, y: Float) {
         userAdjusted = true
@@ -61,13 +55,9 @@ internal class CarMapState {
         panY = y
     }
 
-    /**
-     * A continuous drag in screen pixels: the map slides with the finger, so the offset accumulates
-     * in the drag direction.
-     */
+    /** A continuous drag in screen pixels: the map slides with the finger. */
     fun pan(dx: Float, dy: Float) {
-        // A pinch frame reports a pure pan with (0,0); skip the writes entirely rather than
-        // invalidating panX/panY (and every layout lambda reading them) for no movement.
+        // A pinch frame reports a pure (0,0) pan; skip the writes rather than invalidating every layout reading them.
         if (dx == 0f && dy == 0f) return
         userAdjusted = true
         panX += dx
@@ -75,10 +65,9 @@ internal class CarMapState {
     }
 
     /**
-     * One frame of a pinch: [ratio] times the size, about the point between the fingers, [aboutX]/[aboutY] screen px from the middle of the
-     * map, so the place under the fingers stays under them (it used to zoom about the middle, sliding the place away). A point w tile px
-     * from the anchor is drawn at (w + pan) * scale, so holding it still at c means pan' = pan + c/scale' - c/scale. Crossing a whole
-     * octave moves to the next tile level, doubling or halving the pan with it, which draws exactly the same.
+     * One pinch frame: [ratio] times the size about the point between the fingers ([aboutX]/[aboutY] px from the map's
+     * middle), so the place under them stays put. A point w tile px from the anchor draws at (w + pan) * scale, so holding
+     * it at c means pan' = pan + c/scale' - c/scale. Crossing an octave moves tile level, doubling or halving the pan.
      */
     fun pinch(ratio: Float, aboutX: Float = 0f, aboutY: Float = 0f) {
         // A drag reports ratio 1f: nothing to fold in.
@@ -145,11 +134,7 @@ internal class CarMapState {
         scale = sc
     }
 
-    /**
-     * Back to the car, dead centre, default zoom -- the full-screen map's "Recentre" feature.
-     * Clears [userAdjusted]: an explicit "start over" that also re-allows a fresh
-     * [fitBothLocations] to run, the same as a map that had never been touched at all.
-     */
+    /** Back to the car, dead centre, default zoom ("Recentre"). Clears [userAdjusted], re-allowing [fitBothLocations]. */
     fun recenter() {
         userAdjusted = false
         zoom = CarMapDefaultZoom
@@ -168,9 +153,8 @@ internal class CarMapState {
     }
 
     /**
-     * Zooms out (never in past [CarMapDefaultZoom]) so both the car (dead-centre) and the device
-     * fit with a margin. Runs once, when both fixes are available and the map is still at rest (see
-     * [userAdjusted]).
+     * Zooms out (never in past [CarMapDefaultZoom]) so the centred car and the device both fit with a margin. Runs once,
+     * while the map is still at rest (see [userAdjusted]).
      */
     fun fitBothLocations(
         carLat: Double, carLon: Double,
@@ -182,9 +166,7 @@ internal class CarMapState {
         while (z > CarMapMinZoom) {
             val dxPx = kotlin.math.abs(MapTiles.tileDx(carLon, deviceLon, z)) * MapTiles.TILE_PX
             val dyPx = kotlin.math.abs(MapTiles.tileY(deviceLat, z) - MapTiles.tileY(carLat, z)) * MapTiles.TILE_PX
-            // The car sits dead-centre, so the device only has to fit within HALF the viewport on
-            // whichever side it's offset toward -- hence *2, not the raw distance. 0.8x leaves some
-            // breathing room rather than placing the device right at the very edge.
+            // The car is centred, so the device need only fit in half the viewport (hence *2); 0.8x leaves a margin.
             if (dxPx * 2f <= viewWidthPx * 0.8f && dyPx * 2f <= viewHeightPx * 0.8f) break
             z--
         }

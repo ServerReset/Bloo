@@ -13,10 +13,8 @@ import com.bloo.bluelink.update.shizukuInstall
 import com.bloo.bluelink.work.UpdateReminderWorker
 import com.bloo.uicommon.content
 
-// --- In-app update tile: dismiss/snooze, background download, and install (extracted from AppViewModel) --
-//
-// The download-progress flow stays on the ViewModel because it must survive the calls;
-// everything else is plain logic over UiState.
+// --- In-app update tile: dismiss/snooze, background download, and install --
+// The download-progress flow stays on the ViewModel because it must survive the calls.
 
 fun AppViewModel.dismissUpdate() {
     _state.update { it.copy(updateTileDismissed = true) }
@@ -25,23 +23,13 @@ fun AppViewModel.dismissUpdate() {
 fun AppViewModel.snoozeUpdate() {
     _state.update { it.copy(updateTileDismissed = true) }
     viewModelScope.launch {
-        // Snooze for 1 day to match the reminder worker's 1-day delay: if the worker is delayed by
-        // Doze, a normal refresh still revives the tile at ~1 day rather than it staying hidden for
-        // the longer default window.
+        // Snooze 1 day to match the reminder worker, so a Doze-delayed worker does not hide the tile longer.
         UpdateChecker.snooze(getApplication(), UPDATE_REMINDER_DELAY_MS)
         UpdateReminderWorker.schedule(getApplication())
     }
 }
 
-/**
- * Fixed on-disk location for the downloaded update APK, inside the app's cache dir (so the system
- * can reclaim it under storage pressure, and it's automatically cleaned up on uninstall). Always
- * the same filename, so a later download simply overwrites a stale one.
- */
-/**
- * The update tile's primary button, first tap: downloads the APK in the background with no other UI
- * change yet -- lets someone start the update mid-something-else and come back to it.
- */
+/** The update tile's first tap: downloads the APK in the background with no other UI change. */
 fun AppViewModel.downloadUpdateInBackground() {
     val url = _state.value.updateAvailable?.run?.phoneApkUrl
     if (url == null) {
@@ -49,17 +37,12 @@ fun AppViewModel.downloadUpdateInBackground() {
         return
     }
     if (_state.value.updateDownloading || _state.value.updateApkReady) return
-    // Starting a download is an explicit "keep this update" signal: abort any in-flight dismiss
-    // (undo-window) timer and un-hide the tile, so the pending dismiss can't fire mid-download and
-    // strand the finished APK behind a hidden tile.
+    // Starting a download means "keep this update": abort any pending dismiss so it cannot hide the finished APK.
     _updateDownloadProgress.value = 0f
     _state.update { it.copy(updateDownloading = true, updateTileDismissed = false) }
     viewModelScope.launch {
         val dest = UpdateCleanup.stagedApkFile(getApplication())
-        // Throttled to whole percents. UpdateApi calls back once per 64KB buffer, which on a fast
-        // connection is hundreds of emissions a second for a multi-MB APK -- and every one of them
-        // recomposed the whole update tile, on the main thread, while the user may well be
-        // scrolling.
+        // Throttled to whole percents: UpdateApi calls back per 64KB, which would recompose the tile hundreds of times a second.
         var lastPercent = -1
         val ok = com.bloo.bluelink.data.UpdateApi.downloadApk(url, dest) { progress ->
             val percent = (progress * 100f).toInt()
@@ -77,15 +60,12 @@ fun AppViewModel.downloadUpdateInBackground() {
 }
 
 /**
- * The update tile's second tap, once [downloadUpdateInBackground] has finished: the APK is already
- * sitting in cache. If the user opted into seamless install AND Shizuku is running, install
- * silently via ADB; otherwise (or on any Shizuku failure) hand it to the system installer as
- * before.
+ * The update tile's second tap, once downloaded: installs silently via Shizuku if opted in and running, otherwise (or
+ * on any Shizuku failure) via the system installer.
  */
 fun AppViewModel.installDownloadedUpdate() {
     if (!_state.value.updateApkReady) return
-    // Guard against a second tap (or a permission-grant retry) re-entering while a seamless install
-    // is already running - otherwise two concurrent installer sessions write/commit the same APK.
+    // Guard against re-entry while a seamless install runs, or two installer sessions commit the same APK.
     if (_state.value.updateInstalling) return
     val dest = UpdateCleanup.stagedApkFile(getApplication())
     if (!dest.exists()) {
@@ -95,14 +75,12 @@ fun AppViewModel.installDownloadedUpdate() {
     val installer = shizukuInstall()
     val wantSeamless = appearance.value.seamlessInstallShizuku && installer.isAvailable()
     if (!wantSeamless) {
-        // Show the install guide first (the Play-Protect steps); confirmInstallUpdate() runs the
-        // real system install once the user has seen it.
+        // Show the install guide (Play-Protect steps) first; confirmInstallUpdate() runs the real install.
         _state.update { it.copy(showInstallGuide = true) }
         return
     }
     if (!installer.hasPermission()) {
-        // Ask; the grant arrives on onShizukuPermissionResult, which retries. Until then leave the
-        // APK ready so a second tap (or the grant) completes it.
+        // The grant arrives on onShizukuPermissionResult, which retries; the APK stays ready meanwhile.
         reportInfo("Grant Shizuku access to install updates silently.")
         installer.requestPermission(SHIZUKU_INSTALL_REQUEST_CODE)
         return
@@ -110,30 +88,22 @@ fun AppViewModel.installDownloadedUpdate() {
     seamlessInstall(dest)
 }
 
-/**
- * Runs the Shizuku silent install off the main thread, falling back to the system installer on any
- * failure.
- */
+/** Runs the Shizuku silent install off the main thread, falling back to the system installer on any failure. */
 private fun AppViewModel.seamlessInstall(dest: java.io.File) {
     if (_state.value.updateInstalling) return
     val ctx = getApplication<Application>()
-    // messageType is REQUIRED here: it defaults to "error" (and clearMessage() resets it to
-    // "error"), and the snackbar's colour `when` falls through to the red errorContainer branch for
-    // anything it doesn't recognise.
+    // messageType is required: it defaults to error, and the snackbar's colour falls through to red for anything else.
     _state.update { it.copy(updateInstalling = true, message = "Installing update…", messageType = ToastKind.INFO) }
     viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         val result = shizukuInstall().installApk(dest, ctx.packageName)
         if (result.isFailure) {
-            // Silent path failed (Shizuku died, OEM restriction, timed out, etc.) - clear the
-            // in-flight flag and fall back to the system installer.
+            // Silent path failed: clear the in-flight flag and fall back to the system installer.
             launch(kotlinx.coroutines.Dispatchers.Main) {
                 _state.update { it.copy(updateInstalling = false) }
                 fallbackInstall(dest)
             }
         } else {
-            // Success. Usually the OS force-stops us as it swaps the APK, so this never renders -
-            // BUT a replace-install commit reports STATUS_SUCCESS as soon as it's staged and some
-            // OEMs defer the process kill.
+            // Success. Usually the OS kills us during the swap, but some OEMs defer the kill after a staged commit.
             launch(kotlinx.coroutines.Dispatchers.Main) {
                 _state.update {
                     it.copy(
@@ -148,10 +118,7 @@ private fun AppViewModel.seamlessInstall(dest: java.io.File) {
     }
 }
 
-/**
- * The classic tap-through system installer (also the fallback for the seamless path). Reports only
- * if even this can't be launched.
- */
+/** The tap-through system installer (also the seamless fallback). Reports only if even this cannot launch. */
 private fun AppViewModel.fallbackInstall(dest: java.io.File) {
     if (!installDownloadedApk(getApplication<Application>(), dest)) {
         // False also means "sent to the unknown-sources page": then it is that permission, not the installer.
@@ -174,15 +141,11 @@ fun AppViewModel.dismissInstallGuide() {
     _state.update { it.copy(showInstallGuide = false) }
 }
 
-/**
- * Shizuku permission result forwarded from MainActivity. If the user just granted it and an update
- * is still staged, complete the seamless install.
- */
+/** Shizuku permission result from MainActivity; if granted with an update staged, completes the seamless install. */
 fun AppViewModel.onShizukuPermissionResult(requestCode: Int, grantResult: Int) {
     if (requestCode != SHIZUKU_INSTALL_REQUEST_CODE) return
     if (grantResult != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-        // Info, not error: the user made a choice and the normal installer still works, so nothing
-        // is actually broken to report in red.
+        // Info, not error: the normal installer still works.
         reportInfo("Shizuku denied. Using the normal installer.")
         return
     }

@@ -44,23 +44,12 @@ data class AutoLockEvalState(
 )
 
 /**
- * Single source of truth for AutoLock evaluations, one per VIN. Ported from i5-AutoLock's
- * `AutoLockController` (github.com/Vel-San/i5-AutoLock) onto Bloo's own multi-brand vehicle
- * plumbing: [repositoryFor]/[BlueLinkGate] to read status, [runCarCommand] (the same path
- * the app UI, widgets, QS tiles and the watch already use) to send the lock.
- *
- * A plain object, not a Hilt-injected singleton -- matching how every other cross-cutting
- * background feature in this app (`LiveCharge`, `CarAlerts`, `Notifications`) is a bare
- * object taking a [Context] per call, since Bloo has no DI framework.
- *
- * Per-VIN state lets two cars with AutoLock configured (each paired to a different car
- * Bluetooth device) run independent evaluations without racing each other.
+ * Single source of truth for AutoLock evaluations, one per VIN so two cars never race. Reads
+ * status via [repositoryFor]/[BlueLinkGate] and locks via [runCarCommand], the path every surface uses.
  */
 object AutoLockController {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    // ConcurrentHashMap, not a plain HashMap guarded by nothing: the Bluetooth receiver's
-    // coroutine, the service's, and the Activity Recognition receiver can all touch these for
-    // different VINs (or race the same one) from different threads.
+    // Concurrent: the Bluetooth, service and Activity Recognition paths touch these from different threads.
     private val locks = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
     private val jobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
     private val machines = java.util.concurrent.ConcurrentHashMap<String, LockStateMachine>()
@@ -68,7 +57,7 @@ object AutoLockController {
     private val skipGrace = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     /**
      * The cars whose evaluation currently needs Activity Recognition. It is ONE app-wide registration, so it is stopped only when the
-     * last of them is done: stopping it when the first car finished left a second car still waiting for a walk that could never come.
+     * last of them is done.
      */
     private val arUsers = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private val walkAwayConfirmed = java.util.Collections.synchronizedSet(mutableSetOf<String>())
@@ -145,7 +134,6 @@ object AutoLockController {
         return open.isNotEmpty()
     }
 
-    /** Skip the remaining grace period and lock immediately (notification "Lock now"). */
     /**
      * "Lock now" from a notification: the tap is the person saying they have left, so it stands in for the walk and skips the
      * countdown. With nothing running it starts an evaluation marked [forced], which goes straight to the pre-lock check.
@@ -166,8 +154,7 @@ object AutoLockController {
     fun onWalkingConfirmed(vin: String) {
         walkAwayConfirmed.add(vin)
         val machine = machines[vin] ?: return
-        // Decided and written in ONE atomic update: read first and written after, a cancel landing in between was overwritten with GRACE,
-        // and a countdown nothing was running any more stayed on screen.
+        // One atomic update, so a cancel landing in between isn't overwritten with GRACE.
         _state.update { all ->
             val current = all[vin] ?: return@update all
             val next = machine.next(current.detection, DetectionEvent.WalkingConfirmed)
@@ -184,9 +171,8 @@ object AutoLockController {
     }
 
     /**
-     * Reconnect or user cancel: abort a pending evaluation for [vin], if any. Once the lock command is on its way it is not interrupted
-     * (the car may already have locked, and "the car wasn't touched" would then be untrue), and with nothing running the last outcome
-     * is left as it was.
+     * Reconnect or user cancel: abort a pending evaluation for [vin], if any. A lock command already on its way is not interrupted
+     * (the car may have locked), and with nothing running the last outcome is kept.
      */
     fun cancel(vin: String) {
         val job = jobs[vin]
@@ -284,8 +270,7 @@ object AutoLockController {
                 delay(1000)
             }
             if (stateFor(vin).detection == DetectionState.ABORTED) return@withLock
-            // Still beside the car (unloading, children getting out)? Then hold, and look again, before locking. Only good evidence
-            // holds it back (see WalkAwayGeometry); with no usable fix this goes straight on, as it always did.
+            // Still beside the car (unloading)? Hold and look again. Only good evidence holds it (see WalkAwayGeometry).
             if (!skipGrace.contains(vin) && besideCar(context, vin)) {
                 AppLog.log("AutoLock: you're still beside $vin; waiting before locking.")
                 // The countdown is over but it is waiting: graceRemaining 0 is what the notification shows as "waiting for you to step away".
@@ -312,8 +297,7 @@ object AutoLockController {
             }
             advance(vin, DetectionState.VERIFYING)
 
-            // Read the CACHED status -- never wake the car for the pre-lock check, matching
-            // AlertWorker's own refresh=false convention for background polls.
+            // Cached status: never wake the car for the pre-lock check.
             val v = ensureVehicleCached(context, vin)?.toVehicle()
             if (v == null) {
                 fail(context, vin, "Car no longer found.")
@@ -342,10 +326,7 @@ object AutoLockController {
         } catch (t: Throwable) {
             fail(context, vin, "AutoLock hit an error: ${t.message ?: t.javaClass.simpleName}")
         } finally {
-            // NonCancellable: this cleanup must run even when the finally is reached because
-            // cancel(vin) already cancelled this exact coroutine (a reconnect during the
-            // evaluation) -- a plain suspend call here would throw immediately instead of
-            // running, leaving Activity Recognition updates registered indefinitely.
+            // NonCancellable: after cancel(vin) a plain suspend here would throw and leave Activity Recognition registered.
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 // Settled one way or another: nothing for a later walk to resume.
                 AutoLockPending.clear(context, vin)
@@ -375,8 +356,7 @@ object AutoLockController {
         val sessions = SessionStore(context)
         val credentials = CredentialStore(context)
         for (brand in suspendRunCatching { sessions.loggedInBrands() }.getOrDefault(emptyList())) {
-            // Inside the shared request lock like every other car request: BlueLink answers 502 to overlapping
-            // ones, and an empty result here would read as "car not found" and skip the lock.
+            // Inside the shared request lock: BlueLink 502s on overlap, and an empty result would skip the lock.
             val fetched = suspendRunCatching { BlueLinkGate.statusMutex.withLock { repositoryFor(brand, sessions, credentials).vehicles() } }
                 .getOrDefault(emptyList())
             if (fetched.isEmpty()) continue
@@ -398,9 +378,7 @@ object AutoLockController {
         _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.LOCKING)) }
         if (settings.dryRun) {
             AppLog.log("AutoLock DRY RUN: would have locked $vin now. (No command sent.)")
-            // Dry run is otherwise SILENT on the phone (it only ever reached AppLog), so a
-            // user evaluating AutoLock had nothing to notice. This is the "it would have
-            // locked" notification, on its own channel with the car-lock sound.
+            // The "it would have locked" notification, so a dry run is noticeable.
             if (announce) AutoLockEventNotifier.notifyLocked(context, vin, carName, dryRun = true)
             _state.update {
                 it + (vin to AutoLockEvalState(
@@ -411,9 +389,8 @@ object AutoLockController {
             }
             return
         }
-        // Up to three attempts, 2.5s and then 5s apart (see LockRetry): a network blip, or a token that expired a minute ago, should not
-        // leave the car open. Not retried when it cannot help: the same lock already being sent by another path, or the day's limit.
-        // Every failed attempt is logged, so the last one's reason is never the only trace.
+        // Up to three attempts (see LockRetry) so a blip doesn't leave the car open; not retried when it can't help.
+        // Every failed attempt is logged.
         var result = suspendRunCatching { CarCommandRunner.execute(context, CarCommand(vin, CarAction.LOCK)) }.getOrNull()
         var attempt = 1
         while (true) {
@@ -447,8 +424,7 @@ object AutoLockController {
     }
 
     /**
-     * Records a failure that stopped an evaluation from locking the car, and tells the user about it. Before this, these went only to
-     * the log and the in-app line, so an evaluation that could not lock looked like one that never ran.
+     * Records a failure that stopped an evaluation from locking the car, and tells the user about it.
      */
     private suspend fun carNameFor(context: Context, vin: String): String =
         suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.name }.getOrNull() ?: "Your car"
@@ -485,18 +461,8 @@ object AutoLockController {
     }
 
     /**
-     * A real, standalone user notification for a failed automatic lock -- not just
-     * AutoLockNotification's own low-priority "evaluation in progress" foreground
-     * update, which the ERROR state above already quietly turns into (AutoLockService's
-     * own state collector) but which can come and go in the status bar before anyone
-     * glances at it, and never explains WHY. Reported directly: wants to actually be
-     * told the car could not lock, e.g. after hitting the day's remote-command limit.
-     *
-     * `reason` is whatever server-provided message the failed command carried, checked
-     * for the same "limit" wording AppViewModel.locate() already recognises from real
-     * BlueLink error text ("...daily location-lookup limit...", "...daily remote
-     * service request limit..."), so this can say something more useful than "it
-     * failed" when that's specifically what happened.
+     * A standalone notification for a failed automatic lock, saying why; [reason] is the server's
+     * message, checked for the daily-limit wording.
      */
     private fun notifyLockFailed(context: Context, vin: String, carName: String, reason: String?) {
         val limited = LockRetry.isLimit(reason)
@@ -505,18 +471,13 @@ object AutoLockController {
         } else {
             "AutoLock couldn't lock $carName" + (reason?.let { " ($it)" } ?: "") + ". Lock it manually if needed."
         }
-        // +1, distinct from AutoLockNotification.notificationId(vin) -- that id is the
-        // live "evaluation in progress" foreground notification (AutoLockService owns
-        // its lifecycle entirely, cancelling/replacing it on every state change); this
-        // is a separate, ordinary notification that should stick around on its own
-        // until the user dismisses it, not get silently swapped out by the next
-        // evaluation's own notification traffic.
+        // +1: separate from the progress notification's id, so the next evaluation can't replace it.
         Notifications.post(
             context,
             id = AutoLockNotification.notificationId(vin) + 1,
             title = "$carName didn't lock",
             text = text,
-            // Stays until it is dealt with, as above; the others about AutoLock clear themselves.
+            // Stays until dealt with; the other AutoLock notices clear themselves.
             clears = false,
             channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
             // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.

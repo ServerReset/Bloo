@@ -17,34 +17,21 @@ import com.bloo.bluelink.work.LiveChargePollWorker
 import kotlinx.coroutines.sync.withLock
 import com.bloo.bluelink.suspendRunCatching
 
-// --- Per-car status loading and the live-charge bar (extracted from AppViewModel) --
+// --- Per-car status loading and the live-charge bar --
 
-/**
- * Fetches fresh status once per session. Disk-cached data is shown instantly (so no UI flash), but
- * we still pull a live update - otherwise a warm cache would leave the garage permanently stale
- * until a manual refresh.
- */
+/** Fetches fresh status once per session; cached data shows instantly, but a live pull keeps a warm cache from going stale. */
 internal fun AppViewModel.ensureStatus(
     v: Vehicle,
-    /**
-     * Startup-only instrumentation: when true, logs how long THIS fetch actually took once it
-     * succeeds, so [loadGarageInner]'s own cold-start timeline can report when the CURRENT car's
-     * status (the one gating its first-visible pebbles) was actually ready, not just when the fetch
-     * was dispatched.
-     */
+    /** Startup-only: logs when this fetch's status was actually ready, for [loadGarageInner]'s cold-start timeline. */
     logStartupTiming: Boolean = false,
 ) {
     if (v.vin in sessionFetched) return
     val startedAt = System.currentTimeMillis()
-    // Background load: log failures but don't interrupt with a toast (one flaky car shouldn't spam
-    // errors over the others).
+    // Background load: log failures without a toast, so one flaky car does not spam errors.
     loadStatus(
         v, refresh = false, errorMessage = "Couldn't load status", surfaceErrors = false,
-        // onStatusApplied, NOT logSuccess: logSuccess only fires once loadStatus's whole function
-        // body finishes, which includes reverseGeocode -- documented as taking up to
-        // GEOCODE_TIMEOUT_MS (6 SECONDS) -- plus checkAlerts/persistCache/autoSummarize, none of
-        // which the pebbles need. onStatusApplied fires the instant the fetched status actually
-        // lands in _state, which is what "ready" needs to mean here.
+        // onStatusApplied, not logSuccess: logSuccess waits for the whole body (geocode up to GEOCODE_TIMEOUT_MS, alerts,
+        // persistence), none of which the pebbles need.
         onStatusApplied = if (logStartupTiming) {
             {
                 logStartup(
@@ -69,10 +56,7 @@ fun AppViewModel.refreshStatus(v: Vehicle) {
         v, refresh = true, errorMessage = "Refresh failed",
         logSuccess = { "Status refreshed for ${v.name}" }, surfaceErrors = true,
     )
-    // A manual pull-to-refresh is exactly the moment someone's actively looking at the app and
-    // wants everything current -- piggyback the (internally debounced, so this doesn't hammer the
-    // network on rapid refreshes) update check here instead of only ever firing once at cold start,
-    // which could go a whole session without re-checking.
+    // A manual refresh is when the user wants everything current, so also run the (debounced) update check.
     checkForUpdate()
     refreshDeviceLocation()
 }
@@ -82,35 +66,23 @@ internal fun AppViewModel.loadStatus(
     v: Vehicle,
     refresh: Boolean,
     errorMessage: String,
-    // A lazy supplier, not a plain String: a caller timing this fetch (see ensureStatus's own
-    // logSuccess param) needs to measure elapsed time at COMPLETION, and a plain String argument is
-    // evaluated eagerly at the call site -- before the fetch this is supposedly timing has even
-    // started -- which would always read "0ms".
+    // A lazy supplier so a caller can measure elapsed time at completion; an eager String would always read "0ms".
     logSuccess: (() -> String)? = null,
     surfaceErrors: Boolean = true,
-    // Fires the instant the fetched status actually lands in `_state` -- i.e. the moment a car's
-    // pebbles have real data to show -- NOT when this whole function finishes.
+    // Fires the instant the fetched status lands in `_state`, not when this function finishes.
     onStatusApplied: (() -> Unit)? = null,
-    // Startup-only: when true, logs two extra checkpoints inside the viewModelScope.launch below --
-    // when that coroutine actually starts running, and when it actually acquires statusMutex -- so
-    // a slow "status applied" number (measured from ensureStatus's own call, further back) can be
-    // split into "time waiting for a coroutine dispatch onto a busy Main thread" vs "time waiting
-    // for the mutex" vs "actual network+processing time", instead of one lump sum that could be any
-    // of the three.
+    // Startup-only: logs coroutine start and mutex acquisition, splitting a slow "status applied" into dispatch wait,
+    // mutex wait and network time.
     logStartupTiming: Boolean = false,
 ) {
     val calledAt = System.currentTimeMillis()
-    // Key the in-flight set on (vin, refresh) so a user pull-to-refresh (refresh=true) is never
-    // deduped behind an already-queued background fetch (refresh=false) for the same car --
-    // otherwise the manual call returned instantly with no spinner and no live poll.
+    // Keyed on (vin, refresh) so a pull-to-refresh is never deduped behind a queued background fetch for the same car.
     val inFlightKey = "${v.vin}:$refresh"
     synchronized(statusInFlight) {
         if (!statusInFlight.add(inFlightKey)) return
         if (surfaceErrors) surfaceInFlight.add(v.vin)
     }
-    // Only show the spinner/settle-haptic for user-triggered refreshes; silent background fetches
-    // (ensureStatus) run without touching refreshing so the UI stays still and no settle haptic
-    // fires when they complete.
+    // Spinner and settle haptic only for user refreshes; background fetches leave `refreshing` alone.
     if (surfaceErrors) _state.update { it.copy(refreshing = true) }
     viewModelScope.launch {
         if (logStartupTiming) {
@@ -121,10 +93,8 @@ internal fun AppViewModel.loadStatus(
             )
         }
         try {
-            // Only the network status() call needs the account-wide mutex (Blue Link 502s on
-            // overlapping requests). Capture the result and EXIT the lock before running the slow,
-            // purely-local follow-up work (checkAlerts' DataStore read, the blocking Geocoder) so
-            // it doesn't stall every other car's fetch and the background poller behind it.
+            // Only status() needs the account-wide mutex (Blue Link 502s on overlap); exit it before the slow local follow-up
+            // (alerts, Geocoder) so other fetches are not stalled.
             val beforeLockAt = System.currentTimeMillis()
             val s = statusMutex.withLock {
                 if (logStartupTiming) {
@@ -139,9 +109,7 @@ internal fun AppViewModel.loadStatus(
                 if (status !== fetched) {
                     AppLog.log("status: the server's snapshot is older than the one shown; keeping the newer one")
                 }
-                // The status payload carries last-known GPS for free - use it so the map/location
-                // works without the rate-limited findMyCar call (this is what the official app
-                // does).
+                // The status payload carries last-known GPS for free, avoiding the rate-limited findMyCar (as the official app does).
                 val statusLoc = status.toGeoLocation()
                 _state.update { st ->
                     st.copy(
@@ -160,14 +128,11 @@ internal fun AppViewModel.loadStatus(
                 autoSummarize(v)
                 statusLoc?.let { loc ->
                     if (applyPlace(v, loc)) {
-                        // Re-persist. Next cold start then showed the wrong place, or none, beside
-                        // a correct position. This second write only happens when a label actually
-                        // arrived, so the common no-location path pays nothing.
+                        // Re-persist with the label, so the next cold start shows the right place; only when a label arrived.
                         persistCache()
                     }
                 }
-                // Only mark fetched once a non-null status actually arrived, so a car that returned
-                // null (e.g. asleep) is retried when viewed.
+                // Mark fetched only on a non-null status, so a car that returned null (asleep) is retried when viewed.
                 sessionFetched.add(v.vin)
             }
             logSuccess?.let { AppLog.log(it()) }
@@ -179,9 +144,7 @@ internal fun AppViewModel.loadStatus(
             AppLog.log("⚠ ${v.name}: $msg")
             if (surfaceErrors) showError("${v.name}: $msg")
         } finally {
-            // Clear refreshing only when no more user-visible (surfaceErrors) fetches remain.
-            // Background fetches finishing after a user refresh must not prematurely clear the
-            // spinner or trigger the settle haptic.
+            // Clear refreshing only when no user-visible fetches remain, so background fetches cannot end the spinner early.
             val noMoreSurface = synchronized(statusInFlight) {
                 statusInFlight.remove(inFlightKey)
                 // Only clear this VIN's surface entry if THIS call added it (surfaceErrors=true).
@@ -193,12 +156,7 @@ internal fun AppViewModel.loadStatus(
     }
 }
 
-/**
- * Brings the live-charge notification (see [LiveCharge]) in step with whatever the app itself just
- * fetched -- otherwise only the background workers ever wrote it, and the one moment the user has
- * the freshest data (having just pulled to refresh, standing in the app) was the one moment the bar
- * in the shade didn't move.
- */
+/** Brings the live-charge notification ([LiveCharge]) in step with what the app just fetched, not only the workers. */
 internal suspend fun AppViewModel.refreshLiveChargeBar(vehicles: List<Vehicle>) {
     if (!settingsStore.notificationPrefs().charging) return
     if (!liveChargeDismissalsResetThisSession) {
@@ -212,10 +170,8 @@ internal suspend fun AppViewModel.refreshLiveChargeBar(vehicles: List<Vehicle>) 
     val statuses = _state.value.statuses
     var anyCharging = false
     vehicles.forEach { v ->
-        // Only cars we actually hold a status for. LiveCharge.update CANCELS the notification when
-        // told charging = false, and a missing status produced exactly that -- so opening the app
-        // before its own first fetch landed could delete a live bar a background worker had
-        // correctly posted, purely because this in-memory map was still empty.
+        // Only cars we hold a status for: LiveCharge.update cancels on charging = false, and a missing status would delete a
+        // bar a worker correctly posted.
         val status = statuses[v.vin] ?: return@forEach
         val ev = status.evStatus
         if (ev?.batteryCharge == true) anyCharging = true

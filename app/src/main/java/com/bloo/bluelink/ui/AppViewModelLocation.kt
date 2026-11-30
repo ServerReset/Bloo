@@ -10,45 +10,31 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.wear.PhoneWatchSyncService
 import kotlinx.coroutines.launch
 
-// --- Device location, reverse geocoding, and weather place (extracted from AppViewModel) --
+// --- Device location, reverse geocoding, and weather place --
 
-/**
- * Refreshes [UiState.deviceLocation], the PHONE's own last-known position, via
- * [LocationHelper]. Fails soft (keeps the existing value) without
- * permission or a fix.
- */
+/** Refreshes [UiState.deviceLocation], the phone's last-known position. Fails soft without permission or a fix. */
 internal fun AppViewModel.refreshDeviceLocation() {
     viewModelScope.launch {
         val loc = LocationHelper.currentLocation(getApplication()) ?: return@launch
         _state.update { it.copy(deviceLocation = loc.toDeviceGeoLocation()) }
-        // Reverse-geocode the phone's fix so the Location pebble can label the "your
-        // location" block with a place name, not just coordinates. Best-effort: a failure leaves
-        // the prior name (or null) and is never surfaced as an error.
+        // Best-effort place name for the "your location" block; a failure keeps the prior name and is never an error.
         reverseGeocode(loc.toDeviceGeoLocation())?.let { place ->
             _state.update { it.copy(devicePlace = place.full) }
         }
-        // Hands this same fix to the weather-follows-device path instead of a separate
-        // LocationManager fetch, so the map dot, home weather and "distance to car" agree on where
-        // "here" is (see WeatherController.refreshDeviceLocationForWeather).
+        // The same fix feeds weather-follows-device, so the map dot, home weather and distance-to-car agree on "here".
         weather.refreshDeviceLocationForWeather(loc)
         // And the device-position weather for the pebble's "where you are" half.
         weather.loadPhoneWeather()
     }
 }
 
-/**
- * Turn a lat/lon into a short place name (neighbourhood or city). Null means show none; geocoding
- * fails routinely and is not an error. Delegates to the shared
- * [com.bloo.bluelink.data.reverseGeocode].
- */
+/** A lat/lon as a short place name, or null; geocoding fails routinely and is not an error. */
 internal suspend fun AppViewModel.reverseGeocode(loc: GeoLocation): GeocodedPlace? =
     com.bloo.bluelink.data.reverseGeocode(getApplication(), loc.latitude, loc.longitude)
 
 /**
- * Reverse-geocode [loc] and store the resulting place name/zip for [v]. Best-effort: a failed
- * geocode leaves the maps untouched and returns false. The ONE place the two callers (Locate, and a
- * status refresh that carried GPS) apply a reverse-geocoded place, so they cannot drift on which
- * fields they set.
+ * Reverse-geocodes [loc] and stores the place for [v]; false on failure. The one place both callers (Locate, a status
+ * with GPS) apply a place, so they cannot drift.
  */
 internal suspend fun AppViewModel.applyPlace(v: Vehicle, loc: GeoLocation): Boolean {
     val place = reverseGeocode(loc) ?: return false
@@ -75,9 +61,6 @@ fun AppViewModel.setWeatherPlace(query: String) = weather.setWeatherPlace(query)
 
 fun AppViewModel.useDeviceLocationForWeather() = weather.useDeviceLocationForWeather()
 
-/**
- * A device GPS fix as a [GeoLocation] (lat/lon plus speed when present). The one mapping shared
- * with the live-tracking collector so both agree on whether a fix has speed.
- */
+/** A device fix as a [GeoLocation]; shared with the live-tracking collector so both agree on speed. */
 internal fun android.location.Location.toDeviceGeoLocation(): GeoLocation =
     GeoLocation(latitude, longitude, if (hasSpeed()) speed.toDouble() else null)

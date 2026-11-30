@@ -19,17 +19,14 @@ fun AppViewModel.requestPhotoPick(vin: String) = _state.update { it.copy(photoPi
 internal fun AppViewModel.clearPhotoPickRequest() = _state.update { it.copy(photoPickRequest = null) }
 
 /**
- * The one place a car photo is chosen and cropped, mounted at the app root so it works whichever page
- * asked: the system photo picker (crash-free), then our own Compose crop step, then the saved photo.
- * Settings' "Change photo", the search control and a natural-language request all just call
- * [requestPhotoPick].
+ * The one place a car photo is chosen and cropped, mounted at the app root so it works from any page: the system
+ * picker, our Compose crop step, then the saved photo. Every entry point just calls [requestPhotoPick].
  */
 @Composable
 internal fun CarPhotoPickerHost(vm: AppViewModel, request: String?) {
     var pickTarget by remember { mutableStateOf<String?>(null) }
     var cropUri by remember { mutableStateOf<Uri?>(null) }
-    // The crop screen is shown by this flag, not by cropUri itself, so it can fade out with its content
-    // intact: the picked image and target are cleared only after the exit has played.
+    // Shown by this flag, not cropUri, so it can fade out with its content; image and target clear after the exit.
     var showCrop by remember { mutableStateOf(false) }
     // A document picker, so every image type is offered (AVIF and JPEG XL included); the system photo picker lists only some.
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->

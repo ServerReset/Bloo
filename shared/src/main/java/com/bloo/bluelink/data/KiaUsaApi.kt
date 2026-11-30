@@ -22,31 +22,20 @@ import okhttp3.Response
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * Client for the Kia US "Kia Connect" telematics API (api.owners.kia.com), a
- * different backend from Hyundai/Genesis US. Faithfully follows the community
- * hyundai_kia_connect_api (KiaUvoApiUSA): an OTP-gated login that yields a session
- * id + a reusable rmtoken, with commands keyed by `sid` + `vinkey`.
+ * Client for Kia US "Kia Connect" (api.owners.kia.com), ported from hyundai_kia_connect_api KiaUvoApiUSA:
+ * OTP-gated login yielding a session id + reusable rmtoken; commands keyed by `sid` + `vinkey`.
  */
 class KiaUsaApi {
     companion object {
-        // Endpoint + client credentials come from the central Brand definition.
         val BASE = Brand.KIA.host
         val API = "${Brand.KIA.baseUrl}/apigw/v1/"
         private val CLIENT_ID = Brand.KIA.clientId
         private val SECRET_KEY = Brand.KIA.clientSecret
-        // Mimics an actual iOS Kia Connect client build, since the API appears
-        // to key some behavior off a recognized User-Agent string.
+        // An iOS Kia Connect UA: the API appears to key behavior off a recognized User-Agent.
         private const val USER_AGENT = "KIAPrimo_iOS/37 CFNetwork/1335.0.3.4 Darwin/21.6.0"
 
-        // The one shared OkHttp/Json stack -- see [ApiHttp]. This class is
-        // constructed per call on the hot command paths (notification actions,
-        // AutoLock), and a per-call OkHttpClient would mean
-        // a fresh TCP + TLS handshake every time.
 
-        /** Shared because SimpleDateFormat construction parses the pattern and
-         *  loads locale DateFormatSymbols, and this runs on EVERY Kia request.
-         *  ThreadLocal because SimpleDateFormat is not thread-safe. GMT is pinned
-         *  explicitly, so caching it can't pick up a stale default time zone. */
+        /** Cached because construction is costly and runs on every request; ThreadLocal as it isn't thread-safe. */
         private val rfc1123Format = ThreadLocal.withInitial {
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US)
                 .apply { timeZone = TimeZone.getTimeZone("GMT") }
@@ -57,10 +46,7 @@ class KiaUsaApi {
 
     internal val jsonMedia = "application/json;charset=utf-8".toMediaType()
 
-        /**
-         * The body of the authUser call: the device and the account's credentials. The first sign-in also says the terms were accepted, which
-         * the second, finishing call does not repeat.
-         */
+        /** The authUser body; only the first sign-in call sends tncFlag (terms accepted). */
         internal fun authUserBody(deviceId: String, username: String, password: String, withTnc: Boolean): okhttp3.RequestBody =
             buildJsonObject {
                 put("deviceKey", deviceId)
@@ -73,16 +59,11 @@ class KiaUsaApi {
 
     // --- Headers ---------------------------------------------------------
 
-    /** Current time formatted as an RFC 1123 date string in GMT - the exact
-     *  format HTTP's own Date header uses, which the Kia API expects as its
-     *  own `date` header on every request (see [apiHeaders]). */
+    /** Now as RFC 1123 GMT, which the API expects in its `date` header on every request. */
     internal fun rfc1123Date(): String =
         rfc1123Format.get()!!.format(System.currentTimeMillis())
 
-    /** The full set of headers every Kia API call needs regardless of
-     *  endpoint (client/device identification, locale, a fresh timestamp) -
-     *  [authedHeaders] below layers session-specific headers (sid/vinkey) on
-     *  top of this for calls that need an active session. */
+    /** Headers every Kia call needs; [authedHeaders] adds sid/vinkey for session calls. */
     internal fun Request.Builder.apiHeaders(deviceId: String): Request.Builder = this
         .header("content-type", "application/json;charset=utf-8")
         .header("accept", "application/json")
@@ -106,9 +87,7 @@ class KiaUsaApi {
         .header("date", rfc1123Date())
         .header("deviceid", deviceId)
 
-    /** [apiHeaders] plus the two headers that identify *which* logged-in
-     *  session and *which* car a command applies to - every authenticated
-     *  call (status, lock/unlock, climate, etc.) goes through this. */
+    /** [apiHeaders] plus the session (`sid`) and car (`vinkey`) headers. */
     internal fun Request.Builder.authedHeaders(session: KiaSession, vehicle: KiaVehicleSummary): Request.Builder =
         apiHeaders(session.deviceId).header("sid", session.token).header("vinkey", vehicle.key)
 
@@ -126,13 +105,7 @@ class KiaUsaApi {
             val text = resp.body.string()
             val sid = resp.header("sid")
             if (sid != null) {
-                // Prefer a freshly-issued rmtoken if the server sent one on this
-                // silent re-auth -- verifyOtpAndComplete's own response already
-                // does this (reads resp.header("rmtoken")); this branch used to
-                // just echo back the caller-supplied token unconditionally, so a
-                // server-side rotation would never get persisted, eventually
-                // failing with an already-invalidated rmtoken and forcing a full
-                // OTP re-login that a valid replacement would have avoided.
+                // Prefer a freshly-issued rmtoken so a server-side rotation is persisted (else a full OTP re-login follows).
                 val freshRmtoken = resp.header("rmtoken") ?: rmtoken
                 return@withContext KiaAuth.LoggedIn(KiaSession(sid, freshRmtoken, deviceId, pin))
             }
@@ -165,11 +138,7 @@ class KiaUsaApi {
 
     // --- Vehicles --------------------------------------------------------
 
-    /** Fetch every vehicle registered on this Kia account. Mechanism: calls
-     *  ownr/gvl (get vehicle list), then walks payload.vehicleSummary - an
-     *  entry with no vehicleIdentifier is dropped entirely (mapNotNull) since
-     *  there's nothing to key the car by; fuelType == 4 is the API's encoding
-     *  for a pure EV. */
+    /** Every vehicle on the account (ownr/gvl); entries without vehicleIdentifier are dropped; fuelType 4 = pure EV. */
     suspend fun vehicles(session: KiaSession): List<KiaVehicleSummary> = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(API + "ownr/gvl").get()
             .apiHeaders(session.deviceId).header("sid", session.token).build()
@@ -193,17 +162,7 @@ class KiaUsaApi {
 
     // --- Status / location ----------------------------------------------
 
-    /** Fetch the car's current status. Mechanism: posts a request body to
-     *  cmm/gvi (get vehicle info) that explicitly opts into the sub-sections
-     *  this app cares about (location, vehicleStatus) while opting out of
-     *  ones it doesn't (weather, functionalCards) to keep the response
-     *  smaller; the response wraps the actual status in a one-element
-     *  vehicleInfoList array (returns null if that's empty/missing). Because
-     *  cmm/gvi's own response doesn't include EV charge-limit targets, EVs
-     *  get a second request ([chargeTargets]) merged in afterward - done as
-     *  a best-effort (runCatching) so a failure fetching just the charge
-     *  targets doesn't blank out the rest of an otherwise-successful status
-     *  fetch. */
+    /** Fetch status via cmm/gvi; EVs also get [chargeTargets] best-effort, so its failure doesn't blank the status. */
     suspend fun status(session: KiaSession, vehicle: KiaVehicleSummary): VehicleStatus? = withContext(Dispatchers.IO) {
         val info = fetchInfo(session, vehicle) ?: return@withContext null
         val parsed = parseStatus(info)
@@ -216,17 +175,11 @@ class KiaUsaApi {
         }
     }
 
-    /** Read just the car's GPS position. Same cmm/gvi fetch as [status] via
-     *  [fetchInfo], but skips the EV charge-targets ([chargeTargets]) round-trip
-     *  since location doesn't need them - returns null if the fetch is
-     *  empty/missing or the parsed status carries no location. */
+    /** Just the GPS position: [status]'s fetch without the charge-targets round-trip. */
     suspend fun location(session: KiaSession, vehicle: KiaVehicleSummary): VehicleLocation? =
         fetchInfo(session, vehicle)?.let { parseStatus(it).vehicleLocation }
 
-    /** Shared cmm/gvi fetch+unwrap used by [status] and [location]: posts the
-     *  request body opting into location + vehicleStatus (and out of the
-     *  sections this app ignores) and returns the one-element vehicleInfoList's
-     *  object, or null when that array is empty/missing. */
+    /** cmm/gvi fetch opting into location + vehicleStatus only; returns vehicleInfoList's first object or null. */
     internal suspend fun fetchInfo(session: KiaSession, vehicle: KiaVehicleSummary): JsonObject? = withContext(Dispatchers.IO) {
         val body = buildJsonObject {
             put("vehicleConfigReq", buildJsonObject {
@@ -273,9 +226,6 @@ class KiaUsaApi {
 
     // --- Commands --------------------------------------------------------
 
-    // These four are simple no-body GET commands - see [getCommand] for the
-    // shared mechanism (fire the request, discard the response body, only
-    // care whether it succeeded).
     suspend fun lock(session: KiaSession, v: KiaVehicleSummary) = getCommand("rems/door/lock", session, v)
 
     suspend fun unlock(session: KiaSession, v: KiaVehicleSummary) = getCommand("rems/door/unlock", session, v)
@@ -284,18 +234,12 @@ class KiaUsaApi {
 
     suspend fun stopCharge(session: KiaSession, v: KiaVehicleSummary) = getCommand("evc/cancel", session, v)
 
-    /** Start charging. chargeRatio is fixed at 100 -- the actual AC/DC charge
-     *  *limit* percentages are configured separately via [setChargeTargets];
-     *  this call is just the on/off trigger. */
+    /** Start charging. chargeRatio is fixed at 100; limits are set via [setChargeTargets]. */
     suspend fun startCharge(session: KiaSession, v: KiaVehicleSummary) = withContext(Dispatchers.IO) {
         postCommand("evc/charge", session, v, buildJsonObject { put("chargeRatio", 100) })
     }
 
-    /** Set EV charge target SOC for AC and DC in percent. Mechanism: like the
-     *  Hyundai/Genesis equivalent, both targets are sent together in one
-     *  targetSOClist body (plugType 0 = DC, 1 = AC - same encoding used
-     *  throughout this codebase), since the endpoint has no way to update
-     *  just one without resending the other's current value too. */
+    /** Set AC and DC charge targets (percent) together; the endpoint can't update just one. plugType 0 = DC, 1 = AC. */
     suspend fun setChargeTargets(session: KiaSession, v: KiaVehicleSummary, ac: Int, dc: Int) = withContext(Dispatchers.IO) {
         postCommand(
             "evc/sts", session, v,
@@ -319,21 +263,14 @@ class KiaUsaApi {
         else -> buildJsonObject { put("heatVentType", 0); put("heatVentLevel", 1); put("heatVentStep", 0) }
     }
 
-    /** Shared shape for the simple no-body GET commands (lock/unlock/stop):
-     *  build the URL, attach session+vehicle headers, run it via [call]
-     *  (which already throws on any failure) and discard the parsed
-     *  response - these commands only need a success/failure signal. */
+    /** A no-body GET command (lock/unlock/stop); only success or failure matters. */
     internal suspend fun getCommand(path: String, session: KiaSession, v: KiaVehicleSummary) = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(API + path).get().authedHeaders(session, v).build()
         call(req)
         Unit
     }
 
-    /** Shared shape for commands that need a JSON request body (charge,
-     *  climate start, charge targets) - same header/error handling as
-     *  [getCommand], just POSTing [body] instead of a bodyless GET. Runs
-     *  synchronously; callers wrap it in withContext(Dispatchers.IO)
-     *  themselves. */
+    /** A JSON-body POST command; synchronous, so callers wrap it in withContext(Dispatchers.IO). */
     internal fun postCommand(path: String, session: KiaSession, v: KiaVehicleSummary, body: JsonObject) {
         val req = Request.Builder().url(API + path)
             .post(body.toString().toRequestBody(jsonMedia)).authedHeaders(session, v).build()
@@ -365,12 +302,7 @@ class KiaUsaApi {
             (obj.path("status", "errorMessage") ?: obj["errorMessage"])?.str()
         }
 
-    /**
-     * Parse a response body to JSON, converting a malformed/empty/non-JSON body
-     * (WAF HTML block page, gateway 5xx, truncated response) into a
-     * [BlueLinkException] - which the repository layer already catches - instead of
-     * letting a raw SerializationException/IOException crash the app.
-     */
+    /** Parse a body as JSON; a non-JSON body (WAF page, gateway 5xx) becomes a [BlueLinkException], not a crash. */
     internal fun parseJson(text: String, code: Int): JsonElement =
         parseJsonOrThrow(json, text, code, friendly(code, text))
 

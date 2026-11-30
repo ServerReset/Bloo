@@ -43,9 +43,8 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.runtime.LaunchedEffect
 
-// The phone's design-system vocabulary that the button system is built on, moved here so the watch
-// can use the same one: the icon for a given button label, the spin used by an in-flight glyph, and
-// the three motion durations every transition in the app is measured against.
+// The design-system vocabulary the button system is built on, shared with the watch: label icons, the
+// in-flight glyph spin, and the three motion durations.
 
 const val MotionShort = 180   // fades and small slides
 const val MotionMedium = 320  // panels, cards, colour sweeps

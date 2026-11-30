@@ -6,12 +6,9 @@ import com.bloo.bluelink.update.UpdateCheckResult
 import com.bloo.bluelink.wear.WatchPresence
 import kotlinx.coroutines.launch
 
-// --- Update checks (extracted from AppViewModel) --
+// --- Update checks --
 
-/**
- * Mirrors Play's own answer into UiState, so a Play copy's update is seen by the update pebble and its section gate exactly as a GitHub
- * build is. Started once from the view model's init; Play publishes the flag, this only copies it.
- */
+/** Mirrors Play's update answer into UiState so a Play copy's update shows like a GitHub build's. Started once from init. */
 internal fun AppViewModel.mirrorPlayUpdates() {
     viewModelScope.launch {
         com.bloo.bluelink.update.PlayUpdates.available.collect { waiting ->
@@ -21,21 +18,14 @@ internal fun AppViewModel.mirrorPlayUpdates() {
 }
 
 /**
- * Shared by the cold-start check and every refreshStatus(); debounced/snoozed internally (see
- * UpdateChecker). [force] bypasses the debounce/snooze; [surfaceResult] reports UpToDate/Failed to
- * the snackbar (auto checks stay silent).
+ * Shared by cold start and every refreshStatus(); debounced/snoozed internally (see UpdateChecker). [force] bypasses
+ * that; [surfaceResult] reports UpToDate/Failed to the snackbar.
  */
 internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: Boolean = false) {
     viewModelScope.launch {
-        // Decided INSIDE the coroutine, not before it. This asks the PackageManager who installed
-        // the app, which is a binder round trip to system_server -- and checkForUpdate is called from
-        // the cold-start path, so it used to run on the main thread before setContent had even been
-        // reached. One binder call is not much, but it was on the wrong side of the first frame.
-        //
-        // A copy Google Play installed updates through Play, not through the CI builds: there is no
-        // tile to show and nothing the app is allowed to do itself. PlayUpdates runs instead, from
-        // MainActivity.onStart. See UpdateRuntime for why this is decided from the installer rather
-        // than from the flavor.
+        // Decided inside the coroutine: the installer lookup is a binder call, and this runs on the cold-start path.
+        // A Play-installed copy updates through Play (PlayUpdates, from MainActivity.onStart); see UpdateRuntime for why this
+        // is decided from the installer, not the flavor.
         if (!com.bloo.bluelink.update.UpdateRuntime.usesGitHub(getApplication())) {
             // The same surface either way: Play's answer lands in PlayUpdates.available, which the update panel reads.
             com.bloo.bluelink.update.PlayUpdates.refresh(getApplication())
@@ -52,34 +42,24 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
                         it.copy(
                             updateAvailable = result.info,
                             updateApkReady = it.updateApkReady && sameBuild,
-                            // ("Remind me" is the one that stays hidden longer - it sets a snooze
-                            // so checkPhone short-circuits to UpToDate until the reminder worker
-                            // clears it, so we never reach this branch while snoozed.)
+                            // ("Remind me" sets a snooze, so checkPhone returns UpToDate while snoozed and never reaches here.)
                             updateTileDismissed = false,
                         )
                     }
-                    // Tell a paired watch about the newer WATCH build (if this release carries a
-                    // watch APK) so it can offer its own update -- the watch has no network of its
-                    // own. Advertised only when a watch is actually paired, so an unwatched phone
-                    // never does the extra Data Layer work.
+                    // Tell a paired watch about a newer watch build (it has no network of its own); only when a watch is paired.
                     WatchPresence.pushWatchUpdateAdvice(getApplication(), result.info.run)
-                    // A manual check also confirms via snackbar, since the update tile isn't
-                    // visible from Settings.
+                    // A manual check also confirms via snackbar, since the tile is not visible from Settings.
                     if (surfaceResult) reportInfo("Update available: ${com.bloo.bluelink.data.buildLabel(result.info.run.runNumber)}")
                 }
                 is UpdateCheckResult.Failed ->
                     if (surfaceResult) showError("Couldn't reach GitHub to check for updates.")
                 // else: silent -- next refresh tries again
                 is UpdateCheckResult.Skipped -> {
-                    // No network call happened (debounce or snooze), so this says nothing about
-                    // updates and must not touch updateAvailable. surfaceResult stays silent for
-                    // the same reason.
+                    // No network call happened (debounce or snooze), so this must not touch updateAvailable.
                 }
                 is UpdateCheckResult.UpToDate -> {
                     _state.update {
-                        // Never yank the tile out from under work already in flight. A
-                        // ready-to-install APK is kept for the same reason: the user still has an
-                        // Install button to press.
+                        // Never yank the tile from under in-flight work or a ready-to-install APK.
                         if (it.updateDownloading || it.updateInstalling || it.updateApkReady) it
                         else it.copy(updateAvailable = null, updateApkReady = false, updateTileDismissed = false)
                     }
@@ -92,8 +72,5 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
     }
 }
 
-/**
- * User-initiated "Check for updates" from Settings: forces past the debounce/snooze and surfaces
- * the result to the snackbar.
- */
+/** Settings "Check for updates": forces past debounce/snooze and surfaces the result. */
 fun AppViewModel.checkForUpdateManually() = checkForUpdate(force = true, surfaceResult = true)

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.bloo.uicommon.content
 
-// --- Onboarding completion and sync-restore choice (extracted from AppViewModel) --
+// --- Onboarding completion and sync-restore choice --
 
 /** The onboarding deck's restore card. */
 fun AppViewModel.restoreFromSyncThenContinue(context: android.content.Context, uri: android.net.Uri) = viewModelScope.launch {
@@ -30,10 +30,7 @@ fun AppViewModel.finishOnboarding() {
     landInApp()
 }
 
-/**
- * Leave a setup flow and show the garage, clearing any stale load error. The trailing move shared
- * by [finishOnboarding] and [finishCarSetup], which had it written out identically.
- */
+/** Leaves a setup flow for the garage, clearing any stale load error. */
 private fun AppViewModel.landInApp() = _state.update { it.copy(screen = Screen.Garage, garageLoadError = null) }
 
 /** Mark newly-detected cars as configured and return to the garage. */
@@ -42,10 +39,7 @@ fun AppViewModel.finishCarSetup(vins: List<String>) {
     landInApp()
 }
 
-/**
- * Dismiss the post-onboarding "check out Settings" hint on the garage (in-memory only -- it's a
- * one-time nudge, not worth persisting).
- */
+/** Dismisses the post-onboarding Settings hint (in-memory only: a one-time nudge). */
 fun AppViewModel.dismissSettingsHint() = _state.update { it.copy(showSettingsHint = false) }
 
 /** Summon the welcome cards again from Settings. They sit over whatever screen is showing. */

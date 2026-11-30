@@ -20,10 +20,7 @@ import com.bloo.uicommon.RevealText
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-/**
- * The paid charging sessions of this month for [v], from Hyundai's in-app charging. Read-only. Shows the sessions, the energy and the
- * total for the month. The month is the phone's current one; earlier months are not offered yet.
- */
+/** This month's paid charging sessions for [v] from Hyundai's in-app charging (read-only); earlier months not offered yet. */
 @Composable
 internal fun ChargeHistoryDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit) {
     var orders by remember(v.vin) { mutableStateOf<List<ChargeOrder>?>(null) }

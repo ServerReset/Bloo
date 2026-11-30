@@ -69,9 +69,8 @@ private object MapStartGate {
 }
 
 /**
- * The car map ([CarMapBody]), started a few frames after the first screen rather than in it. The map's first composition and its burst
- * of tile requests landed in the same frames as the hero photos on a cold start (a 400 ms frame in a measured log); the box is there at
- * once, so nothing moves when the map arrives.
+ * The car map ([CarMapBody]), started a few frames after the first screen so its first composition and tile burst
+ * do not collide with the hero photos on a cold start. The box is there at once, so nothing moves when it arrives.
  */
 @Composable
 internal fun CarMap(
@@ -112,10 +111,7 @@ internal fun CarMap(
     val pinColor = MaterialTheme.colorScheme.primary
     // The device marker uses the secondary role to stay distinct from the car pin.
     val deviceLocationColor = MaterialTheme.colorScheme.secondary
-    // Same fix as pebbleCardEdge/glassTint (GlassChrome.kt): resolve dark from the app's own
-    // ThemeMode override, not a raw isSystemInDarkTheme() read -- otherwise a user who forced
-    // Light/Dark against a differently-set system theme got a map whose colour filter didn't match
-    // the rest of the app.
+    // Dark from the app's own ThemeMode override (as pebbleCardEdge/glassTint), so the map filter matches the app.
     val isDarkMode = appIsDarkTheme()
 
     // Tiles carry the map theme; background stays minimal.
@@ -125,8 +121,7 @@ internal fun CarMap(
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
 
-    // Client-side dark filter over the same OSM tiles: invert() + hue-rotate(180deg) turns a light
-    // raster into a passable dark one (inversion alone flips hues to their RGB complement).
+    // Client-side dark filter over OSM tiles: invert + hue-rotate(180deg) (inversion alone flips hues to complements).
     val darkMapFilter = remember(isDarkMode) {
         if (!isDarkMode) return@remember null
         val invert = android.graphics.ColorMatrix(
@@ -137,9 +132,7 @@ internal fun CarMap(
                 0f, 0f, 0f, 1f, 0f,
             ),
         )
-        // The W3C hue-rotate(180deg) filter matrix, applied to the ALREADY-inverted colour rather
-        // than the original -- postConcat runs `invert` first, then this, exactly matching the CSS
-        // `filter: invert(1) hue-rotate(180deg)` order the whole trick is borrowed from.
+        // The W3C hue-rotate(180deg) matrix, postConcat'd after invert to match CSS `invert(1) hue-rotate(180deg)` order.
         val hueRotate180 = android.graphics.ColorMatrix(
             floatArrayOf(
                 -0.574f, 1.430f, 0.144f, 0f, 0f,
@@ -152,8 +145,7 @@ internal fun CarMap(
         ColorFilter.colorMatrix(ColorMatrix(invert.array))
     }
 
-    // Measured with onSizeChanged, not BoxWithConstraints (a SubcomposeLayout defers composition,
-    // costly while `location` updates continuously). Zero for the first frame just draws no tiles.
+    // onSizeChanged, not BoxWithConstraints (a SubcomposeLayout, costly while `location` updates). Zero draws no tiles.
     val boxSize = remember { mutableStateOf(IntSize.Zero) }
     val motionScope = rememberCoroutineScope()
     Box(
@@ -179,8 +171,7 @@ internal fun CarMap(
             }
         }
 
-        // The tiles, in one canvas (see MapTileCanvas): read in the draw phase, so a pan, a pinch or a tile arriving redraws without
-        // recomposing anything. Every value is read live from [state], so the anchor's place is recomputed at the state's own zoom.
+        // Tiles in one canvas (see MapTileCanvas), read in the draw phase so pans, pinches and tile arrivals never recompose.
         val loc by rememberUpdatedState(location)
         MapTileCanvas(
             view = {
@@ -192,10 +183,8 @@ internal fun CarMap(
             prefetch = interactive && LocalPowerPolicy.current.prefetchMapTiles,
             modifier = Modifier.fillMaxSize(),
         )
-        // The phone's own position, drawn whenever a fix exists: a marker on the map when it is in
-        // view, or one clamped to the box edge pointing toward it when it is farther than the map
-        // shows. OUTSIDE the scaled layer, so it stays a constant size (a marker should not grow when
-        // you pinch). Its screen offset is its tile delta from the car plus the pan, all times scale.
+        // The phone's position: a marker in view, or clamped to the edge pointing toward it. Outside the scaled layer so it
+        // stays a constant size when pinching.
         val dev = deviceLocation
         if (dev != null) {
             DeviceMarker(
@@ -237,9 +226,8 @@ private const val PinShrink = 0.1f
 private const val PinFade = 0.2f
 
 /**
- * Every car on the map as its own icon (its photo, or the car glyph), at the place the car is. A car that goes past the edge of the map
- * morphs into a small pin on that edge, and cars whose pins land together share one pill of their photos (up to [PillMaxPhotos], then a
- * count). Tapping an icon or the pill selects that car, or the pill's first car.
+ * Every car as its own icon at its place. A car past the edge morphs into an edge pin; pins that land together share
+ * one pill of photos (up to [PillMaxPhotos], then a count). Tapping selects that car (or the pill's first).
  */
 @Composable
 internal fun BoxScope.CarIconLayer(
@@ -260,8 +248,8 @@ internal fun BoxScope.CarIconLayer(
     val edge = rememberEdgeWindow()
     val radiusPx = with(LocalDensity.current) { PillGroupRadiusDp.toPx() }
     val edgeMarginPx = with(LocalDensity.current) { EdgeMarginDp.toPx() }
-    // Every car's marker this frame. Read by each car's layout and draw, so a pan or a pinch moves the whole set together.
-    // Cars that land on top of each other on screen sit side by side: one icon's width and a small gap apart.
+    // Every car's marker this frame, read in layout and draw so a pan moves the set together. Overlapping cars sit side by
+    // side, one icon's width and a small gap apart.
     val spacingPx = with(LocalDensity.current) { CarIconWidth.toPx() + 8.dp.toPx() }
     val rowHeightPx = with(LocalDensity.current) { CarIconHeight.toPx() }
     fun markers(): List<CarMarker> = spreadApart(
@@ -274,17 +262,15 @@ internal fun BoxScope.CarIconLayer(
         spacingPx,
         rowHeightPx,
     )
-    // Which car leads each pill. It changes only when cars merge or split, not on every pan or pinch frame: a derived value that only
-    // invalidates its readers when the grouping itself changes (a list, so equal groupings compare equal).
-    // Keyed on what markers() captures that is not state (the zoom and the map centre's tile), so it is rebuilt when those change.
+    // Which car leads each pill: a derived value that invalidates only when the grouping changes, not every pan frame.
+    // Keyed on the non-state inputs markers() captures (zoom and the centre tile).
     val leaders by remember(cars, radiusPx, zoom, xTileF, yTileF, tilePx) {
         derivedStateOf { pillLeaders(markers(), radiusPx).toList() }
     }
     Box(Modifier.matchParentSize().onSizeChanged { viewport = it })
     for ((index, car) in cars.withIndex()) {
         key(car.vin) {
-            // How far a car is into its edge pin: 0 on screen, 1 at the edge. A spring, so it overshoots and settles: the car bounces
-            // as it crosses the edge in either direction, and its picture gets a little smaller and more transparent when it is pinned.
+            // 0 on screen, 1 at the edge. A spring, so the car bounces crossing the edge and shrinks and fades a little when pinned.
             val pinT = remember(car.vin) { Animatable(0f) }
             val offEdge by remember(car.vin, index) { derivedStateOf { markers()[index].offEdge } }
             LaunchedEffect(offEdge) {
@@ -339,8 +325,8 @@ internal fun BoxScope.CarIconLayer(
 }
 
 /**
- * A pill of several cars' photos, overlapping, centred on [modifier]'s place: the cars that share one edge spot. Shows up to
- * [PillMaxPhotos] photos and a count for any more. Its centre is its anchor, so it reads as a single marker on the edge.
+ * Overlapping photos of the cars sharing one edge spot, centred on its anchor so it reads as one marker; up to
+ * [PillMaxPhotos], then a count.
  */
 @Composable
 private fun CarPillCluster(

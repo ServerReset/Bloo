@@ -7,9 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Three small things the button system reads. They came with it rather than being duplicated: a
-// spring that leans under battery saver, the one hairline, and the glass tint a floating button
-// resolves to.
+// Three small things the button system reads: a battery-saver-aware spring, the hairline, and the
+// floating-button glass tint.
 
 @Composable
 fun <T> lowPowerAwareSpring(dampingRatio: Float, stiffness: Float) =

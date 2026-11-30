@@ -40,20 +40,11 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * The button machinery behind every filled pill/rounded-square button.
- *
- * - Morph: a pill at rest, a rounded rectangle while [active] or pressed. [active] also drives the
- *   highlight colour ([activeContainerColor], theme primary by default): one state, one colour.
- * - Press and click: pressed is read from [interactionSource]; the click and long-press ride `combinedClickable`.
- * - Container colours only: stays painted when disabled (only content dims). Content colour is the
- *   wrapper's job (this is foundation-only, no LocalContentColor).
- *
- * Corners animate as a PERCENT of the short side, [pillCornerPercent] (50 = pill) to
- * [morphedCornerPercent] (28), exact on every height. Asymmetric corners come from [shapeForCorner],
- * which receives the raw [morph] progress (0 = pill, 1 = morphed) and the animated [cornerPercent].
- *
- * Not a `Button`: M3's has no per-frame corner-percent morph and cannot animate corner percent per
- * frame, so this draws a flat filled shape with `combinedClickable`, clipped so the ripple follows the pill.
+ * The machinery behind every filled pill/rounded-square button: a pill at rest, a rounded rectangle
+ * while [active] or pressed, with [active] also driving the highlight colour. Container colours only
+ * (foundation-only, no LocalContentColor). Corners animate as a percent of the short side
+ * ([pillCornerPercent] to [morphedCornerPercent]); [shapeForCorner] gets the raw [morph] progress and
+ * animated [cornerPercent]. Not an M3 `Button`, which cannot morph corner percent per frame.
  */
 @Composable
 fun MorphButtonCore(
@@ -66,17 +57,13 @@ fun MorphButtonCore(
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     border: BorderStroke? = null,
     /**
-     * When null, the disabled container keeps the (animated) idle/active fill instead of washing
-     * out -- matching the app's "only the label fades" disabled treatment everywhere.
+     * When null, the disabled container keeps the idle/active fill ("only the label fades").
      */
     disabledContainerColor: Color? = null,
     /** Border used while disabled (overrides [border]). */
     disabledBorder: BorderStroke? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    /**
-     * Hold-to-act variety (the chevron's spin easter egg). Null means plain click-only, exactly
-     * like M3 `Button`.
-     */
+    /** Hold-to-act (the chevron's spin easter egg). Null means click-only. */
     onLongClick: (() -> Unit)? = null,
     pillCornerPercent: Float = PillCornerPercent,
     morphedCornerPercent: Float = MorphedCornerPercent,
@@ -86,22 +73,17 @@ fun MorphButtonCore(
 ) {
     val pressed by interactionSource.collectIsPressedAsState()
 
-    // The clickable animated half lives in `MorphChrome` (it recomposes every morph frame); the CONTENT
-    // is a stable sibling that never recomposes for the animation.
-    // The content Row wraps and the chrome uses matchParentSize(), so CONTENT decides the button's size
-    // and `modifier` stretches it. fillMaxSize() children would leave the Box with no intrinsic size
-    // (growing to full width, or zero height in unbounded parents).
-    // One node for a screen reader: the label (the content) and the click (the chrome beneath it) are siblings, so left apart
-    // it would meet an unlabelled clickable and, separately, a bit of text that does nothing.
-    // Named apart from the semantics receiver's own onClick/onLongClick, which share these names.
+    // The animated clickable half lives in `MorphChrome` (recomposes every morph frame); the content is a
+    // stable sibling. Content decides the size and the chrome uses matchParentSize(): fillMaxSize()
+    // children would leave the Box with no intrinsic size. Named apart from the semantics receiver's
+    // own onClick/onLongClick.
     val activate = onClick
     val hold = onLongClick
     // A mouse shows the pointing hand over an enabled button.
     Box(
         modifier = modifier
-            // The click lives on THIS node (the clickable chrome below is silenced), so the label, the Button role, the
-            // disabled state and the action are one item. A clickable child is its own merge boundary and would otherwise
-            // stay a separate, unlabelled one.
+            // The click lives on THIS node (the chrome is silenced) so label, role, disabled state and
+            // action are one screen-reader item rather than an unlabelled clickable plus inert text.
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 if (!enabled) {
@@ -133,8 +115,8 @@ fun MorphButtonCore(
     }
 }
 
-/** The clickable animated half: morphing shape + clip (ripple tracks it), sprung background, press
- *  scale and click. The ONLY composable that recomposes per animation frame. */
+/** The clickable animated half: shape, clip (ripple tracks it), sprung fill, press scale and click.
+ *  The ONLY composable that recomposes per animation frame. */
 @Composable
 private fun BoxScope.MorphChrome(
     pressed: Boolean,
@@ -152,9 +134,8 @@ private fun BoxScope.MorphChrome(
     onLongClick: (() -> Unit)?,
     onClick: () -> Unit,
 ) {
-    // `active` drives the morph only for a STANDALONE button (shapeForCorner == null). Connected halves
-    // (split pair, segmented group) morph independently, so a standing `active` on one would pull its
-    // outer cap and seam corners out of agreement with its neighbour; they react to PRESS only.
+    // `active` drives the morph only for a standalone button (shapeForCorner == null): connected halves
+    // react to press only, or their seam corners would disagree with the neighbour's.
     val morph by animateFloatAsState(
         targetValue = if ((active && shapeForCorner == null) || pressed) 1f else 0f,
         animationSpec = softSpring(Spring.StiffnessLow),
@@ -162,8 +143,7 @@ private fun BoxScope.MorphChrome(
     )
     val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
     val shape = shapeForCorner?.invoke(morph, cornerPercent) ?: RoundedCornerShape(percent = cornerPercent)
-    // One animated fill for every state, disabled included: a button that is disabled while a command runs,
-    // or re-enabled when it finishes, eases to the new colour instead of snapping.
+    // One animated fill for every state, disabled included, so toggling enabled eases instead of snapping.
     val fill by animateColorAsState(
         targetValue = when {
             !enabled && disabledContainerColor != null -> disabledContainerColor
@@ -174,14 +154,11 @@ private fun BoxScope.MorphChrome(
         label = "morphBg",
     )
     val resolvedBorder = if (!enabled) (disabledBorder ?: border) else border
-    // The BorderStroke passed in by the caller is the same mutable object in the parent scope;
-    // Modifier.border reads it here on every morph frame -- cheap, and it keeps the reference
-    // semantics identical to before.
+    // The caller's BorderStroke is read here on every morph frame (cheap; same reference).
     Box(
         Modifier
-            // matchParentSize(), NOT fillMaxSize(): it is measured after the parent's real size and never
-            // influences it. fillMaxSize() follows incoming constraints, so it would inflate un-weighted buttons
-            // in a Row and collapse to zero height under an unbounded (scrollable) height.
+            // matchParentSize(), NOT fillMaxSize(): fillMaxSize() would inflate un-weighted buttons in a
+            // Row and collapse to zero height under an unbounded height.
             .matchParentSize()
             .clip(shape)
             .then(

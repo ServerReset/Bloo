@@ -15,23 +15,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * A real drop shadow -- an offset, blurred, dark silhouette of [shape] drawn
- * behind the composable -- rather than Material3 Surface's own tonal
- * `shadowElevation`, which reads as barely-
- * there against most backgrounds. Used by the phone UI (pure
- * Compose graphics APIs, no Material dependency) so every piece of floating
- * chrome uses the same technique.
- *
- * drawWithCache, not drawBehind: the Paint/BlurMaskFilter/Path used to get
- * rebuilt from scratch on every single draw call, static pebble or not. For
- * anything that redraws every frame of an animation -- exactly what a
- * floating button fading in via AnimatedVisibility does -- that meant
- * reallocating a native BlurMaskFilter every frame, which is exactly the
- * kind of per-frame allocation that shows up as the shadow visibly glitching/
- * popping in rather than fading smoothly with the rest of the content.
- * drawWithCache rebuilds the cached block only when [size] (or anything else
- * it reads) actually changes, reusing the same Paint/Path on every redraw
- * in between -- including every frame of a fade.
+ * A real drop shadow (an offset, blurred silhouette of [shape]) rather than M3's barely-there tonal
+ * `shadowElevation`, so all floating chrome shares one technique. drawWithCache, so the Paint and
+ * native BlurMaskFilter are reused across redraws (a per-frame rebuild made shadows pop during fades).
  */
 fun Modifier.dropShadow(
     shape: Shape,
@@ -46,14 +32,8 @@ fun Modifier.dropShadow(
         if (blurRadius > 0.dp) maskFilter = BlurMaskFilter(blurRadius.toPx(), BlurMaskFilter.Blur.NORMAL)
     }
     val outline = shape.createOutline(size, layoutDirection, this)
-    // Prefer drawRoundRect/drawRect over drawPath wherever the outline allows it.
-    // Skia has an ANALYTIC blurred-round-rect routine that computes the blur in
-    // closed form -- no mask texture, no mask cache, matrix-independent. Handing
-    // it an SkPath instead forces the general path: rasterize a mask, blur it,
-    // then cache it keyed by the CURRENT MATRIX. The car pager scales each page a
-    // fraction every frame (see pagerDepth), so that cache missed on every shadow
-    // on every frame -- ~30 full blur rasterizations per frame across the live
-    // pages. Same geometry and same paint either way, so this is pixel-identical.
+    // Prefer drawRoundRect/drawRect over drawPath: Skia blurs round rects analytically, while a path
+    // takes a mask cached by the current matrix, which misses every frame under the pager's per-frame scale.
     val rr = (outline as? Outline.Rounded)?.roundRect?.takeIf {
         it.topLeftCornerRadius == it.topRightCornerRadius &&
             it.topLeftCornerRadius == it.bottomLeftCornerRadius &&
@@ -61,8 +41,7 @@ fun Modifier.dropShadow(
             it.topLeftCornerRadius.x == it.topLeftCornerRadius.y
     }
     val rect = (outline as? Outline.Rectangle)?.rect
-    // Only built for the shapes the fast paths can't express (non-uniform corners,
-    // Generic paths) -- everything the app actually uses hits one of the two above.
+    // Only for shapes the fast paths can't express (non-uniform corners, Generic paths).
     val path = if (rr != null || rect != null) {
         null
     } else {

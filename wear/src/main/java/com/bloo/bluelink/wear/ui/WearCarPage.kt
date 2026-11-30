@@ -71,11 +71,9 @@ internal class WearCarUi(
     val busy: Boolean = false,
 ) {
     /**
-     * Runs [control] for this car, carrying its climate settings when it has any.
-     *
-     * Two things are decided NOW, at the press, not when the phone gets to it: a toggle becomes the
-     * direction the wearer was shown ([resolved]) -- so a stale screen can never turn "Lock" into an unlock the confirm never
-     * covered -- and a preset's settings are read, so a preset deleted meanwhile cannot start climate on defaults.
+     * Runs [control] for this car, carrying its climate settings. Both are decided at the press: a toggle
+     * becomes the direction shown ([resolved]), so a stale screen can't turn "Lock" into an unconfirmed
+     * unlock, and a preset's settings are read, so a deleted preset can't start climate on defaults.
      */
     fun run(control: FaceControl) {
         val action = resolved(control.action)
@@ -91,12 +89,11 @@ internal class WearCarUi(
 }
 
 /**
- * One car: its face and, a swipe up, its details; over them, in turn, the face editor and the control list it opens. A
- * command that opens the car (Unlock) asks once more first. Back or a swipe right peels one layer off.
+ * One car: its face and, a swipe up, its details; over them the face editor and its control list. Unlock asks once
+ * more first. Back or a swipe right peels one layer off.
  */
 /**
- * What the app hands a car page: the gate its commands go through, and a request from the watch's Tile to act on, and the call that
- * says the request was handled. Passed as one value, since every page takes all three.
+ * What the app hands a car page: the command gate, a Tile request to act on, and the call marking it handled.
  */
 internal data class CarPageActions(
     val send: (() -> Unit) -> Unit,
@@ -118,8 +115,7 @@ internal fun WearCarPage(
     val signedIn by WearCredentialSync.signedIn.collectAsStateWithLifecycle()
     val pending by WearCommands.pending.collectAsStateWithLifecycle()
     val lastResult by repo.lastCommandResult.collectAsStateWithLifecycle(initialValue = null)
-    // The phone turned a command away because the car still had another request in hand: its buttons are held off for a while, so the
-    // wearer is not sent into the same refusal by tapping again.
+    // The phone refused a command as still pending: hold the buttons off so the wearer isn't sent into the same refusal.
     val busy by produceState(false, lastResult, car.vin) {
         val r = lastResult
         val refused = r != null && r.vin == car.vin && !r.ok && r.message?.contains("previous request is pending", ignoreCase = true) == true
@@ -141,8 +137,7 @@ internal fun WearCarPage(
     // The climate list, and what a pick from it means: put in a quarter (and, when that quarter was pressed, run too).
     var climateAsk by remember { mutableStateOf<ClimateAsk?>(null) }
 
-    // An action chosen on the tile is one of the face's own controls and runs exactly as a tap on the face would: the
-    // pending state and the haptic are the same -- the tile is a second door into the same room.
+    // A tile-chosen action runs exactly as a tap on the face would (same pending state and haptic).
     LaunchedEffect(tileRequest) {
         val key = tileRequest?.key ?: return@LaunchedEffect
         WearFaceControls.byKey(key)?.takeIf { it.available(car) }?.let { control ->
@@ -170,8 +165,8 @@ internal fun WearCarPage(
     // Above the screens that replace the page, so opening one and coming back keeps the page, its hub line and its place.
     val faceStatus = rememberFaceStatus(ui)
     val update = rememberWearUpdateState()
-    // The face, then the car's sections, swiped up and down; the last section swipes on to the face. The page is one memory for every car,
-    // so a swipe left or right to another car keeps the wearer on the same page of it.
+    // The face, then the car's sections, swiped up and down. The page is one memory for every car, so swiping to
+    // another car keeps the wearer on the same page.
     val wrap = rememberWearWrap(realCount = CarPageCount, initialRealIndex = WearPageMemory.page)
     // A pull down on the face refreshes the car once it is pulled past the threshold (see WearPullRefresh).
     val latestUi by rememberUpdatedState(ui)
@@ -265,8 +260,8 @@ internal fun WearCarPage(
         )
         return
     }
-    // Holding the face zooms it out to two thirds, and the quarters' editor zooms in from the same size, so changing the quarters reads as
-    // the face opening up rather than a new screen. The pager is taken out once it has faded, so it is not drawn or touched behind the editor.
+    // Holding the face zooms it out and the quarters' editor zooms in from the same size, so it reads as the face opening up.
+    // The pager is removed once faded, so it is not drawn or touched behind the editor.
     val editT by animateFloatAsState(
         targetValue = if (editingFace) 1f else 0f,
         animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
@@ -291,8 +286,8 @@ internal fun WearCarPage(
                 scaleY = s
                 alpha = 1f - editT
             }) {
-                // The pull-to-refresh is taken from the pager's own drags on every page (see WearPullRefresh). The pages stretch under it,
-                // gently; the refresh disc sits outside that stretch, so it stays pulled down for as long as the refresh runs.
+                // The pull-to-refresh comes from the pager's own drags (see WearPullRefresh). The pages stretch under it; the
+                // disc sits outside that stretch, so it stays down while the refresh runs.
                 Box(
                     Modifier.fillMaxSize()
                         .nestedScroll(pull.connection)
@@ -325,9 +320,8 @@ internal fun WearCarPage(
                 }
                 WearPullDisc(pull, refreshing = ui.refreshing, backdrop = backdrop)
                 if (current) {
-                    // The car's name floats over every page of the car on screen: one element, not one per page.
-                    // The name alone: the charge is already the face's headline and its ring, and the longer "My Car · 72%" ran
-                    // past the round display's curve.
+                    // The car's name floats over every page as one element. Name only: "My Car · 72%" ran past the round
+                    // display's curve.
                     WearNameOverlay(
                     name = car.name,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -345,8 +339,7 @@ private const val BusyHoldMs = 12_000L
 private const val ToastMs = 3_000L
 
 /**
- * A toast over the bottom third of the round display: the outcome of a command, on a translucent dark panel so the words read over the
- * page behind (the watch has no backdrop blur to draw with).
+ * A toast over the bottom third of the round display, on a translucent dark panel (the watch has no backdrop blur).
  */
 @Composable
 private fun WearToast(text: String, backdrop: HazeState) {
@@ -389,8 +382,7 @@ internal enum class CarSection { CLIMATE, STATUS, CARE, SETTINGS }
 private val CarPageCount get() = CarSection.entries.size + 1
 
 /**
- * The page the wearer is on, shared by every car for as long as the watch app runs: the face, or one of the car's sections. The car on
- * screen sets it, and the others follow, so a swipe left or right keeps the wearer on the same page of the next car.
+ * The page the wearer is on, shared by every car while the app runs, so a sideways swipe keeps the same page.
  */
 internal object WearPageMemory {
     var page by mutableIntStateOf(0)
@@ -416,8 +408,7 @@ private fun ResultHaptics(result: WatchCommandResult?, vin: String) {
 }
 
 /**
- * The hub's moment line: "Sending…" while a command is out, its result for a few seconds after, else a warning when the
- * reading is old -- the face says what is happening without a toast.
+ * The hub's moment line: "Sending…" while a command is out, its result briefly after, else a stale-reading warning.
  */
 @Composable
 private fun rememberFaceStatus(ui: WearCarUi): FaceStatus? {

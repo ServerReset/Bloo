@@ -75,13 +75,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 
 /**
- * A single action inside a [WearPebble] -- the shared phone [MorphButtonCore], so the watch's tap
- * target morphs and presses exactly like every other Bloo button.
- *
- * [switch] marks the row as an on/off setting rather than a one-shot action, and it changes two
- * things. A trailing indicator, because a filled container is a weak signal for "on" when every row
- * in the pebble is a filled container. And the spoken role, because a screen reader otherwise
- * announces a toggle as a plain button and never says which way it is set.
+ * A single action inside a [WearPebble], on the shared [MorphButtonCore]. [switch] marks an on/off setting:
+ * it adds a trailing indicator (a filled container is a weak "on" signal here) and the switch role for screen readers.
  */
 @Composable
 fun WearActionRow(
@@ -100,10 +95,7 @@ fun WearActionRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val tint = if (active) scheme.primary else scheme.onSurface
-    // The app's glyph for this label when the caller has none, and the app's own icon+label layout --
-    // the one that drops the label rather than truncating a word, and swaps the glyph for the shared
-    // in-flight spinner. Boxed because the label has to take the row's spare width here, so the
-    // trailing switch indicator stays on the end.
+    // Boxed so the label takes the row's spare width and the trailing switch indicator stays on the end.
     val glyph = icon ?: standardButtonIcon(label)
     WearButton(
         active = active,
@@ -121,9 +113,7 @@ fun WearActionRow(
         contentPadding = RowPadding,
         onClick = onClick,
     ) {
-        // The glyph (or the in-flight spinner) and the label side by side, the label taking the row and wrapping to a
-        // second line before it is ever cut. The shared icon-and-label layout DROPPED the label when it did not fit,
-        // which left long rows ("Lock when I walk away", "Top left: Lock / unlock") as an icon and nothing else.
+        // The label wraps to a second line rather than being dropped, so long rows keep their words.
         // The phone's switch (:uicommon's SwitchTrack), in the phone's own colours: the accent when on, the muted pill when off.
         val switchTrack: @Composable () -> Unit = {
             SwitchTrack(
@@ -161,14 +151,9 @@ fun WearActionRow(
 }
 
 /**
- * The watch's buttons ARE the app's buttons now, not a second set built on the same core: this
- * delegates to [MorphButton], so the pill-to-rounded-square morph, the inert frost and the press
- * feedback are the ones every phone button uses.
- *
- * Two things are the watch's own, and both are about a 227dp round face: the minimum height is the
- * app's button target (ButtonTargetHeight, 56dp), not a larger one, and there is no press-grow, which widens a button into its
- * row -- on a watch that means into the bezel. The heavy haptic is passed explicitly because the app's
- * is provided through LocalHaptics, which the watch does not set up.
+ * The watch's buttons delegate to [MorphButton], so morph, frost and press feedback match the phone. For a 227dp
+ * round face: minimum height is ButtonTargetHeight and there is no press-grow (it would widen into the bezel). The
+ * heavy haptic is passed explicitly because the watch does not set up LocalHaptics.
  */
 @Composable
 internal fun WearButton(
@@ -288,8 +273,7 @@ fun WearCaption(text: String, modifier: Modifier = Modifier, small: Boolean = fa
     )
 
 /**
- * A centred block of text for the round face -- the car name, the state line, empty/status
- * messages. Centred horizontally and constrained so nothing runs under the bezel.
+ * A centred block of text for the round face, constrained so nothing runs under the bezel.
  */
 @Composable
 fun WearCenteredText(

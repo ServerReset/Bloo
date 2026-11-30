@@ -28,17 +28,10 @@ import com.bloo.uicommon.content
  * Short-lived foreground service that runs while one or more AutoLock evaluations are in
  * flight. Starts when a car's Bluetooth disconnects, drives [AutoLockController], reflects
  * progress in a per-car notification, and stops itself once every evaluation it's tracking
- * has reached a terminal state. Ported/simplified from i5-AutoLock's `AutoLockService` -- no persistent
- * "watching" mode, since Bloo's manifest-registered [AutoLockBluetoothReceiver] already
- * catches the disconnect without needing a service alive in between.
+ * has reached a terminal state.
  *
- * Per-VIN state (`carNames`/`observeJobs`), not a single field of each: a Service is one
- * instance handling every onStartCommand call, so a second car's Bluetooth disconnecting
- * while the first is still mid-evaluation reaches the SAME instance. A single `carName`/
- * `observeJob` field here (this class's first version) meant the second car's live progress
- * was silently dropped by an "already observing" guard keyed on nothing car-specific, and
- * whichever car resolved its name last stomped the other's notification text -- exactly the
- * multi-car scenario this whole app is built around (one phone, more than one garage car).
+ * State is per VIN: one Service instance handles every start, so a second car's evaluation
+ * reaches the same instance and must not clobber the first's.
  */
 class AutoLockService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -48,9 +41,8 @@ class AutoLockService : Service() {
     /** Cars whose notification is currently holding this service in the foreground (see postNotification). */
     private val foregroundVins = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     /**
-     * The car the persistent watcher was started for, or null when this instance is only showing an evaluation's progress. While it is
-     * set the service stays up between evaluations: it used to stop itself as soon as the first evaluation finished, which took the
-     * watcher's Bluetooth receiver with it, so AutoLock worked once and then not again until the app was opened.
+     * The car the persistent watcher was started for, or null when only showing an evaluation's progress. While set, the service
+     * stays up between evaluations so the watcher's Bluetooth receiver survives.
      */
     @Volatile private var watchVin: String? = null
 
@@ -71,8 +63,7 @@ class AutoLockService : Service() {
                 val device = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
                     ?: return
                 val address = runCatching { device.address }.getOrNull() ?: return
-                // The same synchronous mirror the manifest receiver reads, not an asynchronous settings read: that read could finish
-                // after the car's RECONNECT had already been handled, and start an evaluation for a car the person was sitting in.
+                // The synchronous mirror, not an async settings read that could finish after a reconnect was handled.
                 val vin = AutoLockAddresses.vinFor(applicationContext, address) ?: return
                 AppLog.log("AutoLock: watcher received ${intent.action} for $vin")
                 if (intent.action == BluetoothDevice.ACTION_ACL_DISCONNECTED &&
@@ -108,11 +99,7 @@ class AutoLockService : Service() {
             promoteThenStop()
             return START_NOT_STICKY
         }
-        // A STICKY RESTART arrives with a NULL intent. That is the watcher coming back from a process
-        // kill -- and it used to fall straight through to the `vin == null` guard further down, which
-        // returns START_NOT_STICKY without ever promoting to foreground. So the watcher was gone for
-        // good, silently, taking the notification the settings screen promises with it, and it only
-        // came back the next time the app was opened. Re-resolve it from the mirror instead.
+        // A sticky restart after a process kill arrives with a null intent: re-resolve the watcher from the mirror.
         if (intent == null) {
             val vin = AutoLockAddresses.anyVin(applicationContext)
             if (vin == null) {
@@ -125,9 +112,7 @@ class AutoLockService : Service() {
             return START_STICKY
         }
         if (intent.action == ACTION_START_WATCH) {
-            // Is any car's AutoLock still on? The address mirror says, synchronously (it is rewritten before every start and stop).
-            // A start that raced a turn-off (the app coming to the foreground just as AutoLock was switched off) used to bring the
-            // watcher back after the stop, with nothing to watch for.
+            // Is any car's AutoLock still on? The mirror answers synchronously, so a start that raced a turn-off stands down.
             if (AutoLockAddresses.anyVin(applicationContext) == null) {
                 AppLog.log("AutoLock: watcher start ignored - AutoLock is off for every car.")
                 watchVin = null
@@ -147,10 +132,7 @@ class AutoLockService : Service() {
             return START_STICKY
         }
         if (intent.action == ACTION_STOP_WATCH) {
-            // Belt-and-suspenders alongside AutoLockController.cancel in setAutoLockConfig: if
-            // the watcher is being torn down, make sure no evaluation it may have kicked off is
-            // still counting down toward a lock. `forgetAll` needs the vins, which the service
-            // doesn't hold here, so cancel every VIN the controller currently tracks.
+            // Belt-and-suspenders: no evaluation may keep counting down once the watcher is torn down.
             runCatching {
                 AutoLockController.state.value.keys.forEach { AutoLockController.cancel(it) }
             }
@@ -175,10 +157,7 @@ class AutoLockService : Service() {
                 return startMode()
             }
             ACTION_LOCK_NOW -> {
-                // "Lock now" from the notification: skip the rest of the grace countdown. The
-                // evaluation lives in the controller (started by the trigger), so this only
-                // nudges it -- no separate fallback path to reconcile any more (see
-                // AutoLockTrigger's own doc).
+                // "Lock now": skip the rest of the grace countdown in the controller's evaluation.
                 AutoLockController.lockNow(this, vin)
                 startForegroundCompat(vin, AutoLockController.stateFor(vin).detection, 0)
                 observe(vin)
@@ -186,20 +165,10 @@ class AutoLockService : Service() {
             }
         }
 
-        // Default: a trigger fired (Bluetooth disconnect). The FIRST
-        // startForegroundCompat call here is deliberately synchronous and unconditional --
-        // Android requires startForeground() promptly and unconditionally after
-        // startForegroundService(), and a coroutine dispatch (even on Main.immediate) is one
-        // more thing that could theoretically be delayed under load. It posts with a
-        // placeholder name; the coroutine below resolves the real one and reposts (posting
-        // again to the SAME notification id updates it in place, not a new notification) as
-        // soon as that fast local read completes, which is normally well before the
-        // CONFIRMING phase's own 20s window is even half over.
+        // Default: a trigger fired. Promote synchronously first (Android requires startForeground()
+        // promptly after startForegroundService()); the coroutine reposts with the real car name.
         if (!startForegroundCompat(vin, DetectionState.CONFIRMING, 0)) {
-            // The process could not become a foreground service. The evaluation is already
-            // running in AutoLockController's own scope (the trigger started it before this
-            // service was even asked for), so there is nothing to start here -- this service
-            // is only the notification wrapper. Just stand down; the lock still happens.
+            // Couldn't promote: stand down. The evaluation runs in the controller, so the lock still happens.
             if (watchVin == null) stopSelf()
             return startMode()
         }
@@ -207,24 +176,16 @@ class AutoLockService : Service() {
             SnapshotStore(applicationContext).current().vehicles.firstOrNull { it.vin == vin }?.name?.let { carNames[vin] = it }
             startForegroundCompat(vin, DetectionState.CONFIRMING, 0)
         }
-        // No onTriggerFired here any more: AutoLockTrigger already started the controller's
-        // evaluation, and calling it again would cancel and restart that very job (see
-        // onTriggerFired). This service just observes.
+        // Only observe: AutoLockTrigger started the evaluation, and starting it again would restart it.
         observe(vin)
         return startMode()
     }
 
     private fun observe(vin: String) {
-        // computeIfAbsent, not the plain get-then-put this class used before: two
-        // onStartCommand calls for the SAME vin arriving close together (a real disconnect
-        // racing a "Simulate leaving" tap, say) must still only ever start one collector.
+        // computeIfAbsent: two starts for the same vin close together must start only one collector.
         observeJobs.computeIfAbsent(vin) {
             scope.launch {
-                // Whether this car has ever had a state in the map. Its own evaluation sets
-                // that on its first step, so the very first emission arriving before that must
-                // not be read as "forgotten" -- but a map entry that GOES AWAY (forgetAll on
-                // sign-out) is exactly that, and this service must not sit in the foreground
-                // watching a car nothing will ever evaluate again.
+                // An entry that appears then goes away (forgetAll on sign-out) ends tracking; one not yet set does not.
                 var sawState = false
                 AutoLockController.state.collect { all ->
                     val s = all[vin]
@@ -234,8 +195,7 @@ class AutoLockService : Service() {
                     }
                     sawState = true
                     if (s.detection.isTerminal) {
-                        // Finished: the in-progress notification goes at once. The outcome is its own notification (locked,
-                        // didn't lock, couldn't lock), so showing a result here as well made two of them for one lock.
+                        // Finished: drop the progress notification; the outcome posts its own.
                         finishTracking(vin)
                         return@collect
                     }
@@ -246,18 +206,9 @@ class AutoLockService : Service() {
     }
 
     /**
-     * Stand down WITHOUT tripping Android's five-second rule.
-     *
-     * After `startForegroundService()` a service MUST call `startForeground()` within a few seconds, or
-     * the whole PROCESS is killed with `ForegroundServiceDidNotStartInTimeException`. `stopSelf()` does
-     * NOT satisfy that contract -- and this service crashed the app exactly that way: on a phone that
-     * had just restarted, BootGate had it stand down, it called `stopSelf()` without ever promoting,
-     * and Android killed Bloo. The crash is in the report as
-     * `ForegroundServiceDidNotStartInTimeException ... AutoLockService`.
-     *
-     * So a stand-down promotes first, with the quietest notification this service has, and stops
-     * immediately after. A notification that exists for one frame is a far better outcome than the app
-     * dying on a phone that has just booted.
+     * Stand down without tripping Android's five-second rule: after `startForegroundService()` the
+     * service must call `startForeground()` or the process is killed, and `stopSelf()` doesn't count.
+     * So promote with the quietest notification, then stop.
      */
     private fun promoteThenStop() {
         val vin = AutoLockAddresses.anyVin(applicationContext) ?: ""
@@ -278,15 +229,12 @@ class AutoLockService : Service() {
         stopSelf()
     }
 
-    /** Drops a finished (or cancelled) car's own notification and live-state collector, then
-     *  stops the service entirely once nothing else is being tracked. */    private fun finishTracking(vin: String) {
+    /** Drops a finished car's notification and collector; stops the service once nothing is tracked. */    private fun finishTracking(vin: String) {
         observeJobs.remove(vin)?.cancel()
         carNames.remove(vin)
-        // Out of the foreground set too, or a later evaluation for this car would take the `notify`
-        // path and never promote the service at all.
+        // Out of the foreground set too, or a later evaluation would never promote.
         val wasForeground = foregroundVins.remove(vin)
-        // Android ignores cancel() on the notification a foreground service stands behind, so detach it first: without this the
-        // last countdown frame ("Locking in 1s") stayed on screen after the lock.
+        // Android ignores cancel() on a foreground service's notification, so detach it first.
         if (wasForeground) runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         runCatching { NotificationManagerCompat.from(this).cancel(AutoLockNotification.notificationId(vin)) }
         when {
@@ -297,16 +245,10 @@ class AutoLockService : Service() {
         }
     }
 
-    /** Foreground promotion is tied to whichever notification id was posted LAST via
-     *  startForeground() -- if that car's notification just got cancelled above and others
-     *  are still being tracked, re-post one of the survivors so the service (and their own
-     *  live updates) keeps running instead of losing its foreground standing. */
+    /** Foreground standing follows the last startForeground() id, so a survivor re-promotes after a cancel. */
     private fun reanchorForeground() {
         val vin = observeJobs.keys.firstOrNull() ?: return
         val s = AutoLockController.stateFor(vin)
-        // promote = true: the notification that was holding the foreground standing has just been
-        // cancelled, so a survivor has to TAKE IT OVER for real -- a plain notify would update a
-        // notification the service no longer stands behind.
         postNotification(vin, s.detection, s.graceRemaining, promote = true)
     }
 
@@ -315,13 +257,8 @@ class AutoLockService : Service() {
         postNotification(vin, state, grace, promote = !foregroundVins.contains(vin))
 
     /**
-     * The one place the notification is posted, and the only place [ServiceCompat.startForeground] is
-     * called.
-     *
-     * [promote] is false once this car's notification is already the one holding the service in the
-     * foreground. The grace countdown ticks once a second, and re-promoting is a Binder round trip to
-     * the activity manager -- so a drive spent a hundred of them animating one line. An ordinary
-     * `notify` on the same id updates the notification in place.
+     * The one place the notification is posted and [ServiceCompat.startForeground] called. [promote] is
+     * false once this car already holds the foreground: a plain `notify` avoids a Binder round trip per countdown tick.
      */
     private fun postNotification(vin: String, state: DetectionState, grace: Int, promote: Boolean): Boolean {
         val carName = carNames[vin] ?: "your car"
@@ -338,14 +275,7 @@ class AutoLockService : Service() {
         } else {
             0
         }
-        // A connectedDevice foreground service needs one of the Bluetooth (or network)
-        // permissions on top of FOREGROUND_SERVICE_CONNECTED_DEVICE. A device without
-        // BLUETOOTH_CONNECT granted -- the permission AutoLock's own device picker asks for,
-        // so a car that is actually configured has it, but a revoked or never-granted one does
-        // not -- makes startForeground throw SecurityException. Uncaught, that killed the WHOLE
-        // APP every time an evaluation started. A background convenience must never do that.
-        // (The caller asks first now, so this should not be reached without it -- see
-        // AutoLockService.start.)
+        // connectedDevice needs BLUETOOTH_CONNECT too; without it startForeground throws, which must never kill the app.
         val ok = runCatching {
             ServiceCompat.startForeground(this, id, notification, type)
         }.onFailure {
@@ -370,9 +300,8 @@ class AutoLockService : Service() {
         const val EXTRA_VIN = IntentExtras.VIN
 
         /**
-         * Stops the watcher and every evaluation it may have started. With stopService, never a foreground start: a service asked to
-         * start in the foreground must call startForeground within seconds even when all it is going to do is stop, or the app is
-         * killed; turning AutoLock off crashed it that way.
+         * Stops the watcher and every evaluation it may have started. Uses stopService, never a foreground start, which would
+         * still have to call startForeground within seconds or the app is killed.
          */
         fun stopWatch(context: Context) {
             runCatching {
@@ -382,23 +311,15 @@ class AutoLockService : Service() {
             AppLog.log("AutoLock: watcher stopped")
         }
 
-        /** Starts the notification wrapper for [vin] (Bluetooth disconnect / a manual
-         *  "Simulate leaving" test from Settings). Best-effort: returns false when the OS
-         *  refuses a background foreground-service start (the norm on Android 12+), which is
-         *  fine now -- the evaluation itself runs in AutoLockController's own scope, started by
-         *  the trigger, and does not depend on this. */
+        /** Starts the notification wrapper for [vin]. Best-effort: false when the OS refuses a background FGS start; the evaluation doesn't depend on it. */
         fun start(context: Context, vin: String, action: String? = null): Boolean {
-            // SEALED AFTER A RESTART: nothing may run, and starting this service at all is what made
-            // the app CRASH -- see promoteThenStop. Refusing here is the first of three guards.
+            // Sealed after a restart: nothing may run (see promoteThenStop). First of three guards.
             if (com.bloo.bluelink.data.BootGate.isLocked(context)) {
                 AppLog.log("AutoLock: not starting the service - the app is sealed after a restart (BootGate).")
                 return false
             }
-            // The connectedDevice type needs a prerequisite permission (BLUETOOTH_CONNECT on 31+), and
-            // startForeground() throws SecurityException without it. Catching that AFTER
-            // startForegroundService() is too late: Android has already armed the five-second rule, so
-            // the process can be killed for failing to promote in time -- a missing permission turning
-            // "AutoLock is broken" into "Bloo crashed". Ask before starting anything.
+            // connectedDevice needs BLUETOOTH_CONNECT (31+). Check before startForegroundService(): once
+            // that arms the five-second rule, a failed promotion can kill the process.
             if (!context.hasPermission(android.Manifest.permission.BLUETOOTH_CONNECT, Build.VERSION_CODES.S)) {
                 AppLog.log("AutoLock: not starting the progress service - BLUETOOTH_CONNECT is not granted, so it could not be promoted to foreground.")
                 return false
