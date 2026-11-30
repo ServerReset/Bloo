@@ -109,6 +109,11 @@ internal val ToggleSettings = listOf(
         checked = { _, n, _ -> n.unlocked }, onToggle = { vm, v -> vm.persist { setNotifyUnlocked(v) } },
     ),
     ToggleSpec(
+        key = PrefKeys.SHOW_SMART_CLIMATE,
+        phrases = "hide smart climate show the smart climate panel",
+        checked = { a, _, _ -> a.showSmartClimate }, onToggle = { vm, v -> vm.setShowSmartClimate(v) },
+    ),
+    ToggleSpec(
         key = PrefKeys.AURORA_BACKGROUND,
         checked = { a, _, _ -> a.auroraBackground }, onToggle = { vm, v -> vm.persist { setAuroraBackground(v) } },
     ),

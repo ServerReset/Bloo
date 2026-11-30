@@ -145,7 +145,7 @@ object SettingsCatalog {
 
     /** Settings that already have their own control in search; everything else is shown read-only. */
     private val withControl = setOf(
-        "ai_enabled", "ai_auto_summarize", "aurora_background", "biometric_lock",
+        "ai_enabled", "ai_auto_summarize", "aurora_background", "biometric_lock", PrefKeys.SHOW_SMART_CLIMATE,
         "distance_unit", "temp_unit", "unit_system", "dynamic_color", "font_choice", "glass_clarity",
         "haptics_enabled", AlertKeys.AUTOLOCK, AlertKeys.CHARGE_COMPLETE, AlertKeys.CHARGING, AlertKeys.DOOR,
         AlertKeys.DOOR_MINUTES, AlertKeys.RUNNING, AlertKeys.RUNNING_MINUTES, AlertKeys.SERVICE, AlertKeys.CAR_STARTED,
