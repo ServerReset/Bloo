@@ -94,6 +94,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
             if (!configured) {
                 BodySmallText("One file in your Google Drive, shared by every device.")
                 MorphTextButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, emphasis = ButtonEmphasis.Confirm)
+                WatchSetupEntry()
             } else {
                 MorphTextButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, emphasis = ButtonEmphasis.Confirm)
                 state.syncError?.let { SyncErrorBanner(it) }

@@ -55,6 +55,28 @@ internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
  * The inside of the "Synced devices" box: a hint, every phone (drag the top one to make it primary)
  * with its watch tucked underneath, and a warning when a device has gone quiet.
  */
+/**
+ * The watch entry when Drive sync is off: the device list (which carries "Set up watch") only exists with sync on, so without
+ * this a phone that skipped sync had no way back to the watch setup after onboarding (issue #11).
+ */
+@Composable
+internal fun WatchSetupEntry() {
+    val context = LocalContext.current
+    val liveWatch by WatchPresence.watch.collectAsStateWithLifecycle()
+    val signInState by WatchSignIn.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { WatchPresence.refresh(context) }
+    val signedIn = remember(liveWatch, signInState) { liveWatch?.let { WatchSignIn.isSignedIn(context, it.id) } ?: false }
+    var showSetupWatch by remember { mutableStateOf(false) }
+    val watch = liveWatch
+    when {
+        watch == null -> MorphTextButton("Set up watch", onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
+        !signedIn -> MorphTextButton("Sign ${watch.name.ifBlank { "watch" }} in", onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
+        else -> SecondaryText("${watch.name.ifBlank { "Your watch" }} is connected and signed in")
+    }
+    WatchSignInDialog()
+    if (showSetupWatch) SetupWatchDialog(phoneName = "this phone", onDismiss = { showSetupWatch = false })
+}
+
 @Composable
 private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val devices = state.syncDevices
