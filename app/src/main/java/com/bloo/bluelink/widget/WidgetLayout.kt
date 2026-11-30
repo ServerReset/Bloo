@@ -41,6 +41,8 @@ internal data class WidgetPlan(
     val spareDp: Float = 0f,
     /** STACK: how many status chips fit across the width without clipping. */
     val maxChips: Int = 3,
+    /** STACK: lines the status ("Locked · 210 mi") may take; a narrow widget wraps it rather than cut it short. */
+    val statusLines: Int = 1,
 ) {
     val minimal: Boolean get() = arrangement == WidgetArrangement.MINIMAL
 
@@ -172,9 +174,11 @@ internal fun planWidget(
     var showStatus = true
     var showUpdated = widthDp >= 180f
     var showDetails = !compact
+    // Narrow (two cells across): the status wraps to a second line instead of ending in "...".
+    val statusLines = if (innerW < HEADER_REFRESH_MIN_DP) 2 else 1
     fun fixed(): Float =
         header(showUpdated) + GAP +
-            (if (showStatus) line(statusSp) else 0f) +
+            (if (showStatus) line(statusSp) * statusLines else 0f) +
             (if (showDetails) 4f + line(detailSp) else 0f) + GAP + controlsH
     fun valueRoom() = (innerH - fixed()) / (fs * VALUE_LINE)
     val wanted = 34f
@@ -193,6 +197,7 @@ internal fun planWidget(
         buttonHeightDp = rowButtonH, maxActions = maxActions, gridColumns = cols, refresh = refreshButton,
         // A chip is about 100dp wide with its text; only as many as fit, so none is cut to "N...".
         maxChips = (innerW / 104f).toInt().coerceIn(1, 3),
+        statusLines = statusLines,
     )
     // A tall widget spends most of what is left on the controls themselves: the grid's buttons grow to fill the height
     // (up to MAX_BUTTON_DP), so the room becomes bigger, easier targets instead of a gap. Circles in a single row stay
@@ -219,7 +224,7 @@ internal fun WidgetPlan.heightDp(fontScale: Float): Float {
             buttonHeightDp * (if (maxActions > gridColumns) 2 else 1) + (if (maxActions > gridColumns) GAP else 0f),
         )
         WidgetArrangement.STACK -> header + GAP + value +
-            (if (showStatus) line(statusSp) else 0f) + (if (showDetails) 4f + line(detailSp) else 0f) +
+            (if (showStatus) line(statusSp) * statusLines else 0f) + (if (showDetails) 4f + line(detailSp) else 0f) +
             (if (showBar) WIDGET_BAR_DP + 2 * GAP else 0f) + (if (showChips) WIDGET_CHIP_DP * fontScale.coerceAtLeast(1f) + GAP else 0f) +
             GAP + stackRows() * buttonHeightDp + (stackRows() - 1) * GAP
     }

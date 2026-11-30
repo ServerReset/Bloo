@@ -119,7 +119,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                     if (plan.showStatus) {
                         RevealText(
                             car?.stateLineOrParked(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance) ?: "Locked · 210 mi", fontSize = (plan.statusSp * us).sp,
-                            color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = scheme.onSurfaceVariant, maxLines = plan.statusLines, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
