@@ -94,7 +94,6 @@ internal object MapTileCache {
         val all = wantedBy.values.flatten().toHashSet()
         inFlight.keys.filter { it !in all }.forEach { inFlight.remove(it)?.cancel() }
     }
-    }
 }
 
 /** The request for one map tile. OSM blocks clients whose User-Agent does not identify the app. */
