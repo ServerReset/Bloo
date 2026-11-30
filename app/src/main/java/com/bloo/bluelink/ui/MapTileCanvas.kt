@@ -184,7 +184,9 @@ internal fun MapTileCanvas(
             val v = currentView()
             val wanted = HashSet<Long>()
             val reach = growTo?.let { IntSize(maxOf(it.width, size.width), maxOf(it.height, size.height)) }?.takeIf { size != IntSize.Zero } ?: size
-            for ((x, y) in v.tiles(reach, pad = if (prefetch) 1 else 0)) {
+            // What is on screen first, then the rest: a card's own tiles must not queue behind the full screen's.
+            val visible = v.tiles(size)
+            for ((x, y) in visible + (v.tiles(reach, pad = if (prefetch) 1 else 0) - visible.toSet())) {
                 val wx = MapTiles.wrapX(x, v.zoom)
                 wanted += MapTileCache.key(v.zoom, wx, y)
                 MapTileCache.request(context, v.zoom, wx, y)
