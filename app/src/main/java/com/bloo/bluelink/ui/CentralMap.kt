@@ -210,17 +210,17 @@ internal class CentralMap {
         val own = rememberCarMapState()
         // The card mirrors the big map's zoom, scale and pan offset to its own car, kept in step so closing onto it is no cut.
         val cardCar by rememberUpdatedState(inputs.location)
-        LaunchedEffect(own) {
-            snapshotFlow {
-                val anchor = anchorVin?.let { a -> cars.firstOrNull { it.vin == a }?.location }
-                val z = mapState.zoom
-                val (ox, oy) = if (anchor != null) panBetween(cardCar, anchor, z) else 0f to 0f
-                CardView(z, mapState.scale, mapState.panX + ox, mapState.panY + oy)
-            }.collect { v ->
-                own.takeZoomOf(v.zoom, v.scale)
-                own.panTo(v.panX, v.panY)
-            }
+        val view = {
+            val anchor = anchorVin?.let { a -> cars.firstOrNull { it.vin == a }?.location }
+            val z = mapState.zoom
+            val (ox, oy) = if (anchor != null) panBetween(cardCar, anchor, z) else 0f to 0f
+            CardView(z, mapState.scale, mapState.panX + ox, mapState.panY + oy)
         }
+        val follow = { v: CardView -> own.takeZoomOf(v.zoom, v.scale); own.panTo(v.panX, v.panY) }
+        // In step before the first frame: seeded only by the effect below, a card scrolled back into view drew one frame at the default
+        // zoom and then snapped.
+        remember(own) { follow(view()) }
+        LaunchedEffect(own) { snapshotFlow(view).collect(follow) }
         MapView(modifier, inputs, own, interactive = false, panWeight = { 1f })
     }
 
