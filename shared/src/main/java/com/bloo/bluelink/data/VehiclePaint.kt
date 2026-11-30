@@ -9,9 +9,8 @@ import kotlinx.serialization.json.contentOrNull
 internal data class VehiclePaint(val colour: String?, val trim: String?, val model: String? = null, val colourCode: String? = null)
 
 /**
- * Reads the paint colour and trim off one account car, whatever the brand calls them: any text field whose key names a colour
- * (`exteriorColor`, `colorName`, `outColor`, ...) or a trim, in the car's own object or one level inside it (Europe nests them
- * under `detailInfo`). A readable name wins over a code; a field that is missing, blank or not text is ignored.
+ * Reads paint colour and trim from any text field whose key names them, in the car object or one level in (Europe's
+ * `detailInfo`); a readable name wins over a code.
  */
 internal fun paintOf(car: JsonObject): VehiclePaint {
     val fields = car.entries.flatMap { (k, v) ->
@@ -26,11 +25,7 @@ internal fun paintOf(car: JsonObject): VehiclePaint {
     return VehiclePaint(colour, trim, model, colourCode)
 }
 
-/** Logs which fields an account car lists (names only) and its colour and trim (not private, and no VIN), so a picture can be matched. */
-/**
- * One entry of an account's vehicle list: its car object and its vehicle id, logged for the account's own diagnostics. Null when the entry
- * is not a car or has no vehicle id. Canada and Europe read their lists this way.
- */
+/** An account list entry's car object and vehicle id (Canada, Europe), logging its field names and paint; null if it isn't a car. */
 internal fun accountCar(entry: JsonElement): Pair<JsonObject, String>? {
     val o = entry.obj() ?: return null
     val id = o["vehicleId"]?.str() ?: return null

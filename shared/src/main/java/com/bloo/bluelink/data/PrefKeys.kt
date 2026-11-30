@@ -1,10 +1,6 @@
 package com.bloo.bluelink.data
 
-/**
- * The names of the stored preferences and of the settings the catalogue and index refer to. They are the same strings the keys are
- * stored under and synced by, so every reader and writer refers to them here rather than by a copied literal. Alert switches live in
- * [AlertKeys].
- */
+/** Stored preference names (also their sync keys), referenced from here rather than copied. Alert switches are in [AlertKeys]. */
 object PrefKeys {
     const val ACTIVE_CUSTOM_PALETTE_ID = "active_custom_palette_id"
     const val AI_AUTO_SUMMARIZE = "ai_auto_summarize"

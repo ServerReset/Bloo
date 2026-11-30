@@ -7,11 +7,8 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 /**
- * When the car itself reported this status, in epoch millis, or null when the backend gave no time it can be read from. Each
- * backend writes it its own way: US Hyundai/Genesis an ISO instant, Canada `lastStatusDate` and Kia US `syncDate.utc` as
- * yyyyMMddHHmmss, Europe `Date` as yyyyMMddHHmmss with a fraction. The compact forms carry no zone and are read as UTC, which is
- * right for Kia and Europe and at worst a few hours off for Canada -- fine for the one use, telling an older report from a newer
- * one from the same backend.
+ * When the car reported this status (epoch ms), or null. US: ISO instant; Canada `lastStatusDate`, Kia `syncDate.utc`, Europe
+ * `Date`: yyyyMMddHHmmss read as UTC (Canada may be hours off, fine for ordering reports from one backend).
  */
 fun VehicleStatus.reportedAtMillis(): Long? = parseReportTime(dateTime)
 
@@ -31,10 +28,8 @@ internal fun parseReportTime(raw: String?): Long? {
 }
 
 /**
- * Which of two readings of the same car to show (GitHub issue #13). A plain fetch answers with the server's cached status, which
- * can be days older than a reading the app already holds from a refresh, and showing it would put old data on screen. So the
- * held reading stays unless the incoming one is at least as new. A reading without a readable time is taken as new, and a
- * refresh (the car asked directly) always wins.
+ * Which reading to show (issue #13): a plain fetch's cached status can be days older than one held, so the held one stays
+ * unless the new one is as new. No readable time counts as new; a refresh always wins.
  */
 fun newerStatus(held: VehicleStatus?, incoming: VehicleStatus, refresh: Boolean): VehicleStatus {
     if (held == null || refresh) return incoming

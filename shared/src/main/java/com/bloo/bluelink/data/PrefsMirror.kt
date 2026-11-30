@@ -8,11 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
 
 /**
- * A setting another device sends (the watch's copy of the phone's glass, typeface and colours), held in memory as a [StateFlow] and
- * kept on disk, so a cold start uses the last one sent before anything new arrives. Each of those settings wrote out this same
- * load / compare / store / emit by hand.
- *
- * Stored as JSON under one key. [legacy] reads what an older build stored under its own keys, so an update keeps the setting.
+ * A setting another device sends (the watch's copy of the phone's look), held as a [StateFlow] and kept on disk as JSON for
+ * cold starts. [legacy] reads an older build's keys.
  */
 class PrefsMirror<T>(
     private val prefsName: String,

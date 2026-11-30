@@ -1,9 +1,6 @@
 package com.bloo.bluelink.data
 
-/**
- * The stored names of the notification settings. They are also the keys sync writes to other devices, so renaming one is a breaking
- * change for every paired device. Every reader and writer refers to them here, not by a copied string.
- */
+/** The notification settings' stored names; also sync keys, so renaming one breaks every paired device. */
 object AlertKeys {
     const val SERVICE = "notify_service"
     const val DOOR = "notify_door"

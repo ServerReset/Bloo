@@ -9,10 +9,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /** One set of surround-view photos the car took, with when it took them. Ported from open-blue-android; not verified on a live car. */
 data class SurroundCapture(val utcTime: String?, val jpeg: ByteArray, val imageSize: List<Int>)
 
-/**
- * Asks the car to take a set of surround-view photos (rfc/fndmcrsvm), after the car's PIN is checked for a fresh pAuth. Returns the
- * transaction ID Bluelink gives for the request, when it gives one. The car takes the photos some time later; [lastSurroundView] reads them.
- */
+/** Asks the car for surround-view photos (rfc/fndmcrsvm) with a fresh pAuth; returns the transaction ID; read later via [lastSurroundView]. */
 suspend fun CanadaApi.requestSurroundView(s: CanadaSession, vehicleId: String, pin: String): String? = withContext(Dispatchers.IO) {
     val pAuth = pinAuth(s, vehicleId, pin)
     val req = Request.Builder().url(apiUrl + "rfc/fndmcrsvm")

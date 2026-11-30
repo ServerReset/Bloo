@@ -2,11 +2,7 @@ package com.bloo.bluelink.data
 
 import kotlinx.serialization.json.Json
 
-/**
- * The app's default JSON: unknown keys are ignored, so an old payload (or a newer one carrying
- * fields this build does not model) still decodes instead of throwing. Use this unless a file needs
- * one of the two variants below.
- */
+/** The app's default JSON: unknown keys ignored, so old or newer payloads still decode. */
 val BlooJson: Json = Json { ignoreUnknownKeys = true }
 
 /**

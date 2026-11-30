@@ -3,21 +3,14 @@ package com.bloo.bluelink.data
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/**
- * What the on-device model made of a free-form request: one [intent] from the fixed list, the clock [time] it names as "HH:MM" (or null),
- * and the [car] it names (or null). The model only classifies. The app then runs the intent through the same path a typed command takes,
- * so an unknown or garbled answer can do nothing rather than the wrong thing.
- */
+/** The model's classification of a request ([intent], [time] "HH:MM", [car]); run like a typed command, so garbage does nothing. */
 @Serializable
 data class NaturalIntent(val intent: String = "none", val time: String? = null, val car: String? = null)
 
 /** The intents the model may answer with. Anything else is treated as [NaturalIntent] "none". */
 val NATURAL_INTENTS = setOf("climate_on", "climate_off", "lock", "unlock", "none")
 
-/**
- * The prompt for the on-device model: the request, the time now, and the car names it may refer to. It asks for JSON only, with the
- * time already in 24-hour form, so the app never has to guess an am or pm the model left out.
- */
+/** The model prompt; asks for JSON with a 24-hour time, so no am/pm is guessed. */
 fun naturalIntentPrompt(query: String, nowHhmm: String, carNames: List<String>): String = """
 You classify a request about a car into JSON. Reply with the JSON object only.
 Intents: climate_on (start the climate), climate_off (stop the climate), lock, unlock, none (anything else).
@@ -29,10 +22,7 @@ Request: $query
 """.trimIndent()
 
 
-/**
- * Reads the model's reply. The reply is found by its braces, so a sentence around the JSON is ignored; an unknown intent becomes "none".
- * Null when there is no JSON to read.
- */
+/** Reads the reply's JSON by its braces (surrounding prose ignored); unknown intents become "none"; null with no JSON. */
 fun parseNaturalIntent(reply: String): NaturalIntent? {
     val start = reply.indexOf('{')
     val end = reply.lastIndexOf('}')

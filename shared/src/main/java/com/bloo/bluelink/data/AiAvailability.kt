@@ -1,10 +1,6 @@
 package com.bloo.bluelink.data
 
-/**
- * What the on-device AI probe found, kept as data so it can be shown (Debug card, activity log),
- * retried and unit-tested. The old probe collapsed every outcome, including a crash, into
- * "unsupported", which left no way to tell "this phone has no Gemini Nano" from "the check failed".
- */
+/** What the on-device AI probe found, so "no Gemini Nano" and "the check failed" can be told apart. */
 sealed interface AiAvailability {
     /** The model is on the device and ready. */
     data object Available : AiAvailability
@@ -42,11 +38,7 @@ object AiProbePolicy {
     /** The least gap between probes triggered by coming back to the app. */
     const val FOREGROUND_RECHECK_MS = 60_000L
 
-    /**
-     * How long to wait before attempt [attempt] + 1, or null to stop. A usable result stops the
-     * loop; a definite "Unavailable" is retried only gently (a model can arrive with an update),
-     * while an Error is retried the same way since it may be transient.
-     */
+    /** The wait before the next attempt, or null to stop; Unavailable and Error retry gently (a model can arrive later). */
     fun nextDelayMs(result: AiAvailability, attempt: Int): Long? =
         if (result.usable) null else backoffMs.getOrNull(attempt)
 

@@ -1,9 +1,6 @@
 package com.bloo.bluelink.data
 
-/**
- * The one spelling of each car command's identifier. The parsers, the search index, the runner and the per-brand APIs all name a command by
- * one of these, so the same command cannot drift into two spellings. Lives in :shared because the brand APIs dispatch on it too.
- */
+/** The one spelling of each car command's identifier, shared by parsers, search, the runner and the brand APIs. */
 object CarCommandIds {
     const val LOCK = "lock"
     const val UNLOCK = "unlock"

@@ -9,17 +9,11 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
-/*
- * The JSON readers every vehicle API shares. Hyundai/Genesis (EU, Canada), Kia and the others each
- * carried their own private copy of these; they read the same shapes the same way, so there is one.
- */
+/* The JSON readers every vehicle API shares. */
 
 internal fun JsonElement?.obj(): JsonObject? = this as? JsonObject
 
-/**
- * A String, treating the literal JSON string "null" like an absent value (some services send it
- * that way).
- */
+/** A String, treating the literal "null" (some services send it) as absent. */
 internal fun JsonElement?.str(): String? = (this as? JsonPrimitive)?.contentOrNull?.takeIf { it != "null" }
 
 internal fun JsonElement?.int(): Int? = (this as? JsonPrimitive)?.intOrNull
@@ -49,9 +43,5 @@ internal fun JsonElement?.path(vararg keys: String): JsonElement? {
     return cur
 }
 
-/**
- * A distance the service reports in km, as miles: the app stores miles everywhere and converts to
- * km only at display time (see FormatUtils.formatDistance). Divides by [KM_PER_MI] so the two
- * directions are exact inverses.
- */
+/** A service's km as miles (the app stores miles); divides by [KM_PER_MI] so conversions are exact inverses. */
 internal fun Double.kmToMi(): Double = this / KM_PER_MI

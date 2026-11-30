@@ -2,10 +2,7 @@ package com.bloo.bluelink.data
 
 import okhttp3.Request
 
-/**
- * Detection and recovery for a malformed HTTP response BODY FRAMING. That message comes from okio's
- * `readHexadecimalUnsignedLong`, which OkHttp uses to read a CHUNK SIZE -- 0x7b is `{`.
- */
+/** Detects and recovers from malformed body framing (okio reading a chunk size and finding `{`, 0x7b). */
 object ResponseFraming {
     fun isFramingFailure(t: Throwable): Boolean {
         var current: Throwable? = t
@@ -55,11 +52,7 @@ object ResponseFraming {
         }
 }
 
-/**
- * Measured separately from HttpLoggingInterceptor's own (headers-only) timing: `.string()` is what
- * actually downloads the body, and that can run seconds behind a fast-looking interceptor log on a
- * slow/cellular connection with a real payload.
- */
+/** Times the body read, which the interceptor's headers-only timing misses (seconds on slow connections). */
 fun okhttp3.Response.bodyWithSlowReadLog(): String {
     val startedAt = System.currentTimeMillis()
     val text = body.string()

@@ -12,17 +12,10 @@ enum class DriveSide {
     val ccs2Code: String get() = if (this == RIGHT) "R" else "L"
 }
 
-/**
- * The right-hand-drive countries in and around Hyundai's Europe region, by ISO 3166-1 alpha-2 code.
- */
+/** The right-hand-drive countries in and around Hyundai's Europe region, by ISO 3166-1 alpha-2 code. */
 private val RIGHT_HAND_DRIVE_COUNTRIES = setOf("GB", "IE", "MT", "CY")
 
-/**
- * The drive side implied by an ISO country code, defaulting to [DriveSide.LEFT]. Defaulting left is
- * the safe direction on two counts: it is the overwhelming majority of the region, and it is the
- * value the payload already carried, so an unrecognised or absent country behaves exactly as it did
- * before.
- */
+/** The drive side for an ISO country code, defaulting to [DriveSide.LEFT] (the region's majority). */
 fun driveSideFor(countryCode: String?): DriveSide =
     if (countryCode?.uppercase(Locale.US) in RIGHT_HAND_DRIVE_COUNTRIES) {
         DriveSide.RIGHT
@@ -30,17 +23,10 @@ fun driveSideFor(countryCode: String?): DriveSide =
         DriveSide.LEFT
     }
 
-/**
- * The drive side to assume for this device. Inferred from the phone's region, which is a heuristic
- * and worth being honest about: a British owner who has their phone set to US English gets LEFT and
- * their two front seats swapped.
- */
+/** The drive side inferred from the phone's region: a heuristic (a UK owner on US English gets LEFT). */
 fun deviceDriveSide(): DriveSide = driveSideFor(Locale.getDefault().country)
 
-/**
- * The countries Hyundai's Europe region serves, as the lower-case codes its IDP login expects. The
- * EU/EEA plus the UK and the non-EU European markets Bluelink covers.
- */
+/** The countries Hyundai's Europe region serves, as the lower-case codes its IDP login expects. */
 private val EUROPE_LOGIN_COUNTRIES = setOf(
     "at", "be", "bg", "ch", "cy", "cz", "de", "dk", "ee", "es", "fi", "fr",
     "gb", "gr", "hr", "hu", "ie", "is", "it", "lt", "lu", "lv", "mt", "nl",

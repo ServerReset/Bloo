@@ -5,14 +5,8 @@ import android.provider.Settings
 import androidx.core.content.edit
 
 /**
- * "Sign in again after the phone restarts". When on (the default), the first launch after every
- * reboot is sealed: the encrypted vault hands out nothing but the app-lock records, and no
- * background work (refreshes, alerts, AutoLock, the watch) runs until the user has re-entered their
- * account credentials AND passed the app lock (fingerprint or PIN). Off, the app behaves as if
- * restarts changed nothing.
- *
- * A reboot is noticed by the system's boot counter; the counter value last opened is remembered in
- * plain prefs (it is not a secret).
+ * "Sign in again after the phone restarts": on (default), each boot is sealed (the vault yields only app-lock records and no
+ * background work runs) until the user re-enters credentials and passes the app lock. Detected via the system boot counter.
  */
 object BootGate {
     private const val PREFS = "bloo_boot_gate"
@@ -39,8 +33,7 @@ object BootGate {
         val now = bootCount(context)
         if (now < 0) return false
         val p = prefs(context)
-        // First run of a build that has the gate (or a fresh install): nothing to protect yet, and
-        // locking the user out of an app they just installed would be wrong.
+        // First run or fresh install: nothing to protect yet.
         if (!p.contains(KEY_OPEN_BOOT)) { p.edit { putInt(KEY_OPEN_BOOT, now) }; return false }
         return p.getInt(KEY_OPEN_BOOT, now) != now
     }

@@ -1,14 +1,8 @@
 package com.bloo.bluelink.data
 
 /**
- * The shape of what syncs, kept as data rather than scattered through the merge code. Settings are a
- * schema-less key/value bag, so the list that matters is the list of keys that must NOT be in it any
- * more: a setting that was removed from the app would otherwise live on forever in every device's store
- * and in the shared Drive file, ping-ponging between devices.
- *
- * To retire a setting: add its key (or per-car prefix) here and bump [VERSION]. Every install then stops
- * exporting, importing and hashing it, and deletes its local copy on the next launch. To ADD a setting
- * there is nothing to register: any key that is not device-local or deprecated syncs by default.
+ * Retired setting keys, so removed settings don't live on in every store and the Drive file. To retire one, add its key
+ * (or per-car prefix) and bump [VERSION]; new settings need no registration.
  */
 object SyncSchema {
     /** Bumped whenever keys are retired or a migration is added. */

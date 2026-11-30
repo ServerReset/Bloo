@@ -6,9 +6,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * What the car reports about charging. The charging power (kW) is not in the parsed status yet, because its field name is not in this
- * repo's samples. So, once per app session and only while the car reports it is charging, this logs every value in the car's EV status
- * (nested fields included, as name=value), so the field that carries the kW can be read from the log and mapped.
+ * Diagnostic: the charging kW field is unknown, so once per session while charging this logs every EV status name=value,
+ * to find it in the log.
  */
 private val loggedOnce = AtomicBoolean(false)
 

@@ -4,12 +4,8 @@ package com.bloo.bluelink.data
 data class NoteSection(val title: String, val items: List<String>)
 
 /**
- * An update's notes as sections, from the changelog a release carries (one "- subject" line per commit, see android.yml's "Generate
- * changelog"). A subject that starts with an area and a colon ("Map: rebuild the engine") goes under that area; the rest go under
- * "Other". Sections keep the order their first line came in, so the busiest work of the build tends to lead.
- *
- * What is not a change is left out: the CI tags in brackets ("[screens]"), merge prefixes, blank lines, and the old "App not installed"
- * note older releases carried (it was for copies signed with a key no one has had for a long time).
+ * An update's notes as sections from the release changelog (android.yml's "Generate changelog"): "Area: subject" goes under
+ * Area, the rest under "Other". CI tags, merge prefixes and the obsolete "App not installed" note are dropped.
  */
 object ReleaseNotes {
     private const val OTHER = "Other"

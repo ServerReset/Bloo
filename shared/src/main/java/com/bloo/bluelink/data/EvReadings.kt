@@ -2,10 +2,7 @@ package com.bloo.bluelink.data
 
 import kotlinx.serialization.json.JsonElement
 
-/**
- * The two EV readings the Canada and Kia US status parsers both build the same way. The brands differ in where each value sits in their
- * JSON and in units, so each parser finds its own value and hands it here. Shared so the record shape is written once.
- */
+/** EV readings the Canada and Kia US parsers build alike; each finds its own values and hands them here. */
 
 /** An electric range reading in the car's own distance unit: the value and the unit it is in, as one [DrvDistance]. */
 internal fun electricRange(range: JsonElement?, toMiles: (Double) -> Double = { it }): List<DrvDistance> {

@@ -4,11 +4,8 @@ package com.bloo.bluelink.data
 private const val DAY_MIN = 24 * 60
 
 /**
- * A clock time named in a phrase, as a minute of the day, or null when the phrase names none.
- *
- * It takes "9", "9pm", "9 p.m.", "9:30pm", "21:00", "at 9", "for 9:15", "noon" and "midnight". A bare number counts as a time only after
- * "at", "for", "by", "until" or "till", so a temperature such as "72 degrees" is never read as one. A bare hour with no am or pm is
- * read the way a person means it: 1 to 6 is the afternoon or evening, 7 to 11 the morning, 12 noon, and 13 to 23 the 24-hour clock.
+ * A clock time in a phrase as a minute of the day, or null. A bare number counts only after "at", "for", "by", "until"
+ * or "till" (so "72 degrees" isn't a time); a bare hour 1-6 is pm, 7-11 am.
  */
 fun parseClockMinute(text: String): Int? {
     val q = text.lowercase()

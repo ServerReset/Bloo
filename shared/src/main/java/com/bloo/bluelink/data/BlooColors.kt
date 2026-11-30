@@ -1,13 +1,8 @@
 package com.bloo.bluelink.data
 
-/**
- * Semantic color constants shared across the phone app's surfaces. Stored as ARGB Int so callers in
- * non-Compose contexts (e.g. the notification builders) can use them directly.
- */
+/** Semantic colours as ARGB Ints, usable outside Compose (e.g. notifications). */
 object BlooColors {
-    // Each constant is a packed 32-bit ARGB value (alpha in the top byte, then red/green/blue),
-    // written as an unsigned Long literal and narrowed with .toInt() because Kotlin Int literals
-    // can't directly express values above 0x7FFFFFFF.
+    // Long literals narrowed with .toInt(): Int literals can't exceed 0x7FFFFFFF.
     const val chargeGreen     = 0xFF2EBD59.toInt() // battery/charge indicator, "good" state
     const val chargeGreenDark = 0xFF1B8A41.toInt() // darker variant for dark backgrounds/contrast
     const val chargeBlue      = 0xFF0A84FF.toInt()
@@ -23,11 +18,7 @@ object BlooColors {
     const val LOW_LEVEL = 15
     const val WARN_LEVEL = 30
 
-    /**
-     * The colour a charge or fuel level reads in, as ARGB: red when low, amber getting there, green otherwise, and
-     * the charging blue while it charges. A car with no level reads in [fallback]. One rule for the watch face, the
-     * watch tile and the phone widget.
-     */
+    /** A charge/fuel level's ARGB: red low, amber near, green otherwise, blue while charging, [fallback] with no level. */
     fun levelColor(percent: Int?, charging: Boolean, fallback: Int): Int = when {
         percent == null -> fallback
         charging -> chargeBlue

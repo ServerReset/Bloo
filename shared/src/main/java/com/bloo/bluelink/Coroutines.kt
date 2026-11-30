@@ -12,19 +12,14 @@ import kotlinx.coroutines.SupervisorJob
  */
 fun ioScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-/**
- * The one line every `catch (e: Exception)` around suspending work must start with: cancellation is
- * control flow, not a failure to report, so it is rethrown before the catch turns it into an error
- * message. Keeps the idiom in one place instead of retyped at every call site.
- */
+/** The first line of every `catch (e: Exception)` around suspending work: cancellation is control flow, so rethrow it. */
 fun rethrowIfCancellation(e: Throwable) {
     if (e is CancellationException) throw e
 }
 
 /**
- * [runCatching] for suspending work: a failure becomes a [Result], but the caller being cancelled is rethrown, so a stopped worker or a
- * left screen stops instead of carrying on with each later call failing. A timeout of the block's own (an inner withTimeout) is an
- * ordinary failure, as it was with runCatching: code around these calls treats "took too long" as a result.
+ * [runCatching] for suspending work that rethrows the caller's cancellation, so a stopped worker stops. The block's own
+ * timeout stays an ordinary failure.
  */
 inline fun <T> suspendRunCatching(block: () -> T): Result<T> = try {
     Result.success(block())

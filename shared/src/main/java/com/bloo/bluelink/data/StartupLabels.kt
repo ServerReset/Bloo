@@ -1,10 +1,6 @@
 package com.bloo.bluelink.data
 
-/**
- * The cold-start marks' fixed labels, defined once. A call site names its label here rather than repeating the text, so the same moment
- * is never labelled two ways, and a label is easy to find and to change. Labels built from a runtime value (a car's name, a brand) stay
- * inline at their call site, since they cannot be a constant.
- */
+/** The cold-start marks' fixed labels, defined once; runtime-built labels stay inline. */
 object StartupLabels {
     const val SNAPSHOT_STORE_CURRENT_BEGIN = "SnapshotStore.current(): begin (disk read)"
     const val STATUS_CACHE_LOAD_BEGIN = "StatusCache.load(): begin"
