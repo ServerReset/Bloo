@@ -86,13 +86,10 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
         resp.header("location").orEmpty()
     }
     val code = Regex("[?&]code=([^&]+)").find(location)?.groupValues?.get(1)
-        ?: throw BlueLinkException(
-            if (location.contains("authorization", true)) {
-                "${Brand.shortLabel(brand)} needs a one-time consent in the official app or website first, then try again."
-            } else {
-                "Europe sign-in was rejected - check your ${Brand.shortLabel(brand)} account email and password."
-            },
-        )
+        ?: throw BlueLinkException(signinRejection(location, password.length).also {
+            // Where the sign-in sent us, without any values: enough to tell a wrong password from a consent page or a changed flow.
+            AppLog.log("Europe sign-in: no code, redirected to ${location.substringBefore('?')} with ${queryNames(location)}: $it")
+        })
 
     // 4. exchange the code at the CCI API for the CCI token set.
     val cci = cciAuthPost(
@@ -241,3 +238,32 @@ internal fun cciTimezoneOffset(): String {
         else -> id                    // e.g. +02:00
     }
 }
+
+/**
+ * What a sign-in that came back without a code means, from where it redirected (as the reference library reads it): the server's own
+ * error, a one-time consent still to give, or the login page again. A password longer than 20 characters gets a hint: some Europe
+ * accounts only hold its first 20.
+ */
+internal fun EuApi.signinRejection(location: String, passwordLength: Int): String {
+    val brandName = Brand.shortLabel(brand)
+    val query = location.substringAfter('?', "")
+    fun param(name: String) = query.split('&').firstOrNull { it.startsWith("$name=") }?.substringAfter('=')
+        ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
+    val error = param("error")
+    val description = param("error_description")
+    return when {
+        error != null && description?.trim()?.equals("invalid credentials", ignoreCase = true) == true ->
+            "$brandName says the email or password is wrong."
+        error != null -> "$brandName refused the sign-in: ${description ?: error}."
+        location.contains("/web/v1/user/authorization", true) || location.contains("authorization", true) ->
+            "$brandName needs a one-time consent in the official app or website first, then try again."
+        else -> buildString {
+            append("$brandName sent the sign-in back to its login page. Check your $brandName account email and password.")
+            if (passwordLength > 20) append(" If your password is longer than 20 characters, try just its first 20: some accounts only keep those.")
+        }
+    }
+}
+
+/** The parameter names of [url]'s query, without their values, for the log. */
+private fun queryNames(url: String): String =
+    url.substringAfter('?', "").split('&').filter { it.isNotBlank() }.joinToString(",") { it.substringBefore('=') }.ifBlank { "no query" }

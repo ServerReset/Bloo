@@ -67,7 +67,7 @@ class EuLiveProbeTest {
             }
             val message = signIn.exceptionOrNull()?.message.orEmpty()
             val reachedPasswordCheck = signIn.isFailure &&
-                (message.contains("check your", true) || message.contains("rejected", true))
+                listOf("check your", "rejected", "wrong", "refused", "login page").any { message.contains(it, true) }
             line("$brand sign-in with a made-up account: ${if (reachedPasswordCheck) "PASS" else "FAIL"} ($message)")
             if (!reachedPasswordCheck) failures += "$brand sign-in"
         }
