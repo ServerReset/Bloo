@@ -19,14 +19,11 @@ import com.bloo.bluelink.suspendRunCatching
  * "Progress-centric notifications" (the Android 16 feature page).
  */
 object LiveCharge {
-    // Own channel, never shared with the alert channel above: this reposts on every poll (as often
-    // as every 5 minutes while charging), which would be intolerable noise mixed into a channel
-    // meant for occasional door/service alerts.
+    // Own channel: this reposts every poll, which would be noise on the alerts channel.
     private const val CHANNEL = "bloo_live_charge"
     private const val ACCENT = BlooColors.brandAccent
 
-    // The one shared charge green (BlooColors.chargeGreen), used by every charge readout on the
-    // phone. Consolidated so a future palette change moves all of them together.
+    // The shared charge green, so every charge readout changes together.
     private const val CHARGE_GREEN = BlooColors.chargeGreen
 
     private const val CHARGE_BLUE = BlooColors.chargeBlue
@@ -51,21 +48,13 @@ object LiveCharge {
         )
     }
 
-    /**
-     * Clears every car's live-charge notification at once -- used when the user turns the feature
-     * off, so nothing is left pinned in the shade until the next poll happens to notice.
-     */
+    /** Clears every car's live-charge notification at once, when the feature is turned off. */
     fun cancelAll(context: Context, vins: List<String>) {
         val mgr = NotificationManagerCompat.from(context)
         vins.forEach { vin -> runCatching { mgr.cancel(idFor(vin)) } }
     }
 
-    /**
-     * Whether the SYSTEM will currently let this app show a promoted chip -- the per-app Live
-     * Updates toggle, live-queried rather than guessed. `false` below API 36 unconditionally:
-     * `canPostPromotedNotifications()` itself doesn't exist on the platform there, so there's
-     * nothing to ask.
-     */
+    /** Whether the system currently allows a promoted chip (the per-app Live Updates toggle); false below API 36. */
     fun isPromotable(context: Context): Boolean =
         Build.VERSION.SDK_INT >= 36 &&
             NotificationManagerCompat.from(context).canPostPromotedNotifications()
@@ -80,17 +69,11 @@ object LiveCharge {
         percent = ev?.batteryStatus,
         minutesToFull = ev?.minutesToFull,
         pluggedInLabel = ev?.pluggedInLabel,
-        // This bar only ever exists while charging = true, which normally implies a plug is
-        // connected, but the fallback costs nothing and covers the rare case of a status
-        // inconsistency between the two fields.
+        // Fallback for a status whose charging and plug fields disagree.
         chargeLimit = ev?.displayChargeLimit(),
     )
 
-    /**
-     * [sync] for a caller holding a [Vehicle] and its current [EvStatus], which is how both
-     * background workers reach it: each wrote out `sync(context = applicationContext, settings =
-     * settings, vin = v.vin, carName = v.name, ev = ev)` verbatim.
-     */
+    /** [sync] for a caller holding a [Vehicle] and its current [EvStatus], as both workers do. */
     suspend fun sync(context: Context, settings: SettingsStore, v: Vehicle, ev: EvStatus?) = sync(
         context = context,
         settings = settings,
@@ -99,10 +82,7 @@ object LiveCharge {
         ev = ev,
     )
 
-    /**
-     * The one entry point callers should use: applies the dismissal rule, then delegates to
-     * [update].
-     */
+    /** The one entry point callers should use: applies the dismissal rule, then delegates to [update]. */
     suspend fun sync(
         context: Context,
         settings: SettingsStore,
@@ -115,17 +95,7 @@ object LiveCharge {
         chargeLimit: Int? = null,
     ) {
         if (!charging) {
-            // Guarded, like the four identical resets in CarAlerts below -- one of which
-            // spells out the reason: an unconditional write costs editTracked a full
-            // copy+diff of every preference plus a whole-file serialize and fsync (edit {}
-            // does not return until the data is durable), even when the value is already
-            // false. This one call site was the exception.
-            //
-            // It is the hot path, not a corner: prefs.charging defaults on, so for V cars
-            // with none charging this fired V full-file writes per 30-minute AlertWorker
-            // tick, plus V more per persistSnapshots() -- which runs up to three times per
-            // command and is also the debounced target for text-field edits, so typing a
-            // license plate cost V durable writes.
+            // Guarded: every write is a full-file fsync, and this runs per car on every poll.
             suspendRunCatching { if (settings.liveChargeDismissed(vin)) settings.setLiveChargeDismissed(vin, false) }
             update(context, vin, carName, charging = false)
             return
@@ -144,10 +114,7 @@ object LiveCharge {
         )
     }
 
-    /**
-     * Shows, updates, or cancels [vin]'s live-charge notification to match its current charge
-     * state.
-     */
+    /** Shows, updates, or cancels [vin]'s live-charge notification to match its charge state. */
     fun update(
         context: Context,
         vin: String,
@@ -160,9 +127,7 @@ object LiveCharge {
         chargeLimit: Int? = null,
     ) {
         val id = idFor(vin)
-        // Check THIS feature's own channel, not the alerts channel: the charging bar posts to
-        // bloo_live_charge (CHANNEL here is LiveCharge's own const), so a per-channel block on the
-        // alerts channel must not cancel it, and a block on this one must stop it.
+        // Check this feature's own channel, not the alerts channel.
         if (!enabled || !charging || !Notifications.hasPermission(context, CHANNEL)) {
             runCatching { NotificationManagerCompat.from(context).cancel(id) }
             return
@@ -174,9 +139,7 @@ object LiveCharge {
         if (percent != null) {
             val pct = percent.coerceIn(0, 100)
             val stuck = limit != null && pct >= limit
-            // Up to three segments -- filled to the current charge, track to the limit, dim track
-            // past it -- or two once the charge is already at (or past) its own limit, since
-            // there's no "still filling toward it" zone left to show separately at that point.
+            // Filled to the charge, track to the limit, dim past it; two segments once at the limit.
             val segments = buildList {
                 if (pct > 0) add(NotificationCompat.ProgressStyle.Segment(pct).setColor(if (stuck) CHARGE_BLUE else CHARGE_GREEN))
                 when {
@@ -188,8 +151,7 @@ object LiveCharge {
                     }
                 }
             }
-            // setStyledByProgress(FALSE), which is what the version confirmed working on a real
-            // device used. The rebuild flipped it to true with no reason recorded.
+            // false: the setting confirmed working on a real device.
             style.setStyledByProgress(false)
                 .setProgressSegments(segments)
                 .setProgress(pct)
@@ -219,9 +181,7 @@ object LiveCharge {
             context, id, stopIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        // deleteIntent: the only way to learn the user swiped this away. Without it the next poll
-        // silently reposted a bar they had just dismissed, every five minutes for the length of the
-        // charge -- which the Live Updates guidance calls out specifically.
+        // deleteIntent: the only way to learn of a swipe-away, so the next poll doesn't repost it.
         val dismissIntent = Intent(context, AlertActionReceiver::class.java).apply {
             action = AlertActionReceiver.ACTION_LIVE_CHARGE_DISMISSED
             data = "bloo://live_charge_dismissed/$vin".toUri()
@@ -240,14 +200,7 @@ object LiveCharge {
             .setContentTitle("$carName is charging")
             .setContentText(detail.ifBlank { "Charging" })
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            // The hero card's own photo, when there is one -- see [sync]. Large icon, not a
-            // background: a promoted notification can never have a custom background image, because
-            // that means customContentView (RemoteViews), and RemoteViews is promotion condition
-            // 6's explicit disqualifier.
-            // VISIBILITY_PUBLIC, restored from the working version. Without it the default is
-            // VISIBILITY_PRIVATE, and a secured lock screen hides a private notification's content
-            // -- on the lock screen and the always-on display, which are two of the three places a
-            // Live Update is supposed to appear.
+            // Public, or a secured lock screen and AOD hide a Live Update's content. No RemoteViews: they block promotion.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -257,10 +210,7 @@ object LiveCharge {
             .addAction(androidx.core.app.NotificationCompat.Action.Builder(0, CarLabels.STOP_CHARGING, stopPi).setAuthenticationRequired(true).build())
             .setDeleteIntent(dismissPi)
             .setContentIntent(contentPi)
-            // The STATUS BAR CHIP's text, and the piece the rebuild dropped. Reasoning from
-            // documentation I couldn't fully fetch, when a working answer was sitting in git log,
-            // is the mistake -- not the API. Deliberately paired with setShowWhen(false), matching
-            // that version.
+            // The status bar chip's text, paired with setShowWhen(false).
         .setShowWhen(false)
         .apply { percent?.let { setShortCriticalText("${it.coerceIn(0, 100)}%") } }
 

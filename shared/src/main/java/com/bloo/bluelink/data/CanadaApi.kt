@@ -14,28 +14,15 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/**
- * A signed-in Hyundai/Genesis/Kia Canada session. [pin] is the account's service PIN (needed to
- * obtain [CanadaApi.pinAuth] before any command); [deviceId] must stay stable across logins - the
- * 90-day "remembered device" (mfaYn) is bound to it, and re-sending a fresh one forces a new OTP.
- */
+// A Canada session's deviceId must stay stable: the 90-day remembered device (mfaYn) is bound to it; a new one forces an OTP.
 
-/**
- * Outcome of step 1 of Canada sign-in: a ready session (device already remembered from a prior
- * 90-day mfaYn grant), or an MFA challenge that must be completed with [CanadaApi.sendOtp] +
- * [CanadaApi.verifyOtpAndComplete].
- */
+/** Step 1 of Canada sign-in: a session (device remembered), or an MFA challenge for [CanadaApi.sendOtp] + [CanadaApi.verifyOtpAndComplete]. */
 sealed interface CanadaAuth {
     data class LoggedIn(val session: CanadaSession) : CanadaAuth
     data class OtpRequired(val userInfoUuid: String, val email: String?) : CanadaAuth
 }
 
-/**
- * Client for the Hyundai/Genesis/Kia Canada telematics backend - one shared API shape across all
- * three brands (same client_id/client_secret, same endpoints, differing only by host), and a
- * completely different backend from both the US Hyundai/Genesis "HATA" API ([BlueLinkApi]) and
- * Kia's separate US backend ([KiaUsaApi]).
- */
+/** Client for the Hyundai/Genesis/Kia Canada backend: one API shape and client across the three, differing only by host. */
 class CanadaApi(override val brand: Brand) : BrandEndpoints {
     init {
         require(brand.isCanada) { "CanadaApi requires a Canada brand, got $brand" }
@@ -48,13 +35,9 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
                 "Chrome/130.0.0.0 Mobile Safari/537.36"
         private const val MFA_API_CODE = "0107"
 
-        // The one shared OkHttp/Json stack -- see [ApiHttp]. This class is constructed per call on
-        // hot command paths, so a per-call client would cost a fresh TCP + TLS handshake every
-        // time.
 
-        // Celsius half-degree lookup tables the hex-encoded setpoint indexes into - pre-2020
-        // model-year vehicles report a narrower range. Mirrors KiaUvoApiCA's
-        // temperature_range_c_old/temperature_range_c_new exactly.
+        // Celsius half-degree tables the hex setpoint indexes into (pre-2020 cars use the narrower one).
+        // Ported from KiaUvoApiCA temperature_range_c_old/_new.
         internal val TEMP_RANGE_OLD: List<Double> = (32..63).map { it * 0.5 }
         internal val TEMP_RANGE_NEW: List<Double> = (28..63).map { it * 0.5 }
         internal const val TEMP_RANGE_MODEL_YEAR = 2020
@@ -97,10 +80,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
 
     // --- Auth ----------------------------------------------------------------
 
-    /**
-     * Step 1: username/password. Returns a session directly if this device is still within its
-     * 90-day mfaYn grant, otherwise an MFA challenge.
-     */
+    /** Step 1: username/password; a session if within the 90-day mfaYn grant, else an MFA challenge. */
     suspend fun authUser(username: String, password: String, deviceId: String, pin: String?): CanadaAuth =
         withContext(Dispatchers.IO) {
             val body = buildJsonObject { put("loginId", username); put("password", password) }
@@ -182,9 +162,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
                 model = listOfNotNull(o["modelYear"]?.str(), o["modelName"]?.str()).joinToString(" ").ifBlank { "Car" },
                 vin = o["vin"]?.str() ?: id,
                 year = o["modelYear"]?.str()?.toIntOrNull(),
-                // fuelKindCode's exact enumeration still isn't documented in the reference project.
-                // 4 matches the "pure EV" code Kia US's own fuelType field uses
-                // (KiaUsaApi.toVehicle), which is where that guess came from.
+                // fuelKindCode is undocumented; 4 is a guess from Kia US's pure-EV fuelType.
                 isEv = o["fuelKindCode"].let { fk ->
                     fk?.int() == 4 || fk?.str()?.trim()?.uppercase() in setOf("E", "EV")
                 },
@@ -194,10 +172,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
         }
     }
 
-    /**
-     * Get the PIN-derived auth token every command (lock/unlock/climate/charge/ location) needs, by
-     * re-verifying the account's service PIN against this specific vehicle.
-     */
+    /** The PIN-derived token (pAuth) every command needs, by verifying the PIN for this vehicle. */
     suspend fun pinAuth(session: CanadaSession, vehicleId: String, pin: String): String = withContext(Dispatchers.IO) {
         val body = buildJsonObject { put("pin", pin) }.toString().toRequestBody(jsonMedia)
         val req = Request.Builder().url(apiUrl + "vrfypin").post(body).vehicleHeaders(session, vehicleId).build()
@@ -207,10 +182,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
 
     // --- Bluelink Store (features on demand) -----------------------------------
 
-    /**
-     * fod/gtfodacctkn: a token for the Bluelink Store, the web page that sells a car's features on demand. The official app asks only
-     * when the car lists "Fod"; this asks regardless, and Hyundai's page decides what can be bought. No PIN is needed.
-     */
+    /** fod/gtfodacctkn: a Bluelink Store token (no PIN). Asked even when the car doesn't list "Fod"; the store page decides. */
     suspend fun storeAccess(s: CanadaSession, vehicleId: String): StoreAccess = withContext(Dispatchers.IO) {
         val body = buildJsonObject { }.toString().toRequestBody(jsonMedia)
         val req = Request.Builder().url(apiUrl + "fod/gtfodacctkn").post(body).vehicleHeaders(s, vehicleId).build()
@@ -236,10 +208,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
             parseStatus(statusObj, v.year)
         }
 
-    /**
-     * Last-known GPS fix, gated behind the account's service PIN like every other vehicle-scoped
-     * Canada command.
-     */
+    /** Last-known GPS fix; PIN-gated like other Canada commands. */
     suspend fun location(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String): GeoLocation? =
         withContext(Dispatchers.IO) {
             val body = buildJsonObject { put("pin", session.pin.orEmpty()) }.toString().toRequestBody(jsonMedia)
@@ -284,11 +253,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
         Unit
     }
 
-    /**
-     * Shared shape for the no-extra-body PIN-gated commands (lock/unlock/
-     * stop-climate/start-stop-charge): every one of these still needs the account's PIN in the body
-     * per the reference project, just with no other fields alongside it.
-     */
+    /** A PIN-gated command whose body is just the PIN. */
     internal suspend fun pinCommand(path: String, session: CanadaSession, v: CanadaVehicleSummary, pAuth: String) =
         withContext(Dispatchers.IO) {
             val body = buildJsonObject { put("pin", session.pin.orEmpty()) }.toString().toRequestBody(jsonMedia)
@@ -301,19 +266,16 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
 
     /** Runs [request]: non-2xx and Canada's in-band error codes throw; an expired session surfaces as 401 so the repository re-authenticates. */
     internal fun call(request: Request): JsonElement = executeJson(client, json, request, ::friendly) { root, req, httpCode ->
-        // A successful HTTP status can still carry an in-band error. Verified against the KiaUvoApiCA reference
-        // this client is ported from.
+        // A 2xx can still carry an in-band error (per KiaUvoApiCA).
         val respCode = root.path("responseHeader", "responseCode").int()
         if (respCode != null && respCode != 0) {
             val errCode = root.path("error", "errorCode").str()
-            // 7110 = "device not remembered, OTP required" -- NOT a failure: authUser relies on call() returning
-            // normally here so it can fall through to the MFA flow.
+            // 7110 "OTP required" is not a failure: authUser falls through to the MFA flow.
             if (errCode == "7110") return@executeJson
             val msg = root.path("error", "errorDesc").str()
                 ?: root.path("error", "errorMessage").str()
                 ?: "Canada request failed (${errCode ?: respCode})"
-            // These codes mean the session/token is dead (locked, expired, wrong creds, OTP failed, token deleted,
-            // IP-bound token rejected). Surface as 401 so CanadaRepository.withSession remaps + retries.
+            // Dead-session codes surface as 401 so CanadaRepository.withSession re-authenticates.
             val expired = errCode in setOf("7402", "7403", "7404", "7549", "7602", "7606")
             AppLog.log("ERROR ${req.method} ${req.url.encodedPath}: $msg (code $errCode)")
             throw BlueLinkException(msg, code = if (expired) 401 else httpCode)
