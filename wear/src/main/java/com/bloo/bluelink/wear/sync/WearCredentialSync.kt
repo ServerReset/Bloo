@@ -26,13 +26,9 @@ import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * The watch end of "sign the watch in so it works on its own".
- *
- * The phone asks ([onOffer]); the watch makes a brand-new RSA key INSIDE its Android Keystore,
- * hands the phone only the public half, and shows a short code derived from it. The user checks
- * the code on the phone, the phone seals the accounts to that key, and [onPayload] opens the
- * envelope with the Keystore key -- which cannot be exported -- and stores the result in the same
- * encrypted stores the phone uses. After that the watch signs in and runs commands itself.
+ * The watch end of "sign the watch in". On [onOffer] the watch makes a non-exportable RSA key in its Keystore, sends
+ * the public half and shows a code from it; once the user confirms on the phone, [onPayload] opens the sealed accounts
+ * and stores them in the same encrypted stores the phone uses.
  */
 object WearCredentialSync {
     private const val ALIAS = "bloo_watch_transfer"
@@ -84,11 +80,7 @@ object WearCredentialSync {
     }
 
     /**
-     * Give up on a sign-in the phone started.
-     *
-     * This is the way out of the code screen, and there was none: cancelling on the phone left the
-     * watch sitting on a code nobody was going to confirm, covering the entire UI, with no button and
-     * no timeout. The only escape was killing the app. The one-use transfer key goes with it.
+     * Give up on a sign-in the phone started: the way out of the full-screen code screen. The one-use key goes with it.
      */
     fun cancel() {
         _signInCode.value = null

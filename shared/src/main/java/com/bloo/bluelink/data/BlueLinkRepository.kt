@@ -28,10 +28,7 @@ interface VehicleRepository {
     /** The car's most recent surround-view photos, newest first. Brands without it say so. */
     suspend fun lastSurroundView(v: Vehicle): List<SurroundCapture> = throw BlueLinkException("Surround view isn't available for this car")
 
-    /**
-     * True where the backend actually supports [flashLights]/[hornAndLights] (Hyundai/Genesis US
-     * telematics only -- Kia's US API has no equivalent).
-     */
+    /** True where the backend supports [flashLights]/[hornAndLights] (Hyundai/Genesis US only). */
     val supportsHornLights: Boolean get() = false
     suspend fun flashLights(v: Vehicle) {}
     suspend fun hornAndLights(v: Vehicle) {}
@@ -41,10 +38,8 @@ interface VehicleRepository {
 private val repositories = java.util.concurrent.ConcurrentHashMap<Brand, VehicleRepository>()
 
 /**
- * The repository for a brand: one per brand for the whole process, so the screen, the background workers, AutoLock and the widgets share
- * its in-memory session, vehicle list and control tokens. Building one per caller threw those away on every background wake, and each
- * wake then paid again for the account's vehicle list and a PIN control token against rate-limited brand APIs. The stores are thin
- * wrappers over process-wide storage, so whichever caller builds the repository first, every caller sees the same data.
+ * One repository per brand per process, so UI, workers, AutoLock and widgets share its session, vehicle list and control
+ * tokens instead of re-fetching them from rate-limited APIs on every background wake.
  */
 fun repositoryFor(brand: Brand, store: SessionStore, credentials: CredentialStore): VehicleRepository =
     repositories[brand] ?: repositories.computeIfAbsent(brand) { buildRepository(brand, store, credentials) }
@@ -54,15 +49,9 @@ fun forgetRepository(brand: Brand) {
     repositories.remove(brand)
 }
 
-/**
- * Builds the right repository for a brand. Kia US rides a different backend ([KiaRepository]); the
- * three Canada brands share [CanadaApi]; Europe (CCS2) rides [EuApi]; Hyundai/Genesis US share the
- * Hyundai-shaped [BlueLinkApi].
- */
+/** Builds the right repository for a brand's backend. */
 private fun buildRepository(brand: Brand, store: SessionStore, credentials: CredentialStore): VehicleRepository {
-    // Timed as a whole: constructing an Api builds an OkHttpClient (dispatcher, thread pools,
-    // interceptors), which is real work and, for the cold-start path, lands on whichever thread
-    // first calls a repository -- the main thread for a cold auto-login.
+    // Timed: construction can land on the main thread during a cold auto-login.
     val started = StartupTrace.begin()
     val repo = when {
         brand == Brand.KIA -> KiaRepository(KiaUsaApi(), store, credentials)
@@ -77,11 +66,7 @@ private fun buildRepository(brand: Brand, store: SessionStore, credentials: Cred
 /** The API's "this session or token is no longer valid" answers: 401, and 403 where a brand reports expiry that way. */
 internal fun BlueLinkException.isUnauthorized(): Boolean = code == 401 || code == 403
 
-/**
- * Runs [block] with [session]. If it fails with an error [isAuthFailure] accepts, [reauthenticate] renews the session (or throws), and
- * [block] runs once more with the renewed one. This is the retry-once shape every brand's session handling shares; the brands differ
- * only in which failures count and in how they renew.
- */
+/** Runs [block]; on a failure [isAuthFailure] accepts, renews via [reauthenticate] and runs it once more. */
 internal suspend fun <S, T> withReauthOnce(
     session: S,
     isAuthFailure: (BlueLinkException) -> Boolean,
@@ -95,10 +80,8 @@ internal suspend fun <S, T> withReauthOnce(
 }
 
 /**
- * Runs [block] with a cached PIN-derived control token for [vin], minting it via [mint] if absent
- * and re-minting once if the command itself 401s (an expired control token, distinct from an expired
- * session -- the caller's own withSession handles that one layer down). Shared by the Canada and EU
- * repositories, whose control tokens differ only in how they are minted.
+ * Runs [block] with a cached PIN control token for [vin], minting if absent and re-minting once on a 401
+ * (an expired control token; session expiry is handled by withSession). Shared by Canada and EU.
  */
 internal suspend fun <T> controlTokenAuth(
     cache: java.util.concurrent.ConcurrentHashMap<String, String>,
@@ -118,32 +101,17 @@ internal suspend fun <T> controlTokenAuth(
     }
 }
 
-/**
- * Coordinates one brand's API client with its persisted session, retrying once on an auth failure by refreshing the access token. All data
- * is live. The shared session handling is in [SessionRepository]; this keeps the session in memory and renews it by refresh token.
- */
+/** Hyundai/Genesis US repository: keeps the session in memory and renews it by refresh token (see [SessionRepository]). */
 class BlueLinkRepository(
     private val api: BlueLinkApi,
     store: SessionStore,
     brand: Brand,
 ) : SessionRepository<SessionStore.Session>(store, brand) {
-    /**
-     * In-memory copy of the last [SessionStore.Session] loaded for this brand, alongside
-     * [loadSession]'s own timing showing store.load() itself taking 1-3 SECONDS -- not the usual
-     * "instant, already-warm DataStore read" this class's own comments assumed -- and a single
-     * cold-start burst calling it three separate times back to back (once each for the current
-     * car's status, another car's status, and trips), paying that cost fully every time for data
-     * that cannot have changed between them.
-     */
+    /** In-memory session: store.load() can take seconds, and a cold start calls it several times in a row. */
     @Volatile
     private var cachedSession: SessionStore.Session? = null
 
-    /**
-     * Authenticates against the brand's API and persists the resulting tokens plus the
-     * caller-supplied [pin]/[username] as a new [SessionStore.Session] for this brand. Note the PIN
-     * itself is never sent to or validated by the login call - it's only remembered here so it can
-     * be attached as a header on later commands.
-     */
+    /** Signs in and persists the session; [pin] isn't validated by login, only stored for later command headers. */
     suspend fun login(username: String, password: String, pin: String) {
         val token = api.login(username, password)
         val session = SessionStore.Session.of(
@@ -185,9 +153,7 @@ class BlueLinkRepository(
         return updated
     }
 
-    // Stamps each vehicle returned by the API with this repository's brand code, since the raw API
-    // response doesn't distinguish brand and the UI/other layers need it to route subsequent calls
-    // (and to disambiguate vehicles across brands).
+    // Stamp the brand code: the response doesn't carry it, and routing needs it.
     override suspend fun vehicles(): List<Vehicle> = withSession { s ->
         api.vehicles(s.accessToken, s.username).map { it.copy(brandIndicator = brand.code) }
     }
@@ -288,10 +254,7 @@ internal fun AccountVehicle.toVehicle(brand: Brand) = Vehicle(
     trim = trim,
 )
 
-/**
- * The account's cars by VIN, refilled whenever the list is fetched. [require] answers from the cache and only goes to the
- * network ([fetch]) for a car it has not seen, throwing when the account does not have it.
- */
+/** The account's cars by VIN; [require] fetches only for an unseen car, throwing if the account lacks it. */
 internal class SummaryCache<S : AccountVehicle> {
     private val byVin = java.util.concurrent.ConcurrentHashMap<String, S>()
 

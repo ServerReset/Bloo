@@ -11,19 +11,13 @@ import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.AppIcons
 
-/**
- * Command index for the search system: intent-based commands that act on vehicles or app state, as
- * a command palette complementing SettingsIndex.
- */
+/** Command index for search: a command palette of vehicle and app actions, complementing SettingsIndex. */
 
 internal enum class CommandCategory {
     LOCK, CHARGING, CLIMATE, LIGHTS, HORN, ENGINE, TRUNK, INFO
 }
 
-/**
- * Metadata for one executable command: the action it performs, its aliases, category, and whether
- * it applies to a specific vehicle or the whole app.
- */
+/** One executable command: its action, aliases, category, and whether it is per-vehicle or app-wide. */
 internal data class CommandMetadata(
     val id: String,
     val title: String,
@@ -139,16 +133,10 @@ internal val CommandCatalog = listOf(
     ),
 )
 
-/**
- * The command index's word splitter, compiled once. Separate from SettingsIndex's [RxSearchTokens]
- * because `%` is meaningful in a typed query ("charge to 80%") but not in a command title or alias.
- */
+/** The command word splitter, separate from [RxSearchTokens] because `%` matters in a query ("charge to 80%"). */
 private val RxCommandWords = Regex("[^a-z0-9]+")
 
-/**
- * Command search scoring: how well a command matches a query. Uses partial matching on title,
- * keywords, and aliases.
- */
+/** How well a command matches a query, by partial matching on title, keywords and aliases. */
 internal fun commandSearchScore(query: String, command: CommandMetadata, fuzzy: Boolean = false): Int? {
     val q = query.lowercase()
     val titleLower = command.title.lowercase()
@@ -176,9 +164,8 @@ internal fun commandSearchScore(query: String, command: CommandMetadata, fuzzy: 
         if (q in alias.lowercase()) return 350
     }
 
-    // Word-boundary matching (e.g., "start" matches "start climate" but not "restart")
-    // RxCommandWords, not a fresh Regex(...): this is the innermost search loop (per entry per
-    // query token) and constructing a Regex parses its pattern each time.
+    // Word-boundary matching ("start" matches "start climate", not "restart"). RxCommandWords is precompiled: this is the
+    // innermost search loop.
     val words = (command.title + " " + command.keywords + " " + command.aliases.joinToString(" "))
         .lowercase()
         .split(RxCommandWords)
@@ -196,16 +183,12 @@ internal fun commandSearchScore(query: String, command: CommandMetadata, fuzzy: 
     return null
 }
 
-/**
- * Get commands available for the given vehicles. Filters out commands that aren't available on any
- * of the vehicles.
- */
+/** Commands available on at least one of the given vehicles (or app-wide). */
 internal fun getAvailableCommands(vehicles: List<Vehicle>): List<CommandMetadata> {
     if (vehicles.isEmpty()) return emptyList()
 
     return CommandCatalog.filter { command ->
-        // Command is available if it's not per-vehicle, or if it's available on at least one
-        // vehicle
+        // Available if app-wide or available on at least one vehicle.
         !command.perVehicle || vehicles.any { command.isAvailable(it) }
     }
 }

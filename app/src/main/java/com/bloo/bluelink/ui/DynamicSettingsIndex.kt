@@ -2,19 +2,9 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.settingsMode
 
-/**
- * Helpers to determine which settings are available in the current mode (simple vs. advanced) and
- * should appear in search results. When in simple mode, advanced-only settings are completely
- * hidden from search and cannot be accessed via any search/command interface.
- */
+/** Which settings the current mode shows in search; in simple mode, advanced-only settings are unreachable from search. */
 
-/**
- * Settings that are only visible in advanced mode. These are completely
- * hidden when state.settingsMode == "simple".
- *
- * Per-car settings have car names appended (e.g., "Licence plate · Ioniq"),
- * so we match by prefix for those.
- */
+/** Settings visible only in advanced mode. Per-car ones have the car name appended, so they match by prefix. */
 internal val ADVANCED_ONLY_SETTINGS = setOf(
     // Per-car settings in Advanced mode only
     "Temperature unit", // Units group - per-measurement override
@@ -25,17 +15,12 @@ internal val ADVANCED_ONLY_SETTINGS = setOf(
     "Door-open alert delay", // Notifications card - advanced-only minutes field
     "Car-running alert delay", // Notifications card - advanced-only minutes field
 
-    // Identity paperwork (Advanced only) - these have car names appended. The SERVICE fields are
-    // not here: the car card shows them in Simple mode too (they drive the "service due" alert), so
-    // search must find them there as well, not hide what the card shows.
+    // Identity paperwork (Advanced only), car-name suffixed. Service fields are not here: the card shows them in Simple too.
     "Licence plate · ", // Prefix for "Licence plate · <car name>"
     "VIN · ", // Prefix for "VIN · <car name>"
 )
 
-/**
- * Check if a setting should be visible in the current mode. Returns true if the setting is
- * available, false if hidden in current mode.
- */
+/** Whether a setting is available in the current mode. */
 internal fun isSettingAvailableInMode(settingTitle: String, settingsMode: String): Boolean {
     if (settingsMode == "advanced") return true
     // Check for exact match or prefix match (for per-car settings with car names)

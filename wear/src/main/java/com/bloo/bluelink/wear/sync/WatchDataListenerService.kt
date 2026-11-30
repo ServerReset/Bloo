@@ -13,9 +13,7 @@ import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * Receives the phone's pushes on the watch, even when the watch app is not open, and mirrors
- * them. All the actual work lives in [WearDataLayerSync]; this is just the manifest-declared
- * endpoint the Data Layer delivers to.
+ * The manifest-declared Data Layer endpoint: receives the phone's pushes even when the app is closed. The work lives in [WearDataLayerSync].
  */
 class WatchDataListenerService : WearableListenerService() {
     private val scope = ioScope()
@@ -48,10 +46,8 @@ class WatchDataListenerService : WearableListenerService() {
     }
 
     /**
-     * Pull the APK asset off the Data Layer, write it, and launch the system installer. This is
-     * the seamless path: the phone did the network work, and the user stays on the watch -- a
-     * single tap on the system installer is the only interaction. Reuses the shared
-     * [installDownloadedApk], so the unknown-sources handling matches every other install path.
+     * Pull the APK asset off the Data Layer, write it, and launch the system installer via the shared
+     * [installDownloadedApk], so unknown-sources handling matches every other install path.
      */
     @android.annotation.SuppressLint("WearRecents") // starting the installer from a Service
     private suspend fun installPushedApk(asset: com.google.android.gms.wearable.Asset) {
@@ -70,8 +66,7 @@ class WatchDataListenerService : WearableListenerService() {
             WatchSyncProtocol.PATH_CRED_OFFER -> scope.launch { WearCredentialSync.onOffer(applicationContext, phone) }
             WatchSyncProtocol.PATH_CRED_PAYLOAD ->
                 scope.launch { WearCredentialSync.onPayload(applicationContext, phone, messageEvent.data) }
-            // The user cancelled on the phone: clear the code, so the watch is not left showing one
-            // nobody is going to confirm.
+            // The user cancelled on the phone: clear the code so the watch isn't left showing it.
             WatchSyncProtocol.PATH_CRED_CANCEL -> WearCredentialSync.cancel()
             WatchSyncProtocol.PATH_ALERT -> WearNotifier.phoneAlert(applicationContext, messageEvent.data)
         }

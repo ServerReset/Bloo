@@ -20,9 +20,8 @@ import kotlinx.coroutines.launch
 import com.bloo.bluelink.suspendRunCatching
 
 /*
- * The tile's building blocks. A tile cannot use Compose, and protolayout's builders are verbose enough that a layout written
- * straight in them is mostly noise; these few helpers are what [BlooTileService] is written in, so its layout reads as
- * the tree it is. Sizes are dp (and sp for text), colours are ARGB ints.
+ * The tile's building blocks (a tile cannot use Compose), so [BlooTileService]'s layout reads as its tree.
+ * Sizes are dp (sp for text), colours ARGB ints.
  */
 
 /** A single line of text. */
@@ -37,8 +36,7 @@ internal fun tileText(value: String, size: Float, color: Int, bold: Boolean = fa
                 .build(),
         )
         .setMaxLines(1)
-        // ELLIPSIZE_END, not its replacement ELLIPSIZE: the replacement needs a newer tile renderer, and on an older watch an unknown
-        // overflow mode falls back to cutting the text off mid-letter. For one line the two look the same.
+        // ELLIPSIZE_END, not its replacement ELLIPSIZE: older tile renderers treat an unknown mode as cut mid-letter.
         .setOverflow(@Suppress("DEPRECATION") LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE_END)
         .build()
 

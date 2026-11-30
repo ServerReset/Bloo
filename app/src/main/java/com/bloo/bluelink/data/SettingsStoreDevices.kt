@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.first
 import com.bloo.uicommon.content
 import com.bloo.bluelink.suspendRunCatching
 
-// --- Sync identity, device registry, and shortcut selection (extracted from SettingsStore) --
+// --- Sync identity, device registry, and shortcut selection --
 
 /** Enabled shortcut ids ("cmd_vin"); null = never customised (show all). */
 suspend fun SettingsStore.enabledShortcuts(): Set<String>? = enabledShortcuts(context.settingsDataStore.data.first())
@@ -29,33 +29,20 @@ suspend fun SettingsStore.syncUri(): String? = syncUri(context.settingsDataStore
 fun SettingsStore.syncUri(p: Preferences): String? =
     p[stringPreferencesKey(PrefKeys.SYNC_URI)]?.takeIf { it.isNotBlank() }
 
-/** A short, stable biometric of the ACTUAL Drive file this device is synced
- *  to, derived from the persisted document URI's unique id. Shown in Settings
- *  so two devices can eyeball whether they're on the SAME file: if the two
- *  biometrics differ, they picked different files (Google Drive allows two
- *  files with the same name), which is the #1 reason settings/devices don't
- *  converge. Null when sync isn't set up. */
+/** A short code for the Drive file this device syncs to, so two devices can check they're on the
+ *  same file (Drive allows duplicate names). Null when sync isn't set up. */
 suspend fun SettingsStore.syncFileFingerprint(): String? = syncFileFingerprint(context.settingsDataStore.data.first())
 
 fun SettingsStore.syncFileFingerprint(p: Preferences): String? {
     if (syncUri(p) == null) return null
-    // The CONTENT-based file id (stored inside the Drive file as `_fileId`,
-    // cached here device-local). Every device on the same file reads the same
-    // value → the same short code. This replaces the old URI hash, which was
-    // WRONG: a SAF content:// URI is assigned PER DEVICE by the OS, so the same
-    // Drive file had different URIs (and different hashes) on two phones - the
-    // exact "I picked the same file but the codes differ" bug. Null until the
-    // first successful sync has read/minted the id.
+    // The content-based `_fileId`, not the URI: SAF URIs differ per device for the same file.
     val id = p[stringPreferencesKey(PrefKeys.SYNC_FILE_ID)] ?: return null
-    // Short, human-comparable tag (first 6 hex of a SHA-256 of the full id) so
-    // we never surface the raw UUID but two devices still match at a glance.
+    // First 6 hex of a SHA-256 of the id: comparable at a glance without showing the UUID.
     val hash = java.security.MessageDigest.getInstance("SHA-256").digest(id.toByteArray())
     return hash.take(3).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
 }
 
-/** The full content-based file id this device currently has cached, or null.
- *  Used by [performMainToMainSync] to decide whether to preserve the remote file's
- *  id or mint a new one. */
+/** The content-based file id this device has cached, or null (see [performMainToMainSync]). */
 internal suspend fun SettingsStore.syncFileId(): String? =
     context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_FILE_ID)]?.takeIf { it.isNotBlank() }
 
@@ -80,10 +67,7 @@ suspend fun SettingsStore.setLastSyncMs(ms: Long) {
     editTracked { it[stringPreferencesKey(PrefKeys.SYNC_LAST_MS)] = ms.toString() }
 }
 
-/** Persisted so a failure from the background periodic worker (no live
- *  ViewModel to update UiState.syncError) still shows up in Settings the
- *  next time the app is opened, instead of only being visible if a
- *  foreground sync happens to fail while the app is open. */
+/** Persisted so a background worker's failure still shows in Settings next time. */
 suspend fun SettingsStore.lastSyncError(): String? = lastSyncError(context.settingsDataStore.data.first())
 
 fun SettingsStore.lastSyncError(p: Preferences): String? = p[stringPreferencesKey(PrefKeys.SYNC_LAST_ERROR)]
@@ -102,10 +86,7 @@ suspend fun SettingsStore.setSyncWifiOnly(value: Boolean) {
     editTracked { it[stringPreferencesKey(PrefKeys.SYNC_WIFI)] = value.toString() }
 }
 
-/** A stable per-install id for this device in the sync registry, created once
- *  (lazily) and persisted. Not derived from any hardware id (privacy + it must
- *  survive a factory-reset-style reinstall as a NEW device, which a random UUID
- *  gives us for free). */
+/** A stable per-install random id in the sync registry, minted lazily; no hardware id, for privacy. */
 suspend fun SettingsStore.syncDeviceId(): String {
     val existing = context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)]
     if (!existing.isNullOrBlank()) return existing
@@ -114,16 +95,10 @@ suspend fun SettingsStore.syncDeviceId(): String {
     return fresh
 }
 
-/** Reads the id straight off an already-taken snapshot, without the
- *  mint-if-missing side effect above -- null on a snapshot from before the id
- *  was first minted. Callers on the cold-start path that just want "whatever
- *  is there right now" (e.g. seeding UiState) should prefer this over the
- *  suspend overload; it costs no DataStore round trip against a snapshot they
- *  already hold. */
+/** The id from a snapshot, without minting; null before it exists. No DataStore round trip. */
 fun SettingsStore.syncDeviceId(p: Preferences): String? = p[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)]?.takeIf { it.isNotBlank() }
 
-/** Friendly name shown in the "your devices" list. Defaults to the hardware
- *  model until the user renames it. */
+/** Name in the "your devices" list; the hardware model until renamed. */
 suspend fun SettingsStore.syncDeviceName(): String = syncDeviceName(context.settingsDataStore.data.first())
 
 fun SettingsStore.syncDeviceName(p: Preferences): String =
@@ -201,12 +176,8 @@ internal suspend fun SettingsStore.setSyncPrimaryCache(id: String?) {
     }
 }
 
-/** A primary designation made on THIS device that hasn't been uploaded yet.
- *
- *  Separate from [syncPrimaryDeviceId] because that pref carries two different
- *  meanings which must not be conflated: "what the file says" (cached for offline
- *  Settings display) and "what I want the file to say". Reading the cache as a write
- *  intent is what stopped the primary from ever changing -- see [performMainToMainSync]. */
+/** A primary designation made on THIS device, not yet uploaded. Separate from [syncPrimaryDeviceId],
+ *  which caches what the file says; conflating the two stops the primary from changing. */
 internal suspend fun SettingsStore.syncPrimaryPending(): String? =
     context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_PRIMARY_PENDING)]?.takeIf { it.isNotBlank() }
 
@@ -217,12 +188,7 @@ internal suspend fun SettingsStore.setSyncPrimaryPending(id: String?) {
     }
 }
 
-/** Designate the primary device (source of truth). Persists locally; the value
- *  is written into the Drive file on the next [performMainToMainSync] upload.
- *
- *  Records the choice TWICE, deliberately: as a pending write intent (consumed by the
- *  next successful upload) and in the display cache (so Settings reflects the tap
- *  immediately rather than after a round trip). */
+/** Designate the primary device; recorded as a pending intent for the next upload and in the display cache. */
 suspend fun SettingsStore.setPrimaryDevice(id: String) {
     setSyncPrimaryPending(id)
     setSyncPrimaryCache(id)
@@ -233,11 +199,7 @@ suspend fun SettingsStore.requestPullFromPrimary() {
     setSyncPullPrimary(true)
 }
 
-/** Device ids queued for removal from the registry, not yet uploaded -- the same
- *  "pending write intent" shape [syncPrimaryPending] uses, so "kick this device"
- *  survives an app restart before the next sync pass gets to enact it. Unlike
- *  [setPrimaryDevice] this is a SET, not a single value: several devices could be
- *  kicked before the next sync runs. */
+/** Device ids queued for removal, not yet uploaded; persisted so a kick survives a restart. */
 suspend fun SettingsStore.syncPendingRemovedDeviceIds(): Set<String> {
     val raw = context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_PENDING_REMOVED_DEVICE_IDS)]
     return raw?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
@@ -251,19 +213,8 @@ internal suspend fun SettingsStore.setSyncPendingRemovedDeviceIds(ids: Set<Strin
 }
 
 /**
- * "Kick" a device out of the synced-devices list. NOT a permanent ban: this is
- * exactly the same pruning [SyncMerge.mergeDevices] already does automatically
- * for a device that hasn't been seen in 90 days, just requested NOW instead of
- * waited-for -- a device that syncs again after being kicked simply reappears,
- * the same way a stale one would if it ever came back online. That is a
- * deliberate safety property, not a limitation: kicking a device you don't
- * recognise can never permanently lock out one that is still genuinely in use.
- *
- * Recorded twice, same shape as [setPrimaryDevice]: as a pending write intent
- * (consumed by the next successful upload, which is what actually keeps it out
- * of the registry the OTHER devices see) and stripped from the display cache
- * immediately, so Settings reflects the tap right away rather than after a
- * round trip to Drive and back.
+ * Removes a device from the synced-devices list. Not a ban: a device that syncs again reappears,
+ * so a mistaken kick can't lock out one in use. Recorded as a pending intent and stripped from the cache.
  */
 suspend fun SettingsStore.removeSyncedDevice(id: String) {
     if (id.isBlank() || id == syncDeviceId()) return
@@ -282,10 +233,7 @@ internal suspend fun SettingsStore.selfSyncDevice(nowMs: Long): SyncMerge.SyncDe
         model = Build.MODEL ?: "",
         appVersion = appVersion,
         lastSeenMs = nowMs,
-        // A Wear OS companion registers through the SAME Drive sync as a phone, so it
-        // lands in this registry like any peer -- but it must never read as a peer
-        // PRIMARY candidate. Settings uses this to show it as a dependent companion
-        // under its phone instead. FEATURE_WATCH is how a watch announces itself.
+        // A watch shares the registry but must never be a primary candidate; FEATURE_WATCH identifies it.
         kind = if (context.packageManager.hasSystemFeature(
                 android.content.pm.PackageManager.FEATURE_WATCH,
             )

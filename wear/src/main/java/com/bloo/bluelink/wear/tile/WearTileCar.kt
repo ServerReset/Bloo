@@ -6,9 +6,8 @@ import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.privatePrefs
 
 /**
- * Which car the tile shows: the one the app was last showing, so the tile and the face agree about the car and
- * about what it can do. Plain prefs (a VIN is not a secret on its own, and the tile must read it without the app
- * running); a car that has since been removed falls back to the store's own selection.
+ * Which car the tile shows: the one the app last showed, so tile and face agree. Plain prefs, readable without the app
+ * running; a removed car falls back to the store's own selection.
  */
 internal object WearTileCar {
     private const val KEY = "vin"

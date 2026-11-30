@@ -47,10 +47,7 @@ import com.bloo.uicommon.content
 /** How dark the page behind a dialog gets once the dialog is fully up. */
 internal const val DialogScrimAlpha = 0.34f
 
-/**
- * One open dialog. Its content is handed up by [GlassAlertDialog] on every recomposition, so it
- * stays live.
- */
+/** One open dialog; [GlassAlertDialog] hands up its content on every recomposition, so it stays live. */
 @Stable
 internal class DialogEntry {
     var content by mutableStateOf<@Composable () -> Unit>({})
@@ -60,10 +57,7 @@ internal class DialogEntry {
     var leaving by mutableStateOf(false)
 }
 
-/**
- * Where every dialog in the app is drawn: one layer inside the app's own window, above everything,
- * rather than a separate platform window per dialog.
- */
+/** Where every dialog is drawn: one layer in the app's own window, above everything, not a platform window each. */
 @Stable
 internal class DialogHost(val hazeState: HazeState) {
     val entries = mutableStateListOf<DialogEntry>()
@@ -125,8 +119,7 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
             GlassSurface(
                 shape = ExtraLargeShape,
                 hazeState = host.hazeState,
-                // Frosted rather than clear: enough of the theme's surface over the blur that the
-                // text reads whatever is behind. Denser where the blur is unavailable.
+                // Frosted so text reads over anything behind; denser where blur is unavailable.
                 tint = scheme.surfaceContainerHigh.copy(alpha = if (blurCapable()) 0.58f else 0.97f),
                 modifier = Modifier.padding(horizontal = GapBlock).widthIn(max = 560.dp).fillMaxWidth()
                     .focusRequester(cardFocus)

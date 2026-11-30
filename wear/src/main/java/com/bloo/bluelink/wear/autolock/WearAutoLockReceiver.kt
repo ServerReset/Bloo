@@ -12,13 +12,9 @@ import kotlinx.coroutines.launch
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * The grace period after a significant-motion trigger has elapsed: lock the cars the watch knows
- * about that are not already locked (see [WearAutoLock.targets]).
- *
- * It reads the PERSISTED snapshot, not the live Data Layer: this can run with the app cold, woken
- * only by the alarm, and the local mirror is exactly the last thing the phone pushed. The lock runs
- * through the watch's own command path, so it works with or without its own session. It sends LOCK, not a toggle:
- * the persisted snapshot can be older than the car, and a toggle on a car that was locked meanwhile would UNLOCK it.
+ * After the grace period: lock the known cars that aren't locked ([WearAutoLock.targets]). Reads the PERSISTED snapshot,
+ * since it may run cold from the alarm. Sends LOCK, never a toggle: the snapshot can be stale, and a toggle on a car
+ * locked meanwhile would UNLOCK it.
  */
 class WearAutoLockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,8 +30,7 @@ class WearAutoLockReceiver : BroadcastReceiver() {
         val result = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                // A fresh read before the cars are judged: the saved snapshot can be older than the car, so a car that was started or
-                // unlocked since would be judged on stale data.
+                // A fresh read first: the saved snapshot can be older than the car.
                 runCatching { WearCredentialSync.refresh(app) }
                 val vehicles = runCatching { SnapshotStore(app).current().vehicles }.getOrDefault(emptyList())
                 for (vin in com.bloo.bluelink.autolock.LockPolicy.targets(vehicles)) {
@@ -51,10 +46,9 @@ class WearAutoLockReceiver : BroadcastReceiver() {
     }
 
     /**
-     * One lock under the phone's own retry rule (com.bloo.bluelink.autolock.LockRetry): again after 2.5 s and 5 s when the car does not
-     * answer, but not when the day's limit is reached or the lock is already being sent. With no session of its own the watch hands the
-     * lock to the phone once, and that is the end of it: it used to count the hand-over as "no answer" and send it three times.
-     * Returns true locked, false failed, null handed to the phone.
+     * One lock under the phone's retry rule (com.bloo.bluelink.autolock.LockRetry): again after 2.5 s and 5 s with no
+     * answer, but not at the daily limit or while already sending. Without a session it hands off to the phone exactly
+     * once. Returns true locked, false failed, null handed to the phone.
      */
     private suspend fun lockWithRetry(app: Context, vin: String): Boolean? {
         val (result, _) = com.bloo.bluelink.autolock.LockRetry.run(stopOnNull = true) {

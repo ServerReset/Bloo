@@ -39,16 +39,11 @@ import com.bloo.uicommon.MorphTextButton
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
-/**
- * Multi-device Drive sync UI: the device list/reorder section, per-device row, and the setup dialog
- * + its choice row. Split out of Rows.kt to separate this self-contained cluster from the smaller
- * settings-row primitives there.
- */
+/** Multi-device Drive sync UI: the device list/reorder section, per-device row, and the setup dialog. */
 
 /**
- * The synced-devices registry shown in the "Backup & sync" card: a drag-to-reorder list (same
- * gesture as the car-order list in Settings) where the TOP device is the primary - the source of
- * truth other devices adopt.
+ * The synced-devices registry in "Backup & sync": a drag-to-reorder list where the top device is the primary, the
+ * source of truth others adopt.
  */
 @Composable
 internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
@@ -65,16 +60,14 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val devices = state.syncDevices
     var renaming by remember { mutableStateOf(false) }
 
-    // The one order every device shows: the primary on top, the rest in the order the shared file keeps them (see
-    // SyncMerge.orderDevices). Not by last seen, which differs from phone to phone.
+    // The one order every device shows: primary on top, then the shared file's order (see SyncMerge.orderDevices), not
+    // last seen, which differs per phone.
     val ordered = remember(devices, state.syncPrimaryId) { SyncMerge.orderDevices(devices, state.syncPrimaryId) }
 
     val primaryName = ordered.firstOrNull { it.id == state.syncPrimaryId }?.name?.ifBlank { null }
     val phones = remember(ordered) { ordered.filter { !it.isWatch } }
     val registryWatches = remember(ordered) { ordered.filter { it.isWatch } }
-    // Two lines, not one. The count and who is primary is a status readout; how to change it is an
-    // instruction. They were a single 20-word sentence, which made the status half read as a command
-    // and buried the one thing worth knowing -- that the top phone is what every other device adopts.
+    // Two lines: a status readout, then the instruction, so the status does not read as a command.
     BodySmallText(
         buildString {
             append("${phones.size} phone${if (phones.size == 1) "" else "s"}")
@@ -84,7 +77,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
     val liveWatch by WatchPresence.watch.collectAsStateWithLifecycle()
     val signInState by WatchSignIn.state.collectAsStateWithLifecycle()
-    // Only while the app is on screen (a backgrounded Settings keeps its composition, and the poll would keep asking the watch).
+    // Only while on screen: a backgrounded Settings keeps its composition, and the poll would keep asking the watch.
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -103,20 +96,15 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     ReorderableRows(
         items = phones,
         keyOf = { it.id },
-        // Dropped in a new order → the new TOP device becomes primary. setPrimaryDevice persists it
-        // + triggers a sync so every device converges on the choice.
+        // The new top device becomes primary; setPrimaryDevice persists and syncs so every device converges.
         onReorder = { reordered -> reordered.firstOrNull()?.let { vm.setPrimaryDevice(it.id) } },
         spacing = GapRow,
     ) { device, itemDragHandle, dragging ->
-        // A Column, not loose children: a reorderable row slot stacks its children on top of
-        // each other, which drew the watch row and "Set up watch" straight over the phone row.
-        //
-        // spacedBy(GapRow), not a Spacer between each pair: that is how every other stack of rows in
-        // this app is spaced (SettingsGroup, the seat list, the PIN form), and it was six Spacers here.
+        // A Column: a reorderable row slot stacks its children on top of each other. spacedBy(GapRow), as every row stack.
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
             val isSelf = device.id == state.thisDeviceId
-            // The watches attached to THIS phone, as the shared registry holds them (a watch written before it had a phone sits
-            // under the primary). This phone's own live watch is drawn from the connection below, not twice.
+            // This phone's watches per the registry (a watch written before it had a phone sits under the primary). The live watch
+            // is drawn from the connection below, not twice.
             val attached = registryWatches.filter { w ->
                 (w.hostId.ifBlank { state.syncPrimaryId }) == device.id && !(isSelf && isConnectedWatch(liveWatch, w))
             }
@@ -162,8 +150,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                 )
             }
             if (isSelf && live == null && registered.isEmpty()) {
-                // Under THIS phone on purpose: setting a watch up connects it to the device you are
-                // holding, and the placement says so.
+                // Under this phone on purpose: setting a watch up connects it to the device you are holding.
                 CompanionActionRow(
                     label = "Set up watch",
                     caption = "Connects to ${device.name.ifBlank { "this phone" }}",
@@ -212,8 +199,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
             title = "Rename this device",
             text = {
                 BodyMediumText("Shown in the devices list on all your synced devices.", color = scheme.onSurfaceVariant)
-                // "Name this device" is an ordinary form field, and it was the only one of those
-                // wearing the credential look.
+                // "Name this device" is an ordinary form field, not a credential.
                 BlooTextField(
                     value = draft,
                     onValueChange = { draft = it },

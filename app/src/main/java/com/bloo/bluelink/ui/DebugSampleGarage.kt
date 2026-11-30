@@ -18,21 +18,12 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 
 /**
- * A sample garage, for store screenshots and nothing else.
+ * A sample garage, for store screenshots only. The real garage needs a saved login, and signing in would put a real
+ * car and location on a public listing, so this fabricates the state: one car with no real VIN and **no location**.
+ * The UI is real; only the data is invented.
  *
- * The real garage is only ever reached after a saved login is found (`coldStartAutoLogin`), and a
- * saved login lives in the Keystore-backed vault - so there is no way to photograph the garage on a
- * device that has never signed in, and signing in is the one thing that would put a real car, its
- * name and its location on a public listing.
- *
- * So this fabricates the *state* instead: one car that belongs to nobody, with no VIN worth having,
- * **no location at all**, and a charge/lock status so the hero and the pebbles actually render rather
- * than sitting empty. The UI is the real UI; only the data is invented.
- *
- * Everything here is behind `BuildConfig.DEBUG` and the flag is only ever written by the debug
- * source set's receiver, so a release build reads `false` at the one call site and R8 removes the
- * whole object. The check is in `coldStartAutoLogin`, which is the one place that decides
- * Login-versus-Garage.
+ * Behind `BuildConfig.DEBUG`, with the flag written only by the debug receiver, so release reads `false` at the one
+ * call site (`coldStartAutoLogin`) and R8 removes the whole object.
  *
  * Commands (debug build only):
  *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd garage
@@ -62,8 +53,8 @@ internal object DebugSampleGarage {
         BuildConfig.DEBUG && prefs(context).getBoolean(KEY_LOCK, false)
 
     /**
-     * Whether the sample is the fuller one used to check the app's own look and motion (not for the store): a second car to swipe to,
-     * and both cars placed at a public landmark so the map draws. Off for store captures, which must show no location.
+     * Whether to use the fuller sample for checking the app's look and motion: a second car and both placed at a public
+     * landmark so the map draws. Off for store captures, which must show no location.
      */
     fun full(context: Context): Boolean =
         BuildConfig.DEBUG && prefs(context).getBoolean(KEY_FULL, false)
@@ -80,13 +71,7 @@ internal object DebugSampleGarage {
     private fun prefs(context: Context) = context.privatePrefs(PREFS)
 
 
-    /**
-     * Set the app's own display mode.
-     *
-     * The system night mode does NOT move this app: its stored theme is an explicit value (it was
-     * AMOLED here), so `cmd uimode night yes/no` changes nothing and two "different" captures come
-     * out byte-identical. Whatever the screenshots need, it has to be written here.
-     */
+    /** Sets the app's own display mode: its stored theme is explicit, so the system night mode does not change captures. */
     fun setTheme(context: Context, theme: String) {
         if (!BuildConfig.DEBUG) return
         val mode = when (theme.lowercase()) {
@@ -95,8 +80,7 @@ internal object DebugSampleGarage {
             "system" -> ThemeMode.SYSTEM
             else -> null
         } ?: return
-        // The setter is suspend; a receiver is not. One throwaway scope is enough for a debug switch
-        // whose whole job is "write a preference, then restart the app".
+        // The setter is suspend and a receiver is not; a throwaway scope suffices for "write a pref, then restart".
         CoroutineScope(Dispatchers.IO).launch {
             runCatching {
                 SettingsStore(context.applicationContext).setThemeMode(mode)
@@ -105,10 +89,7 @@ internal object DebugSampleGarage {
         }
     }
 
-    /**
-     * The fabricated state. No `locations` and no `placeNames` are set - that is what keeps the
-     * Location pebble empty, and the car's position out of the screenshot.
-     */
+    /** The fabricated state. No `locations` or `placeNames`, keeping the car's position out of the screenshot. */
     fun apply(state: UiState, locked: Boolean, full: Boolean = false): UiState {
         val car = Vehicle(
             vin = SAMPLE_VIN, regId = "sample-vehicle", name = "My Car", model = "IONIQ 5", generation = "1",
@@ -140,8 +121,8 @@ internal object DebugSampleGarage {
     }
 
     /**
-     * The fuller sample: the same first car plus a second one, charging, and both parked a few streets apart at a public landmark (the
-     * CN Tower and Toronto City Hall), so the garage swipes and the map draws its cars. For checking the app, never for a listing.
+     * The fuller sample: a second, charging car, both parked at public landmarks (CN Tower, Toronto City Hall) so the
+     * garage swipes and the map draws. Never for a listing.
      */
     private fun fuller(state: UiState, locked: Boolean, car: Vehicle, status: VehicleStatus): UiState {
         val second = Vehicle(

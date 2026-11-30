@@ -12,10 +12,7 @@ import kotlinx.serialization.json.put
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/**
- * One charging session paid through the app (iac/orderInfo). Ported from open-blue-android, field names included. Fields the account does
- * not give are null. Not verified against a live Hyundai Canada account.
- */
+/** One app-paid charging session (iac/orderInfo), ported from open-blue-android; unverified against a live account. */
 data class ChargeOrder(
     val id: String?,
     val started: String?,
@@ -69,10 +66,7 @@ suspend fun CanadaApi.chargeOrders(
     orders.map { ChargeOrder.from(it) }.sortedByDescending { it.started.orEmpty() }
 }
 
-/**
- * A public charging station near the car (iac/csList), trimmed to what a list needs. Ported from open-blue-android; the paths are its
- * reader's, not verified against a live account.
- */
+/** A public charging station (iac/csList), ported from open-blue-android; unverified against a live account. */
 data class ChargingStation(
     val id: String,
     val name: String,
@@ -195,23 +189,18 @@ suspend fun CanadaApi.chargeOffer(s: CanadaSession, vehicleId: String, poiId: St
         )
     }
 
-/**
- * Starts a paid charge (iac/startCharge). Returns null when Bluelink accepted it, or the reason it gave when it did not.
- */
+/** Starts a paid charge (iac/startCharge); null when accepted, else the reason. */
 suspend fun CanadaApi.startCharge(s: CanadaSession, vehicleId: String, paymentId: String, poiId: String, payCardId: String?): String? =
     chargeOrder(s, vehicleId, "iac/startCharge", paymentId, poiId, refusal = "Bluelink did not start the charge") {
         putJsonObject("orderInfo") { put("payCardId", payCardId.orEmpty()) }
         put("tncAgree", true)
     }
 
-/** Stops a paid charge (iac/stopCharge). Returns null when Bluelink accepted it, or the reason it gave when it did not. */
+/** Stops a paid charge (iac/stopCharge); null when accepted, else the reason. */
 suspend fun CanadaApi.stopCharge(s: CanadaSession, vehicleId: String, paymentId: String, poiId: String): String? =
     chargeOrder(s, vehicleId, "iac/stopCharge", paymentId, poiId, refusal = "Bluelink did not stop the charge")
 
-/**
- * Posts a paid-charge order ([path]) for a ChargePoint station: the payment, the station and [extra] fields. Null when Bluelink accepted
- * it, else the reason it gave, or [refusal] when it gave none.
- */
+/** Posts a ChargePoint paid-charge order to [path]; null when accepted, else the reason or [refusal]. */
 private suspend fun CanadaApi.chargeOrder(
     s: CanadaSession,
     vehicleId: String,
@@ -283,10 +272,7 @@ data class TripRoute(
 /** What the route planner said. [status] 0 is a plan; anything else failed. */
 data class TripPlan(val status: Int, val routes: List<TripRoute>)
 
-/**
- * The vendor number the route planner needs, from iac/serviceInfo. [year] is the model year the account lists for the car. Upstream
- * sends the car's model code too; this sends the model name in its place, which may not match what Bluelink expects.
- */
+/** The route planner's vendor number (iac/serviceInfo). Sends the model name where upstream sends a model code, which may not match. */
 suspend fun CanadaApi.chargeVendorNum(s: CanadaSession, vehicleId: String, model: String, year: Int?): Int = withContext(Dispatchers.IO) {
     val body = buildJsonObject {
         putJsonObject("vehicleInfo") {
@@ -299,10 +285,7 @@ suspend fun CanadaApi.chargeVendorNum(s: CanadaSession, vehicleId: String, model
     call(req).path("result", "vendorNum").intLoose() ?: 0
 }
 
-/**
- * Plans a route from ([fromLat], [fromLon]) to ([toLat], [toLon]) with charging stops: the car reaches each charger with at least
- * [chargerSoc] percent and the destination with [destinationSoc] percent. Route option 22 is what the official app always asks for.
- */
+/** Plans a route with charging stops, arriving with [chargerSoc]/[destinationSoc] percent; route option 22 as the official app asks. */
 suspend fun CanadaApi.tripPlan(
     s: CanadaSession,
     vehicleId: String,

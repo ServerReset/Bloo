@@ -75,10 +75,7 @@ import com.bloo.bluelink.data.SmartComfort
 
 // --- Climate --------------------------------------------------------------
 
-/**
- * The climate control pebble. Editable state (temp, duration, defrost, wheel heat, seats) is keyed
- * on `v.vin` so switching cars resets it.
- */
+/** The climate control pebble. Editable state is keyed on `v.vin` so switching cars resets it. */
 @Composable
 internal fun ClimatePebble(
     v: Vehicle,
@@ -95,8 +92,7 @@ internal fun ClimatePebble(
     val form = rememberClimateForm(v.vin)
     var settingsLoaded by remember(v.vin) { mutableStateOf(false) }
 
-    // Copies a ClimateRequest into the slider state; shared by restore and preset-apply. (The cross-composition sync below takes raw
-    // API levels, so it uses the form's loadSync instead.)
+    // Copies a ClimateRequest into the form for restore and preset-apply (cross-composition sync uses loadSync).
     val applyRequest: (ClimateRequest) -> Unit = form::load
 
     // Restore the car's last-used climate settings the first time the pebble shows.
@@ -110,21 +106,17 @@ internal fun ClimatePebble(
     var showAddPreset by remember { mutableStateOf(false) }
 
     // Warn if the engine is on before changing climate settings.
-    // What was last sent and when: the car's own reading of its set temperature lags a command by a refresh, and
-    // mirroring that stale reading straight back put the slider on whatever the car last reported (72) the moment a
-    // start went out. Until the car reports what was sent (or a minute passes), the slider keeps what was sent.
+    // What was last sent: the car's reading lags a command, so until it reports what was sent (or a minute passes) the
+    // slider keeps the sent value instead of snapping to the stale reading.
     var lastSent by remember(v.vin) { mutableStateOf<Pair<ClimateRequest, Long>?>(null) }
     val startClimateWithEngineCheck: (ClimateRequest) -> Unit = { req ->
         if (status?.engine == true) vm.reportInfo("Changes may be rejected while the car runs.")
         lastSent = req to System.currentTimeMillis()
         vm.startClimate(v, req)
     }
-    // Which preset (if any) is currently applied: set when you start one, and cleared automatically
-    // once the live settings drift away from it (e.g. you nudge a slider) so the highlight only
-    // marks a true match.
+    // The applied preset, cleared once live settings drift from it, so the highlight marks a true match.
     var activePresetId by remember(v.vin) { mutableStateOf<String?>(null) }
-    // Start at [target] degrees F with defrost off, clearing any highlighted preset: the one-tap
-    // "smart" start.
+    // The one-tap "smart" start: [target] °F, defrost off, no highlighted preset.
     val startAtTarget: (Int, ClimateRequest) -> Unit = start@{ target, base ->
         if (pending) return@start
         form.tempF = target; form.defrost = false; activePresetId = null
@@ -136,7 +128,7 @@ internal fun ClimatePebble(
         }
         startClimateWithEngineCheck(smartStartRequest(base, target, comfort))
     }
-    // Read through snapshotFlow, not as a key: a key read the whole form in this card's body, so every slider tick recomposed the card.
+    // Read through snapshotFlow, not as a key: a key read the whole form here, so every slider tick recomposed the card.
     LaunchedEffect(presets) {
         snapshotFlow { form.toRequest() to activePresetId }
             .distinctUntilChanged()
@@ -154,8 +146,7 @@ internal fun ClimatePebble(
         form.loadSync(r)
         activePresetId = r.activePresetId
     }
-    // Persist + publish once settings stop changing, not per drag tick (which recomposed the whole
-    // screen).
+    // Persist and publish once settings settle, not per drag tick.
     LaunchedEffect(v.vin) {
         snapshotFlow { form.toRequest() to activePresetId }
             .distinctUntilChanged()
@@ -163,16 +154,13 @@ internal fun ClimatePebble(
     }
 
     val climateOn = status?.airCtrlOn == true
-    // The car rejects remote climate commands while it is running (moving, or its engine on), so the
-    // whole control goes read-only then: it cannot be started, and a climate already running cannot
-    // be stopped remotely either. If it IS on, we show what the car is currently set to at the car
-    // instead of editable inputs.
+    // The car rejects remote climate while running (moving or engine on), so the control goes read-only, showing the car's
+    // current settings if climate is on.
     val running = state.isRunning(v)
     val weather = state.carWeather[v.vin] ?: state.homeWeather
     val climateContext = LocalContext.current
-    // What smart climate would set right now: the weather, and the temperatures this person has chosen by hand before.
-    // Remembered on what it depends on: the weather, the units, the learned model, and the last command sent (which records a new choice).
-    // Worked out in the body, it read the saved choices from disk and re-planned on every recomposition -- every tick of a slider.
+    // What smart climate would set now (weather plus this person's past choices), remembered on its inputs: computed in
+    // the body it read disk and re-planned on every slider tick.
     val learnedModel = state.climateModels[v.vin]
     val smartPlan = remember(v.vin, weather, fahrenheit, learnedModel, lastSent) {
         weather?.let {
@@ -186,8 +174,7 @@ internal fun ClimatePebble(
     // Mirrors Pebble()'s own expanded computation so this and the header Start button agree.
     val expanded = LocalForceExpanded.current || state.isPebbleExpanded(v.vin, "climate")
 
-    // While climate runs the controls are locked, so they should show what the CAR is doing, not
-    // whatever the sliders last held. Only the fields the car reports back are mirrored.
+    // While running the controls are locked, so they mirror what the car reports, not the last slider values.
     val carTempF = status?.airTemp?.asFahrenheit()
     val carDefrost = status?.defrost
     val carWheelHeat = status?.steerWheelHeat
@@ -206,8 +193,7 @@ internal fun ClimatePebble(
         }
     }
     LaunchedEffect(climateOn, carTempF, carDefrost, carWheelHeat) { if (climateOn) syncFromCar() }
-    // Collapsing discards unsent edits: re-opening shows the car's settings while running, else the
-    // last started climate.
+    // Collapsing discards unsent edits: reopening shows the car's settings while running, else the last started climate.
     LaunchedEffect(expanded) {
         if (!expanded && settingsLoaded) {
             if (climateOn) syncFromCar() else vm.loadSavedClimate(v)?.let(applyRequest)
@@ -216,7 +202,7 @@ internal fun ClimatePebble(
 
     // Starting a saved preset, or stopping the one running.
     val startPreset: (ClimatePreset) -> Unit = start@{ preset ->
-        // A request is still in flight: pressing again would send a second one (and a second notice).
+        // A request in flight: pressing again would send a second one.
         if (pending) return@start
         if (activePresetId == preset.id && climateOn) {
             vm.stopClimate(v)
@@ -227,8 +213,7 @@ internal fun ClimatePebble(
             activePresetId = preset.id
         }
     }
-    // Smart climate needs the weather where the car is parked; load it here rather than waiting for the Location pebble to.
-    // (Without a reading the button is still there and finds the weather itself when pressed.)
+    // Smart climate needs the parked car's weather, so load it here (without it, the button fetches on press).
     LaunchedEffect(v.vin, state.locations[v.vin]) {
         if (state.carWeather[v.vin] == null) vm.loadCarWeather(v)
         if (state.homeWeather == null) vm.loadHomeWeather()
@@ -252,8 +237,7 @@ internal fun ClimatePebble(
                 if (climateOn) {
                     vm.stopClimate(v); activePresetId = null
                 } else if (expanded) {
-                    // The sliders are live, so Start sends exactly what they show, not the
-                    // smart/preset logic. A hand-set start is kept, so smart climate learns what this person picks.
+                    // Start sends exactly what the sliders show; a hand-set start is recorded so smart climate learns from it.
                     weather?.let { ClimateChoices.record(climateContext, v.vin, ambientFahrenheit(it.tempC), form.toRequest().tempF) }
                     startClimateWithEngineCheck(form.toRequest())
                 } else if (simpleMode && weather != null) {
@@ -308,8 +292,7 @@ internal fun ClimatePebble(
             )
         }
 
-        // Presets and the controls are shown inline, each in its own inner panel, so the climate controls are in reach without opening
-        // anything first. They give way to the running summary while climate is on.
+        // Presets and controls inline, each in its own panel; they give way to the running summary while climate is on.
         ExpandVisibility(!climateOn) {
             ClimatePanels(
                 presets = presets,
@@ -347,10 +330,7 @@ internal fun ClimatePebble(
     }
 }
 
-/**
- * The request a smart start sends: [base] at [target], with the seats, wheel and defrost the weather calls for ([comfort], when the car's
- * comfort setup is known), else what [base] already has and no defrost.
- */
+/** A smart start's request: [base] at [target], with the weather's seat/wheel/defrost [comfort] when known, else [base]'s and no defrost. */
 private fun smartStartRequest(base: ClimateRequest, target: Int, comfort: SmartComfort?): ClimateRequest = base.copy(
     tempF = target,
     defrost = comfort?.defrost ?: false,
@@ -378,8 +358,7 @@ private fun ClimatePanels(
     onSaveAsPreset: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-        // Only once there is a preset: with none, the panel was an empty pill (the way to make one is "Save as preset" below).
-        // It folds away with the list, so deleting the last preset still animates out.
+        // Only once a preset exists (none made an empty pill); it folds away with the list so deleting the last animates out.
         ExpandVisibility(presets.isNotEmpty()) {
             ClimateSubPanel {
                 ClimatePresetSection(
@@ -396,8 +375,7 @@ private fun ClimatePanels(
                 )
             }
         }
-        // No heading: the panel is the temperature, the duration and the features as well as the seats and wheel, and a heading naming
-        // the card again ("Climate") would add a word and no meaning.
+        // No heading: repeating "Climate" would add a word and no meaning.
         ClimateSubPanel {
             ClimateControlsSection(
                 form = form,
@@ -412,10 +390,7 @@ private fun ClimatePanels(
     }
 }
 
-/**
- * The climate card while the car is running, when remote climate commands are refused: what the car reports it is set to if climate
- * is on ([status] non-null), read-only, or why it cannot be started if it is off.
- */
+/** The climate card while the car runs and refuses remote commands: what it reports if climate is on, else why it cannot start. */
 @Composable
 private fun ClimateWhileRunning(status: VehicleStatus?, fahrenheit: Boolean) {
     if (status == null) {
@@ -441,9 +416,8 @@ private fun ClimateWhileRunning(status: VehicleStatus?, fahrenheit: Boolean) {
 }
 
 /**
- * Smart climate, as one card: the target the car will take and the outside temperature it answers, an influence slider that leans the
- * target toward hot or cold, one button that starts the car there, and the factors that moved the target. With no weather reading yet
- * the button finds the weather itself when pressed.
+ * Smart climate as one card: target and outside temperature, an influence slider leaning hot or cold, a start button,
+ * and the factors that moved the target. With no weather yet, the button fetches it on press.
  */
 @Composable
 private fun SmartClimateSection(
@@ -463,7 +437,7 @@ private fun SmartClimateSection(
             if (ambientF != null) RevealMutedText("${degLabel(ambientF.toString(), fahrenheit)} outside")
         }
         if (plan == null || ambientF == null) {
-            // Not the section's own name again: the heading above already says "Smart climate". The button reads the weather and starts.
+            // Not the section's name again (the heading says it). The button reads the weather and starts.
             MorphActionButton(label = "Start smart climate", icon = Icons.Filled.AcUnit, onClick = onStartUnread, enabled = enabled)
             return@Column
         }
@@ -471,8 +445,7 @@ private fun SmartClimateSection(
         var influence by remember(plan.targetF) { mutableFloatStateOf(0f) }
         val step = influence.roundToInt().coerceIn(-1, 1)
         val target = plan.targetF + step * FEEL_STEP_F
-        // The card's one big number: the temperature the car will take, following the slider as it leans. It was body-sized, and a
-        // second line under the slider repeated it ("Normal · 79°F") next to a button that says it a third time.
+        // The card's one big number: the target, following the slider.
         RollingNumber(
             text = degLabel(target.toString(), fahrenheit),
             style = MaterialTheme.typography.displaySmall,
@@ -506,8 +479,7 @@ private fun SmartClimateSection(
             onClick = { onSubmitFeel(step * FEEL_STEP_F) },
             enabled = enabled,
         )
-        // The factors that moved the target sit behind a toggle: the number, the slider and the button are the card; the reasons are there
-        // when someone asks why the number is what it is, one per line.
+        // The reasons sit behind a toggle, one per line, for when someone asks why.
         var showWhy by remember { mutableStateOf(false) }
         val reasons = plan.reasons.joinToString("\n").takeIf { it.isNotBlank() }
         if (reasons != null) {
@@ -527,10 +499,7 @@ private fun SavePresetForm(onSave: (String) -> Unit, onCancel: () -> Unit) {
     }
 }
 
-/**
- * What a running climate shows in place of its controls: the temperature it is set to, and what is on, each as a highlight. The car
- * reports these, so the summary is what is actually running. It goes away with the controls when climate stops.
- */
+/** What a running climate shows instead of its controls: the car-reported set temperature and what is on. */
 @Composable
 private fun ClimateRunningSummary(status: VehicleStatus?, presetName: String?, fahrenheit: Boolean) {
     val setTo = status?.airTemp?.let { t -> t.value?.let { degLabel(it, fahrenheit, t.unit) } }

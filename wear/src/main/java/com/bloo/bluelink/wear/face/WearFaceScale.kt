@@ -31,8 +31,7 @@ internal val RingStroke = 8.dp
 internal val ReferenceFace = 227.dp
 
 /**
- * The face's size relative to the 227dp it was designed on, so a 192dp watch and a 240dp watch (and any display size setting, which changes
- * the dp the display has) get the same face, proportionally.
+ * The face's size relative to the 227dp it was designed on, so every display size gets the same face proportionally.
  */
 internal val LocalFaceUnit = compositionLocalOf { 1f }
 

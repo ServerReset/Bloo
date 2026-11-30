@@ -47,9 +47,8 @@ internal fun WearTheme(content: @Composable () -> Unit) {
             onBackground = Color.White,
         )
     }
-    // The same device-condition locals the phone provides at its root, so the SHARED text component
-    // behaves identically here: the line-by-line entrance is off under reduce-motion and off under
-    // battery saver, exactly as on the phone -- and the watch is the device most likely to be in both.
+    // The same device-condition locals the phone provides, so the shared text entrance is off under reduce-motion and
+    // battery saver here too.
     val context = LocalContext.current
     val reduceMotion = remember(context.contentResolver) { reduceMotionCached(context) }
     val policy by DeviceStatus.policy.collectAsStateWithLifecycle()
@@ -63,13 +62,10 @@ internal fun WearTheme(content: @Composable () -> Unit) {
         // The shared components lay themselves out for a round face: smaller switches, tighter rows, two lines of detail.
         LocalSurfaceProfile provides SurfaceProfile.ROUND,
         LocalPowerPolicy provides policy,
-        // RevealText draws with the PHONE Material3's Text, which resolves an unspecified colour from
-        // ITS LocalContentColor -- black by default, and therefore invisible on this theme. Setting it
-        // here means a call site that forgets a colour is merely bland rather than unreadable.
+        // RevealText uses the phone Material3's Text, whose default LocalContentColor is black (invisible here), so set it.
         androidx.compose.material3.LocalContentColor provides scheme.onBackground,
     ) {
-        // The Wear OS theme under it too, with Bloo's colours, so the platform's own pieces (the clock, the
-        // scroll and page indicators, the edge button) are Bloo-coloured rather than stock.
+        // The Wear OS theme under it too, so the platform's clock, indicators and edge button are Bloo-coloured.
         androidx.wear.compose.material3.MaterialTheme(
             colorScheme = androidx.wear.compose.material3.ColorScheme(
                 primary = primary,

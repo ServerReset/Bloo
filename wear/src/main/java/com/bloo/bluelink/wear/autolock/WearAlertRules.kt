@@ -16,13 +16,9 @@ internal const val WEAR_LOW_PERCENT = 20
 internal const val WEAR_FULL_PERCENT = 95
 
 /**
- * The watch's notification rules as one pure decision, so they can be tested without a watch:
- *  - the charging card is on while the car charges and the user wants it;
- *  - "charged" fires once, on the step from charging to not charging at or above [WEAR_FULL_PERCENT];
- *  - "low battery" fires once, on the step from at-or-above [WEAR_LOW_PERCENT] to below it, and only
- *    when the car isn't charging;
- *  - nothing but the card is ever raised for a car seen for the first time ([before] null), so
- *    opening the watch app never replays an old event.
+ * The watch's notification rules as one pure, testable decision: the charging card while charging (if wanted);
+ * "charged" once on the step out of charging at [WEAR_FULL_PERCENT]; "low battery" once on the step below
+ * [WEAR_LOW_PERCENT] when not charging; nothing but the card for a car seen first ([before] null).
  */
 internal fun planWearAlerts(
     before: VehicleSnapshot?,
@@ -32,8 +28,8 @@ internal fun planWearAlerts(
     val pct = now.percent
     val card = now.charging == true && prefs.charging
     if (before == null) return WearAlertPlan(card, chargeComplete = false, lowBattery = false)
-    // "Charged" means it reached the car's own limit (within a point, as on the phone), or near full when the car reports no limit:
-    // a car set to stop at 80% never reached the old fixed 95%, so it was never told its charge was done.
+    // "Charged" means it reached the car's own limit (within a point, as on the phone), or near full with no limit,
+    // so a car set to stop at 80% is still told its charge is done.
     val fullAt = now.chargeLimitPct?.takeIf { it in 50..100 }?.minus(1) ?: WEAR_FULL_PERCENT
     val complete = prefs.chargeComplete && before.charging == true && now.charging != true &&
         pct != null && pct >= fullAt

@@ -32,9 +32,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.Arrangement
 
 /**
- * The centre of the face: the value where the quarters meet (the charge or fuel, or the lock state), what the car is doing under it
- * ([state]: running, parked, locked), and the car's name -- or, for a moment, what just happened ([status]). It gives a little under a
- * finger ([pressed]); holding it is handled by the quarters' grid.
+ * The centre of the face: the value (charge, fuel or lock state), the car's [state] under it, and its name, or briefly
+ * what just happened ([status]). Gives under a finger ([pressed]); holding is handled by the grid.
  */
 @Composable
 fun WearFaceHub(
@@ -58,8 +57,7 @@ fun WearFaceHub(
             .padding(horizontal = size * 0.12f, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // The value and the lines under it are one centred stack. The lines used to be pinned to the hub's bottom on their own, and
-        // with two state lines ("Parked", "Locked") they grew up into the value and drew over it (seen on the watch captures).
+        // The value and its lines are one centred stack, so two state lines can't grow up into the value.
         val stateLines = if (status == null) state.split(" · ").filter { it.isNotBlank() } else emptyList()
         val lineCount = stateLines.size + if ((status?.text ?: caption).isNotBlank()) 1 else 0
         // With two or more lines under it the value takes a little less of the hub, so the whole stack fits inside the circle.
@@ -73,8 +71,8 @@ fun WearFaceHub(
                     fontFamily = if (LocalHeroSerif.current) FontFamily.Serif else null,
                     color = tint,
                     textAlign = TextAlign.Center,
-                    // In dp-sized text: the hub is a fixed circle, so the value must not grow with the font setting.
-                    // A long value ("Unlocked" for a car with no charge to show) shrinks to fit the hub instead of breaking mid-word.
+                    // Dp-sized text: the hub is a fixed circle, so the value must not grow with the font setting.
+                    // A long value ("Unlocked") shrinks to fit rather than breaking mid-word.
                     fontSize = with(LocalDensity.current) {
                         val base = (size.value * valueShare).coerceIn(18f, 40f)
                         (if (value.length > 4) (base * 4.5f / value.length).coerceAtLeast(12f) else base).dp.toSp()
@@ -82,8 +80,7 @@ fun WearFaceHub(
                 ),
                 reduceMotion = false,
             )
-            // The car's state can run to two lines ("Parked · Locked · Climate on"); cut to one it read as "Parked · L…".
-            // One short line per part of the state ("Parked", then "Locked"), so no line is wider than the hub and nothing is cut off.
+            // One short line per part of the state ("Parked", then "Locked"), so no line is wider than the hub.
             stateLines.forEach { HubLine(it, scheme.onSurface, size) }
             val line = status?.text ?: caption
             if (line.isNotBlank()) {
@@ -102,8 +99,7 @@ fun WearFaceHub(
 }
 
 /**
- * One line under the hub's value, on one line only: its size is a share of the hub and shrinks further for a long line, so "Parked · Locked"
- * reads whole rather than wrapping.
+ * One line under the hub's value, sized as a share of the hub and shrunk for a long line so it never wraps.
  */
 @Composable
 private fun HubLine(text: String, color: Color, hubSize: Dp) {

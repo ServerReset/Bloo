@@ -26,10 +26,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.CompositionLocalProvider
 
 /**
- * The face in miniature -- the same four quarters the main screen draws -- opened by pressing the face's centre.
- * Tap a quarter to choose what it does ([onPickSlot] opens the list of controls for it); the centre tick, the
- * back button or a swipe right returns to the face. Each quarter shows what it holds now, so the result of a
- * choice is on screen when the list closes.
+ * The face in miniature, opened by pressing the face's centre. Tap a quarter to choose its control ([onPickSlot]);
+ * the centre tick, back or a swipe right returns to the face.
  */
 @Composable
 internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlot: (Int) -> Unit, onDone: () -> Unit) {

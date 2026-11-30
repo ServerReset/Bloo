@@ -37,10 +37,7 @@ import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.tempColor
 import com.bloo.bluelink.data.ClimateSync
 
-/**
- * The editable state behind the climate controls -- temperature, duration, defrost, wheel heat and the four seats -- in one
- * holder, so the pebble and the preset editor wire the same eight values once instead of each carrying their own copy.
- */
+/** The editable climate state (temp, duration, defrost, wheel, four seats) in one holder shared by pebble and preset editor. */
 @Stable
 internal class ClimateFormState(initial: ClimateRequest? = null) {
     var tempF by mutableIntStateOf(initial?.tempF ?: DEFAULT_CLIMATE_TEMP_F)
@@ -122,10 +119,7 @@ internal fun ClimateControlsSection(
     onSaveAsPreset = onSaveAsPreset,
 )
 
-/**
- * The climate pebble's controls -- temperature, run time, defrost, steering-wheel and seat heat,
- * and Save as preset -- peeled out of [ClimatePebble].
- */
+/** The climate pebble's controls: temperature, run time, defrost, wheel and seat heat, and Save as preset. */
 @Composable
 internal fun ClimateControlsSection(
     fahrenheit: Boolean,
@@ -152,11 +146,9 @@ internal fun ClimateControlsSection(
     onSaveAsPreset: (() -> Unit)?,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        // No "Controls" heading: the pebble is already called Climate, so a heading that repeats it
-        // was a word with no meaning.
+        // No "Controls" heading: the pebble is already called Climate.
 
-        // The reference layout: a big temperature and a duration, each with its own −/+, then the feature tiles, then the seats
-        // they open into. Every control writes the same form the presets save, so a preset carries exactly what is shown here.
+        // Big temperature and duration with −/+, then feature tiles, then seats. Every control writes the form presets save.
         val tempColor = tempColor(tempF, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat())
         ClimateStepper(
             value = degLabel(tempF.toString(), fahrenheit),
@@ -215,8 +207,7 @@ internal fun ClimateControlsSection(
             }
         }
 
-        // No "Save" heading either: the button below already says what it does.
-        // The editor for a saved preset passes no save: it already has its own Save.
+        // No "Save" heading: the button says it. The preset editor passes no save; it has its own.
         if (onSaveAsPreset != null) {
             MorphTextButton(
                 text = "Save as preset", onClick = onSaveAsPreset, modifier = Modifier.fillMaxWidth(),

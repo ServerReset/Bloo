@@ -11,10 +11,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * DEBUG-ONLY hooks for the real-account test on an emulator (.github/realtest.sh, driven through DebugFixturesReceiver). The captures
- * cannot read the screen (the moving background keeps uiautomator from ever seeing it idle), so the test signs in, sends one command
- * and runs the restart sign-in through these, and reads the outcome from the "BlooTest" log lines. Those lines are written to be
- * public: the CI log is readable by anyone, so they carry states and counts, never a car's name, VIN or place.
+ * DEBUG-ONLY hooks for the emulator real-account test (.github/realtest.sh via DebugFixturesReceiver), which cannot
+ * read the screen, so it drives the app through these and reads "BlooTest" log lines. The CI log is public, so those
+ * lines carry states and counts, never a car's name, VIN or place.
  */
 internal object DebugProbe {
     fun mark(message: String) {

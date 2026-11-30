@@ -4,10 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.sync.withLock
 import com.bloo.bluelink.suspendRunCatching
 
-/**
- * The car commands in flight, by car and by what they do. Phone, widget, watch and alert commands all claim the same keys, so one car
- * never gets the same command twice at once. Lock and unlock share a key, as do the climate and charge pairs.
- */
+/** Commands in flight by car and action group; every path claims the same keys, so a car never gets one twice at once. */
 object CarCommandGate {
     private val inFlight = HashSet<String>()
 
@@ -42,21 +39,14 @@ object CarCommandGate {
  * into the on-disk [SnapshotStore].
  */
 object CarCommandRunner {
-    /**
-     * Any thrown exception during dispatch is caught by the outer `runCatching`/`getOrElse` and
-     * turned into a failed [CarCommandResult] with the exception's message, rather than
-     * propagating.
-     */
+    /** Runs [command]; failures become a failed [CarCommandResult] rather than throwing. */
     suspend fun execute(context: Context, command: CarCommand): CarCommandResult {
-        // REFRESH is a command in name (the widget's button and the watch send it like one) but not a car action:
-        // it pulls fresh status, and takes the same lock itself, so it must run before this function's own.
-        // It used to fall through to "Unknown action", so the widget's Refresh button always reported a failure.
+        // REFRESH isn't a car action: it takes the status lock itself, so it runs before ours.
         if (command.action == CarAction.REFRESH) {
             val ok = suspendRunCatching { refresh(context, command.vin, force = false) }.getOrDefault(false)
             return CarCommandResult(command.vin, command.action, ok = ok, message = if (ok) null else "Couldn't refresh")
         }
-        // A request for something this car is already doing is refused, not queued: the first one is still going, and it is the one that
-        // reports. So a repeat tap, or the same command from another path, sends nothing and posts nothing.
+        // A repeat of an in-flight command is refused, not queued; the first one reports.
         val key = CarCommandGate.keyFor(command.vin, command.action)
         if (!CarCommandGate.begin(key)) {
             return CarCommandResult(command.vin, command.action, ok = false, message = "Already sending that", refused = true)
@@ -72,10 +62,7 @@ object CarCommandRunner {
         val store = SnapshotStore(context)
         // Smart climate's weather lookup is network, so it happens BEFORE the lock (the lock is the whole account's).
         val smart = if (command.action == CarAction.CLIMATE_SMART) smartClimateRequestFor(context, command.vin) else null
-        // Same lock refresh() and the phone UI's own command path already use -- BlueLink 502s on
-        // overlapping requests for the same account, and this was the one command-executing path
-        // that skipped it, so a resent command could fire the same command twice concurrently, or
-        // race a phone-UI-driven command, with no protection.
+        // The account-wide lock every command path uses: BlueLink 502s on overlapping requests.
         return BlueLinkGate.statusMutex.withLock {
             // Read the target vehicle's snapshot INSIDE the lock so the toggle direction is decided
             // from state serialized against every other command path.
@@ -92,8 +79,7 @@ object CarCommandRunner {
                 seatRearRight = SeatLevel.fromApi(command.seatRearRight),
             )
             suspendRunCatching {
-                // The optimistic climate flag, but only for a brand whose status can later CONFIRM
-                // it (see Brand.reportsClimateState). Unknown is the honest answer.
+                // Optimistic climate flag only where status can confirm it (Brand.reportsClimateState); else unknown.
                 fun climateFlag(on: Boolean): Boolean? =
                     if (v.brand.reportsClimateState) on else null
                 val updated = when (command.action) {
@@ -105,10 +91,7 @@ object CarCommandRunner {
                     CarAction.TOGGLE_CLIMATE ->
                         if (snap.climateOn == true) { repo.stopClimate(v); snap.copy(climateOn = climateFlag(false)) }
                         else {
-                            // The car rejects remote climate commands while it's moving (same gate
-                            // the phone UI's own Start button applies) -- this runner is the
-                            // bare-Context command path those callers all funnel through, and none
-                            // of them checked this before.
+                            // The car rejects remote climate while moving.
                             if (snap.isDriving) error("Can't start climate while driving")
                             repo.startClimate(v, climate); snap.copy(climateOn = climateFlag(true))
                         }
@@ -130,12 +113,9 @@ object CarCommandRunner {
                     CarAction.CHARGE_ON -> { repo.startCharge(v); snap.copy(charging = true) }
                     CarAction.CHARGE_OFF -> { repo.stopCharge(v); snap.copy(charging = false) }
                     CarAction.SET_CHARGE_LIMITS -> { repo.setChargeTargets(v, command.acLimit, command.dcLimit); snap }
-                    // Momentary, not stateful -- no snap field to flip, so these fall through
-                    // optimistic()/resolveToggle() below untouched (their `else`
-                    // branches).
+                    // Momentary: no snapshot field to flip.
                     CarAction.FLASH_LIGHTS -> { repo.flashLights(v); snap }
                     CarAction.HORN_AND_LIGHTS -> { repo.hornAndLights(v); snap }
-                    // Where the car is now: the position the car reports, stored with the rest of its snapshot.
                     CarAction.LOCATE -> {
                         val loc = repo.location(v) ?: error("Couldn't get the car's location")
                         snap.copy(lat = loc.latitude, lon = loc.longitude)
@@ -185,39 +165,26 @@ object CarCommandRunner {
     }
 
     /**
-     * Refresh one car (blank [vin] → all), folding fresh status into snapshots. [force] true wakes
-     * the car for a live pull (on-demand button); false reads the server's last-known status -
-     * light enough for frequent background polls that keep the stored snapshots fresh without
-     * draining the car's 12V battery. Most callers legitimately ignore the result.
+     * Refresh one car (blank [vin] → all) into the snapshots. [force] wakes the car for a live pull; false reads the
+     * server's last-known status, light enough for background polls without draining the 12V battery.
      */
     suspend fun refresh(
         context: Context,
         vin: String,
         force: Boolean = true,
-        /**
-         * Receives every VehicleStatus this call actually fetched, keyed by VIN. `refresh` folds
-         * each status into the snapshot and drops the rest, which is all most callers need -- the
-         * phone keeps its own StatusCache.
-         */
+        /** Receives every full VehicleStatus fetched, by VIN (the snapshot keeps only a few fields). */
         onStatuses: (suspend (Map<String, VehicleStatus>) -> Unit)? = null,
     ): Boolean {
         val store = SnapshotStore(context)
         val targets = store.current().vehicles.let { all ->
             if (vin.isBlank()) all else all.filter { it.vin == vin }
         }
-        // Declared outside the lock only so the success signal below can read it; it is still
-        // populated and written entirely inside it.
         val merged = mutableListOf<VehicleSnapshot>()
-        // The full statuses, for [onStatuses]. The snapshot fold above keeps only the handful of
-        // fields VehicleSnapshot carries; this keeps the whole thing.
         val fetched = mutableMapOf<String, VehicleStatus>()
         BlueLinkGate.statusMutex.withLock {
-            // One repo instance per brand, reused across that brand's vehicles in this loop -- a
-            // fresh KiaRepository per vehicle threw away its account-wide vehicle-list cache each
-            // time, so "refresh all" on N Kia cars fired N redundant full-account list calls (each
-            // already covering all N cars) instead of one.
+            // One repo per brand, so its account-wide vehicle-list cache is reused across cars.
             val reposByBrand = mutableMapOf<Brand, VehicleRepository>()
-            // Collected and written ONCE at the end rather than per car.
+            // Written once at the end, not per car.
             targets.forEach { snap ->
                 suspendRunCatching {
                     val v = snap.toVehicle()
@@ -240,18 +207,13 @@ object CarCommandRunner {
             // Still INSIDE the lock, deliberately.
             store.updateVehicles(merged)
         }
-        // Outside the lock: the callback is the caller's code and must not run holding the app-wide
-        // status mutex. Only when something was actually fetched, so a total failure cannot be
-        // mistaken for "fetched nothing, so clear everything".
+        // Outside the lock (caller code), and only when something was fetched, so a total failure isn't read as "clear everything".
         if (fetched.isNotEmpty()) onStatuses?.invoke(fetched)
         return merged.isNotEmpty()
     }
 }
 
-/**
- * The smart-climate request for a given weather reading: the target [smartClimatePlan] picks from the weather and the person's own past
- * choices, no defrost.
- */
+/** The smart-climate request for [w]: [smartClimatePlan]'s target, plus seats/wheel/defrost when [caps] are known. */
 fun smartClimateRequest(
     w: Weather,
     choices: List<ClimateChoice> = emptyList(),
@@ -263,7 +225,6 @@ fun smartClimateRequest(
         defrost = false,
         durationMinutes = DEFAULT_CLIMATE_DURATION_MIN,
     )
-    // With the car's seat setup known, the seats, wheel and defrost follow the weather too.
     val comfort = caps?.let { smartComfort(w, it, model) } ?: return base
     return base.copy(
         defrost = comfort.defrost,
@@ -275,10 +236,7 @@ fun smartClimateRequest(
     )
 }
 
-/**
- * The smart-climate request for [vin] from the weather where the car is parked, or null when it cannot be built (no location,
- * no weather, already running). Network: call it outside the account lock.
- */
+/** Smart-climate request for [vin] from the weather where it's parked, or null. Network: call outside the account lock. */
 suspend fun smartClimateRequestFor(context: Context, vin: String): ClimateRequest? {
     val snap = SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin } ?: return null
     if (snap.climateOn == true) return null

@@ -9,11 +9,7 @@ import com.bloo.uicommon.content
 
 // --- Service & links: the one place each external launch goes through ---
 
-/**
- * The one safe Activity launch. True when something actually launched, so callers that need to know
- * fell-back from served (the update tile's "you must dismiss it yourself" path) can tell the
- * difference; silently ignoring a failed open is how an action button starts reading as dead.
- */
+/** The one safe Activity launch; true when something launched, so callers can react rather than leave a dead button. */
 internal fun Context.tryStart(intent: Intent): Boolean = runCatching {
     if (this !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     startActivity(intent)
@@ -28,10 +24,8 @@ internal fun Context.openChannelSettings(channelId: String): Boolean = tryStart(
 )
 
 /**
- * Opens the car's location in the device's default Maps app -- a `geo:` intent rather than
- * hardcoding Google Maps, since the OS resolves it to whatever the user actually has set. Shared by
- * [LocationPebble]'s own "Open in maps" button and [CarMapFullScreenDialog]'s [MapFeature] row so
- * the two never drift on the URI format.
+ * Opens the car's location in the default Maps app via a `geo:` intent (not hardcoded Google Maps). Shared by
+ * [LocationPebble] and [CarMapFullScreenDialog] so the URI format cannot drift.
  */
 internal fun openInExternalMaps(context: Context, location: GeoLocation, label: String) {
     val uri = (
@@ -41,10 +35,7 @@ internal fun openInExternalMaps(context: Context, location: GeoLocation, label: 
     context.tryStart(Intent(Intent.ACTION_VIEW, uri))
 }
 
-/**
- * Shares the car's location through the system share sheet -- a Google-Maps link, so any receiving
- * app can resolve it.
- */
+/** Shares the car's location through the share sheet as a Google Maps link any app can resolve. */
 internal fun shareLocation(context: Context, location: GeoLocation, label: String) {
     val text = "$label: https://maps.google.com/?q=${location.latitude},${location.longitude}"
     context.tryStart(

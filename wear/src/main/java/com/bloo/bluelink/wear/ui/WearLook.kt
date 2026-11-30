@@ -13,10 +13,8 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
 
 /**
- * The watch's own settings as one thing -- the face's four controls, the manual reduced-effects mode and its auto lock --
- * kept in step with the phone, which stores them with its own settings (so Google Drive carries them too). The phone is
- * the source of truth once it has any: each push brings them ([applyOrSeed]); a change made here is sent up
- * ([sendToPhone]). The alert switches already travel the same way ([WearNotificationPrefs]).
+ * The watch's own settings (face controls, reduced effects, auto lock), stored by the phone with its settings. The
+ * phone is the source of truth once it has any: pushes bring them ([applyOrSeed]); local changes go up ([sendToPhone]).
  */
 internal object WearLook {
     private fun prefs(context: Context) =
@@ -41,8 +39,7 @@ internal object WearLook {
     fun sendToPhone(context: Context) = send(context, markDirty = true)
 
     /**
-     * A change made here that the phone has not confirmed yet: while it is unconfirmed the phone's older copy must not
-     * overwrite it (the phone may simply have been out of reach), and it is sent again with the next push.
+     * A local change the phone has not confirmed: the phone's older copy must not overwrite it, and it is re-sent with the next push.
      */
     private fun dirty(context: Context) = prefs(context).getBoolean("look_dirty", false)
 

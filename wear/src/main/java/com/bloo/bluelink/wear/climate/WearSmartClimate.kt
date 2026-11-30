@@ -19,10 +19,8 @@ import kotlin.math.roundToInt
 import com.bloo.bluelink.suspendRunCatching
 
 /**
- * What smart climate WILL set for a car, so its row can say so before it is pressed: the weather where the car is parked, run
- * through the same rule the phone and the command use ([smartClimateTargetF]). Looked up by the watch itself (its position is
- * the car's, from the snapshot) and kept a quarter of an hour; with no location or no connection there is simply no hint and
- * the row says only "Smart climate".
+ * What smart climate WILL set for a car, from the weather where it is parked through the shared rule
+ * ([smartClimateTargetF]). Cached 15 minutes; with no location or connection the row just says "Smart climate".
  */
 internal object WearSmartClimate {
     /** The target for a car: [targetF] is what it will set, [ambientF] the outside temperature it is answering, [mode] which way it moves. */

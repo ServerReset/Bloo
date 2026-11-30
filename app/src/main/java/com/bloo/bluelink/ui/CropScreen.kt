@@ -172,9 +172,8 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
     }
 }
 /**
- * The matrix drawing an [imgW] x [imgH] image into a [wpx] x [hpx] frame as the crop editor shows
- * it: scaled to cover, zoomed by [scale], panned by [offset] but never past an edge. Preview and
- * saved bitmap share it.
+ * The matrix drawing the image into the crop frame: scaled to cover, zoomed by [scale], panned by [offset] but never
+ * past an edge. Preview and saved bitmap share it.
  */
 private fun cropMatrix(imgW: Int, imgH: Int, wpx: Float, hpx: Float, scale: Float, offset: androidx.compose.ui.geometry.Offset): android.graphics.Matrix {
     val s = max(wpx / imgW, hpx / imgH) * scale

@@ -7,9 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Which control sits in each quarter of the watch face: top-left, top-right, bottom-left, bottom-right. The
- * choice is the wearer's, kept on the watch (plain prefs: nothing here is secret); the controls themselves are
- * [WearFaceControls]. A control the car cannot do leaves its quarter quiet.
+ * Which control sits in each quarter of the watch face (top-left, top-right, bottom-left, bottom-right), kept on
+ * the watch in plain prefs. A control the car cannot do leaves its quarter quiet.
  */
 object WearFacePrefs {
     val positions = listOf("Top left", "Top right", "Bottom left", "Bottom right")
@@ -25,9 +24,8 @@ object WearFacePrefs {
     private var live: MutableStateFlow<List<String>>? = null
 
     /**
-     * The choice as a live value, shared by every car's page. Each car is its own page and the pager keeps its
-     * neighbours composed, so a choice read once per page left the other cars on the old controls until the app
-     * restarted; one flow, updated by [save], keeps them all in step.
+     * The choice as one live flow shared by every car's page: the pager keeps neighbours composed, so a per-page read
+     * would leave other cars on stale controls. Updated by [save].
      */
     fun flow(context: Context): StateFlow<List<String>> =
         live ?: synchronized(this) { live ?: MutableStateFlow(load(context)).also { live = it } }

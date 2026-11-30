@@ -26,9 +26,8 @@ import com.bloo.bluelink.data.GeoLocation
 import kotlin.math.roundToInt
 
 /**
- * The phone's own position on the map: a dot where it is. Past the map's window it morphs into a small pin on the window's edge, the same
- * way a car's icon does (see [EdgeWindow]), so the phone is never lost off the edge. It is drawn outside the map's scaled layer, so it keeps
- * one size whatever the zoom.
+ * The phone's position as a dot, morphing into an edge pin past the map's window like a car icon (see [EdgeWindow]).
+ * Drawn outside the scaled layer, so it keeps one size at any zoom.
  */
 @Composable
 internal fun BoxScope.DeviceMarker(

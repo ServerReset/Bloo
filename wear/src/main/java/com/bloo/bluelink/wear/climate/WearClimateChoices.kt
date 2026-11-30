@@ -24,8 +24,8 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
 
 /**
- * The person's own past climate starts for each car, as the phone keeps them. The phone sends them with every sync, so the watch's smart
- * climate weighs the same history the phone does. Kept on disk too, so a cold start plans from them before the phone has said anything.
+ * The wearer's past climate starts per car, synced from the phone so smart climate weighs the same history. Kept on
+ * disk so a cold start can plan before the phone says anything.
  */
 internal object WearClimateChoices {
     private const val PREFS = "bloo_wear_climate_choices"
@@ -63,8 +63,7 @@ internal object WearClimateChoices {
     fun comfortModelFor(vin: String): ComfortModel? = _comfortModels.value[vin]
 
     /**
-     * The person chose seats, wheel or defrost on the watch, against the smart choice: the watch learns it at once, so its plan moves, and
-     * sends it to the phone, which keeps it with the synced settings.
+     * The wearer overrode the smart choice for seats, wheel or defrost: learned here at once and sent to the phone.
      */
     fun recordComfortChoice(context: Context, vin: String, mode: SmartClimateMode, levels: IntArray) {
         if (mode == SmartClimateMode.HOLD) return
@@ -93,8 +92,7 @@ internal object WearClimateChoices {
     }
 
     /**
-     * The person said how the plan felt on the watch: it is kept here (so the plan moves at once) and sent to the phone, which keeps it
-     * with its own and sends the plan back.
+     * The wearer's feedback on the plan: kept here (so the plan moves at once) and sent to the phone.
      */
     fun recordFeedback(context: Context, vin: String, ambientF: Int, deltaF: Int) {
         _feedback.value = _feedback.value + (vin to (feedbackFor(vin) + ClimateFeedback(ambientF, deltaF)).takeLast(40))

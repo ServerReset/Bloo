@@ -47,8 +47,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.bloo.uicommon.SecondaryTextStyle
 
 /**
- * What happens to a person's credentials, said the same way wherever it is said: the sign-in screen and the Accounts card both use this
- * note, so the promise cannot drift apart. [brandLabel] names who the password is sent to (or null for "your manufacturer").
+ * What happens to credentials, shared by the sign-in screen and Accounts card so the promise cannot drift. [brandLabel]
+ * names who receives the password (null for "your manufacturer").
  */
 @Composable
 internal fun CredentialsPrivacyNote(brandLabel: String?, modifier: Modifier = Modifier) {
@@ -104,14 +104,10 @@ private fun privacyChoice(label: String, onClick: () -> Unit) = ClusterButton(
 )
 
 /**
- * The privacy policy, shown inside the app. The text is the plain copy the app keeps: the last one it pulled from the site, or the one
- * bundled with the app before any pull. It is pulled again whenever the viewer opens and the site can be reached, so it stays current
- * and still reads offline. JavaScript stays off: the policy is a document, not a page.
+ * The in-app privacy policy: the last copy pulled from the site (or the bundled one), refreshed on open when online so
+ * it still reads offline. JavaScript stays off: the policy is a document, not a page.
  */
-/**
- * The policy in the app's own colours: the page's white background goes, so the app's surface shows through, and its text and links
- * take the theme's colours. The site's stylesheet is left alone; this only overrides the colours, for this page in the app.
- */
+/** The policy in the app's colours: drops the white background and themes text and links, leaving the site's stylesheet. */
 private fun themedPage(html: String, text: Color, link: Color): String {
     val style = "<style>html,body{background:transparent!important;color:${text.hexCode()}!important}" +
         "a{color:${link.hexCode()}!important}</style>"
@@ -119,10 +115,7 @@ private fun themedPage(html: String, text: Color, link: Color): String {
 }
 
 
-/**
- * Opens the privacy policy in a browser: the styled web page, or the plain HTML page. If the styled page cannot be opened (no browser
- * that can start, or a device that cannot show it), the plain HTML page is opened instead.
- */
+/** Opens the policy in a browser, styled or plain HTML; falls back to plain HTML if the styled page cannot open. */
 internal fun openPrivacyPage(context: Context, styled: Boolean) {
     val target = if (styled) PrivacyCopy.STYLED_URL else PrivacyCopy.PLAIN_URL
     if (!context.openExternalUrl(target)) context.openExternalUrl(PrivacyCopy.PLAIN_URL)

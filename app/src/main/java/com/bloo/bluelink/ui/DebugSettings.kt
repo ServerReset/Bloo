@@ -68,8 +68,7 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
             )
         }
 
-        // A vector Icon, not an emoji: consistent with the app's ContentCopy affordance and
-        // tintable.
+        // A vector Icon, not an emoji: matches the app's ContentCopy affordance and is tintable.
         if (info.copyable && onCopy != null) {
             Icon(
                 Icons.Filled.ContentCopy,
@@ -131,21 +130,16 @@ fun getDebugInfo(): List<DebugInfo> {
         DebugInfo(label = "Kotlin Runtime", value = KotlinVersion.CURRENT.toString()))
 }
 
-/**
- * Debug settings panel showing technical information about the app and device. [onCopyToClipboard]
- * is called when the user copies a value.
- */
+/** Debug panel of app and device information; [onCopyToClipboard] is called when a value is copied. */
 @Composable
 fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((String) -> Unit)? = null) {
     val debugInfo = getDebugInfo()
 
-    // No self-styled card: it renders inside SettingsCard("Debug", ...), whose title row already
-    // says so.
+    // No card of its own: it renders inside SettingsCard("Debug", ...).
     Column(modifier.fillMaxWidth()) {
         Spacer(Modifier.height(GapRow))
 
-        // heightIn is required: the Settings LazyColumn item measures with unbounded max height,
-        // which a vertically scrollable child cannot take (crash).
+        // heightIn is required: the Settings LazyColumn measures with unbounded height, which a scrollable child cannot take.
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
             items(debugInfo) { info ->
                 DebugInfoItem(

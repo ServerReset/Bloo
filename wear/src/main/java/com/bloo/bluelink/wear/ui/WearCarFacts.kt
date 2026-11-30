@@ -11,9 +11,8 @@ import com.bloo.bluelink.data.serviceDue
 import java.util.Locale
 
 /**
- * What the details page says about a car, as label/value pairs: a "status" group (what it is doing now) and a "care"
- * group (odometer, service, plate). Pure and each row shown only when the car reports it, so it can be tested without a
- * watch, and so the page grows with what the car actually tells us rather than with a fixed template.
+ * What the details page says about a car as label/value pairs: a "status" group and a "care" group, each row only
+ * when the car reports it. Pure, so it is testable.
  */
 internal object WearCarFacts {
     fun status(v: VehicleSnapshot, metric: Boolean = com.bloo.bluelink.wear.WearPresets.metricDistance): List<Pair<String, String>> = buildList {

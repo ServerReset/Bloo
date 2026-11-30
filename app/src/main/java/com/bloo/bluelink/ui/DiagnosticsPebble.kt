@@ -1,9 +1,6 @@
 package com.bloo.bluelink.ui
 
-/**
- * Diagnostics pebble: DiagRow, DiagnosticsPebble, warn/yesNo/onOff -- extracted from Pebbles.kt to
- * keep the UI file focused.
- */
+/** Diagnostics pebble: DiagRow, DiagnosticsPebble, warn/yesNo/onOff. */
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
@@ -37,15 +34,11 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
     val a = LocalAppearance.current
     val fahrenheit = a.useFahrenheit
     val metric = a.metricDistance
-    // A pure EV has no tank, but the API still reports fuelLevel=0, which rendered as a misleading
-    // "Fuel level 0% / Low fuel No" pair. Only show the fuel rows where there is a tank to read.
+    // A pure EV still reports fuelLevel=0, so fuel rows show only where there is a tank.
     val hasFuel = state.powertrainOf(v) != Powertrain.EV
     val rows = remember(status, fahrenheit, metric, hasFuel) { buildList {
         status?.tirePressureLamp?.let { tp ->
-            // No psi suffix. `TirePressure.all` was only ever populated FROM the warning lamp --
-            // Kia read `tirePressure.all` (a 0/1 indicator) and Canada read
-            // `tirePressureLamp.tirePressureLampAll` outright -- so this rendered "Warning · 1 psi"
-            // and "OK · 0 psi".
+            // No psi suffix: `TirePressure.all` is populated from the warning lamp (a 0/1 indicator), not a pressure.
             add(DiagRow("Tire pressure", if (tp.hasWarning) "Warning" else "OK"))
             tp.frontLeft?.let { add(DiagRow("Front left", warn(it), indent = true)) }
             tp.frontRight?.let { add(DiagRow("Front right", warn(it), indent = true)) }
@@ -82,9 +75,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
             if (seats.isNotEmpty()) add(DiagRow("Seat heat/vent active", seats.joinToString(", ")))
         }
         status?.evStatus?.pluggedInLabel?.let { add(DiagRow("Plug", it)) }
-        // fmtMinutes, not "$it min" -- the charge pebble's own "Time to full" row a few hundred
-        // lines up already used it, so a 95-minute estimate read "1h 35m" there and "95 min" here,
-        // in the same app on the same screen.
+        // fmtMinutes, matching the charge pebble's "Time to full" ("1h 35m").
         status?.evStatus?.minutesToFull?.let { add(DiagRow("Time to full", fmtMinutes(it))) }
         status?.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }
             ?.let { add(DiagRow("Doors open", it.joinToString(", "))) }

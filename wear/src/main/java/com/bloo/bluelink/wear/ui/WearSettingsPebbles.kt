@@ -9,11 +9,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.bloo.uicommon.AppIcons
 
 /**
- * The watch's own settings, in ONE pebble: what it alerts about (four switches), the effects switch, and its own Auto lock. They
- * touch no car, so they live apart from the car page that shows them; each change the phone should keep (and Drive with it) is
- * sent up through [WearLook] or [WearNotificationPrefs].
- *
- * The face's controls are not here: they are changed by pressing the centre of the face.
+ * The watch's own settings in ONE pebble: alert switches, the effects switch and Auto lock. Changes the phone should
+ * keep go up through [WearLook] or [WearNotificationPrefs]. Face controls are changed by pressing the face's centre.
  */
 @Composable
 internal fun WearSettingsPebble(signedIn: Boolean) {

@@ -9,11 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import com.bloo.bluelink.suspendRunCatching
 
-/**
- * Current conditions for a single point, normalised from the Open-Meteo response. Temperatures are
- * kept in Celsius; the UI converts to the user's chosen unit. A self-contained, key-less Open-Meteo
- * GET over okhttp.
- */
+/** Current conditions for a point from Open-Meteo, in Celsius (the UI converts). */
 data class Weather(
     val tempC: Double,
     val feelsLikeC: Double,
@@ -24,27 +20,17 @@ data class Weather(
     val isDay: Boolean,
     /** WMO weather interpretation code (see [WeatherCode]). */
     val code: Int,
-    /**
-     * Empty when Open-Meteo's hourly block is absent (an old cached reading, or a malformed
-     * response), in which case the strip simply doesn't render rather than inventing points.
-     */
+    /** Empty when the hourly block is absent; the strip then doesn't render. */
     val hourly: List<HourPoint> = emptyList(),
-    /**
-     * The daily forecast, today first. [highC]/[lowC] above are the FIRST element of this for
-     * backward compatibility; the rest drive the multi-day rows.
-     */
+    /** The daily forecast, today first ([highC]/[lowC] are its first element). */
     val daily: List<DayPoint> = emptyList(),
     val fetchedAt: Long = System.currentTimeMillis(),
-    /**
-     * The time at the forecast's place when it was read ("2024-06-01T14:15"), in the same local clock the hourly points are labelled
-     * with, or null when the response did not carry it. What "now" means for [upcomingHours].
-     */
+    /** Local time at the forecast's place ("2024-06-01T14:15"), on the hourly points' clock; "now" for [upcomingHours]. */
     val localTime: String? = null,
 ) {
     /**
-     * The hourly points from the current hour on. Open-Meteo's hourly list starts at midnight of today, so taking its first few
-     * meant midnight to 2 am, whatever the time was. Judged on the forecast place's own clock ([localTime]), so a car in another
-     * time zone is not read against the phone's hour; without it, the phone's own hour of today is used.
+     * Hourly points from the current hour on (the list starts at midnight). Judged on the place's clock ([localTime]),
+     * falling back to the phone's hour.
      */
     fun upcomingHours(phoneHour: Int = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)): List<HourPoint> {
         val now = localTime?.takeIf { it.length >= 13 }?.take(13)
@@ -54,29 +40,18 @@ data class Weather(
     }
 
     fun feelsLikeF(): Double = cToF(feelsLikeC)
-    // highC/lowC are nullable (Open-Meteo's daily block can be absent), so these propagate null
-    // through rather than converting a missing reading into 32°F.
+    // Null propagates, so a missing reading never becomes 32°F.
     fun highF(): Double? = highC?.let(::cToF)
     fun lowF(): Double? = lowC?.let(::cToF)
 
-    /**
-     * Temperature as a rounded, unit-suffixed string. Delegates to the shared [weatherTemp] so the
-     * C-to-F-and-round rule lives in exactly one place; this was a byte-for-byte second copy of it,
-     * and weatherTemp's own KDoc had wrongly claimed the watch was "its only caller" while the
-     * phone reached this identical copy instead.
-     */
+    /** Temperature as a rounded, unit-suffixed string (see [weatherTemp]). */
     fun tempLabel(fahrenheit: Boolean): String = weatherTemp(tempC, fahrenheit)
 
-    // No unit suffix here (just the degree glyph) -- this is meant for compact UI spots that
-    // already show the primary temp with its own unit label nearby.
+    // Bare degree glyph: shown next to the primary temp, which carries the unit.
     fun feelsLikeLabel(fahrenheit: Boolean): String =
         if (fahrenheit) "${feelsLikeF().roundToInt()}°" else "${feelsLikeC.roundToInt()}°"
 
-    /**
-     * "H:hi°  L:lo°" label for the day's high/low, in whichever unit is requested. Returns null if
-     * either bound is missing (rather than a partial label) since a lone high or lone low isn't a
-     * meaningful "high/low" summary.
-     */
+    /** "H:hi°  L:lo°" for the day, or null if either bound is missing. */
     fun highLowLabel(fahrenheit: Boolean): String? {
         val hi = (if (fahrenheit) highF() else highC)?.roundToInt() ?: return null
         val lo = (if (fahrenheit) lowF() else lowC)?.roundToInt() ?: return null
@@ -87,10 +62,7 @@ data class Weather(
     val condition: WeatherCode get() = WeatherCode.from(code)
 }
 
-/**
- * One hour of the forecast: the ISO-local timestamp Open-Meteo labels the hour with (kept as the
- * raw string, e.g.
- */
+/** One forecast hour, labelled with Open-Meteo's raw ISO-local timestamp ("2024-06-01T14:00"). */
 data class HourPoint(
     val time: String,
     val tempC: Double,
@@ -132,10 +104,7 @@ enum class WeatherCode(val label: String) {
     UNKNOWN("-");
 
     companion object {
-        /**
-         * Buckets a raw WMO weather code into one of the coarser [WeatherCode] values the UI
-         * actually distinguishes.
-         */
+        /** Buckets a raw WMO code into a [WeatherCode]. */
         fun from(code: Int): WeatherCode = when (code) {
             0 -> CLEAR
             1, 2 -> PARTLY_CLOUDY
@@ -156,13 +125,9 @@ enum class WeatherCode(val label: String) {
  * location and for the live position of each car.
  */
 object WeatherApi {
-    // ignoreUnknownKeys so Open-Meteo adding new response fields later doesn't break parsing;
-    // isLenient to tolerate minor JSON quirks from the API.
     private val json = BlooLenientJson
 
-    // The shared stack with generous-but-bounded timeouts: weather is a
-    // nice-to-have, so give a flaky connection a real chance to succeed, but still cap it so a hung
-    // request doesn't block a caller indefinitely. See ApiHttp.shortTimeoutClient.
+    // Bounded timeouts: weather is a nice-to-have and must not hang a caller.
     private val client: OkHttpClient = ApiHttp.shortTimeoutClient()
 
     @Serializable
@@ -200,11 +165,7 @@ object WeatherApi {
         @SerialName("precipitation_probability") val precipProbability: List<Int?>? = null,
     )
 
-    /**
-     * Fetch current conditions for [lat]/[lon], or null on any failure. Mechanism: runs on
-     * [Dispatchers.IO] since this is a blocking network call (OkHttp's synchronous `execute()`, not
-     * the async callback API).
-     */
+    /** Fetch conditions for [lat]/[lon], or null on any failure. */
     suspend fun fetch(lat: Double, lon: Double): Weather? = withContext(Dispatchers.IO) {
         suspendRunCatching {
             val url = "https://api.open-meteo.com/v1/forecast" +
@@ -215,8 +176,6 @@ object WeatherApi {
                 "&hourly=temperature_2m,weather_code,precipitation_probability" +
                 "&wind_speed_unit=kmh&forecast_days=7&timezone=auto"
             val request = Request.Builder().url(url).get().build()
-            // .use{} ensures the response body/connection is closed either way, even on one of the
-            // early return@use null exits below.
             client.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
                 val body = resp.body.string()
@@ -234,11 +193,7 @@ object WeatherApi {
         }.getOrNull()
     }
 
-    /**
-     * Zips the hourly block's parallel arrays into [HourPoint]s, dropping any hour whose timestamp
-     * or temperature the API omitted (rather than emitting a hole the strip would have to
-     * special-case).
-     */
+    /** Zips the hourly arrays into [HourPoint]s, dropping hours missing a time or temperature. */
     private fun Hourly.toPoints(): List<HourPoint> {
         val times = time ?: return emptyList()
         val temps = temperature ?: return emptyList()
@@ -252,7 +207,7 @@ object WeatherApi {
         }
     }
 
-    /** Zips the daily block's parallel arrays into [DayPoint]s the same "no holes" way. */
+    /** Zips the daily arrays into [DayPoint]s. */
     private fun Daily.toPoints(): List<DayPoint> {
         val days = time ?: return emptyList()
         return days.mapIndexed { i, d ->

@@ -32,11 +32,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 
 /**
- * The watch's one-way scroll and its pull to refresh.
- *
- * The pager only moves forward: a downward drag is taken on every page, so swiping down never goes back a page. On the face, at rest, that
- * downward drag is a pull: the face stretches under the finger, and letting go past [thresholdPx] asks the car for a fresh reading. Letting
- * go before that springs the face back with a little overshoot, which is the squash and stretch.
+ * The watch's one-way scroll and pull to refresh. The pager takes every downward drag, so swiping down never goes back
+ * a page; on the face at rest it is a pull, and release past [thresholdPx] refreshes, else the face springs back.
  */
 @Stable
 internal class WearPullRefresh(
@@ -72,8 +69,8 @@ internal class WearPullRefresh(
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
             if (source != NestedScrollSource.UserInput) return Offset.Zero
-            // Every page: what its own content could not take is the stretch. A downward drag the list leaves over stretches the page, so
-            // the pager never sees it and never goes back a page; an upward drag takes a stretch back first.
+            // Whatever a page's content can't take becomes the stretch, so the pager never goes back a page; an upward
+            // drag takes a stretch back first.
             val left = available.y - consumed.y
             if (left > 0f) {
                 release?.cancel()
@@ -104,8 +101,7 @@ internal class WearPullRefresh(
 }
 
 /**
- * The watch's pull-to-refresh indicator: the shared disc (see [PullRefreshDisc]), drawn as a translucent disc. It shows only on the face. It
- * sits in its own composable, so a drag moves it without recomposing the page around it.
+ * The watch's pull-to-refresh indicator ([PullRefreshDisc]), face only. Its own composable, so a drag doesn't recompose the page.
  */
 @Composable
 internal fun BoxScope.WearPullDisc(pull: WearPullRefresh, refreshing: Boolean, backdrop: HazeState) {

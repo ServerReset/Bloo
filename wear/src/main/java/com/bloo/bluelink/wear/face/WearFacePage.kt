@@ -31,8 +31,7 @@ internal fun WearFacePage(
 ) {
     val v = ui.car
     ScreenScaffold(timeText = { TimeText() }) {
-        // The four quarters are rebuilt only when what they show changes (the slots, the car, a command in flight), not on every
-        // redraw of the page; a tap reads the latest state when it happens, so nothing it does is stale.
+        // Rebuilt only when what the quarters show changes; a tap reads the latest state when it happens, so nothing is stale.
         val latest by rememberUpdatedState(ui)
         val actions = remember(slotKeys, v, ui.pending, onChooseClimate, onConfirm) {
             slotKeys.mapIndexed { slot, key ->

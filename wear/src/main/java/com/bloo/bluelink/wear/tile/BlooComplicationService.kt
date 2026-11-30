@@ -62,10 +62,8 @@ class BlooComplicationService : SuspendingComplicationDataSourceService() {
 }
 
 /**
- * One complication from the selected car: [text] returns what to show and how to say it aloud (null when the car has
- * nothing to report), [icon] the glyph that goes with it, and [tapKey] the face control a tap opens the app on (null just
- * opens the app). It answers as short text and as the glyph alone. A tap on a control runs as it does on the face, and for an
- * unlock asks the same "are you sure".
+ * One complication from the selected car: [text] what to show and say (null when nothing to report), [icon] its glyph,
+ * and [tapKey] the face control a tap opens on (null just opens the app; an unlock still asks "are you sure").
  */
 abstract class BlooTextComplication(
     private val preview: Pair<String, String>,

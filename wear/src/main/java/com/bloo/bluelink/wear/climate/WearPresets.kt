@@ -14,9 +14,8 @@ import com.bloo.bluelink.data.BlooJson
 import kotlinx.serialization.builtins.serializer
 
 /**
- * The phone's saved climate presets, as the watch holds them: pushed with every sync, kept in plain prefs (nothing
- * secret) so the tile and a face quarter can start one without the phone being in reach to ask. A preset is per car,
- * exactly as on the phone. [fahrenheit] is the phone's own unit choice, so a preset reads the same on both.
+ * The phone's climate presets per car, kept in plain prefs so the tile and a face quarter can start one without the
+ * phone in reach. [fahrenheit] is the phone's unit choice, so a preset reads the same on both.
  */
 internal object WearPresets {
     private val json = BlooJson

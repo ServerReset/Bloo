@@ -23,10 +23,8 @@ import com.google.common.util.concurrent.ListenableFuture
 internal data class ClimateTileRow(val key: String, val title: String, val subtitle: String?, val active: Boolean)
 
 /**
- * Which rows the climate tile shows, and the only decision on it. While the climate runs, a single "Stop climate" row (the
- * one thing worth doing). Otherwise smart climate, then the phone's presets for this car in the order the phone keeps them,
- * as many as fit on a round face. The keys are the face's own control keys, so a press runs exactly what a press on the face
- * would.
+ * The climate tile's rows: a single "Stop climate" while it runs, else smart climate then the phone's presets as many
+ * as fit. Keys are the face's control keys, so a press runs exactly what a face press would.
  */
 internal object WearClimateTileRows {
     const val MAX_ROWS = 3
@@ -45,9 +43,8 @@ internal object WearClimateTileRows {
 }
 
 /**
- * A second tile in the watch's carousel, for the one thing worth a tile of its own: starting the car's climate. Smart
- * climate and the phone's first presets are rows you press; while it runs, one row stops it. A tile's press can only launch
- * the app, so each row launches it with its control key, and the app runs it as the face does.
+ * A second tile for starting the car's climate. A tile press can only launch the app, so each row launches it with its
+ * control key and the app runs it as the face does.
  */
 class BlooClimateTileService : TileService() {
     private val scope = ioScope()
