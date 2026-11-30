@@ -35,9 +35,9 @@ internal fun WearControlPicker(
                 item(key = group.name) {
                     WearPebble(title = group.title, icon = group.icon) {
                         controls.forEach { control ->
-                            WearListRow(
-                                title = control.choice,
-                                subtitle = control.hint.ifBlank { null },
+                            WearActionRow(
+                                label = control.choice,
+                                description = control.hint.ifBlank { null },
                                 icon = control.icon(car),
                                 active = control.key == selected,
                             ) { onPick(control.key) }
@@ -47,9 +47,9 @@ internal fun WearControlPicker(
             }
             item(key = "empty") {
                 WearPebble(title = "Nothing", icon = AppIcons.Close) {
-                    WearListRow(
-                        title = "Leave empty",
-                        subtitle = "A quiet quarter",
+                    WearActionRow(
+                        label = "Leave empty",
+                        description = "A quiet quarter",
                         icon = AppIcons.Close,
                         active = selected == WearFaceControls.NONE,
                     ) { onPick(WearFaceControls.NONE) }

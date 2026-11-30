@@ -221,31 +221,6 @@ fun WearRoundButton(
 internal val RowMinHeight = ButtonTargetHeight
 internal val RowPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
 
-/**
- * A row that picks something: its name, the detail under it, and a glyph. The same row as [WearActionRow], which it delegates to, so a
- * list row and an action row look and press the same.
- */
-@Composable
-fun WearListRow(
-    title: String,
-    subtitle: String?,
-    icon: ImageVector?,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    active: Boolean = false,
-    pending: Boolean = false,
-    onClick: () -> Unit,
-) = WearActionRow(
-    label = title,
-    icon = icon,
-    modifier = modifier,
-    enabled = enabled,
-    active = active,
-    pending = pending,
-    description = subtitle,
-    onClick = onClick,
-)
-
 /** An on/off row: a [WearActionRow] drawn as a switch. Stateless; the caller owns [checked] and what [onChange] does. */
 @Composable
 fun WearToggleRow(

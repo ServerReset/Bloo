@@ -140,14 +140,14 @@ internal fun WearClimateRows(
     onSmart: () -> Unit,
     onPreset: (ClimatePreset) -> Unit,
 ) {
-    WearListRow(
-        title = CarLabels.SMART_CLIMATE, subtitle = smartSubtitle ?: "For the weather at the car",
+    WearActionRow(
+        label = CarLabels.SMART_CLIMATE, description = smartSubtitle ?: "For the weather at the car",
         icon = AppIcons.SmartClimate, pending = smartPending, onClick = onSmart,
     )
     saved.forEach { preset ->
-        WearListRow(
-            title = preset.name,
-            subtitle = WearPresets.detail(preset.request),
+        WearActionRow(
+            label = preset.name,
+            description = WearPresets.detail(preset.request),
             icon = AppIcons.Thermostat,
             pending = presetPending,
         ) { onPreset(preset) }
