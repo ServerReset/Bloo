@@ -195,9 +195,14 @@ adb shell settings put global animator_duration_scale 10
 adb shell "screenrecord --time-limit 40 /sdcard/map.mp4" &
 rec=$!
 sleep 2
-adb shell am broadcast -n $PKG/$APP.DebugFixturesReceiver --es cmd openmap >/dev/null; sleep 16
+adb shell am broadcast -n $PKG/$APP.DebugFixturesReceiver --es cmd openmap >/dev/null; sleep 4
+# Early, while the (10x slowed) opening runs: whether tiles are already drawn, not only once the map has settled.
+shot 06e-map-opening
+sleep 12
 shot 06-map-dark
-adb shell input keyevent KEYCODE_BACK; sleep 20
+adb shell input keyevent KEYCODE_BACK; sleep 1
+shot 06f-map-closing
+sleep 19
 wait $rec
 adb shell settings put global animator_duration_scale 1
 adb pull /sdcard/map.mp4 /tmp/map.mp4 >/dev/null 2>&1
