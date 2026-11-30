@@ -36,10 +36,15 @@ find_node() {
   scale=$(adb shell settings get global animator_duration_scale | tr -d '\r')
   adb shell settings put global animator_duration_scale 0
   sleep 1
-  adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -v "dumped to" >&2
+  # "null root node" comes and goes while the window settles: a few tries.
+  for _ in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -v "dumped to" >&2
+    adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+    grep -q "<node" /tmp/ui.xml 2>/dev/null && break
+    sleep 2
+  done
   [ -z "$scale" ] || [ "$scale" = null ] && scale=1
   adb shell settings put global animator_duration_scale "$scale"
-  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
   python3 - "$1" <<'PY'
 import re, sys
 pat = re.compile(sys.argv[1], re.I)
