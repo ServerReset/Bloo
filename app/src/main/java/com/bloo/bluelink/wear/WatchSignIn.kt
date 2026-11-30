@@ -75,14 +75,8 @@ object WatchSignIn {
     }
 
     /**
-     * The watch's public key arrived.
-     *
-     * Accepted from [State.Failed] as well as [State.WaitingForWatch], and that is the whole point:
-     * [offer] gives up after WAIT_MS and shows "The watch didn't answer", but the watch's reply can
-     * arrive just after that -- its app has to be opened, or the message simply lags. Refusing a late
-     * key left the user with a code on the watch, no dialog on the phone, and a NEW code every time
-     * they pressed Sign in, because each press makes a fresh key on the watch. A late answer is a
-     * good answer; it only has to be newer than the press.
+     * The watch's public key arrived. Accepted from [State.Failed] too: the reply can land just after
+     * [offer]'s timeout, and a late answer is fine as long as it's newer than the press.
      */
     fun onKey(nodeId: String, publicKey: ByteArray) {
         val current = _state.value
@@ -120,15 +114,7 @@ object WatchSignIn {
         awaitingNodeId = null
     }
 
-    /**
-     * The user closed the dialog, or the exchange failed.
-     *
-     * This tells the WATCH too, and that is the point. Dismissing here used to leave the watch showing
-     * a confirmation code for a sign-in nobody was going to finish: that screen covers the whole watch
-     * and has no timeout, so it stayed up until the app was killed. The watch can cancel it itself now
-     * (see [WearCredentialSync.cancel]), but a user who cancelled HERE should not then have to go and
-     * cancel there as well.
-     */
+    /** The user closed the dialog, or the exchange failed. Tells the watch too, so its code screen goes away. */
     fun dismiss(context: Context) {
         val node = (_state.value as? State.Confirm)?.nodeId
         _state.value = State.Idle

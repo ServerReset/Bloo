@@ -13,18 +13,13 @@ import kotlinx.serialization.json.buildJsonObject
 import okhttp3.RequestBody.Companion.toRequestBody
 import com.bloo.bluelink.suspendRunCatching
 
-/**
- * The US Blue Link API's bigger commands, as extensions of [BlueLinkApi], kept out of the class so
- * it stays readable.
- */
+/** The US Blue Link API's larger commands, as extensions of [BlueLinkApi]. */
 
 /** Start climate / remote start. Temperature is Fahrenheit for US vehicles. */
 suspend fun BlueLinkApi.startClimate(
     token: String, username: String, pin: String, v: Vehicle, req: ClimateRequest,
 ): String = execute {
-    // Body shapes mirror the community hyundai_kia_connect_api exactly. For EVs the accepted body
-    // is minimal; seat-heat + duration are only honoured on generation-3 cars, and Ims/username/vin
-    // are ICE-only fields.
+    // Bodies per hyundai_kia_connect_api: EV bodies are minimal (seat heat + duration only on gen 3); Ims/username/vin are ICE-only.
     fun seatInfo() = buildJsonObject {
         put("drvSeatHeatState", JsonPrimitive(req.seatFrontLeft.apiValue))
         put("astSeatHeatState", JsonPrimitive(req.seatFrontRight.apiValue))
@@ -44,11 +39,7 @@ suspend fun BlueLinkApi.startClimate(
                     put("unit", JsonPrimitive(1))
                 })
                 put(CarCommandIds.DEFROST, JsonPrimitive(req.defrost))
-                // heating1 is a bundle-selector, not a plain boolean: the real values are 0 (all
-                // off), 2 (rear window + mirrors only), 3 (steering wheel only) and 4 (steering
-                // wheel + rear window + mirrors) -- confirmed across multiple independent
-                // reverse-engineering efforts (bluelinky issues #139/#230,
-                // hyundai_kia_connect_api's own documented heating1 fix).
+                // heating1 is a bundle selector: 0 off, 2 rear window + mirrors, 3 wheel, 4 all (bluelinky #139/#230).
                 put("heating1", JsonPrimitive(if (req.steeringWheelHeat.isOn) 3 else 0))
                 // Older (gen-3) EVs additionally accept duration + seat heat.
                 if (gen3) {
@@ -63,11 +54,7 @@ suspend fun BlueLinkApi.startClimate(
                     put("value", JsonPrimitive(req.tempF.toString()))
                 })
                 put(CarCommandIds.DEFROST, JsonPrimitive(req.defrost))
-                // heating1 is a bundle-selector, not a plain boolean: the real values are 0 (all
-                // off), 2 (rear window + mirrors only), 3 (steering wheel only) and 4 (steering
-                // wheel + rear window + mirrors) -- confirmed across multiple independent
-                // reverse-engineering efforts (bluelinky issues #139/#230,
-                // hyundai_kia_connect_api's own documented heating1 fix).
+                // heating1 is a bundle selector: 0 off, 2 rear window + mirrors, 3 wheel, 4 all (bluelinky #139/#230).
                 put("heating1", JsonPrimitive(if (req.steeringWheelHeat.isOn) 3 else 0))
                 put("igniOnDuration", JsonPrimitive(req.durationMinutes))
                 put("seatHeaterVentInfo", seatInfo())
@@ -84,12 +71,7 @@ suspend fun BlueLinkApi.startClimate(
     callWithRetry(request)
 }
 
-/**
- * Set EV charge target SOC for AC (plugType 1) and DC (plugType 0) in percent. Mechanism: both
- * targets are always sent together in one call - the API's targetsoc/set endpoint takes the full
- * list, so there's no way to update just one plug type's target without also re-sending the other's
- * current value.
- */
+/** Set AC (plugType 1) and DC (plugType 0) targets together; targetsoc/set takes the full list. */
 suspend fun BlueLinkApi.setChargeTargets(
     token: String, username: String, pin: String, v: Vehicle, acPercent: Int, dcPercent: Int,
 ): String = execute {

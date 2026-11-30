@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 
-// --- Notification prefs, alert bookkeeping, and search bubble (extracted from SettingsStore) --
+// --- Notification prefs, alert bookkeeping, and search bubble --
 
 internal fun SettingsStore.decodeNotificationPrefs(p: Preferences): SettingsStore.NotificationPrefs =
     SettingsStore.NotificationPrefs(
@@ -120,11 +120,7 @@ suspend fun SettingsStore.setAlertFired(key: String, value: Boolean) {
     editTracked { it[booleanPreferencesKey("alert_$key")] = value }
 }
 
-/**
- * Whether the user swiped away [vin]'s live charging bar during the CURRENT charging session.
- * Google's Live Updates guidance is explicit that a dismissed Live Update must not be reposted, and
- * this notification is otherwise re-posted every five minutes for as long as the charge lasts.
- */
+/** Whether [vin]'s live charging bar was swiped away this session; a dismissed Live Update must not be reposted. */
 suspend fun SettingsStore.liveChargeDismissed(vin: String): Boolean =
     context.settingsDataStore.data.first()[booleanPreferencesKey("live_dismissed_$vin")] ?: false
 
@@ -168,10 +164,7 @@ suspend fun SettingsStore.setAuroraBackground(value: Boolean) {
     putFlag(SettingsStore.Keys.AURORA, value)
 }
 
-// The setters below validate the incoming string against the fixed set of legal values and silently
-// fall back to the default if it's anything else (e.g. a stale string from a future app version we
-// don't recognize), rather than storing garbage that the appearance Flow above would then have to
-// re-validate on every read.
+// These setters fall back to the default for any value outside the legal set.
 suspend fun SettingsStore.setUnitSystem(value: String) {
     editTracked { it[SettingsStore.Keys.UNIT_SYSTEM] = value.takeIf { it in setOf("imperial", "metric") } ?: "imperial" }
 }
@@ -201,10 +194,7 @@ suspend fun SettingsStore.settingsMode(): String = settingsMode(context.settings
 
 fun SettingsStore.settingsMode(p: Preferences): String = p[SettingsStore.Keys.SETTINGS_MODE] ?: "simple"
 
-/**
- * The chosen distance/temperature unit system ("imperial" default, or "metric"), for non-Compose
- * callers that need it as a one-shot read rather than the [appearance] flow -- e.g.
- */
+/** The unit system ("imperial" default, or "metric"), as a one-shot read for non-Compose callers. */
 suspend fun SettingsStore.unitSystem(): String =
     context.settingsDataStore.data.first()[SettingsStore.Keys.UNIT_SYSTEM] ?: "imperial"
 

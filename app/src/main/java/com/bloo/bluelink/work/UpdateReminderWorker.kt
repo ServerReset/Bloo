@@ -11,28 +11,13 @@ import com.bloo.bluelink.update.UpdateChecker
 import java.util.concurrent.TimeUnit
 
 /**
- * The "Remind me" follow-up on the update tile. [snoozeUpdate] hides the tile and
- * sets an UpdateChecker snooze (so it doesn't re-surface on every refresh in the
- * meantime); this worker fires ~1 day later to close that loop:
- *
- * 1. Clears the snooze (setSnoozeUntil(0)) so the next in-app / periodic update
- *    check surfaces the tile again instead of short-circuiting to UpToDate.
- * 2. Does a forced check: if a newer build is (still) available, posts a reminder
- *    notification pointing the user back into the app. If the user already updated
- *    in the interim, the check reports UpToDate and NO notification is posted -
- *    so we never nag about a build that's already installed.
- *
- * One-time, delayed work (not periodic): "Remind me" is a single deferral, not a
- * recurring schedule. Enqueued as unique work with REPLACE so tapping "Remind me"
- * again just resets the 1-day timer rather than stacking multiple reminders.
+ * The "Remind me" follow-up on the update tile, ~1 day after [snoozeUpdate]: clears the snooze and,
+ * if a newer build is still available, posts a reminder. One-time work with REPLACE, so another tap resets the timer.
  */
 class UpdateReminderWorker(context: Context, params: WorkerParameters) : BlooWorker(context, params) {
     override suspend fun run(): Result {
         val ctx = applicationContext
-        // Clear the snooze first so the check below (and every later check) can surface the
-        // tile again -- this is the "bring the update thing back" half, and an active snooze
-        // short-circuits checkPhone even when forced, so clearing it is also what lets this
-        // check reach the network at all.
+        // Clear the snooze first: it short-circuits checkPhone even when forced.
         UpdateStore(ctx).setSnoozeUntil(0L)
         // Force past the 1-minute debounce.
         val result = UpdateChecker.checkPhone(ctx, force = true)

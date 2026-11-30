@@ -1,11 +1,8 @@
 package com.bloo.bluelink.data
 
 /**
- * What differs between the three Europe brands on their shared CCAPI backend: the app identity the Stamp header is built from, the
- * sign-in hosts, and the OneApp / CCI client the sign-in presents. Everything else about Europe (the endpoints, the CCS2 status, the
- * commands) is the same for all three, which is why one [EuApi] serves them.
- *
- * Values from hyundai_kia_connect_api KiaUvoApiEU.py (its per-brand block in `__init__`), the reference [EuApi] was ported from.
+ * What differs between the Europe brands on shared CCAPI: Stamp identity, sign-in hosts, and the OneApp/CCI client.
+ * Values from hyundai_kia_connect_api KiaUvoApiEU.py's per-brand `__init__` block.
  */
 data class EuBrandConfig(
     /** The CCAPI application id, sent as `ccsp-application-id` and folded into the Stamp. */
@@ -23,10 +20,7 @@ data class EuBrandConfig(
     val cciClientName: String,
     val cciClientOsVersion: String,
     val cciNotificationProvider: String,
-    /**
-     * Whether a connector-fastening state of 0 means the cable is out. True for Hyundai, whose CCS2 profile tracks the cable with it;
-     * Kia and Genesis read 0 for a plugged, idle connector as well, so there 0 is "unknown", not "unplugged".
-     */
+    /** Whether fastening state 0 means unplugged: true for Hyundai; Kia/Genesis also read 0 when plugged and idle. */
     val fasteningZeroMeansUnplugged: Boolean,
     /** The brand as the OneApp names itself in `X-Brand` and `client-name` ("Hyundai" -> "HyundaiEU"). */
     val oneAppBrand: String,

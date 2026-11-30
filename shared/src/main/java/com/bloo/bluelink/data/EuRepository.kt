@@ -3,11 +3,7 @@ package com.bloo.bluelink.data
 import com.bloo.bluelink.rethrowIfCancellation
 import com.bloo.bluelink.suspendRunCatching
 
-/**
- * [VehicleRepository] for Hyundai Bluelink Europe (CCAPI / CCS2), served by [EuApi]. The shared account, control-token and session plumbing is
- * in [ControlledAccountRepository]. A dead session is first refreshed with the stored refresh token and, failing that, renewed by replaying
- * the password login (Europe has no OTP step, so this is a clean single call).
- */
+/** [VehicleRepository] for Europe ([EuApi]); a dead session is refreshed, else renewed by replaying the password login (no OTP). */
 class EuRepository(
     private val api: EuApi,
     store: SessionStore,
@@ -17,10 +13,7 @@ class EuRepository(
 
     // --- Sign-in -------------------------------------------------------------
 
-    /**
-     * Europe sign-in: register the device (once, to obtain the stable ccsp-device-id all authenticated calls carry), then OAuth2 with the
-     * account email + password, and persist the session + credentials. No OTP.
-     */
+    /** Europe sign-in: register the device (for its stable ccsp-device-id), sign in, and persist session + credentials. */
     suspend fun login(username: String, password: String, pin: String) {
         val deviceId = store.load(brand)?.deviceId ?: api.register()
         val session = api.login(username.trim(), password, deviceId, pin.ifBlank { null })
@@ -58,8 +51,7 @@ class EuRepository(
     override suspend fun stopClimate(v: Vehicle) =
         withCommandAuth(v) { s, summary, token -> api.stopClimate(s, summary, token) }
 
-    // Charge targets authenticate with the access token (not the PIN control token), so this goes through withSession rather than
-    // withCommandAuth.
+    // Charge targets use the access token, not the PIN control token.
     override suspend fun setChargeTargets(v: Vehicle, acPercent: Int, dcPercent: Int) = withSession { s ->
         api.setChargeTargets(s, summaryFor(s, v), acPercent, dcPercent)
     }
@@ -75,8 +67,7 @@ class EuRepository(
     override fun SessionStore.Session.toSession() =
         EuSession(
             accessToken, refreshToken, deviceId ?: EuApi.newDeviceId(), pin,
-            // The OneApp/CCI token set a refresh needs. It used to be dropped here (and never saved below), so every
-            // token expiry fell through to a full password sign-in through the WAF-prone flow.
+            // Keep the CCI set a refresh needs, or every expiry falls back to a full password sign-in.
             cci = cci,
         )
 
@@ -85,10 +76,7 @@ class EuRepository(
     override suspend fun mintControlToken(s: EuSession, summary: EuVehicleSummary, pin: String): String =
         api.controlToken(s, pin)
 
-    /**
-     * Only a genuine token or device expiry (EuApi maps those to 401) triggers a silent refresh. A bare 403 or a business error like
-     * "Duplicate request" is terminal here - retrying it would just refresh or duplicate the command.
-     */
+    /** Only real expiry (EuApi maps it to 401) refreshes; a bare 403 or business error is terminal. */
     override fun isSessionFailure(e: BlueLinkException, session: SessionStore.Session): Boolean = e.code == 401
 
     /** Refreshes the token, falling back to a full re-login, and saves the result in place of the expired session. */

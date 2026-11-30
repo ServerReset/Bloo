@@ -11,16 +11,10 @@ import androidx.core.app.NotificationCompat
 /** How long a notice about something that happened stays in the shade untouched before the system takes it down. */
 const val NOTICE_CLEAR_AFTER_MS = 30 * 60 * 1000L
 
-/**
- * Has the system clear this notification on its own if the user has not swiped it away: a "your car locked" from this morning is
- * not news by lunch, and left in the shade it reads as the most recent one. The system does it, so it happens with the app closed.
- */
+/** Has the system time this notification out, so a stale "car locked" doesn't read as current (works with the app closed). */
 fun NotificationCompat.Builder.clearsAfterAWhile(): NotificationCompat.Builder = setTimeoutAfter(NOTICE_CLEAR_AFTER_MS)
 
-/**
- * Creates a notification channel only when it is missing. Channels are API 26+ and the app's minSdk
- * IS 26, so there is no version guard to make.
- */
+/** Creates a notification channel only when missing (minSdk 26, so no version guard). */
 fun ensureNotificationChannel(
     context: Context,
     id: String,
@@ -49,11 +43,7 @@ fun ensureNotificationChannel(
     )
 }
 
-/**
- * Posts the one notice allowed while the phone is sealed after a restart (sign in again), on its own
- * high-importance channel. [bigText] and [category] are optional extras. Failure to post is swallowed: a missing permission or
- * a revoked one must never crash the boot path.
- */
+/** Posts the one notice allowed while sealed after a restart; failures are swallowed so the boot path never crashes. */
 fun postSealedNotice(
     context: Context,
     channelId: String,
@@ -93,10 +83,7 @@ fun cancelNotice(context: Context, id: Int) {
     runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(id) }
 }
 
-/**
- * A notification channel created at most once per process. Channels persist across runs, so after the first call there is nothing left to
- * do: [ensure] runs its [create] the first time, and returns straight away every time after that.
- */
+/** A notification channel created at most once per process ([ensure] is a no-op after the first call). */
 class ChannelOnce {
     @Volatile private var done = false
 

@@ -1,13 +1,8 @@
 package com.bloo.bluelink.data
 
 /**
- * Turns a plain-language request ("stop it vibrating", "use kilometres", "make the text bigger")
- * into one of the app's settings and a value for it, with the model doing only the understanding and
- * this object doing every check. The model is shown a numbered list and may only answer `ID|value`:
- * the id must be in the list, and the value must be legal for that setting -- on/off for a switch, one
- * of its listed options for a picker, a number inside its bounds for a range. Anything else parses to
- * null, so a hallucinated setting or value cannot exist. Pure Kotlin, so the parsing is unit-tested
- * without a model.
+ * Turns a plain-language request into a setting and value: the model only answers `ID|value` from a numbered list, and
+ * this object validates both, so a hallucinated setting or value parses to null.
  */
 object AiSettingResolver {
     /** One choice of a picker: the stored [key] and the words a person would use for it. */

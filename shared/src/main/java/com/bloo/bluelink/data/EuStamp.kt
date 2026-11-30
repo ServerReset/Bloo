@@ -3,12 +3,8 @@ package com.bloo.bluelink.data
 import java.util.Base64
 
 /**
- * Generates the `Stamp` header every Hyundai/Kia CCAPI (Europe) request must
- * carry. The CCAPI rejects requests whose stamp it can't reproduce, so this is
- * required on device registration, sign-in, and every command.
- *
- * Algorithm - ported verbatim from the Apache-2.0 `hyundai_kia_connect_api`
- * reference (`KiaUvoApiEU._get_stamp`):
+ * The `Stamp` header every CCAPI (Europe) request must carry. Ported from the Apache-2.0 `hyundai_kia_connect_api`
+ * (`KiaUvoApiEU._get_stamp`):
  *
  * ```python
  * raw_data = f"{APP_ID}:{int(datetime.now().timestamp())}".encode()
@@ -21,11 +17,8 @@ import java.util.Base64
  *  - `zip` stops at the **shorter** of CFB / raw_data, so the XOR (and the
  *    output) is truncated to that length - the CFB is never repeated.
  *
- * [CFB]/[APP_ID] and the matching `clientSecret` in [Brand] are the Hyundai EU
- * values from that project's `KiaUvoApiEU.py`. They rotate when Hyundai ships a
- * new app build; if EU sign-in starts failing with a stamp error, refresh all
- * three from the same source - this is the single maintenance point, mirroring
- * how [Brand] already documents its rotatable `clientSecret` values.
+ * [CFB]/[APP_ID] and [Brand]'s `clientSecret` are from `KiaUvoApiEU.py` and rotate with app builds; on a stamp
+ * error, refresh all three from there.
  */
 object EuStamp {
     /** Hyundai EU CFB seed (base64) - pairs with [APP_ID]. */
@@ -34,12 +27,7 @@ object EuStamp {
     /** Hyundai EU ccsp-application-id the stamp is bound to. */
     const val APP_ID: String = "014d2225-8495-4735-812d-2616334fd15d"
 
-    /**
-     * Compute a stamp. [unixSeconds] must be the current wall-clock time in
-     * **seconds** (the server checks recency). [appId]/[cfbBase64] default to the
-     * shipped constants but are injectable so the pure algorithm can be
-     * unit-tested against fixed vectors.
-     */
+    /** Compute a stamp; [unixSeconds] is now in seconds (the server checks recency); constants injectable for tests. */
     fun generate(appId: String = APP_ID, cfbBase64: String = CFB, unixSeconds: Long): String {
         val cfb = Base64.getDecoder().decode(cfbBase64)
         val raw = "$appId:$unixSeconds".toByteArray()

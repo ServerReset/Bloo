@@ -104,10 +104,7 @@ internal class WatchAdbInstaller : AbsAdbConnectionManager(), WatchInstall {
                     }
                     onProgress(1f)
                     val bytes = buffer.readByteArray()
-                    // A ZIP/APK starts with "PK\u0003\u0004". If the asset URL served an HTML error or
-                    // login page (which OkHttp happily returns as 200), installing those bytes is what
-                    // produced INSTALL_PARSE_FAILED_NO_CERTIFICATES on the watch -- fail clearly here
-                    // instead.
+                    // An APK starts with "PK\u0003\u0004"; an HTML page served as 200 would fail obscurely on the watch.
                     check(
                         bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte(),
                     ) { "The download wasn't a valid watch app (got ${bytes.size} bytes)" }
@@ -124,10 +121,7 @@ internal class WatchAdbInstaller : AbsAdbConnectionManager(), WatchInstall {
      */
     override suspend fun install(apk: ByteArray): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            // Streaming a multi-MB APK over the watch's ADB pipe can break mid-write ("broken pipe")
-            // when the watch drops the shell early; the two install paths use different device code,
-            // so keep the stream's own error and always try the push -- which itself retries through
-            // a file -- before giving up.
+            // A streamed install can break mid-write; always try the push path before giving up.
             val streamed = runCatching { streamInstall(apk) }
             val streamReply = streamed.getOrDefault("")
             val reply = if (streamReply.contains("Success")) {
@@ -182,13 +176,8 @@ internal class WatchAdbInstaller : AbsAdbConnectionManager(), WatchInstall {
 
     companion object {
         /**
-         * The watch app's package name, which is deliberately the phone's OWN.
-         *
-         * The Wearable Data Layer only exposes a node to an app that shares its package name and
-         * signing certificate, so the watch is built with the same applicationId as this app (see
-         * wear/build.gradle.kts). Deriving it from this app's own id rather than writing it out means
-         * the two cannot drift apart again -- they did, and for that whole time the phone could not
-         * see the watch at all, while this launch silently targeted an app that was not there.
+         * The watch app's package, deliberately the phone's own: the Data Layer only connects apps sharing
+         * package and certificate. Derived, so the two can't drift.
          */
         val WATCH_PACKAGE = com.bloo.bluelink.BuildConfig.APPLICATION_ID
     }

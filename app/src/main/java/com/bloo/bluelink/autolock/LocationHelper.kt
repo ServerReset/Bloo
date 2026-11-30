@@ -27,10 +27,8 @@ object LocationHelper {
     fun hasPermission(context: Context): Boolean = context.hasLocationPermission()
 
     /**
-     * One best-effort current-location read: a fresh high-accuracy fix first, falling back to the
-     * provider's last known fix. Without the fallback a caller got null every time the fresh read
-     * timed out (which it does routinely indoors), so the map's "you are here" dot could just never
-     * appear even though a perfectly good recent fix was sitting there.
+     * One best-effort current-location read: a fresh high-accuracy fix, else the last known one (a
+     * fresh read routinely times out indoors).
      */
     suspend fun currentLocation(context: Context): android.location.Location? {
         if (!hasPermission(context)) return null
@@ -60,10 +58,8 @@ object LocationHelper {
      * A continuous stream of fused location fixes, for surfaces that want the device's own position
      * to track in real time (the car map's "you are here" dot, weather's distance-to-car).
      *
-     * IMPORTANT: with no location permission the flow CLOSES immediately (rather than idling open
-     * behind an `awaitClose`), so the collector's job COMPLETES. An idling-but-"active" job could
-     * never be replaced, which is exactly how the dot stayed dead forever after a permission that
-     * was granted outside the app's own dialog (see AppViewModel.ensureLiveDeviceLocation).
+     * With no permission the flow CLOSES at once, so the collector's job completes and can be
+     * replaced after a later grant (see AppViewModel.ensureLiveDeviceLocation).
      */
     fun liveUpdates(
         context: Context,

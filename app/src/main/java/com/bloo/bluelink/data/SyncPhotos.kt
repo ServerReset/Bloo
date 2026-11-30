@@ -17,11 +17,7 @@ import kotlinx.serialization.json.contentOrNull
  * JPEGs on the way out, write them back to `filesDir/cars/` on the way in.
  */
 internal object SyncPhotos {
-    /**
-     * Longest edge a synced photo is downscaled to before base64-embedding -- small enough that
-     * even several cars' photos keep the whole settings backup a reasonable size for repeated
-     * auto-sync uploads, still sharp enough for the hero card it's actually shown at.
-     */
+    /** Longest edge of a synced photo: keeps the backup small, still sharp on the hero card. */
     private const val SYNCED_PHOTO_MAX_DIM = 640
 
     /**
@@ -81,14 +77,9 @@ internal object SyncPhotos {
     /**
      * Writes any embedded per-car photos from a backup's "photos" object to local storage (same
      * `filesDir/cars/` directory the crop screen itself saves to), skipping any vin whose
-     * `img_$vin` key is in [protect] -- an automatic Drive merge must not clobber a photo changed
-     * locally since the last successful sync, same reasoning as the plain pref merge in
-     * [mergeSettingsJson].
+     * `img_$vin` key is in [protect], as in [mergeSettingsJson].
      */
-    // @OptIn: Coil's diskCache accessor is still @ExperimentalCoilApi. The call is a deliberate
-    // blanket clear() (see the comment at its call site), not an API we can avoid -- the annotation
-    // records that we knowingly depend on the experimental surface rather than suppressing it
-    // file-wide.
+    // @OptIn: Coil's diskCache accessor is still @ExperimentalCoilApi.
     @OptIn(coil.annotation.ExperimentalCoilApi::class)
     fun apply(context: Context, photos: JsonObject?, protect: Set<String> = emptySet()): Map<String, String> {
         if (photos == null) return emptyMap()
@@ -103,12 +94,7 @@ internal object SyncPhotos {
                 vin to file.absolutePath
             }.getOrNull()
         }.toMap()
-        // Every synced photo lands at the SAME fixed path across imports (deliberately -- see this
-        // function's own doc on why a fixed name beats a fresh timestamped one), which is exactly
-        // the shape Coil's default File-model cache key can't tell apart: a second import that
-        // overwrites car_$vin_synced.jpg with genuinely different bytes still hits whatever Coil
-        // already decoded and cached for that identical path, in-process, without ever reading the
-        // new file.
+        // Synced photos reuse a fixed path, which Coil's file cache key can't tell apart: clear its caches.
         if (result.isNotEmpty()) {
             runCatching {
                 val loader = context.imageLoader
@@ -120,12 +106,7 @@ internal object SyncPhotos {
     }
 }
 
-/**
- * `vin -> (file stamp, base64 JPEG)` memo for [SyncPhotos.encode]. Top-level rather than a field,
- * because [SettingsStore] is CONSTRUCTED AD HOC at a dozen call sites
- * (`SettingsStore(context).appearance.first()` and friends) -- an instance field would be a fresh
- * empty map on most of those calls and would cache nothing.
- */
+/** `vin -> (file stamp, base64 JPEG)` memo for [SyncPhotos.encode]; top-level since SettingsStore is built per call. */
 private val syncPhotoCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>()
 
 /**

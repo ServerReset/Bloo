@@ -46,12 +46,7 @@ fun SettingsStore.climatePresets(vin: String, p: Preferences): List<ClimatePrese
     return decodeJsonOr(climateJson, presetListSerializer, raw, emptyList())
 }
 
-/**
- * Insert-or-replace by id: the whole preset list is re-read, decoded, the matching entry (by
- * [ClimatePreset.id]) is replaced in place if found or appended if not, then the entire list is
- * re-encoded and written back as one JSON string - there's no partial-update of a single preset
- * within the stored JSON, the whole array is always rewritten.
- */
+/** Insert-or-replace by [ClimatePreset.id]; the whole list is rewritten. */
 suspend fun SettingsStore.saveClimatePreset(vin: String, preset: ClimatePreset) {
     val existing = climatePresets(vin).toMutableList()
     val idx = existing.indexOfFirst { it.id == preset.id }
@@ -127,10 +122,7 @@ suspend fun SettingsStore.setWeatherLocation(lat: Double?, lon: Double?, label: 
  */
 suspend fun SettingsStore.setWeatherFromDeviceLocation(preloaded: android.location.Location? = null): Boolean {
     val loc = preloaded ?: run {
-        // GetLastKnownLocation requires an active location grant; fail fast and explicitly instead
-        // of relying on the SecurityException throw inside the runCatching below to do the same
-        // thing. Keep the runCatching anyway -- TIME is revoked mid-call by the user sometimes, and
-        // a missed weather label must never crash a settings click.
+        // Fail fast without a grant; the runCatching below still covers a mid-call revoke.
         if (!context.hasPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)) return false
         suspendRunCatching {
             val lm = context.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
@@ -141,29 +133,19 @@ suspend fun SettingsStore.setWeatherFromDeviceLocation(preloaded: android.locati
             ).firstNotNullOfOrNull { p -> suspendRunCatching { lm.getLastKnownLocation(p) }.getOrNull() }
         }.getOrNull() ?: return false
     }
-    // @Suppress("DEPRECATION"): the sync Geocoder is Java-deprecated in favour of
-    // the API-33+ listener overload, but the sync form is the only one that
-    // exists on every supported API level (minSdk 26) without a second,
-    // listener-shaped implementation. The whole read is runCatching-wrapped.
+    // @Suppress("DEPRECATION"): the sync Geocoder is the only form on every API level from minSdk 26.
     @Suppress("DEPRECATION")
     val label = suspendRunCatching {
         android.location.Geocoder(context, java.util.Locale.getDefault())
             .getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.let { a ->
                 listOfNotNull(a.locality ?: a.subAdminArea, a.adminArea).distinct()
                     .joinToString(", ")
-                    // .ifBlank, because the `?: "My location"` below only catches a NULL geocode.
-                    // An Address whose locality, subAdminArea AND adminArea are all null --
-                    // offshore, or a sparse country -- makes joinToString return "", which is
-                    // non-null, so it sailed past the fallback and setWeatherLocation stored a
-                    // label of no label at all.
+                    // .ifBlank: an Address with no locality or area joins to "", which `?:` misses.
                     .ifBlank { "My location" }
             }
     }.getOrNull() ?: "My location"
     setWeatherLocation(loc.latitude, loc.longitude, label)
-    // Re-set AFTER setWeatherLocation, which unconditionally clears this flag (see its own doc) --
-    // this is the one call site that's allowed to turn it back on, marking the location as
-    // "following the device" so a later refresh (WeatherController.refreshDeviceLocationForWeather)
-    // knows to re-run this same fetch instead of leaving it frozen at this one fix.
+    // Re-set after setWeatherLocation clears it, so later refreshes keep following the device.
     editTracked { it[SettingsStore.Keys.WEATHER_FOLLOWS_DEVICE] = "true" }
     return true
 }

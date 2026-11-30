@@ -39,11 +39,7 @@ data class WatchCredentialBundle(
     )
 }
 
-/**
- * The sealed envelope that carries a [WatchCredentialBundle] from phone to watch. Hybrid
- * encryption: a fresh AES-256-GCM key encrypts the bundle, and that key is wrapped with RSA-OAEP to
- * a public key whose private half lives in the WATCH's Android Keystore and never leaves it.
- */
+/** Sealed [WatchCredentialBundle]: AES-256-GCM, its key wrapped with RSA-OAEP to a key held in the watch's Keystore. */
 object WatchCredentialTransfer {
     private const val VERSION: Byte = 1
     private const val IV_BYTES = 12
@@ -55,10 +51,7 @@ object WatchCredentialTransfer {
         "SHA-256", "MGF1", MGF1ParameterSpec.SHA1, PSource.PSpecified.DEFAULT,
     )
 
-    /**
-     * A short code derived from the watch's public key. The watch shows it and the phone asks the
-     * user to confirm they match, so credentials are only sent to the key the user is looking at.
-     */
+    /** A short code from the watch's public key, confirmed by the user on both devices before sending. */
     fun confirmationCode(publicKey: ByteArray): String {
         val d = MessageDigest.getInstance("SHA-256").digest(publicKey)
         val n = ((d[0].toInt() and 0xff) shl 16 or ((d[1].toInt() and 0xff) shl 8) or (d[2].toInt() and 0xff)) % 10_000
@@ -86,10 +79,7 @@ object WatchCredentialTransfer {
             .put(VERSION).putShort(wrapped.size.toShort()).put(wrapped).put(iv).put(body).array()
     }
 
-    /**
-     * Open an envelope with the watch's private key; null if it is not a valid envelope for that
-     * key.
-     */
+    /** Open an envelope with the watch's private key; null if invalid. */
     fun open(privateKey: PrivateKey, publicKeyBytes: ByteArray, envelope: ByteArray): WatchCredentialBundle? =
         runCatching {
             val buf = ByteBuffer.wrap(envelope)

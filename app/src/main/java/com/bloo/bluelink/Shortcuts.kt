@@ -44,10 +44,7 @@ object Shortcuts {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    /**
-     * Human-readable label for a shortcut command, used in the in-app shortcut picker UI (distinct
-     * from [label], which produces the actual OS-shown shortcut text).
-     */
+    /** Label for a shortcut command in the in-app picker (not the OS-shown [label]). */
     fun actionLabel(cmd: String): String = when (cmd) {
         "doors" -> "Lock / unlock"
         "climate" -> "Climate"
@@ -62,11 +59,7 @@ object Shortcuts {
         else -> name.take(10) to "Open $name"
     }
 
-    /**
-     * The stable shortcut id used both to identify a shortcut to the OS and as the key in the
-     * [enabled] set passed to [refresh] -- must stay in sync with the ids built inline in
-     * [carShortcut]/[oemShortcut] below.
-     */
+    /** The stable shortcut id, for the OS and [refresh]'s [enabled] set; must match [carShortcut]/[oemShortcut]. */
     private fun id(cmd: String, vin: String) = "${cmd}_$vin"
 
     /**
@@ -103,22 +96,13 @@ object Shortcuts {
         return shortcut(context, "${cmd}_${v.vin}", v.vin, cmd, short, long, icon)
     }
 
-    /**
-     * Builds the "Open the <brand> app" shortcut for whichever car happens to be first of its brand
-     * (see the `distinctBy { it.brand }` call site in [refresh]) -- the vin is just carried along
-     * for the intent extras; any car of that brand would do since this shortcut just opens the app,
-     * it doesn't act on that specific vehicle.
-     */
+    /** The "Open the <brand> app" shortcut, built from any car of that brand. */
     private fun oemShortcut(context: Context, v: Vehicle): ShortcutInfoCompat {
         val name = v.brand.links.appName
         return shortcut(context, "bluelink_${v.brand.name}", v.vin, "bluelink", name, "Open the $name app", R.drawable.ic_shortcut_car)
     }
 
-    /**
-     * Common shortcut-building plumbing: wraps vin+cmd into the same [ACTION] intent
-     * [MainActivity.handleShortcutIntent] parses, then assembles the OS-facing [ShortcutInfoCompat]
-     * (labels, icon, and that intent) that actually gets registered.
-     */
+    /** Wraps vin+cmd into the [ACTION] intent [MainActivity.handleShortcutIntent] parses, as a [ShortcutInfoCompat]. */
     private fun shortcut(
         context: Context,
         id: String,

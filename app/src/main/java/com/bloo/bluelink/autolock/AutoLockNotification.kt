@@ -17,8 +17,7 @@ object AutoLockNotification {
     internal const val CHANNEL_ID = "bloo_autolock"
 
     /**
-     * The countdown before a lock, on a channel that is heard. It is the person's one chance to stop the car locking with someone
-     * still beside it, and on the quiet channel it made no sound at all. It sounds once, as the countdown starts, not every second.
+     * The countdown before a lock, on a channel that is heard: the person's one chance to stop it. It sounds once, as it starts.
      */
     internal const val COUNTDOWN_CHANNEL_ID = "bloo_autolock_countdown"
 

@@ -31,17 +31,11 @@ object CarAction {
     const val CHARGE_ON = CarCommandIds.CHARGE_ON
     const val CHARGE_OFF = CarCommandIds.CHARGE_OFF
 
-    /**
-     * Flash the hazard lights, or flash + sound the horn. Hyundai/Genesis only (see
-     * Vehicle.supportsHornLights) -- Kia's US API has neither.
-     */
+    /** Flash the hazards, or flash + horn. Hyundai/Genesis only (Vehicle.supportsHornLights). */
     const val FLASH_LIGHTS = "flash_lights"
     const val HORN_AND_LIGHTS = "horn_and_lights"
 
-    /**
-     * Start climate at the temperature the weather at the car calls for (see [smartClimateTargetF]); a second press while
-     * it is running stops it. Needs the car's location and a weather reading, so it fails plainly without them.
-     */
+    /** Start climate at the weather's target ([smartClimateTargetF]), or stop it if running; needs location and weather. */
     const val CLIMATE_SMART = CarCommandIds.CLIMATE_SMART
 
     /** Apply the AC/DC charge-limit targets in [CarCommand.acLimit]/[CarCommand.dcLimit]. */
@@ -56,11 +50,7 @@ object CarAction {
 data class CarCommand(
     val vin: String,
     val action: String,
-    /**
-     * Climate settings to use for [CarAction.CLIMATE_ON]/[CarAction.TOGGLE_CLIMATE]. Seats are
-     * [SeatLevel.apiValue] ints (0 = off) so the format stays flat. [steeringWheelHeat] is likewise
-     * [WheelHeatLevel.apiValue].
-     */
+    /** Climate settings for CLIMATE_ON/TOGGLE_CLIMATE; seats and wheel are flat apiValue ints (0 = off). */
     val tempF: Int = DEFAULT_CLIMATE_TEMP_F,
     val durationMinutes: Int = DEFAULT_CLIMATE_DURATION_MIN,
     val defrost: Boolean = false,

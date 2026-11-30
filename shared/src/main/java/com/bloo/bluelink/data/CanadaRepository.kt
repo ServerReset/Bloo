@@ -10,10 +10,7 @@ class CanadaRepository(
     brand: Brand,
     private val credentialStore: CredentialStore,
 ) : ControlledAccountRepository<CanadaSession, CanadaVehicleSummary>(store, brand) {
-    /**
-     * Device id + pending OTP state carried between the password step and the OTP steps (mirrors
-     * KiaRepository's pendingDeviceId).
-     */
+    /** Device id + pending OTP state carried between the password and OTP steps. */
     private var pendingDeviceId: String? = null
     private var pendingOtpKey: String? = null
 
@@ -157,10 +154,7 @@ class CanadaRepository(
     /** A 401 or 403 means the Canada session has expired. */
     override fun isSessionFailure(e: BlueLinkException, session: SessionStore.Session): Boolean = e.isUnauthorized()
 
-    /**
-     * A fresh session from the stored credentials, saved in place of the expired one. The control tokens were minted for the dead session,
-     * so they go too.
-     */
+    /** A fresh session from the stored credentials, replacing the expired one (and its control tokens). */
     override suspend fun renewSession(stored: SessionStore.Session, e: BlueLinkException): CanadaSession {
         val creds = credentialStore.load(brand)
             ?: throw BlueLinkException("Session expired - please sign in again", code = e.code)

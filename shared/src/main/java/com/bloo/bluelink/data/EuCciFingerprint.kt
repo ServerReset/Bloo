@@ -9,9 +9,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
- * The X-Fingerprint signature the Europe sign-in servers have required since mid-October 2026 (GitHub issue #11): every POST to
- * cci-api-eu.<brand>.com/auth/... carries an HMAC-SHA256 over the OneApp's identity headers, the timestamp and the body. An
- * unsigned call is refused, which is the "HTTP 400 [POST /domain/api/v1/auth/token]" Europe sign-in had been failing with.
+ * The X-Fingerprint signature Europe sign-in requires (issue #11): every POST to cci-api-eu.<brand>.com/auth/... carries an
+ * HMAC-SHA256 over the OneApp identity headers, timestamp and body; unsigned calls get HTTP 400.
  *
  * Ported from hyundai_kia_connect_api cci_fingerprint.py / cci_auth.py:
  *  - key     = client-id + client-name + client-version + client-os-code + the brand's three constants

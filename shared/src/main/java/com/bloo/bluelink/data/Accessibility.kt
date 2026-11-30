@@ -1,12 +1,8 @@
 package com.bloo.bluelink.data
 
 /**
- * The accessibility suite, decided in one place. Every accessibility choice the app reads comes out of [resolveAccessibility]: the
- * user's own switches, what Android's Accessibility settings ask for, and what Battery Saver overrides. A setting that is held at a
- * value other than the one the user chose comes back with its [OverrideReason], so the Settings card can grey it out and say why.
- *
- * Pure Kotlin, so it is tested without a device (see AccessibilityTest). Nothing here reads the system: the caller gathers
- * [AccessibilityDevice] once and passes it in.
+ * The accessibility suite, decided in [resolveAccessibility] from the user's switches, Android's settings and Battery Saver;
+ * an overridden setting carries its [OverrideReason]. Pure: the caller passes [AccessibilityDevice] in.
  */
 
 /** Why a setting is held at a value other than the one the user chose. */
@@ -53,14 +49,8 @@ data class AccessibilityResolved(
 }
 
 /**
- * The one rule set. In order of precedence:
- *
- * 1. Android's "Remove animations" wins outright: reduce motion is on and locked.
- * 2. Battery Saver comes next: reduce motion is on and locked. Its own choice is kept, so it comes back as the user left it when
- *    Battery Saver goes off.
- * 3. Otherwise the switch is the user's choice.
- *
- * Keyboard shortcuts are never overridden: a keyboard does not drain the battery, and it is what a desktop user relies on.
+ * Precedence: "Remove animations", then Battery Saver, lock reduce motion on (the user's choice is kept for later);
+ * otherwise the user's switch. Keyboard shortcuts are never overridden.
  */
 fun resolveAccessibility(choices: AccessibilityChoices, device: AccessibilityDevice): AccessibilityResolved {
     val reduceMotion = when {

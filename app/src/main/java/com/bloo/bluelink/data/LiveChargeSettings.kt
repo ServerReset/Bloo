@@ -14,13 +14,7 @@ import com.bloo.bluelink.ui.tryStart
  * stays readable.
  */
 
-/**
- * Deep-links to the OS page for this app's Live Updates permission --
- * `Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS`
- * (`"android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS"`), which takes the target package via
- * `EXTRA_APP_PACKAGE` (an extra, NOT a `package:` URI -- that's the older per-app-settings
- * convention this action doesn't use).
- */
+/** Deep-links to this app's Live Updates permission page; takes the package via `EXTRA_APP_PACKAGE`, not a URI. */
 fun LiveCharge.openLiveUpdateSettings(context: Context) {
     if (Build.VERSION.SDK_INT >= 36) {
         val intent = Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS").apply {
@@ -37,31 +31,22 @@ fun LiveCharge.openLiveUpdateSettings(context: Context) {
     context.tryStart(fallback)
 }
 
-/**
- * Deep-links to the OS Developer options screen --
- * `Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS`.
- */
+/** Deep-links to the OS Developer options screen. */
 fun LiveCharge.openDeveloperOptions(context: Context) {
     val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     context.tryStart(intent)
 }
 
-/**
- * Whether the OS will currently let Bloo run its background work (AlertWorker's 30-minute poll, and
- * the 5-minute chain this poll kicks off once it finds a car charging) on schedule -- the standard
- * Android "battery optimization" exemption, `PowerManager.isIgnoringBatteryOptimizations`.
- */
+/** Whether Bloo is exempt from battery optimization, so its background polls run on schedule. */
 fun LiveCharge.isBackgroundUnrestricted(context: Context): Boolean {
     val pm = context.getSystemService(android.os.PowerManager::class.java) ?: return true
     return pm.isIgnoringBatteryOptimizations(context.packageName)
 }
 
 /**
- * Requests the standard Android battery-optimization exemption. The sideload build asks directly --
- * `Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, a system "Allow" dialog rather than a settings page the user has to find the
- * right toggle on. The Play build does not declare the permission that dialog needs (Google Play restricts it), so it opens the battery
- * optimization settings page, which is also where the sideload build falls back to when the direct request is refused.
+ * Requests the battery-optimization exemption: the sideload build shows the system "Allow" dialog; the
+ * Play build (which can't declare that permission) and a refused request open the settings page.
  */
 // @SuppressLint("BatteryLife"): lint flags ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS as a Play policy risk. Only the sideload build
 // sends it, and AutoLock cannot work from a Doze-suspended process: its whole job is reacting to leaving the car.

@@ -19,25 +19,12 @@ import com.bloo.bluelink.Shortcuts
 import com.bloo.bluelink.data.postBuilt
 
 /**
- * The lasting notification AutoLock posts when it ACTS: "Locked <car>" after a real lock, or
- * "Would have locked <car>" in dry-run. Distinct from [AutoLockNotification]'s in-flight
- * progress notification, which is low-importance, silent, and torn down a few seconds after
- * the evaluation ends -- that one is a live status readout, this one is the record of what
- * happened, and it is the only feedback a dry-run user gets at all.
- *
- * Its own channel, with its own sound: the car-door-lock clip in `res/raw`, so an AutoLock
- * event is recognisable by ear without looking at the phone. That channel is deliberately
- * separate from the in-flight one so the user can silence the running commentary without
- * silencing the outcome (and vice versa), and separate from car alerts/events so "my car
- * locked itself" never rides the same channel as "your door is open".
+ * The lasting notification AutoLock posts when it ACTS ("Locked" or, in dry-run, "Would have
+ * locked"), unlike [AutoLockNotification]'s in-flight progress. Its own channel and lock sound, so
+ * it can be silenced separately from progress and car alerts.
  */
 object AutoLockEventNotifier {
-    /**
-     * Versioned: a notification channel's sound and importance are fixed when the channel is
-     * first created -- Android silently ignores any later change to an existing channel -- so
-     * changing the clip or the importance for EXISTING installs requires a new id. The suffix
-     * is what makes that possible without asking the user to clear app data.
-     */
+    /** Versioned: Android ignores sound/importance changes to an existing channel, so a change needs a new id. */
     private const val CHANNEL_ID = "bloo_autolock_events_v1"
 
     private val channel = ChannelOnce()
@@ -62,24 +49,14 @@ object AutoLockEventNotifier {
      *  with the in-flight notification (0x41...) or with the per-alert ids. */
     fun notificationId(vin: String): Int = 0x42_0000 or (vin.hashCode() and 0xFFFF)
 
-    /**
-     * Posts the outcome for [vin]. [dryRun] changes the wording AND the promise being made:
-     * a dry-run notification must not read like something happened to the car, because
-     * nothing did.
-     */
+    /** Posts the outcome for [vin]; a [dryRun] notice must not read as if anything happened to the car. */
     fun notifyLocked(context: Context, vin: String, carName: String, dryRun: Boolean) {
-        // Same three-way permission gate every other notification path uses (runtime grant,
-        // notifications enabled, channel not blocked). Without it a user who has blocked this
-        // channel would still see the in-flight notification's own teardown happen, which
-        // reads as a glitch.
+        // The usual three-way permission gate (grant, app enabled, channel not blocked).
         if (!Notifications.hasPermission(context, CHANNEL_ID)) return
         ensureChannel(context)
 
         val title = if (dryRun) "Would have locked $carName" else "Locked $carName"
-        // Both wordings name the COMMAND explicitly: a real lock says the lock command was
-        // sent, and testing mode says it WOULD have been sent (and that nothing was). Reported
-        // directly -- the outcome notification should say what AutoLock actually did with the
-        // car, not just the resulting state.
+        // Both wordings name the command: sent, or would have been sent (and nothing was).
         val text = if (dryRun) {
             "Testing mode: AutoLock would have sent the lock command, but nothing was sent."
         } else {
@@ -91,9 +68,6 @@ object AutoLockEventNotifier {
         val builder = Notifications.baseBuilder(context, CHANNEL_ID, title, text)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            // Said outright: shown on a paired watch as well as the phone (Wear OS bridges every notification that is not
-            // local-only), so "my car locked itself" reaches the wrist. The watch's own AutoLock raises the same kind of
-            // alert for itself (WearNotifier.autoLockResult), under the one "Auto lock" switch both devices share.
             // On the watch as its own alert when it has Bloo (see WatchAlerts), else bridged.
             .setLocalOnly(WatchAlerts.sendsToWatch(context))
             // So an old "locked" is not mistaken for the latest one.

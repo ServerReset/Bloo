@@ -44,7 +44,8 @@ data class AutoLockEvalState(
 )
 
 /**
- * Single source of truth for AutoLock evaluations, one per VIN so two cars never race. Reads
+ * Single source of truth for AutoLock evaluations, one per VIN so two cars never race. Ported from
+ * i5-AutoLock (github.com/Vel-San/i5-AutoLock). Reads
  * status via [repositoryFor]/[BlueLinkGate] and locks via [runCarCommand], the path every surface uses.
  */
 object AutoLockController {

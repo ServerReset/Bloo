@@ -7,22 +7,9 @@ import com.bloo.bluelink.data.privatePrefs
 /**
  * A synchronous answer to "is this Bluetooth address one of our cars, and which one?".
  *
- * The manifest [AutoLockBluetoothReceiver] fires for EVERY Bluetooth device the phone sees -- and it
- * runs in a process that may have been cold-started for that one event. It has two needs the DataStore
- * cannot serve:
- *
- *  - **Synchronous.** The trigger starts the progress service, and Android's exemption for starting a
- *    foreground service from the background is tied to the app still PROCESSING the Bluetooth
- *    broadcast. Waiting on a DataStore read means the broadcast is over by the time
- *    `startForegroundService()` is called, which is the difference between the watcher notification
- *    appearing and not appearing at all.
- *  - **Cheap.** A pair of earbuds connecting is not a reason to load and parse the settings file.
- *
- * So the address -> VIN map is mirrored into plain SharedPreferences, written whenever the config that
- * owns it changes ([write], from the Settings writes and from the watcher's own recovery on every
- * foreground). The DataStore config stays authoritative: this is only ever used to decide whether the
- * expensive work is worth doing, and a stale mirror can only ever mean "skip", never "act on the wrong
- * car", because the VIN it returns is what the evaluation then re-reads the real config for.
+ * A SharedPreferences mirror of address -> VIN for [AutoLockBluetoothReceiver]: synchronous, since the
+ * background FGS-start exemption lasts only while the broadcast is processed, and cheap, since it fires
+ * for every device. DataStore stays authoritative; a stale mirror can only mean "skip".
  */
 object AutoLockAddresses {
     private const val PREFS = "bloo_autolock_addresses"

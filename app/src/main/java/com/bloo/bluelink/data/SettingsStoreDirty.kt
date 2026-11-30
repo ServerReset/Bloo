@@ -13,11 +13,8 @@ import kotlinx.coroutines.flow.map
 // --- Drive-sync dirty tracking: the portable keys this device changed since its last sync ---
 
 /**
- * Wraps a settings mutation to record which preference keys it actually changed into the
- * "dirty" set - the keys this device has touched locally since its own last successful Drive
- * sync. [performMainToMainSync] protects these from being overwritten by an incoming remote
- * file, so a local edit that hasn't been uploaded yet is never silently lost (field-level merge
- * instead of one whole-file last-write-wins).
+ * Wraps a settings mutation, recording the keys it changed in the "dirty" set, which
+ * [performMainToMainSync] protects so an un-uploaded local edit is never lost.
  */
 internal suspend fun SettingsStore.editTracked(mutate: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
     context.settingsDataStore.edit { prefs ->
@@ -30,13 +27,7 @@ internal suspend fun SettingsStore.editTracked(mutate: (androidx.datastore.prefe
         val afterNames = HashSet<String>(after.size)
         after.keys.forEach { afterNames += it.name }
         before.keys.forEach { k -> if (k.name !in afterNames) touched += k.name }
-        // Strip BOTH the exact device-local keys AND the per-VIN device-local prefixes (see
-        // SyncMerge.DEVICE_LOCAL_PREFIXES for the list -- naming them here just meant this
-        // comment fell behind it), matching what the export/hash already exclude via
-        // isDeviceLocal - otherwise those transient runtime stamps land in the dirty set and
-        // every alert/tile tick fires a redundant full Drive round-trip (the hash is unchanged,
-        // so no data corrupts, but it's needless background I/O the prefix design meant to
-        // stop).
+        // Device-local keys and prefixes never go dirty, or every alert tick would trigger a Drive round-trip.
         touched.removeAll { SyncMerge.isDeviceLocal(it) }
         if (touched.isNotEmpty()) {
             val dirtyKey = stringPreferencesKey(PrefKeys.SYNC_DIRTY_KEYS)
@@ -76,12 +67,7 @@ val SettingsStore.dirtyKeysFlow: Flow<Set<String>> get() = context.settingsDataS
     // and this re-fires after every tracked write, including the one a car swipe makes.
     .flowOn(kotlinx.coroutines.Dispatchers.Default)
 
-/**
- * Clear [keys] from the dirty set via set-difference, leaving any key marked dirty after the
- * calling upload's body was snapshotted still pending. Done inside a single edit{} so a
- * concurrent [editTracked] can't race between our read and write; if nothing dirty remains the
- * key is removed entirely.
- */
+/** Clears [keys] from the dirty set in one edit, leaving keys dirtied after the upload's snapshot. */
 internal suspend fun SettingsStore.clearDirtyKeys(keys: Set<String>) {
     context.settingsDataStore.edit { prefs ->
         val dirtyKey = stringPreferencesKey(PrefKeys.SYNC_DIRTY_KEYS)

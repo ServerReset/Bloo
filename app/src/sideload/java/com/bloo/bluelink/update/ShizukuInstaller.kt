@@ -22,20 +22,11 @@ import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
 
 /**
- * Optional silent APK install via Shizuku (local ADB / root), used by the self-update
- * flow when the user opts in AND Shizuku is running. It drives a real
- * [PackageInstaller] session through the privileged Shizuku identity - the "clean
- * route" the official Shizuku demo uses: wrap the framework "package" binder in
- * [ShizukuBinderWrapper] so calls execute in the shell/root server, reach the hidden
- * [IPackageInstaller], and build the SDK [PackageInstaller]/[PackageInstaller.Session]
- * wrappers via reflected @hide constructors (the hidden framework AIDL types are
- * supplied by the :hidden-api-stub compileOnly module; [rikka.hidden]/HiddenApiBypass
- * lifts the runtime non-SDK block on the reflected constructors, done once at app
- * start in MainActivity).
+ * Optional silent APK install via Shizuku: a real [PackageInstaller] session through the
+ * [ShizukuBinderWrapper]-wrapped "package" binder, with the SDK wrappers built via reflected @hide
+ * constructors (types from :hidden-api-stub; HiddenApiBypass lifts the non-SDK block first).
  *
- * Everything is wrapped so a missing/dead Shizuku binder never crashes - callers fall
- * back to the normal system-installer intent on [Result.failure]. minSdk is 26 (O), so
- * only the S+ and O+ [PackageInstaller] constructors are needed (no legacy branch).
+ * Never crashes on a dead binder: callers fall back to the system installer on [Result.failure].
  */
 object ShizukuInstaller : ShizukuInstall {
 
@@ -54,18 +45,9 @@ object ShizukuInstaller : ShizukuInstall {
     }
 
     /**
-     * Called when the user opts INTO seamless install: prompt for the Shizuku
-     * permission now (unless already granted). This is also what makes Bloo appear in
-     * the Shizuku manager's authorized-apps list - an app only shows up there once it
-     * has actually requested permission while the binder was alive; merely declaring
-     * the provider isn't enough.
-     *
-     * If the binder isn't received yet (Shizuku installed but service just started, or
-     * not started), a request now would throw, so we register a STICKY binder-received
-     * listener that fires immediately if the binder is already up, else once it arrives
-     * - then requests once and removes itself. Returns true if Shizuku is installed
-     * enough to have requested/queued a request; false if not installed at all (so the
-     * caller can tell the user to install/start Shizuku). Fully guarded - never throws.
+     * On opting in: requests the Shizuku permission (which also lists Bloo in Shizuku's manager). With
+     * no binder yet, a sticky binder-received listener requests once it arrives. False if Shizuku
+     * isn't installed. Never throws.
      */
     override fun requestPermissionOnEnable(requestCode: Int): Boolean = runCatching {
         if (hasPermission()) return@runCatching true
@@ -94,17 +76,11 @@ object ShizukuInstaller : ShizukuInstall {
     }.getOrDefault(false)
 
     /**
-     * Install [apk] silently. Blocking (awaits the commit result on a latch) - call
-     * off the main thread. Returns [Result.failure] on any error so the caller can
-     * fall back to the tap-through system installer.
-     *
-     * [callerPackageName] is this app's package; used as the installer package only
-     * when Shizuku runs as root (uid 0). Under ADB (uid 2000) the installer must be a
-     * package that uid owns, so "com.android.shell" is used (matches the Shizuku demo).
+     * Install [apk] silently; blocking, so call off main. [callerPackageName] is the installer only
+     * as root; under ADB (uid 2000) it must be "com.android.shell".
      */
     override fun installApk(apk: File, callerPackageName: String): Result<Unit> = runCatching {
-        // Lift the runtime non-SDK block before reflecting into PackageInstaller. It used to happen at
-        // app startup; it is only needed here, and only this build needs it at all.
+        // Lift the runtime non-SDK block before reflecting into PackageInstaller; only needed here.
         runCatching { org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("") }
         require(apk.exists() && apk.length() > 0) { "APK missing or empty: ${apk.path}" }
 
@@ -127,12 +103,7 @@ object ShizukuInstaller : ShizukuInstall {
         // replace-existing is what makes "update over the installed build" work.
         orInstallFlags(params, 0x00000002 or 0x00000004)
 
-        // Allocate the system-side session up front; everything after (openSession,
-        // write, commit) is inside a try that ABANDONS the session on any failure -
-        // Session.close() alone does NOT abandon, so failed attempts would otherwise
-        // accumulate orphaned sessions against the per-uid cap and eventually break
-        // silent install until reboot. session is nullable so the finally only closes
-        // if the wrapper was actually built (openSession/reflection can throw first).
+        // Any failure ABANDONS the session: close() alone doesn't, and orphans hit the per-uid cap.
         val sessionId = pi.createSession(params)
         var session: PackageInstaller.Session? = null
         try {
@@ -177,11 +148,7 @@ object ShizukuInstaller : ShizukuInstall {
                 .getConstructor(IIntentSender::class.java)
                 .newInstance(adaptor)
             session.commit(intentSender)
-            // Bounded wait: commit() returns immediately and the result is delivered
-            // asynchronously into our IIntentSender. If the Shizuku/system server dies
-            // after commit (or the install stalls), send() never fires - an unbounded
-            // await() would hang this IO thread forever AND starve the caller's
-            // fallback. Time out → throw → Result.failure → system-installer fallback.
+            // Bounded: if the server dies after commit, the result never arrives; timing out reaches the fallback.
             val delivered = latch.await(120, TimeUnit.SECONDS)
             if (!delivered) throw IllegalStateException("Shizuku install timed out awaiting commit result")
 

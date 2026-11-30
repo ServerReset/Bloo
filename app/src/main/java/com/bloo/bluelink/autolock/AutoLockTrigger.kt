@@ -8,21 +8,11 @@ import com.bloo.bluelink.data.AppLog
  * manifest [AutoLockBluetoothReceiver], the watcher service's own dynamic receiver, and the
  * debug-only trigger.
  *
- * Rebased onto the i5-AutoLock reference (github.com/Vel-San/i5-AutoLock), which simply runs
- * its evaluation in-process: the controller owns its own coroutine scope, so the Bluetooth
- * broadcast that just fired the receiver is all it needs to start. This app had grown a whole
- * second "alarm + persisted pending record" fallback for the case where the OS refuses a
- * background foreground-service start -- and that fallback (not the evaluation itself) is what
- * broke. The reference never needed it, so it is gone: the trigger just starts the controller.
+ * As in the i5-AutoLock reference, the evaluation runs in-process in the controller's own scope. The foreground service is started
+ * best-effort, only for the progress notification; a blocked background start is harmless.
  *
- * The foreground service is still started BEST-EFFORT, purely so the progress notification can
- * show. A blocked background start (the norm on Android 12+) is expected and harmless now that
- * nothing depends on it -- the evaluation is already running in this process.
- *
- * Both calls are SYNCHRONOUS and do no I/O of their own: the manifest receiver runs this inside
- * `onReceive` so the background-start exemption still applies (see its own doc). Neither needs the
- * car's config -- the controller re-reads it at the start of its evaluation, so there is nothing here
- * that can go stale.
+ * Both calls are SYNCHRONOUS with no I/O, so the receiver's background-start exemption still
+ * applies; the controller re-reads the config itself.
  */
 internal object AutoLockTrigger {
     /** A car's Bluetooth just disconnected: start an evaluation. */

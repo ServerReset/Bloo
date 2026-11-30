@@ -23,12 +23,7 @@ data class DeviceState(
     val manualLean: Boolean = false,
 )
 
-/**
- * EVERYTHING that changes when the device is short on power or heat, in one place. Nothing else in
- * the app reads Battery Saver (or the thermal state) directly: visuals, animation, sensors,
- * background polling, prefetching and the AI all ask this policy, so a switch in Quick Settings
- * changes them all at once and they can never disagree.
- */
+/** Everything that changes when short on power or heat; nothing else reads Battery Saver or thermal state directly. */
 data class PowerPolicy(
     /** The system Battery Saver switch, as the device reports it. */
     val batterySaver: Boolean,
@@ -125,8 +120,7 @@ object DeviceStatus {
         val changed = s != _state.value
         _state.value = s
         _policy.value = PowerPolicy.of(s)
-        // Logged on every CHANGE, so the app's own log shows exactly why it went lean (and what the
-        // device actually reported) instead of it looking like a phantom battery saver.
+        // Logged on change, so the log shows why the app went lean.
         if (changed) {
             AppLog.log("power: battery saver=${s.batterySaver} thermalThrottled=${s.thermalThrottled} manual=${s.manualLean} -> lean=${_policy.value.lean}")
         }
@@ -137,9 +131,7 @@ object DeviceStatus {
         val km = context.getSystemService(KeyguardManager::class.java)
         return DeviceState(
             batterySaver = pm?.isPowerSaveMode == true,
-            // CRITICAL or worse (4+ of 6), not SEVERE (3): many devices report SEVERE for an
-            // ordinary warm phone, which was making the app run lean (no blur, no motion, no text
-            // reveal) while the user had neither battery saver nor a genuinely hot device on.
+            // CRITICAL or worse, not SEVERE: many devices report SEVERE for an ordinary warm phone.
             thermalThrottled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 (pm?.currentThermalStatus ?: 0) >= PowerManager.THERMAL_STATUS_CRITICAL,
             deviceLocked = km?.isDeviceLocked == true,

@@ -54,7 +54,7 @@ internal fun Preferences.freshNote(now: Long = System.currentTimeMillis()): Stri
 
 /**
  * The controls a widget offers, in order: lock always, then climate, charge (only for a car with a battery) and the lights, as the
- * options choose. One rule for the widget, its size plan and the settings preview, which each used to work it out for themselves.
+ * options choose. One rule for the widget, its size plan and the settings preview.
  */
 internal fun widgetActionKeys(climate: Boolean, charge: Boolean, flash: Boolean, hasBattery: Boolean): List<String> = buildList {
     add(com.bloo.bluelink.data.CarAction.TOGGLE_LOCK)

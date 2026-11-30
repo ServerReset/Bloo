@@ -16,15 +16,9 @@ import kotlinx.coroutines.launch
 /**
  * Phone-side watch presence + the live snapshot push.
  *
- * [isWatchPaired] is what the Settings "under the phone" watch-lock option keys
- * off: the option only shows when there IS a paired watch, because there is nothing to lock
- * otherwise. Presence is the Data Layer's connected-node list, refreshed on start and on any
- * node change.
- *
- * [startSnapshotPush] mirrors every SnapshotStore write to the watch in real time by observing
- * the store's own payload flow -- one listener catches every writer (the ViewModel, the alert
- * and live-charge workers, the tile command runner) without each having to remember to push.
- * The push is a cheap no-op when no watch is paired, and the Data Layer coalesces/queues it.
+ * [isWatchPaired] (the Data Layer's connected nodes) gates the Settings watch-lock option.
+ * [startSnapshotPush] observes SnapshotStore's payload flow, so every writer is mirrored to the
+ * watch without having to remember to push; a no-op with no watch.
  */
 object WatchPresence {
     /** The watch currently connected to THIS phone over the Data Layer. */
@@ -97,12 +91,7 @@ object WatchPresence {
         }
     }
 
-    /**
-     * Advertise a newer WATCH build to any paired watch. A no-op when no watch is paired, so
-     * the update check never pays for a push nobody will read. [run] is the phone's newest
-     * [WorkflowRun]; its watch asset URL is what the watch offers to
-     * download.
-     */
+    /** Advertise a newer watch build from [run] to any paired watch; a no-op with none paired. */
     fun pushWatchUpdateAdvice(context: Context, run: WorkflowRun) {
         if (!_hasWatch.value) return
         val watchUrl = run.watchApkUrl ?: return

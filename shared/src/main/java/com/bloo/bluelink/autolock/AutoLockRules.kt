@@ -13,21 +13,14 @@ sealed interface LockDecision {
     data class Skip(val reason: String) : LockDecision
 }
 
-/**
- * Pure policy: should AutoLock attempt to lock, given this status? Ported from
- * i5-AutoLock's `LockPolicy`, onto Bloo's own [VehicleStatus] shape (`doorLock == true`
- * means locked here, matching the app's own lock command).
- */
+/** Pure policy: should AutoLock lock, given this status? Ported from i5-AutoLock's `LockPolicy`. */
 object LockPolicy {
     /**
-     * An open door or window does not stop the lock: a car locked around an open window is still better than one left unlocked.
-     * A lock state the car has not reported is locked too: locking is harmless on a locked car, and skipping left an unlocked one open.
-     * A running engine is the one thing that stops it: someone else may be driving the car the phone has just walked away from.
+     * Open doors/windows and an unreported lock state don't stop the lock (locking is harmless); only a running engine does,
+     * since someone else may be driving.
      */
     fun decide(status: VehicleStatus, departedAtMillis: Long? = null): LockDecision = when {
-        // The pre-lock check reads the server's cached status, which can be a report from before the drive ended: a "locked" from
-        // the morning, a "moving" from mid-drive (GitHub issue #15, "it believes the car is locked when it isn't"). A report from
-        // before the departure says nothing about the car now, so it cannot hold the lock back; locking a locked car is harmless.
+        // The cached status can predate the drive's end (issue #15), so a pre-departure report can't hold the lock back.
         departedAtMillis != null && !isCurrent(status, departedAtMillis) -> LockDecision.Lock
         status.doorLock == true -> LockDecision.Skip("Already locked")
         status.engine == true -> LockDecision.Skip("Engine running")
@@ -44,18 +37,12 @@ object LockPolicy {
         return at >= departedAtMillis - REPORT_SLACK_MS
     }
 
-    /**
-     * The same rule over the glance snapshots the watch holds: the cars an auto lock would lock, in order. One rule for both devices;
-     * the watch used to keep its own copy, which had drifted.
-     */
+    /** The same rule over the watch's snapshots: the cars an auto lock would lock, in order. */
     fun targets(vehicles: List<VehicleSnapshot>): List<String> =
         vehicles.filter { it.locked != true && it.engineOn != true && !it.isDriving }.map { it.vin }
 }
 
-/**
- * How a failed walk-away lock is retried: at most three attempts in all, 2.5 s and then 5 s apart. Not at all when retrying cannot help:
- * the same command already being sent by another path ([CarCommandResult.refused]), or the day's command limit being reached.
- */
+/** Walk-away lock retries: up to three attempts, 2.5 s then 5 s apart; none when [CarCommandResult.refused] or the daily limit is hit. */
 object LockRetry {
     const val MAX_ATTEMPTS = 3
 
@@ -72,11 +59,7 @@ object LockRetry {
     /** The server's "daily ... limit" wording (see AutoLockController.notifyLockFailed). */
     fun isLimit(message: String?): Boolean = message?.contains("limit", ignoreCase = true) == true
 
-    /**
-     * Runs [attempt] under this policy: again after 2.5 s and then 5 s while it fails in a way a retry can help, and returns the last
-     * result with how many attempts were made. A null result means "no answer"; [stopOnNull] ends the run there instead, for a caller
-     * whose null means the request was handed on (the watch relaying to the phone) rather than lost.
-     */
+    /** Runs [attempt] under this policy, returning the last result and attempt count; [stopOnNull] for callers whose null means "handed on". */
     suspend fun run(stopOnNull: Boolean = false, attempt: suspend () -> CarCommandResult?): Pair<CarCommandResult?, Int> {
         var result = attempt()
         var n = 1

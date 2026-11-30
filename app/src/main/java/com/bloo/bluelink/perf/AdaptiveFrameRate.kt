@@ -13,11 +13,8 @@ import com.bloo.bluelink.data.AppLog
 /**
  * Steps a high-refresh screen down to a steady 60 Hz while the app's frames cannot keep up with it, and back up once they can.
  *
- * The glass the cards are drawn with costs the GPU about 8-12 ms a frame while they move (seen in device logs). That fits a 60 Hz frame
- * (16.7 ms) with room to spare and overruns a 120 Hz one (8.3 ms), so on a 120 Hz phone nine frames in ten of a garage swipe missed
- * their deadline and the motion stuttered. Asking for 60 Hz while that is happening makes the same motion steady, without drawing the
- * glass any differently. Menus, text and anything light stay at the screen's full rate: the request is dropped a few seconds after the
- * last heavy frame.
+ * Moving glass costs the GPU ~8-12 ms a frame: fine at 60 Hz, a stutter at 120 Hz. Light content keeps
+ * the full rate: the request drops a few seconds after the last heavy frame.
  *
  * It only votes for a rate ([android.view.WindowManager.LayoutParams.preferredRefreshRate]); the system decides, and on screens that
  * cannot switch it changes nothing.

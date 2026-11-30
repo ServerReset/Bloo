@@ -28,7 +28,7 @@ import com.bloo.uicommon.content
  * Short-lived foreground service that runs while one or more AutoLock evaluations are in
  * flight. Starts when a car's Bluetooth disconnects, drives [AutoLockController], reflects
  * progress in a per-car notification, and stops itself once every evaluation it's tracking
- * has reached a terminal state.
+ * has reached a terminal state. Ported from i5-AutoLock's `AutoLockService`.
  *
  * State is per VIN: one Service instance handles every start, so a second car's evaluation
  * reaches the same instance and must not clobber the first's.

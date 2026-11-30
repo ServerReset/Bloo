@@ -1,6 +1,6 @@
 package com.bloo.bluelink.data
 
-// --- Appearance and display preference setters (extracted from SettingsStore) --
+// --- Appearance and display preference setters --
 
 suspend fun SettingsStore.setHapticsEnabled(value: Boolean) {
     putFlag(SettingsStore.Keys.HAPTICS, value)

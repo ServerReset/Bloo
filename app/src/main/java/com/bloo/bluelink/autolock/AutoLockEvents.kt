@@ -16,8 +16,8 @@ internal object AutoLockEvents {
 
     /**
      * Whether a new disconnect for a car should start an evaluation, given the one already in flight ([current], or null). The manifest
-     * receiver and the watcher's own receiver both see the same disconnect; the second used to cancel and restart the first, losing a
-     * walk it had already seen. A disconnect while one is still being judged is the same departure.
+     * receiver and the watcher's own receiver both see the same disconnect, and restarting would lose a walk already seen. A
+     * disconnect while one is still being judged is the same departure.
      */
     fun startsNewEvaluation(current: DetectionState?, running: Boolean): Boolean =
         !running || current == null || current.isTerminal || current == DetectionState.IDLE

@@ -17,9 +17,7 @@ import com.google.android.gms.location.DetectedActivity
 /**
  * Registers Activity Recognition transition updates so a driving -> walking transition can
  * confirm the user actually left the car (a second signal beyond the Bluetooth disconnect).
- * Ported from i5-AutoLock's `ActivityRecognitionManager`. App-wide (not per-VIN): only one
- * evaluation actually needs it live at a time in practice, and [AutoLockController] starts/
- * stops it around each evaluation's confirmation window.
+ * Ported from i5-AutoLock's `ActivityRecognitionManager`. App-wide, not per-VIN; [AutoLockController] starts and stops it around confirmation windows.
  */
 object ActivityRecognitionManager {
     private fun pendingIntent(context: Context): PendingIntent {

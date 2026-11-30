@@ -32,10 +32,7 @@ suspend fun KiaUsaApi.verifyOtpAndComplete(
         .post(authUserBody(deviceId, username, password, withTnc = false))
         .apiHeaders(deviceId).header("sid", interimSid).header("rmtoken", rmtoken)
         .build()
-    // The finish exchange can itself rotate the rmtoken; prefer a freshly-
-    // issued one over the verifyOTP token when the server sends it, so a
-    // server-side rotation gets persisted (mirrors authUser's silent
-    // re-auth handling).
+    // The finish exchange can rotate the rmtoken; prefer a fresh one so the rotation is persisted.
     val (finalSid, finalRmtoken) = raw(finishReq).use { resp ->
         val sid = resp.header("sid")
             ?: throw BlueLinkException(friendly(resp.code, resp.body.string()), code = resp.code)
@@ -44,11 +41,7 @@ suspend fun KiaUsaApi.verifyOtpAndComplete(
     KiaSession(finalSid, finalRmtoken, deviceId, pin)
 }
 
-/**
- * Map Kia's cmm/gvi payload (vehicleInfoList[0]) onto our shared
- * [VehicleStatus]. Field paths follow the community hyundai_kia_connect_api
- * (KiaUvoApiUSA._update_vehicle_properties).
- */
+/** Map cmm/gvi's vehicleInfoList[0] onto [VehicleStatus]; paths per KiaUvoApiUSA._update_vehicle_properties. */
 internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     val vs = info.path("lastVehicleInfo", "vehicleStatusRpt", "vehicleStatus")
     val climate = vs.path("climate")
@@ -121,14 +114,7 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     )
 }
 
-/** Start climate / remote start. Mechanism: Kia's API represents the two
- *  ends of the temperature range as the literal strings "LOW"/"HIGH"
- *  rather than accepting a numeric value outside 62-82°F, so any
- *  requested temp beyond that range gets mapped to the matching sentinel
- *  string instead of the number itself; seat heat/vent settings are only
- *  included in the body at all when at least one seat isn't OFF
- *  ([anySeat]), keeping the payload minimal when the user hasn't touched
- *  seat controls. */
+/** Start climate. Temps outside 62-82°F are sent as "LOW"/"HIGH"; seat settings only when a seat is on. */
 suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, req: ClimateRequest) = withContext(Dispatchers.IO) {
     val tempValue: String = when {
         req.tempF < 62 -> "LOW"
@@ -146,13 +132,7 @@ suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, re
                 put("rearWindow", if (req.defrost) 1 else 0)
                 put("sideMirror", if (req.defrost) 1 else 0)
                 put("steeringWheel", if (req.steeringWheelHeat.isOn) 1 else 0)
-                // Best-guess mapping, unverified against real API docs: mirrors seatSettings'
-                // own inverted step scheme just below (lower step number = MORE heat), on the
-                // assumption Kia's steering-wheel step follows the same convention as its seat
-                // step. Confirmed-real-car feedback said this control genuinely has two
-                // distinct heat levels; this is the field that already exists to carry a
-                // second one (it was previously hardcoded to 1 regardless of what the app's
-                // own toggle showed). If a real device reports Low/High swapped, flip this.
+                // Unverified guess: assumes seatSettings' inverted steps (lower = more heat). If Low/High read swapped, flip this.
                 put(
                     "steeringWheelStep",
                     when (req.steeringWheelHeat) {

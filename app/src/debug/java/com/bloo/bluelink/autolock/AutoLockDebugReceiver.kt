@@ -14,17 +14,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * DEBUG-ONLY AutoLock trigger (lives in the debug source set, so it is absent from a release
- * APK). Exists so the whole background flow can be exercised from adb without physically
- * walking away from a car -- which is otherwise the only way to test any of it, and made the
- * "AutoLock does nothing" bug (a blocked background foreground-service start) invisible in
- * testing: with the phone in hand and the app open, the service start is ALLOWED, so the
- * fallback path never ran.
+ * DEBUG-ONLY AutoLock trigger, so the background flow can be exercised from adb without walking
+ * away from a car.
  *
- * Usage (debug build, notification permission granted). Target the component explicitly
- * (`-n`) -- a bare `-a` broadcast is an implicit one and does NOT reach a manifest receiver
- * in a backgrounded app on modern Android, which is exactly the mistake that makes this look
- * broken when it isn't:
+ * Target the component explicitly (`-n`): a bare `-a` broadcast doesn't reach a manifest receiver
+ * in a backgrounded app:
  *   adb shell am broadcast -n com.bloo.bluelink/com.bloo.bluelink.autolock.AutoLockDebugReceiver --es cmd trigger
  *   adb shell am broadcast -n com.bloo.bluelink/com.bloo.bluelink.autolock.AutoLockDebugReceiver --es cmd walk
  *
@@ -73,10 +67,7 @@ class AutoLockDebugReceiver : BroadcastReceiver() {
                     // With the context, as the real Activity Recognition receiver passes it, so a walk in a freshly started process
                     // resumes a departure on record (AutoLockPending).
                     "walk" -> AutoLockController.onWalkingConfirmedAny(ctx)
-                    // Posts the outcome notification directly, so the notification's channel,
-                    // sound and wording can be verified without a car that happens to be
-                    // unlocked (the emulator's test car reports "already locked", which the
-                    // policy correctly skips).
+                    // Posts the outcome notification directly, to check its channel, sound and wording.
                     "notify-dry" -> {
                         val carName = SnapshotStore(ctx).current().vehicles
                             .firstOrNull { it.vin == vin }?.name ?: "your car"

@@ -45,9 +45,7 @@ class AutoLockBootReceiver : BroadcastReceiver() {
                 val entry = SettingsStore(ctx).allAutoLockConfigs()
                     .entries.firstOrNull { it.value.enabled }
                 if (entry != null) {
-                    // Through the funnel: it refuses when the app is sealed, which is the case this
-                    // receiver runs in right after a restart -- and a raw startForegroundService there
-                    // is what crashed the app (see AutoLockService.promoteThenStop).
+                    // Through the funnel, which refuses while sealed after a restart (see AutoLockService.promoteThenStop).
                     AutoLockService.start(ctx, entry.key, AutoLockService.ACTION_START_WATCH)
                 }
             }

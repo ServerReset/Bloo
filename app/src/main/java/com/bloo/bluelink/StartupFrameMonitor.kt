@@ -11,21 +11,14 @@ import java.util.Locale
  * Per-frame jank telemetry for the first seconds of a cold start, plus the two
  * end-of-startup markers (`first frame`, `frames settled`).
  *
- * WHY: [StartupTrace] answers "which phase is slow"; this answers "and does the user
- * SEE it". A phase can take 300ms and cost nothing perceptible (it happened before the
- * first frame), or take 40ms and be an obvious hitch (it happened while scrolling the
- * garage). The only way to tell them apart is frame timings, and the only moment that
- * matters is startup -- so this runs for a bounded window (default 6s or 400 frames,
- * whichever first) and then unregisters itself completely. It is NOT a continuous
- * profiler: after the window closes this costs exactly zero.
+ * [StartupTrace] says which phase is slow; this says whether the user SEES it. Runs for a bounded
+ * window (6s or 400 frames) then unregisters, costing nothing after.
  *
  * OUTPUT (same `BlooStartup` logcat tag as the phase marks, so the two interleave):
  *   frame 12: 48ms (+1 hitch) ...        -- only frames over the threshold are logged
  *   frames settled: 380 frames in 6002ms, avg 15.8ms, >16ms 128, >32ms 41, >50ms 12, >100ms 3, worst 214ms
  *
- * The buckets matter more than the average: a steady 12ms average with twelve 100ms+
- * frames is what "laggy for the first few seconds" actually looks like, and the average
- * alone would hide it.
+ * The buckets matter more than the average, which hides a handful of 100ms+ frames.
  */
 object StartupFrameMonitor {
     /** A frame longer than this is logged individually (2x a 60Hz frame). */
@@ -60,11 +53,7 @@ object StartupFrameMonitor {
         scheduled = true
         windowStartUptime = SystemClock.uptimeMillis()
         Choreographer.getInstance().postFrameCallback(frameCallback)
-        // A frame callback only ever re-arms when a frame is ACTUALLY produced, so on an
-        // idle app the callbacks simply stop and the summary would never be written --
-        // exactly the "no more frames to measure" state a settled app is in. This
-        // wall-clock backstop guarantees the summary lands WINDOW_MS after start
-        // regardless, and marks the window closed so a late frame can't double-report it.
+        // Backstop: frame callbacks stop on an idle app, so this guarantees the summary lands once at WINDOW_MS.
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
             { settle() },
             WINDOW_MS + 250L,

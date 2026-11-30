@@ -10,8 +10,8 @@ import com.bloo.bluelink.ui.AppViewModel
 import kotlinx.coroutines.flow.first
 
 // --- AutoLock: per-car config, the "cars with AutoLock" registry, and sign-out cleanup ---
-// Locks a car when the phone disconnects from its Bluetooth, confirmed by a walk, after a grace
-// period, and only when its status says it's safe (see app/.../autolock/).
+// Ported from i5-AutoLock (github.com/Vel-San/i5-AutoLock): locks a car when the phone disconnects from
+// its Bluetooth, confirmed by a walk, after a grace period, and only when safe (see app/.../autolock/).
 
 suspend fun SettingsStore.autoLockConfig(vin: String): AutoLockConfig =
 
