@@ -56,22 +56,13 @@ class BlooClimateTileService : TileService() {
         answerTile(scope, "BlooClimateTile", fallback = { tileOf(messageLayout("Open Bloo")) }) { buildTile(requestParams) }
 
     private suspend fun buildTile(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile {
-        val snapshot = loadTileSnapshot(this)
-        val car = snapshot?.let { WearTileCar.pick(applicationContext, it.vehicles) ?: it.selected }
-            ?: return tileOf(messageLayout("Add a car in Bloo on your phone"))
+        val car = loadTileCar(this) ?: return tileOf(messageLayout("Add a car in Bloo on your phone"))
         WearPresets.ensureLoaded(applicationContext)
         val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail)
-        val device = requestParams.deviceConfiguration
-        val side = minOf(device.screenWidthDp, device.screenHeightDp).toFloat().takeIf { it > 0f } ?: ReferenceFace.value
-        return tileOf(listLayout(car, rows, side))
+        return tileOf(listLayout(car, rows, requestParams.tileSide(ReferenceFace.value)))
     }
 
-    private fun tileOf(layout: LayoutElement): TileBuilders.Tile =
-        TileBuilders.Tile.Builder()
-            .setResourcesVersion(RESOURCES_VERSION)
-            .setFreshnessIntervalMillis(FRESHNESS_MS)
-            .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(layout))
-            .build()
+    private fun tileOf(layout: LayoutElement): TileBuilders.Tile = tileWithLayout(RESOURCES_VERSION, FRESHNESS_MS, layout)
 
     // The rows are text on pills; the tile uses no images, so its resources are empty.
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =

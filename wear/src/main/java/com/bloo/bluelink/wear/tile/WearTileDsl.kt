@@ -143,6 +143,22 @@ internal suspend fun loadTileSnapshot(context: Context): SnapshotStore.SnapshotD
     return suspendRunCatching { SnapshotStore(context).current() }.getOrNull()
 }
 
+/** The car a tile shows: the one chosen for tiles, else the phone's selected car; null with no snapshot or no car. */
+internal suspend fun loadTileCar(context: Context): com.bloo.bluelink.data.VehicleSnapshot? =
+    loadTileSnapshot(context)?.let { WearTileCar.pick(context.applicationContext, it.vehicles) ?: it.selected }
+
+/** The display's real short side in dp, so a tile is sized from it rather than stretched; [fallback] when the request has none. */
+internal fun androidx.wear.tiles.RequestBuilders.TileRequest.tileSide(fallback: Float): Float =
+    deviceConfiguration.let { minOf(it.screenWidthDp, it.screenHeightDp).toFloat() }.takeIf { it > 0f } ?: fallback
+
+/** A tile of one [layout], redrawn about every [freshnessMs] while it is on screen. */
+internal fun tileWithLayout(resourcesVersion: String, freshnessMs: Long, layout: androidx.wear.protolayout.LayoutElementBuilders.LayoutElement) =
+    androidx.wear.tiles.TileBuilders.Tile.Builder()
+        .setResourcesVersion(resourcesVersion)
+        .setFreshnessIntervalMillis(freshnessMs)
+        .setTileTimeline(androidx.wear.protolayout.TimelineBuilders.Timeline.fromLayoutElement(layout))
+        .build()
+
 /**
  * A tap that opens the watch app, on the face control [actionKey] (and, when a quarter was pressed, its [slot]) so the app runs
  * exactly what a press on the face would. With neither, it just opens the app.

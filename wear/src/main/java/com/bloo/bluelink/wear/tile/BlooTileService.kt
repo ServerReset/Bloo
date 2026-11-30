@@ -48,30 +48,16 @@ class BlooTileService : TileService() {
         answerTile(scope, "BlooTile", fallback = { tileOf(layoutFor(null)) }) { buildTile(requestParams) }
 
     private suspend fun buildTile(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile {
-        // The phone's accent, as the face has it (the tile runs without the face having opened).
-        WearAccent.load(applicationContext)
-        val snapshot = loadTileSnapshot(this)
-                // The display's real size: the quarters are sized from it (not stretched to fill), so they are equal squares.
-                val device = requestParams.deviceConfiguration
-                val side = minOf(device.screenWidthDp, device.screenHeightDp).toFloat().takeIf { it > 0f } ?: REFERENCE_SIDE
-                val car = snapshot?.let { WearTileCar.pick(applicationContext, it.vehicles) ?: it.selected }
-                // Whatever goes wrong while drawing, the request is answered: an unset completer leaves the tile
-                // spinning for good, so a failure draws the plain "open Bloo" layout instead.
-                val layout = suspendRunCatching { layoutFor(car, side) }.getOrElse { layoutFor(null) }
-                return tileOf(layout)
+        val car = loadTileCar(this)
+        // The quarters are sized from the display (not stretched to fill), so they are equal squares. Whatever goes wrong while drawing,
+        // the request is answered: an unset completer leaves the tile spinning for good, so a failure draws the plain "open Bloo" layout.
+        val layout = suspendRunCatching { layoutFor(car, requestParams.tileSide(REFERENCE_SIDE)) }.getOrElse { layoutFor(null) }
+        return tileOf(layout)
     }
 
-    private fun tileOf(layout: LayoutElement): TileBuilders.Tile {
-        val freshness = runCatching {
-            60_000L * DeviceStatus.policy(applicationContext).pollIntervalMultiplier
-        }.getOrDefault(60_000L)
-        return TileBuilders.Tile.Builder()
-            .setResourcesVersion(RESOURCES_VERSION)
-            // Refresh about once a minute while it is on screen.
-            .setFreshnessIntervalMillis(freshness)
-            .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(layout))
-            .build()
-    }
+    /** About once a minute while it is on screen, stretched by the power policy. */
+    private fun tileOf(layout: LayoutElement): TileBuilders.Tile =
+        tileWithLayout(RESOURCES_VERSION, runCatching { 60_000L * DeviceStatus.policy(applicationContext).pollIntervalMultiplier }.getOrDefault(60_000L), layout)
 
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
         CallbackToFutureAdapter.getFuture { completer ->
