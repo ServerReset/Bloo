@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -53,23 +54,39 @@ internal object MapTileCache {
 
     fun get(z: Int, x: Int, y: Int): ImageBitmap? = bitmaps[key(z, x, y)]
 
-    /** Fetches tile [z]/[x]/[y] (x already wrapped) unless it is here or on its way. */
+    /**
+     * Fetches tile [z]/[x]/[y] (x already wrapped) unless it is here or on its way. A failed fetch (no signal yet, a timeout) tries
+     * again, waiting longer each time, for as long as a map still wants the tile: a map that is not moving never asks again, so
+     * without this one bad moment left a card's map blank until it was panned.
+     */
     fun request(context: Context, z: Int, x: Int, y: Int) {
         val k = key(z, x, y)
         if (bitmaps[k] != null || inFlight.containsKey(k)) return
         inFlight[k] = scope.launch {
             try {
-                val result = context.imageLoader.execute(mapTileRequest(context, z, x, y))
-                val bitmap = (result as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap()
-                if (bitmap != null) {
-                    bitmaps.put(k, bitmap)
-                    version++
+                var wait = RETRY_FIRST_MS
+                while (true) {
+                    val result = context.imageLoader.execute(mapTileRequest(context, z, x, y))
+                    val bitmap = (result as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap()
+                    if (bitmap != null) {
+                        bitmaps.put(k, bitmap)
+                        version++
+                        break
+                    }
+                    delay(wait)
+                    wait = (wait * 2).coerceAtMost(RETRY_MAX_MS)
+                    // Gone from every map while waiting: cancelUnwanted only reaches fetches still listed, so check here too.
+                    if (wantedBy.values.none { k in it }) break
                 }
             } finally {
-                inFlight.remove(k)
+                // Only its own entry: a cancelled fetch finishing late must not unlist a newer fetch of the same tile.
+                inFlight.remove(k, coroutineContext[Job])
             }
         }
     }
+
+    private const val RETRY_FIRST_MS = 2_000L
+    private const val RETRY_MAX_MS = 30_000L
 
     /** What each map on screen wants now, by map: a fetch is only dropped once no map wants it. */
     private val wantedBy = HashMap<Any, Set<Long>>()
