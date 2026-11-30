@@ -11,20 +11,11 @@ import kotlinx.serialization.json.put
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/**
- * The EU service's bigger operations -- sign-in, the vehicle list, climate and charge commands, and
- * turning the CCS2 status tree into a [VehicleStatus] -- as extensions of [EuApi], kept out of the
- * class so it stays readable.
- */
+/** The EU service's larger operations, as extensions of [EuApi]. */
 
-/**
- * Headless IDPConnect sign-in: authorize (seed cookies) -> fetch RSA cert -> RSA-encrypt the
- * password -> POST the sign-in form and read the auth `code` from the 302 redirect -> exchange the
- * code for tokens.
- */
+/** Signs in through the OneApp/CCI flow ([loginCci]). */
 suspend fun EuApi.login(username: String, password: String, deviceId: String, pin: String?): EuSession =
     withContext(Dispatchers.IO) {
-        // OneApp/CCI sign-in -- see [loginCci].
         loginCci(username, password, deviceId, pin)
     }
 
@@ -45,10 +36,7 @@ suspend fun EuApi.vehicles(session: EuSession): List<EuVehicleSummary> = withCon
     }
 }
 
-/**
- * Maps the CCS2 `state.Vehicle` tree onto the shared [VehicleStatus] model, using the dot-paths the
- * reference's get_child_value reads (confirmed against KiaUvoApiEU/ApiImplType1).
- */
+/** Maps the CCS2 `state.Vehicle` tree onto [VehicleStatus], using the reference's get_child_value paths (ApiImplType1). */
 internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
     val green = vh["Green"] as? JsonObject
     val cabin = vh["Cabin"] as? JsonObject
@@ -59,10 +47,7 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
 
     // Rounded, not truncated: 79.9% read as 79.
     val soc = green.path("BatteryManagement", "BatteryRemain", "Ratio").dbl()?.let { kotlin.math.round(it).toInt() }
-    // NOT ChargingDoor.State -- that is the charge-port DOOR's own open/closed flag, confirmed
-    // against the reference this file is ported from (ApiImplType1.py): `charging_door_state in [0,
-    // 2] -> door closed, == 1 -> door open`, nothing to do with whether a cable is actually
-    // connected.
+    // Not ChargingDoor.State: that is the port door's open flag (ApiImplType1), not cable presence.
     val plug = green.path("ChargingInformation", "ConnectorFastening", "State").intLoose()
         // 0 is "cable out" only on Hyundai; Kia and Genesis also read 0 for a plugged, idle
         // connector, so there it says nothing (ApiImplType1's Hyundai-only branch).
@@ -73,9 +58,7 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
 
     val evStatus = if (green == null) null else EvStatus(
         batteryStatus = soc,
-        // TRUE or unknown, never a definite false derived from a time estimate. This was
-        // `chargeRemain?.let { it > 0.0 }`, which turns a missing or zero RemainTime into "the car
-        // told us it stopped charging".
+        // True or unknown, never a false inferred from a missing or zero time estimate.
         batteryCharge = if (chargeRemain != null && chargeRemain > 0.0) true else null,
         batteryPlugin = plug,
         drvDistance = rangeKm?.kmToMi()?.let { listOf(DrvDistance(RangeByFuel(Dte(it, 3)))) } ?: emptyList(),
@@ -98,8 +81,7 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
     val win1 = cabin.path("Window", "Row1") as? JsonObject
     val win2 = cabin.path("Window", "Row2") as? JsonObject
 
-    // CCS2 per-door "Lock" is inverted: 0 = locked, 1 = unlocked (the reference reads `not
-    // bool(Lock)`). The car is locked only when ALL present doors report Lock == 0.
+    // CCS2 per-door "Lock" is inverted (0 = locked); locked only when all present doors report 0.
     val doorLocks = listOfNotNull(
         door1.path("Driver", "Lock").intLoose(),
         door1.path("Passenger", "Lock").intLoose(),
@@ -141,10 +123,7 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
 suspend fun EuApi.stopClimate(session: EuSession, v: EuVehicleSummary, controlToken: String) =
     control(session, v, controlToken, "temperature", buildJsonObject { put("command", "stop") })
 
-/**
- * Start climate / pre-conditioning. Temperature arrives as Fahrenheit ([ClimateRequest.tempF]) and
- * is sent as a Celsius half-degree. Body shape from ApiImplType1's ccs2 temperature start.
- */
+/** Start climate; [ClimateRequest.tempF] is sent as a Celsius half-degree. Body from ApiImplType1's ccs2 start. */
 suspend fun EuApi.startClimate(session: EuSession, v: EuVehicleSummary, controlToken: String, req: ClimateRequest) {
     val celsius = Math.round(fToC(req.tempF.toDouble()) * 2) / 2.0
     val driveSide = deviceDriveSide()
@@ -174,10 +153,7 @@ suspend fun EuApi.startClimate(session: EuSession, v: EuVehicleSummary, controlT
     control(session, v, controlToken, "temperature", cmd)
 }
 
-/**
- * Set AC (plugType 1) and DC (plugType 0) charge target SOC percentages, via the v1
- * `.../charge/target` endpoint.
- */
+/** Set AC (plugType 1) and DC (plugType 0) targets via the v1 `.../charge/target` endpoint. */
 suspend fun EuApi.setChargeTargets(
     session: EuSession, v: EuVehicleSummary, acPercent: Int, dcPercent: Int,
 ) = withContext(Dispatchers.IO) {

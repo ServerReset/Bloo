@@ -1,10 +1,6 @@
 package com.bloo.bluelink.data
 
-/**
- * [VehicleRepository] for Kia US (Kia Connect). Differences from the Hyundai-shaped
- * [BlueLinkRepository] it mirrors: - Sign-in may require a one-time code (email/SMS); see
- * [startLogin] / [sendOtp] / [verifyOtp].
- */
+/** [VehicleRepository] for Kia US; sign-in may need a one-time code ([startLogin] / [sendOtp] / [verifyOtp]). */
 class KiaRepository(
     private val api: KiaUsaApi,
     store: SessionStore,
@@ -15,10 +11,7 @@ class KiaRepository(
 
     // --- Sign-in (OTP) -----------------------------------------------------
 
-    /**
-     * Step 1: authenticate with username/password. Returns [KiaAuth.LoggedIn] (session saved, done)
-     * or [KiaAuth.OtpRequired] (caller must pick a destination, then [sendOtp] and [verifyOtp]).
-     */
+    /** Step 1: username/password; [KiaAuth.LoggedIn] (saved) or [KiaAuth.OtpRequired] (then [sendOtp] and [verifyOtp]). */
     suspend fun startLogin(username: String, password: String, pin: String): KiaAuth {
         val deviceId = store.load(Brand.KIA)?.deviceId ?: ApiHttp.newDeviceId()
         pendingDeviceId = deviceId
@@ -44,9 +37,7 @@ class KiaRepository(
         pendingDeviceId = null
     }
 
-    // Persists a freshly-obtained Kia session (sid + rmtoken + deviceId) as a generic
-    // SessionStore.Session tagged with Brand.KIA, so it round-trips through the same store used by
-    // every other brand; toKia() below does the reverse conversion when reading it back out.
+    // Stores the Kia session (sid + rmtoken + deviceId) as a generic Session; toKia() reverses it.
     private suspend fun save(session: KiaSession, username: String, pin: String) {
         store.save(
             SessionStore.Session.of(
@@ -58,10 +49,7 @@ class KiaRepository(
 
     // --- Vehicles / status ---------------------------------------------------
 
-    // When `refresh` is requested, wakes the car with forceRefresh() first (a separate API call
-    // that tells the car to phone home with live data) and only then reads status(); without
-    // `refresh`, just reads whatever the server last cached, avoiding the extra wake call for
-    // lightweight/background polls.
+    // `refresh` wakes the car (forceRefresh) before reading; otherwise read the server's cache.
     override suspend fun status(v: Vehicle, refresh: Boolean): VehicleStatus? = withSession { s ->
         val summary = summaryFor(s, v)
         if (refresh) api.forceRefresh(s, summary)
@@ -69,8 +57,7 @@ class KiaRepository(
     }
 
     override suspend fun location(v: Vehicle): GeoLocation? = withSession { s ->
-        // Kia has no separate location endpoint; GPS rides along with the same cmm/gvi fetch as
-        // status(), but api.location() skips the EV charge-targets round-trip that status() adds.
+        // No separate location endpoint: GPS rides the cmm/gvi fetch.
         val coord = api.location(s, summaryFor(s, v))?.coord
         val lat = coord?.lat
         val lon = coord?.lon
@@ -98,10 +85,7 @@ class KiaRepository(
 
     // --- Plumbing --------------------------------------------------------
 
-    // Maps a Kia-specific vehicle summary onto the shared cross-brand Vehicle model; `generation`
-    // is left blank since Kia's API doesn't expose a head-unit generation (see
-    // Vehicle.supportsConnectedStore in Brand.kt, which treats a blank generation for Kia as
-    // always-eligible rather than "unknown/old"). Kia's regId is its vinkey, not its id.
+    // Kia exposes no head-unit generation, so it's blank; regId is the vinkey, not the id.
     override fun KiaVehicleSummary.asVehicle() = Vehicle(
         vin = id,
         regId = key,

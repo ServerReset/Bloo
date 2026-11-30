@@ -19,9 +19,7 @@ private const val MOZILLA_UA =
 
 /** CCI/OneApp sign-in (Hyundai EU): the flow that bypasses the IDPConnect WAF. */
 internal suspend fun EuApi.loginCci(username: String, password: String, deviceId: String, pin: String?): EuSession {
-    // One cookie jar across the handshake; two clients over it that differ only in
-    // redirect-following (signin must NOT follow, so its 302 Location carrying the code is
-    // readable).
+    // One cookie jar; signin's client must not follow redirects, so the 302 Location's code is readable.
     val store = mutableListOf<Cookie>()
     val jar = object : CookieJar {
         override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
@@ -113,9 +111,7 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
     val ccs = ccsExchange(deviceId, cciAccess, nonCcs, exchangeable)
 
     return EuSession(
-        // Bare token: EuApi.authHeaders / controlToken prepend "Bearer " themselves. Storing
-        // "Bearer $ccs" here made every authenticated header "Bearer Bearer ...", which the EU API
-        // rejects with a 403 (the vehicle list was the first call to hit it).
+        // Bare token: the headers prepend "Bearer " ("Bearer Bearer" 403s).
         token = ccs.removePrefix("Bearer ").trim(),
         refresh = cci.path("refreshToken").str(),
         deviceId = deviceId,
@@ -156,11 +152,7 @@ internal suspend fun EuApi.ccsExchange(
         ?: throw BlueLinkException("Europe sign-in: CCS token exchange returned no access token")
 }
 
-/**
- * Refresh the CCI token set and re-exchange the CCS token (`v2/auth/token-refresh`). The CCS token
- * can't be refreshed on its own; the full CCI set has to be replayed. Returns a new [EuSession]
- * with every token field updated.
- */
+/** Refresh the CCI set (`v2/auth/token-refresh`) and re-exchange the CCS token, which can't refresh alone. */
 internal suspend fun EuApi.refreshCci(session: EuSession): EuSession {
     val deviceId = session.deviceId
     val body = buildString {
@@ -188,9 +180,7 @@ internal suspend fun EuApi.refreshCci(session: EuSession): EuSession {
     val exchangeable = data.path("exchangeableAccessToken").str() ?: session.cci.exchangeableToken.orEmpty()
     val ccs = ccsExchange(deviceId, cciAccess, nonCcs, exchangeable)
     return session.copy(
-        // Bare token: EuApi.authHeaders / controlToken prepend "Bearer " themselves. Storing
-        // "Bearer $ccs" here made every authenticated header "Bearer Bearer ...", which the EU API
-        // rejects with a 403 (the vehicle list was the first call to hit it).
+        // Bare token: the headers prepend "Bearer " ("Bearer Bearer" 403s).
         token = ccs.removePrefix("Bearer ").trim(),
         refresh = data.path("refreshToken").str() ?: session.refresh,
         cci = CciTokens(
@@ -204,11 +194,7 @@ internal suspend fun EuApi.refreshCci(session: EuSession): EuSession {
     )
 }
 
-/**
- * POST to the CCI API with the OneApp headers. [service] is the path under `/domain/api/` (e.g.
- * "v1/auth/token"). [query] is appended after '?'. [body] null sends an empty body; [jsonBody]
- * marks the body as JSON (the refresh call) rather than an empty form.
- */
+/** POST to the CCI API's `/domain/api/[service]` with the OneApp headers; [jsonBody] for the refresh call. */
 internal suspend fun EuApi.cciPost(
     service: String,
     body: String?,
