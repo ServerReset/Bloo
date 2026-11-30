@@ -31,7 +31,13 @@ shot() {
 # The centre of the first node whose text or description matches $1, as "x y"; nothing if none is on screen.
 find_node() {
   rm -f /tmp/ui.xml; adb shell rm -f /sdcard/ui.xml
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  # uiautomator waits for the screen to go idle, and the animated background never does: animations off for the dump.
+  local scale
+  scale=$(adb shell settings get global animator_duration_scale | tr -d '\r')
+  adb shell settings put global animator_duration_scale 0
+  sleep 1
+  adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -v "dumped to" >&2
+  adb shell settings put global animator_duration_scale "${scale:-1}"
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
   python3 - "$1" <<'PY'
 import re, sys
