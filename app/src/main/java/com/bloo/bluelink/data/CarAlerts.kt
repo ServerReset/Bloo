@@ -53,208 +53,145 @@ object CarAlerts {
         val powertrain = resolvePowertrain(v, settings.powertrain(v.vin))
         val isDriving = driving ?: (status?.isDriving == true)
 
-        checkService(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-
-        // A null status is a failed fetch, not "closed"; skip rather than reset the timers.
-        checkDoorOpen(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-
-        // Distinct from door-open: a closed car can still be unlocked (doorLock == false).
-        checkUnlocked(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-
-        checkRunning(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-
-        // Car started: detect the engine off-to-on transition.
-        checkCarStarted(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-
-        // Charge complete: detect the charging-to-complete transition.
-        checkChargeComplete(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-        // 12 V battery: a low reading alerts once per low spell, and re-arms when the battery recovers.
-        checkLow12V(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
-        // Tyre pressure: the car's own warning lamp alerts once per warning, and re-arms when the lamp goes out.
-        checkTirePressure(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)
+        with(Check(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)) {
+            checkService()
+            // A null status is a failed fetch, not "closed": the checks below skip rather than reset their timers.
+            checkDoorOpen()
+            // Distinct from door-open: a closed car can still be unlocked (doorLock == false).
+            checkUnlocked()
+            checkRunning()
+            // The engine's off-to-on transition.
+            checkCarStarted()
+            // The charging-to-complete transition.
+            checkChargeComplete()
+            // A low 12 V reading alerts once per low spell, and re-arms when the battery recovers.
+            checkLow12V()
+            // The car's own tyre warning alerts once per warning, and re-arms when it goes out.
+            checkTirePressure()
+        }
         return out
     }
 
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkService(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
+    /** What every check reads: the car, its latest status, the user's choices, and where an alert that fires goes ([out]). */
+    private class Check(
+        val settings: SettingsStore, val v: Vehicle, val status: VehicleStatus?, val prefs: SettingsStore.NotificationPrefs,
+        val canDeliver: Boolean, val isDriving: Boolean, val powertrain: Powertrain, val out: MutableList<Alert>,
+    )
+
+    /**
+     * Fire once while [on]: [alert] is added (and [key]'s fired flag set) the first call it can be delivered, and the flag clears when
+     * [on] goes false, re-arming it. Guarded writes: editTracked writes are costly.
+     */
+    private suspend fun Check.latch(key: String, on: Boolean, alert: suspend () -> Alert) {
+        if (on) {
+            if (canDeliver && !settings.alertFired(key)) {
+                out += alert()
+                settings.setAlertFired(key, true)
+            }
+        } else if (settings.alertFired(key)) {
+            settings.setAlertFired(key, false)
+        }
+    }
+
+    /**
+     * [latch] for a state that must last [minutes] first (a door open, the car unlocked, running): the clock starts the first time [on]
+     * is seen and is left alone after, so it measures when the state began. Never while driving (an unlatched trunk or a running engine
+     * is expected on a drive); the clock is not reset by a drive, so a car still in that state alerts right after it, from the start.
+     */
+    private suspend fun Check.lastedLatch(
+        key: String, on: Boolean, minutes: Int, since: suspend () -> Long?, setSince: suspend (Long?) -> Unit, alert: () -> Alert,
     ) {
-    if (prefs.service) {
+        val now = System.currentTimeMillis()
+        if (on) {
+            val started = since()
+            if (started == null) {
+                setSince(now)
+            } else if (canDeliver && !isDriving && now - started > minutes * 60_000L && !settings.alertFired(key)) {
+                out += alert()
+                settings.setAlertFired(key, true)
+            }
+        } else {
+            if (since() != null) setSince(null)
+            if (settings.alertFired(key)) settings.setAlertFired(key, false)
+        }
+    }
+
+    private suspend fun Check.checkService() {
+        if (!prefs.service) return
         // Odometer strings may have thousands separators and fractions; parseOdometerMiles floors to Int.
         val odo = parseOdometerMiles(v.odometer)
         val last = settings.lastServiceMiles(v.vin)
         val interval = settings.serviceIntervalMiles(v.vin)
-        // "Due" mileage only exists once both the last-serviced mileage and the chosen interval
-        // are known; either missing means we can't judge due-ness at all (rather than treating
-        // it as "not due"). nextServiceMiles is the shared formula -- this was a third inline
-        // `last + interval`, the exact re-inlining that helper's KDoc warns against, and the
-        // one the phone pebble already routes through.
+        // Due only once both the last-serviced mileage and the interval are known (nextServiceMiles is the shared formula).
         val due = if (last != null && interval != null) nextServiceMiles(last, interval) else null
         // Raw signed miles remaining; `remaining <= 0` fires the moment odo reaches the interval.
         val remaining = serviceDue(odo, last, interval)
-        val key = "service_${v.vin}"
-        if (remaining != null && remaining <= 0) {
-            if (canDeliver && !settings.alertFired(key)) {
-                // formatDistance so metric users see km.
-                val metric = settings.metricDistance()
-                // odo and due are both non-null in this branch (remaining != null requires all
-                // three inputs), but the compiler can't carry that through serviceDue's
-                // signature -- odo is Int? from parseOdometerMiles. `?.let ?: ""` keeps it
-                // total without a not-null assertion; the empty fallback is unreachable here.
-                val odoStr = odo?.let { formatDistance(it, metric) } ?: ""
-                val dueStr = due?.let { formatDistance(it, metric) } ?: ""
-                out += Alert(
-                    serviceId(v),
-                    "${v.name} is due for service",
-                    "Odometer $odoStr is past the $dueStr service interval.",
-                )
-                settings.setAlertFired(key, true)
-            }
-        } else {
-            // Not due or unknowable: reset the flag. Guarded since editTracked writes are costly.
-            if (settings.alertFired(key)) settings.setAlertFired(key, false)
+        latch("service_${v.vin}", remaining != null && remaining <= 0) {
+            val metric = settings.metricDistance()
+            // odo and due are non-null whenever remaining is; the empty fallbacks are unreachable.
+            Alert(
+                serviceId(v),
+                "${v.name} is due for service",
+                "Odometer ${odo?.let { formatDistance(it, metric) } ?: ""} is past the ${due?.let { formatDistance(it, metric) } ?: ""} service interval.",
+            )
         }
     }
-    }
 
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkDoorOpen(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.doorOpen && status != null) {
+    private suspend fun Check.checkDoorOpen() {
+        val status = status ?: return
+        if (!prefs.doorOpen) return
         val open = status.doorOpen?.anyOpen == true || status.trunkOpen == true || status.hoodOpen == true
-        val key = "door_${v.vin}"
-        val now = System.currentTimeMillis()
-        if (open) {
-            // Timestamp is set the first time we observe "open" and left alone on every
-            // subsequent open observation, so it always reflects when the open state *began*,
-            // not when we last checked.
-            val since = settings.doorOpenSince(v.vin)
-            if (since == null) {
-                settings.setDoorOpenSince(v.vin, now)
-            } else if (
-                canDeliver &&
-                // Not while driving (matches the unlocked and running checks): an unlatched trunk mid-drive is expected.
-                !isDriving &&
-                now - since > prefs.doorOpenMinutes * 60_000L && !settings.alertFired(key)
-            ) {
-                // Open long enough and not yet alerted: offer a one-tap Lock action.
-                out += Alert(
-                    doorId(v),
-                    "${v.name} door is open",
-                    "A door/trunk/hood has been open for over ${prefs.doorOpenMinutes} min.",
-                    actions = listOf(Notifications.Action("Lock", v.vin, CarAction.LOCK)),
-                )
-                settings.setAlertFired(key, true)
-            }
-        } else {
-            // Closed: reset the open-since clock and fired flag.
-            if (settings.doorOpenSince(v.vin) != null) settings.setDoorOpenSince(v.vin, null)
-            if (settings.alertFired(key)) settings.setAlertFired(key, false)
+        lastedLatch("door_${v.vin}", open, prefs.doorOpenMinutes, { settings.doorOpenSince(v.vin) }, { settings.setDoorOpenSince(v.vin, it) }) {
+            Alert(
+                doorId(v),
+                "${v.name} door is open",
+                "A door/trunk/hood has been open for over ${prefs.doorOpenMinutes} min.",
+                actions = listOf(Notifications.Action("Lock", v.vin, CarAction.LOCK)),
+            )
         }
     }
-    }
 
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkUnlocked(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.unlocked && status != null) {
-        val unlocked = status.doorLock == false
-        val key = "unlocked_${v.vin}"
-        val now = System.currentTimeMillis()
-        if (unlocked) {
-            // Start the clock on first observation, as in the door-open check.
-            val since = settings.unlockedSince(v.vin)
-            if (since == null) {
-                settings.setUnlockedSince(v.vin, now)
-            } else if (
-                canDeliver &&
-                // Not while driving: some cars report doorLock == false mid-drive. `since` is not reset, so a
-                // still-unlocked car alerts immediately after the drive using the original start time.
-                !isDriving &&
-                now - since > prefs.unlockedMinutes * 60_000L &&
-                !settings.alertFired(key)
-            ) {
-                out += Alert(
-                    unlockedId(v),
-                    "${v.name} is unlocked",
-                    "It's been left unlocked for over ${prefs.unlockedMinutes} min.",
-                    actions = listOf(Notifications.Action("Lock", v.vin, CarAction.LOCK)),
-                )
-                settings.setAlertFired(key, true)
-            }
-        } else {
-            // Locked again: reset the clock and fired flag.
-            if (settings.unlockedSince(v.vin) != null) settings.setUnlockedSince(v.vin, null)
-            if (settings.alertFired(key)) settings.setAlertFired(key, false)
+    private suspend fun Check.checkUnlocked() {
+        val status = status ?: return
+        if (!prefs.unlocked) return
+        // Some cars report doorLock == false mid-drive: lastedLatch never alerts while driving.
+        lastedLatch("unlocked_${v.vin}", status.doorLock == false, prefs.unlockedMinutes, { settings.unlockedSince(v.vin) }, { settings.setUnlockedSince(v.vin, it) }) {
+            Alert(
+                unlockedId(v),
+                "${v.name} is unlocked",
+                "It's been left unlocked for over ${prefs.unlockedMinutes} min.",
+                actions = listOf(Notifications.Action("Lock", v.vin, CarAction.LOCK)),
+            )
         }
     }
-    }
 
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkRunning(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.running && status != null) {
+    private suspend fun Check.checkRunning() {
+        val status = status ?: return
+        if (!prefs.running) return
         // Remote start / climate (and on some cars the engine) report as "on".
         val on = status.engine == true || status.airCtrlOn == true
-        val key = "running_${v.vin}"
-        val now = System.currentTimeMillis()
-        if (on) {
-            // Start the clock on first observation, as in the door-open check.
-            val since = settings.engineOnSince(v.vin)
-            if (since == null) {
-                settings.setEngineOnSince(v.vin, now)
-            } else if (
-                canDeliver &&
-                // Not while driving: running is expected on a drive. `since` is not reset (see the unlocked check).
-                !isDriving &&
-                now - since > prefs.runningMinutes * 60_000L &&
-                !settings.alertFired(key)
-            ) {
-                out += Alert(
-                    runningId(v),
-                    "${v.name} is running",
-                    // A pure EV has no engine at all to reference -- "engine/climate" read as a
-                    // hedge that didn't apply to it. Every other powertrain (gas, hybrid, PHEV)
-                    // keeps the hedge: airCtrlOn can be true from either the engine or, on some
-                    // of them, a battery-only remote climate run, so "engine/climate" is the
-                    // accurate answer there.
-                    if (powertrain == Powertrain.EV) {
-                        "The climate has been running for over ${prefs.runningMinutes} min."
-                    } else {
-                        "The engine/climate has been running for over ${prefs.runningMinutes} min."
-                    },
-                    actions = listOf(Notifications.Action("Turn off", v.vin, CarAction.CLIMATE_OFF)),
-                )
-                settings.setAlertFired(key, true)
-            }
-        } else {
-            // Off: reset the clock and fired flag.
-            if (settings.engineOnSince(v.vin) != null) settings.setEngineOnSince(v.vin, null)
-            if (settings.alertFired(key)) settings.setAlertFired(key, false)
+        lastedLatch("running_${v.vin}", on, prefs.runningMinutes, { settings.engineOnSince(v.vin) }, { settings.setEngineOnSince(v.vin, it) }) {
+            Alert(
+                runningId(v),
+                "${v.name} is running",
+                // A pure EV has no engine to mention; every other powertrain keeps "engine/climate" (airCtrlOn can be either).
+                if (powertrain == Powertrain.EV) {
+                    "The climate has been running for over ${prefs.runningMinutes} min."
+                } else {
+                    "The engine/climate has been running for over ${prefs.runningMinutes} min."
+                },
+                actions = listOf(Notifications.Action("Turn off", v.vin, CarAction.CLIMATE_OFF)),
+            )
         }
     }
-    }
 
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkCarStarted(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.carStarted && status != null) {
+    private suspend fun Check.checkCarStarted() {
+        val status = status ?: return
+        if (!prefs.carStarted) return
         val engineOn = status.engine == true
         if (engineOn && !settings.engineStartNotificationSent(v.vin)) {
-            // Unlike the unlocked/running-too-long alerts above, this one does NOT fire late
-            // once driving stops either: it is a one-time "just turned on" notice, and one that
-            // shows up only after the drive already happened would be equally useless -- so the
-            // sent flag is set here even though nothing was posted, closing out this ON-episode
-            // for good.
+            // A one-time "just turned on" notice: one that arrives after the drive is useless, so a start seen while driving closes
+            // out this episode without posting.
             if (isDriving) {
                 settings.setEngineStartNotificationSent(v.vin, true)
             } else if (canDeliver) {
@@ -268,104 +205,70 @@ object CarAlerts {
                 )
                 settings.setEngineStartNotificationSent(v.vin, true)
             }
-        } else if (!engineOn) {
-            // Engine off: reset the flag.
-            if (settings.engineStartNotificationSent(v.vin)) settings.setEngineStartNotificationSent(v.vin, false)
+        } else if (!engineOn && settings.engineStartNotificationSent(v.vin)) {
+            settings.setEngineStartNotificationSent(v.vin, false)
         }
     }
-    }
 
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkChargeComplete(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.chargeComplete && status != null) {
-        val ev = status.evStatus
-        // No EV block in this payload is "unknown", not "stopped charging": a partial reading mid-charge used to
-        // read as complete. The episode is left as it was.
-        if (ev != null) {
-            val isCharging = ev.batteryCharge == true
-            if (!isCharging && settings.chargeCompleteNotificationSent(v.vin)) {
-                // Stopped charging while still plugged in is a finished charge; unplugged mid-charge is not (the
-                // session simply ended), and neither is it a reason to say "complete".
-                val unplugged = ev.batteryPlugin == 0
-                if (unplugged) {
-                    settings.setChargeCompleteNotificationSent(v.vin, false)
-                } else if (canDeliver) {
-                    // "Complete" only when the battery reached its limit (or full); a charge stopped short of it (stopped from the app,
-                    // a timer, the charger) says where it stopped instead of claiming it finished.
-                    val pct = ev.batteryStatus
-                    val limit = ev.displayChargeLimit()?.takeIf { it in 1..100 } ?: 100
-                    val reached = pct == null || pct >= limit - 1
-                    out += Alert(
-                        chargeCompleteId(v),
-                        if (reached) "${v.name} charging is complete" else "${v.name} stopped charging",
-                        if (reached) "Your car has finished charging." else "Charging stopped at $pct%, short of its $limit% limit.",
-                        channelId = Notifications.CHANNEL_EVENTS,
-                        // The watch raises its own "charged" alert, so don't also bridge this one.
-                        localOnly = WatchPresence.appInstalled(settings.context),
-                    )
-                    // Reset for the next charge cycle -- only once it could be delivered; with the permission or
-                    // channel off the alert used to be consumed unseen, and never retried.
-                    settings.setChargeCompleteNotificationSent(v.vin, false)
-                }
-            } else if (isCharging) {
-                // Charging: mark the session started.
-                if (!settings.chargeCompleteNotificationSent(v.vin)) settings.setChargeCompleteNotificationSent(v.vin, true)
-            }
-        }
-    }
-    }
-
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkLow12V(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.low12V && status != null) {
-        val level = status.battery?.level
-        val key = "low12v_${v.vin}"
-        if (level != null) {
-            if (level < LOW_12V_PERCENT) {
-                if (canDeliver && !settings.alertFired(key)) {
-                    out += Alert(
-                        low12vId(v),
-                        "${v.name}: 12V battery is low",
-                        "The car's 12V battery is at $level%. Start the car or charge it before it goes flat.",
-                        channelId = Notifications.CHANNEL_EVENTS,
-                    )
-                    settings.setAlertFired(key, true)
-                }
-            } else if (settings.alertFired(key)) {
-                settings.setAlertFired(key, false)
-            }
-        }
-    }
-    }
-
-    /** One alert check: see [evaluate]. Appends to [out] when the alert should fire this call. */
-    private suspend fun checkTirePressure(
-        settings: SettingsStore, v: Vehicle, status: VehicleStatus?, prefs: SettingsStore.NotificationPrefs,
-        canDeliver: Boolean, isDriving: Boolean, powertrain: Powertrain, out: MutableList<Alert>,
-    ) {
-    if (prefs.tirePressure && status != null) {
-        val key = "tire_${v.vin}"
-        // Canada and Hyundai US report the warning lamp; Kia reports the same 0/1 indicator as tirePressure.all.
-        if (status.tirePressureLamp?.tirePressureWarningLampAll == 1 || status.tirePressure?.all == 1) {
-            if (canDeliver && !settings.alertFired(key)) {
+    private suspend fun Check.checkChargeComplete() {
+        val status = status ?: return
+        if (!prefs.chargeComplete) return
+        // No EV block in this payload is "unknown", not "stopped charging": a partial reading mid-charge used to read as complete.
+        val ev = status.evStatus ?: return
+        val isCharging = ev.batteryCharge == true
+        if (!isCharging && settings.chargeCompleteNotificationSent(v.vin)) {
+            // Stopped while still plugged in is a finished charge; unplugged mid-charge is not (the session simply ended).
+            if (ev.batteryPlugin == 0) {
+                settings.setChargeCompleteNotificationSent(v.vin, false)
+            } else if (canDeliver) {
+                // "Complete" only at its limit (or full); a charge stopped short says where it stopped instead.
+                val pct = ev.batteryStatus
+                val limit = ev.displayChargeLimit()?.takeIf { it in 1..100 } ?: 100
+                val reached = pct == null || pct >= limit - 1
                 out += Alert(
-                    tireId(v),
-                    "${v.name}: tyre pressure warning",
-                    "The car is showing a tyre pressure warning. Check the tyres when you can.",
+                    chargeCompleteId(v),
+                    if (reached) "${v.name} charging is complete" else "${v.name} stopped charging",
+                    if (reached) "Your car has finished charging." else "Charging stopped at $pct%, short of its $limit% limit.",
                     channelId = Notifications.CHANNEL_EVENTS,
+                    // The watch raises its own "charged" alert, so don't also bridge this one.
+                    localOnly = WatchPresence.appInstalled(settings.context),
                 )
-                settings.setAlertFired(key, true)
+                // Reset for the next charge only once it could be delivered, so an alert is never consumed unseen.
+                settings.setChargeCompleteNotificationSent(v.vin, false)
             }
-        } else if (settings.alertFired(key)) {
-            settings.setAlertFired(key, false)
+        } else if (isCharging && !settings.chargeCompleteNotificationSent(v.vin)) {
+            settings.setChargeCompleteNotificationSent(v.vin, true)
         }
     }
+
+    private suspend fun Check.checkLow12V() {
+        val status = status ?: return
+        if (!prefs.low12V) return
+        // No reading is not a recovery: the flag is left as it was.
+        val level = status.battery?.level ?: return
+        latch("low12v_${v.vin}", level < LOW_12V_PERCENT) {
+            Alert(
+                low12vId(v),
+                "${v.name}: 12V battery is low",
+                "The car's 12V battery is at $level%. Start the car or charge it before it goes flat.",
+                channelId = Notifications.CHANNEL_EVENTS,
+            )
+        }
+    }
+
+    private suspend fun Check.checkTirePressure() {
+        val status = status ?: return
+        if (!prefs.tirePressure) return
+        // Canada and Hyundai US report the warning lamp; Kia reports the same 0/1 indicator as tirePressure.all.
+        val warning = status.tirePressureLamp?.tirePressureWarningLampAll == 1 || status.tirePressure?.all == 1
+        latch("tire_${v.vin}", warning) {
+            Alert(
+                tireId(v),
+                "${v.name}: tyre pressure warning",
+                "The car is showing a tyre pressure warning. Check the tyres when you can.",
+                channelId = Notifications.CHANNEL_EVENTS,
+            )
+        }
     }
 
     /** Below this percentage the 12 V battery is treated as low. */
