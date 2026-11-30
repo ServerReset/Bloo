@@ -9,12 +9,10 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.app.Notification
 import androidx.core.app.NotificationCompat
 import androidx.wear.ongoing.OngoingActivity
 import androidx.wear.ongoing.Status
-import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.VehicleSnapshot
@@ -22,7 +20,6 @@ import com.bloo.bluelink.data.ensureNotificationChannel
 import com.bloo.bluelink.data.privatePrefs
 import com.bloo.bluelink.ioScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.data.IntentExtras
 import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.data.WatchAlert
@@ -48,20 +45,18 @@ class WearNotificationPrefs(context: Context) {
         WearMessages.sendLater(context, WatchSyncProtocol.PATH_NOTIF_PREFS, bytes)
     }
 
-    var charging: Boolean
-        get() = prefs.getBoolean("charging", true)
-        set(v) = prefs.edit { putBoolean("charging", v) }
-    var chargeComplete: Boolean
-        get() = prefs.getBoolean("charge_complete", true)
-        set(v) = prefs.edit { putBoolean("charge_complete", v) }
-    var lowBattery: Boolean
-        get() = prefs.getBoolean("low_battery", true)
-        set(v) = prefs.edit { putBoolean("low_battery", v) }
+    var charging by flag("charging")
+    var chargeComplete by flag("charge_complete")
+    var lowBattery by flag("low_battery")
 
     /** Alerts for what Auto lock did (on by default, like the phone's, and one switch with it). */
-    var autoLock: Boolean
-        get() = prefs.getBoolean("auto_lock", true)
-        set(v) = prefs.edit { putBoolean("auto_lock", v) }
+    var autoLock by flag("auto_lock")
+
+    /** A switch stored under [key], on until turned off. */
+    private fun flag(key: String) = object : kotlin.properties.ReadWriteProperty<Any?, Boolean> {
+        override fun getValue(thisRef: Any?, property: kotlin.reflect.KProperty<*>) = prefs.getBoolean(key, true)
+        override fun setValue(thisRef: Any?, property: kotlin.reflect.KProperty<*>, value: Boolean) = prefs.edit { putBoolean(key, value) }
+    }
 }
 
 /**
@@ -200,15 +195,9 @@ object WearNotifier {
         val vin = alert.vin
         val action = alert.action
         val run = if (vin != null && action != null) actionIntent(app, vin, action, notifId = id, label = alert.actionLabel) else null
-        val builder = NotificationCompat.Builder(app, CHANNEL_ALERTS)
-            .setSmallIcon(R.drawable.ic_stat_bloo)
-            .setContentTitle(alert.title)
-            .setContentText(alert.text)
+        val builder = alertBuilder(app, alert.title, alert.text, NotificationCompat.CATEGORY_REMINDER, run ?: openApp(app))
             .setStyle(NotificationCompat.BigTextStyle().bigText(alert.text))
-            .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(run ?: openApp(app))
         if (run != null) builder.addAction(0, alert.actionLabel ?: "Run", run)
         if (!alert.lasting) builder.clearsAfterAWhile()
         app.getSystemService(NotificationManager::class.java).notify(id, builder.build())
@@ -262,14 +251,11 @@ object WearNotifier {
             Intent(app, WearAutoLockReceiver::class.java).setAction(WearAutoLock.ACTION_CANCEL),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = NotificationCompat.Builder(app, CHANNEL_ALERTS)
-            .setSmallIcon(R.drawable.ic_stat_bloo)
-            .setContentTitle("Auto lock in ${seconds}s")
-            .setContentText("You set off, so your car will lock. Cancel if you're heading to it.")
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        val n = alertBuilder(app, "Auto lock in ${seconds}s", "You set off, so your car will lock. Cancel if you're heading to it.",
+            NotificationCompat.CATEGORY_REMINDER, openApp(app))
+            .setAutoCancel(false)
             .setTimeoutAfter(seconds * 1000L + 5_000L)
             .addAction(0, "Cancel", cancel)
-            .setContentIntent(openApp(app))
             .build()
         app.getSystemService(NotificationManager::class.java).notify(AUTOLOCK_COUNTDOWN_ID, n)
     }
@@ -280,15 +266,17 @@ object WearNotifier {
     }
 
     private fun alert(app: Context, title: String, text: String) =
+        alertBuilder(app, title, text, NotificationCompat.CATEGORY_STATUS, openApp(app)).clearsAfterAWhile().build()
+
+    /** Every watch alert's common shape: Bloo's icon, the alerts channel, gone once tapped. */
+    private fun alertBuilder(app: Context, title: String, text: String, category: String, tap: PendingIntent) =
         NotificationCompat.Builder(app, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_bloo)
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setContentIntent(openApp(app))
-            .clearsAfterAWhile()
-            .build()
+            .setCategory(category)
+            .setContentIntent(tap)
 
     private fun openApp(app: Context): PendingIntent = PendingIntent.getActivity(
         // No activity flags: the system launches a notification's content intent in the app's own task (WearRecents).
