@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 import com.bloo.bluelink.wear.PhoneWatchSyncService
 import kotlinx.coroutines.launch
 
-// --- Saved climate draft, presets, and the cross-composition climate mirror (extracted from AppViewModel) --
+// --- Saved climate draft, presets, and the cross-composition climate mirror --
 
 /** Restore the last-used climate settings for a car (null if never saved). */
 suspend fun AppViewModel.loadSavedClimate(v: Vehicle): ClimateRequest? = settingsStore.savedClimate(v.vin)
@@ -28,14 +28,9 @@ fun AppViewModel.saveClimateDebounced(v: Vehicle, req: ClimateRequest, activePre
     }
 }
 
-// Climate-preset CRUD: each of these three follows the same optimistic pattern -- compute the new
-// per-VIN preset list, write it into UiState.climatePresets immediately so the UI updates without
-// waiting on disk I/O, then persist the same change to SettingsStore asynchronously.
+// Preset CRUD is optimistic: write UiState.climatePresets at once, then persist to SettingsStore asynchronously.
 
-/**
- * Save the current climate draft as a new named preset (a fresh timestamp-based id, so presets
- * never collide even if named the same).
- */
+/** Saves the draft as a named preset with a timestamp id, so same-named presets never collide. */
 fun AppViewModel.saveClimatePreset(v: Vehicle, name: String, req: ClimateRequest) {
     val preset = ClimatePreset(
         id = System.currentTimeMillis().toString(),
@@ -86,11 +81,7 @@ fun AppViewModel.reorderClimatePresets(v: Vehicle, ordered: List<ClimatePreset>)
     }
 }
 
-/**
- * Mirror this car's live climate draft + active preset to the cross-composition state. Skips the
- * write when nothing changed, so state received from another live composition doesn't echo straight
- * back and loop.
- */
+/** Mirrors this car's climate draft and preset to cross-composition state; skips unchanged writes so it cannot echo-loop. */
 fun AppViewModel.publishClimateState(vin: String, presetId: String?, req: ClimateRequest) {
     val cs = req.toClimateSync(presetId)
     if (_state.value.climateSync[vin] == cs) return

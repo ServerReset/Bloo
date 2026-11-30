@@ -27,25 +27,16 @@ import kotlinx.serialization.json.JsonObjectBuilder
  * [BACKUP_VERSION] stays 1; without `_hash` callers fall back to the timestamp gate.
  */
 object SyncMerge {
-    /**
-     * The settings-backup format version. The format is a flat key-value bag, so an older client
-     * reading a newer backup is normally fine (unknown keys are ignored); bump this only if a
-     * future change stops being purely additive, so old clients can detect and refuse a newer
-     * format instead of misreading it.
-     */
+    /** Backup format version. Bump only for a non-additive change, so old clients refuse rather than misread it. */
     const val BACKUP_VERSION = 1
 
-    /**
-     * Preference keys that are THIS device's own (its Drive-sync wiring, view state, capabilities):
-     * never exported, imported, merged or hashed. Defined once, in [SettingsCatalog], next to what
-     * search knows about each setting.
-     */
+    /** This device's own keys (sync wiring, view state): never exported, imported, merged or hashed. Defined in [SettingsCatalog]. */
     val DEVICE_LOCAL_KEYS: Set<String> get() = SettingsCatalog.deviceLocalKeys
 
     /** Whether [name] is device-local (exact key or per-VIN prefix): never exported, imported, merged or hashed. */
     fun isDeviceLocal(name: String): Boolean =
         !SettingsCatalog.syncs(name) ||
-            // A retired setting never travels either: not exported, not imported, not in the hash.
+            // Retired settings never travel either.
             SyncSchema.isDeprecated(name)
 
     /** A device that syncs this Drive file, per the file's `devices` registry. Informational
@@ -74,10 +65,8 @@ object SyncMerge {
     const val DEVICE_RETENTION_MS = 90L * 24 * 60 * 60 * 1000
 
     /**
-     * The decoded set of mutations a merge/import should apply, with no DataStore involved.
-     * [stringPuts] are written under a string key, [boolPuts] under a boolean key, and every name
-     * in [removes] is deleted (under both key types on the Android side, since this app mixes
-     * string/boolean prefs under one name).
+     * Decoded mutations a merge/import applies. [removes] are deleted under both key types, since the app
+     * mixes string/boolean prefs under one name.
      */
     data class MergePlan(
         val stringPuts: Map<String, String>,
@@ -85,12 +74,7 @@ object SyncMerge {
         val removes: Set<String>,
     )
 
-    /**
-     * The Drive-sync-only metadata parsed out of a file's top-level keys, kept separate from the
-     * [MergePlan] (which is only the portable prefs/tombstones). [hash] is null when the file
-     * predates the hash gate (old client, or the header/marker case) - the caller then falls back
-     * to the timestamp gate.
-     */
+    /** Drive-only metadata from a file's top-level keys. [hash] null means fall back to the timestamp gate. */
     data class SyncMeta(
         val hash: String?,
         val primaryDeviceId: String?,
@@ -107,10 +91,8 @@ object SyncMerge {
     // --- Portable export (prefs/photos/_removed only - safe to share) ----------
 
     /**
-     * The `prefs` object shared by [buildExport] and [buildExportForMainToMain]: skips
-     * [DEVICE_LOCAL_KEYS] and local-file `img_` paths (a "/"-prefixed String path is meaningless on
-     * another device - only the photos channel carries local photos), and types each value as a
-     * JSON boolean/string (anything else coerced via toString()).
+     * The shared `prefs` object: skips device-local keys and local `img_` file paths (meaningless on another
+     * device; photos travel separately); non-boolean values become strings.
      */
     private fun portablePrefsObject(prefs: Map<String, Any>): JsonObject = buildJsonObject {
         prefs.forEach { (name, value) ->
@@ -129,11 +111,7 @@ object SyncMerge {
     private fun tombstones(prefs: Map<String, Any>, dirtyKeys: Set<String>): Set<String> =
         (dirtyKeys - prefs.keys.toSet()).filterNotTo(LinkedHashSet()) { isDeviceLocal(it) }
 
-    /**
-     * Builds the base backup root (`_format`/`_version`/`prefs`/`photos`/`_removed`), then lets
-     * [extra] add any additional top-level keys (the Drive-only metadata). [buildExport] passes an
-     * empty [extra] so its output is exactly the historical portable shape.
-     */
+    /** Builds the base backup root; [extra] adds top-level keys (Drive-only metadata). */
     private inline fun buildRoot(
         prefs: Map<String, Any>,
         dirtyKeys: Set<String>,
@@ -142,11 +120,8 @@ object SyncMerge {
         extra: JsonObjectBuilder.() -> Unit,
     ): JsonObject {
         val entries = portablePrefsObject(prefs)
-        // Local tombstones are unioned with those already in the remote file: the dirty set is
-        // cleared after each upload, so without the union a deletion would survive one push only
-        // and a lagging peer would resurrect the key. A key present in prefs wins over its stale
-        // tombstone, and device-local keys never travel. The set has no TTL (no per-tombstone
-        // timestamp in the format); a tiny list of dead key names beats resurrecting deleted data.
+        // Union with the remote file's tombstones: the dirty set clears after each upload, so otherwise a lagging peer
+        // resurrects the key. A present key wins over its stale tombstone. No TTL (the format has no timestamps).
         val removed = (tombstones(prefs, dirtyKeys) + priorRemoved)
             .filterNotTo(LinkedHashSet()) { it in prefs.keys || isDeviceLocal(it) }
         return buildJsonObject {
@@ -161,10 +136,7 @@ object SyncMerge {
         }
     }
 
-    /**
-     * The portable export: `prefs`/`photos`/`_removed` only, no device metadata. Used for the
-     * share-to-file feature and as the content [portableContentHash] hashes.
-     */
+    /** The portable export (no device metadata), for share-to-file and as what [portableContentHash] hashes. */
     fun buildExport(
         prefs: Map<String, Any>,
         dirtyKeys: Set<String>,
@@ -177,11 +149,7 @@ object SyncMerge {
             buildRoot(prefs, dirtyKeys, photos, priorRemoved) {},
         )
 
-    /**
-     * The Drive export: portable content plus Drive-only metadata. [hash] should be
-     * [portableContentHash] of the same inputs. `devices` is [mergeDevices] (self upserted, stale
-     * peers pruned). [primaryDeviceId] is omitted when null.
-     */
+    /** The Drive export: portable content plus Drive-only metadata; [hash] is [portableContentHash] of the same inputs. */
     fun buildExportForMainToMain(
         prefs: Map<String, Any>,
         dirtyKeys: Set<String>,
@@ -221,12 +189,8 @@ object SyncMerge {
     }
 
     /**
-     * A canonical, order-independent SHA-256 of the portable content (prefs + tombstones + photos),
-     * so identical logical settings hash identically regardless of map iteration order.
-     * Remote `_hash` != last-seen hash means import; equal means no-op.
-     *
-     * Entries are sorted and joined with ASCII control separators (0x1F key/value, 0x1E entry,
-     * 0x1D section) that cannot appear in keys or values, so "a"->"bc" and "ab"->"c" cannot collide.
+     * Order-independent SHA-256 of the portable content; a changed remote `_hash` means import.
+     * ASCII control separators keep "a"->"bc" and "ab"->"c" from colliding.
      */
     fun portableContentHash(
         prefs: Map<String, Any>,
@@ -264,12 +228,7 @@ object SyncMerge {
 
     // --- Device registry -------------------------------------------------------
 
-    /**
-     * Union [remote] with [self] by device id (self's entry replaces its own prior copy; other
-     * devices are preserved), then prune entries whose [SyncDevice.lastSeenMs] is older than
-     * [retentionMs] before [nowMs] - except [self], which is always kept. Blank-id entries are
-     * dropped.
-     */
+    /** Upsert [self] into [remote] by id, pruning devices unseen for [retentionMs] (never self) and blank ids. */
     fun mergeDevices(
         remote: List<SyncDevice>,
         self: SyncDevice,
@@ -283,10 +242,7 @@ object SyncMerge {
         return byId.values.filter { it.id == self.id || it.lastSeenMs >= cutoff }
     }
 
-    /**
-     * The registry in the one order every device shows it: the primary on top, every other device in the order the file keeps
-     * them. The file is the only place that order lives, so a device dragged to the top is in that place on every phone.
-     */
+    /** Primary on top, the rest in file order; the file is the only place the order lives, so every device agrees. */
     fun orderDevices(devices: List<SyncDevice>, primaryId: String?): List<SyncDevice> {
         val primary = devices.firstOrNull { it.id == primaryId } ?: return devices
         return listOf(primary) + devices.filterNot { it.id == primary.id }
@@ -294,11 +250,7 @@ object SyncMerge {
 
     // --- Decode ----------------------------------------------------------------
 
-    /**
-     * Parse the Drive-only metadata from a file's top-level keys. Returns null only when [json]
-     * is not a JSON object; otherwise fields are best-effort (blank/malformed values become null
-     * or are dropped). Never throws on a hand-edited or version-skewed file.
-     */
+    /** Best-effort parse of Drive-only metadata; null only when [json] isn't an object. Never throws. */
     fun parseMeta(json: String): SyncMeta? {
         val root = runCatching { backupJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return null
         // Require a real JSON string: a bare number like `123` is a JsonPrimitive too and must read as malformed.
@@ -329,10 +281,8 @@ object SyncMerge {
     }.getOrDefault(emptySet())
 
     /**
-     * Shared decode for import and merge. Returns null on invalid JSON, a wrong `_format`, a
-     * newer `_version` than [BACKUP_VERSION], or no `prefs`. JSON strings and bare numbers (stored
-     * as string prefs) go to [MergePlan.stringPuts], bare booleans to [MergePlan.boolPuts],
-     * `_removed` to [MergePlan.removes]; [DEVICE_LOCAL_KEYS] are excluded everywhere.
+     * Shared decode for import and merge; null on bad JSON, wrong `_format`, newer `_version`, or no `prefs`.
+     * Bare numbers become string prefs.
      */
     fun parseBackup(json: String): MergePlan? {
         val root = runCatching { backupJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return null
@@ -349,11 +299,9 @@ object SyncMerge {
             if (isDeviceLocal(name)) return@forEach
             val prim = element as? JsonPrimitive ?: return@forEach
             when {
-                // A real JSON string -> a string pref.
                 prim.isString -> stringPuts[name] = prim.content
-                // A bare JSON boolean -> a boolean pref.
                 prim.booleanOrNull != null -> boolPuts[name] = prim.booleanOrNull!!
-                // Anything else (a bare number): numeric prefs are stored as strings.
+                // Numeric prefs are stored as strings.
                 else -> stringPuts[name] = prim.content
             }
         }
@@ -365,12 +313,7 @@ object SyncMerge {
         return MergePlan(stringPuts, boolPuts, removes)
     }
 
-    /**
-     * Like [parseBackup], but additionally drops every key in [guarded] from the puts and the
-     * removes - the protect + live-dirty logic in the automatic merge: a key changed locally since
-     * our last sync (and not yet uploaded) must keep its current local value and must not be
-     * tombstoned by the incoming file.
-     */
+    /** [parseBackup] minus [guarded] keys: a key changed locally and not yet uploaded keeps its value. */
     fun mergePlan(json: String, guarded: Set<String>): MergePlan? {
         val base = parseBackup(json) ?: return null
         if (guarded.isEmpty()) return base

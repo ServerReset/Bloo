@@ -56,9 +56,8 @@ data class KiaOtpUi(
 )
 
 /**
- * A pending Canada one-time-code challenge shown over the login form. Unlike [KiaOtpUi] there's no
- * destination to choose (Canada is email-only), so the code is already sent by the time this
- * appears - see [AppViewModel.loginCanada].
+ * A pending Canada one-time-code challenge. Canada is email-only, so the code is already sent when this appears (see
+ * [AppViewModel.loginCanada]).
  */
 data class CanadaOtpUi(
     val challenge: CanadaAuth.OtpRequired,
@@ -70,33 +69,22 @@ data class CanadaOtpUi(
  * non-skippable, no matter how stable the rest are.
  */
 
-/**
- * How long [AppViewModel.bootstrapDriveSync]'s own launch-time sync pass waits before starting, so
- * it doesn't compete with the cold-start critical path (the currently- viewed car's own status
- * fetch) for I/O -- see that call site's own doc for the real, timed report this came from.
- */
+/** Delay before the launch-time Drive sync starts, so it does not compete with the current car's cold-start fetch. */
 internal const val DRIVE_SYNC_COLD_START_DELAY_MS = 3_000L
 
 @Stable
 class AppViewModel(app: Application) : AndroidViewModel(app) {
-    // Set before any other property, so every timing log measures from the first instant this
-    // constructor runs (MainActivity's `by viewModels()` forces it ahead of setContent).
+    // Set before any other property, so timing logs measure from the constructor's first instant.
     internal val coldStartAt = System.currentTimeMillis()
 
-    /**
-     * Startup-only: nothing outside the cold-start path below calls this, since "+1234ms since app
-     * start" stops being a meaningful number once the app has been open and used for a while.
-     */
+    /** Startup-only: "+Nms since app start" stops meaning anything once the app has been in use. */
     internal fun logStartup(message: String) {
         AppLog.log("$message (+${System.currentTimeMillis() - coldStartAt}ms)")
-        // Same breadcrumb on the greppable startup trace, so one logcat filter shows the
-        // ViewModel's phases interleaved with Application/Activity/frame marks.
+        // Same breadcrumb on the startup trace, so one logcat filter interleaves all startup phases.
         StartupTrace.markIfStarting(message)
     }
 
-    // Each store construction is timed individually: the ViewModel is constructed synchronously on
-    // the main thread by MainActivity's `viewModels()` dereference, so anything a constructor does
-    // (opening SharedPreferences, resolving DataStore files, building an ML Kit client) is on the
+    // Each store is timed: the ViewModel is built on the main thread ahead of setContent, so constructor work is on the
     // critical path to the first frame.
     internal val store = StartupTrace.trace(StartupLabels.SESSION_STORE_CONSTRUCTED) { SessionStore(app) }
 
@@ -136,18 +124,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile
     internal var pendingShortcut: Pair<String, String>? = null
 
-    /**
-     * One-shot: has [refreshLiveChargeBar] forgotten this process's live-charge dismissals yet? See
-     * that function's own comment for why.
-     */
+    /** One-shot: has [refreshLiveChargeBar] forgotten this process's live-charge dismissals yet? See that function. */
     @Volatile
     internal var liveChargeDismissalsResetThisSession = false
 
-    /**
-     * Set to true during garage load if the app will show a lock screen, so that status fetching is
-     * deferred until after unlock (avoiding recomposition jank that overlaps the lock-away blur
-     * animation).
-     */
+    /** True during garage load if a lock screen will show, deferring status fetches until unlock to avoid blur-animation jank. */
     @Volatile
     internal var deferredStatusLoad = false
 
@@ -159,36 +140,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val state: StateFlow<UiState> = _state.asStateFlow()
 
-    /**
-     * Serializes ALL vehicleStatus calls account-wide (shared with the background worker via
-     * [BlueLinkGate]). Blue Link rejects overlapping requests with `502 ...
-     * a previous request is pending`.
-     */
+    /** Serializes all vehicleStatus calls account-wide; Blue Link rejects overlapping requests with a 502. */
     internal val statusMutex = BlueLinkGate.statusMutex
 
     /**
-     * Which car the pager is on -- its OWN flow, deliberately not a field of [UiState], and this is
-     * the swipe fix. UiState is a data class, so its equals covers every field; change one and no
-     * reader can skip.
+     * The pager's current car, as its own flow rather than a [UiState] field: UiState's equals covers every field, so
+     * changing one means no reader can skip.
      */
     internal val _currentIndex = MutableStateFlow(0)
 
-    /**
-     * Whether Settings is in one of the visible pager columns (the search bar expands into its pill
-     * there). Its OWN flow, like [currentIndex]: it flips on two of every three swipes, and while it
-     * was a UiState field each flip re-ran every derived read on every composed car page.
-     */
+    /** Whether Settings is in a visible pager column. Its own flow, like [currentIndex], since it flips on most swipes. */
     internal val _onSettingsPageSlot = MutableStateFlow(false)
     val onSettingsPageSlot: StateFlow<Boolean> = _onSettingsPageSlot.asStateFlow()
 
     val currentIndex: StateFlow<Int> = _currentIndex.asStateFlow()
 
     /**
-     * APK download progress (0-1 while downloading, null before/after), split out of [UiState] for
-     * the same reason as [currentIndex]: it updates on every 64KB chunk of a multi-MB download, and
-     * while it lived in the monolithic UiState each of those hundreds of ticks forced an
-     * equals-diff and recomposition of every pebble on the live pager pages -- exactly while the
-     * user is watching the tile.
+     * APK download progress (0-1, null otherwise), split out of [UiState] like [currentIndex]: it ticks every 64KB, which
+     * would recompose every pebble on the live pages.
      */
     internal val _updateDownloadProgress = MutableStateFlow<Float?>(null)
 
@@ -200,19 +169,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     internal val statusInFlight = mutableSetOf<String>()
 
-    /**
-     * Subset of [statusInFlight] whose call used surfaceErrors=true (drives the spinner + settle
-     * haptic).
-     */
+    /** Subset of [statusInFlight] whose call used surfaceErrors=true (drives the spinner and settle haptic). */
     internal val surfaceInFlight = mutableSetOf<String>()
 
     /** VINs fetched from the network this session (cache restore doesn't count). */
     internal val sessionFetched = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
-    /**
-     * Guards [bootstrapDriveSync] so it starts its collector exactly once per ViewModel, no matter
-     * how many times the garage (re)loads.
-     */
+    /** Guards [bootstrapDriveSync] so its collector starts once per ViewModel, however often the garage reloads. */
     internal val driveSyncBootstrapped = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /** Ticks whenever the activity log changes. */
@@ -237,8 +200,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Write the current live status/location maps to disk (survives restart). One write at a time, and the state is read
-     * once the write's turn comes: a save started earlier can no longer land after (and overwrite) a newer one.
+     * Writes live status/location maps to disk, one write at a time, reading state when its turn comes so an older save
+     * cannot overwrite a newer one.
      */
     internal fun persistCache() {
         viewModelScope.launch {
@@ -264,41 +227,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Auth ------------------------------------------------------------
 
-    // Kia sign-in is a two-step dance: password first, then (usually) a one-time code sent to the
-    // account's email or phone. The credentials are held here between the steps and only persisted
-    // once fully signed in.
+    // Kia sign-in is password then (usually) a one-time code; credentials are held between steps and persisted only once
+    // signed in.
     internal var kiaPending: Credentials? = null
 
-    // Canada sign-in (Hyundai/Genesis/Kia) is also a two-step dance, but unlike Kia US there's no
-    // destination choice (email only) and the account's PIN IS required (every command needs it,
-    // see CanadaApi.pinAuth) -- so the PIN typed into the login form travels straight through the
-    // OTP challenge.
+    // Canada sign-in is also two-step but email-only, and the PIN is required for every command (see CanadaApi.pinAuth),
+    // so the login form's PIN travels through the OTP challenge.
     internal var canadaPending: Credentials? = null
 
-    /**
-     * How long a text field must be quiet before its change is published to the other surfaces.
-     * Long enough to collapse a whole typed word, short enough that letting go of the keyboard
-     * feels immediate.
-     */
+    /** How long a text field must be quiet before its change is published: long enough to collapse a typed word. */
     internal val textFieldPublishDebounceMs = 400L
 
-    /**
-     * In-flight debounced publishes, keyed so two fields -- or the same field on two cars -- never
-     * cancel each other's pending work.
-     */
+    /** In-flight debounced publishes, keyed so different fields or cars never cancel each other. */
     internal val pendingPublishes = mutableMapOf<String, Job>()
 
     /**
-     * Saves every car for the widget and watch. [changedNow] are the cars whose status the app itself has just changed (a command's
-     * optimistic flip, its revert, a fresh fix): they are stamped now, so the change is what the store keeps, while every other car
-     * keeps the stored status if that is newer (see SnapshotStore.saveVehiclesNewerStatusWins).
+     * Saves every car for the widget and watch. [changedNow] cars (the app just changed their status) are stamped now;
+     * others keep the stored status if newer (see SnapshotStore.saveVehiclesNewerStatusWins).
      */
     internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _state.value.vehicles, changedNow: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val snapshots = vehicles.map { v ->
             snapshotOf(v, _state.value.statuses[v.vin], _state.value).let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }
-        // The write is file I/O: off the main thread, so a swipe is not held up by a save (it used to take up to 68 ms there).
+        // File I/O: off the main thread, so a swipe is not held up by a save.
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             PerfMonitor.span("snapshot.save", thresholdMs = 8) {
                 snapshotStore.saveVehiclesNewerStatusWins(snapshots)
@@ -307,21 +259,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshLiveChargeBar(vehicles)
     }
 
-    /**
-     * Re-sort a freshly-fetched vehicle list to match the user's saved drag-and-drop [order] (a
-     * list of VINs).
-     */
+    /** Re-sorts a freshly fetched vehicle list to the user's saved drag-and-drop [order] of VINs. */
 
     // --- AutoLock (app/.../autolock/) -------------------------------------
-    //
-    // Thin passthroughs: Settings reads/writes SettingsStore directly (no UiState copy), since these
-    // values are only consumed in the background by the auto-lock receiver/service.
+    // Thin passthroughs: these values are only consumed in the background by the auto-lock receiver/service.
 
-    /**
-     * Live per-car evaluation state (detection phase + grace countdown), for the Settings section
-     * to show "watching…" / "locking in 12s" / "locked" while a test or a real trigger is in
-     * flight.
-     */
+    /** Live per-car evaluation state (phase and grace countdown) for the Settings section to show. */
     val autoLockState: StateFlow<Map<String, AutoLockEvalState>>
         get() = AutoLockController.state
 
@@ -343,8 +286,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     internal var liveLocationJob: kotlinx.coroutines.Job? = null
 
-    // The appearance and preference setters live in AppViewModelAppearance.kt and the sync ones in AppViewModelSync.kt. Each writes one
-    // field to SettingsStore; `appearance` mirrors it as a StateFlow, so the UI follows once the write re-emits (none touch _state).
+    // Appearance setters live in AppViewModelAppearance.kt, sync ones in AppViewModelSync.kt; each writes one SettingsStore
+    // field and `appearance` mirrors it (none touch _state).
 
     // --- Weather ---------------------------------------------------------
     internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope)
@@ -357,10 +300,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadPhoneWeather(force: Boolean = false) = weather.loadPhoneWeather(force)
 
-    /**
-     * Wipe the in-memory activity log shown in Settings (not persisted, so nothing to clear on
-     * disk).
-     */
+    /** Wipes the in-memory activity log (not persisted). */
     fun clearLogs() = AppLog.clear()
 
     /** Dismiss the current snackbar. */

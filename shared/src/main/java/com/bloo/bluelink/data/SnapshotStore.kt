@@ -23,22 +23,14 @@ data class VehicleSnapshot(
     val name: String,
     val model: String,
     val isEv: Boolean,
-    /**
-     * Whether this car has a chargeable battery, per the user's manual powertrain override on the
-     * phone (a PHEV the API misreports as gas still needs its charge readouts). Defaults to [isEv]
-     * so snapshots built without an override (e.g. from the account's vehicle list) behave exactly
-     * as before.
-     */
+    /** Has a chargeable battery, per the user's powertrain override (a PHEV the API reports as gas). Defaults to [isEv]. */
     val hasBattery: Boolean = isEv,
     val regId: String = "",
     val generation: String = "2",
     val brandIndicator: String = "H",
     val percent: Int? = null,
     val rangeMi: Int? = null,
-    /**
-     * [rangeMi] before it was rounded to whole miles, so a surface showing kilometres converts the car's own figure: rounded first,
-     * a Canadian car's 263 km came back as 262. Null from an older phone; [rangeLabel] then uses [rangeMi].
-     */
+    /** Unrounded [rangeMi], so km surfaces convert the car's own figure (rounding first turned 263 km into 262). Null from an older phone. */
     val rangeMiExact: Double? = null,
     val locked: Boolean? = null,
     val charging: Boolean? = null,
@@ -53,28 +45,16 @@ data class VehicleSnapshot(
      *  unit (and rename) before displaying it. */
     val speedMph: Double? = null,
     val updated: String? = null,
-    /**
-     * Wall-clock (ms) when this snapshot last got fresh data from the car; 0 = unknown. Lets
-     * glanceable surfaces flag stale data instead of showing an hours-old lock/charge state as if
-     * it were live.
-     */
+    /** Wall-clock ms of the last fresh data from the car; 0 = unknown. Lets glanceable surfaces flag stale data. */
     val fetchedAt: Long = 0L,
     val odometer: String? = null,
     /** User-entered license plate and service-due tracking, mirrored for other snapshot readers. */
     val licensePlate: String? = null,
     val lastServiceMiles: Int? = null,
     val serviceIntervalMiles: Int? = null,
-    /**
-     * The car's charge limit for the plug it's currently on (see [EvStatus.targetForCurrentPlug]),
-     * 1..100, or null when it isn't plugged in or didn't report one. Mirrored so the out-of-process
-     * surfaces can draw the same "will charge / won't" split the phone hero and the live charging
-     * notification both show.
-     */
+    /** Charge limit (1..100) for the current plug (see [EvStatus.targetForCurrentPlug]), or null; for out-of-process "will charge" splits. */
     val chargeLimitPct: Int? = null,
-    /**
-     * Minutes until the charge is complete, while the car charges and reports it; null otherwise. Mirrored so the glanceable
-     * surfaces (the watch's tile and complications, the phone's widget) can say "1h 55m" without the app open.
-     */
+    /** Minutes until charged, while charging and reported; null otherwise. For glanceable surfaces. */
     val chargeMinutes: Int? = null,
     /** What this car can heat and cool (see [ComfortCaps.encode]), for smart comfort in the background. Null until the phone has it. */
     val comfortCaps: String? = null,
@@ -94,11 +74,7 @@ data class VehicleSnapshot(
     )
 }
 
-/**
- * True when the last known speed reading says the car is moving -- the snapshot-based equivalent of
- * AppViewModel.isDriving(), for the out-of-process command runners that only ever see a
- * [VehicleSnapshot].
- */
+/** Snapshot equivalent of AppViewModel.isDriving(), for out-of-process command runners. */
 val VehicleSnapshot.isDriving: Boolean get() = (speedMph ?: 0.0) > 0.0
 
 /**
@@ -108,16 +84,11 @@ val VehicleSnapshot.isDriving: Boolean get() = (speedMph ?: 0.0) > 0.0
  * none. The status wins when it has a coordinate.
  */
 fun VehicleSnapshot.merged(status: VehicleStatus, location: GeoLocation? = null): VehicleSnapshot {
-    // Use hasBattery (the user's manual powertrain override), not the raw isEv flag -- this
-    // reimplemented percentFor/rangeMiFor's own logic with the wrong flag, so a PHEV the API
-    // misreports as gas would have every refresh through this path (CarCommandRunner.refresh)
-    // clobber percent/rangeMi with fuel data instead of battery data.
+    // hasBattery, not isEv: a PHEV the API reports as gas must keep battery (not fuel) readouts.
     val pct = status.percentFor(hasBattery)
     val rangeExact = status.rangeMiFor(hasBattery)
     val range = rangeExact?.let { kotlin.math.round(it).toInt() }
-    // Hoisted to a local: a nullable property of another class is only smart-castable under
-    // conditions this file has already been bitten by once (see rangeMi's note in AppViewModel). A
-    // local is free and removes the question.
+    // Local so the nullable property smart-casts reliably.
     val ev = status.evStatus
     return copy(
         percent = pct ?: percent,
@@ -143,14 +114,8 @@ fun VehicleSnapshot.merged(status: VehicleStatus, location: GeoLocation? = null)
 }
 
 /**
- * This snapshot with any status field it lacks filled in from [old] (`new ?: old` per field, as in
- * [merged]), for [SnapshotStore.saveVehiclesKeepingStatus]. Identity and user-entered fields come
- * from the caller and are not carried forward, so a renamed or re-plated car stays updatable.
- */
-/**
- * This snapshot reconciled with the stored [old] one for [SnapshotStore.saveVehiclesNewerStatusWins]: identity and user-entered
- * fields from this one; the status fields from whichever was fetched more recently (a tie keeps this one's), each still filled in
- * from the other where it is missing; and the place name kept when this one has none.
+ * Reconcile with stored [old] for [SnapshotStore.saveVehiclesNewerStatusWins]: identity from this one, status from the more
+ * recently fetched (tie keeps this), gaps filled from the other, place kept when this has none.
  */
 internal fun VehicleSnapshot.reconciledWith(old: VehicleSnapshot): VehicleSnapshot {
     val statusFrom = if (old.fetchedAt > fetchedAt) withStatusOf(old).keepingStatusOf(this) else keepingStatusOf(old)
@@ -175,6 +140,7 @@ internal fun VehicleSnapshot.withStatusOf(other: VehicleSnapshot): VehicleSnapsh
     fetchedAt = other.fetchedAt,
 )
 
+/** Status fields this snapshot lacks filled from [old] (`new ?: old`); identity and user-entered fields are not carried forward. */
 internal fun VehicleSnapshot.keepingStatusOf(old: VehicleSnapshot): VehicleSnapshot = copy(
     percent = percent ?: old.percent,
     rangeMi = rangeMi ?: old.rangeMi,
@@ -194,21 +160,14 @@ internal fun VehicleSnapshot.keepingStatusOf(old: VehicleSnapshot): VehicleSnaps
     fetchedAt = if (fetchedAt > 0L) fetchedAt else old.fetchedAt,
 )
 
-/**
- * The exact shape persisted to disk as a single JSON string under one DataStore key - kept as one
- * blob (rather than one DataStore entry per field) so a read or write is always a single atomic
- * operation over the whole vehicle list + selection together.
- */
+/** Persisted as one JSON blob under one key so list + selection are read and written atomically. */
 @Serializable
 private data class SnapshotPayload(
     val vehicles: List<VehicleSnapshot> = emptyList(),
     val selectedVin: String? = null,
 )
 
-// A corruption handler so a file damaged by an interrupted write/power loss resets to empty prefs
-// instead of rethrowing an uncaught exception out of every read - this store is read from
-// background workers and command runners, every one of which would otherwise crash on a corrupt
-// file.
+// Corruption handler: a damaged file resets to empty instead of crashing every background reader.
 private val Context.snapshotDataStore by safePreferencesDataStore("bloo_snapshots")
 
 /**
@@ -237,17 +196,13 @@ class SnapshotStore(private val context: Context) {
     val payload: Flow<SnapshotData> = context.snapshotDataStore.data.map { prefs ->
         decode(prefs[Keys.PAYLOAD])
     }
-        // decode() is a full Json parse of every vehicle, and DataStore only guarantees the FILE
-        // read is off the main thread -- a map{} transform runs in the collector's context, so
-        // without this the whole blob would be parsed on whatever thread collects (and a command
-        // tap deliberately emits twice, optimistic then settled).
+        // DataStore only moves the file read off main; map{} runs in the collector's context, so parse on IO.
         .flowOn(Dispatchers.IO)
 
     /** One-shot read of the current snapshot data. */
     suspend fun current(): SnapshotData = withContext(Dispatchers.IO) {
         StartupTrace.markIfStarting(StartupLabels.SNAPSHOT_STORE_CURRENT_BEGIN)
-        // withContext for the same reason as `payload` above: .first() resumes on the CALLER's
-        // dispatcher, and the caller is often the main thread.
+        // .first() resumes on the caller's dispatcher, often main.
         decode(context.snapshotDataStore.data.first()[Keys.PAYLOAD])
     }
 
@@ -260,12 +215,8 @@ class SnapshotStore(private val context: Context) {
     }
 
     /**
-     * Replace the vehicle LIST while keeping each surviving car's last-known status.
-     *
-     * For re-fetches that know identity (name, model, odometer, plate) but not state. Reads the
-     * on-disk payload inside the same edit transaction (no race with the status cache). Carry-forward
-     * is per field where the incoming value is absent ([merged]'s `new ?: old`); identity and
-     * user-entered fields take the incoming value. [saveVehicles] stays wholesale (sign-out clears with it).
+     * Replace the vehicle list, keeping each surviving car's last-known status per field ([keepingStatusOf]).
+     * For re-fetches that know identity but not state; [saveVehicles] stays wholesale (sign-out clears with it).
      */
     suspend fun saveVehiclesKeepingStatus(vehicles: List<VehicleSnapshot>) {
         if (vehicles.isEmpty()) return
@@ -279,9 +230,8 @@ class SnapshotStore(private val context: Context) {
     }
 
     /**
-     * The app's own save of every car it holds: the list and each car's identity come from the app, but a car whose stored status is
-     * NEWER than the app's (a widget, watch or background job wrote it since) keeps that status, and a place name the app never sets
-     * is kept. Replacing wholesale rewrote a car the widget had just locked with the app's hours-old "unlocked", stamped "just now".
+     * The app's save of its cars: identity from the app, but a stored status NEWER than the app's (written by a widget, watch or
+     * background job) wins, so a just-locked car isn't overwritten with stale "unlocked".
      */
     suspend fun saveVehiclesNewerStatusWins(vehicles: List<VehicleSnapshot>) {
         editPayload { existing ->
@@ -304,22 +254,13 @@ class SnapshotStore(private val context: Context) {
     /** Replace a single vehicle's snapshot (e.g. after a status refresh). */
     suspend fun updateVehicle(snapshot: VehicleSnapshot) = updateVehicles(listOf(snapshot))
 
-    /**
-     * Merge several vehicles in ONE store write: cost and [payload] emissions are per write
-     * (the payload is one JSON blob), not per vehicle. VINs not in the store are ignored;
-     * adding cars is [saveVehicles]' job.
-     */
+    /** Merge several vehicles in one store write (cost and emissions are per write). Unknown VINs are ignored. */
     suspend fun updateVehicles(snapshots: List<VehicleSnapshot>) {
         if (snapshots.isEmpty()) return
         editPayload { existing -> SnapshotPayload(mergeVehicleUpdates(existing.vehicles, snapshots), existing.selectedVin) }
     }
 
-    /**
-     * Fold freshly-fetched statuses into the stored snapshots by VIN in one atomic
-     * read-modify-write, for pollers that hold a [VehicleStatus] but no snapshot. Doing it inside
-     * `edit` avoids overwriting a concurrent writer. Unknown VINs are skipped; per-field semantics
-     * are [merged]'s, so a partial status only adds information.
-     */
+    /** Fold fetched statuses into stored snapshots by VIN atomically, for pollers with no snapshot. Unknown VINs are skipped. */
     suspend fun mergeStatuses(statuses: Map<String, VehicleStatus>) {
         if (statuses.isEmpty()) return
         editPayload { existing ->
@@ -332,9 +273,8 @@ class SnapshotStore(private val context: Context) {
     }
 
     /**
-     * The one read-modify-write of the stored payload: [transform] sees the decoded payload inside the edit transaction (so there is
-     * no race with another writer) and returns what to store, or null to leave the store as it is. IO because it decodes and
-     * re-encodes the whole payload, and is called per car from Main.immediate coroutines.
+     * The one read-modify-write of the payload, inside the edit transaction; [transform] returns null to leave it unchanged.
+     * On IO because it re-encodes the whole payload and is called from Main.immediate.
      */
     private suspend fun editPayload(transform: (SnapshotData) -> SnapshotPayload?) {
         withContext(Dispatchers.IO) {
@@ -347,8 +287,7 @@ class SnapshotStore(private val context: Context) {
 
     /** Parse the stored JSON into [SnapshotData]; null or corrupt input yields an empty payload rather than throwing. */
     private fun decode(raw: String?): SnapshotData {
-        // Several readers ask for the same unchanged blob in a burst (the cold start reads it five times in its first seconds, from the
-        // widget, the watch push and the garage); the last parse is kept and handed back while the stored text is the same.
+        // Readers ask for the same blob in bursts (cold start reads it several times), so reuse the last parse for identical text.
         val last = lastDecoded
         if (raw != null && last != null && last.first == raw) return last.second
         val payload = raw?.let {

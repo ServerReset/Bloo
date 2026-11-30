@@ -7,8 +7,8 @@ import kotlinx.coroutines.launch
 import com.bloo.bluelink.data.Vehicle
 
 /**
- * How often the selected car's status is fetched while it is charging and the app is on screen, so its charge bar follows the car. The
- * background charge poll (LiveChargePollWorker) is for the notification only, and runs far less often.
+ * How often the selected charging car is fetched while on screen, so its charge bar follows. The background
+ * LiveChargePollWorker is for the notification and runs far less often.
  */
 internal const val CHARGING_POLL_MS = 30_000L
 
@@ -21,20 +21,18 @@ internal fun AppViewModel.isChargingNow(v: Vehicle?): Boolean =
     v != null && _state.value.statusFor(v)?.evStatus?.batteryCharge == true
 
 /**
- * Fetches the selected car's status now, quietly, if it is charging: no spinner, and no error for a background read. Called when the app
- * comes to the screen and when a car's page settles, so the charge bar is current as soon as the car is looked at.
+ * Quietly fetches the selected car's status if it is charging. Called on foreground and page settle, so the bar is
+ * current when looked at.
  */
 fun AppViewModel.refreshSelectedIfCharging() {
     val v = selectedVehicleOrNull() ?: return
     if (!isChargingNow(v)) return
-    // The periodic poll keeps a charging car fresh, and a page settle only needs a read if the last one is old. Without this, a run of
-    // quick swipes sent a status request on every settle, and each reply landed on the main thread in the middle of the next swipe.
+    // A settle only reads if the last read is old: otherwise quick swipes each sent a request whose reply landed mid-swipe.
     val now = System.currentTimeMillis()
     if (now - (lastChargeRefreshMs[v.vin] ?: 0L) < CHARGE_REFRESH_MIN_GAP_MS) return
     lastChargeRefreshMs[v.vin] = now
-    // A live read wakes the car and counts toward the brand's daily request limit, and this poll runs every 30 seconds for as long
-    // as the app is open on a charging car: half an hour of it was sixty live reads. A charging car reports its progress to the
-    // server on its own, so the server's copy is read in between and the car itself is asked at most every few minutes.
+    // A live read wakes the car and counts against the daily limit; a charging car reports to the server on its own, so
+    // the server copy is read in between and the car asked at most every few minutes.
     val live = now - (lastLiveChargeRefreshMs[v.vin] ?: 0L) >= LIVE_CHARGE_REFRESH_GAP_MS
     if (live) lastLiveChargeRefreshMs[v.vin] = now
     loadStatus(v, refresh = live, errorMessage = "Charge refresh failed", surfaceErrors = false)

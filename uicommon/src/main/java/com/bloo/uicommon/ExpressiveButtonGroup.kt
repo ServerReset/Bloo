@@ -13,16 +13,14 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * How much EXTRA room a collapsed line must find before its labels come back. This is the margin
- * that stops a row sitting right at the threshold from flickering word/icon/word: dropping to glyphs
- * happens the moment the labels do not fit, and coming back needs this much slack on top.
+ * Extra room a collapsed line must find before its labels come back: hysteresis so a row at the
+ * threshold doesn't flicker between words and glyphs.
  */
 private val CollapseReturnMargin = 24.dp
 
 /**
- * A row of buttons where the pressed one takes up to ~35% more width and its neighbours give up exactly
- * that much, so the group's own width never changes and no parent remeasures. (The two numbers behind
- * that: [RestingPressReserve] is what a neighbour can give up, [ExpressivePressGrowth] the ceiling.)
+ * A row of buttons where the pressed one takes extra width ([ExpressivePressGrowth]) and its neighbours
+ * give up exactly that much ([RestingPressReserve]), so the group's width never changes.
  */
 @Composable
 fun ExpressiveButtonGroup(
@@ -43,15 +41,13 @@ fun ExpressiveButtonGroup(
      */
     wrap: Boolean = true,
     /**
-     * Whether a member alone on its line may expand to fill the line while pressed. True for a
-     * labelled action alone on its row (a lone "Sync now"); FALSE for a connected cluster (the
-     * pebble header chevron, the lock group), where a single icon button must never balloon.
+     * Whether a member alone on its line may expand to fill it while pressed. False for a connected
+     * cluster, where a single icon button must never balloon.
      */
     growWhenAlone: Boolean = true,
     /**
-     * When a line cannot hold every label, all of its buttons drop to their symbols together, not just enough of them to fit. For a
-     * toolbar that should read as one set (the map's buttons): a mix of words and bare symbols there looked unfinished, and which
-     * buttons kept their words changed as the room settled.
+     * When a line cannot hold every label, all its buttons drop to symbols together, for a toolbar
+     * that should read as one set (a mix of words and bare symbols looks unfinished).
      */
     collapseTogether: Boolean = false,
     content: @Composable ExpressiveButtonGroupScope.() -> Unit,
@@ -59,10 +55,8 @@ fun ExpressiveButtonGroup(
     // Natural (unpressed) child widths from the last resting pass. Deliberately not snapshot state:
     // writing state during measure invalidates the running pass.
     val naturals = remember { NaturalWidths() }
-    // Invalidate the natural-width cache whenever the CONTENT this group composes re-runs. So every
-    // measure of every group in the app re-walked each member's intrinsic width, and a button's
-    // intrinsic width runs a real text layout for its label (that is what
-    // `MorphButtonLabel.maxIntrinsicWidth` is).
+    // Invalidate the natural-width cache only when the content re-composes: intrinsic widths run a
+    // real text layout per label, too costly for every measure.
     SideEffect {
         naturals.content = null
         naturals.compact = null
@@ -82,13 +76,11 @@ fun ExpressiveButtonGroup(
             val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
             // A lone button's press-to-fill is capped here, not stretched across a whole row.
             val maxSinglePx = MaxSingleButtonWidth.roundToPx()
-            // See CollapseReturnMargin: how much extra room a collapsed line needs before its labels
-            // come back. Read once per pass; the sticky state it reads is updated at the end.
+            // See CollapseReturnMargin. Read once per pass; the sticky state is updated at the end.
             val collapseReturnMarginPx = CollapseReturnMargin.roundToPx()
 
-            // Press fractions are read at layout time so a press invalidates layout only. Only
-            // children carrying ExpressiveGroupData are members; Spacers, labels and icons keep
-            // their natural width and stay out of the redistribution.
+            // Press fractions are read at layout time so a press invalidates layout only. Only children
+            // carrying ExpressiveGroupData are members; others keep their natural width.
             val member = BooleanArray(n) { measurables[it].parentData is ExpressiveGroupData }
             val press = FloatArray(n) { i ->
                 (measurables[i].parentData as? ExpressiveGroupData)?.pressFraction?.invoke() ?: 0f
@@ -97,10 +89,8 @@ fun ExpressiveButtonGroup(
             val weight = FloatArray(n) { i ->
                 (measurables[i].parentData as? ExpressiveGroupData)?.weight ?: 0f
             }
-            // Natural widths come from maxIntrinsicWidth rather than from a trial measure. That is
-            // not a micro-optimisation, it is what makes filling possible at all: a child may only
-            // be measured once per pass, so measuring to learn the natural width leaves nothing
-            // with which to place the child at a different one.
+            // Natural widths come from maxIntrinsicWidth, not a trial measure: a child may be measured
+            // only once per pass, and it must then be placed at a different width.
             val h = if (constraints.hasBoundedHeight) constraints.maxHeight else 0
             // Re-read whenever at rest, cached only while a press animates: labels can change and
             // stale widths would mis-size neighbours.
@@ -113,8 +103,7 @@ fun ExpressiveButtonGroup(
                     naturals.compact = null
                 }
             }
-            // What each child's content actually asked for -- the only intrinsic width this group
-            // pays for by default.
+            // What each child's content asked for: the only intrinsic width paid for by default.
             val full = naturals.content!!
             // Proportional members take spare room in proportion to their natural width. A lone
             // member rests at its natural width (see SafeExpansiveButton's fillOnPress).
@@ -122,21 +111,19 @@ fun ExpressiveButtonGroup(
             for (i in 0 until n) {
                 if (weight[i] < 0f) weight[i] = if (memberCount > 1) full[i].toFloat().coerceAtLeast(1f) else 0f
             }
-            // The symbol-only widths, read lazily: minIntrinsicWidth walks each member's subtree, so it is
-            // read once per resting generation and only when some line cannot hold its labels.
+            // Symbol-only widths, read lazily (minIntrinsicWidth walks the subtree): once per resting
+            // generation, and only when some line cannot hold its labels.
             var compact: IntArray? = naturals.compact
             fun compactWidths(): IntArray = compact ?: IntArray(n) { i ->
                 if (member[i]) measurables[i].minIntrinsicWidth(h).coerceIn(0, full[i]) else full[i]
             }.also { compact = it; naturals.compact = it }
 
             val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
-            // Stretching to fill is only for a group GIVEN its width (fillMaxWidth: min == max). A group in a
-            // Row beside a weighted label is handed a loose, bounded width as the most it may take; stretching
-            // to that claimed the whole row and starved the label.
+            // Stretch only when GIVEN a width (min == max). A loose bounded width beside a weighted label
+            // is a maximum; stretching to it starves the label.
             val handedItsWidth = constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth
-            // LINES. A wrapping row keeps its labels and breaks onto another line instead (balanced, like a
-            // FlowRow) -- a label is worth more than one line of height. Only a row that reads as one object
-            // (wrap = false: connected segments, a split pill, a header cluster) stays on a single line.
+            // A wrapping row keeps its labels and breaks onto balanced lines; only wrap = false (reads as
+            // one object) stays on a single line.
             val lines: List<IntArray> =
                 if (!wrap || maxW == Int.MAX_VALUE) listOf(IntArray(n) { it }) else balancedLineBreaks(full, gapPx, maxW)
             val multiLine = lines.size > 1
@@ -147,8 +134,7 @@ fun ExpressiveButtonGroup(
 
             for ((li, idx) in lines.withIndex()) {
                 val gapsHere = gapPx * (idx.size - 1)
-                // Non-members keep their natural size and are measured first; the rest is the
-                // budget.
+                // Non-members keep their natural size and are measured first; the rest is the budget.
                 var nonMemberWidth = 0
                 for (i in idx) if (!member[i]) {
                     val p = measurables[i].measure(childConstraints)
@@ -156,9 +142,8 @@ fun ExpressiveButtonGroup(
                     nonMemberWidth += p.width
                 }
                 val memberIdx = idx.filter { member[it] }
-                // A lone button on a line of a WRAPPED row fills that line like its neighbours do, so no line
-                // is left half empty; a row that is just one button sits at its own width (it fills only
-                // while pressed, see below).
+                // A lone button on a line of a wrapped row fills that line; a row of just one button sits
+                // at its own width (filling only while pressed).
                 if (memberIdx.size == 1) weight[memberIdx[0]] = if (multiLine && handedItsWidth) 1f else 0f
                 if (memberIdx.isEmpty()) {
                     lineWidth[li] = nonMemberWidth + gapsHere
@@ -173,13 +158,9 @@ fun ExpressiveButtonGroup(
                     memberIdx.sumOf { full[it] + r[it] }
                 }
 
-                // FIT RULE, per button. A button keeps its label unless the line truly cannot hold it. When a
-                // line's labels do not fit, the buttons that save the most by dropping to their symbol drop
-                // first, one at a time, until the line fits; every other button keeps its label. The smallest a
-                // button ever gets is its basis (a press only borrows spare room), so the choice holds through a
-                // press: it is made from a resting pass and reused mid-press, and made again only when the room
-                // or the buttons change. A line that already dropped some needs a small margin before labels
-                // come back, so room hovering at the threshold cannot flip a label per pixel.
+                // FIT RULE: when a line's labels don't fit, the buttons that save the most by dropping to
+                // their symbol drop first, one at a time, until it fits. Decided on a resting pass and reused
+                // mid-press; a line that dropped some needs a margin before labels return.
                 val prior = naturals.decided[li]
                 val collapsed: BooleanArray = when {
                     !constraints.hasBoundedWidth -> BooleanArray(n)
@@ -199,17 +180,14 @@ fun ExpressiveButtonGroup(
                 } else {
                     full
                 }
-                // A button showing only its symbol never stretches: spare room goes to the labelled ones, so an
-                // icon button is never a wide empty pill.
+                // A symbol-only button never stretches, so an icon button is never a wide empty pill.
                 for (i in memberIdx) if (collapsed[i]) weight[i] = 0f
-                // Resting width for the winning basis: content (or glyph) plus its seams' reserve.
-                // Named apart from the later `reserve` local to avoid shadowing.
+                // Resting width for the winning basis (named apart from the later `reserve` local).
                 val memberReserve = seamPressReserve(memberIdx, basis)
                 val natLine = IntArray(n) { if (member[it]) basis[it] + memberReserve[it] else full[it] }
                 val naturalTotal = memberIdx.sumOf { natLine[it] }
 
-                // Equal shares need two or more members; a lone button keeps its natural width. Only labelled
-                // members share the room; a symbol-only member keeps its own compact width.
+                // Equal shares need two or more members; symbol-only members keep their compact width.
                 val base = DoubleArray(n)
                 val total: Int
                 if (equalWidths && constraints.hasBoundedWidth && memberIdx.size > 1) {
@@ -217,10 +195,8 @@ fun ExpressiveButtonGroup(
                     val labelIdx = memberIdx.filter { !collapsed[it] }
                     val iconTotal = iconIdx.sumOf { natLine[it] }
                     for (i in iconIdx) base[i] = natLine[i].toDouble()
-                    // Equal shares, but never below what a label needs. A member whose label is wider than the equal
-                    // share keeps its own width and the rest SHARE WHAT IS LEFT (repeated until no member is over
-                    // its share): taking max(each, own) for every member let the line exceed the room (a long label
-                    // beside two short ones pushed the last button off the edge).
+                    // Equal shares, but never below what a label needs: wider labels keep their width and the
+                    // rest share what is left, repeated, so the line never exceeds the room.
                     var remaining = (room - iconTotal).toDouble()
                     val shared = labelIdx.toMutableList()
                     while (shared.isNotEmpty()) {
@@ -233,8 +209,7 @@ fun ExpressiveButtonGroup(
                     for (i in shared) base[i] = remaining / shared.size
                     total = if (labelIdx.isEmpty()) iconTotal else maxOf(room, memberIdx.sumOf { base[it] }.roundToInt())
                 } else {
-                    // Weighted members stretch to fill the line's leftover, inside the budget, so a
-                    // split pill spans its row and still redistributes on press.
+                    // Weighted members stretch to fill the leftover, so a split pill spans its row.
                     val wSum = memberIdx.sumOf { weight[it].toDouble() }
                     for (i in memberIdx) base[i] = natLine[i].toDouble()
                     val spareRaw = room - naturalTotal
@@ -247,9 +222,7 @@ fun ExpressiveButtonGroup(
                             }
                             naturalTotal + spare
                         }
-                        // Not enough room even for the resting widths. Give up the RESERVE first,
-                        // proportionally, and never a pixel of the basis -- so a tight line loses
-                        // its squash allowance before it loses anything you can see.
+                        // Not enough room even at rest: give up the RESERVE proportionally, never the basis.
                         spare < 0 -> {
                             val reserve = memberIdx.sumOf { (natLine[it] - basis[it]).toDouble() }
                             if (reserve > 0.0) {
@@ -266,22 +239,17 @@ fun ExpressiveButtonGroup(
                     }
                 }
 
-                // Press redistribution (zero-sum across seams) plus the floor and the
-                // never-exceed-the-budget guarantee, all as pure math (see ExpressiveButtonGroupMath).
+                // Zero-sum press redistribution with floor and budget guarantees (see ExpressiveButtonGroupMath).
                 val exact = redistributeForPress(memberIdx, base, basis, press)
                 clampLineToBudget(memberIdx, exact, basis, total)
 
-                // A LONE button on a line has no neighbour to take press width from, so the seam
-                // redistribution above left it unchanged and its press would be a corner-only
-                // change with NO growth. Instead it EXPANDS to fill the line's budget: laid out
-                // left-aligned at rest, full-width while pressed.
+                // A lone button has no neighbour to take width from, so it expands toward the line's
+                // budget while pressed instead.
                 if (memberIdx.size == 1 && growWhenAlone) {
                     val i = memberIdx[0]
                     if (press[i] > 0f) {
-                        // At most 1.25x its resting width: a lone button widening toward the whole
-                        // row reads as a slab.
-                        // Never below its resting width: a lone button already stretched to the whole line (a wrapped row
-                        // that handed it the full width) used to SHRINK toward 1.25x its content on press.
+                        // At most 1.25x its resting width (a wider lone button reads as a slab), and never
+                        // below its resting width.
                         val fill = minOf(room.toDouble(), maxSinglePx.toDouble(), basis[i] * 1.25)
                             .coerceAtLeast(maxOf(basis[i].toDouble(), base[i]))
                         exact[i] = base[i] + (fill - base[i]) * press[i]

@@ -1,10 +1,8 @@
 package com.bloo.bluelink.data
 
 /**
- * A supported US telematics brand. Genesis US runs on the same Hyundai-shaped backend
- * ("…telematics.hyundaiusa.com") with its own host + OAuth client, so the entire request/path
- * structure is shared - only these per-brand values change. Values are taken from the community
- * reverse-engineering projects referenced in [Models].
+ * A supported telematics brand and its host + OAuth client. Genesis US shares Hyundai's backend shape; values come
+ * from the community reverse-engineering projects referenced in [Models].
  */
 enum class Brand(
     val code: String,
@@ -31,11 +29,7 @@ enum class Brand(
         label = "Genesis",
     ),
 
-    /**
-     * Kia US runs on a completely different backend (api.owners.kia.com, the "Kia Connect" API)
-     * served by [KiaUsaApi]/[KiaRepository] rather than the Hyundai-shaped [BlueLinkApi];
-     * [KiaUsaApi] reads its endpoint and client credentials from this entry.
-     */
+    /** Kia US: a separate backend (api.owners.kia.com, "Kia Connect") served by [KiaUsaApi]/[KiaRepository]. */
     KIA(
         code = "K",
         baseUrl = "https://api.owners.kia.com",
@@ -45,19 +39,10 @@ enum class Brand(
         label = "Kia",
     ),
 
-    /**
-     * Hyundai/Genesis/Kia Canada all run on one shared backend family (unrelated to both the US
-     * Hyundai/Genesis "HATA" API and Kia's separate US backend), served by
-     * [CanadaApi]/[CanadaRepository]: same client_id/client_secret and request shapes across all
-     * three, differing only by host.
-     */
+    /** The three Canada brands share one backend ([CanadaApi]/[CanadaRepository]) and client, differing only by host. */
     HYUNDAI_CA(
-        // Multi-letter, distinct from HYUNDAI's plain "H": brandIndicator is our own internal tag
-        // (repositoryFor/BlueLinkRepository/KiaRepository always overwrite whatever the wire sent
-        // with brand.code, never read it back out of the raw API response), so it's safe to make
-        // region-distinct here -- and it must be, since Brand.fromIndicator is how every command
-        // path (repoFor(v), TileCommandRunner, CarCommandRunner) re-derives which backend/host a
-        // saved Vehicle belongs to.
+        // Region-distinct code: brandIndicator is our own tag (repositories overwrite the wire value), and
+        // Brand.fromIndicator uses it to route every command to the right backend.
         code = "HCA",
         baseUrl = "https://mybluelink.ca/tods/api",
         host = "mybluelink.ca",
@@ -82,27 +67,20 @@ enum class Brand(
         label = "Kia (Canada)",
     ),
 
-    /**
-     * Hyundai Bluelink Europe on the CCAPI ("CCS2") platform, served by [EuApi]/[EuRepository]. Kia
-     * Connect EU and Genesis EU ride the SAME backend family (different host + client only) -
-     * exactly like the three Canada brands share [CanadaApi]; their differences are in [EuBrandConfig].
-     */
+    /** Hyundai Europe on CCAPI ("CCS2") via [EuApi]/[EuRepository]; Kia/Genesis EU share it (differences in [EuBrandConfig]). */
     HYUNDAI_EU(
         code = "HEU",
         baseUrl = "https://prd.eu-ccapi.hyundai.com:8080",
         host = "prd.eu-ccapi.hyundai.com",
         clientId = "6d477c38-3ca4-4cf3-9557-2a1929a94654",
-        // From hyundai_kia_connect_api KiaUvoApiEU.py (Hyundai EU).
-        // base64("$clientId:$clientSecret") reproduces that project's hard-coded
-        // BASIC_AUTHORIZATION token (see EuApi.login).
+        // From hyundai_kia_connect_api KiaUvoApiEU.py; base64("$clientId:$clientSecret") is its BASIC_AUTHORIZATION (see EuApi.login).
         clientSecret = "KUy49XxPzLpLuoK0xhBC77W6VXhmtQR9iQhmIFjjoY4IpxsV",
         label = "Hyundai (Europe)",
     ),
 
     /**
-     * Kia Connect Europe: the same CCAPI backend as [HYUNDAI_EU] on Kia's own host, signed in through Kia's OneApp (see
-     * [EuBrandConfig]). Values from hyundai_kia_connect_api KiaUvoApiEU.py (BRAND_KIA). The client secret only serves the legacy
-     * OAuth refresh, which a OneApp session never takes (it refreshes through its CCI tokens).
+     * Kia Europe: CCAPI on Kia's host, signed in via OneApp ([EuBrandConfig]); from KiaUvoApiEU.py (BRAND_KIA).
+     * The secret only serves the legacy OAuth refresh, which OneApp sessions never use.
      */
     KIA_EU(
         code = "KEU",
@@ -113,10 +91,7 @@ enum class Brand(
         label = "Kia (Europe)",
     ),
 
-    /**
-     * Genesis Connected Services Europe: the CCAPI backend on Genesis's own host, which is served on port 443 rather than the
-     * others' 8080. Values from hyundai_kia_connect_api KiaUvoApiEU.py (BRAND_GENESIS); the client secret as for [KIA_EU].
-     */
+    /** Genesis Europe: CCAPI on port 443, not 8080; from KiaUvoApiEU.py (BRAND_GENESIS); secret as for [KIA_EU]. */
     GENESIS_EU(
         code = "GEU",
         baseUrl = "https://prd-eu-ccapi.genesis.com",
@@ -140,40 +115,27 @@ enum class Brand(
         GENESIS_EU -> "https://www.genesis.com/eu/"
     }
 
-    /**
-     * False only for Kia US, whose commands aren't PIN-gated at all; every other brand (including
-     * Canada, gated behind CanadaApi.pinAuth) needs the login form's PIN field filled in.
-     */
+    /** False only for Kia US, whose commands aren't PIN-gated. */
     val requiresPin: Boolean get() = this != KIA
 
     /** Whether sign-in itself is blocked without a PIN. */
     val pinRequiredToSignIn: Boolean get() = requiresPin && !isEurope
 
-    /**
-     * True for the three Canada brands, which share [CanadaApi]/[CanadaRepository] rather than
-     * [BlueLinkApi]/[KiaUsaApi].
-     */
+    /** True for the three Canada brands ([CanadaApi]/[CanadaRepository]). */
     val isCanada: Boolean get() = this == HYUNDAI_CA || this == GENESIS_CA || this == KIA_CA
 
-    /**
-     * What this brand's account can do in the app: the one place a region or brand decides a feature. Screens ask for a feature by its
-     * name, not by brand. A feature is on only once its backend has been checked for that brand.
-     */
+    /** The one place a brand decides a feature; screens ask by feature, not brand. On only once verified for that backend. */
     val capabilities: BrandCapabilities get() = when (this) {
         HYUNDAI -> BrandCapabilities(surroundView = true, surround3D = true, chargeLimits = true)
-        // Hyundai Canada: the in-app charging API, the store, and the car's photos, plus a set-only limit control (the car's current
-        // targets are not read on Canadian cars).
+        // Canada: charge limits are set-only (current targets are not read on Canadian cars).
         HYUNDAI_CA -> BrandCapabilities(
             inAppCharging = true, store = true, surroundView = true, surround3D = true,
             chargeLimitsSetOnly = true, chargePortAndPreconditioning = true,
         )
-        // Genesis US rides the Hyundai-shaped BlueLink API, so its photos and 3D view and charge limits are served there.
         GENESIS -> BrandCapabilities(surroundView = true, surround3D = true, chargeLimits = true)
-        // Kia US rides its own API (KiaRepository), which has charge limits only; the photos and in-app features are not in it.
+        // Kia US's own API has charge limits only.
         KIA -> BrandCapabilities(chargeLimits = true)
-        // The three Europe brands share one API (EuApi), so they share its features.
         HYUNDAI_EU, KIA_EU, GENESIS_EU -> BrandCapabilities(chargeLimits = true)
-        // Genesis and Kia Canada share the Canada API with Hyundai Canada, so they get the same features there.
         GENESIS_CA, KIA_CA -> BrandCapabilities(
             inAppCharging = true, store = true, surroundView = true, surround3D = true,
             chargeLimitsSetOnly = true, chargePortAndPreconditioning = true,
@@ -183,12 +145,7 @@ enum class Brand(
     /** True for the Europe (CCAPI/CCS2) brands, served by [EuApi]/[EuRepository]. */
     val isEurope: Boolean get() = this == HYUNDAI_EU || this == KIA_EU || this == GENESIS_EU
 
-    /**
-     * Whether a status refresh can tell us if remote climate is actually RUNNING
-     * (`VehicleStatus.airCtrlOn`). False for Europe: [EuApi] maps the CCS2 payload's
-     * Green/Cabin/Body/ Drivetrain/Chassis/Electronics objects and none of them is wired to a
-     * climate-state field, so airCtrlOn is always null there.
-     */
+    /** Whether status reports climate RUNNING (`airCtrlOn`). False for Europe: no CCS2 object maps to it. */
     val reportsClimateState: Boolean get() = !isEurope
 
     /** Whether this brand's backend can return trip history at all. */
@@ -200,30 +157,18 @@ enum class Brand(
         const val REGION_CA = "CA"
         const val REGION_EU = "EU"
 
-        /**
-         * The brands offered for a sign-in region, in display order. Europe would have inherited
-         * the same gap.
-         */
+        /** The brands offered for a sign-in region, in display order. */
         fun brandsForRegion(region: String): List<Brand> = when (region) {
             REGION_CA -> listOf(HYUNDAI_CA, GENESIS_CA, KIA_CA)
             REGION_EU -> listOf(HYUNDAI_EU, KIA_EU, GENESIS_EU)
             else -> listOf(HYUNDAI, GENESIS, KIA)
         }
 
-        /**
-         * The brand's label without its region suffix, for a picker that already says which region
-         * you are in. "Hyundai (Canada)" -> "Hyundai".
-         */
+        /** Label without its region suffix, for a region-scoped picker: "Hyundai (Canada)" -> "Hyundai". */
         fun shortLabel(brand: Brand): String =
             brand.label.removeSuffix(" (Canada)").removeSuffix(" (Europe)")
 
-        /**
-         * Map a vehicle's brand indicator back to a [Brand] -- the exact reverse of the `code` each
-         * brand stamps onto its own vehicles (see BlueLinkRepository.vehicles /
-         * KiaRepository.toVehicle / this file's CA entries), so this is also how every command path
-         * (repoFor(v), TileCommandRunner, CarCommandRunner) re-derives which backend/host a saved
-         * [Vehicle] belongs to.
-         */
+        /** Reverse of each brand's `code`; how every command path re-derives a saved [Vehicle]'s backend. */
         fun fromIndicator(indicator: String?): Brand = when {
             indicator == HYUNDAI_CA.code -> HYUNDAI_CA
             indicator == GENESIS_CA.code -> GENESIS_CA
@@ -261,8 +206,6 @@ data class BrandLinks(
     /** Connected-car content store (Features on Demand: themes, lighting…). */
     val storeUrl: String,
 ) {
-    // Builds the Play Store listing URL on the fly from appPackage rather than storing it as its
-    // own field, since it's always the same template per package id.
     val playStoreUrl: String get() = "https://play.google.com/store/apps/details?id=$appPackage"
 }
 
@@ -301,9 +244,6 @@ val Brand.links: BrandLinks
             roadsidePhone = "8003334542",
             storeUrl = "https://owners.kia.com/us/en/kiaConnectStore/themes.html",
         )
-        // Canada owner portals ARE the API host itself (mybluelink.ca etc. serve both the web owner
-        // portal and this app's REST API), unlike the US brands above where the API host is a
-        // separate api.* subdomain from the consumer-facing owners.* site.
         Brand.HYUNDAI_CA -> BrandLinks(
             appPackage = "com.stationdm.bluelink",
             appName = "Bluelink",
@@ -337,11 +277,8 @@ val Brand.links: BrandLinks
             roadsidePhone = "8664445421",
             storeUrl = "https://owners.kia.com/us/en/kiaConnectStore/themes.html",
         )
-        // Europe: the pan-European site root, which redirects to the visitor's country. Deep pages differ
-        // per country (the old fixed /en/... paths 404'd), so every link lands on the root and the
-        // country site takes over. No single EU roadside
-        // number (it's per-country), so it's left blank - callers already guard empty phone
-        // strings.
+        // Europe: links use the site root (it redirects by country; deep paths differ per country).
+        // Roadside numbers are per-country, so blank; callers guard empty phones.
         Brand.HYUNDAI_EU -> BrandLinks(
             appPackage = "com.hyundai.bluelink.eu",
             appName = "Bluelink",
@@ -353,8 +290,7 @@ val Brand.links: BrandLinks
             roadsidePhone = "",
             storeUrl = "https://www.hyundai.com/eu",
         )
-        // Kia and Genesis Europe: the OneApp each brand now ships (its package is the CCI client id the sign-in presents), and the
-        // pan-European site root for the rest, as for Hyundai.
+        // Kia/Genesis Europe: the OneApp package is also the CCI client id the sign-in presents.
         Brand.KIA_EU -> BrandLinks(
             appPackage = "com.kia.oneapp.eu",
             appName = "Kia",
@@ -379,48 +315,27 @@ val Brand.links: BrandLinks
         )
     }
 
-/**
- * Whether this car's head unit supports the connected-car content store (Features on Demand:
- * display themes, ambient-lighting patterns…).
- */
+/** Whether the head unit supports the connected-car store (Features on Demand). */
 val Vehicle.supportsConnectedStore: Boolean
     get() = brand == Brand.KIA || (!brand.isCanada && !brand.isEurope && (generation.trim().toIntOrNull() ?: 0) >= 3)
 
-/**
- * Whether this car is an older Gen5W (pre-ccNC) Hyundai/Genesis head unit - a non-Kia car that
- * reports head-unit generation below 3. Unlike [supportsConnectedStore], the generation fallback
- * here is 3 (assume modern ccNC, i.e.
- */
+/** An older Gen5W (pre-ccNC) Hyundai/Genesis US head unit (generation < 3); an unknown generation is assumed modern. */
 val Vehicle.isGen5W: Boolean
     get() = brand != Brand.KIA && !brand.isCanada && !brand.isEurope && (generation.trim().toIntOrNull() ?: 3) < 3
 
-/**
- * True for exactly the population where [isGen5W] varies at all: a Hyundai/Genesis US car, the only
- * brand/region combination whose API reports a real head-unit generation number.
- */
+/** Hyundai/Genesis US: the only API that reports a real head-unit generation, so [isGen5W] can vary. */
 val Vehicle.platformOverridable: Boolean
     get() = brand != Brand.KIA && !brand.isCanada && !brand.isEurope
 
-/**
- * Horn & Lights / Flash Lights (rcs/rhl/light, rcs/rhl/hnl) exist on the Hyundai/Genesis US
- * telematics API this app already uses for lock/unlock; Kia's US API (Kia Connect) has no
- * equivalent endpoint, and no equivalent was found in the Canada backend ([CanadaApi] only exposes
- * lock/unlock/climate/ charge) or the Europe one ([EuApi], same four).
- */
+/** Horn & lights (rcs/rhl/light, rcs/rhl/hnl) exist only on the Hyundai/Genesis US API. */
 val Brand.supportsHornLights: Boolean
     get() = this != Brand.KIA && !isCanada && !isEurope
 
-/**
- * [Brand.supportsHornLights] for a [Vehicle], which is what the phone screens have to hand. One
- * rule, two spellings of the same question.
- */
+/** [Brand.supportsHornLights] for a [Vehicle]. */
 val Vehicle.supportsHornLights: Boolean
     get() = brand.supportsHornLights
 
-/**
- * What an account can do in the app. Each flag is one feature; a new brand starts with all of them off and gains a flag once its backend
- * has been checked for that feature.
- */
+/** What an account can do in the app, one flag per feature; all off until verified for a backend. */
 data class BrandCapabilities(
     /** Public chargers, charging history, paid charging and trip planning with charging stops (the in-app charging API). */
     val inAppCharging: Boolean = false,

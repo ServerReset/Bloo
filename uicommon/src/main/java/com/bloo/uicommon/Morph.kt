@@ -70,8 +70,8 @@ fun MorphButton(
      */
     disabledContentColor: Color? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    // Asymmetric shape replacing the plain pill-to-square morph (connected group segment, split
-    // button half). Receives the raw morph progress (0 = pill, 1 = morphed) and the corner percent.
+    // Asymmetric shape replacing the plain pill-to-square morph (group segment, split button half).
+    // Receives the raw morph progress (0 = pill, 1 = morphed) and the corner percent.
     shapeForCorner: ((morph: Float, cornerPercent: Int) -> Shape)? = null,
     /** Hold-to-act action (the chevron's spin easter egg). Null = plain click-only. */
     onLongClick: (() -> Unit)? = null,
@@ -94,9 +94,8 @@ fun MorphButton(
      */
     groupWeight: Float = 0f,
     /**
-     * Wraps the button in [SafeExpansiveButton] itself -- the press-grow feedback -- so a call site
-     * sets a flag instead of hand-wiring a wrapper around a shared interaction source. Always on
-     * inside an [ExpressiveButtonGroup], where the button joins on its own.
+     * Wraps the button in [SafeExpansiveButton] (press-grow feedback). Always on inside an
+     * [ExpressiveButtonGroup], where the button joins on its own.
      */
     expressive: Boolean = false,
     /**
@@ -108,11 +107,9 @@ fun MorphButton(
 ) {
     val haptics = LocalHaptics.current
     val clickHaptic = onClickHaptic ?: { haptics?.click() }
-    // The content tone content lambdas inherit, provided the way M3's Button provides it internally
-    // (the shared core is foundation-only and cannot reach material3's LocalContentColor).
+    // Provided like M3's Button does; the foundation-only core cannot reach material3's LocalContentColor.
     val resolvedContent = if (active) activeContentColor else contentColor
-    // The frost's animation state only exists for a button that has ever been inert (nearly all
-    // never are).
+    // The frost's animation state only exists for a button that has ever been inert.
     val inert = !enabled && frostWhenDisabled
     var everInert by remember { mutableStateOf(inert) }
     SideEffect { if (inert) everInert = true }
@@ -124,10 +121,7 @@ fun MorphButton(
     val providedContent = if (enabled) {
         resolvedContent
     } else {
-        // A disabled button is one inert thing: the fill already goes to neutral glass (see
-        // disabledContainerColor below), so the label goes muted too. Leaving it the vivid emphasis
-        // colour read as a washed-out pill with a bright label -- worst on the Confirm/Deny/active
-        // buttons that are actually coloured.
+        // Disabled reads as one inert thing: the fill goes neutral glass, so the label goes muted too.
         disabledContentColor ?: MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DisabledContentAlpha)
     }
     val body: @Composable () -> Unit = {
@@ -135,14 +129,12 @@ fun MorphButton(
             MorphButtonCore(
                 onClick = { clickHaptic(); onClick() },
                 modifier = modifier
-                    // `active` is otherwise a colour-only change -- most call sites also swap their label text
-                    // (Lock/Unlock, Start/Stop), which is why this mostly "worked" for TalkBack by accident.
+                    // `active` is otherwise colour-only, so TalkBack needs this.
                     .semantics { selected = active }
                     // Inert: the app's one disabled look (see [frosted]).
                     .then(frost)
-                    // Skipped while SafeExpansiveButton is already smoothly driving this button's width on press
-                    // (LocalExpressiveGrowth): animateContentSize is for a genuine content change, and left on it
-                    // re-smoothed a width the wrapper was already animating, so a growing button wobbled.
+                    // Skipped while SafeExpansiveButton drives the width on press (LocalExpressiveGrowth):
+                    // two springs on one width wobble.
                     .then(
                         if (LocalExpressiveGrowth.current) {
                             Modifier
@@ -160,9 +152,7 @@ fun MorphButton(
                 activeContainerColor = activeContainerColor,
                 contentPadding = contentPadding,
                 border = if (active) null else border,
-                // Disabled = the app's standard frosted glass, not a washed-out tonal pill: the shared glass
-                // tint (translucent, blur-aware) with a matching rim, so a dimmed button reads as an inert
-                // pane of glass in the layout rather than a broken button.
+                // Disabled = the app's standard frosted glass (shared tint and rim), not a washed-out pill.
                 disabledContainerColor = glassTint(blurCapable()),
                 disabledBorder = BorderStroke(1.dp, hairlineColor()),
                 interactionSource = interactionSource,
@@ -174,9 +164,8 @@ fun MorphButton(
             )
         }
     }
-    // Join a group without the call site knowing: a button only takes part in the press
-    // redistribution if it carries the group's parent data from SafeExpansiveButton. Wrapping is
-    // idempotent.
+    // Join a group without the call site knowing: only buttons carrying the group's parent data
+    // take part in the press redistribution. Wrapping is idempotent.
     val standalone = groupWeight != 0f && !LocalExpressiveGrowth.current
     if (LocalExpressiveGroup.current || expressive || standalone) {
         SafeExpansiveButton(
@@ -282,8 +271,7 @@ fun MorphActionButton(
 /** Every button in the app is this tall, so a row of them lines up whatever it contains. */
 
 /**
- * A lone button never grows wider than this, even when pressed to fill its row: a single action
- * stretched across a whole phone (or tablet) row reads as a slab, not a button. (2x the previous cap.)
+ * A lone button never grows wider than this, even pressed to fill its row: wider reads as a slab.
  */
 val MaxSingleButtonWidth = 480.dp
 
@@ -292,20 +280,16 @@ val MaxSingleButtonWidth = 480.dp
 /** The glyph in a label-less button (the expand chevron); larger because the icon IS the button. */
 
 /**
- * The smallest a standalone glyph control may be, in both axes: the glyph plus a comfortable tap
- * target, and square, so it reads as a circle. A clustered button's own floor is the cluster's height
- * instead (see ButtonCluster), which keeps a collapsed pill a true circle.
+ * The smallest standalone glyph control, in both axes, so it reads as a circle. A clustered button's
+ * floor is the cluster's height instead (see ButtonCluster).
  */
 val IconButtonMinWidth = 48.dp
 
 /** The standard horizontal padding inside a labelled button, and inside a chip or list button. */
 
 /**
- * The one content padding for a labelled button, used by every labelled button in the app.
- *
- * A `@Composable` getter, not a plain `val`: its vertical padding is [GapRow], which is itself a
- * composable getter (it reads the user's spacing scale), so this can only be resolved from a
- * composable. Declared exactly like [ButtonLabelStyle] below it, for the same reason.
+ * The one content padding for a labelled button. A `@Composable` getter because [GapRow] reads the
+ * user's spacing scale.
  */
 val StandardButtonPadding: PaddingValues
     @Composable get() = PaddingValues(horizontal = ButtonPaddingH, vertical = GapRow)

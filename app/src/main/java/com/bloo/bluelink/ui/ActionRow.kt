@@ -9,9 +9,8 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.content
 
 /**
- * The standard full-width row of action buttons under a card's or group's content: each button is its own fully
- * round pill, split from its neighbours by [GapRow]; they share a line in proportion to their labels and wrap
- * to the next when they do not fit. (Connected clusters are for pebble header controls: see [ButtonCluster].)
+ * Full-width row of round pill buttons under a card's content; they share a line by label width and wrap when they
+ * do not fit. (Connected clusters for pebble headers: see [ButtonCluster].)
  */
 @Composable
 fun ActionRow(modifier: Modifier = Modifier, spacing: Dp = GapRow, content: @Composable () -> Unit) =

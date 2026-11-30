@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 /** This per-car map with [vin]'s entry set to [value], or dropped when [value] is null. */
 private fun <V> Map<String, V>.withEntry(vin: String, value: V?): Map<String, V> = if (value == null) this - vin else this + (vin to value)
 
-// --- Per-car identity, service, seats, powertrain and layout settings (extracted from AppViewModel) --
+// --- Per-car identity, service, seats, powertrain and layout settings --
 
 /** Set (or, with a blank string, clear) a custom car photo URL. */
 fun AppViewModel.setVehicleImage(vin: String, url: String) {
@@ -43,9 +43,7 @@ fun AppViewModel.setLicensePlate(vin: String, plate: String) {
     _state.update {
         it.copy(licensePlates = it.licensePlates.withEntry(vin, plate.trim().ifBlank { null }))
     }
-    // Store write immediate (durability), cross-surface publish debounced -- see publishDebounced.
-    // Still republishes rather than waiting for the next status refresh to rebuild the snapshot;
-    // just not once per keypress.
+    // Store write immediate (durability), cross-surface publish debounced (see publishDebounced).
     persist { setLicensePlate(vin, plate) }
     publishDebounced("plate:$vin")
 }
@@ -67,10 +65,8 @@ fun AppViewModel.setServiceIntervalMiles(vin: String, miles: Int?) {
 }
 
 /**
- * Toggle one seat-heater/cooler (or steering-wheel-heat) capability flag for a car. [field] is a
- * short code ("dh" = driver heat, "dc" = driver cool, "ph"/"pc" = passenger,
- * "rlh"/"rlc"/"rrh"/"rrc" = rear left/right, "sw" = steering wheel) mapped to the matching
- * [SeatConfig] property; an unrecognized code is a no-op (`else -> current`).
+ * Toggles one seat heat/cool or wheel-heat flag. [field] is a short code ("dh"/"dc" driver, "ph"/"pc" passenger,
+ * "rlh"/"rlc"/"rrh"/"rrc" rear, "sw" wheel); an unknown code is a no-op.
  */
 fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
     val current = _state.value.seatConfigs[v.vin] ?: SeatConfig()
@@ -128,10 +124,7 @@ fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
     persist { setSectionOrder(v.vin, order) }
 }
 
-/**
- * A feel answer (or a plain start, which counts as right) moves what smart climate has learned for this car. It is written to the synced
- * settings, and the screen takes the new numbers as soon as they are stored.
- */
+/** A feel answer (or a plain start, counted as right) moves what smart climate has learned for this car, in synced settings. */
 fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
     viewModelScope.launch {
         val next = settingsStore.learnClimate(v.vin, ambientF, deltaF)
@@ -146,8 +139,8 @@ fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
 }
 
 /**
- * A manual start that differs from the smart comfort chosen for [v] teaches what the person wanted: the seat, wheel and defrost levels on
- * that kind of day move toward them, and the result is kept with the synced settings.
+ * A manual start that differs from the chosen smart comfort moves that day's seat, wheel and defrost levels toward
+ * it, kept in synced settings.
  */
 fun AppViewModel.learnComfort(v: Vehicle, mode: SmartClimateMode, req: ClimateRequest) {
     viewModelScope.launch {

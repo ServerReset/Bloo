@@ -16,19 +16,17 @@ import com.bloo.bluelink.data.DeviceStatus
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.suspendRunCatching
 
-// --- On-device AI (Gemini Nano): summaries, free-form questions, command resolution (extracted from AppViewModel) --
+// --- On-device AI (Gemini Nano): summaries, free-form questions, command resolution ---
 
 /**
- * The only actions [AppViewModel.aiResolveCommand] may return -- exactly the ids
- * VehicleCommandRunner has a case for. Deliberately NOT derived from a broader list: if the runner
- * cannot execute it, the model must not be able to name it.
+ * The only actions [AppViewModel.aiResolveCommand] may return: exactly the ids VehicleCommandRunner handles. Not
+ * derived from a broader list, so the model can never name something the runner cannot execute.
  */
 private val AI_COMMANDS = setOf(
     CarCommandIds.LOCK, CarCommandIds.UNLOCK, CarCommandIds.CHARGE_ON, CarCommandIds.CHARGE_OFF, CarCommandIds.CLIMATE_ON, CarCommandIds.CLIMATE_OFF,
     CarCommandIds.LIGHTS, CarCommandIds.HORN,
 )
-// charge_limit is deliberately absent: it carries a number a model could get wrong undetectably, so
-// the deterministic parser reads it from the query instead.
+// charge_limit is absent: a model could get its number wrong undetectably, so the deterministic parser reads it.
 
 fun AppViewModel.setAiEnabled(value: Boolean) {
     _state.update { it.copy(aiEnabled = value) }
@@ -40,29 +38,22 @@ fun AppViewModel.setAiAutoSummarize(value: Boolean) {
     persist { setAiAutoSummarize(value) }
 }
 
-/**
- * Re-reads the AI switches from the store, so a change that arrived through Drive sync (turned on or
- * off on another device) shows here without a restart.
- */
+/** Re-reads the AI switches, so a change arriving through Drive sync shows without a restart. */
 internal suspend fun AppViewModel.refreshAiSettings() {
     val enabled = settingsStore.aiEnabled()
     val auto = settingsStore.aiAutoSummarize()
     _state.update { it.copy(aiEnabled = enabled, aiAutoSummarize = auto) }
 }
 
-/**
- * Auto-summarize a car (after open/refresh/command) when on-device AI is enabled. Silent: no nudge
- * and no error toast, since the user didn't ask.
- */
+/** Auto-summarizes a car after open/refresh/command when enabled. Silent: the user did not ask. */
 internal fun AppViewModel.autoSummarize(v: Vehicle) {
     val s = _state.value
     // Only when asked for: on-device AI on, AND the automatic option on (off by default).
     if (!s.aiActive || !s.aiAutoSummarize) return
     // Lean (Battery Saver / a throttling phone): the model is still there on a tap, just not run unasked.
     if (!DeviceStatus.policy(getApplication()).autoSummarize) return
-    // Android only lets the on-device model run while the app is on screen (GenAiException code 30,
-    // "background use blocked"); a summary asked for in the background would just fail. It is written
-    // when the app next comes to the foreground (see summarizeMissingOnForeground).
+    // The on-device model only runs while the app is on screen (GenAiException code 30); missing summaries are written on
+    // next foreground (see summarizeMissingOnForeground).
     if (!appForeground.value) return
     if (v.vin in s.aiBusy) return
     val status = s.statusFor(v) ?: return
@@ -89,9 +80,8 @@ internal fun AppViewModel.summarizeMissingOnForeground() {
 }
 
 /**
- * A sentence for why the on-device model could not answer. The exception text is AICore detail, but
- * two causes are common and have a plain fix: the model only runs while the app is on screen (code 30)
- * and it can be briefly busy or out of quota (code 9, 27).
+ * A sentence for why the on-device model could not answer, with plain fixes for the common causes: app not on screen
+ * (code 30) or busy/out of quota (code 9, 27).
  */
 internal fun aiFailureMessage(e: Throwable, carName: String): String {
     val text = e.message.orEmpty()
@@ -102,10 +92,7 @@ internal fun aiFailureMessage(e: Throwable, carName: String): String {
     }
 }
 
-/**
- * Manual "Summarize" tap. Needs a status already in [UiState.statuses] (otherwise asks the user to
- * refresh); marks the VIN busy and always clears it on both branches of [Result.fold].
- */
+/** Manual "Summarize" tap. Needs a status already in [UiState.statuses], else asks the user to refresh. */
 fun AppViewModel.summarizeCar(v: Vehicle) {
     if (v.vin in _state.value.aiBusy) return
     val status = _state.value.statusFor(v) ?: run {
@@ -123,8 +110,7 @@ fun AppViewModel.summarizeCar(v: Vehicle) {
                     st.copy(aiBusy = st.aiBusy - v.vin, aiSummaries = st.aiSummaries + (v.vin to s))
                 },
                 onFailure = { e ->
-                    // The exception text is AICore implementation detail: log it, show the user a
-                    // sentence.
+                    // The exception text is AICore detail: log it, show the user a sentence.
                     AppLog.log("⚠ AI summary: ${e.message}")
                     st.copy(aiBusy = st.aiBusy - v.vin, message = aiFailureMessage(e, v.name))
                 },
@@ -144,8 +130,7 @@ fun AppViewModel.askAi(query: String) {
         val reply = runCatching {
             ai.summarize("Answer this question using only the data below.\nQuestion: $query\n\nData:\n$data")
         }.onFailure { AppLog.log("⚠ AI search: ${it.message}") }.getOrNull()
-        // On failure the card would silently vanish (it renders on `thinking || reply != null`), so
-        // say something.
+        // On failure the card would silently vanish (it renders on `thinking || reply != null`), so say something.
         _state.update {
             it.copy(
                 aiBusy = it.aiBusy - "search",
@@ -191,8 +176,8 @@ internal fun NaturalIntent.toParsedCommand(): ParsedVehicleCommand? {
 }
 
 /**
- * Maps a free-form command to an action the app can run, and the VIN of its car, or null. A request that names a time is left to the
- * scheduling path, so this never runs it at once by mistake. Only an action in [AI_COMMANDS] and a listed car survive.
+ * Maps a free-form command to an (action, VIN), or null. A request naming a time is left to the scheduling path so it
+ * never runs at once by mistake; only [AI_COMMANDS] actions and listed cars survive.
  */
 suspend fun AppViewModel.aiResolveCommand(query: String): Pair<String, String>? {
     val cars = _state.value.vehicles
@@ -214,9 +199,8 @@ suspend fun AppViewModel.aiResolveCommand(query: String): Pair<String, String>? 
 }
 
 /**
- * Asks Gemini Nano which of [candidates] a plain-language request is about, and whether it should be
- * on or off. Only a listed id plus on/off survives [AiSettingResolver.parse]; a hallucination can
- * only produce null, never touch a setting.
+ * Asks Gemini Nano which of [candidates] a request is about, and on/off. Only a listed id survives
+ * [AiSettingResolver.parse], so a hallucination yields null, never a setting change.
  */
 internal suspend fun AppViewModel.aiResolveSetting(
     query: String,

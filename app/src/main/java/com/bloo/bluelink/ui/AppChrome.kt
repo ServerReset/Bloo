@@ -86,9 +86,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 /** Shared app-wide chrome: the glass dialog shell and the animated aurora background. */
 
 /**
- * The app's shared pop-up dialog shell: one elevated card (icon, headline, content, stacked
- * actions) per the M3 basic-dialog layout, not AlertDialog's slots, which render as disconnected
- * clipped boxes.
+ * The shared dialog shell: one elevated card per the M3 basic-dialog layout, not AlertDialog's slots, which render as
+ * disconnected clipped boxes.
  */
 @Composable
 internal fun GlassAlertDialog(
@@ -104,8 +103,7 @@ internal fun GlassAlertDialog(
     val host = LocalDialogHost.current
     val card: @Composable () -> Unit = { DialogCard(icon, title, titleTrailing, text, buttons) }
     if (host != null) {
-        // Drawn by the app's dialog layer (DialogMotion.kt): glass over the live app, animating in
-        // and out.
+        // Drawn by the app's dialog layer (DialogMotion.kt): glass over the live app.
         val entry = remember { DialogEntry() }
         SideEffect {
             entry.onDismiss = onDismissRequest
@@ -163,13 +161,10 @@ private fun DialogCard(
     buttons: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    // The card grows to fit whatever is in it, up to what the screen can hold; only past that does
-    // the body scroll -- and then it shows a scrollbar, so "there is more below" is visible rather
-    // than something you discover by trying to drag.
+    // The card grows to fit, up to the screen; past that the body scrolls and shows a scrollbar.
     val screenHDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val bodyScroll = rememberScrollState()
-    // Animating the card's own size means a dialog whose body changes (a step, an error line, a progress
-    // bar) grows or shrinks smoothly instead of snapping.
+    // Animating size so a body that changes grows or shrinks smoothly instead of snapping.
     Column(
         Modifier
             .animateContentSize(spring(dampingRatio = GentleDamping, stiffness = Spring.StiffnessMediumLow))
@@ -189,8 +184,7 @@ private fun DialogCard(
         }
         Spacer(Modifier.height(GapRow))
         Column(
-            // weight(fill = false): wrap the body while it fits, take only the leftover (and scroll)
-            // once the card has grown to its cap.
+            // fill = false: wrap the body while it fits, take only the leftover (and scroll) once capped.
             Modifier.weight(1f, fill = false).verticalScroll(bodyScroll).dialogScrollbar(bodyScroll),
             verticalArrangement = Arrangement.spacedBy(GapGroup),
             content = text,
@@ -200,10 +194,7 @@ private fun DialogCard(
     }
 }
 
-/**
- * A thin scrollbar on a scrolling dialog body, shown only while there is more to scroll: a body that
- * fits has none, and one that does not says so plainly instead of relying on a drag.
- */
+/** A thin scrollbar on a dialog body, shown only while there is more to scroll. */
 @Composable
 private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
     val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
@@ -231,43 +222,30 @@ internal fun AuroraBackground(
     modifier: Modifier = Modifier,
     appearance: SettingsStore.Appearance? = null,
     refreshing: Boolean = false,
-    /**
-     * Freezes the ambient drift and tilt sensor while true; the search panel pauses it to spare
-     * blur redraws during the IME animation.
-     */
+    /** Freezes drift and tilt while true; the search panel pauses it to spare blur redraws during the IME animation. */
     paused: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
-    // Pre-S (where the glass cannot run): one flat surface fill. Under battery saver the aurora is still
-    // drawn, but STANDS STILL: no drift, no tilt sensor, no animation of any kind.
+    // Pre-S (no glass): one flat fill. Under battery saver the aurora is drawn but stands still.
     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
         Box(modifier.fillMaxSize().background(scheme.surface))
         return
     }
     // Lean (Battery Saver or a throttling phone): no drift, no tilt sensor. See PowerPolicy.ambientMotion.
     val saver = !LocalPowerPolicy.current.ambientMotion
-    // The "app is in use" clock (see AmbientActivity). Once it goes stale the drift -- AND the tilt
-    // sensor that feeds it -- stop entirely: a phone left on the garage then has nothing at all
-    // running, not even a wake-up to ask whether it should keep running.
+    // Once the "app is in use" clock goes stale, drift and the tilt sensor stop entirely, so an idle phone runs nothing.
     val ambient = LocalAmbientActivity.current
 
-    // The aurora follows the phone's tilt (like a lock-screen wallpaper parallax) through the app-wide tilt source; it is silent
-    // under battery saver and once the app has gone idle (see rememberTilt).
+    // Follows the phone's tilt via the app-wide tilt source; silent under battery saver and when idle.
     val tilt = LocalTilt.current
     // Live pause flag: the sensor callback and coroutines start once and must see the newest value.
     val currentPaused by rememberUpdatedState(paused)
-    // The clock loop below outlives any one composition's value, so it reads the live battery-saver state (a plain `saver`
-    // was frozen at first composition: saver turned on mid-session never stopped the clock, and saver turned off never
-    // restarted it).
+    // The clock loop outlives a composition, so it must read the live saver state, not a value frozen at first composition.
     val currentSaver by rememberUpdatedState(saver)
-    // The drift keeps moving while the car pager is dragged (freezing it read as a stall and jumped on
-    // resume); it stands still only while the app is not on screen.
+    // Drift keeps moving while the pager is dragged (freezing read as a stall); it stops only when off screen.
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Remembered on the inputs the derivation actually reads, so the HSV round-trips don't re-run
-    // on every frame of the pull-to-refresh explosion animation (this composable recomposes each of
-    // those frames because it reads explosion.value below; the blob colours don't depend on the
-    // animation, so they shouldn't ride along with it).
+    // Keyed on what the derivation reads, so the HSV round-trips do not re-run on every explosion frame.
     val (basePrimary, baseTertiary, baseSecondary) = remember(scheme.tertiary, scheme.secondary, scheme.surface) {
         val primary = run {
             val hsv = FloatArray(3)
@@ -278,10 +256,8 @@ internal fun AuroraBackground(
         Triple(primary, scheme.tertiary, scheme.secondary)
     }
 
-    // A guaranteed grow-then-shrink pulse rather than a value that just chases the raw refreshing
-    // boolean: a quick refresh (cache hit, or a refresh that resolves in well under a second)
-    // flipped refreshing back to false before the spring had visibly moved, which read as the
-    // background just snapping to its resting size instead of animating.
+    // A guaranteed grow-then-shrink pulse, not a spring chasing `refreshing`: a quick refresh flipped back before the
+    // spring visibly moved.
     val explosion = remember { Animatable(0f) }
     LaunchedEffect(refreshing) {
         if (refreshing) {
@@ -290,20 +266,15 @@ internal fun AuroraBackground(
         }
         explosion.animateTo(0f, bounceSpring(stiffness = Spring.StiffnessLow))
     }
-    // Fades the blobs in from nothing on the first frame this composable exists -- for a cold start,
-    // that IS the very first frame the app paints at all (LoadingScreen/LoginScreen both use this).
+    // Fades the blobs in on first frame; on a cold start that is the app's first painted frame.
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, tween(MotionMedium)) }
     // Read inside drawBehind, not here, so the refresh spring never recomposes AuroraBackground.
     val explodeAlpha = { 1f + explosion.value * 2.5f }
     val explodeSize = { 1f + explosion.value * 0.8f }
     val explodeSpread = { 1f + explosion.value * 0.3f }
-    // The aurora's clock, in seconds of ACTIVE time (a pause never makes it jump). Ticked at ~9fps,
-    // not per frame: the blobs are big and slow, and -- because the aurora is the Haze source behind
-    // every glass card -- every tick also re-captures and re-blurs the backdrop under each one. A
-    // per-frame tick here was the app's costliest idle draw (and its battery/heat drain on a phone
-    // that is only sitting on the garage), and even 14fps was enough to keep a phone warm; the blobs
-    // move so slowly that nine looks identical and costs a third less.
+    // Clock in seconds of ACTIVE time (a pause never jumps it), ticked at ~9fps: the aurora is the Haze source behind
+    // every glass card, so each tick re-blurs them all, and the slow blobs look identical at this rate.
     var clock by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         var seconds = 0f
@@ -319,10 +290,7 @@ internal fun AuroraBackground(
                 delay(120)
                 continue
             }
-            // Idle: the drift has stopped and nothing is being touched. SUSPEND until the next touch
-            // rather than polling -- otherwise an idle phone woke every 120ms, forever, just to ask
-            // whether it should still be awake. The clock is not advanced across the gap, so the
-            // blobs resume exactly where they froze.
+            // Idle: suspend until the next touch rather than polling; the clock is not advanced, so blobs resume where they froze.
             if (idleNow()) {
                 last = now
                 androidx.compose.runtime.snapshotFlow { ambient!!.lastTouchMs }
@@ -337,16 +305,8 @@ internal fun AuroraBackground(
         }
     }
 
-    // Touch: the blobs swarm toward a finger and a faint glow follows it, so the aurora feels alive
-    // under the hand. (No rings: navigation and touch read as one soft glow, not a ripple.) The
-    // finger is observed (never consumed) by the garage; see AuroraTouch.
-    //
-    // The glow is PUBLISHED IN STEPS, not read straight off its springs. The aurora is the Haze
-    // source behind every glass card, so any change to it re-blurs every one of them -- and a finger
-    // spring changes it on every frame of an entire drag. That made an ordinary scroll cost ~60 glass
-    // re-blurs a second, which is exactly a "smooth, then stuttery" feel. The glow is a huge soft
-    // radial and the swarm only a gentle pull, so a stepped position and brightness is
-    // indistinguishable and costs a fraction of it.
+    // Touch: blobs swarm toward a finger and a faint glow follows it (observed, never consumed; see AuroraTouch).
+    // The glow is published in steps, not read off its springs: every aurora change re-blurs every glass card.
     val touch = LocalAuroraTouch.current
     val glow = remember { mutableFloatStateOf(0f) }
     val glowAt = remember { mutableStateOf(Offset.Zero) }
@@ -385,8 +345,7 @@ internal fun AuroraBackground(
     // read straight off the shared signals in the draw phase, so a page turn never recomposes this.
     val reactions = LocalAuroraReactions.current
     val kick = remember { Animatable(0f) }
-    // What the draw reads: the kick in steps, so its springs repaint the backdrop (and every glass surface
-    // blurring it) a handful of times, not on every frame for most of a second.
+    // The kick in steps, so its springs repaint the backdrop (and its glass) a handful of times, not every frame.
     val kickStep = remember { mutableFloatStateOf(0f) }
     if (reactions != null && !saver) {
         LaunchedEffect(kick) {
@@ -407,29 +366,22 @@ internal fun AuroraBackground(
     Box(
         modifier
             .fillMaxSize()
-            // The base tone is STATIC, so it is a background node drawn once -- not a full-screen
-            // opaque fill re-rasterized on every tick, which it used to be, sitting under the blobs.
+            // The static base tone is a background node drawn once, not a fill re-rasterized every tick.
             .background(scheme.surface)
-            // No Modifier.blur here. A full-screen 44dp blur, rebuilt on every tick, was the app's costliest
-            // steady draw; the blobs are soft radial gradients instead, so the aurora reads just as soft with
-            // no RenderEffect to re-render.
+            // No Modifier.blur: a full-screen blur per tick was the costliest draw; soft radial gradients look the same.
             .drawBehind {
                 val t = clock
                 val minDim = size.minDimension
                 val a = appear.value
                 val e = glow.floatValue
                 val finger = glowAt.value
-                // Navigation lean (-1..1) and the action pulse (0..1), both read here in the draw
-                // phase. Battery saver freezes the aurora outright, so both are zero there.
+                // Navigation lean (-1..1) and action pulse (0..1), read in the draw phase; zero under battery saver.
                 val leanX = if (saver) 0f else (reactions?.leanX?.floatValue ?: 0f)
                 val leanY = if (saver) 0f else (reactions?.leanY?.floatValue ?: 0f)
                 val k = if (saver) 0f else kickStep.floatValue
-                // Five blobs on slow, uneven loops (sines at different rates, so the pattern never repeats
-                // quickly), each breathing in size, and each pulled a little toward a finger.
+                // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
                 fun blob(c: Color, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
-                    // The lean is OPPOSITE the navigation: scroll down and the glow drifts to the top,
-                    // swipe right and it drifts left, so the aurora answers the gesture. Added to the
-                    // tilt parallax, so it also dances with how the phone is held.
+                    // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
                     var cx = size.width * ((bx + ax * sin(t * f1 + ph) + (tilt?.x ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
                     var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + (tilt?.y ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
                     if (e > 0.001f) {
@@ -455,9 +407,7 @@ internal fun AuroraBackground(
                 blob(baseTertiary, 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
                 blob(baseSecondary, 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
                 if (e > 0.001f) {
-                    // A soft glow under the finger that shifts between the palette's colours, with a
-                    // hot core. It is the one reactive light: it dances with the touch and fades back
-                    // into the drift when the finger lifts.
+                    // A soft colour-shifting glow with a hot core under the finger, fading back into the drift on lift.
                     val mixT = 0.5f + 0.5f * sin(t * 1.3f)
                     val glow = lerp(basePrimary, baseTertiary, mixT)
                     drawCircle(
@@ -472,10 +422,7 @@ internal fun AuroraBackground(
     )
 }
 
-/**
- * The finger on the garage, observed (not consumed) so the aurora's glow can follow it: [pos] while
- * pressed, null once released.
- */
+/** The finger on the garage, observed (not consumed) so the aurora's glow can follow it: [pos] while pressed, else null. */
 internal class AuroraTouch {
     val pos = mutableStateOf<Offset?>(null)
 }
@@ -483,10 +430,8 @@ internal class AuroraTouch {
 internal val LocalAuroraTouch = androidx.compose.runtime.staticCompositionLocalOf<AuroraTouch?> { null }
 
 /**
- * How navigation nudges the aurora, beyond its own drift and the tilt sensor: a bounded lean
- * ([leanX] from the car pager's page offset, [leanY] from a page's scroll) and a [kick] raised by an
- * app action (a page settling, a refresh) that springs the whole backdrop once. Published by the
- * screens and read in the draw phase, so a page turn never recomposes the aurora.
+ * How navigation nudges the aurora: a bounded lean (pager offset, page scroll) and a [kick] that springs it once on an
+ * app action. Read in the draw phase, so a page turn never recomposes the aurora.
  */
 internal class AuroraReactions {
     /** -1..1 horizontal lean (a page turn). */
@@ -500,24 +445,17 @@ internal class AuroraReactions {
 internal val LocalAuroraReactions = androidx.compose.runtime.staticCompositionLocalOf<AuroraReactions?> { null }
 
 /**
- * How far the navigation lean must move before it is written to [AuroraReactions]. The lean is read
- * in the aurora's DRAW phase, so every write repaints the whole full-screen backdrop; writing it per
- * frame meant a backdrop repaint on every swipe/scroll frame -- the swipe's own lag and heat. The
- * lean is a subtle background shift, so a step this size (about half a percent of the screen once
- * scaled) is invisible, while it turns ~120 repaints per swipe into ~20.
+ * How far the lean must move before it is written: it is read in the draw phase, so each write repaints the backdrop.
+ * This step is invisible but cuts ~120 repaints per swipe to ~20.
  */
 internal const val AuroraLeanStep = 0.05f
 
 /**
- * When the user last touched anything, in uptime millis. The aurora's drift freezes once the app has
- * been left alone for [AmbientIdleMs] (see [AuroraBackground]): a phone sitting on the garage was
- * otherwise redrawing a full-screen animated backdrop -- and re-blurring it under every glass card --
- * forever, which is exactly the idle heat. Any touch resumes the drift from the same phase, so
- * nothing jumps.
+ * When the user last touched anything (uptime millis). The drift freezes after [AmbientIdleMs] untouched to stop idle
+ * redraws and heat; a touch resumes it from the same phase.
  */
 internal class AmbientActivity {
-    // Seeded to "now", so a freshly composed aurora (cold start, login) drifts immediately rather
-    // than starting life already idle.
+    // Seeded to "now", so a fresh aurora drifts immediately rather than starting idle.
     var lastTouchMs by androidx.compose.runtime.mutableLongStateOf(android.os.SystemClock.uptimeMillis())
 }
 
@@ -527,9 +465,8 @@ internal val LocalAmbientActivity = androidx.compose.runtime.staticCompositionLo
 internal const val AmbientIdleMs = 8_000L
 
 /**
- * Runs for every pointer event anywhere in the app WITHOUT consuming it (the Initial pass sees all
- * touches first; nothing is consumed), so [AmbientActivity] knows the app is being used. Writes are
- * rate-limited: a write per move event would be pure churn for a "was there a touch recently" flag.
+ * Sees every pointer event in the Initial pass without consuming it, so [AmbientActivity] knows the app is in use.
+ * Writes are rate-limited.
  */
 internal fun Modifier.observeUserActivity(activity: AmbientActivity?): Modifier =
     if (activity == null) this else this.pointerInput(activity) {

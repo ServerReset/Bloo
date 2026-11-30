@@ -12,17 +12,14 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
 /**
- * The app's backdrop: a vertical surface gradient with two soft radial glows of the theme's own
- * colours, so glass cards have something to blur and refract even when the aurora is off. It is the
- * Haze source every glass surface draws from, a sibling under everything (a card cannot blur its own
- * parent).
+ * The app backdrop: a surface gradient with two soft theme glows, so glass has something to blur even with the aurora
+ * off. It is the Haze source for every glass surface, a sibling under everything (a card cannot blur its own parent).
  */
 @Composable
 internal fun AppBackdrop(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
-    /** A second state this backdrop also feeds, under everything else in it (the content's, so edge glass and
-     *  the status bar frost the backdrop where no card is). */
+    /** A second state this backdrop also feeds, so edge glass and the status bar frost the backdrop where no card is. */
     alsoInto: HazeState? = null,
 ) {
     val scheme = MaterialTheme.colorScheme

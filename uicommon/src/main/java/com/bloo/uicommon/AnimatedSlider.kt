@@ -77,40 +77,27 @@ fun AnimatedSlider(
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    // The gesture below is one long-lived block (keyed on range, steps and enabled only), so what it calls must be the
-    // CURRENT callbacks, not the ones from the composition where a key last changed: a settle used to run a stale
-    // onValueSettled lambda (a caller's old copy of its state) and silently undo a change made since.
+    // The long-lived gesture block must call the CURRENT callbacks: a stale onValueSettled once silently
+    // undid a change made since.
     val currentOnValueChange by androidx.compose.runtime.rememberUpdatedState(onValueChange)
     val currentOnStepTick by androidx.compose.runtime.rememberUpdatedState(onStepTick)
     val currentOnSettle by androidx.compose.runtime.rememberUpdatedState(onSettle)
     val currentReduceMotion by androidx.compose.runtime.rememberUpdatedState(reduceMotion)
-    // Tracked via onSizeChanged below (Compose only knows this after the first layout pass), since
-    // every gesture-to-value conversion needs the control's actual pixel width to turn a touch
-    // x-coordinate into a fraction of the track.
+    // Measured via onSizeChanged; needed to turn a touch x into a fraction of the track.
     var widthPx by remember { mutableFloatStateOf(0f) }
 
-    // The single source of truth for the thumb/track's rendered position. Driven either by a live
-    // drag (snapTo, 1:1 with the finger) or by a settle spring (animateTo) once the finger lifts;
-    // the Canvas below reads anim.value every frame to draw the thumb without needing a
-    // recomposition per frame.
+    // The thumb's rendered position: snapTo during a drag, a settle spring after release. Read only in
+    // the Canvas so frames don't recompose.
     val anim = remember { Animatable(value) }
     var dragging by remember { mutableStateOf(false) }
     var prevStep by remember { mutableFloatStateOf(snapToStep(value, valueRange, steps)) }
-    // settleTo() below calls onValueChange(target) synchronously, which recomposes with the new
-    // `value` and re-triggers this effect, racing the scope.launch{} bounce animation settleTo just
-    // started: if this effect's snapTo(value) runs before that launched coroutine has actually
-    // started animating (a scheduling gap, not a guaranteed ordering), it jumps anim.value straight
-    // to the target and the just-started spring then animates from target to target -- a no-op that
-    // reads as the bounce snapping partway through instead of completing. isRunning alone can't
-    // detect this window reliably since it doesn't flip true until the launched coroutine actually
-    // starts; an explicit flag set synchronously inside settleTo (before any suspension point)
-    // closes it.
+    // Set synchronously inside settleTo, before any suspension: settleTo's onValueChange re-triggers the
+    // value effect below, which could otherwise snapTo the target before the bounce starts. isRunning
+    // flips too late to guard that window.
     var settling by remember { mutableStateOf(false) }
     var settleJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
-    // A value that changes from outside (a preset or smart climate setting the sliders) bounces the thumb to it with the same
-    // spring a release settles with, instead of jumping; the logical value is already the new one, so nothing downstream sees
-    // the in-between positions.
+    // An outside value change (a preset) bounces the thumb there with the release spring instead of jumping.
     LaunchedEffect(value) {
         if (!dragging && !settling && anim.value != value) {
             if (currentReduceMotion) anim.snapTo(value)
@@ -138,8 +125,8 @@ fun AnimatedSlider(
         val frac = (x - edgePadPx) / travel
         return valueRange.start + frac * (valueRange.endInclusive - valueRange.start)
     }
-    // Per-move drag handler: the rendered anim value may overshoot by EdgeOverscrollFraction for an elastic
-    // edge while the reported value stays clamped; fires onStepTick on each step boundary (per-notch haptic).
+    // Per-move drag handler: anim may overshoot by EdgeOverscrollFraction for an elastic edge while the
+    // reported value stays clamped; fires onStepTick on each step boundary.
     fun trackTo(x: Float) {
         val raw = rawForX(x)
         val span = (valueRange.endInclusive - valueRange.start)
@@ -160,8 +147,8 @@ fun AnimatedSlider(
         // Free-flow during drag; the snapped step is applied on settle.
         currentOnValueChange(clamped)
     }
-    // Commits the final step-snapped [target], then animates (or snaps under reduceMotion) the thumb with a
-    // bouncy spring. Cancels any settle in flight so two springs never write `anim` at once.
+    // Commits the step-snapped [target], then springs (or snaps under reduceMotion) the thumb there.
+    // Cancels any settle in flight so two springs never write `anim` at once.
     fun settleTo(target: Float) {
         prevStep = target
         settling = true
@@ -183,8 +170,7 @@ fun AnimatedSlider(
         }
     }
 
-    // Keyboard: the slider takes focus (Tab), shows a ring while it has it, and moves one step per arrow key (Home and End go to the
-    // ends, PageUp and PageDown by a tenth of the range), through the same settle a tap uses.
+    // Keyboard: focusable with a ring; arrows move a step, Home/End go to the ends, PageUp/Down a tenth.
     val focusSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val focused by focusSource.collectIsFocusedAsState()
     fun nudge(by: Int) {
@@ -212,12 +198,10 @@ fun AnimatedSlider(
                 }
                 true
             }
-            // The thumb's own travel blurs in proportion to how fast it moves, the same subtle touch as the app's other moving things.
+            // The thumb's travel blurs in proportion to its speed.
             .onSizeChanged { widthPx = it.width.toFloat() }
-            // Same tap-vs-drag disambiguation as MorphSegmented's gesture handler: `claimed` starts
-            // false (undecided) and only flips true once horizontal movement exceeds touch slop and
-            // dominates vertical movement, at which point this becomes a drag and every subsequent
-            // move updates the thumb live via trackTo().
+            // Tap-vs-drag like MorphSegmented: it becomes a drag only once horizontal movement passes
+            // touch slop and dominates vertical movement.
             .pointerInput(valueRange, steps, enabled) {
                 // Inert while disabled: a control the car will not accept takes no gesture at all.
                 if (!enabled) return@pointerInput
@@ -235,16 +219,11 @@ fun AnimatedSlider(
                     )
                 }
             }
-            // The LOGICAL value, not anim.value: reading the Animatable here invalidated
-            // composition on every frame of a drag or settle bounce just to keep semantics fresh
-            // (the Canvas below reads anim.value in its own draw scope, which redraws without
-            // recomposing). The stepped value is also what assistive tech should announce.
+            // The logical value, not anim.value: reading the Animatable here recomposed every frame,
+            // and the stepped value is what assistive tech should announce.
             .progressSemantics(value, valueRange, steps)
-            // progressSemantics alone only publishes the value for announcement (read-only, meant
-            // for plain progress indicators) -- this control is adjustable, so without setProgress
-            // a screen-reader user could hear the current value but had no supported way to change
-            // it (touch-exploration intercepts the raw drag gesture the pointerInput above depends
-            // on).
+            // progressSemantics is read-only; setProgress lets screen-reader users change the value
+            // (touch exploration intercepts the drag).
             .semantics {
                 if (enabled) setProgress { target ->
                     settleTo(snapToStep(target, valueRange, steps))
@@ -252,11 +231,8 @@ fun AnimatedSlider(
                 }
             },
     ) {
-        // Everything the slider looks like is hand-drawn here each frame: an inactive (remaining)
-        // track segment, an active (traveled) track segment, optional step dots, and the thumb
-        // itself -- all positioned from a single `frac` derived from anim.value, so reading
-        // anim.value in this draw scope (rather than in a @Composable read further up) means
-        // dragging/settling repaints without triggering a recomposition of this whole function.
+        // Hand-drawn each frame from `frac` (anim.value read in draw scope, so dragging repaints
+        // without recomposing): tracks, optional step dots, and the thumb.
         Canvas(Modifier.fillMaxWidth().height(thumbH)) {
             // Thumb position as a 0..1 fraction of valueRange.
             val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
@@ -272,9 +248,7 @@ fun AnimatedSlider(
             val th = trackThickness.toPx()
             val top = cy - th / 2f
             val radius = CornerRadius(th / 2f)
-            // Inactive track: from just past the thumb's right edge (thumbX + cut) to the far right
-            // end of the control. Only drawn if there's room left -- i.e. the thumb isn't already
-            // sitting at (or past) the far right edge.
+            // Inactive track, drawn only if there's room past the thumb.
             drawRoundRect(inactiveColor, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
             if (thumbX > 0f) {
                 clipRect(left = 0f, top = 0f, right = thumbX, bottom = size.height) {
@@ -293,8 +267,7 @@ fun AnimatedSlider(
             if (steps > 0) {
                 val n = steps + 2
                 val rPx = dotR.toPx()
-                // A crowded slider draws every k-th dot so the track never turns into a dotted
-                // line.
+                // A crowded slider draws every k-th dot so the track never turns into a dotted line.
                 val every = ((n * (dotR.toPx() * 5f)) / size.width.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
                 for (i in 0 until n) {
                     if (i % every != 0 && i != n - 1) continue
@@ -330,15 +303,12 @@ fun AnimatedSlider(
 }
 
 /**
- * Quantizes [v] to the nearest of [steps] evenly-spaced increments across [range]. With `steps`
- * intermediate stops, the range is divided into `steps + 1` equal-sized increments (so a slider
- * with 1 step has 3 valid positions: start, midpoint and end; 0 steps means no quantization at all,
- * just a plain clamp to the range).
+ * Quantizes [v] to the nearest of `steps + 1` equal increments across [range] (0 steps = plain clamp).
  */
 fun snapToStep(v: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Float {
     if (steps <= 0) return v.coerceIn(range.start, range.endInclusive)
     val inc = (range.endInclusive - range.start) / (steps + 1)
-    // A range with no span has one position: dividing by its zero increment gave NaN, and NaN.roundToInt() throws.
+    // A zero-span range has one position (dividing by a zero increment gives NaN, and NaN.roundToInt() throws).
     if (inc <= 0f) return range.start
     val snapped = range.start + (v - range.start).div(inc).roundToInt() * inc
     return snapped.coerceIn(range.start, range.endInclusive)

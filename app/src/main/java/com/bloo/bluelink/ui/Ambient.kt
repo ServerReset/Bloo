@@ -19,10 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import com.bloo.uicommon.RevealText
 
-/**
- * The Screen.Loading bootstrapping placeholder -- see that state's own doc (AppViewModel.kt) for
- * why it exists.
- */
+/** The Screen.Loading bootstrapping placeholder (see that state's doc in AppViewModel.kt). */
 @Composable
 internal fun LoadingScreen(modifier: Modifier = Modifier) {
     var visible by remember { mutableStateOf(false) }
@@ -33,7 +30,7 @@ internal fun LoadingScreen(modifier: Modifier = Modifier) {
         label = "loadingWordmarkFade",
     )
     Box(modifier.fillMaxSize()) {
-        // Gated on the user's own setting, like the garage already gates it.
+        // Gated on the user's setting, as the garage gates it.
         if (LocalAppearance.current.auroraBackground) AuroraBackground(Modifier.matchParentSize())
         RevealText(
             "Bloo",

@@ -49,16 +49,9 @@ import androidx.compose.ui.unit.isSpecified
 import kotlinx.coroutines.launch
 
 /**
- * The app's standard text entrance: a block is revealed LINE BY LINE, each line a beat behind the one
- * above it, so a sentence builds itself top to bottom. Every text in the app draws through here
- * (directly or via the shared helpers), so all text enters identically.
- *
- * The reveal is a clip over the already-laid-out text, in the DRAW phase, so it never rebuilds the
- * string and never recomposes the text -- it costs one clip per frame while it runs and nothing once
- * it settles. That also clips each line's own halo, so a shadow can never appear before its line.
- *
- * Off entirely (text simply there) under reduce-motion OR when running lean (battery saver, a throttling device, or
- * the watch's reduce-effects switch), and for text too long to animate cheaply.
+ * The app's standard text entrance: a block is revealed line by line, top to bottom. It is a draw-phase
+ * clip over laid-out text (no recomposition, nothing once settled), which also clips each line's halo.
+ * Off under reduce-motion, when running lean, and for text too long to animate cheaply.
  */
 
 /** Whether the text entrance may play right now: off under reduce-motion or power saving. */
@@ -83,28 +76,20 @@ private const val MinRevealMs = 160
 private const val MaxRevealMs = 900
 
 /**
- * The longest text the entrance will animate. Past this it draws settled instead: a very long block
- * (the activity log is one string of up to five hundred lines) would otherwise spend its whole
- * reveal budget on a flicker nobody asked for.
+ * The longest text the entrance will animate; past this it draws settled (e.g. the activity log, one
+ * string of up to 500 lines).
  */
 private const val MaxRevealChars = 320
 
 /**
- * A drop-in replacement for Material3's `Text` (the `String` overload) that writes itself out line by
- * line, in the draw phase. Every parameter of `Text` is supported, so any bare `Text(...)` in the app
- * can -- and does -- become a `RevealText(...)` with no other change.
- *
- * A settled block (or one with the entrance off) is a plain draw, so there is no per-frame cost once
- * it is done. When [text] changes the new value simply appears (no re-reveal): text that genuinely
- * streams or ticks would otherwise flash, and the components that want an ANIMATED update --
- * [RollingNumber] for values, `AnimatedContent` for a swap -- already provide it around their text.
+ * A drop-in replacement for Material3's `Text` (String overload) that writes itself out line by line.
+ * When [text] changes the new value simply appears (no re-reveal), so streaming text doesn't flash.
  */
 /** Serif text from this size up is an important heading, and is drawn a little wider and slanted. Smaller serif text is left alone. */
 private const val ClassicHeadingMinSp = 26f
 
 /**
- * The classic heading's distortion: a touch wider than the serif draws it, and slanted a little to the right. It changes how the text
- * is drawn, not how much room it takes.
+ * The classic heading's distortion: a touch wider and slanted right. Changes the drawing, not the layout size.
  */
 private fun Modifier.classicHeadingDistortion(): Modifier = this
     .graphicsLayer {
@@ -141,8 +126,7 @@ fun RevealText(
     /** Set by the classic-heading wrapper below, so the text is drawn once, inside it. Callers leave it alone. */
     skipClassic: Boolean = false,
 ) {
-    // Classic serif headings are drawn stretched and slanted, so every heading in the serif gets the same treatment. The text
-    // is drawn once more inside a box that does the distortion; the layout keeps the text's own size.
+    // Classic serif headings are drawn once more inside a distorting box; the layout keeps the text's own size.
     val headingSize = if (fontSize.isSpecified) fontSize else style.fontSize
     val headingFamily = fontFamily ?: style.fontFamily
     if (!skipClassic && headingFamily == FontFamily.Serif && headingSize.isSpecified && headingSize.value >= ClassicHeadingMinSp) {
@@ -169,9 +153,7 @@ fun RevealText(
         }
         return
     }
-    // Draw settled -- no reveal machinery at all (the layout capture, the draw node, the chained
-    // callback) -- when the entrance is off, or the text is too long to animate cheaply. Both cases
-    // want it gone entirely.
+    // Draw settled, with no reveal machinery at all, when the entrance is off or the text is too long.
     if (!textRevealAllowed() || text.length > MaxRevealChars) {
         Text(
             text = text,
@@ -194,38 +176,20 @@ fun RevealText(
         )
         return
     }
-    // The layout and the reveal's progress are BOTH read only in the draw phase; the reveal is
-    // STARTED from the layout callback. Reading the layout in composition to size the reveal by its
-    // line count made every text compose twice -- once, then again the moment its layout landed --
-    // which across a page of ~150 texts is ~150 extra recompositions, and it lands exactly when a
-    // page is composed for a swipe.
+    // The layout and progress are read only in the draw phase and the reveal is started from the layout
+    // callback: reading the layout in composition made every text compose twice.
     val progress = remember { Animatable(0f) }
     val layoutState = remember(text) { mutableStateOf<TextLayoutResult?>(null) }
     val scope = rememberCoroutineScope()
-    // Whether the reveal has finished. Kept as a DERIVED state so it flips exactly once, and read in
-    // composition only to decide whether the clip node exists at all: once a text has settled, its
-    // draw lambda is gone -- and it is not free to keep, because every text's draw lambda otherwise
-    // runs (and reads two states) on every frame of a scroll, ~150 of them.
-    // --- The change animation ---------------------------------------------------------------------
-    // Every text in the app comes through here, so this is the one place a text CHANGE can be animated
-    // for all of them, with no call site involved. "Appears" is the line-by-line reveal below; this is
-    // "changes": the new value fades in rather than hard-swapping.
-    //
-    // NOT on the first composition -- that is the reveal's job, and doing both reads as a flicker. And
-    // not on the frames of a reveal already in flight, which would fight it.
-    //
-    // When ONLY a number changed ("78%" to "79%", "4 min ago" to "5 min ago") the words did not, so the block stays put
-    // and just the changed digits roll: for the length of the roll the digit run is drawn as inline content (an
-    // [AnimatedContent] the exact size of the number, so wrapping and baselines do not move), then it is plain text again.
-    // [rollFrom] is the text before the change while that plays. The whole-block fade is the fallback for anything else.
+    // A text CHANGE fades the new value in (not on first composition, which the reveal owns, nor during
+    // a reveal). When only a number changed, just the changed digits roll, drawn as inline content the
+    // number's exact size so wrapping doesn't move; [rollFrom] is the previous text while that plays.
     val changeFade = remember { Animatable(1f) }
     var seenOnce by remember { mutableStateOf(false) }
-    // The text before this composition's, held outside the snapshot so the roll can be decided WHILE composing: a
-    // number-only change shows its rolling digits on the very frame the text changes, not a frame of the new number
-    // first. (Written after composition, so inside `remember(text)` it still reads the previous text.)
+    // The previous text, held outside the snapshot so a number-only change can roll on the very frame
+    // the text changes. (Written after composition, so `remember(text)` still reads the previous text.)
     val lastText = remember { arrayOf(text) }
-    // Only a change that follows a pause rolls: text that changes faster than the roll lasts (a ticker, an animator) simply
-    // appears, as the class doc promises, instead of staying mid-slide with a re-measure on every change.
+    // Only a change after a pause rolls: text changing faster than the roll (a ticker) simply appears.
     val lastChangeMs = remember { longArrayOf(0L) }
     val rollStart = remember(text) {
         val now = android.os.SystemClock.uptimeMillis()
@@ -251,7 +215,7 @@ fun RevealText(
             changeFade.animateTo(1f, tween(TextChangeMs))
         }
     }
-    // Only a text whose number is rolling measures its digits, so only those keep a measurer (each one holds its own layout cache).
+    // Only a text whose number is rolling keeps a measurer (each holds its own layout cache).
     val textMeasurer = if (rollStart != null) rememberTextMeasurer() else null
     val density = androidx.compose.ui.platform.LocalDensity.current
     val rolled = if (textMeasurer == null) null else rollFrom?.let { from ->
@@ -263,18 +227,15 @@ fun RevealText(
         ).let { if (it.color.isUnspecified) it.copy(color = LocalContentColor.current) else it }
         rolledNumbers(text, from, resolved, textMeasurer, density)
     }
-    // On the LAYER, so a frame of the fade costs a re-composite rather than a recomposition -- across
-    // every text in the app at once, which is what "universally" has to mean here.
+    // On the layer, so a fade frame is a re-composite, not a recomposition, across every text at once.
     val motion = Modifier.graphicsLayer { alpha = changeFade.value }
     val settled by remember { derivedStateOf { progress.value >= 1f } }
-    // ONE path, reused for the whole reveal: it is rebuilt every frame the clip runs, and a page of
-    // texts revealing together was otherwise allocating (and then collecting) a Path per text per
-    // frame -- a native allocation each.
+    // One Path reused for the whole reveal, rather than a native allocation per text per frame.
     val revealPath = remember { Path() }
     // A rare caller-supplied onTextLayout still runs; the reveal's own capture is chained on top.
     val callerOnTextLayout by rememberUpdatedState(onTextLayout)
     val textModifier = (if (settled) {
-        // Done: the plain modifier, so nothing of the reveal is even a node any more.
+        // Done: the plain modifier, so nothing of the reveal is a node any more.
         modifier
     } else {
         modifier.drawWithContent {
@@ -284,8 +245,7 @@ fun RevealText(
                 drawContent()
                 return@drawWithContent
             }
-            // One full-width band per revealed line (the lines not yet due -- and, because the
-            // clip covers the halo too, their shadows -- are simply not drawn).
+            // One full-width band per revealed line; later lines (and their shadows) are not drawn.
             revealPath.reset()
             val n = lr.lineCount
             var i = 0
@@ -297,11 +257,9 @@ fun RevealText(
         }
     }).then(motion)
     val onLayout: (TextLayoutResult) -> Unit = { result ->
-        // The layout is kept only while the reveal still needs it to clip by line. Once the reveal has finished it is never read again, and
-        // writing it on every later layout was a state write per text per layout for nothing.
+        // The layout is kept only while the reveal still needs it, avoiding a state write per layout after.
         if (progress.value < 1f) layoutState.value = result
-        // Start the reveal here -- the layout phase, where the line count becomes known -- rather
-        // than from a composition that read it.
+        // Start the reveal here, in layout, where the line count becomes known.
         if (progress.value == 0f && result.lineCount > 0) {
             scope.launch {
                 progress.animateTo(
@@ -316,8 +274,7 @@ fun RevealText(
         callerOnTextLayout?.invoke(result)
     }
     if (rolled == null) {
-        // Plain text takes the String path: a simple text node, far cheaper to lay out than the annotated, multi-paragraph path that inline
-        // content needs. Almost every text is here almost all of the time; only a rolling number takes the other branch, and only while it rolls.
+        // Plain text takes the far cheaper String path; only a rolling number needs inline content.
         Text(
             text = text,
             modifier = textModifier,
@@ -371,9 +328,8 @@ internal fun onlyNumbersChanged(before: String, after: String): Boolean =
     before != after && after.any { it.isDigit() } && skeleton(before) == skeleton(after)
 
 /**
- * [text] with each digit run that differs from [previous] swapped for inline content that rolls from the old number
- * to the new, sized to the new number so the line does not reflow. Runs are matched in order (the skeletons are equal,
- * so there are as many). Returns the string and the inline content its placeholders ask for.
+ * [text] with each digit run that differs from [previous] swapped for inline content that rolls old to
+ * new, sized to the new number so the line doesn't reflow. Returns the string and its inline content.
  */
 private fun rolledNumbers(
     text: String,

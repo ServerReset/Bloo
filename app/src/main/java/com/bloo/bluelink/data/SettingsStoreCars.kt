@@ -7,7 +7,7 @@ import com.bloo.bluelink.ui.ThemeMode
 import kotlinx.coroutines.flow.first
 import com.bloo.bluelink.suspendRunCatching
 
-// --- Per-car identity, layout, AutoLock, climate, palettes, chargers and weather (extracted from SettingsStore) --
+// --- Per-car identity, layout, AutoLock, climate, palettes, chargers and weather --
 
 suspend fun SettingsStore.licensePlate(vin: String): String = licensePlate(vin, context.settingsDataStore.data.first())
 
@@ -58,31 +58,16 @@ suspend fun SettingsStore.setVehicleOrder(order: List<String>) {
 }
 
 /**
- * Force the settings DataStore's first load now.
- *
- * Its very first read is the expensive one -- opening the file, parsing the preferences
- * protobuf -- and on the cold-start path the auto-login's own `appearance.first()` was
- * paying it, measured at 452ms on the API 34 emulator, directly between the credential
- * load and the garage load. DataStore caches the parsed data in memory after that first
- * read, so loading it on the startup warm-up thread makes the real read ~free.
+ * Force the settings DataStore's first load now, on the warm-up thread: the first read parses the
+ * file and would otherwise sit on the cold-start path; later reads come from memory.
  */
 suspend fun SettingsStore.warmUp() {
     suspendRunCatching { context.settingsDataStore.data.first() }
 }
 
 /**
- * ONE Preferences snapshot, for a caller about to read many keys at once.
- *
- * Every getter here inlines its own `data.first()`, which after the first read is served
- * from memory but is still a collect-and-cancel round trip on the DataStore actor, and
- * they are sequential suspends. `loadGarageInner` made twelve of them PER CAR -- 36 on a
- * three-car account, on the cold-start critical path, every one returning the identical
- * object -- and `refreshLocalCarConfig` did it again on every settings import.
- *
- * Pair this with the `Preferences`-taking overloads: read once, pass it down. Those
- * overloads exist so the KEY and the DEFAULT stay written exactly once, in the getter --
- * a caller that reached for the raw key itself would be the drift this store exists to
- * prevent.
+ * ONE Preferences snapshot for a caller reading many keys: each `data.first()` is a round trip on
+ * the DataStore actor. Pass it to the `Preferences` overloads, which keep each key and default in one place.
  */
 suspend fun SettingsStore.snapshot(): Preferences {
     StartupTrace.markIfStarting(StartupLabels.SETTINGS_SNAPSHOT_BEGIN)
@@ -113,22 +98,14 @@ suspend fun SettingsStore.setAutoPictureDone(vin: String) {
 }
 
 /**
- * Reads the per-seat heat/cool capability flags for [vin], each stored under
- * its own short-suffixed key (e.g. "seat_dh_$vin" for driver-heat).
- *
- * Migration: older versions tracked one flag per axle (front/rear heat/cool). Each per-seat key is read
- * first; if absent, the old grouped flag is the fallback, then a hardcoded default, so an old
- * front-heat=true becomes driver and passenger heat on first read with no explicit migration.
+ * Reads the per-seat heat/cool flags for [vin] (e.g. "seat_dh_$vin" for driver-heat), falling back
+ * to the older per-axle flags, then a default.
  */
 suspend fun SettingsStore.seatConfig(vin: String): SeatConfig =
 
     seatConfig(vin, context.settingsDataStore.data.first())
 
-/**
- * Reads THIRTEEN keys plus an older grouped-flag format, which is exactly why it takes a
- * Preferences: thirteen reads for one car became thirteen DataStore round trips, and
- * loadGarage does this per car.
- */
+/** Takes a Preferences: thirteen keys per car would otherwise be thirteen DataStore round trips. */
 fun SettingsStore.seatConfig(vin: String, p: Preferences): SeatConfig {
     fun b(key: String): Boolean? = p[booleanPreferencesKey(key)]
     // Migration: older builds stored grouped front/rear flags.
@@ -157,10 +134,7 @@ fun SettingsStore.onboardingSeen(p: Preferences): Boolean = p[booleanPreferences
 /** True once a car has been through the feature-setup wizard. */
 fun SettingsStore.isCarConfigured(vin: String, p: Preferences): Boolean = p[booleanPreferencesKey("car_configured_$vin")] ?: false
 
-/**
- * The first-run pages are done and every car in [vins] is set up, in ONE write. Written one key at a time, a restart (or the app
- * being killed) moments later could land between them and leave a car to be set up again on the next start.
- */
+/** The first-run pages are done and every car in [vins] is set up, in ONE write so a kill can't land between them. */
 suspend fun SettingsStore.finishOnboarding(vins: List<String>) {
     editTracked { prefs ->
         prefs[booleanPreferencesKey(PrefKeys.ONBOARDING_SEEN)] = true
@@ -175,23 +149,8 @@ suspend fun SettingsStore.setCarsConfigured(vins: List<String>) {
 }
 
 /**
- * The order in which detail-pebble sections should render for [vin],
- * reconciled against [DEFAULT_SECTIONS] so app updates that add a brand-new
- * section (or a user's stored list that's stale/corrupt) still produce a
- * complete, valid ordering rather than silently dropping the new section
- * forever.
- *
- * Mechanism: the saved comma-separated order is read and filtered down to
- * only names still present in DEFAULT_SECTIONS (drops anything renamed or
- * removed since). If nothing valid is left, the whole default order is used
- * as-is. Otherwise, any DEFAULT_SECTIONS entries missing from the saved list
- * (i.e. new since the user last customized their order) are inserted:
- * "summary"/"controls" are always pinned back to the very front (in
- * DEFAULT_SECTIONS order) since they're the primary at-a-glance sections;
- * every other missing section is inserted immediately after the nearest
- * section that precedes it in DEFAULT_SECTIONS order and IS present in the
- * user's list, so a newly-added section lands in a sensible relative spot
- * instead of always being tacked onto the end.
+ * The detail-pebble section order for [vin], reconciled against [DEFAULT_SECTIONS] so a section
+ * added by an update still appears: "summary"/"controls" go first, others after their nearest default predecessor.
  */
 suspend fun SettingsStore.sectionOrder(vin: String): List<String> =
 
@@ -207,9 +166,7 @@ fun SettingsStore.sectionOrder(vin: String, p: Preferences): List<String> {
     val (lead, trail) = missing.partition { it == "summary" || it == "controls" }
     // Prepend any missing pinned-lead sections in order.
     lead.reversed().forEach { s -> result.add(0, s) }
-    // Insert each remaining new section after its nearest preceding sibling in
-    // DEFAULT_SECTIONS order so it lands in a sensible position (e.g. "ai" goes
-    // right after "charge" rather than being appended at the end).
+    // Each other new section goes after its nearest preceding sibling (e.g. "ai" after "charge").
     for (section in trail) {
         val defIdx = DEFAULT_SECTIONS.indexOf(section)
         val predecessor = DEFAULT_SECTIONS.subList(0, defIdx).lastOrNull { it in result }
@@ -223,12 +180,7 @@ suspend fun SettingsStore.setSectionOrder(vin: String, order: List<String>) {
     editTracked { it[stringPreferencesKey("sections_$vin")] = order.joinToString(",") }
 }
 
-/** Shared helper: reads [key] as a comma-separated string and splits it back
- *  into a Set, dropping empty segments (so a stored empty string decodes to
- *  an empty set rather than a set containing one blank element). Used for
- *  every "set of section names" preference (collapsed/hidden sections here)
- *  since Preferences DataStore has no native Set<String> support for
- *  primitives written as plain strings elsewhere in this file. */
+/** Reads [key] as a comma-separated set, dropping empty segments so "" decodes to an empty set. */
 private fun SettingsStore.csv(p: androidx.datastore.preferences.core.Preferences, key: String): Set<String> =
 
     p[stringPreferencesKey(key)]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
@@ -239,12 +191,7 @@ fun SettingsStore.collapsedSections(vin: String, p: Preferences): Set<String> =
 
     csv(p, "collapsed_$vin")
 
-/** Toggles [section] in or out of [vin]'s collapsed set: reads the current
- *  CSV-encoded set, adds or removes the section, then re-encodes and writes
- *  it back - a read-modify-write pair inside one editTracked() transaction
- *  so a concurrent write to the same key can't be lost between the read and
- *  the write (DataStore's edit{} block runs with the current prefs snapshot
- *  passed in, not a stale one captured earlier). */
+/** Toggles [section] in [vin]'s collapsed set, read-modify-write in one transaction so no write is lost. */
 suspend fun SettingsStore.setSectionCollapsed(vin: String, section: String, collapsed: Boolean) {
     editTracked {
         val set = csv(it, "collapsed_$vin").toMutableSet()
@@ -288,10 +235,7 @@ suspend fun SettingsStore.setHotspots(vin: String, section: String?) {
     }
 }
 
-/** Null means "not confirmed by the user yet" - the US Hyundai/Genesis API
- *  only distinguishes EV vs. gas, so the app asks the user to disambiguate
- *  hybrid/PHEV during car setup and stores their answer here; callers fall
- *  back to whatever the API-derived guess was when this is null. */
+/** The user's hybrid/PHEV answer (the API only knows EV vs. gas); null = not confirmed, use the API guess. */
 suspend fun SettingsStore.powertrain(vin: String): Powertrain? = powertrain(vin, context.settingsDataStore.data.first())
 
 fun SettingsStore.powertrain(vin: String, p: Preferences): Powertrain? =
@@ -320,10 +264,7 @@ suspend fun SettingsStore.setSurroundRefused(vin: String, refused: Boolean) {
     editTracked { it[booleanPreferencesKey("surround_refused_$vin")] = refused }
 }
 
-// Remaining global appearance setters (theme/font/dynamic-color/palette):
-// each stores its enum's name() (or, for dynamicColor, a "true"/"false"
-// string) under its fixed SettingsStore.Keys.* entry; decoding happens once, centrally,
-// in the `appearance` Flow above.
+// Global appearance setters; decoding happens once, in SettingsStore.appearance.
 suspend fun SettingsStore.setThemeMode(mode: ThemeMode) {
     editTracked { it[SettingsStore.Keys.THEME] = mode.name }
 }
@@ -364,8 +305,7 @@ suspend fun SettingsStore.comfortModelNow(key: String): ComfortModel? =
 
 /** Learns the person's own comfort settings for a car on a kind of day, writes the result, and returns it. */
 suspend fun SettingsStore.learnComfort(key: String, mode: SmartClimateMode, levels: IntArray): ComfortModel {
-    // Read and written inside ONE edit: read before it, an answer from the watch and one from the phone at the same moment both
-    // started from the same stored model, and the second write dropped the first.
+    // Read and written in ONE edit so simultaneous watch and phone answers both count.
     var next = ComfortModel()
     editTracked { prefs ->
         next = (comfortModel(key, prefs) ?: ComfortModel()).learn(mode, levels)
@@ -374,10 +314,7 @@ suspend fun SettingsStore.learnComfort(key: String, mode: SmartClimateMode, leve
     return next
 }
 
-/**
- * Learns one feel answer for a car from what is stored, writes the result, and returns it. Reading what is stored (not a copy in memory)
- * means an answer from the watch and one from the phone both count, whichever arrives first.
- */
+/** Learns one feel answer for a car from what is stored, writes the result, and returns it. */
 suspend fun SettingsStore.learnClimate(vin: String, ambientF: Int, deltaF: Int): ClimateModel {
     // Inside one edit, for the same reason as learnComfort: two answers at once both count.
     var next = ClimateModel()

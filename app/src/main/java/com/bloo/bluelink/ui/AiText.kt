@@ -1,8 +1,6 @@
 package com.bloo.bluelink.ui
 
-/**
- * Extractable from AppViewModel.kt because they are pure functions of (Vehicle, status, UiState).
- */
+/** Pure functions of (Vehicle, status, UiState). */
 
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus

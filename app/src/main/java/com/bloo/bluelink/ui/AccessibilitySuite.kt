@@ -24,15 +24,12 @@ import com.bloo.bluelink.data.resolveAccessibility
 import com.bloo.uicommon.reduceMotionCached
 
 /**
- * The accessibility suite as the UI sees it: every switch resolved, once, at the app root. Anything that reads an accessibility choice
- * reads [LocalAccessibility] rather than the stored switch, so Battery Saver, Android's own settings and the app's switches can never
- * disagree.
+ * The accessibility suite resolved once at the app root; read this, not the stored switches, so Battery Saver, Android
+ * settings and the app's switches never disagree.
  */
 internal val LocalAccessibility = compositionLocalOf { AccessibilityResolved.Default }
 
-/**
- * Gathers what the device reports and resolves the suite against the user's stored switches. Called once, at the app root.
- */
+/** Resolves the suite from device state and the user's stored switches. Called once, at the app root. */
 @Composable
 internal fun rememberAccessibility(appearance: SettingsStore.Appearance, powerPolicy: PowerPolicy): AccessibilityResolved {
     val context = LocalContext.current
@@ -64,10 +61,7 @@ private fun rememberScreenReaderOn(): Boolean {
     return on
 }
 
-/**
- * Settings: one group for every accessibility switch. A switch that Battery Saver or Android has decided is shown dimmed, on or off as
- * it is held, and says why, so nobody wonders why it will not move.
- */
+/** Settings group for every accessibility switch; a switch held by Battery Saver or Android is dimmed and says why. */
 @Composable
 internal fun AccessibilityGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     val a11y = LocalAccessibility.current
@@ -111,8 +105,5 @@ private fun heldBecause(reason: OverrideReason): String = when (reason) {
     OverrideReason.SYSTEM_SETTING -> "Android's Remove animations is on, so this is held. Turn it off in Android's Accessibility settings."
 }
 
-/**
- * Marks a status line as one a screen reader should announce when it changes, politely, without taking focus. Used on the lines that
- * change while the person is doing something else (an update's progress, a car's status).
- */
+/** Marks a status line a screen reader should announce politely when it changes, without taking focus. */
 internal fun Modifier.announcesChanges(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }

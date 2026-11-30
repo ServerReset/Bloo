@@ -14,7 +14,7 @@ import com.bloo.bluelink.autolock.PairedDevice
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.suspendRunCatching
 
-// --- AutoLock config, watcher and simulation (extracted from AppViewModel) --
+// --- AutoLock config, watcher and simulation --
 
 suspend fun AppViewModel.autoLockConfig(vin: String): AutoLockConfig =
     settingsStore.autoLockConfig(vin)
@@ -23,16 +23,14 @@ fun AppViewModel.setAutoLockConfig(vin: String, config: AutoLockConfig) {
     viewModelScope.launch {
         settingsStore.setAutoLockConfig(vin, config)
         refreshAutoLockAddresses()
-        // Turning AutoLock OFF must also CANCEL an evaluation already in flight for this car. The
-        // config read at the START of an evaluation only guards NEW ones.
+        // Turning AutoLock off must also cancel an in-flight evaluation; the config read at its start only guards new ones.
         if (!config.enabled) {
             runCatching { AutoLockController.cancel(vin) }
         }
         val anyEnabled = settingsStore.allAutoLockConfigs().values.any { it.enabled }
         if (anyEnabled) {
-            // Through AutoLockService.start, not startForegroundService directly: that funnel refuses when
-            // the app is sealed or the permission is missing, and a raw startForegroundService here is how
-            // the sealed case reached the service and crashed the app (see AutoLockService.promoteThenStop).
+            // Through AutoLockService.start, not startForegroundService: that funnel refuses when sealed or unpermitted, which
+            // otherwise crashes the app (see AutoLockService.promoteThenStop).
             com.bloo.bluelink.autolock.AutoLockService.start(getApplication(), vin, com.bloo.bluelink.autolock.AutoLockService.ACTION_START_WATCH)
         } else {
             // Stopped, not started-to-stop: see AutoLockService.stopWatch.
@@ -42,20 +40,15 @@ fun AppViewModel.setAutoLockConfig(vin: String, config: AutoLockConfig) {
 }
 
 /**
- * Whether any OTHER car already has AutoLock configured. The prerequisites the first-car setup asks
- * for are app-wide -- a permission, the background exemption, a hidden watcher notification -- so they
- * are asked once, on the first car that turns AutoLock on, and every car after that goes straight to
- * the settings.
+ * Whether any other car already has AutoLock configured. The setup prerequisites are app-wide, so they are asked only
+ * on the first car.
  */
 suspend fun AppViewModel.autoLockConfiguredElsewhere(vin: String): Boolean =
     settingsStore.allAutoLockConfigs().any { (other, config) -> other != vin && config.isUsable }
 
 /**
- * Rebuild the synchronous address mirror the Bluetooth receiver reads (see AutoLockAddresses).
- *
- * Written from the two places that can change the answer -- a config write, and every foreground --
- * rather than from a background job, because the receiver may run in a process that has no store open
- * and no time to open one.
+ * Rebuilds the synchronous address mirror the Bluetooth receiver reads (see AutoLockAddresses). Written on config
+ * writes and every foreground, since the receiver may run with no store open and no time to open one.
  */
 suspend fun AppViewModel.refreshAutoLockAddresses() {
     val entries = settingsStore.allAutoLockConfigs()
@@ -69,8 +62,7 @@ suspend fun AppViewModel.refreshAutoLockAddresses() {
 /** Re-attaches the low-power Bluetooth watcher when the app returns to the foreground. */
 fun AppViewModel.ensureAutoLockWatcher() {
     viewModelScope.launch {
-        // Every foreground: cheap, and it is what repairs the mirror after an upgrade from a build
-        // that did not have one.
+        // Every foreground: cheap, and it repairs a missing mirror after an upgrade.
         refreshAutoLockAddresses()
         val entry = settingsStore.allAutoLockConfigs().entries.firstOrNull { it.value.enabled }
             ?: return@launch
@@ -90,10 +82,7 @@ fun AppViewModel.ensureAutoLockWatcher() {
 fun AppViewModel.pairedBluetoothDevices(): List<PairedDevice> =
     BluetoothDevices.bondedDevices(getApplication())
 
-/**
- * "Simulate leaving" test button: runs the exact same evaluation a real Bluetooth disconnect would,
- * without needing to actually drive off and walk away.
- */
+/** "Simulate leaving": runs the same evaluation a real Bluetooth disconnect would. */
 fun AppViewModel.simulateAutoLockLeaving(v: Vehicle) {
     viewModelScope.launch {
         val config = settingsStore.autoLockConfig(v.vin)

@@ -29,15 +29,9 @@ import com.bloo.bluelink.update.shizukuInstall
 import com.bloo.bluelink.wear.PhoneWatchSyncService
 import kotlinx.coroutines.launch
 
-// --- Appearance / UI preference setters (extracted from AppViewModel) ------
-//
-// Each of these just writes one field to SettingsStore's DataStore and
-// returns. None of them touch _state directly (aside from the couple noted
-// below) because `appearance` is already a StateFlow mirroring
-// settingsStore.appearance -- the UI picks up the change automatically once
-// the DataStore write completes and that Flow re-emits. setDynamicColor is
-// the exception that does extra work (see its own comment, where it still
-// lives, above this group).
+// --- Appearance / UI preference setters ------
+// Each writes one SettingsStore field; `appearance` mirrors the store, so the UI follows once the write re-emits.
+// setDynamicColor is the exception (see its own comment above).
 
 fun AppViewModel.setThemeMode(mode: ThemeMode) = viewModelScope.launch {
     settingsStore.setThemeMode(mode)
@@ -49,9 +43,8 @@ fun AppViewModel.setActiveCustomPaletteId(id: String?) = viewModelScope.launch {
 
 /** Swap which dual-column side the "hot spot" pebble lives on. */
 
-// Deferred variants for the settings sliders: these two values recompose ~the whole app
-// (colorScheme / LocalDensity), so the commit waits a beat past slider release to let the
-// settle-bounce animation get a clean run.
+// Deferred for the settings sliders: these values recompose nearly the whole app, so the commit waits past release
+// to give the settle-bounce a clean run.
 fun AppViewModel.setUiScaleSoon(value: Float) =
     persist { setUiScale(value) }
 fun AppViewModel.setGlassClaritySoon(value: Float) =
@@ -87,23 +80,16 @@ fun AppViewModel.setVibrancySoon(value: Float) =
 /** The watch wears the phone's palette (see WatchAccent), so a change to it is sent along at once. */
 private fun AppViewModel.pushPaletteToWatch() = PhoneWatchSyncService.pushNow(getApplication())
 
-// More of the same appearance-setter pattern described above the setThemeMode group: DataStore
-// write only, UI updates via the `appearance` StateFlow mirror. the animated background's colors
-// always derive from the current theme.
+// Same appearance-setter pattern as above: DataStore write only, UI follows the `appearance` mirror.
 
-/**
- * Where the floating search bubble was last dragged to (fractions of its own drag range), or null
- * if never dragged. See SettingsStore's own doc.
- */
+/** Where the search bubble was last dragged (fractions of its drag range), or null if never. See SettingsStore. */
 suspend fun AppViewModel.searchBubblePosition(): Pair<Float, Float>? = settingsStore.searchBubblePosition()
 fun AppViewModel.setSearchBubblePosition(xFrac: Float, yFrac: Float) =
     persist { setSearchBubblePosition(xFrac, yFrac) }
 
 /**
- * Toggle the opt-in Shizuku silent-install path (device-local; see SettingsStore). Turning it ON
- * prompts for the Shizuku permission immediately - that request is also what makes Bloo appear in
- * the Shizuku manager's app list (declaring the provider alone isn't enough). If Shizuku isn't
- * running, guide the user.
+ * Toggles the opt-in Shizuku silent-install path. Turning it on requests the Shizuku permission at once, which is also
+ * what lists Bloo in the Shizuku manager; if Shizuku is not running, guides the user.
  */
 fun AppViewModel.setSeamlessInstallShizuku(value: Boolean) {
     persist { setSeamlessInstallShizuku(value) }
@@ -117,11 +103,7 @@ fun AppViewModel.setSeamlessInstallShizuku(value: Boolean) {
     }
 }
 
-/**
- * Re-probe Shizuku availability off the main thread (binder ping). Called from init and on warm
- * resume, so starting Shizuku while the app is open reveals the "Updates" toggle without needing a
- * cold restart.
- */
+/** Re-probes Shizuku off the main thread, on init and warm resume, so starting Shizuku reveals the toggle without a restart. */
 fun AppViewModel.refreshShizukuAvailable() {
     StartupTrace.markIfStarting(StartupLabels.SHIZUKU_PROBE_BEGIN)
     viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
