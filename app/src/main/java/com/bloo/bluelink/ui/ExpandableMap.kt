@@ -546,7 +546,7 @@ private fun LogMapChromeWhenSettled(shown: Boolean, detailsOpen: Boolean, chrome
             kotlinx.coroutines.delay(500)
             chromeInsets?.let {
                 AppLog.log(
-                    "Map chrome: mapTop=${it.mapTop} mapBottom=${it.mapBottom} barBottom=${it.barBottom} rowTop=${it.rowTop} topPx=${it.topPx()}",
+                    "Map chrome: mapBottom=${it.mapBottom} rowTop=${it.rowTop} topPx=${it.topPx()} bottomPx=${it.bottomPx()}",
                 )
             }
         }
