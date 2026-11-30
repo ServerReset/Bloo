@@ -58,6 +58,8 @@ private const val VALUE_LINE = 1.15f
 /** Average glyph width of the bold value, as a share of its size. */
 private const val VALUE_GLYPH = 0.76f
 private const val MIN_VALUE_SP = 24f
+/** The smallest the value gets beside the lock in a 2x2 widget: smaller still, it would no longer fit whole. */
+private const val MIN_MINIMAL_VALUE_SP = 14f
 private const val GAP = 8f
 /** The tallest a grid control grows when a tall widget has room to spare. */
 private const val MAX_BUTTON_DP = 96f
@@ -142,9 +144,11 @@ internal fun planWidget(
     // MINIMAL: no room for a row or a grid of controls -- the value and the lock share one row.
     if (innerH < stackNeed) {
         val rowH = innerH - header(false) - GAP
-        // The lock circle shrinks to the room left (never under 30dp) instead of overflowing it.
-        val lock = rowH.coerceIn(30f, 46f)
-        val v = minOf(rowH / (fs * VALUE_LINE), valueByWidth(innerW - lock - GAP), 56f).coerceAtLeast(20f)
+        // The lock circle shrinks to the room left (never under 28dp) instead of overflowing it, and gives way to the value first: at
+        // 2x2 a full-size lock left the value too little width, and its floor then pushed it past the edge ("80%" read "80").
+        val minValueWidth = chars * VALUE_GLYPH * fs * MIN_MINIMAL_VALUE_SP
+        val lock = rowH.coerceIn(28f, 46f).coerceAtMost((innerW - GAP - minValueWidth).coerceAtLeast(28f))
+        val v = minOf(rowH / (fs * VALUE_LINE), valueByWidth(innerW - lock - GAP), 56f).coerceAtLeast(MIN_MINIMAL_VALUE_SP)
         return WidgetPlan(
             arrangement = WidgetArrangement.MINIMAL, valueSp = v, nameSp = nameSp, statusSp = statusSp, detailSp = detailSp,
             showUpdated = false, showStatus = false, showDetails = false, showBar = false, showChips = false,

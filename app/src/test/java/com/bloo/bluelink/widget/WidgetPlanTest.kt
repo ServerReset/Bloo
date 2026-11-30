@@ -117,4 +117,15 @@ class WidgetPlanTest {
         kotlin.test.assertTrue(planWidget(130f, 300f, 1f, false, valueChars = 4, actionCount = 2).statusWithoutLock)
         kotlin.test.assertFalse(planWidget(250f, 400f, 1f, false, valueChars = 4, actionCount = 3).statusWithoutLock)
     }
+
+    @Test
+    fun aTwoByTwoWidgetsValueFitsBesideItsLock() {
+        // "80%" beside the lock in a small square: the value's estimated width must fit in what the lock leaves.
+        for (side in listOf(110f, 120f, 140f)) {
+            val p = planWidget(side, side, 1f, false, valueChars = 3, actionCount = 4)
+            if (!p.minimal) continue
+            val inner = side - 2 * 16f - 8f
+            kotlin.test.assertTrue(p.valueSp * 3 * 0.76f <= inner - p.buttonHeightDp - 8f + 1f, "side=$side value=${p.valueSp} lock=${p.buttonHeightDp}")
+        }
+    }
 }
