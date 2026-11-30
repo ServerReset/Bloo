@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Row
@@ -103,34 +102,8 @@ internal fun CarMap(
         Box(modifier)
         return
     }
-    CarMapBody(location, modifier, state, deviceLocation, interactive, tileArea, panWeight, cars, anchorVin, selectedVin, onCarTap)
-}
 
-/**
- * A small slippy map centred on the car, assembled from key-free OpenStreetMap raw tiles. We
- * compute the tiles needed to fill the box with the car at the centre, draw each at its pixel
- * offset, then drop a pin. This avoids the flaky static-map render services that painted blank.
- */
-@Composable
-private fun CarMapBody(
-    location: GeoLocation,
-    modifier: Modifier = Modifier,
-    state: CarMapState = rememberCarMapState(),
-    /** The DEVICE's own last-known position; null (never fetched, or no permission) omits the dot. */
-    deviceLocation: GeoLocation? = null,
-    /** False freezes the map: no pan and no zoom. */
-    interactive: Boolean = true,
-    /** The area, in px, to keep tiles loaded for while the map is resized (zero means the box's own size). */
-    tileArea: IntSize = IntSize.Zero,
-    /** How much of [state]'s pan shows right now (0 to 1); read in the draw phase, so ramping it recomposes nothing. */
-    panWeight: () -> Float = { 1f },
-    cars: List<CarPin> = emptyList(),
-    anchorVin: String? = null,
-    selectedVin: String? = null,
-    onCarTap: (String) -> Unit = {},
-) {
-    TrackRecompositions("CarMapBody")
-    val context = LocalContext.current
+    TrackRecompositions("CarMap")
     val weight by rememberUpdatedState(panWeight)
     // Cold-start diagnostic; see HeroVisual's matching mark.
     StartupTrace.once("carmap-composing", StartupLabels.CAR_MAP_COMPOSING_FIRST)

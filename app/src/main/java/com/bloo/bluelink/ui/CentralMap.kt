@@ -188,18 +188,17 @@ internal class CentralMap {
 
     /** Glides the open map to centre [car]. */
     fun glideTo(car: String) {
-        val anchor = vin ?: return
-        val from = cars.firstOrNull { it.vin == anchor }?.location ?: return
-        val to = cars.firstOrNull { it.vin == car }?.location ?: return
-        val (tx, ty) = panBetween(from, to, mapState.zoom)
-        glide.glideTo(tx, ty)
+        panToOrNull(car)?.let { (tx, ty) -> glide.glideTo(tx, ty) }
     }
 
     /** Where [car] sits relative to the anchor, as a map pan: (0, 0) for the anchor itself. */
-    fun panTo(car: String): Pair<Float, Float> {
-        val anchor = vin ?: return 0f to 0f
-        val from = cars.firstOrNull { it.vin == anchor }?.location ?: return 0f to 0f
-        val to = cars.firstOrNull { it.vin == car }?.location ?: return 0f to 0f
+    fun panTo(car: String): Pair<Float, Float> = panToOrNull(car) ?: (0f to 0f)
+
+    /** [panTo], or null while the map is closed or either car has no location. */
+    private fun panToOrNull(car: String): Pair<Float, Float>? {
+        val anchor = vin ?: return null
+        val from = cars.firstOrNull { it.vin == anchor }?.location ?: return null
+        val to = cars.firstOrNull { it.vin == car }?.location ?: return null
         return panBetween(from, to, mapState.zoom)
     }
 

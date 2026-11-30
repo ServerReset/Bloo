@@ -162,8 +162,9 @@ internal class CarMapState {
     fun showDevice(carLat: Double, carLon: Double, deviceLat: Double, deviceLon: Double) {
         userAdjusted = true
         scale = 1f
-        panX = (-MapTiles.tileDx(carLon, deviceLon, zoom) * MapTiles.TILE_PX).toFloat()
-        panY = (-(MapTiles.tileY(deviceLat, zoom) - MapTiles.tileY(carLat, zoom)) * MapTiles.TILE_PX).toFloat()
+        val (x, y) = panBetween(GeoLocation(carLat, carLon), GeoLocation(deviceLat, deviceLon), zoom)
+        panX = x
+        panY = y
     }
 
     /**
