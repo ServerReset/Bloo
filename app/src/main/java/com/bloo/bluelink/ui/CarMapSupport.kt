@@ -46,9 +46,7 @@ internal fun tilePlace(lat: Double, lon: Double, zoom: Int, xTileF: Double, yTil
 internal class MapChromeInsets {
     /** True while the map's top bar and bottom buttons are shown (open, and their own track has come in). */
     var chromeOn by androidx.compose.runtime.mutableStateOf(false)
-    var mapTop by androidx.compose.runtime.mutableFloatStateOf(0f)
     var mapBottom by androidx.compose.runtime.mutableFloatStateOf(0f)
-    var barBottom by androidx.compose.runtime.mutableFloatStateOf(0f)
     var rowTop by androidx.compose.runtime.mutableFloatStateOf(0f)
 
     /** The map's own layout coordinates: the bars are measured inside them, so the measurement is the map's own space, not the screen's. */

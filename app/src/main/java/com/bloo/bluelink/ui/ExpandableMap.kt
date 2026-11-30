@@ -384,7 +384,6 @@ internal fun ExpandableMapLayer(
                 .then(if (!isExpanded) Modifier.clickable(role = Role.Button, onClickLabel = "Open the map") { onOpen() } else Modifier)
                 .onGloballyPositioned { c ->
                     chromeInsets?.let {
-                        it.mapTop = c.positionOnScreen().y
                         it.mapBottom = c.positionOnScreen().y + c.size.height
                         it.mapCoords = c
                     }
@@ -477,8 +476,7 @@ internal fun ExpandableMapLayer(
                         // sheet's drag offset. Add both, so the markers see where the bar is drawn, mid-motion as well as at rest.
                         .onGloballyPositioned { c ->
                             val slideY = -(1f - chrome.value) * (windowSize.height * 0.15f + c.size.height + barGapPx)
-                            chromeInsets?.barBottom = c.positionOnScreen().y + c.size.height + slideY + dragPx.value
-                            // The same edge, measured inside the map's own coordinates: the markers read this one.
+                            // The bar's bottom edge, measured inside the map's own coordinates: the markers read this.
                             val mc = chromeInsets?.mapCoords
                             if (chromeInsets != null && mc != null && mc.isAttached && c.isAttached) {
                                 val bottomInMap = mc.localPositionOf(c, androidx.compose.ui.geometry.Offset(0f, c.size.height.toFloat())).y
