@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.autolock.AutoLockBootReceiver
 import com.bloo.bluelink.data.BootReauthNotice
+import com.bloo.bluelink.data.forgetRepository
 import com.bloo.bluelink.widget.BlooWidgetUpdater
 import kotlinx.coroutines.withContext
 
@@ -125,7 +126,7 @@ fun AppViewModel.reauthAfterRestart(
         }
         when (BootReauthPolicy.afterDetails(ok, vaultLocked, appLockArmed, canPrompt = canUseBiometrics() && activity != null)) {
             BootReauthPolicy.Step.Reject -> {
-                reportError("Those details don't match.")
+                if (!replaceSavedAccountAfterRestart(username, password, pin, brand)) reportError("Those details don't match.")
                 return@launch
             }
             BootReauthPolicy.Step.Open -> {
@@ -147,7 +148,7 @@ fun AppViewModel.reauthAfterRestart(
         // The secrets were sealed: now that the prompt has opened them, the details can be checked.
         if (vaultLocked) ok = matches()
         if (!BootReauthPolicy.opensAfterPrompt(passed, ok)) {
-            reportError("Those details don't match.")
+            if (!replaceSavedAccountAfterRestart(username, password, pin, brand)) reportError("Those details don't match.")
             return@launch
         }
         openAfterBootReauth()
@@ -155,6 +156,27 @@ fun AppViewModel.reauthAfterRestart(
 }
 
 /** The restart sign-in is complete (details matched, and the one prompt passed when there was one): the app opens without asking again. */
+/**
+ * The details typed after a restart do not match the account saved here: an old password, or details an earlier build saved (GitHub
+ * issue #11: "Those details don't match" with the right email and password, until the app's data was cleared). When that is the only
+ * account on the phone, the saved one is dropped and the typed details go through a real sign-in, which only the right details pass:
+ * nothing else is unsealed. Returns false, changing nothing, when other accounts are saved (the restart lock guards them too).
+ */
+private suspend fun AppViewModel.replaceSavedAccountAfterRestart(username: String, password: String, pin: String, brand: Brand): Boolean {
+    val others = withContext(Dispatchers.IO) { credentialStore.loadAll() }.filter { it.brand != brand }
+    if (others.isNotEmpty()) return false
+    withContext(Dispatchers.IO) { credentialStore.clear(brand) }
+    repos.remove(brand)
+    forgetRepository(brand)
+    val app = getApplication<android.app.Application>()
+    com.bloo.bluelink.data.BootGate.markOpen(app)
+    BootReauthNotice.cancel(app)
+    _state.update { it.copy(bootReauth = false) }
+    AppLog.log("Restart sign-in: the saved ${brand.label} details did not match; signing in with the ones typed")
+    login(username, password, pin, brand)
+    return true
+}
+
 private fun AppViewModel.openAfterBootReauth() {
     _state.update { it.copy(bootReauth = false) }
     openBootAndStart(justConfirmed = true)
