@@ -229,6 +229,11 @@ fixture dark
 launch 20
 adb shell am start -n $PKG/$APP.widget.BlooWidgetConfigActivity --ei appWidgetId 4242 >/dev/null; sleep 12
 shot 13-widget-settings
+# Every preview size, not only the default: the segmented row's four chips, on the 1080px-wide screen.
+adb shell input tap 146 532; sleep 3; shot 13a-widget-small
+adb shell input tap 710 532; sleep 3; shot 13b-widget-wide
+adb shell input tap 930 532; sleep 3; shot 13c-widget-large
+adb shell input tap 428 532; sleep 3
 scroll_down
 shot 14-widget-settings-scrolled
 adb shell input keyevent KEYCODE_BACK; sleep 2
