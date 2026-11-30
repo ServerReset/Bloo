@@ -37,7 +37,8 @@ find_node() {
   adb shell settings put global animator_duration_scale 0
   sleep 1
   adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -v "dumped to" >&2
-  adb shell settings put global animator_duration_scale "${scale:-1}"
+  [ -z "$scale" ] || [ "$scale" = null ] && scale=1
+  adb shell settings put global animator_duration_scale "$scale"
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
   python3 - "$1" <<'PY'
 import re, sys
