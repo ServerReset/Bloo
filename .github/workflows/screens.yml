@@ -105,7 +105,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
-      BASE_SHA: e332a2f3
+      # The commit before the map engine was rebuilt, so the map timings compare the new engine with the old.
+      BASE_SHA: 814c2dae
     steps:
       - name: Checkout
         uses: actions/checkout@v4

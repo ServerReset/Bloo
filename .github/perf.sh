@@ -19,26 +19,11 @@ adb shell wm size
 
 fixture() { adb shell am broadcast -n $PKG/$APP.DebugFixturesReceiver --es cmd "$1" >/dev/null; sleep 2; }
 
-round() {
-  local label=$1 apk=$2
-  adb uninstall $PKG >/dev/null 2>&1
-  adb install -r -g "$apk" >/dev/null
-  adb shell am start -n $PKG/$APP.MainActivity >/dev/null; sleep 8
-  fixture full; fixture dark
-  adb shell am force-stop $PKG
-  adb shell am start -n $PKG/$APP.MainActivity >/dev/null
-  sleep 30
-  adb shell dumpsys gfxinfo $PKG reset >/dev/null
-  for i in 1 2 3; do
-    adb shell input swipe 450 300 90 300 2500; sleep 5
-    adb shell input swipe 90 300 450 300 2500; sleep 5
-  done
-  for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
-  for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
-  echo "=====PERF $label"
+measure() {
+  echo "=====PERF $1"
   # Exact per-frame times from the last 120 frames (framestats), not gfxinfo's coarse buckets.
   adb shell dumpsys gfxinfo $PKG framestats > /tmp/fs.txt
-  python3 - "$label" <<'PY'
+  python3 - "$1" <<'PY'
 import sys, statistics
 rows, head = [], None
 for line in open("/tmp/fs.txt"):
@@ -57,6 +42,34 @@ show("total", total); show("ui", ui); show("gpu", gpu)
 PY
   adb shell dumpsys gfxinfo $PKG | grep -E "Total frames rendered|Janky frames|50th|90th|95th|99th|Number Slow UI thread|Number Slow issue draw|Number Frame deadline missed" | sed 's/^ *//'
   # The app's own record of the same stretch (PerfMonitor): GPU and UI-thread time per frame where the device reports them.
+}
+
+round() {
+  local label=$1 apk=$2
+  adb uninstall $PKG >/dev/null 2>&1
+  adb install -r -g "$apk" >/dev/null
+  adb shell am start -n $PKG/$APP.MainActivity >/dev/null; sleep 8
+  fixture full; fixture dark
+  adb shell am force-stop $PKG
+  adb shell am start -n $PKG/$APP.MainActivity >/dev/null
+  sleep 30
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null
+  for i in 1 2 3; do
+    adb shell input swipe 450 300 90 300 2500; sleep 5
+    adb shell input swipe 90 300 450 300 2500; sleep 5
+  done
+  for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
+  for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
+  measure "$label"
+  # The map: open it full screen, then pan it about (the drags a hand gives a map, which the engine draws frame by frame).
+  fixture openmap; sleep 6
+  adb shell dumpsys gfxinfo $PKG reset >/dev/null
+  for i in 1 2 3; do
+    adb shell input swipe 270 700 120 500 900; sleep 2
+    adb shell input swipe 120 500 420 800 900; sleep 2
+    adb shell input swipe 420 800 270 700 600; sleep 2
+  done
+  measure "$label-map"
   adb shell dumpsys meminfo $PKG | grep -E "TOTAL PSS|TOTAL:" | head -2
 }
 
