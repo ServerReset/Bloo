@@ -140,6 +140,9 @@ internal data class MapCamera(val zoom: Int, val anchorX: Double, val anchorY: D
  */
 @Composable
 internal fun MapTileCanvas(view: () -> MapCamera, colorFilter: ColorFilter?, prefetch: Boolean, modifier: Modifier = Modifier) {
+    // A square with nothing loaded yet (no tile, no level above or below it cached) is the map's own land colour, not a hole: dark mode
+    // showed a black band across a card's map on its first load.
+    val placeholder = if (colorFilter != null) PlaceholderDark else PlaceholderLight
     val context = LocalContext.current.applicationContext
     val currentView by rememberUpdatedState(view)
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -167,14 +170,18 @@ internal fun MapTileCanvas(view: () -> MapCamera, colorFilter: ColorFilter?, pre
     Canvas(modifier.onSizeChanged { size = it }) {
         // Read so a tile's arrival redraws (draw phase only: nothing recomposes).
         MapTileCache.version
-        drawTiles(currentView(), colorFilter)
+        drawTiles(currentView(), colorFilter, placeholder)
     }
 }
 
 /** The levels above a missing tile it may be drawn from. Four is a 16x stretch: blurry, but the place is recognisable. */
 private const val MaxFallbackLevels = 4
 
-private fun DrawScope.drawTiles(v: MapCamera, colorFilter: ColorFilter?) {
+/** OSM's land colour, and the same through the dark filter: what a square shows before its tile arrives. */
+private val PlaceholderLight = androidx.compose.ui.graphics.Color(0xFFF2EFE9)
+private val PlaceholderDark = androidx.compose.ui.graphics.Color(0xFF26292E)
+
+private fun DrawScope.drawTiles(v: MapCamera, colorFilter: ColorFilter?, placeholder: androidx.compose.ui.graphics.Color) {
     val w = size.width.toInt()
     val h = size.height.toInt()
     for ((tx, ty) in v.tiles(IntSize(w, h))) {
@@ -192,7 +199,10 @@ private fun DrawScope.drawTiles(v: MapCamera, colorFilter: ColorFilter?) {
             continue
         }
         if (drawFromAbove(v.zoom, wx, ty, dst, dstSize, colorFilter)) continue
-        drawFromBelow(v.zoom, wx, ty, dst, dstSize, colorFilter)
+        if (!drawFromBelow(v.zoom, wx, ty, dst, dstSize, colorFilter)) {
+            drawRect(placeholder, topLeft = androidx.compose.ui.geometry.Offset(dst.x.toFloat(), dst.y.toFloat()),
+                size = androidx.compose.ui.geometry.Size(dstSize.width.toFloat(), dstSize.height.toFloat()))
+        }
     }
 }
 
@@ -211,7 +221,8 @@ private fun DrawScope.drawFromAbove(z: Int, wx: Int, ty: Int, dst: IntOffset, ds
 }
 
 /** Draws whichever of ([wx], [ty])'s four child tiles at [z] + 1 are loaded, each into its quarter (zooming out over tiles seen closer). */
-private fun DrawScope.drawFromBelow(z: Int, wx: Int, ty: Int, dst: IntOffset, dstSize: IntSize, colorFilter: ColorFilter?) {
+private fun DrawScope.drawFromBelow(z: Int, wx: Int, ty: Int, dst: IntOffset, dstSize: IntSize, colorFilter: ColorFilter?): Boolean {
+    var drew = false
     val halfW = dstSize.width / 2
     val halfH = dstSize.height / 2
     for (dy in 0..1) for (dx in 0..1) {
@@ -219,5 +230,7 @@ private fun DrawScope.drawFromBelow(z: Int, wx: Int, ty: Int, dst: IntOffset, ds
         val qw = if (dx == 0) halfW else dstSize.width - halfW
         val qh = if (dy == 0) halfH else dstSize.height - halfH
         drawImage(child, dstOffset = IntOffset(dst.x + dx * halfW, dst.y + dy * halfH), dstSize = IntSize(qw, qh), colorFilter = colorFilter)
+        drew = true
     }
+    return drew
 }
