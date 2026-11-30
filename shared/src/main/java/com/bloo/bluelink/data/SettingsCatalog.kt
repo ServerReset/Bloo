@@ -1,15 +1,8 @@
 package com.bloo.bluelink.data
 
 /**
- * The one description of every stored setting, read by BOTH halves of the app that used to keep
- * their own idea of what a setting is: Drive sync (what travels between devices, via
- * [SyncMerge.isDeviceLocal]) and search (what can be found, and what words find it, via
- * [searchable]). A setting that is added here is classified once and the two can no longer disagree.
- *
- * Settings are stored as a flat key/value bag. An app-wide setting is one exact key; a per-car
- * setting is a key family: [Family.key] followed by the car's VIN (and, for a few, more after it).
- * Anything the catalog does not know about still syncs by default, so a forgotten entry never loses
- * data -- it just does not appear in search until it is added.
+ * The one description of every stored setting, read by Drive sync ([SyncMerge.isDeviceLocal]) and search ([searchable]).
+ * App settings are exact keys; per-car ones are [Family.key] + VIN. Unknown keys still sync, so a missing entry never loses data.
  */
 object SettingsCatalog {
     enum class Scope { APP, CAR }
@@ -130,9 +123,7 @@ object SettingsCatalog {
         local("sync_last_hash"), local("sync_synced_ever"), local("sync_devices_cache"),
         local("sync_pull_primary"), local("sync_primary_cache"), local("sync_file_id"),
         local("sync_primary_pending"), local("sync_pending_removed_device_ids"),
-        // Whether THIS device installs updates silently via Shizuku: Shizuku may not exist elsewhere,
-        // so it never syncs -- but it is still a setting a person searches for, so it carries a
-        // title and keywords like any other, and the app reads them from here.
+        // Device-local (Shizuku may not exist elsewhere) but still searchable.
         Family(
             "seamless_install_shizuku", Scope.APP, Kind.STATE,
             title = "Install updates seamlessly", keywords = "shizuku silent install update",
@@ -142,12 +133,10 @@ object SettingsCatalog {
         local("last_vehicle_vin"),
         // Which version of the settings schema this install last migrated to (see [SyncSchema]).
         local("settings_schema"),
-        // "Already fired" flags and wall-clock episode starts. A peer's flag would suppress this
-        // device's notification, and a timestamp means nothing in another device's clock domain.
+        // "Already fired" flags and wall-clock starts: a peer's would suppress or skew this device's alerts.
         local("alert_", Scope.CAR), local("door_since_", Scope.CAR), local("engine_since_", Scope.CAR),
         local("unlocked_since_", Scope.CAR), local("tile_refreshed_", Scope.CAR),
-        // The charging-notification "already sent" flags: the same kind of runtime flag as alert_*,
-        // which used to roam, so one device's "sent" silenced the other's alert.
+        // Charging-notification "sent" flags, local for the same reason as alert_*.
         local("notif_start_sent_", Scope.CAR), local("notif_complete_sent_", Scope.CAR),
         // Dismissing a live charging bar on one device says nothing about another.
         local("live_dismissed_", Scope.CAR),
@@ -182,11 +171,7 @@ object SettingsCatalog {
     fun familyOf(prefName: String): Family? =
         appKeys[prefName] ?: carFamilies.firstOrNull { prefName.startsWith(it.key) }
 
-    /**
-     * The one title for a setting key, or null if the catalog has none. This is THE source of truth:
-     * the settings UI, search and the natural-language resolver all read it from here rather than
-     * declaring their own copy.
-     */
+    /** The one title for a setting key (settings UI, search and resolver all read it here), or null. */
     fun titleOf(key: String): String? = familyOf(key)?.title?.takeIf { it.isNotBlank() }
 
     /** The one keyword set for a setting key ("" if the catalog has none); see [titleOf]. */
@@ -207,10 +192,7 @@ object SettingsCatalog {
     /** Everything a person can look for by name, for search and the natural-language resolver. */
     val searchable: List<Family> = families.filter { it.searchable }
 
-    /**
-     * What search shows for a stored value: the plain-language reading of whatever the preference
-     * holds, for the settings that have no control of their own to draw. Null [raw] means unset.
-     */
+    /** The plain-language reading of a stored value, for settings without a control in search. */
     fun describe(family: Family, raw: Any?): String = when {
         raw == null -> "Not set"
         raw is Boolean -> if (raw) "On" else "Off"

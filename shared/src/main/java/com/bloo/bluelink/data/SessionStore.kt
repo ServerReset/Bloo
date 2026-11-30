@@ -11,11 +11,7 @@ import com.bloo.bluelink.suspendRunCatching
 // emptied. A corruption handler so a damaged file resets instead of crash-looping every reader.
 private val Context.dataStore by safePreferencesDataStore("bloo_session")
 
-/**
- * Persists Blue Link sessions - one per brand, so a Hyundai and a Genesis account can be signed in
- * at the same time. The service PIN is required as a header on every remote command, so it is
- * stored locally on-device only, in the encrypted [SecureVault] with the credentials.
- */
+/** Persists one session per brand in the encrypted [SecureVault], including the service PIN every command sends. */
 class SessionStore(context: Context) {
     // The application context: a store can outlive whatever screen or worker created it (repositories are kept per brand, see repositoryFor).
     private val context: Context = context.applicationContext
@@ -28,9 +24,7 @@ class SessionStore(context: Context) {
         val brand: Brand = Brand.HYUNDAI,
         /** Kia US only: the rmtoken is bound to this device id, so it must persist. */
         val deviceId: String? = null,
-        // --- Hyundai EU OneApp/CCI token set (nullable; only EU populates it) ---
-        // The CCI tokens are needed to REFRESH an EU session (the CCS access token can't be
-        // refreshed on its own), so they must persist alongside it. See EuApiCci.
+        // EU only: the CCI tokens refresh the session (the CCS token can't alone), so they persist. See EuApiCci.
         val cci: CciTokens = CciTokens(),
     ) {
         /** Never the tokens, PIN or account name: a logged object or an exception message must not carry them. */
@@ -39,10 +33,7 @@ class SessionStore(context: Context) {
                 "username=<redacted>, pin=<redacted>, deviceId=${if (deviceId != null) "<set>" else "null"}, cci=$cci)"
 
         companion object {
-            /**
-             * Build a [Session] from a brand API's own logged-in session. Taking those fields plus
-             * the login `username`/`pin`/`brand` here keeps the mapping in one place.
-             */
+            /** Build a [Session] from a brand API's logged-in fields. */
             fun of(
                 accessToken: String,
                 refreshToken: String?,
@@ -66,10 +57,7 @@ class SessionStore(context: Context) {
     // Comma-joined list of brand names that currently have a saved session.
     private val brandsKey = "session/brands"
 
-    /**
-     * The encrypted vault, after the one-time move of the old plain-text session file into it (the
-     * old file is emptied only once its contents are safely written).
-     */
+    /** The vault, after the one-time move of the old plain-text session file into it. */
     private suspend fun vault(): SecureVault = withContext(Dispatchers.IO) {
         val v = CredentialStore.vaultFor(context)
         if (v.getStringUnsealed(IMPORTED) == null && !v.locked) {
@@ -97,8 +85,7 @@ class SessionStore(context: Context) {
                 put(key(session.brand, "username"), session.username)
                 put(key(session.brand, "pin"), session.pin)
                 session.deviceId?.let { put(key(session.brand, "device"), it) }
-                // CCI token set (EU only) -- written only when present, so a non-EU session never
-                // touches these keys and an EU refresh that clears one leaves the others intact.
+                // CCI tokens (EU) written only when present, so a refresh clearing one leaves the rest.
                 session.cci.cciAccessToken?.let { put(key(session.brand, "cciAccess"), it) }
                 session.cci.exchangeableToken?.let { put(key(session.brand, "cciExchangeable"), it) }
                 session.cci.exchangeableRefreshToken?.let { put(key(session.brand, "cciExchangeableRefresh"), it) }
@@ -113,10 +100,7 @@ class SessionStore(context: Context) {
     private fun brandNames(v: SecureVault): Set<String> =
         v.getString(brandsKey)?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
-    /**
-     * Persist a just-established login from its raw fields -- the shared path the Canada and EU
-     * repositories both take, since their session types expose the same token trio.
-     */
+    /** Persist a new login from its raw fields (the Canada and EU path). */
     suspend fun saveLogin(
         accessToken: String,
         refreshToken: String?,
@@ -131,11 +115,7 @@ class SessionStore(context: Context) {
         ),
     )
 
-    /**
-     * Reads back one brand's session. Returns null (meaning "not logged in for this brand") if any
-     * of the three required fields - access token, username, pin - is missing, rather than
-     * returning a half-populated [Session].
-     */
+    /** One brand's session, or null if access token, username or pin is missing. */
     suspend fun load(brand: Brand): Session? {
         StartupTrace.markIfStarting("SessionStore.load(${brand.name}): begin")
         val v = vault()

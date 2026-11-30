@@ -27,12 +27,8 @@ import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.SecondaryTextStyle
 
 /**
- * Ordered troubleshooting steps covering the two different ways this bar can fail to show
- * correctly: not starting/updating reliably AT ALL (steps 1-2, background execution), and showing
- * but never promoting to a status-bar/lock-screen chip (steps 3-5) -- the second half is a failure
- * mode this app can neither detect nor fix from code past the first two steps, because every cause
- * after that lives outside the documented Android APIs (see [LiveCharge]'s class doc: all nine
- * code-checkable promotion conditions are satisfied unconditionally by [LiveCharge.update]).
+ * Troubleshooting steps for the two failure modes: not starting/updating reliably (steps 1-2, background execution), and
+ * never promoting to a status-bar chip (3-5), whose causes lie outside the documented APIs (see [LiveCharge]).
  */
 @Composable
 internal fun LiveUpdateTroubleshootDialog(onDismiss: () -> Unit) {

@@ -31,11 +31,7 @@ internal fun rememberChevronRotation(expanded: Boolean, label: String): State<Fl
         label = label,
     )
 
-/**
- * The chevron's two animations: the 0/180 flip following `expanded`, and a one-shot spin for
- * [ChevronSpin.spin] (the long-press easter egg). The flip is a plain [State] so both pebble header
- * controls share one definition.
- */
+/** The chevron's 0/180 flip following `expanded`, plus a one-shot long-press spin; shared by both pebble header controls. */
 internal class ChevronSpin(
     val rotation: State<Float>,
     val eggSpin: State<Float>,
@@ -45,10 +41,7 @@ internal class ChevronSpin(
     fun spin() = onSpin()
 }
 
-/**
- * Remembers the chevron's flip plus the easter-egg spin: a long-press spins it two full turns over
- * half a second, eased in and out so it winds up and settles rather than snapping to a stop.
- */
+/** Remembers the flip plus the easter-egg spin: two full turns over half a second, eased in and out. */
 @Composable
 internal fun rememberChevronSpin(expanded: Boolean, label: String): ChevronSpin {
     val rotation = rememberChevronRotation(expanded, label)

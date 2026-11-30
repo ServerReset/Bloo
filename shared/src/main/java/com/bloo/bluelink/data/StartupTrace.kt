@@ -7,40 +7,17 @@ import android.os.SystemClock
 import android.util.Log
 
 /**
- * Cold-start instrumentation: one greppable datapoint per phase of app startup.
- *
- * WHY THIS EXISTS: "it lags for the first few seconds" is not actionable on its own --
- * the app already logged two breadcrumbs bracketing the whole cold start ("App starting"
- * and "Garage loaded"), and a slow stretch anywhere between them was invisible. Every
- * [mark] narrows the gap: [StartupTrace.mark] stamps one line with the time since the
- * PROCESS was created (not since some arbitrary object was constructed), the thread it
- * ran on, and the heap/native/thread counts at that instant. The sequence of marks then
- * reads as a timeline, and the deltas between consecutive marks point straight at the
- * phase that is eating the time.
- *
- * HOW TO READ IT: run
- *   adb logcat -c && adb shell am start -n com.bloo.bluelink/.MainActivity && sleep 12
- *   adb logcat -d -s BlooStartup
- * Lines are chronological; `+Nms` is time since process start. The frame monitor
- * ([com.bloo.bluelink.StartupFrameMonitor], in the app) interleaves with the same tag, so janky
- * frames line up against the phase that caused them.
- *
- * COST: [mark] is a String format, one Log.i, and one [AppLog] append (a synchronized
- * list copy capped at 500 lines). Tens of marks during startup is negligible; it is
- * deliberately NOT hooked to anything that runs per-frame or per-keystroke.
+ * Cold-start instrumentation: each [mark] logs time since process creation, thread and memory, so gaps between
+ * marks show which phase costs time. Read with `adb logcat -d -s BlooStartup`; the app's StartupFrameMonitor
+ * shares the tag. Cheap, but never hook it to per-frame work.
  */
 object StartupTrace {
     const val TAG = "BlooStartup"
 
-    /** Uptime at which THIS PROCESS was created -- the only honest zero for a cold
-     *  start. [Process.getStartUptimeMillis] is API 24+; minSdk here is 26, so it is
-     *  always available. (Deliberately not a static-init timestamp: that would measure
-     *  from "when this object was first touched", which is already mid-startup.) */
+    /** Process creation uptime: the honest zero (a static-init stamp would already be mid-startup). */
     private val processStartUptimeMs = Process.getStartUptimeMillis()
 
-    /** Mirrors marks to logcat. On by default (the app is sideloaded, and logcat is the
-     *  only way to read a cold start's timing without the app running); a release build
-     *  can set this false to keep the log quiet without losing the in-app copy. */
+    /** Mirrors marks to logcat (the only way to read a cold start without the app running). */
     @Volatile
     var logcatEnabled = true
 
@@ -71,12 +48,7 @@ object StartupTrace {
         AppLog.log("⏱ $line")
     }
 
-    /**
-     * Schedules the end-of-window summary on the main looper [delayMs] from now, once.
-     * The summary turns the raw mark stream into the answer "where did the time go":
-     * the largest GAPS between consecutive marks, by duration, each naming the phase it
-     * spans. Raw marks say what happened; the gaps say what cost.
-     */
+    /** Schedules, once, a summary of the largest gaps between marks [delayMs] from now. */
     fun scheduleSummary(delayMs: Long = 8_000L) {
         if (!summaryScheduled.compareAndSet(false, true)) return
         runCatching {
@@ -107,12 +79,7 @@ object StartupTrace {
 
     private val emittedOnce = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
-    /**
-     * Emits [label] at most once per process, and only during the startup window. For
-     * "first composition of screen X" / "first read of store Y" style marks: a screen
-     * that composes once per launch costs one line on a cold start and nothing later,
-     * with no per-call-site bookkeeping.
-     */
+    /** Emits [label] at most once per process, only during the startup window ("first X" marks). */
     fun once(key: String, label: String) {
         if (elapsedMs() > STARTUP_WINDOW_MS) return
         if (emittedOnce.add(key)) mark(label)
@@ -124,12 +91,7 @@ object StartupTrace {
         if (elapsedMs() <= STARTUP_WINDOW_MS) mark(label)
     }
 
-    /**
-     * Times [block] and emits one mark when it returns: `label took 123ms`. Use it for
-     * synchronous phases (a store read, a JSON decode, a network client build) where the
-     * interesting number is the DURATION rather than the instant. Exceptions still emit
-     * the timing (via `finally`) and propagate untouched.
-     */
+    /** Times a synchronous [block] and marks `label took Nms`, even when it throws. */
     fun <T> trace(label: String, block: () -> T): T {
         val started = SystemClock.uptimeMillis()
         try {
@@ -139,11 +101,7 @@ object StartupTrace {
         }
     }
 
-    /**
-     * `begin`/`end` pair helpers for phases that cannot be wrapped in [trace] because
-     * they span suspend points or callbacks. [end] returns the duration so callers can
-     * reuse it.
-     */
+    /** `begin`/`end` for phases spanning suspend points or callbacks; [end] returns the duration. */
     fun begin(): Long = SystemClock.uptimeMillis()
 
     fun end(label: String, startedAt: Long): Long {

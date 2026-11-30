@@ -55,24 +55,14 @@ internal fun HeroHeader(
     metric: Boolean = false,
     /** The stored choice for [text clear of the photo][setTextClearPhoto]; null leaves it to the photo (a cut-out is clear by default). */
     textClear: Boolean? = null,
-    /**
-     * Whether the photo box is showing. Passed in (not collected here) so the hero doesn't
-     * recompose on unrelated state changes.
-     */
+    /** Whether the photo box is showing; passed in, not collected, so the hero does not recompose on unrelated state. */
     photoExpanded: Boolean = true,
-    /**
-     * The hero's trailing header control. Null keeps the hero's own expand/collapse chevron; set (the
-     * grid's full-screen button) it SWAPS that chevron out, since the photo toggle has nowhere to go
-     * once the control is taken.
-     */
+    /** The hero's trailing header control; when set (the grid's full-screen button) it replaces the expand chevron. */
     headerAction: PebbleHeaderAction? = null,
 ) {
-    // On the phone the hero is a pebble on PebbleShell; its body collapses with the shared
-    // collapseEnter/collapseExit transition, so no photo collapse logic is needed here.
+    // The hero is a pebble on PebbleShell; its body collapses with the shared transition, so no photo collapse logic here.
     val readout = chargeReadoutOf(status, hasBattery, hasFuel, drivingLabel, metric)
-    // 0 collapsed, 1 expanded: the one value the readout morph (type sizes, gaps, paddings, header
-    // reservation) lerps on. Critically damped: this drives a SIZE, and an under-damped spatial
-    // spring would overshoot type size.
+    // 0 collapsed, 1 expanded: what the readout morph lerps on. Critically damped, since it drives a size.
     // The hero's body is open when the user's own choice says so.
     val heroShown = photoExpanded
     val heroTState = animateFloatAsState(
@@ -80,31 +70,24 @@ internal fun HeroHeader(
         animationSpec = calmSpring(Spring.StiffnessMediumLow),
         label = "heroMorph",
     )
-    // NOT read in this body: every per-frame use reads heroTState inside its own slot (background,
-    // foreground, trailing), so a frame of the morph recomposes only those slots, never the whole card.
-    // Read as thresholds, so the slots that only switch at a point in the morph change once, not per frame.
+    // Not read in this body: each slot reads heroTState itself, so a morph frame recomposes only those slots. Thresholds
+    // change once, not per frame.
     val trailingGone by remember { androidx.compose.runtime.derivedStateOf { heroTState.value > 0.35f } }
 
-    // Delayed only going IN (photoExpanded true); collapsing fades it out immediately, so the card
-    // doesn't look like it's still finishing an entrance while it closes. This is a real wall-clock
-    // delay (tween + delayMillis), not a fraction of heroT, because heroT is spring-driven with no
-    // fixed duration to carve a fraction out of.
+    // Delayed only going in; collapsing fades at once. A wall-clock delay, since heroT is a spring with no fixed duration.
     fun statusAlpha(heroT: Float): Float {
         val t = ((heroT - 0.15f) / 0.5f).coerceIn(0f, 1f)
         return t * t * (3f - 2f * t)
     }
 
     // ---- The travelling numbers -------------------------------------------
-    // One instance of the percentage and range, drawn by the overlay and positioned by
-    // MEASURING the two anchors (collapsed title row, expanded readout) rather than by arithmetic.
-    // Both anchors report in the CARD's coordinate space, so the offset is a plain lerp.
+    // One instance of percentage and range, positioned by measuring both anchors in the card's space, so it is a plain lerp.
     val cardCoords = remember { mutableStateOf<LayoutCoordinates?>(null) }
     // Position AND width: the overlay needs the width to space percentage and range apart.
     val collapsedNumbers = remember { mutableStateOf<Rect?>(null) }
     val expandedNumbers = remember { mutableStateOf<Rect?>(null) }
-    // Until both ends are measured the anchors paint themselves, so the first frame is correct.
-    // Derived: the anchors' rects are rewritten on every frame they move, and read directly here they recomposed the whole header on each
-    // of those frames. Only whether all three exist matters.
+    // Until both ends are measured the anchors paint themselves. Derived, since the rects change every frame and only
+    // whether all three exist matters.
     val hoisted by remember {
         androidx.compose.runtime.derivedStateOf {
             cardCoords.value != null && collapsedNumbers.value != null && expandedNumbers.value != null
@@ -125,18 +108,15 @@ internal fun HeroHeader(
             }
         }
 
-    // Follows the morph: the name travels from the surface colour to the light one the scrim is
-    // built for; snapping would flash a white name on a white card.
-    // In eighths: the card itself recomposes eight times over the morph for its title colour, not every frame.
+    // The name's colour follows the morph from surface to the scrim's light tone (snapping flashes white on white), in
+    // eighths, so the card recomposes eight times, not every frame.
     val titleStep by remember { androidx.compose.runtime.derivedStateOf { (heroTState.value * 8f).roundToInt() / 8f } }
-    // What the photo looks like behind the title and the readout decides their colours (dark text on a light photo, light on a dark
-    // one), and a gradient or a photo that changes behind the text is covered by judging each band's worst part.
+    // The photo behind title and readout decides their colours, judging each band's worst part.
     val photoTone by rememberHeroPhotoTone(imageUrl, MaterialTheme.colorScheme.background)
     // A cut-out car photo starts out floating (see clearOfText below) unless the car's own choice says otherwise.
     val cutout = imageUrl != null && isCutoutPhoto(imageUrl)
     val clearOfText = textClear ?: cutout
-    // A floating photo (the name and charge sit on the page, around it) is the one state with no edge and no glass, expanded or not.
-    // Collapsed, and every other photo, is a card with both.
+    // A floating photo (name and charge on the page around it) has no edge and no glass; everything else is a card.
     val floating = clearOfText && heroShown
     // A screen reader's actions menu on the readout: the three things most wanted of a car, without hunting for the buttons.
     val doorLocked = status?.doorLock
@@ -163,31 +143,25 @@ internal fun HeroHeader(
             title = v.name,
             modifier = modifier,
             titleColor = heroTitleColorNow,
-            // The hero's own expand/collapse chevron, unless a header control was supplied (the grid's
-            // full-screen button), which takes that slot: one trailing control, never two.
+            // The hero's chevron, unless a header control (the full-screen button) takes the slot.
             headerAction = headerAction,
             canToggle = headerAction == null,
-            // The ONLY pebble that grows its title. Here the title is the car's NAME and the card
-            // becomes a photo of that car, so the name scaling up reads as the card taking over. On
-            // "Location" or "Diagnostics" it is a heading resizing for no reason.
+            // The only pebble that grows its title: here it is the car's name, so it reads as the card taking over.
             growTitleOnExpand = true,
             // A floating photo has the name and the icon on the page: they are the chevron's height, so they read as the card's name.
             largeHeader = floating,
-            // No `summary`: the bar is the summary. The photo is the card's BACKGROUND, running behind
-            // the header row, with the title and chevron overlaid.
+            // No `summary`: the bar is the summary. The photo is the background behind the header row.
             background = {
                 val t = heroTState.value
                 HeroBackground(cardCoords, v, imageUrl, heroShown, height, t, false, readout, hoisted, statusAlpha(t), report(expandedNumbers), clearOfText)
             },
-            // The travelling numbers: a plain lerp between the two anchors in this Box's space.
-            // Rendered as `foreground` so they cross the header row above its buttons, not under.
+            // The travelling numbers, as `foreground` so they cross the header above its buttons.
             foreground = {
                 val t = heroTState.value
                 HeroForeground(collapsedNumbers, expandedNumbers, hoisted, t, readout, statusAlpha(t), actions = spokenActions)
             },
-            // Collapsed: name, percentage and range on one row, with the bar directly under it. No
-            // shared element: SharedTransitionLayout is a LookaheadScope, which adds a lookahead pass
-            // per placement and costs car-swipe frames.
+            // Collapsed: name, percentage and range on one row over the bar. No SharedTransitionLayout: its lookahead pass costs
+            // swipe frames.
             titleTrailing = if (trailingGone && !hoisted) null else {
                 {
                     HeroCollapsedNumbers(readout, heroTState.value, onPositioned = report(collapsedNumbers), hoisted = hoisted)
@@ -195,18 +169,12 @@ internal fun HeroHeader(
             },
             summary = null,
             headerContent = {
-                // A reservation, not content: stops the header text from sitting on the readout while
-                // the card is short. Derived from the readout's tokens (pct line + gap + bar), not a
-                // constant.
+                // A reservation, not content, keeping header text off the readout; derived from the readout's tokens.
                 val collapsedReadoutHeight = 2.dp + ChargeBarHeight
-                // + the readout's own bottom inset. The readout occupies collapsedReadoutHeight of
-                // CONTENT and then sits HeroReadoutBottomInset above the card's edge, so reserving only
-                // the content left the reservation one gap short and the readout's top edge crossed
-                // into the title's row.
+                // Plus the readout's bottom inset, or the reservation is one gap short and the readout crosses the title row.
                 val full = collapsedReadoutHeight + HeroReadoutBottomInset
-                // The reservation shrinks in the LAYOUT phase (the morph is read there, not in this slot's
-                // composition), so the header content is re-measured per frame but never recomposed. No
-                // graphicsLayer: an alpha on an empty Box is a layer allocation per frame for no pixels.
+                // Shrinks in the layout phase, so the header is re-measured per frame but never recomposed. No graphicsLayer: an
+                // alpha on an empty Box allocates a layer per frame.
                 Spacer(
                     Modifier.fillMaxWidth().layout { measurable, constraints ->
                         val h = lerp(full, 0.dp, heroTState.value).roundToPx().coerceAtLeast(0)
@@ -216,9 +184,7 @@ internal fun HeroHeader(
                 )
             },
         ) {
-            // Empty by design. Everything the expanded state adds -- the photo and the readout over its
-            // lower edge -- is in `background`, because both need to be positioned against the IMAGE
-            // rather than stacked under the header.
+            // Empty by design: the expanded photo and readout are in `background`, positioned against the image.
             Spacer(Modifier.height(0.dp))
         }
     }

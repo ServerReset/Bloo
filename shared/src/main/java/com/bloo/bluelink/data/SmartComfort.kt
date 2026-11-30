@@ -34,9 +34,7 @@ data class ComfortCaps(
 /** The six things smart comfort sets, in the order the learned model keeps them. */
 enum class ComfortItem { DRIVER, PASSENGER, REAR_LEFT, REAR_RIGHT, WHEEL, DEFROST }
 
-/**
- * The comfort settings smart climate picks for the weather, with each choice named in [reasons]. The levels are as the car takes them.
- */
+/** The comfort settings smart climate picks for the weather, each named in [reasons]. */
 data class SmartComfort(
     val seatDriver: SeatLevel,
     val seatPassenger: SeatLevel,
@@ -62,9 +60,8 @@ private const val COMFORT_LEARN_RATE = 0.3
 private const val TOP_LEVEL = 3.0
 
 /**
- * What smart comfort has learned from the person's own settings: for each item, the level they choose on a cold day (heat) and on a hot
- * day (cool), on a scale of 0 (off) to 3 (high). NaN means no opinion yet, so the weather rule decides. [seen] counts the manual settings
- * that taught it. Stored as one short string, so Drive sync carries it to every device.
+ * Learned per-item levels (0 off to 3 high) for cold and hot days; NaN means no opinion, so the weather rule decides.
+ * Stored as one short string so Drive sync carries it.
  */
 data class ComfortModel(
     val cold: DoubleArray = DoubleArray(ComfortItem.entries.size) { Double.NaN },
@@ -123,10 +120,7 @@ data class ComfortModel(
     }
 }
 
-/**
- * The levels a request asks for, as smart comfort's scale: seat heat or cool 0 to 3 (for the mode, heat on a cold day and cool on a hot
- * one), the wheel 0 to 2, defrost 0 or 1. Index order is [ComfortItem].
- */
+/** A request's levels on smart comfort's scale (seats 0-3 for the mode, wheel 0-2, defrost 0/1), in [ComfortItem] order. */
 fun comfortLevelsOf(req: ClimateRequest, mode: SmartClimateMode): IntArray {
     fun seat(l: SeatLevel): Int = when {
         mode == SmartClimateMode.HEAT && l.isHeat -> l.apiValue - 5
@@ -140,9 +134,8 @@ fun comfortLevelsOf(req: ClimateRequest, mode: SmartClimateMode): IntArray {
 }
 
 /**
- * Smart comfort for the weather where the car is parked. Seats warm on a cold day and cool on a hot one, the wheel warms on a cold day,
- * and defrost runs when the glass would frost or fog. Only what [caps] says the car has is switched on. Where [model] has learned the
- * person's own level for an item, that level is used in place of the rule's default.
+ * Smart comfort for the weather: seats warm or cool, wheel warms when cold, defrost when the glass would frost or fog.
+ * Only what [caps] has is used; [model]'s learned levels replace the defaults.
  */
 fun smartComfort(w: Weather, caps: ComfortCaps, model: ComfortModel? = null): SmartComfort {
     val feelsF = cToF(w.feelsLikeC)
@@ -212,10 +205,7 @@ fun manualSeat(on: Boolean, auto: SeatLevel?, mode: SmartClimateMode, heatCap: B
     else -> SeatLevel.OFF
 }
 
-/**
- * The start the switches ask for: [base] with the target, and every comfort setting as the switches set it, for what the car has. Where a
- * switch matches the smart choice, the smart choice stands.
- */
+/** The start the comfort switches ask for; where a switch matches the smart choice, the smart level stands. */
 fun comfortRequest(
     base: ClimateRequest,
     target: Int,
@@ -246,10 +236,7 @@ fun comfortRequest(
 val SmartComfort.anySeatOn: Boolean
     get() = listOf(seatDriver, seatPassenger, seatRearLeft, seatRearRight).any { it != SeatLevel.OFF }
 
-/**
- * True when the start the switches ask for differs from what smart comfort itself would have sent. Only such a start teaches the model:
- * one that matches the smart choice teaches nothing.
- */
+/** True when [request] differs from smart comfort's own; only such a start teaches the model. */
 fun differsFromAuto(request: ClimateRequest, auto: SmartComfort, mode: SmartClimateMode, target: Int): Boolean =
     !comfortLevelsOf(autoComfortRequest(request, target, auto), mode).contentEquals(comfortLevelsOf(request, mode))
 

@@ -48,16 +48,11 @@ import kotlinx.coroutines.delay
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.MotionLong
 
-/**
- * The hero's car-photo rendering: tonal fallback brush, photo backdrop, and the shared charge/fuel
- * bar (also used by the EV Charge pebble).
- */
+/** The hero's car-photo rendering: tonal fallback, photo backdrop, and the shared charge/fuel bar (also on the Charge pebble). */
 
 /**
- * The hero's no-photo backdrop, built from the app's own palette: a diagonal sweep from primary through
- * tertiary to secondary (deep in the light theme, pale in the dark one, opposite the card text), with a
- * soft light of the primary pooling in the upper corner and one of the tertiary in the lower, so it reads as
- * a lit surface rather than a flat ramp. Drawn, not an image, so it follows the palette and the theme.
+ * The hero's no-photo backdrop from the app palette: a diagonal primary-tertiary-secondary sweep (opposite the card
+ * text's tone) with soft pooled lights in two corners, so it reads as a lit surface. Drawn, so it follows the theme.
  */
 @Composable
 internal fun Modifier.carTonalBackground(scheme: ColorScheme): Modifier {
@@ -68,8 +63,7 @@ internal fun Modifier.carTonalBackground(scheme: ColorScheme): Modifier {
     val base = tone(scheme.primary); val mid = tone(scheme.tertiary); val end = tone(scheme.secondary)
     val glowPrimary = glow(scheme.primary).copy(alpha = if (dark) 0.34f else 0.30f)
     val glowTertiary = glow(scheme.tertiary).copy(alpha = if (dark) 0.30f else 0.26f)
-    // Cached: the three gradients are built once per size (and the colour blends once per composition), not on every draw. Built in a
-    // plain drawBehind they were made again, colour blends included, each time the hero redrew -- every frame of a swipe or a morph.
+    // Cached: gradients built once per size and blends once per composition, not on every swipe or morph frame.
     return this.drawWithCache {
         val sweep = Brush.linearGradient(
             0f to base, 0.55f to mid, 1f to end,
@@ -93,9 +87,7 @@ internal fun Modifier.carTonalBackground(scheme: ColorScheme): Modifier {
     }
 }
 
-/**
- * Coil model for a stored car photo: a [java.io.File] for a cropped local path, else the raw URL.
- */
+/** Coil model for a stored car photo: a [java.io.File] for a cropped local path, else the raw URL. */
 @Composable
 internal fun rememberPhotoModel(url: String): Any = remember(url) { photoModelOf(url) }
 
@@ -103,9 +95,8 @@ internal fun rememberPhotoModel(url: String): Any = remember(url) { photoModelOf
 internal fun photoModelOf(url: String): Any = if (url.startsWith("/")) java.io.File(url) else url
 
 /**
- * Which hero photos have already been decoded this session (by the page that showed them, or by [PrefetchHeroPhotos]). A page showing one
- * of them skips the load-stagger and the fade-in: it is in the memory cache, so it is drawn on the first frame instead of vanishing
- * behind a placeholder and fading back.
+ * Hero photos already decoded this session. A page showing one skips the stagger and fade-in, since it is in the
+ * memory cache and draws on the first frame.
  */
 internal object HeroPhotoReady {
     private val keys = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -117,14 +108,14 @@ internal object HeroPhotoReady {
 internal fun heroImageRequest(context: android.content.Context, model: Any): ImageRequest =
     ImageRequest.Builder(context)
         .data(model)
-        // Explicit decode cap (not Coil's automatic sizing): photos from older builds or Drive sync may be larger than the crop
-        // export's 1080px, and two large decodes stall the main thread. Never trust the input, always cap the output.
+        // Explicit 1080px decode cap: older or synced photos may be larger than the crop export, and large decodes stall the
+        // main thread. Always cap the output.
         .size(1080, 1080)
         .build()
 
 /**
- * Warms every car's hero photo before its page is swiped to: decodes it into Coil's memory cache and measures the tone its text is chosen from. A page then draws its photo and its text colours on the first
- * frame. The decodes run one after another off the main thread, so a multi-car account never decodes them in one frame.
+ * Warms every car's hero photo before its page is reached: decodes into Coil's memory cache and measures its text tone,
+ * one at a time off the main thread, so a page draws photo and text colours on the first frame.
  */
 @Composable
 internal fun PrefetchHeroPhotos(imageUrls: androidx.compose.runtime.State<Map<String, String>>) {
@@ -149,10 +140,7 @@ internal fun PrefetchHeroPhotos(imageUrls: androidx.compose.runtime.State<Map<St
 
 // collapseEnter / collapseExit (the app's one collapse spec) live in UiTokens.kt.
 
-/**
- * The car photo, shown as it is. Overlaid text (title, chevron, charge readout) takes the colour that reads best on the photo behind it
- * (see PhotoContrast); nothing is laid over the photo to make that work.
- */
+/** The car photo as it is; overlaid text takes whichever colour reads best on it (see PhotoContrast), with no scrim. */
 @Composable
 internal fun HeroPhotoBackdrop(
     v: Vehicle,
@@ -161,15 +149,14 @@ internal fun HeroPhotoBackdrop(
     aspectRatio: Float? = null,
     corner: Dp = PebbleCornerExpanded,
     /**
-     * How far the name and charge have moved off the photo, 0 (on it) to 1 (clear of it). The photo is inset by that share of the gap, so
-     * the header and the readout land in the space above and below it. The caller animates it; this only lays it out.
+     * How far the name and charge have moved off the photo, 0..1; the photo is inset by that share of the gap. The caller
+     * animates it.
      */
     clearT: androidx.compose.runtime.State<Float>,
     /** True while the photo is inside the card (not floating): a cut-out is then clipped to the card like any other photo. */
     contained: Boolean = false,
 ) {
-    // The inset is read in LAYOUT, not composition: the animated value changes every frame of the text's move, and a padding built from
-    // it recomposed the photo on each of those frames. Same inset as the padding it replaces.
+    // The inset is read in layout, not composition, so the per-frame value does not recompose the photo.
     Box(
         Modifier.fillMaxWidth().layout { measurable, constraints ->
             val top = (HeroTextClearTop.toPx() * clearT.value).roundToInt()
@@ -193,9 +180,8 @@ private val HeroTextClearTop = 60.dp
 private val HeroTextClearBottom = 72.dp
 
 /**
- * Spaces out hero photo loads that start close together so a multi-car account doesn't decode and
- * upload several bitmaps in the same frame (the per-request `.size()` cap bounds each decode, not
- * simultaneous ones).
+ * Spaces out hero photo loads that start close together so several bitmaps are not decoded and uploaded in one frame
+ * (the `.size()` cap bounds each decode, not simultaneous ones).
  */
 private object HeroLoadStagger {
     private const val COALESCE_WINDOW_MS = 80L
@@ -204,11 +190,7 @@ private object HeroLoadStagger {
     private var lastClaimAtMs = 0L
     private var burstSlot = 0
 
-    /**
-     * Call once per actual load attempt (i.e. from inside a `remember(model) {}`), never from a
-     * plain composable body -- see the class doc for why this must not be charged against every
-     * recomposition.
-     */
+    /** Call once per load attempt (inside `remember(model) {}`), never from a plain composable body. */
     fun claimDelayMs(): Long = synchronized(lock) {
         val now = android.os.SystemClock.uptimeMillis()
         burstSlot = if (now - lastClaimAtMs < COALESCE_WINDOW_MS) burstSlot + 1 else 0
@@ -233,9 +215,7 @@ internal fun HeroVisual(
     StartupTrace.once("hero-visual-${v.vin}", "HeroVisual composing for ${v.name}")
     val density = LocalDensity.current
     val sizeModifier = when {
-        // The photo fills the column at 16:9, but never grows past a height cap: on a wide column a
-        // plain aspect ratio made it a huge slab, and a fixed height alone cut the expanded hero's
-        // own text on a phone. Capped, it is a proper photo band on every width.
+        // 16:9 but height-capped: a plain aspect ratio made a slab on wide columns, a fixed height cut the text on a phone.
         aspectRatio != null -> Modifier.fillMaxWidth().cappedAspect(aspectRatio, with(density) { MaxHeroPhotoHeight.toPx() })
         else -> Modifier.fillMaxWidth().height(height)
     }
@@ -249,13 +229,11 @@ internal fun HeroVisual(
     } else {
         // A locally-cropped photo is an absolute path; a pasted one is a URL.
         val model: Any = rememberPhotoModel(imageUrl)
-        // A transparent PNG renders edge-to-edge with no opaque box, so it blends seamlessly into
-        // the pebble (fit, not crop, so the whole subject shows).
-        // A floating cut-out is drawn with no edge. Inside the card it is clipped to the card's corners, so it can't run past them.
+        // A transparent PNG renders edge to edge with fit, not crop, so the whole subject shows. A floating cut-out has no edge;
+        // inside the card it is clipped to the corners.
         val cutout = isCutoutPhoto(imageUrl)
         val transparent = cutout && !contained
-        // The photo arrives with a fade+slide+scale rather than popping (same language as
-        // ReorderableRows's intro).
+        // The photo arrives with a fade, slide and scale rather than popping.
         val photoKey = remember(model) { model.toString() }
         // Already decoded this session (see HeroPhotoReady): shown at once, no stagger, no fade.
         val warm = remember(model) { HeroPhotoReady.has(photoKey) }
@@ -268,13 +246,9 @@ internal fun HeroVisual(
                 else -> entrance.animateTo(1f, tween(MotionLong, easing = FastOutSlowInEasing))
             }
         }
-        // See HeroLoadStagger's own doc: claimed once per model (a fresh photo, not every
-        // recomposition), and only actually delays anything when another hero load just started
-        // within the same short burst window -- an isolated load (expanding one car well after cold
-        // start, say) claims 0ms and starts immediately.
+        // Claimed once per model (see HeroLoadStagger); only delays when another hero load just started.
         var staggerReady by remember(model) { mutableStateOf(warm) }
-        // Cold-start diagnostic: marks when AsyncImage starts so Success can log this photo's own
-        // decode time.
+        // Cold-start diagnostic: when AsyncImage starts, so Success can log the decode time.
         var loadStartedAtMs by remember(model) { mutableLongStateOf(0L) }
         LaunchedEffect(model) {
             if (warm) { loadStartedAtMs = System.currentTimeMillis(); return@LaunchedEffect }
@@ -283,15 +257,11 @@ internal fun HeroVisual(
             loadStartedAtMs = System.currentTimeMillis()
             staggerReady = true
         }
-        // Memoized like the map tiles: a fresh ImageRequest per recomposition would reload and
-        // flicker.
+        // Memoized: a fresh ImageRequest per recomposition would reload and flicker.
         val context = LocalContext.current
         val imageRequest = remember(model) { heroImageRequest(context, model) }
         if (!staggerReady) {
-            // Same tonal fallback the no-photo branch above shows -- a car whose hero load is being
-            // held back by the stagger looks exactly like one that simply hasn't loaded yet, for
-            // the brief window (a couple hundred ms, at most, and only when another hero just
-            // started loading) until its turn comes.
+            // The same tonal fallback as the no-photo branch, so a load held by the stagger looks like one not yet loaded.
             val scheme = MaterialTheme.colorScheme
             Box(
                 sizeModifier
@@ -307,8 +277,7 @@ internal fun HeroVisual(
                     if (state is AsyncImagePainter.State.Success) {
                         loadedFrom = state.result.dataSource
                         HeroPhotoReady.add(photoKey)
-                        // Cold-start trace: when the photo finished decoding, keyed per-VIN with
-                        // elapsed time and source file size, to diagnose bitmap-decode memory.
+                        // Cold-start trace: per-VIN decode time and source size, to diagnose bitmap-decode memory.
                         val elapsedMs = if (loadStartedAtMs > 0) System.currentTimeMillis() - loadStartedAtMs else -1
                         val sourceSize = (model as? java.io.File)?.let {
                             runCatching { it.length() }.getOrNull()
@@ -324,8 +293,7 @@ internal fun HeroVisual(
                     .then(if (transparent) Modifier else Modifier.clip(RoundedCornerShape(corner)))
                     .graphicsLayer {
                         alpha = entrance.value
-                        // A short upward drift and 0.97-1 scale: a hint of settling into a place
-                        // the photo already occupies.
+                        // A short upward drift and 0.97-1 scale: settling into a place the photo already occupies.
                         translationY = (1f - entrance.value) * 10.dp.toPx()
                         val s = 0.97f + 0.03f * entrance.value
                         scaleX = s
@@ -337,9 +305,8 @@ internal fun HeroVisual(
 }
 
 /**
- * The battery/fuel percentage readout: headline percent + range, a status line (charging details >
- * driving/parked > plain label), and a gradient progress bar with a charge-limit marker when
- * plugged in.
+ * The battery/fuel readout: headline percent and range, a status line (charging > driving/parked > plain), and a
+ * gradient bar with a limit marker when plugged in.
  */
 @Composable
 internal fun ChargeFuelBar(
@@ -349,27 +316,20 @@ internal fun ChargeFuelBar(
     drivingLabel: String? = null,
     metric: Boolean = false,
 ) {
-    // [HeroMorphReadout] held at its expanded end (`t = 1f`, inert): the one readout implementation
-    // shared by the hero and the EV Charge pebble.
+    // [HeroMorphReadout] held expanded (`t = 1f`): the one readout implementation, shared with the Charge pebble.
     HeroMorphReadout(chargeReadoutOf(status, hasBattery, hasFuel, drivingLabel, metric), t = 1f)
 }
 
-/**
- * Everything the charge/fuel readout says, derived once so the collapsed one-line and expanded
- * block densities agree on the percentage, the charging > driving > plain priority order and the
- * charging colour. Only the layout differs.
- */
+/** Everything the readout says, derived once so both densities agree on percentage, priority and colour. */
 
-// Colours, sizes and motion specs shared across screens live in UiTokens.kt. The shared
-// floating/card edge (glassRim) lives in GlassChrome.kt.
+// Shared colours, sizes and motion specs live in UiTokens.kt; the floating/card edge (glassRim) in GlassChrome.kt.
 
 /** The tallest the hero photo may get, however wide its column is (a wide column must not make it a slab). */
 private val MaxHeroPhotoHeight = 300.dp
 
 /**
- * Lays the content out at [ratio] against its own width, but no taller than [maxHeightPx]. A plain
- * [androidx.compose.foundation.layout.aspectRatio] on a wide column produced a giant card; this keeps
- * the photo a band on any width. A plain [layout] modifier, not a SubcomposeLayout, so it is cheap.
+ * Lays content out at [ratio] to its width, but no taller than [maxHeightPx], so the photo stays a band on any width.
+ * A plain [layout] modifier, not a SubcomposeLayout, so it is cheap.
  */
 private fun Modifier.cappedAspect(ratio: Float, maxHeightPx: Float): Modifier = layout { measurable, constraints ->
     val w = constraints.maxWidth.coerceAtLeast(0)

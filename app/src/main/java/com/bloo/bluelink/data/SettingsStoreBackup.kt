@@ -15,7 +15,7 @@ import com.bloo.uicommon.content
 import androidx.datastore.preferences.core.MutablePreferences
 import com.bloo.bluelink.suspendRunCatching
 
-// --- Settings backup export/import/merge (extracted from SettingsStore) --
+// --- Settings backup export/import/merge --
 
 /**
  * Exports every app preference as one portable JSON backup, keeping value types (string or
@@ -28,7 +28,6 @@ suspend fun SettingsStore.exportSettingsJson(): String {
     // Preferences into a map and base64-encodes photos (needs Bitmap).
     val prefsMap: Map<String, Any> = prefs.toNameMap()
     val photos = SyncPhotos.encode(prefs).mapValues { it.value.content }
-    // Dirty set read from the snapshot already held.
     return SyncMerge.buildExport(prefsMap, prefs.dirtyKeySet(), photos)
 }
 
@@ -63,10 +62,7 @@ suspend fun SettingsStore.importSettingsJson(json: String): String? {
     editTracked { mut ->
         mut.putTyped(plan.stringPuts, plan.boolPuts)
         photoPaths.forEach { (vin, path) -> mut[stringPreferencesKey("img_$vin")] = path }
-        // Propagate deletions: a key tombstoned on the source device is removed here too (both key
-        // types, since this file mixes string/boolean prefs under the same name) so a deletion
-        // converges instead of the key resurrecting from this device's stale copy.
-        // DEVICE_LOCAL_KEYS are already excluded by parseBackup.
+        // Propagate tombstones (both key types share names) so a deletion converges.
         mut.removeNamed(plan.removes)
     }
     return null
@@ -108,10 +104,8 @@ internal suspend fun SettingsStore.mergeSettingsJson(json: String, protect: Set<
     // Validate up front: a bad remote file returns false (the upload half still proceeds); a newer format skips the import half
     // this round and waits for an update.
     val root = readableBackup(json, "import") ?: return false
-    // Photos are guarded by `protect` plus every photo this device chose itself: once uploaded, the key
-    // leaves the dirty set, and a peer's lossy 640px JPEG transport copy would overwrite the original
-    // (the orphan sweep would then delete it). Only non-synced-filename photos are protected, so genuine
-    // peer updates still land. adoptSettingsJson protects all local img keys for the same reason.
+    // Also protect photos this device chose itself, or a peer's lossy transport copy would overwrite the
+    // original; synced-filename photos still take peer updates.
     val ownPhotoKeys = context.settingsDataStore.data.first().asMap()
         .filterKeys { it.name.startsWith("img_") }
         .filterValues { v ->
@@ -127,15 +121,11 @@ internal suspend fun SettingsStore.mergeSettingsJson(json: String, protect: Set<
         // Non-null after the guards above; the return is defensive.
         val plan = SyncMerge.mergePlan(json, guarded) ?: return@edit
         mut.putTyped(plan.stringPuts, plan.boolPuts)
-        // Same race as `liveDirty`: setImageUrl (via editTracked, no mutex) can land after the snapshot, and
-        // overwriting it would also leave it unmarked for re-upload.
+        // Same race as `liveDirty`, for setImageUrl.
         photoPaths.forEach { (vin, path) ->
             if ("img_$vin" !in guarded) mut[stringPreferencesKey("img_$vin")] = path
         }
-        // Propagate deletions from the remote file, but never remove a key we're protecting
-        // (locally changed since our last sync, or live-dirty within this transaction) or a
-        // device-local key -- mergePlan already dropped both from removes; both key types removed
-        // since names are shared.
+        // Remote deletions (mergePlan already spared protected and device-local keys); both key types.
         mut.removeNamed(plan.removes)
     }
     return true
@@ -159,19 +149,15 @@ internal suspend fun SettingsStore.adoptSettingsJson(json: String): Boolean {
         mut.putTyped(plan.stringPuts, plan.boolPuts)
         photoPaths.forEach { (vin, path) -> mut[stringPreferencesKey("img_$vin")] = path }
         mut.removeNamed(plan.removes)
-        // Clear the dirty set in the SAME transaction: the adopted values are the file's, not
-        // pending local changes, so they must not be re-uploaded as edits (and must not protect
-        // themselves on the next merge).
+        // Clear the dirty set in the same transaction: adopted values aren't local edits.
         mut.remove(stringPreferencesKey(PrefKeys.SYNC_DIRTY_KEYS))
     }
     return true
 }
 
 /**
- * Applies a file's values, but never one of a different TYPE than the setting already holds. Preferences are keyed
- * by name, and a hand-edited or foreign file can say `"theme_mode": true`; written as given, the reader (which asks
- * for a string) throws ClassCastException on every launch and the app crash-loops until its data is cleared, with Drive
- * sync restoring the bad value. A value that disagrees with what is stored is skipped instead.
+ * Applies a file's values, but never one of a different TYPE than the setting already holds: a wrong-typed
+ * value would throw ClassCastException on every read and crash-loop the app.
  */
 private fun MutablePreferences.putTyped(strings: Map<String, String>, bools: Map<String, Boolean>) {
     val held = asMap().mapKeys { it.key.name }

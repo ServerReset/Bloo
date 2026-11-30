@@ -1,9 +1,6 @@
 package com.bloo.bluelink.ui
 
-/**
- * The car's detail view: [ExpandedCar] -- one column, or two side by side when its page is wide
- * enough -- and the shared [CarHeaderRow] fact-chip row.
- */
+/** The car's detail view: [ExpandedCar] (one column, or two when wide) and the shared [CarHeaderRow] chips. */
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,34 +56,23 @@ internal fun ExpandedCar(
     state: State<UiState>,
     vm: AppViewModel,
     /**
-     * Width of ONE column, as a supplier read in the measure phase. The reflow holds it constant while the page grows
-     * from one column to two, so the blocks do not re-wrap; when the page itself is widening (a car going full screen)
-     * it eases with the page, frame by frame, so the blocks grow with it instead of jumping to the new width.
+     * Width of one column, read in the measure phase. Held constant while the page grows to two columns so blocks do not
+     * re-wrap; eased with the page when the page itself widens (going full screen).
      */
     pageColumnWidth: () -> Dp,
-    /**
-     * Switch to the neighbouring car, -1 = previous / +1 = next -- two-finger-free car swapping
-     * driven by a horizontal swipe on the hero card itself (see [CriticalContent]'s own
-     * `onSwipeCar`).
-     */
+    /** Switches to the neighbouring car (-1 previous, +1 next) from a horizontal swipe on the hero (see [CriticalContent]). */
     onSwipeCar: (Int) -> Unit = {},
     /**
-     * 0 = the pebbles sit UNDER the hero (one column), 1 = BESIDE it (two columns). Driven by the
-     * device width now, not a manual expand. A STATE, not a plain float: read only where it flips
-     * ([expanded]) and in the reflow's measure phase, so a running animation never recomposes the
-     * car every frame.
+     * 0 = pebbles under the hero (one column), 1 = beside it (two), driven by device width. A State read only where it
+     * flips and in measure, so an animation never recomposes the car every frame.
      */
     expandedT: State<Float> = remember { mutableFloatStateOf(1f) },
-    /**
-     * The hero's trailing header control. Null on a narrow single column (the hero keeps its own
-     * expand chevron); in the grid it is the full-screen button, which replaces that chevron.
-     */
+    /** The hero's trailing header control: null on a narrow column (the hero keeps its chevron); the full-screen button in the grid. */
     heroAction: PebbleHeaderAction? = null,
     /** See [CarHeaderRow]'s own doc -- forwarded through so its chips can blur. */
     hazeState: HazeState? = null,
 ) {
-    // All derived, so this view recomposes when the hotspot sections or the refresh flag actually
-    // changes -- not on every UiState emission for every car.
+    // Derived, so this recomposes only when hotspots or refresh change, not on every UiState emission.
     val hotspots by remember(v) {
         derivedStateOf {
             state.value.hotspotFor(v.vin).filter {
@@ -96,19 +82,14 @@ internal fun ExpandedCar(
     }
     val refreshing by remember { derivedStateOf { state.value.refreshing } }
     val hotDrag = remember { HotSeatDrag() }
-    // Hoisted (not recreated on flip) so each column keeps its own scroll position when the columns
-    // swap sides. controlsScroll always belongs to whichever COLUMN currently renders `controls`
-    // (and therefore CriticalContent's own HeroHeader), regardless of which physical side
-    // (left/right) that currently is: the leftScroll/rightScroll pairing below always keeps this
-    // same ScrollState paired with the same content across a flip -- which is what makes it the
-    // right thing for the badge's own tap-to-scroll-to-top.
+    // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
+    // is what the badge's tap-to-scroll-to-top needs.
     val pebblesScroll = rememberScrollState()
     // The aurora leans as the page scrolls; see ExpandedCar.
     val aurora = LocalAuroraReactions.current
     LaunchedEffect(pebblesScroll, aurora) {
         if (aurora == null) return@LaunchedEffect
-        // Quantized like the page lean (AuroraLeanStep): every write repaints the whole backdrop, and
-        // a scroll would otherwise write it on every scrolling frame.
+        // Quantized like the page lean (AuroraLeanStep): every write repaints the whole backdrop.
         var last = 0f
         snapshotFlow { pebblesScroll.value to pebblesScroll.maxValue }.collect { (v, m) ->
             val lean = if (m > 0) (v.toFloat() / m) * 2f - 1f else 0f
@@ -120,27 +101,19 @@ internal fun ExpandedCar(
     }
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    // Full screen (two columns): the hot seat is shown and its pinned pebbles are pulled out of the
-    // stack. Collapsed (one column): it is hidden and they go back into the stack. Derived, so this
-    // recomposes only when the boolean flips (at the midpoint), not on every animation frame.
+    // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it
+    // recomposes only at the midpoint flip.
     val expanded by remember { derivedStateOf { expandedT.value >= 0.5f } }
-    // Composed the moment the expand STARTS, not at the 0.5 flip: the seat (a full controls pebble)
-    // is the heaviest thing that flip used to add, and composing it mid-animation was a visible
-    // hitch. It stays collapsed and transparent until the midpoint (see [hotSeatReveal]), so the
-    // visual timing is unchanged -- only the composition moves off the flip.
+    // Composed when the expand starts, not at the flip, so composing the heavy seat does not hitch mid-animation; it stays
+    // hidden until the midpoint (see [hotSeatReveal]).
     val hotSeatPresent by remember { derivedStateOf { expandedT.value > 0.001f } }
-    // One column wide, held constant through the animation (see ReflowPair's own doc): the page
-    // grows to two columns but each block stays a single column's width, so nothing re-wraps.
+    // One column wide, held constant through the animation so nothing re-wraps (see ReflowPair).
     val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), 960.dp) - ScreenGutter * 2).coerceAtLeast(1.dp) }
     CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {
     Refreshable(refreshing, onRefresh = { vm.refreshStatus(v) }) {
-        // One scrolling page whose two blocks reflow by [expandedT]: the pebble list sits UNDER the
-        // hero while collapsed and slides up BESIDE it while expanded. Same content either way, so
-        // expanding/collapsing is an in-place animation, not a screen swap.
-        // Read only in the hot seat's offset (layout phase): as composition state it recomposed this whole
-        // page on every swipe frame, since the window position moves with the pager.
-        // The page's scrolling edges, for the liquid-glass distortion of anything sliding under the status bar
-        // or the bottom bar: the viewport is the page less the two insets, in window coordinates.
+        // One scrolling page whose blocks reflow by [expandedT]: pebbles under the hero collapsed, beside it expanded, in place.
+        // The window position is read only in the hot seat's offset (layout), or every swipe frame recomposed the page.
+        // The page's scrolling edges for the liquid-glass distortion under the status and bottom bars, in window coordinates.
         val edgeViewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
         val edgeWindowTop = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         val edgeScroll = remember(pebblesScroll) { EdgeScroll(pebblesScroll, edgeViewportPx, edgeWindowTop) }
@@ -172,18 +145,14 @@ internal fun ExpandedCar(
                 ReflowPair(
                     expandedT = { expandedT.value },
                     blockWidth = blockWidth,
-                    // A little air above the pebble column: beside the hero it started flush with the page top, close under the status bar.
+                    // A little air above the pebble column, so beside the hero it is not flush under the status bar.
                     trailInset = GapPage,
                     lead = {
                         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                            // No bespoke swipe handler here any more: the car pager one level up owns
-                            // every horizontal swipe (the columns scroll vertically only, so a
-                            // horizontal drag falls through to it).
+                            // The car pager above owns every horizontal swipe; the columns scroll vertically only.
                             CarHeaderRow(v, state, hazeState = hazeState)
                             Box(Modifier.glassEdgeFocus()) { CriticalContent(v, state, vm, heroAction = heroAction) }
-                            // The hot seat lives only in the full-screen two-column view; collapsed,
-                            // its pinned pebbles are ordinary members of the stack below. Its reveal
-                            // rides the reflow fraction itself (measure/draw only, never recomposed).
+                            // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
                             if (hotSeatPresent) {
                                 Box(Modifier.hotSeatReveal { expandedT.value }) {
                                     HotspotSlot(v, hotspots, state, vm, expanded)
@@ -207,18 +176,14 @@ internal fun ExpandedCar(
 }
 
 /**
- * Reveals the hot seat as the reflow proceeds: it stays collapsed (zero height, transparent) until
- * the reflow's midpoint, then grows and fades in. The fraction is read only in the measure and draw
- * phases, so an expand never recomposes the seat. Because its HEIGHT ramps with the same fraction,
- * the lead block's height (and so where the trail stacks under it) changes smoothly too, instead of
- * jumping the moment the seat appears.
+ * Reveals the hot seat past the reflow's midpoint, growing and fading in. Read only in measure and draw, so an expand
+ * never recomposes it; its height ramps too, so the trail below moves smoothly instead of jumping.
  */
 private fun Modifier.hotSeatReveal(t: () -> Float): Modifier = this
     .graphicsLayer {
         val f = hotSeatFraction(t())
         alpha = f
-        // Clipped only while it is still arriving: once settled nothing is cut, so the pinned pebble's shadow is whole and a
-        // pebble dragged out of the seat is not cropped at its edge.
+        // Clipped only while arriving, so a settled seat's shadow is whole and a dragged-out pebble is not cropped.
         clip = f < 1f
     }
     .layout { measurable, constraints ->
@@ -235,11 +200,7 @@ private fun hotSeatFraction(t: Float): Float {
     return x * x * (3f - 2f * x)
 }
 
-/**
- * The car's name is only ever drawn ONCE, live, on the hero photo card, so a second copy here would
- * be the same name twice on screen at once -- this row's entire content is the chips, not a name
- * plus a caption underneath it.
- */
+/** The car's fact-chip row. The name is drawn only once, on the hero photo card, so this row is just the chips. */
 @Composable
 internal fun CarHeaderRow(
     v: Vehicle,

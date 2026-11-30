@@ -39,11 +39,8 @@ object CarAlerts {
          */
         canDeliver: Boolean = true,
         /**
-         * The app's own "is the car driving" answer, when the caller has a better one than
-         * [status] alone. A status payload frequently carries no location fix, so
-         * [VehicleStatus.isDriving] reads 0 and the parked-car alerts below (unlocked, door open,
-         * running too long) fire mid-drive. The phone's tracked location and the stored snapshot both
-         * know the speed the status lacks; callers pass that. Null falls back to the status itself.
+         * The caller's better "is the car driving" answer: a status often has no location, so
+         * [VehicleStatus.isDriving] reads 0 mid-drive. Null falls back to the status itself.
          */
         driving: Boolean? = null,
     ): List<Alert> {
@@ -213,7 +210,7 @@ object CarAlerts {
     private suspend fun Check.checkChargeComplete() {
         val status = status ?: return
         if (!prefs.chargeComplete) return
-        // No EV block in this payload is "unknown", not "stopped charging": a partial reading mid-charge used to read as complete.
+        // No EV block is "unknown", not "stopped charging", so a partial reading can't read as complete.
         val ev = status.evStatus ?: return
         val isCharging = ev.batteryCharge == true
         if (!isCharging && settings.chargeCompleteNotificationSent(v.vin)) {
@@ -276,9 +273,7 @@ object CarAlerts {
     private fun low12vId(v: Vehicle) = ("low12v" + v.vin).hashCode()
     private fun tireId(v: Vehicle) = ("tire" + v.vin).hashCode()
 
-    // Stable per-VIN notification ids, one distinct id per alert *kind* so the three alert types
-    // for the same car never overwrite each other's notification (each hashes a kind-prefixed
-    // string unique to that VIN).
+    // Stable per-VIN ids, one per alert kind, so a car's alerts never overwrite each other.
     private fun serviceId(v: Vehicle) = ("svc" + v.vin).hashCode()
     private fun doorId(v: Vehicle) = ("door" + v.vin).hashCode()
     private fun runningId(v: Vehicle) = ("run" + v.vin).hashCode()

@@ -31,52 +31,33 @@ import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.ButtonIconSize
 import com.bloo.uicommon.ButtonIconGap
 
-/**
- * The hero's readout as one set of components that morphs between collapsed and expanded. [t] is 0
- * collapsed, 1 expanded; type sizes, state-line alpha and gaps all lerp on it.
- */
+/** The hero's readout as one set of components morphing on [t] (0 collapsed, 1 expanded): type sizes, alpha and gaps lerp. */
 @Composable
 internal fun HeroMorphReadout(
     data: ChargeReadout,
     t: Float,
     modifier: Modifier = Modifier,
-    /**
-     * Start inset for the numbers row only, so it can sit after the car name while the bar spans
-     * the card. Zero for [ChargeFuelBar].
-     */
+    /** Start inset for the numbers row only, so it can sit after the name while the bar spans the card. */
     numbersStart: Dp = 0.dp,
-    /**
-     * Reports where the numbers row landed, for the travelling overlay (see
-     * [HeroCollapsedNumbers.onPositioned]).
-     */
+    /** Reports where the numbers row landed, for the travelling overlay (see [HeroCollapsedNumbers.onPositioned]). */
     onNumbersPositioned: (LayoutCoordinates) -> Unit = {},
-    /**
-     * True once the overlay draws the real numbers; this row keeps measuring as an anchor but stops
-     * painting.
-     */
+    /** True once the overlay draws the real numbers; this row keeps measuring as an anchor but stops painting. */
     numbersHoisted: Boolean = false,
     /** The status line's own fade on its delayed clock (see the caller's `statusAlpha`). */
     statusAlpha: Float = t,
 ) {
     val type = MaterialTheme.typography
-    // Real type steps are lerped, not graphicsLayer-scaled: this Column's height must grow so the
-    // state line below is pushed down (graphicsLayer does not change measured size).
+    // Type steps are lerped, not graphicsLayer-scaled, so the Column's measured height grows and pushes the state line down.
     Column(
-        // NO alpha ramp. This node is present and fully visible in BOTH states, which is the whole
-        // point: one bar and one pair of numbers that move and change shape, rather than two copies
-        // crossfading. The `t * t` fade that was here existed only to hide this copy while a second
-        // one was drawn in the header.
+        // No alpha ramp: one bar and one pair of numbers that move and reshape, never two copies crossfading.
         modifier,
         verticalArrangement = Arrangement.spacedBy(lerp(2.dp, 6.dp, t)),
     ) {
-        // Fades IN on the back half only. The collapsed numbers are drawn by the header's own title
-        // Row (see HeroCollapsedNumbers), because that is the only way to guarantee they sit on the
-        // name's line -- so this copy must be invisible until that one has gone, or both are on
-        // screen at once and the morph reads as a double image.
+        // Fades in on the back half only: the collapsed numbers are drawn on the name's line by the header (HeroCollapsedNumbers),
+        // so this copy must wait or the morph reads as a double image.
         Row(
             Modifier.padding(start = numbersStart)
-                // fillMaxWidth so the anchor reports the readout's real span; the overlay lerps to
-                // that width (range at the right edge).
+                // fillMaxWidth so the anchor reports the readout's real span (range at the right edge).
                 .fillMaxWidth()
                 .graphicsLayer {
                     alpha = if (numbersHoisted) 0f
@@ -86,17 +67,12 @@ internal fun HeroMorphReadout(
                 .then(if (numbersHoisted) Modifier.clearAndSetSemantics {} else Modifier),
             verticalAlignment = Alignment.Bottom,
         ) {
-            // One definition of the numbers shared with the collapsed anchor and overlay (see
-            // [HeroNumbers]); this row only needs to be measured, and the overlay draws the visible
-            // copy. fillWidth = true matches the Row's width.
+            // The shared numbers definition ([HeroNumbers]); only measured here, the overlay draws the visible copy.
             HeroNumbers(data, t, fillWidth = true, statusAlpha = statusAlpha)
         }
-        // Plug-in hybrid's fuel tank: expanded only; fades in over the back half of the morph. The
-        // pump icon distinguishes it from the battery figure.
+        // A plug-in hybrid's tank: expanded only, fading in over the back half; the pump icon marks it.
         data.fuelPct?.takeIf { statusAlpha > 0.01f }?.let { fuelPct ->
-            // LocalContentColor, not onSurfaceVariant: this row is always over the hero's photo +
-            // scrim, and a surface role would be near-black on a dark photo in light theme.
-            // MutedContentAlpha keeps it subordinate; statusAlpha fades it in.
+            // LocalContentColor, not onSurfaceVariant: always over the photo and scrim, where a surface role goes near-black.
             val fuelColor = LocalContentColor.current
                 .copy(alpha = statusAlpha * MutedContentAlpha)
             Row(verticalAlignment = Alignment.CenterVertically) {

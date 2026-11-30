@@ -47,10 +47,7 @@ import com.bloo.uicommon.weatherIcon
 import com.bloo.uicommon.weatherTint
 import com.bloo.bluelink.data.weatherDegrees
 
-/**
- * A weather symbol in its condition's own tint -- the icon + tint + size every weather surface
- * repeated.
- */
+/** A weather symbol in its condition's own tint, as every weather surface draws it. */
 @Composable
 internal fun WeatherGlyph(code: WeatherCode, isDay: Boolean, size: Dp, describe: Boolean = true) {
     Icon(
@@ -66,9 +63,8 @@ internal fun weatherTint(code: WeatherCode, isDay: Boolean): Color =
     weatherTint(code, isDay, MaterialTheme.colorScheme.onSurfaceVariant)
 
 /**
- * A compact one-line weather readout: icon, temperature and condition, with a small [caption] underneath
- * (none when the pebble's own header already says where the car is). Used inside the Location pebble when it renders collapsed in a glance context,
- * where the full [WeatherBlock] has no room.
+ * A compact one-line weather readout (icon, temperature, condition, optional [caption]) for the collapsed glance
+ * Location pebble, where the full [WeatherBlock] has no room.
  */
 @Composable
 internal fun WeatherStripe(weather: Weather, fahrenheit: Boolean, caption: String?) {
@@ -86,11 +82,7 @@ internal fun WeatherStripe(weather: Weather, fahrenheit: Boolean, caption: Strin
     }
 }
 
-/**
- * The full, information-dense weather block for ONE location: a big current conditions hero (icon,
- * temperature, condition), the next several hours as a horizontal strip, the day's detail rows
- * (feels-like/humidity/wind/high-low) and a multi-day forecast.
- */
+/** The full weather block for one location: current conditions, an hourly strip, detail rows and a multi-day forecast. */
 @Composable
 internal fun WeatherBlock(
     weather: Weather,
@@ -98,11 +90,7 @@ internal fun WeatherBlock(
     metric: Boolean,
     title: String,
     subtitle: String? = null,
-    /**
-     * When true this is one half of a merged (car and phone co-located) readout, so the block drops
-     * its own heading and the surrounding [WeatherLocations] draws one shared heading instead --
-     * avoids saying "Here & at the car" twice.
-     */
+    /** True for one half of a merged (co-located) readout: [WeatherLocations] draws one shared heading instead. */
     merged: Boolean = false,
 ) {
     val tint = weatherTint(weather.condition, weather.isDay)
@@ -127,10 +115,7 @@ private fun WeatherLocationHeading(title: String, subtitle: String?, weather: We
     }
 }
 
-/**
- * The big current-conditions hero: 64dp condition icon, display-temperature, condition +
- * feels-like.
- */
+/** The big current-conditions hero: condition icon, display temperature, condition and feels-like. */
 @Composable
 private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapSection)) {
@@ -151,11 +136,7 @@ private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color
     }
 }
 
-/**
- * The next several hours as a horizontal strip: hourly cell (hour, icon, temperature, optional
- * precip %). Scrolls horizontally when more hours exist than fit, so a glance lands on the nearest
- * hours first.
- */
+/** The next several hours as a horizontal strip (hour, icon, temperature, precip %), nearest hours first. */
 @Composable
 private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
     val hours = weather.upcomingHours().take(12)
@@ -165,8 +146,7 @@ private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
         val scroll = rememberScrollState()
         val viewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
         val blurOk = canBlurBackdrops()
-        // The strip runs to the pebble's own edges (the cards still start at its content inset), so cards melt
-        // out and in at the true edge of the card, not at the inset text column.
+        // The strip runs to the pebble's edges, so cards melt out at the card's true edge, not the inset text column.
         Row(
             Modifier.fillMaxWidth().bleedHorizontally(PebbleContentInset)
                 .onSizeChanged { viewportPx.intValue = it.width }
@@ -200,7 +180,7 @@ private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifi
     ) {
         RevealText(label, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         WeatherGlyph(hour.condition, true, 22.dp)
-        // Bare degrees on one line, as the week rows below show them: "39°F" did not fit the cell and broke the unit onto a line of its own.
+        // Bare degrees on one line, as the week rows show them: "39°F" broke the unit onto its own line in the cell.
         RevealText(
             weatherDegrees(hour.tempC, fahrenheit),
             style = PrimaryTextStyle(),
@@ -228,10 +208,8 @@ private fun WeatherDetailRows(weather: Weather, fahrenheit: Boolean, metric: Boo
 }
 
 /**
- * The multi-day forecast: one row per day with a temperature RANGE BAR scaled across the whole week,
- * so a glance shows which day is the warm or cold outlier without reading every number. "Today" for
- * the first row, the weekday name otherwise. The first [MAX_FORECAST_DAYS] days are drawn so the
- * card stays bounded.
+ * The multi-day forecast: one row per day with a range bar scaled across the whole week, so outliers stand out at a
+ * glance. Limited to [MAX_FORECAST_DAYS] rows.
  */
 @Composable
 private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
@@ -278,10 +256,7 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
 private fun dayTemp(c: Double?, fahrenheit: Boolean): Int? =
     c?.let { (if (fahrenheit) cToF(it) else it).roundToInt() }
 
-/**
- * One day's low-to-high as a segment on a shared track, positioned against the week's coldest low and
- * warmest high, so every row is comparable at a glance and the warm days visibly lean right.
- */
+/** One day's low-to-high on a shared track scaled to the week's extremes, so rows compare at a glance. */
 @Composable
 private fun DayRangeBar(low: Int?, high: Int?, weekLow: Int?, weekHigh: Int?, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
@@ -310,29 +285,19 @@ private fun weekdayName(date: String): String {
     return parsed.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())
 }
 
-/**
- * How close (miles) the phone must be to the car for their two weather blocks to be merged into one
- * "Here & at the car" readout rather than shown as two. Roughly "same neighbourhood" -- close
- * enough that the car's weather and yours are the same weather, so showing two copies would be
- * redundant.
- */
+/** How close (miles) phone and car must be for one merged "Here & at the car" weather block: roughly the same neighbourhood. */
 private const val WEATHER_MERGE_MILES = 7.0
 
 /** How many day rows the multi-day forecast draws. */
 private const val MAX_FORECAST_DAYS = 5
 
-/**
- * Whether the car's and the phone's weather are close enough to show as ONE merged "Here & at the
- * car" block. False (two labelled blocks) whenever there is no phone fix to compare, or it is
- * farther than [WEATHER_MERGE_MILES].
- */
+/** Whether the car's and phone's weather merge into one block: false with no phone fix or beyond [WEATHER_MERGE_MILES]. */
 internal fun weatherLocationsMerge(phone: Weather?, milesApart: Double?): Boolean =
     phone != null && milesApart != null && milesApart <= WEATHER_MERGE_MILES
 
 /**
- * The Location pebble's weather: the car's weather and (when the phone has a fix) the phone's own,
- * as either ONE merged block when you are within [WEATHER_MERGE_MILES] of the car, or TWO
- * clearly-labelled blocks when you are not.
+ * The Location pebble's weather: car and (with a fix) phone, as one merged block within [WEATHER_MERGE_MILES], else
+ * two labelled blocks.
  */
 @Composable
 internal fun WeatherLocations(

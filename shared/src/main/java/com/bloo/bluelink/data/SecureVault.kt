@@ -21,23 +21,13 @@ interface VaultKeyWrapper {
     fun wrap(dek: ByteArray): ByteArray
     /** Null when the wrapping key is gone or the blob does not authenticate. */
     fun unwrap(blob: ByteArray): ByteArray?
-    /**
-     * True when the key exists but the device must be unlocked before it can be used. The vault is then
-     * locked, not empty: nothing may be written over it until the device is unlocked.
-     */
+    /** The key exists but needs a device unlock: the vault is locked, not empty, so nothing may overwrite it. */
     val locked: Boolean get() = false
 }
 
 /**
- * The one place the app keeps secrets at rest: sign-in credentials, car service PINs and session
- * tokens live in AES-256-GCM encrypted files, sealed by the Keystore keys below.
- *
- * One key: a random 256-bit data key (DEK), sealed by a hardware-backed Android Keystore key. It needs no
- * prompt, so background work (status refresh, notifications, AutoLock, the watch) can still read. There is no
- * app PIN: the device's own lock protects the app, and a vault from the old PIN layout opens with the device key and
- * drops its PIN slot the next time it is saved.
-
- * AES comes in 128, 192 and 256-bit keys only; 256 is the strongest, and it is what is used here.
+ * The app's secrets at rest (credentials, service PINs, tokens), AES-256-GCM encrypted under a random data key sealed
+ * by a Keystore key. No prompt is needed, so background work can read it.
  */
 class SecureVault(
     private val file: File,
@@ -70,13 +60,8 @@ class SecureVault(
     fun getStringUnsealed(key: String): String? = synchronized(lock) { ensureLoaded(); values[key] }
 
     /**
-     * Applies every change in [block] and writes the vault once. Returns false, and changes nothing, when the write cannot be made
-     * (the vault is locked, or its key is unavailable), so a failed save never leaves a half-written vault behind.
-     *
-     * A vault file that is there but could not be opened (a Keystore hiccup, a read error) is not written over: the write would have
-     * started a new, nearly empty vault, and one failed read in a background job signed the person out of every account. Only an
-     * explicit sign-in ([replaceUnreadable]) may replace it, so a vault whose key is gone for good can still be recovered from; the old
-     * file is kept beside it as ".lost".
+     * Applies [block] and writes once; false and unchanged when the write can't be made. An existing vault that failed to
+     * open is never overwritten (that would sign the person out) unless [replaceUnreadable]; the old file is kept as ".lost".
      */
     fun edit(replaceUnreadable: Boolean = false, block: Editor.() -> Unit): Boolean = synchronized(lock) {
         ensureLoaded()
@@ -108,8 +93,7 @@ class SecureVault(
         val key = deviceSlot?.let { wrapper.unwrap(b64d(it)) }
         if (key != null) {
             val text = runCatching { decryptData(key, root) }.getOrNull()
-            // Loaded ONLY once it has opened. A failure (a Keystore hiccup, a read error) is not remembered: it used to
-            // freeze an empty vault for the whole process, and the next edit then wrote that empty vault over the file.
+            // Loaded only once opened: a transient failure must not freeze an empty vault that a later edit writes out.
             if (text != null) { dek = key; values = text; loaded = true }
         }
     }
@@ -127,8 +111,7 @@ class SecureVault(
         // A vault whose key needs the device unlock is not replaced by a new key: that would destroy what is stored.
         if (key == null && wrapper.locked) throw IllegalStateException("vault is locked until the device is unlocked")
         if (key == null) {
-            // About to write a vault this device could not open over the one on disk. Keep the old file once, beside
-            // it, so it is not destroyed by this write.
+            // Keep the unopenable file beside the new one, so it isn't destroyed.
             if (file.exists()) runCatching { file.copyTo(File(file.parentFile, file.name + ".lost"), overwrite = false) }
             key = newKey(); dek = key
         }
@@ -197,9 +180,8 @@ class SecureVault(
 }
 
 /**
- * The key for the sign-in secrets: AES-256-GCM in the Android Keystore, usable only after the device has been unlocked with its own
- * lock screen (PIN, pattern or password), and then for [WINDOW_SECONDS]. Background work that needs the stored sign-ins therefore
- * keeps working for that window after each unlock, and a fingerprint enrolled later does not invalidate it.
+ * The sign-in secrets' Keystore key, usable for [WINDOW_SECONDS] after each device unlock (so background work keeps working);
+ * not invalidated by new biometric enrollment.
  */
 internal object UserAuthKeystoreWrapper : VaultKeyWrapper {
     private const val ALIAS = "bloo_secrets_key_v1"
@@ -209,9 +191,7 @@ internal object UserAuthKeystoreWrapper : VaultKeyWrapper {
 
     override val locked: Boolean get() = lockedFlag.get()
 
-    // The duration-only setter, deprecated on API 30+ in favour of setUserAuthenticationParameters, is kept on purpose: it is the one
-    // call that means the same thing from API 26 up (any unlock opens the window), and a slot key is made once and then kept, so a
-    // different spec on newer phones would only add a second behaviour to reason about.
+    // The deprecated duration-only setter is deliberate: it means the same from API 26 up, and the key is made once and kept.
     @Suppress("DEPRECATION")
     private fun key(): SecretKey = keystoreAesKey(ALIAS) {
         setUserAuthenticationRequired(true)
@@ -263,10 +243,7 @@ private object KeystoreWrapper : VaultKeyWrapper {
     }.getOrNull()
 }
 
-/**
- * The AES-256-GCM Keystore key under [alias], made on first use and never exportable. [extra] adds a slot's own conditions (the
- * unlock-bound slot requires a recent screen unlock); the base settings are the same for every slot.
- */
+/** The AES-256-GCM Keystore key under [alias], made on first use; [extra] adds a slot's own conditions. */
 private fun keystoreAesKey(alias: String, extra: KeyGenParameterSpec.Builder.() -> Unit = {}): SecretKey {
     val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     (ks.getKey(alias, null) as? SecretKey)?.let { return it }

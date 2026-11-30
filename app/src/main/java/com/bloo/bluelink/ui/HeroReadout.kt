@@ -74,20 +74,15 @@ internal data class ChargeReadout(
     /** Whether the state line is worth bolding: charging, or actually moving. */
     val emphasizeStatus: Boolean,
     /**
-     * Target fill, 0..1. Deliberately the TARGET and not an already-animated value: each site
-     * springs towards it through [animatedChargeFrac] with the same spec, so the two agree at rest
-     * - and at rest is when the pebble gets toggled. Holding an animating float in here instead
-     * would rebuild this object every frame.
+     * Target fill, 0..1: the target, not an animated value, so each site springs to it with the same spec (agreeing at
+     * rest) and this object is not rebuilt every frame.
      */
     val frac: Float,
     /** The AC/DC charge limit to mark, when plugged in and below full. */
     val limitPct: Int?,
     /** The pack reached its configured limit ("topped up"), independent of [charging]. */
     val stuckAtLimit: Boolean,
-    /**
-     * Plug-in hybrid only: the fuel tank alongside the pack. Null when there is no tank to show, so
-     * callers need no second `hasBattery && hasFuel` test.
-     */
+    /** Plug-in hybrid only: the fuel tank alongside the pack; null when there is none, so no second test is needed. */
     val fuelPct: Int?,
 )
 
@@ -106,8 +101,7 @@ internal fun chargeReadoutOf(
     val range = status?.rangeMiFor(hasBattery)
     val charging = hasBattery && status?.evStatus?.batteryCharge == true
     val plugged = hasBattery && status?.evStatus.isPluggedOrCharging
-    // displayChargeLimit, not targetForCurrentPlug: the latter is null when unplugged, which would
-    // drop the split bar.
+    // displayChargeLimit, not targetForCurrentPlug, which is null when unplugged and would drop the split bar.
     val limitPct = status?.evStatus?.displayChargeLimit()?.takeIf { it in 1..99 }
     // Charging time + type go in the badge slot (parked/driving is hidden while charging).
     val chargeMinutes = status?.evStatus?.minutesToFull
@@ -119,8 +113,7 @@ internal fun chargeReadoutOf(
     return ChargeReadout(
         pctText = pct?.let { "$it%" } ?: "--",
         rangeText = range?.let { formatDistance(it, metric) },
-        // State line: charging (time/type), then driving/parked, then a plain battery/fuel
-        // descriptor.
+        // State line: charging (time/type), then driving/parked, then a plain battery/fuel descriptor.
         statusLine = when {
             charging -> buildString {
                 append(CHARGING_WORD)
@@ -134,13 +127,10 @@ internal fun chargeReadoutOf(
         statusColor = when {
             charging -> ChargeGreen
             drivingLabel == "Driving" || drivingLabel == "Running" -> MaterialTheme.colorScheme.primary
-            // Color.Unspecified: the render site resolves it to LocalContentColor, so "Parked"
-            // tracks the on-photo colour as the card morphs. This object is shared by both
-            // densities and can't hold a frame-varying colour.
+            // Unspecified: resolved to LocalContentColor at render, so "Parked" tracks the on-photo colour through the morph.
             drivingLabel == "Parked" -> Color.Unspecified
             else -> {
-                // Muted inherited content colour; tracks the active scheme and the hero's on-photo
-                // scrim.
+                // Muted inherited content colour, tracking the scheme and the hero's scrim.
                 LocalContentColor.current.copy(alpha = if (LocalForceExpanded.current) 0.92f else MutedContentAlpha)
             }
         },
@@ -157,16 +147,13 @@ internal fun chargeReadoutOf(
 /** The one spring the charge fill uses, so collapsed and expanded bars animate identically. */
 @Composable
 internal fun animatedChargeFrac(target: Float): State<Float> {
-    // Deliberately bouncy: the fill overshoots the new charge a touch and springs back, which reads as the bar "landing" on
-    // the value. It also STARTS empty in the app's first moments: the first bar drawn fills up to the charge, with the same bounce,
-    // instead of appearing already full. (The charging glint is a separate thing: see ChargeSegmentBar.)
+    // Bouncy, so the fill "lands" on the value. In the app's first moments it starts empty and fills up. (The charging glint
+    // is separate: see ChargeSegmentBar.)
     val spec = lowPowerBounce<Float>()
-    // Starts empty only in the app's first moments; a bar composed later (the next car in a swipe) starts at its charge, so
-    // it does not spring up from nothing while the page slides in.
+    // Empty only in the first moments; a bar composed later (mid-swipe) starts at its charge.
     val fill = remember { Animatable(if (ColdStartWindow.isOpen()) 0f else target) }
     LaunchedEffect(target) { fill.animateTo(target, spec) }
-    // The State itself, not its value: the bar reads it when it DRAWS, so a charge change redraws the bar (it needed that) and
-    // does not recompose the whole readout around it on every frame of the spring.
+    // The State, not its value: the bar reads it in draw, so the spring redraws the bar without recomposing the readout.
     return fill.asState()
 }
 
@@ -174,9 +161,8 @@ internal fun animatedChargeFrac(target: Float): State<Float> {
 internal val HeroPhotoSlideDistance = 28.dp
 
 /**
- * The COLLAPSED percentage and range, drawn as trailing content on the pebble's title Row so the
- * Row places them beside the name. A second copy exists in [HeroMorphReadout]; disjoint alpha
- * ranges keep the two from overlapping.
+ * The collapsed percentage and range, drawn as the title Row's trailing content beside the name. A second copy lives in
+ * [HeroMorphReadout]; disjoint alpha ranges keep them apart.
  */
 @Composable
 internal fun HeroCollapsedNumbers(
@@ -184,25 +170,17 @@ internal fun HeroCollapsedNumbers(
     t: Float,
     /** Reports where this row landed, in the overlay's coordinate space. */
     onPositioned: (LayoutCoordinates) -> Unit = {},
-    /**
-     * True once the overlay draws the real numbers; this row still measures and positions but
-     * paints nothing.
-     */
+    /** True once the overlay draws the real numbers; this row still measures but paints nothing. */
     hoisted: Boolean = false,
 ) {
-    // Gone by t = 0.35, where the expanded copy starts appearing -- unless the overlay has taken
-    // over, in which case this stays laid out for its whole life as the collapsed ANCHOR and simply
-    // never paints.
+    // Gone by t = 0.35, where the expanded copy appears, unless hoisted: then it stays laid out as the anchor, never painting.
     val fade = (1f - t / 0.35f).coerceIn(0f, 1f)
     if (fade <= 0f && !hoisted) return
-    // Name/numbers alignment lives on the name's side (see PebbleShell's `atRestScale`): at rest
-    // both use the identical titleMedium style, so plain CenterVertically lines them up.
+    // At rest both use titleMedium, so CenterVertically lines numbers up with the name (see PebbleShell's `atRestScale`).
     Row(
-        // Leading gap off the car name; PebbleShell adds no Spacer before `titleTrailing`. Inside
-        // the faded Row so it leaves with the numbers.
+        // Leading gap off the name (PebbleShell adds none before `titleTrailing`), inside the faded Row.
         Modifier
-            // Keeps reporting its position but gives up its width as the card opens, so the name
-            // isn't squeezed.
+            // Keeps reporting position but gives up its width as the card opens, so the name is not squeezed.
             .layout { measurable, constraints ->
                 val p = measurable.measure(constraints.copy(maxWidth = Constraints.Infinity))
                 val w = (p.width * fade).roundToInt().coerceAtMost(constraints.maxWidth)
@@ -220,26 +198,20 @@ internal fun HeroCollapsedNumbers(
 }
 
 /**
- * The percentage and range as one definition, rendered by the collapsed anchor, the expanded anchor
- * and the overlay's travelling instance. The anchors are only measured; [t] drives only type size.
+ * The percentage and range as one definition for the collapsed anchor, expanded anchor and travelling overlay. The
+ * anchors are only measured; [t] drives only type size.
  */
 @Composable
 internal fun HeroNumbers(
     data: ChargeReadout,
     t: Float,
     width: Dp? = null,
-    // Stretches the inner Row to the width the parent already resolved; ignored when [width] is
-    // set.
+    // Stretches the inner Row to the parent's resolved width; ignored when [width] is set.
     fillWidth: Boolean = false,
-    // The status line's own fade -- see the top-level `statusAlpha` this defaults from for why it
-    // isn't just `t`. Defaults to `t` so the collapsed anchor (which calls this with t = 0f and
-    // never shows the line at all, see the `t > 0.01f` guard below) needs no changes at its call
-    // site.
+    // The status line's own fade (see the caller's `statusAlpha`); defaults to `t` for the collapsed anchor, which never
+    // shows the line.
     statusAlpha: Float = t,
-    /**
-     * Vertical alignment for the numbers. Expanded bottom-aligns; the collapsed copy centres beside
-     * the name.
-     */
+    /** Vertical alignment for the numbers: bottom when expanded, centred beside the name when collapsed. */
     verticalAlign: Alignment.Vertical = Alignment.Bottom,
 ) {
     val type = MaterialTheme.typography
@@ -253,8 +225,7 @@ internal fun HeroNumbers(
             else -> Modifier
         },
         verticalAlignment = verticalAlign,
-        // With a width, the percentage sits left and the range right; collapsed it equals content
-        // width.
+        // With a width, percentage left and range right; collapsed it equals content width.
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         // RollingNumber keeps the digit roll on the only percentage instance.
@@ -262,16 +233,14 @@ internal fun HeroNumbers(
             data.pctText,
             pctStyle,
             FontWeight.Bold,
-            // Collapsed charging shows in colour (no room for the word); it fades to content colour
-            // on open.
+            // Collapsed charging shows in colour (no room for the word), fading to content colour on open.
             color = (if (data.charging) lerp(ChargeGreen, LocalContentColor.current, t) else LocalContentColor.current).legible(),
         )
         Spacer(Modifier.width(lerp(8.dp, 14.dp, t)))
         Column(horizontalAlignment = Alignment.End) {
             // LocalContentColor so the range picks up the on-photo colour like the percentage.
             RollingNumber(data.rangeText ?: "--", rangeStyle, FontWeight.Bold, color = LocalContentColor.current)
-            // The status line ("Parked", "Charging - 25 min - DC") travels under the range,
-            // right-aligned.
+            // The status line ("Parked", "Charging - 25 min - DC") travels under the range, right-aligned.
             val statusSlot = with(LocalDensity.current) { type.labelLarge.lineHeight.toDp() }
             Box(Modifier.height(lerp(0.dp, statusSlot, t)).clipToBounds()) {
                 if (t > 0.01f) {

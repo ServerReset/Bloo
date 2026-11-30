@@ -48,9 +48,7 @@ internal fun LockBlurLayer(locked: Boolean, content: @Composable () -> Unit) {
     // Both directions SNAP, neither animates the radius.
     val lockBlur = remember { Animatable(0f) }
     LaunchedEffect(locked) { lockBlur.snapTo(if (locked) LOCK_BLUR_DP else 0f) }
-    // The blur modifier is applied only while there IS one. Modifier.blur(0.dp) installs no
-    // RenderEffect, but it still forces the whole app tree into its own graphicsLayer on every
-    // frame -- for the entire life of the process, to serve a lock screen that is almost never up.
+    // Applied only while there is a blur: even blur(0.dp) forces the whole app into its own graphicsLayer every frame.
     Box(Modifier.fillMaxSize().then(if (lockBlur.value > 0f) Modifier.blur(lockBlur.value.dp) else Modifier)) {
         content()
     }
@@ -75,9 +73,8 @@ internal fun LockAlphaOverlay(locked: Boolean, vm: AppViewModel, opaqueBackdrop:
 }
 
 /**
- * The app lock, drawn as an overlay on top of the blurred app. The phone's own lock is the unlock
- * (fingerprint, face, PIN, pattern or password), so this screen is the name, the logo and one button. A floating back arrow
- * returns to the login screen.
+ * The app lock overlay on the blurred app. The phone's own lock is the unlock, so this is the name, logo and one
+ * button, plus a back arrow to the login screen.
  */
 @Composable
 internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
@@ -88,8 +85,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
 
     LaunchedEffect(Unit) { vm.promptBiometricUnlock(context) }
 
-    // The backdrop animates between fully opaque (the first frames of a cold start, before the
-    // content underneath has settled -- see LockBlurLayer's own note) and the 45% scrim.
+    // Fully opaque on a cold start's first frames (see LockBlurLayer), then the 45% scrim.
     val backdropAlpha by animateFloatAsState(
         targetValue = if (opaqueBackdrop) 1f else 0.30f,
         animationSpec = tween(MotionMedium),

@@ -68,37 +68,16 @@ import com.bloo.bluelink.update.UpdateMessages
 import com.bloo.uicommon.MorphTextButton
 
 /**
- * Shown instead of silently restarting into [MainActivity] after an uncaught
- * exception -- see [BlooApplication]. Deliberately has no dependency on
- * BlooTheme/AppViewModel/anything else in the app: whatever just crashed it might be
- * reachable again through either of those, so this stays a plain MaterialTheme
- * default and nothing more. [SettingsGroup] and [MorphTextButton] are safe exceptions --
- * both are pure functions of MaterialTheme plus composition locals that default to off/null
- * with no provider (LocalHaptics, LocalExpressiveGrowth, battery-saver state), verified
- * against their own definitions rather than assumed, so borrowing the app's standard
- * components here for a consistent look carries none of the risk a real BlooTheme/
- * AppViewModel dependency would. The whole point is a SELECTABLE, COPYABLE stack trace
- * that can be read off the device directly, with no adb already attached at the moment
- * of the crash.
+ * Shows a selectable, copyable crash report after an uncaught exception (see [BlooApplication]).
+ * No dependency on BlooTheme/AppViewModel, which may be what crashed; [SettingsGroup] and
+ * [MorphTextButton] are safe since their locals default to off with no provider.
  *
- * [BlooApplication]'s handler ALWAYS kills the crashed process right after launching
- * this (see its own doc for why that has to be unconditional, not skipped for this
- * activity's sake) -- which is fine: startActivity() already handed the launch off to
- * system_server before the kill, so this always comes up in a brand-new, healthy
- * process regardless. That fresh process is exactly what lets the check/download/
- * install buttons below talk to the same GitHub-release update pipeline the normal
- * app uses ([UpdateChecker]/[UpdateApi]/[shizukuInstall]) with a fully working main
- * thread under them, completely independent of whatever state just crashed the old one.
+ * Runs in a fresh process (the handler kills the old one), so the update buttons can use the
+ * normal pipeline ([UpdateChecker]/[UpdateApi]/[shizukuInstall]).
  */
 class CrashActivity : ComponentActivity() {
     companion object {
-        /** Carries the FULL report now, not just a bare stack trace -- see
-         *  [BlooApplication.onCreate]'s own `report` local for what's actually in it
-         *  (device/build info, the stack trace, and the [AppLog]
-         *  history leading up to the crash). Kept this name rather than renaming it: it's
-         *  a public Intent-extra key, and BlooApplication (the only writer) and this
-         *  Activity (the only reader) are the only two things that ever need to agree on
-         *  it, so a rename here would only be busywork, not a real compatibility concern. */
+        /** The full report (device/build info, stack trace, [AppLog] history), despite the name. */
         const val EXTRA_STACK_TRACE = "stack_trace"
     }
 
@@ -153,12 +132,8 @@ class CrashActivity : ComponentActivity() {
     @Composable
     private fun UpdateRecoveryPanel(apkFile: File) {
         val context = LocalContext.current
-        // A copy Google Play installed, or a build with no installer in it, must not be offered a
-        // GitHub download at all. The CHECK was already guarded -- UpdateChecker.checkPhone returns
-        // UpToDate for a Play copy -- but this PANEL and its "Open GitHub instead" link were not, so a
-        // Play copy still showed a GitHub update box on every crash, with a link straight to the
-        // releases page. Same rule as SettingsHeader's card, same two questions: who installed this,
-        // and can this artifact install anything itself (see UpdateRuntime).
+        // A Play-installed copy, or a build with no installer, is never offered a GitHub download
+        // (same rule as SettingsHeader's card; see UpdateRuntime).
         if (!UpdateRuntime.usesGitHub(context)) {
             SettingsGroup("Update") {
                 MutedText("Google Play keeps this copy up to date.")
@@ -172,13 +147,8 @@ class CrashActivity : ComponentActivity() {
         var downloading by remember { mutableStateOf(false) }
         var downloadProgress by remember { mutableFloatStateOf(0f) }
         var installing by remember { mutableStateOf(false) }
-        // Starts false regardless of whether apkFile already exists on disk: a leftover
-        // Bloo.apk from a PRIOR session (crashed mid-download, or just never installed) isn't
-        // something this session downloaded, and trusting it blindly showed "Install now"
-        // immediately on screen load with no download having happened yet -- possibly for a
-        // stale or genuinely partial/corrupt file. Only a download that completes below
-        // (ok == true) ever sets this true, so Install only ever appears after THIS screen
-        // actually finished fetching an APK.
+        // Starts false even if an APK exists: a leftover from a prior session may be stale or partial.
+        // Only a download completed on this screen enables Install.
         var apkReady by remember { mutableStateOf(false) }
         var statusMessage by remember { mutableStateOf<String?>(null) }
 

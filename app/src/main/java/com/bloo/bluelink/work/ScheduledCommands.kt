@@ -88,8 +88,7 @@ object ScheduledCommands {
 
     /**
      * Runs a command that came due, and logs what happened. The alarm receiver awaits it before it lets the system sleep. A command
-     * that could not run says so in a notification: it used to go only to the log, so a scheduled lock that failed (no network, a
-     * session that had expired, the app sealed after a restart) left the person believing the car had been locked.
+     * that could not run says so in a notification, so a failed scheduled lock isn't mistaken for done.
      */
     suspend fun execute(context: Context, vin: String, cmd: String, target: String) {
         val app = context.applicationContext

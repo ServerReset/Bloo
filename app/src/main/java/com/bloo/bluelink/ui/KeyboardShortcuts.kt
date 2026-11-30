@@ -54,9 +54,8 @@ internal sealed interface Shortcut {
 private val CarNumberKeys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
 
 /**
- * The shortcut for a key press, or null. Every one but Esc and F1/F5 needs Ctrl (or Meta, on keyboards that have it), so typing
- * in a field is never taken; the ones that move between cars use Ctrl+PageUp/PageDown and Ctrl+Tab (as browser tabs do) rather
- * than Ctrl+Arrow, which a text field uses to move by word. Unlocking needs Shift as well, so it is never one slip of a key.
+ * The shortcut for a key press, or null. All but Esc and F1/F5 need Ctrl (or Meta), so typing is never taken; car
+ * switching uses Ctrl+PageUp/PageDown and Ctrl+Tab, not Ctrl+Arrow (word moves). Unlock also needs Shift.
  */
 internal fun shortcutFor(key: Key, ctrl: Boolean, shift: Boolean): Shortcut? = when {
     key == Key.Escape && !ctrl -> Shortcut.Back
@@ -92,18 +91,16 @@ internal val ShortcutHelp: List<Pair<String, String>> = listOf(
 )
 
 /**
- * Makes this the place hardware-keyboard shortcuts are heard: focusable (and focused once on start, so keys have somewhere to
- * go before anything is tabbed to), and reading key presses before any child so a shortcut works wherever focus is.
+ * Makes this where keyboard shortcuts are heard: focusable, focused on start, and reading keys before any child so a
+ * shortcut works wherever focus is.
  */
 @Composable
 internal fun Modifier.appShortcuts(enabled: Boolean, onShortcut: (Shortcut) -> Unit): Modifier {
     val focus = remember { FocusRequester() }
     val latest by rememberUpdatedState(onShortcut)
     val on by rememberUpdatedState(enabled)
-    // Takes focus again whenever the window gains it. In a desktop or freeform window, switching away and back drops the focus the
-    // app had, and shortcuts would go quiet until something was tapped; this keeps them live without a tap.
-    // Also on first composition, so keys have somewhere to go before the window reports focus (a test window, or a window that is
-    // not yet focused, never reports it).
+    // Retakes focus whenever the window gains it (freeform windows drop it when switched away), and on first composition,
+    // since some windows never report focus.
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(windowFocused) { if (windowFocused) runCatching { focus.requestFocus() } }

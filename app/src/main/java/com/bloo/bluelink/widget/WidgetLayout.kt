@@ -41,10 +41,7 @@ internal data class WidgetPlan(
     val spareDp: Float = 0f,
     /** STACK: how many status chips fit across the width without clipping. */
     val maxChips: Int = 3,
-    /**
-     * A narrow widget's status leaves out the lock state ("210 mi", not "Locked · 210 mi", which was cut to "Locked · 210 ..."): the
-     * Lock button, always one of the controls, is lit when the car is locked, so it says so already.
-     */
+    /** A narrow widget's status leaves out the lock state, which the always-present Lock button shows. */
     val statusWithoutLock: Boolean = false,
 ) {
     val minimal: Boolean get() = arrangement == WidgetArrangement.MINIMAL
@@ -93,8 +90,7 @@ internal fun planWidget(
     // little bigger than what is visible: budget against less, so nothing is ever clipped at an edge.
     val innerW = (widthDp - 2 * pad - LAUNCHER_INSET).coerceAtLeast(1f)
     val innerH = (heightDp - 2 * pad - LAUNCHER_INSET).coerceAtLeast(1f)
-    // A narrow widget (two cells across) has no room for the car's name AND the refresh button: it kept the button and cut the name
-    // to two letters. The name wins there; refresh is a control like any other.
+    // A two-cell-wide widget has no room for both the name and the refresh button: the name wins.
     @Suppress("NAME_SHADOWING")
     val refreshButton = refreshButton && innerW >= HEADER_REFRESH_MIN_DP
     val fs = fontScale.coerceAtLeast(0.5f)
@@ -109,8 +105,7 @@ internal fun planWidget(
     fun valueByWidth(w: Float) = w / (chars * VALUE_GLYPH * fs)
     val actions = actionCount.coerceIn(1, 4)
 
-    // The header is its text column or the refresh button, whichever is taller -- the button is 32dp and a line of
-    // name is often shorter, so budgeting only the text let the rows below be pushed past the bottom.
+    // The header is its text column or the 32dp refresh button, whichever is taller.
     fun header(updated: Boolean) =
         maxOf(line(nameSp) + (if (updated) line(WIDGET_UPDATED_SP) else 0f), if (refreshButton) REFRESH_DP else 0f)
 

@@ -96,10 +96,7 @@ import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.LocalReduceMotion
 
-/**
- * The "Me" button's action: centre the map on the phone. With no fix yet it asks for location (see
- * [DeviceLocationRequest]) and centres as soon as the first fix lands.
- */
+/** The "Me" button: centres on the phone; with no fix yet it asks for location and centres on the first fix. */
 @Composable
 internal fun rememberShowMyLocation(
     location: GeoLocation,
@@ -126,10 +123,7 @@ internal fun rememberShowMyLocation(
     }
 }
 
-/**
- * The buttons under a map: one action button per [MapFeature], in the same row the car info pebble
- * uses ([ExpressiveButtonGroup] of [MorphActionButton]s) -- the app's standard labelled-button row.
- */
+/** The buttons under a map: one [MorphActionButton] per [MapFeature] in the standard [ExpressiveButtonGroup] row. */
 @Composable
 internal fun MapFeatureRow(features: List<MapFeature>, modifier: Modifier = Modifier) {
     Box(modifier.padding(horizontal = GapGroup, vertical = GapRow)) {
@@ -151,9 +145,8 @@ internal class MapPullState {
 }
 
 /**
- * The map bar's drag: down dismisses once pulled 96dp or more (and springs back before that); UP lifts the whole sheet toward the
- * top of the screen, ticking harder the closer it gets ([gapPx] is the room above it). Let go near
- * the top and [refresh] fires; let go earlier and it just settles back.
+ * The map bar's drag: down dismisses past 96dp (springing back before); up lifts the sheet toward the top, ticking
+ * harder near it ([gapPx] is the room above). Let go near the top and [refresh] fires.
  */
 internal fun Modifier.pullToRefreshOrDismiss(
     dragPx: Animatable<Float, AnimationVector1D>,
@@ -172,8 +165,7 @@ internal fun Modifier.pullToRefreshOrDismiss(
     var raw = 0f
     var lastNotch = 0
 
-    // The offsets this drag has set, kept here rather than read back from the Animatables: the gesture below cannot call a suspend
-    // function, and the next finger event must already know where the sheet was put.
+    // Offsets kept here, not read back from the Animatables: the gesture cannot suspend, and the next event must know them.
     var shownDrag = 0f
     var shownPull = 0f
 
@@ -209,9 +201,8 @@ internal fun Modifier.pullToRefreshOrDismiss(
         }
     }
 
-    // Read in the INITIAL pass, like the sideways swipe: the expanded map's pan and the sheet behind the bar otherwise took the
-    // drag before this saw it, so the handle did not move. A tap never claims anything; a drag claims only once it is clearly
-    // vertical, and a sideways drag is left to the swipe above.
+    // Read in the Initial pass so the map's pan and the sheet do not take the drag first. A tap claims nothing; a drag
+    // claims only once clearly vertical, leaving sideways drags to the swipe.
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         var totalX = 0f
@@ -227,8 +218,7 @@ internal fun Modifier.pullToRefreshOrDismiss(
                 if (claimed) onEnd()
                 break
             }
-            // The bar moves with the sheet and its pull, so its own coordinates have shifted by what the last event set. Add that back:
-            // what is left is the finger's movement alone.
+            // The bar moves with the sheet, so add back the last offset to get the finger's movement alone.
             val local = change.position - lastPosition
             lastPosition = change.position
             val delta = local + Offset(0f, lastCarry)
@@ -254,9 +244,8 @@ internal fun Modifier.pullToRefreshOrDismiss(
 }
 
 /**
- * The car's charge and its range for the map bar's end, each as its own line; null where it has none yet. The same text the hero's
- * readout shows (see [chargeReadoutOf]), worked out without the readout's theme colours, so it is a plain function: the map host derives
- * every car's bar from it outside composition, and so recomposes only when the text really changes.
+ * The car's charge and range for the map bar, each a line or null; the hero readout's text without theme colours, so
+ * the host derives bars outside composition and recomposes only on real text changes.
  */
 internal fun mapChargeStats(state: UiState, v: Vehicle, metric: Boolean): Pair<String?, String?> {
     val status = state.statusFor(v)

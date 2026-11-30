@@ -21,9 +21,8 @@ import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.RevealText
 
 /**
- * A full-screen dialog with a title and a Close button; [content] is the body, below the title row. Every full-screen sheet (the charging
- * history, the chargers nearby, the trip planner, the 3D surroundings, the car store) shares this frame, so it is written once here.
- * [edgeToEdge] lets the body run to the screen's edges (a web page); the title row keeps its margins either way.
+ * The shared full-screen dialog frame (title, Close, [content] below) for every full-screen sheet. [edgeToEdge] lets
+ * the body run to the screen edges (a web page); the title row keeps its margins.
  */
 @Composable
 internal fun FullScreenDialog(

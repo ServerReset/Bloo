@@ -83,8 +83,7 @@ class PhoneWatchSyncService : WearableListenerService() {
     private val json = BlooJson
 
     override fun onDataChanged(dataEvents: DataEventBuffer) {
-        // Sealed after a restart: nothing runs until the user signs in, and that includes a command from the watch
-        // (the credential messages below already stop here; the command path did not).
+        // Sealed after a restart: nothing runs until the user signs in, watch commands included.
         if (BootGate.isLocked(applicationContext)) return
         for (event in dataEvents) {
             if (event.type != DataEvent.TYPE_CHANGED) continue
@@ -230,14 +229,8 @@ class PhoneWatchSyncService : WearableListenerService() {
         }
 
         /**
-         * Push the current snapshot + lock config to every paired watch, now. Called from the
-         * phone app whenever it writes the snapshot so the watch stays live; a no-op (and
-         * cheap) when no watch is paired. Runs off the caller's thread via the Data Layer's own
-         * executor, so it never blocks a phone UI frame.
-         *
-         * [watchUpdateRunNumber]/[watchUpdateApkUrl]/[watchUpdateNotes] advertise a newer WATCH
-         * build for the watch to offer installing; null (the default) means "nothing to
-         * advertise" and the watch shows no update affordance.
+         * Push the current snapshot + lock config to every paired watch, off the caller's thread; a
+         * no-op with no watch. The watchUpdate* params advertise a newer watch build (null = none).
          */
         fun pushNow(
             context: Context,

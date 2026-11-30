@@ -29,9 +29,7 @@ import com.bloo.uicommon.denyTone
 import com.bloo.uicommon.container
 import com.bloo.uicommon.content
 
-/**
- * Charge pebble: collapsed shows the charge start/stop control; expand to set the charge limits.
- */
+/** Charge pebble: collapsed shows the charge start/stop control; expand to set the charge limits. */
 @Composable
 internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, state: UiState, vm: AppViewModel, modifier: Modifier) {
     val ev = status?.evStatus
@@ -47,29 +45,21 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         else -> "Not plugged in"
     }
 
-    // Separate AC (level-2) and DC (fast) limit targets, seeded from the shared
-    // DEFAULT_*_CHARGE_LIMIT_PCT until the car's real targets load. "Set" sends both values as a
-    // pair, so a wrong seed would push a value the user never chose.
+    // AC (level-2) and DC (fast) targets, seeded from the defaults until the car's load. "Set" sends both as a pair.
     var acLimit by remember(v.vin) { mutableIntStateOf(DEFAULT_AC_CHARGE_LIMIT_PCT) }
     var dcLimit by remember(v.vin) { mutableIntStateOf(DEFAULT_DC_CHARGE_LIMIT_PCT) }
-    // Seeded independently, one latch each, so a car that reports AC before DC still picks up the
-    // DC target. Canada never reports reservChargeInfos, so its pills are hidden (see
-    // Brand.capabilities.chargeLimits).
+    // One latch each, so a car reporting AC before DC still picks up DC. Canada never reports reservChargeInfos, so its
+    // pills are hidden (see Brand.capabilities.chargeLimits).
     var acSeeded by remember(v.vin) { mutableStateOf(false) }
     var dcSeeded by remember(v.vin) { mutableStateOf(false) }
-    // Keying on the VIN alone ran this exactly once, at first composition -- which is almost always
-    // before the car's status has arrived, since the pebble composes as soon as the garage does and
-    // the status fetch lands later.
+    // Not keyed on the VIN alone: that runs once at first composition, usually before the status arrives.
     val acReported = ev?.reservChargeInfos?.level(1)
     val dcReported = ev?.reservChargeInfos?.level(0)
     LaunchedEffect(v.vin, acReported, dcReported) {
         if (!acSeeded) acReported?.let { acLimit = it; acSeeded = true }
         if (!dcSeeded) dcReported?.let { dcLimit = it; dcSeeded = true }
     }
-    // Collapsing throws away limits that were dragged but never applied: re-opening the pebble
-    // shows the targets the car actually has. (The latches above only ever seed once, so without
-    // this a half-edited slider would survive a close and open and look like the car's real
-    // setting.)
+    // Collapsing discards dragged-but-unapplied limits, so reopening shows the car's real targets (the latches seed once).
     val expanded = LocalForceExpanded.current || state.isPebbleExpanded(v.vin, "charge")
     LaunchedEffect(expanded) {
         if (!expanded) {
@@ -94,10 +84,8 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         ),
     ) {
         if (running) RevealMutedText("Unavailable while the car is running.")
-        // Charge limits are EDITABLE here (see the AC/DC pills below, which replaced an earlier
-        // read-only ChargeFuelBar state). ChargeFuelBar itself only renders in a forced-open
-        // context for a brand that cannot report limits at all (Canada) -- there would otherwise be
-        // nothing to show.
+        // Limits are editable via the AC/DC pills; ChargeFuelBar renders only when forced open for a brand that cannot report
+        // limits (Canada), which otherwise has nothing to show.
         if (LocalForceExpanded.current && !v.brand.capabilities.chargeLimits) {
             ChargeFuelBar(
                 status,
@@ -107,15 +95,12 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
                 metric = LocalAppearance.current.metricDistance,
             )
         }
-        // Its own PopVisible: this row arrives/leaves live while the pebble is open -- plugging or
-        // unplugging the car doesn't require re-expanding to see it change.
+        // Its own PopVisible: the row comes and goes live as the car is plugged or unplugged.
         PopVisible(visible = plugged) {
             chargerLabel(ev?.batteryPlugin)?.let { StatusRow("Charger", it) }
         }
-        // Shown only for brands that can actually report the targets. Canada can't
-        // (reservChargeInfos is always null), so the sliders would sit on the 80/90 display
-        // defaults and "Set" would push a value the user never chose to the car -- so we hide them
-        // entirely there. See Brand.capabilities.chargeLimits.
+        // Only for brands that report targets: elsewhere the sliders sit on display defaults and "Set" would push a value the
+        // user never chose. See Brand.capabilities.chargeLimits.
         if (v.brand.capabilities.chargeLimits) {
             ChargeLimitPill(
                 label = "AC (home) limit",
@@ -139,10 +124,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
     }
 }
 
-/**
- * The energy pebble for a gas/hybrid car: fuel level + range, no charge UI. Uses the "charge" slot
- * so order/collapse state carry over.
- */
+/** The energy pebble for a gas/hybrid car: fuel and range, no charge UI. Uses the "charge" slot so order/collapse carry over. */
 @Composable
 internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
     val metric = LocalAppearance.current.metricDistance

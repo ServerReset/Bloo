@@ -30,9 +30,8 @@ import com.bloo.uicommon.LocalHaptics
 import androidx.compose.ui.unit.dp
 
 /**
- * True while the car pager is at rest (not being dragged or flung). Page content that is expensive to
- * compose, and not needed to start a swipe, waits for this before it builds -- so its cost lands after
- * the motion, not inside it. Null outside a pager (previews, tests): such content builds at once.
+ * True while the car pager is at rest. Expensive page content not needed to start a swipe waits for this, so its cost
+ * lands after the motion. Null outside a pager (previews, tests): content builds at once.
  */
 internal val LocalPagerIdle = androidx.compose.runtime.staticCompositionLocalOf<State<Boolean>?> { null }
 
@@ -40,15 +39,11 @@ internal val LocalPagerIdle = androidx.compose.runtime.staticCompositionLocalOf<
 private const val MAX_ANIMATED_HOP = 16
 
 /*
- * The garage's layout, peeled out of GarageScreen: CollapsedGaragePager is the pager of cars (and
- * Settings as one more page) that cycles forever. Each car's own layout scales with the device width
- * (one column, or two when its page is wide enough), so the pager itself never changes size.
+ * The garage's layout: CollapsedGaragePager cycles forever through the cars plus Settings. Each car's layout scales
+ * with device width, so the pager never changes size.
  */
 
-/**
- * The cycling pager of cars (a status card when there are none) with Settings as the page after the
- * last.
- */
+/** The cycling pager of cars (a status card when there are none) with Settings after the last. */
 @Composable
 internal fun CollapsedGaragePager(
     vehicles: List<Vehicle>,
@@ -76,25 +71,18 @@ internal fun CollapsedGaragePager(
     /** Expand the car at this index to full screen, or leave full screen. */
     onToggleFullScreen: (Int) -> Unit,
 ) {
-        // Settings is appended as one more ITEM to the sequence this pager cycles through (index
-        // `slots`, right after the last real page), always rendered at exactly one car-column's
-        // width (see `pageWidth` below) -- so on a wide/multi-car screen Settings is never wider
-        // than one car's column, however many share the screen with it, and SettingsScreen's own
-        // LazyColumn is a single column at any width to begin with.
+        // Settings is one more item (index `slots`), always one car-column wide, so it is never wider than a car's column.
         val total = slots + 1
         TrackRecompositions("CollapsedGaragePager")
-        // Every car's photo is decoded (and its text tone measured) before its page is swiped to, so a page never shows a
-        // placeholder where its photo is about to be.
+        // Photos are decoded (and text tone measured) before a page is reached, so it never shows a placeholder.
         PrefetchHeroPhotos(remember(state) { androidx.compose.runtime.derivedStateOf { state.value.imageUrls } })
-        // Always the car (or status card) currentIndex was already parked on: this pager opens
-        // there, never on the Settings page at the end of it.
+        // Opens on the car (or status card) currentIndex is parked on, never on Settings.
         val initialItem = currentIndex.value.coerceIn(0, slots - 1)
         // One virtual page per real item; the real item for a page is wrap.real(page).
         val wrap = rememberWrapPager(total, initialItem)
         val pager = wrap.pager
-        // The map's top bar does NOT drive this pager's scroll. A swipe on the bar changes the current car by exactly one (see CentralMap),
-        // and the pager travels one page to follow it, through currentIndex like any other car change. Driving the scroll from the finger
-        // as well let the pager settle on its own pages mid-drag, and those settles changed the car again: one flick moved two or three.
+        // The map's top bar does not drive this scroll: a bar swipe changes the car by one and the pager follows via
+        // currentIndex. Driving it from the finger too let mid-drag settles change the car again.
         // Frames while a page is being swiped are their own line in the performance report.
         LaunchedEffect(pager) {
             snapshotFlow { pager.isScrollInProgress }.collect { if (it) PerfMonitor.scope("garage-swipe", 1_200) }
@@ -103,8 +91,7 @@ internal fun CollapsedGaragePager(
         val aurora = LocalAuroraReactions.current
         LaunchedEffect(pager, aurora) {
             if (aurora == null) return@LaunchedEffect
-            // QUANTIZED (see AuroraLeanStep): the lean repaints the whole backdrop wherever it is read,
-            // so it must not be written on every swipe frame.
+            // Quantized (see AuroraLeanStep): the lean repaints the whole backdrop, so not every swipe frame.
             var last = 0f
             snapshotFlow { pager.currentPageOffsetFraction }.collect { frac ->
                 if (kotlin.math.abs(frac - last) >= AuroraLeanStep) {
@@ -114,85 +101,62 @@ internal fun CollapsedGaragePager(
             }
         }
         fun realItem(virtualPage: Int) = wrap.real(virtualPage)
-        // Settle haptic when a car page lands (but not for the pager's very first settle, which is
-        // just the screen opening).
+        // Settle haptic when a car page lands (not on the first settle, which is the screen opening).
         val haptics = LocalHaptics.current
         val skipFirstSettle = remember { mutableStateOf(true) }
         LaunchedEffect(pager, total, perPage) {
             snapshotFlow { pager.settledPage }.collect { page ->
-                // Same fade/scale transition the expanded single-car pager above uses (see its own
-                // comment for why: the continuous offset is read only inside graphicsLayer{} below,
-                // draw-phase only).
+                // The continuous offset is read only inside graphicsLayer{} below (draw phase only).
                 val real = realItem(page)
-                // Settings or the zero-car status slot is not a car selection; currentIndex keeps
-                // its car.
+                // Settings or the zero-car status slot is not a car selection; currentIndex keeps its car.
                 if (real < count) vm.selectIndex(real)
                 // A car that is charging is read again as its page settles, so its charge bar is current when it is looked at.
                 vm.refreshSelectedIfCharging()
-                // Settings counts as "on screen" if it sits in ANY of the visible columns, not just
-                // the first: on a multi-column layout the search bar expands whenever Settings is
-                // showing.
+                // Settings counts as on screen in any visible column; the search bar expands whenever it shows.
                 vm.setOnSettingsPageSlot((0 until perPage.coerceAtLeast(1)).any { realItem(page + it) == slots })
                 wrap.recenterIfNearEdge()
                 aurora?.let { it.kick.intValue += 1; it.leanX.floatValue = 0f }
                 if (skipFirstSettle.value) skipFirstSettle.value = false else haptics?.pageTurn()
             }
         }
-        // Resets the flag above the moment this pager itself leaves composition (navigating away
-        // from the garage entirely) -- without it, closing Settings-as-embedded by navigating to
-        // some OTHER screen (not a car, not standalone Settings) could leave a stale `true` behind
-        // with nothing left to correct it, since the collect{} above stops running once this
-        // composable is gone.
+        // Resets the flag when the pager leaves composition, or a stale `true` could outlive the collect{} above.
         DisposableEffect(Unit) { onDispose { vm.setOnSettingsPageSlot(false) } }
-        // The above only pushes the pager's own settles into currentIndex, never the other
-        // direction -- so an external change (a shortcut tap selecting a specific car while this
-        // pager was already composed on a different one) updated currentIndex, but the pager itself
-        // just sat there on whatever car it last settled on.
-        // Ctrl+, : travel to the Settings page at the end of the pager.
+        // External changes to currentIndex (e.g. a shortcut picking a car) are followed here, since the above only pushes
+        // the pager's own settles. Ctrl+, : travel to the Settings page at the end of the pager.
         LaunchedEffect(wrap, vm, slots) {
             vm.shortcutEvents.collect { if (it == Shortcut.Settings) wrap.animateToReal(slots) }
         }
         suspend fun snapToIndex(idx: Int) {
-            // A nearby car is travelled to (a full-screen button on the second column brings that car to the front while
-            // the page widens); only a long way off, or a car count change, jumps.
-            // Not on Garage any more (mid exit-transition to another screen, Settings included):
-            // this composition's `state` param keeps updating live even while AnimatedContent
-            // slides its ALREADY- STALE content off screen, so without this guard a snap here still
-            // visibly moves the pager underneath its own exit animation -- see the `total` effect
-            // below, which skips itself on the way out for the same reason.
+            // A nearby car is scrolled to; only a long way off, or a car-count change, jumps.
+            // Not on Garage any more (mid exit-transition): `state` keeps updating while the stale content slides off, so a snap
+            // here would visibly move the pager under its exit (the `total` effect skips itself likewise).
             if (state.value.screen != Screen.Garage) return
             val target = idx.coerceIn(0, slots - 1)
             val hop = kotlin.math.abs(wrapPageToward(pager.currentPage, pager.pageCount, total, target) - pager.currentPage)
             if (hop in 1..MAX_ANIMATED_HOP) wrap.animateToReal(target) else wrap.snapToReal(target)
         }
         LaunchedEffect(Unit) {
-            // Followed in an effect, not as a key: the pager's own settles change it every swipe, and as a
-            // composition read that recomposed the pager and every composed page each time.
+            // Followed in an effect, not as a key: as a composition read it recomposed the pager and every page each swipe.
             currentIndex.drop(1).collect { idx -> snapToIndex(idx) }
         }
-        // A car-count change shifts wrap's modulo divisor and could reshuffle the shown car; snap
-        // back to currentIndex. Skips its first firing and the exit transition, like the
-        // currentIndex effect.
+        // A car-count change shifts wrap's modulo and could reshuffle the shown car, so snap back to currentIndex. Skips its
+        // first firing and the exit transition.
         val skipFirstTotalSnap = remember { mutableStateOf(true) }
         LaunchedEffect(total) {
             if (skipFirstTotalSnap.value) { skipFirstTotalSnap.value = false; return@LaunchedEffect }
             if (state.value.screen != Screen.Garage) return@LaunchedEffect
             wrap.snapToReal(currentIndex.value.coerceIn(0, slots - 1))
         }
-        // The pixel width of ONE item's page -- viewport width divided by perPage, so `perPage`
-        // of them sit side by side at rest.
+        // The pixel width of one item's page: viewport width / perPage.
         var boxWidthPx by remember { mutableIntStateOf(windowWidthPx) }
         val pagerIdle = remember(pager) { androidx.compose.runtime.derivedStateOf { !pager.isScrollInProgress } }
         androidx.compose.runtime.CompositionLocalProvider(LocalPagerIdle provides pagerIdle) {
         Box(Modifier.fillMaxSize()) {
             val density = LocalDensity.current
-            // One column's width, per frame and only in the measure phase: eased between the starting layout's and the final one's
-            // (see ColumnMotion), so a car opening to full screen or closing from it keeps its blocks' size instead of shrinking and
-            // swelling on the way. Read nowhere in composition, so the animation never recomposes the car.
+            // One column's width, eased per frame in the measure phase only (see ColumnMotion), so going full screen keeps blocks'
+            // size and never recomposes the car.
             val columnWidthOf: () -> androidx.compose.ui.unit.Dp = remember(blockWidthDp) { { blockWidthDp().dp } }
-            // One column per car, `perPage` of them side by side: a car never grows to swallow the
-            // pager any more -- the layout INSIDE the page scales (one column or two) with the
-            // device width instead.
+            // One column per car, `perPage` side by side; the layout inside the page scales with device width.
             val columnPageSize = remember(perPageAnim) {
                 object : androidx.compose.foundation.pager.PageSize {
                     // Read in the pager's measure, so easing the car count re-measures the pages and nothing recomposes.
@@ -206,44 +170,32 @@ internal fun CollapsedGaragePager(
                     .onSizeChanged { boxWidthPx = it.width },
                 userScrollEnabled = true,
                 pageSize = columnPageSize,
-                // Never a flat 1: perPage + 2*beyond pages are composed at once, and if that
-                // exceeds `total` two virtual pages resolve to the same real item (e.g. Settings
-                // mounted twice) and corrupt its state, crashing.
+                // Never a flat 1: if perPage + 2*beyond exceeds `total`, two virtual pages resolve to the same real item (Settings
+                // mounted twice) and crash.
                 beyondViewportPageCount = ((total - maxPerPage) / 2).coerceIn(0, 1),
-                // Raw page index as key, never the modulo item: duplicate keys crash ("Key already
-                // used").
+                // Raw page index as key, never the modulo item: duplicate keys crash ("Key already used").
                 key = { page -> page },
             ) { page ->
                 val real = realItem(page)
                 Box(
                     Modifier.fillMaxSize()
-                        // The app's page-turn, gentler than the deck's: a car leans away and fades
-                        // as it leaves the centre. Read in the draw phase, so a drag never
-                        // recomposes the page.
+                        // A car leans away and fades as it leaves the centre; read in draw, so a drag never recomposes the page.
                         .pageTurn(
                             offset = { pageOffsetFraction(pager.currentPage, page, pager.currentPageOffsetFraction) },
-                            // Full strength for every layout now: the offset is the FRACTIONAL
-                            // distance, so a fully visible neighbour rests flat instead of leaning.
+                            // The offset is the fractional distance, so a fully visible neighbour rests flat.
                             strength = 0.75f,
                         ),
                 ) {
                     if (real == slots) {
-                        // The folded-in Settings item, always the last one -- it's a page in this
-                        // pager, not a route, so its own LazyColumn is already a single column at
-                        // this page's width (one car-column) regardless of how wide the screen
-                        // sharing it is.
+                        // The folded-in Settings item, always last: a page, not a route, one car-column wide.
                         SettingsScreen(vm)
                     } else if (count == 0) {
                         // No cars: the status card takes the one other slot (Guard.kt).
                         GarageStatusCard(state, vm, hazeState = hazeState)
                     } else {
-                        // One car experience, whatever the device: it reflows to two columns (hero
-                        // beside its pebbles, hot seat and all) when its page is wide enough, and to
-                        // one column when it is not. No expand button, no second screen.
-                        // In the grid this card's hero swaps its own expand chevron for the
-                        // full-screen button -- the one thing worth opening once several cars share
-                        // the window; on a single column there is nothing to open, so it is absent.
-                        // Remembered on what it depends on, so the car page sees the same instance and can skip when nothing it shows changed.
+                        // The car reflows to two columns when its page is wide enough. In the grid its hero swaps the expand chevron for the
+                        // full-screen button; on a single column there is nothing to open.
+                        // Remembered on its inputs, so the car page sees the same instance and can skip.
                         val heroAction = remember(multiColumn, fullScreen, real, onToggleFullScreen) {
                             if (multiColumn || fullScreen) {
                                 PebbleHeaderAction(
@@ -259,11 +211,8 @@ internal fun CollapsedGaragePager(
                         }
                         ExpandedCar(
                             vehicles[real], state, vm,
-                            // ONE COLUMN's width, not the page's. ExpandedCar derives the reflow's block
-                            // width from this by subtracting the gutters -- so the whole page width made
-                            // each block full-width, the two could not sit side by side, and the pebble
-                            // column landed off-screen. A single car expanded to full screen showed a
-                            // stretched hero with the pebbles stacked under it.
+                            // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
+                            // column off screen.
                             pageColumnWidth = columnWidthOf,
                             expandedT = expandedT,
                             hazeState = hazeState,

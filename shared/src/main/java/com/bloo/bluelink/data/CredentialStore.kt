@@ -13,11 +13,7 @@ data class Credentials(
     override fun toString(): String = "Credentials(brand=$brand, email=<redacted>, password=<redacted>, pin=<redacted>)"
 }
 
-/**
- * Sign-in credentials and car service PINs, kept in the encrypted [SecureVault.secrets] vault
- * (AES-256-GCM, Keystore-backed, behind the phone's own unlock) -- one set per brand, so multiple
- * accounts can be remembered and re-authenticated after a token expires.
- */
+/** Sign-in credentials and service PINs per brand, in the encrypted [SecureVault.secrets] vault, for re-auth after expiry. */
 class CredentialStore(context: Context) {
     private val appContext: Context = context.applicationContext
 
@@ -27,11 +23,7 @@ class CredentialStore(context: Context) {
     /** True while the sign-in secrets are locked until the device is unlocked: no saved account can be read or written. */
     val secretsLocked: Boolean get() = secrets.locked
 
-    /**
-     * Called from the startup warm-up thread in BlooApplication, which starts well over a second
-     * before the cold-start auto-login first touches credentials: opening the vault (Keystore) and
-     * the one-time import otherwise land on the critical path.
-     */
+    /** Called from the startup warm-up thread, so opening the vault isn't on the cold-start critical path. */
     fun warmUp() {
         // Sealed after a restart (see BootGate): the list would come back empty and be cached as such.
         if (!BootGate.isLocked(appContext) && !secrets.locked) runCatching { cachedAccounts = loadAllUncached() }
@@ -51,11 +43,7 @@ class CredentialStore(context: Context) {
         cachedAccounts = null
     }
 
-    /**
-     * Loads the stored credentials for one [brand]. Returns null if any of the three required
-     * fields (email/password/pin) is missing, treating a partially-written or never-saved account
-     * as "not logged in" rather than returning a broken [Credentials] with blank fields.
-     */
+    /** The stored credentials for [brand], or null if any field is missing. */
     fun load(brand: Brand): Credentials? {
         val b = brand.name
         val email = secrets.getString("${b}_email") ?: return null
@@ -93,11 +81,7 @@ class CredentialStore(context: Context) {
         cachedAccounts = null
     }
 
-    /**
-     * The sign-in step after a restart: whether [email] and [password] (and the service [pin]) match
-     * a stored account of [brand]. Reads past the vault's post-restart seal, so it is the only way
-     * to get a yes/no out of a sealed vault; it returns nothing else.
-     */
+    /** Post-restart sign-in check: whether the typed values match the stored account. Reads past the seal; returns only yes/no. */
     fun matchesStoredAccount(brand: Brand, email: String, password: String, pin: String): Boolean {
         val b = brand.name
         fun same(a: String?, typed: String, ignoreCase: Boolean = false): Boolean {
@@ -115,7 +99,7 @@ class CredentialStore(context: Context) {
         secrets.getString(KEY_BRANDS)?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
     internal companion object {
-        // Holds the comma-joined brand names ("HYUNDAI,KIA") that currently have credentials saved.
+        // Comma-joined brand names with saved credentials ("HYUNDAI,KIA").
         const val KEY_BRANDS = "brands"
         // The old PIN records (the phone's and the watch's) and their lockout counters: kept only so vaultFor can remove them.
         private const val KEY_PIN_RECORD = "app_pin_record"
@@ -132,18 +116,14 @@ class CredentialStore(context: Context) {
         private const val KEY_MOVED = "credentials_moved"
         private const val LEGACY_PREFS = "bloo_credentials"
 
-        /**
-         * Process-wide cache of the decrypted account list, populated by [warmUp] and invalidated
-         * by every write, so the read-only cold-start load is a plain cache hit.
-         */
+        /** Process-wide cache of the decrypted accounts, filled by [warmUp] and cleared by every write. */
         @Volatile
         private var cachedAccounts: List<Credentials>? = null
 
         /** The vault, with the one-time import of the old EncryptedSharedPreferences file done. */
         fun vaultFor(context: Context): SecureVault {
             val vault = SecureVault.of(context)
-            // Read past the seal: sealed after a restart, the marker reads as missing, and the import used to rewrite the vault on
-            // every call. Only a vault that is open (or new) is imported into.
+            // Read past the seal (sealed, the marker reads as missing); only an open or new vault is imported into.
             if (vault.getStringUnsealed(KEY_IMPORTED) == null && !vault.locked) synchronized(this) {
                 if (vault.getStringUnsealed(KEY_IMPORTED) == null) importLegacy(context, vault)
             }
@@ -152,10 +132,7 @@ class CredentialStore(context: Context) {
             return vault
         }
 
-        /**
-         * The sign-in secrets' vault, with the one-time move of the credentials out of the device vault done. The move waits for the
-         * device unlock, and reads past the seal, so a sealed or locked vault is never mistaken for an empty one.
-         */
+        /** The secrets vault, after the one-time move from the device vault (which waits for unlock, so locked never reads as empty). */
         fun secretsFor(context: Context): SecureVault {
             val secrets = SecureVault.secrets(context)
             if (secrets.getString(KEY_MOVED) == null && !secrets.locked) synchronized(this) {

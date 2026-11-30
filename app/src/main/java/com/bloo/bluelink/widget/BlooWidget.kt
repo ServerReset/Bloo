@@ -220,8 +220,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                     StatusChips(car, plan.maxChips)
                 }
             }
-            // The controls sit on their own layer pinned to the bottom, so they are never pushed off the widget by
-            // the readout above them (a tall, narrow widget used to lose them entirely).
+            // The controls sit on their own layer pinned to the bottom, so the readout can never push them off.
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Bottom) {
                 Actions(car, pending, armed, opts, maxActions = plan.maxActions, heightDp = plan.buttonHeightDp, gridColumns = plan.gridColumns)
             }
@@ -418,8 +417,7 @@ internal fun ActionButton(
         CarAction.FLASH_LIGHTS -> R.drawable.ic_widget_flash
         else -> R.drawable.ic_widget_bolt
     }
-    // What a tap will DO, in the app's own words (a screen reader hears this, and "Climate" alone said nothing about whether
-    // it starts or stops it).
+    // What a tap will DO, in the app's own words, for a screen reader ("Climate" alone doesn't say start or stop).
     val spoken = when (action) {
         CarAction.TOGGLE_LOCK -> if (locked) "Unlock" else "Lock"
         CarAction.TOGGLE_CLIMATE -> if (active) CarLabels.STOP_CLIMATE else CarLabels.START_CLIMATE
@@ -427,8 +425,7 @@ internal fun ActionButton(
         CarAction.FLASH_LIGHTS -> CarLabels.FLASH_LIGHTS
         else -> action
     }
-    // Armed is the pending UNLOCK: only the lock button is waiting on it. (It used to colour every button, so tapping
-    // Unlock lit Climate, Charge and Flash too.)
+    // Armed is the pending UNLOCK: only the lock button is waiting on it.
     val armedHere = armed && action == CarAction.TOGGLE_LOCK
     val text = when {
         busy -> "..."

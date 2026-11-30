@@ -33,10 +33,8 @@ import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.content
 
 /**
- * The app's one floating-glass surface: a Haze backdrop blur of [hazeState] (when given and
- * [canBlurBackdrops] allows: API 31+, battery saver off) under a neutral [tint], inside the shared
- * [dropShadow]/[appGlassRim] edge treatment. [modifier] carries size, position and interaction like
- * a plain `Box`.
+ * The app's one floating-glass surface: a Haze blur of [hazeState] (API 31+, battery saver off) under a neutral
+ * [tint], inside the shared shadow/rim edge. [modifier] works as on a plain `Box`.
  */
 @Composable
 internal fun GlassSurface(
@@ -51,29 +49,22 @@ internal fun GlassSurface(
     contentAlignment: Alignment = Alignment.Center,
     /** See [glassEdge]; false for a glass panel nested inside an already-elevated card. */
     shadow: Boolean = true,
-    /**
-     * Floating elements want it; nested panels and large cards want the flat blur, so it follows
-     * [shadow] by default.
-     */
+    /** Liquid refraction for floating elements; nested panels and large cards want the flat blur. */
     liquid: Boolean = !LocalPowerPolicy.current.lean,
     /**
-     * A plain, small-radius blur instead of the liquid refraction. For the many SMALL surfaces (the
-     * status chips on every car): the refraction's bend is invisible at that size, but it costs a
-     * displacement + chromatic pass on top of the blur -- and these are the most numerous glass
-     * nodes on screen, so it is the one place the cheap path is worth more than the look.
+     * A plain small-radius blur instead of refraction, for the many small surfaces (status chips): the bend is invisible
+     * at that size but costs extra passes on the most numerous glass nodes.
      */
     cheap: Boolean = LocalPowerPolicy.current.lean,
     /** Bare glass (see [appGlassEffect]): the caller passes a transparent [tint] too. */
     clear: Boolean = false,
     content: @Composable () -> Unit = {},
 ) {
-    // blurCapable, not canBlurBackdrops: the pause while the garage moves is honoured in draw (below), so a swipe starting or ending
-    // neither recomposes this surface nor tears down and rebuilds its blur.
+    // blurCapable, not canBlurBackdrops: the swipe pause is honoured in draw, so a swipe neither recomposes nor rebuilds the blur.
     val canBlur = hazeState != null && blurCapable()
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
-    // Whether any of this surface is on screen, from its own place in the window: no column or page arithmetic, so every layout (multi-column,
-    // pagers, sheets) is judged the same way. A surface wholly off the window draws no blur, which nobody can see; it changes only when the
-    // surface crosses the window's edge, so it does not recompose on every move. The margin keeps the blur on a little past the edge.
+    // Whether any of the surface is on screen, from its window position, so every layout is judged alike. Off-window
+    // surfaces draw no blur; it changes only at the edge, with a margin, so moves do not recompose.
     val windowSize = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val marginPx = with(density) { 32.dp.toPx() }
@@ -96,8 +87,7 @@ internal fun GlassSurface(
                             interactionSource = interaction,
                             indication = ripple(),
                             onClickLabel = contentDescription,
-                            // A button, and named: an icon-only glass button (refresh, back) had no accessible name at
-                            // all -- the label above was only the verb in "double tap to ...", on an unnamed node.
+                            // A button, and named: an icon-only glass button otherwise had no accessible name.
                             role = androidx.compose.ui.semantics.Role.Button,
                             onClick = onClick,
                         )
@@ -115,8 +105,7 @@ internal fun GlassSurface(
             ),
         contentAlignment = contentAlignment,
     ) {
-        // The blur, under the tint. Kept attached while the garage moves and only not DRAWN then (a draw-phase read of the pause), so
-        // the glass goes clear for the moment of a swipe, with its tint still on, and is back on the settle frame without being rebuilt.
+        // Kept attached while the garage moves and only not drawn (a draw-phase read), so it returns on settle without a rebuild.
         if (canBlur && inView) {
             Box(
                 Modifier.matchParentSize().clip(shape)

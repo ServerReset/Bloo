@@ -7,15 +7,10 @@ import com.bloo.bluelink.data.SettingsStore
 import com.bloo.uicommon.BlooSlider
 import kotlin.math.roundToInt
 
-/**
- * How clear the liquid glass is, from heavily frosted (an opaque, soft backing) to nearly clear
- * (the refraction shows almost undiluted). One slider shared by the Display card and Settings
- * search.
- */
+/** How clear the liquid glass is, frosted to nearly clear; one slider shared by the Display card and Settings search. */
 @Composable
 internal fun GlassClaritySlider(appearance: SettingsStore.Appearance, vm: AppViewModel) {
-    // The last, Ultra, turns every glass effect up past maximum on EVERY surface; the rest set how
-    // transparent the floating glass is.
+    // The last stop, Ultra, turns every glass effect past maximum everywhere; the rest set floating-glass transparency.
     BlooSlider(
         label = "Glass",
         value = (if (appearance.ultraGlass) GlassStops.lastIndex else nearestGlassStop(appearance.glassClarity)).toFloat(),

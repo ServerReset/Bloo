@@ -9,18 +9,13 @@ import kotlin.math.roundToInt
 @Serializable
 data class ClimateChoice(val ambientF: Int, val targetF: Int)
 
-/**
- * How the person felt about the plan at a given outside temperature: [deltaF] degrees warmer (positive) or cooler (negative) than the plan
- * was, or 0 for "that was right". Taken from the feel slider when a start is submitted, and from a plain start (which counts as right).
- */
+/** Feel answer at an outside temperature: [deltaF] warmer (+) or cooler (-) than the plan; a plain start counts as 0. */
 @Serializable
 data class ClimateFeedback(val ambientF: Int, val deltaF: Int)
 
 /**
- * What smart climate has learned about one car, in a few numbers: how many °F the person wants it warmer (+) or cooler (-) than the plan,
- * for each kind of day (heating, cooling, comfortable), and how many answers went in. Learning keys on the outside temperature each answer
- * was given at, which every device records the same way, so the numbers mean the same wherever they are read. Kept as one short string in
- * the synced settings, so every device has the same model.
+ * What smart climate has learned for a car: the °F shift wanted per kind of day, and how many answers went in. Keyed on
+ * outside temperature, so it means the same on every device; synced as one short string.
  */
 data class ClimateModel(val heat: Double = 0.0, val cool: Double = 0.0, val hold: Double = 0.0, val seen: Int = 0)
 
@@ -90,11 +85,8 @@ private const val WINDY_KPH = 25.0
 private const val TREND_F = 5
 
 /**
- * Smart climate's target from the weather where the car is parked. The base is the comfortable cabin temperature for the feels-like
- * outside ([smartClimateTargetF]); the weather then nudges it the way a person would adjust: a humid hot day wants a little more cooling,
- * wind takes warmth away on a cold day, night on a hot day wants a little cooler for sleep, and the next few hours get ahead of a rise or a
- * fall. The person's own past choices at a similar outside temperature pull it toward what they usually set. Every nudge is named in
- * [SmartClimatePlan.reasons], so the target is never a mystery.
+ * Smart climate's target: [smartClimateTargetF] for the feels-like temperature, nudged by humidity, wind, night and the
+ * coming hours, then pulled toward the person's past choices and feedback. Every nudge is named in [SmartClimatePlan.reasons].
  */
 fun smartClimatePlan(
     w: Weather,
@@ -154,8 +146,7 @@ fun smartClimatePlan(
         target = (model * 0.4 + typical * 0.6).roundToInt()
         reasons += "You usually set ${degLabel(typical.toString(), fahrenheit)} around here"
     }
-    // What the person said about the plan: the learned numbers for this kind of day when there are any, otherwise the average of the
-    // recent answers at a similar outside temperature.
+    // Feedback: the learned model when it has any, else the average of recent answers at a similar temperature.
     val ambient = ambientFahrenheit(w.tempC)
     val shift: Int? = if (learned != null && learned.seen > 0) {
         learned.biasFor(ambient)
@@ -185,10 +176,7 @@ fun decodeClimateChoices(text: String): List<ClimateChoice> =
         ClimateChoice(ambient, target)
     }
 
-/**
- * The hand-set climate choices kept for each car, on the device. Plain shared preferences, so the phone can read them where it draws
- * the smart row without waiting on a coroutine.
- */
+/** Per-car hand-set climate choices in plain shared preferences, readable without a coroutine. */
 object ClimateChoices {
     private const val PREFS = "climate_choices"
     private const val FEEL_PREFS = "climate_feedback"

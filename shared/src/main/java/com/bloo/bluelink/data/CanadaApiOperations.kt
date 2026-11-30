@@ -14,14 +14,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 /** The Canada API's status parsing and climate command, as extensions of [CanadaApi], kept out of the class so it stays readable. */
 
-/**
- * Maps `result.status` onto the shared [VehicleStatus] model. Field names
- * here match [VehicleStatus]'s own almost exactly (both ultimately trace
- * back to the same community reverse-engineering lineage), so this walks
- * the tree directly rather than via kotlinx.serialization decode, keeping
- * the same defensive per-field null handling as [KiaUsaApi.parseStatus]
- * for the fields whose shape does differ (evStatus.drvDistance/remainTime2).
- */
+/** Maps `result.status` onto [VehicleStatus] by walking the tree, with per-field null handling for the fields whose shape differs. */
 internal fun CanadaApi.parseStatus(vs: JsonObject, modelYear: Int?): VehicleStatus {
     val ev = vs["evStatus"] as? JsonObject
     if (ev != null && ev["batteryCharge"].flag() == true) logChargingPowerFieldsOnce("Canada", ev)
@@ -30,9 +23,7 @@ internal fun CanadaApi.parseStatus(vs: JsonObject, modelYear: Int?): VehicleStat
         batteryStatus = ev["batteryStatus"].int(),
         batteryPlugin = (ev["batteryPlugin"] ?: vs["batteryPlugin"]).int(),
         drvDistance = electricRange(
-            // `ev` FIRST, falling back to the top-level status object -- the same shape `batteryPlugin` three lines above already uses,
-            // and for the same reason: CA puts some EV fields under evStatus and some beside it. This read was top-level ONLY, so
-            // EvStatus.drvDistance was always empty for a Canadian EV and every surface that shows electric range fell back to nothing.
+            // evStatus first, then top level: CA puts some EV fields under evStatus and some beside it.
             ev.path("drvDistance", "0", "rangeByFuel", "totalAvailableRange")
                 ?: ev.path("drvDistance", "0", "rangeByFuel", "evModeRange")
                 ?: vs.path("drvDistance", "0", "rangeByFuel", "totalAvailableRange")
@@ -44,23 +35,9 @@ internal fun CanadaApi.parseStatus(vs: JsonObject, modelYear: Int?): VehicleStat
             etc1 = ev.path("remainTime2", "etc1", "value").dbl(),
             etc3 = ev.path("remainTime2", "etc3", "value").dbl(),
         ),
-        // KNOWN GAP: reservChargeInfos (the AC/DC charge-LIMIT targets) is left null for
-        // Canada. Because of that, the UI now hides the editable charge-limit controls on
-        // CA cars (Brand.capabilities.chargeLimits is off) rather than show sliders seeded
-        // from the 80/90 defaults, and every reading surface self-hides on the null too. So
-        // this is currently a graceful "feature absent", not a broken control -- but the
-        // underlying data is still missing. The CA status body (rltmvhclsts / lstvhclsts)
-        // does NOT carry the targets inline, unlike KiaUsaApi, which merges them from a
-        // separate read (evc/gts, see KiaUsaApi.chargeTargets). The CA read counterpart is
-        // believed to be evc/selsoc (the community myUVO/CA client's _get_charge_limits;
-        // note the CA write side already here, setChargeTargets -> evc/setsoc, uses field
-        // "level" not Kia's "targetSOClevel"). That endpoint's exact shape can't be
-        // confirmed from this repo (no CA fixtures, CI can't hit the network), so it is
-        // deliberately NOT added on inference -- doing so would ship an unverified API
-        // contract. To re-enable the controls: confirm evc/selsoc's response against a real
-        // CA account, merge it in status() with the same runCatching best-effort wrapper
-        // KiaUsaApi uses (a bad path then degrades to today's behaviour), and flip
-        // Brand.capabilities.chargeLimits back on.
+        // KNOWN GAP: reservChargeInfos (charge-limit targets) stays null for Canada; the status body doesn't carry them,
+        // so limits are set-only. The read is believed to be evc/selsoc (community CA client's _get_charge_limits) but is
+        // unverified; confirm it against a real account, merge it best-effort in status(), then enable reading.
     )
     return VehicleStatus(
         doorLock = vs["doorLock"].flag(),
@@ -85,23 +62,11 @@ internal fun CanadaApi.parseStatus(vs: JsonObject, modelYear: Int?): VehicleStat
                 tirePressureLampRR = it["tirePressureLampRR"].int(),
             )
         },
-        // Canada reports distance in km (the CA app has no imperial option),
-        // but the rest of Bloo treats every Dte/RangeByFuel value as miles
-        // internally, converting to km only at display time based on the
-        // user's own unit preference (see formatDistance) -- so this needs
-        // to be normalized to miles right here at the parse boundary, or a
-        // metric-mode user sees the km figure re-multiplied by 1.609 on top
-        // of an already-km number (reported by a user: Bluelink said 263 km,
-        // Bloo showed 423 km -- 263 * 1.609 ≈ 423).
+        // Canada reports km; the app holds miles internally, so convert here or km gets multiplied twice.
         dte = (vs["dte"] as? JsonObject)?.let { Dte(it["value"].dbl()?.kmToMi(), it["unit"].int()) },
         airTemp = (vs["airTemp"] as? JsonObject)?.let {
             val unit = it["unit"].int()
-            // The CA backend reports the climate setpoint in the same hex-"H" Celsius-index encoding
-            // it accepts ([tempToHex]), so decode it back to a plain Celsius number here, keeping unit 0:
-            // every consumer passes the unit to degLabel, which keeps a Celsius value's half degree when
-            // it is shown in Celsius. (Decoded to °F with unit 1, a car at 22.5°C came back through
-            // °F as 72.5 and was shown to a Celsius user as 23°C.) A plain number on unit 0 is
-            // already a Celsius reading and passes through.
+            // The setpoint comes hex-"H" encoded ([tempToHex]); decode to Celsius and keep unit 0, so degLabel keeps the half degree.
             TempValue(hexTempToC(it["value"]?.str(), unit, modelYear), unit)
         },
         battery = (vs["battery"] as? JsonObject)?.let { Battery12V(batSoc = it["batSoc"].int()) },
@@ -124,9 +89,7 @@ internal fun CanadaApi.parseStatus(vs: JsonObject, modelYear: Int?): VehicleStat
     )
 }
 
-/** Start climate / remote start. Temperature comes in as Fahrenheit
- *  ([ClimateRequest.tempF], the shared UI's unit) and is converted to the
- *  nearest Celsius half-degree, then hex-encoded - see [tempToHex]. */
+/** Start climate / remote start; [ClimateRequest.tempF] is hex-encoded as the nearest Celsius half-degree ([tempToHex]). */
 suspend fun CanadaApi.startClimate(
     session: CanadaSession, v: CanadaVehicleSummary, pAuth: String, req: ClimateRequest,
 ) = withContext(Dispatchers.IO) {
@@ -136,9 +99,7 @@ suspend fun CanadaApi.startClimate(
     fun climateFields() = buildJsonObject {
         put("airCtrl", 1)
         put(CarCommandIds.DEFROST, req.defrost)
-        // heating1 is a bundle-selector, not a plain boolean -- see BlueLinkApi's own
-        // (US/Genesis) copy of this same field for the sourced values (0/2/3/4, not a
-        // 0/1 toggle) and the real-world report that motivated the fix.
+        // heating1 is a bundle selector (0/2/3/4), not a 0/1 toggle.
         put("heating1", if (req.steeringWheelHeat.isOn) 3 else 0)
         put("igniOnDuration", req.durationMinutes)
         put("airTemp", buildJsonObject {
@@ -146,9 +107,7 @@ suspend fun CanadaApi.startClimate(
             put("unit", 0)
             put("hvacTempType", if (v.isEv) 1 else 0)
         })
-        // Best-effort heat-only scale (0 off .. 3 high) -- see class doc:
-        // the real per-seat command encoding isn't documented anywhere in
-        // the reference project this was ported from.
+        // Best-effort heat-only scale (0 off .. 3 high): the per-seat encoding is undocumented in the reference.
         if (anySeat) {
             fun cmd(level: SeatLevel) = if (level.isHeat) (level.apiValue - 5) else 0
             put("seatHeaterVentCMD", buildJsonObject {
@@ -171,10 +130,7 @@ suspend fun CanadaApi.startClimate(
     Unit
 }
 
-/** Convert a Fahrenheit setpoint to the API's zero-padded-hex-plus-"H"
- *  index encoding. Mirrors KiaUvoApiCA's get_index_into_hex_temp exactly:
- *  the nearest half-degree Celsius value's *index* into the model-year's
- *  lookup table, hex-formatted as e.g. "0AH". */
+/** °F to the API's hex index encoding ("0AH"); ported from KiaUvoApiCA get_index_into_hex_temp. */
 internal fun CanadaApi.tempToHex(tempF: Int, modelYear: Int?): String {
     val celsius = fToC(tempF.toDouble())
     val table = if ((modelYear ?: TEMP_RANGE_MODEL_YEAR) >= TEMP_RANGE_MODEL_YEAR) TEMP_RANGE_NEW else TEMP_RANGE_OLD
@@ -184,13 +140,10 @@ internal fun CanadaApi.tempToHex(tempF: Int, modelYear: Int?): String {
     return Integer.toHexString(index).padStart(2, '0').uppercase(Locale.US) + "H"
 }
 
-/** Inverse of [tempToHex]: decode the API's hex-"H" Celsius-index setpoint
- *  (e.g. "11H") back to a Celsius numeric string ("22.5", or "22" for a whole degree) for display,
- *  still in Celsius, so its unit code (0) keeps describing it. Mirrors KiaUvoApiCA's
- *  get_hex_temp_into_index guard - only `unit == 0` hex-"H" values are the
- *  encoded setpoint; anything else (a plain number, "OFF", unit != 0) is
- *  passed through untouched so [degLabel] handles it. Round-trips with
- *  tempToHex to within the table's half-degree resolution. */
+/**
+ * Inverse of [tempToHex]: "11H" to a Celsius string ("22.5"). Only unit-0 "H" values are encoded (per KiaUvoApiCA
+ * get_hex_temp_into_index); anything else passes through for [degLabel].
+ */
 internal fun CanadaApi.hexTempToC(raw: String?, unit: Int?, modelYear: Int?): String? {
     if (raw == null) return null
     if (unit != 0 || !raw.endsWith("H")) return raw

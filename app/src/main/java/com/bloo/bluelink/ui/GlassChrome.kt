@@ -31,25 +31,14 @@ import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalReduceMotion
 import androidx.compose.ui.unit.Dp
 
-/**
- * Unified glass system: every floating surface takes its tint, blur, rim and shadow from here.
- * [GlassSurface] is the floating panel, [pebbleCardEdge] the
- * opaque card edge.
- */
+/** Unified glass system: every floating surface's tint, blur, rim and shadow; [GlassSurface] is the panel, [pebbleCardEdge] the opaque card edge. */
 
-/**
- * Glass edge treatment: shadow + frosted rim. Pass [shadow] = false for glass nested inside an
- * already-elevated card, where a second full shadow reads as a smudge.
- */
+/** Glass edge: shadow plus frosted rim. [shadow] = false for glass inside an elevated card, where a second shadow smudges. */
 @Composable
 internal fun Modifier.glassEdge(shape: Shape, shadow: Boolean = true): Modifier =
     (if (shadow) this.glassDropShadow(shape) else this).glassRim(shape)
 
-/**
- * The floating-glass drop shadow, at the weight the CURRENT theme can carry. Every [GlassSurface]
- * in the app goes through here, so that one line put a heavy black silhouette under every floating
- * chip, pill, dialog, status bar, refresh circle and [FloatingIcon] in both themes.
- */
+/** The floating-glass drop shadow at the weight the current theme can carry; every [GlassSurface] goes through here. */
 @Composable
 private fun Modifier.glassDropShadow(shape: Shape): Modifier =
     if (appIsDarkTheme()) {
@@ -58,18 +47,12 @@ private fun Modifier.glassDropShadow(shape: Shape): Modifier =
         this.dropShadow(shape, color = Color.Black.copy(alpha = 0.06f), blurRadius = 8.dp, offsetY = 1.dp)
     }
 
-/**
- * Rim for glass surfaces: the shared frosted rim with Material's onSurface color. Called by
- * [glassEdge]. Separated for special cases needing just the rim.
- */
+/** The shared frosted rim in onSurface colour, called by [glassEdge]; separate for rim-only cases. */
 @Composable
 internal fun Modifier.glassRim(shape: Shape): Modifier =
     this.sharedFrostedRim(shape, MaterialTheme.colorScheme.onSurface)
 
-/**
- * The symmetric ambient halo, at the weight the current theme can carry; see
- * [com.bloo.uicommon.ambientRing]. Stacks with [glassDropShadow], so light mode uses a weaker halo.
- */
+/** The ambient halo at the theme's weight (see [com.bloo.uicommon.ambientRing]); weaker in light as it stacks with [glassDropShadow]. */
 @Composable
 fun Modifier.ambientRing(shape: Shape): Modifier =
     if (appIsDarkTheme()) {
@@ -78,26 +61,20 @@ fun Modifier.ambientRing(shape: Shape): Modifier =
         this.dropShadow(shape, color = Color.Black.copy(alpha = 0.05f), blurRadius = 6.dp, offsetY = 0.dp, offsetX = 0.dp)
     }
 
-/**
- * The standard opaque pebble/card edge: an outline always, plus a drop shadow in dark mode.
- */
+/** The standard opaque pebble/card edge: an outline always, plus a drop shadow in dark mode. */
 @Composable
 internal fun Modifier.pebbleCardEdge(shape: Shape): Modifier {
-    // [appIsDarkTheme], NOT a raw isSystemInDarkTheme() read: a user who set the app to Light while the
-    // SYSTEM is dark must get the light treatment.
+    // [appIsDarkTheme], not isSystemInDarkTheme(): the app's Light override on a dark system must get the light treatment.
     val dark = appIsDarkTheme()
-    // The outline is always on. Dark adds the drop shadow and a firmer line; light has no shadow at all and
-    // a light hairline, so a pale pebble on a pale page still has an edge without anything sticking out.
+    // Dark adds a drop shadow and firmer line; light has a hairline only, so a pale pebble still has an edge.
     return (if (dark) this.dropShadow(shape, blurRadius = 14.dp, offsetY = 5.dp) else this)
         .liquidRim(shape, dark)
 }
 
 /**
- * The liquid-glass edge: a thin line brightest where light would catch it (the top-left), fading through the
- * middle to a fainter catch at the bottom-right, plus a soft inner glow along the top lip. It is what makes a
- * frosted card read as a pane of glass lying OVER the page. The static part is drawn once per size; when the
- * phone is turned a shimmer (see [sheenBrush]) glides along the edge, over the whole pebble, and swells while the phone
- * moves; it is the edge only, two more strokes, and nothing at all under battery saver.
+ * The liquid-glass edge: a thin line brightest at the top-left, fainter at the bottom-right, plus a soft inner glow
+ * along the top lip, so a frosted card reads as glass over the page. Static part drawn once per size; turning the phone
+ * glides a shimmer ([sheenBrush]) along the edge. Nothing extra under battery saver.
  */
 @Composable
 internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()): Modifier {
@@ -128,11 +105,10 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
             // The lip is clipped to the shape's outline by drawing it as the outline's own fill.
             drawOutline(outline, lip)
             drawOutline(outline, rim, style = Stroke(line))
-            // Not while the garage moves: the sheen is lost in a swipe anyway, and drawing it there redrew every card's edge (two new
-            // brushes each) and dirtied the blur sources behind the status bar and the search bubble on every tilt sample.
+            // Not while the garage moves: the sheen is lost in a swipe, and drawing it redrew every card edge and dirtied the blur
+            // sources on every tilt sample.
             if (tilt != null) {
-                // A shimmer that lives on the edge: the rim catches the light as the phone is turned, a soft broad glow along it with a brighter core
-                // inside the glow, sliding over the whole pebble. Nothing is painted on the face; the card's own glass stays as it is.
+                // A shimmer on the edge only (a broad glow with a brighter core) sliding over the pebble; the face is untouched.
                 val centre = sheenCentre(tilt.holdX, tilt.holdY)
                 val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
                 // White on a dark pebble; on a pale one white would vanish, so the light is the theme's own colour there.
@@ -160,8 +136,8 @@ private const val SheenSlant = 0.45f
 private const val SheenReach = 0.15f
 
 /**
- * Where along the sweep the band's middle sits, 0 (left end) to 1 (right end), and a little beyond either so it leaves the pebble:
- * turning the phone about its long axis moves it most, tipping it forward or back a little. Level is the middle.
+ * Where the band's middle sits along the sweep, 0..1 and a little beyond so it leaves the pebble: mostly from turning
+ * about the long axis, a little from tipping. Level is the middle.
  */
 internal fun sheenCentre(holdX: Float, holdY: Float): Float =
     (0.5f + (holdX * 0.8f + holdY * 0.35f) * 0.65f).coerceIn(-SheenReach, 1f + SheenReach)
@@ -193,17 +169,9 @@ internal fun glintStrength(tiltX: Float, tiltY: Float): Float = (kotlin.math.hyp
 
 // ---- One floating-glass surface, everywhere -------------------------------
 
-/**
- * The two alphas every neutral glass fill shares: one for "no real blur behind this" (pre-S,
- * battery saver), a lighter one for when a real blur is doing the legibility work. Theme only
- * changes the base colour.
- */
+/** The two alphas every neutral glass fill shares: no real blur behind (pre-S, battery saver), and lighter with real blur. */
 
-/**
- * Resolves [GlassSurface]'s own fill color -- also called directly by places that can't host
- * [GlassSurface] itself because they don't own their own layout, just a `Color` parameter on a
- * platform composable or a `Modifier.background()`.
- */
+/** [GlassSurface]'s fill colour, also used directly where only a `Color` or `Modifier.background()` is available. */
 @Composable
 
 internal fun Modifier.appHazeEffect(
@@ -216,8 +184,7 @@ internal fun Modifier.appHazeEffect(
     this.hazeBlur(
         input = HazeInput.Sources(state),
         style = HazeBlurStyle {
-            // [cheap] is for surfaces there are many of at once (every card on screen): a smaller
-            // radius is a smaller blur kernel per pixel, and no grain pass at all.
+            // [cheap] for surfaces there are many of: a smaller kernel and no grain pass.
             blurRadius(if (cheap) CardBlurRadius else StandardBlurRadius)
             if (cheap) noiseFactor(0f)
             if (progressive) {
@@ -227,37 +194,26 @@ internal fun Modifier.appHazeEffect(
                 )
             }
         },
-        // Pinned, not Adaptive: the adaptive mode re-picks the sample resolution as the card moves, so
-        // it can change at the start and end of every swipe (a layer re-allocation and a visible
-        // re-sample). Cards blur a soft backdrop by 20dp, where half resolution looks the same.
+        // Pinned, not Adaptive: adaptive re-picks sample resolution as the card moves (re-allocation, visible re-sample).
+        // Half resolution looks the same on a soft 20dp blur.
         performanceMode = if (cheap) HazePerformanceMode.Performance else HazePerformanceMode.Balanced,
     )
 
+/** The blurred-background source every card sits on: the app's gradient and aurora, marked as a Haze source in Screens. */
 /**
- * The blurred-background source every card sits on: the app's gradient and aurora, marked as a Haze
- * source in Screens.
- */
-/**
- * True while a pebble is lifted, dragged or in flight. A backdrop blur does not follow a scaled,
- * translated layer (the gradient behind it smears), so a floating pebble wears the flat fill and
- * goes back to glass when it is put down.
+ * True while a pebble is lifted, dragged or in flight: a backdrop blur smears under a moving layer, so a floating
+ * pebble wears the flat fill until put down.
  */
 internal val LocalPebbleFloating = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 internal val LocalBackdropHaze = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
 
-/**
- * Tint kept by a glass card over the blur: enough to read text on, little enough to look frosted.
- */
+/** Tint kept by a glass card over the blur: enough to read text on, little enough to look frosted. */
 private const val GlassCardTintAlpha = 0.34f
 
 /**
- * The one glass-sheen brush: light from the top-left fading across, so a surface reads as glass
- * rather than a flat tint. [glassSheen] lays it behind a surface; the locked-control frost draws the
- * same brush directly, on top of the controls it clouds.
- *
- * ONE shared instance: the gradient is immutable and identical every time, and every glass card asks
- * for it on every composition -- so building a fresh brush each call was pure per-card allocation.
+ * The one glass-sheen brush: light from the top-left fading across. [glassSheen] lays it behind a surface; the
+ * locked-control frost draws it on top. One shared immutable instance, so no per-card allocation.
  */
 private val GlassSheen = Brush.linearGradient(
     0f to Color.White.copy(alpha = 0.09f),
@@ -271,27 +227,18 @@ internal fun glassSheenBrush(): Brush = GlassSheen
 internal fun Modifier.glassSheen(): Modifier = this.background(glassSheenBrush())
 
 /**
- * A pebble card's glass fill as the first child of the card, instead of a modifier on it: the same
- * look as the old modifier-based glassCardFill, but the blur layer is skipped while the pager moves. A moving card makes
- * Haze re-capture and re-blur its backdrop every frame (about twenty cards per swipe on a large
- * screen), and over a soft backdrop the unblurred frame is indistinguishable, so the blur simply is
- * not drawn until the page stops. The gate sits OUTSIDE the Haze node on a sibling layer, so the
- * card's own content always draws.
+ * A pebble card's glass fill as the card's first child. The blur is skipped while the pager moves (re-blurring ~20
+ * cards per frame for no visible gain); the gate sits on a sibling layer, so the card's content always draws.
  */
 @Composable
 internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
     val floating = LocalPebbleFloating.current
-    // A pebble in the air is scaled and translated, and a backdrop blur does not follow a moving
-    // layer cleanly (it smears), so while lifted it wears a flat fill instead -- but a genuinely
-    // TRANSPARENT one, so it still reads as glass rather than a solid card.
+    // A lifted pebble is scaled and moved and a blur smears under it, so it wears a flat but transparent fill.
     val haze = LocalBackdropHaze.current.takeUnless { floating }
     val ultra = LocalAppearance.current.ultraGlass
     if (haze != null && blurCapable()) {
-        // No backdrop blur under a card. What is behind every card is the aurora alone (see AuroraBackground: a few radial gradients,
-        // each about half the screen across), and a 20dp blur of something that smooth gives back the same picture, so each card paid a
-        // full capture-and-blur pass, on every frame it moved and on every aurora tick, for no visible change. The veil over the aurora is
-        // the frosted look.
-        // The veil and sheen are plain draws and stay on while moving.
+        // No backdrop blur under a card: the aurora behind is already smooth, so a 20dp blur looks identical at full cost.
+        // The veil over it is the frosted look; veil and sheen are plain draws and stay on while moving.
         Box(
             Modifier
                 .matchParentSize()
@@ -308,19 +255,13 @@ internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
     }
 }
 
-/**
- * The radius every glass surface blurs its backdrop by (Haze 2.0 defaults to 20dp; this matches the
- * tuned look).
- */
+/** The radius every glass surface blurs its backdrop by (Haze 2.0's 20dp default). */
 private val StandardBlurRadius = 20.dp
 
 /** The blur radius cards use; see [appHazeEffect]'s `cheap`. */
 private val CardBlurRadius = 22.dp
 
-/**
- * A drop shadow at the weight the current theme can carry: full strength in dark, a soft contact
- * shadow in light (a heavy black one on a pale surface reads as a smudge).
- */
+/** A drop shadow at the theme's weight: full in dark, a soft contact shadow in light (heavy black on pale smudges). */
 @Composable
 internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = 14.dp, offsetY: Dp = 4.dp): Modifier = this.dropShadow(
     shape,

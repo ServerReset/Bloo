@@ -83,10 +83,7 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.lowPowerAwareSpring
 import androidx.compose.ui.semantics.Role
 
-/**
- * One entry in the full-screen map's bottom toolbar -- an icon, a label and an action, nothing
- * else.
- */
+/** One entry in the full-screen map's bottom toolbar: an icon, a label and an action. */
 internal data class MapFeature(
     val icon: ImageVector,
     val label: String,
@@ -95,9 +92,8 @@ internal data class MapFeature(
 )
 
 /**
- * The part of the layer's space the map may show, top and bottom, in the layer's own coordinates: between the status bar and the search bar
- * when closed, and the whole layer as the map opens (by [t], 0 closed to 1 open). [root] is the layer's place on screen, or null before it
- * is known, when the whole layer is taken.
+ * The band the map may show, in layer coordinates: between status and search bars when closed, the whole layer as it
+ * opens (by [t]). [root] is the layer's place on screen, or null (whole layer) before it is known.
  */
 private fun visibleBand(root: Offset?, windowH: Float, statusTop: Float, searchClear: Float, t: Float): Pair<Float, Float> {
     val ry = root?.y ?: 0f
@@ -144,10 +140,7 @@ internal fun ExpandableMapLayer(
     refreshing: Boolean = false,
     /** Asks for the phone's location so its dot can be drawn; see [DeviceLocationRequest]. */
     deviceRequest: DeviceLocationRequest? = null,
-    /**
-     * The status bar's frost source. The bar is part of it, so as the bar comes down from above the screen it is frosted by the status
-     * strip, not cut off at the strip's lower edge.
-     */
+    /** The status bar's frost source; the bar is part of it, so it is frosted while coming down rather than cut off. */
     frostHaze: HazeState? = null,
     /** Whether a car is selected (by a pin tap), which opens the bar to its single line. */
     barSelected: Boolean = false,
@@ -178,17 +171,14 @@ internal fun ExpandableMapLayer(
 
     // Animate from pebble size to full screen.
     val expandFraction = remember { Animatable(0f) }
-    // The chrome (top bar + bottom row) has its OWN track, so its arrival and departure can be
-    // sequenced against the sheet's: it comes in AFTER the map has grown, and leaves BEFORE the map
-    // shrinks -- the sheet morphing back into its pebble is the part the eye should follow out.
+    // The chrome has its own track so it arrives after the map has grown and leaves before it shrinks.
     val chrome = remember { Animatable(0f) }
-    // Read here, at composable scope, not inside the LaunchedEffect below. A ramp up, a slowing down, and a few percent of
-    // overshoot before it settles; under reduce-motion or power saving, a short plain ease instead.
+    // Read at composable scope. A ramp up, a slowing down and slight overshoot; a short plain ease under reduce-motion or
+    // power saving.
     val plainMotion = LocalReduceMotion.current || LocalPowerPolicy.current.lean
     val openSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapOpenMs, easing = MapOpenEasing)
     val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapCloseMs, easing = MapOpenEasing)
-    // The bars' spring is read here, not inside the coroutine: spring() is composable, and so only callable during composition.
-    // The gap the top bar leaves above the screen's edge, read here: tokens are composable, so not inside the draw block below.
+    // spring() and tokens are composable, so these are read here, not in the coroutine or draw block.
     val barGapPx = with(density) { GapSection.toPx() * 2f }
     // The bar's gutter, from the screen's edges and from the top, read here for the same reason.
     val barInsetPx = with(density) { GapSection.toPx() }
@@ -202,26 +192,22 @@ internal fun ExpandableMapLayer(
     val chromeInSpec: AnimationSpec<Float> = if (plainMotion) tween(120) else bounceSpring(stiffness = Spring.StiffnessLow)
 
     val placed = rootPos != null
-    // Runs on every opening, not once: the layer stays composed while the map is closed, so keyed on placement alone it would never run
-    // again after its first time, and the map would sit at its pebble size with nothing able to close it.
+    // Keyed on every opening: the layer stays composed while closed, so keyed on placement alone it would never run again.
     LaunchedEffect(isExpanded, placed) {
         if (!isExpanded || !placed) return@LaunchedEffect
-        // The pin stays where it was on screen: the map is panned by how far the pebble's middle is from the sheet's, and that pan ramps in
-        // with the opening (see MapInputs.panWeight), so the map opens off-centre and just gets bigger. Closing ramps it back out, which is
-        // what carries the pin to the middle of the collapsed map.
+        // The pin stays put on screen: the map is panned by the pebble-to-sheet offset, ramped in with the opening (see
+        // MapInputs.panWeight), and ramped out on close.
         val root = rootPos ?: return@LaunchedEffect
         AppLog.log("Map: placed at ${root.x.toInt()},${root.y.toInt()}, opening")
         val (panX, panY) = openingPan(originBounds().translate(-root.x, -root.y), windowSize.width.toFloat(), windowSize.height.toFloat(), mapState.scale)
         mapState.panTo(panX, panY)
         PerfMonitor.scope("map-open", 1_000)
-        // The sheet grows and the bar flies in together: the bar comes down from above the screen, under the status bar, and
-        // overshoots its place a little before it settles.
+        // The sheet grows and the bar flies in from above together, overshooting slightly before it settles.
         launch { expandFraction.animateTo(1f, animationSpec = openSpec) }
         launch { chrome.animateTo(1f, animationSpec = chromeInSpec) }
     }
 
-    // How far the drag handle has actually been pulled down, in px -- the SAME real drag-to-dismiss
-    // CarMapSheetBody's own handle uses (its own `dragPx`; see that doc).
+    // How far the drag handle has been pulled down, in px (as CarMapSheetBody's `dragPx`).
     val dragPx = remember { Animatable(0f) }
     val pull = remember { MapPullState() }
     // The gap above the sheet: how far it can rise before it meets the top of the screen.
@@ -229,30 +215,22 @@ internal fun ExpandableMapLayer(
     // The shared refresh disc: held spinning while the location request runs, and dropped in by a pull on the bar (below).
     val refreshIndicator = LocalRefreshIndicator.current
     KeepRefreshSpinning(pull, refreshing)
-    // Read here, at composable scope, not inline inside the scope.launch{} blocks below --
-    // lowPowerAwareSpring is itself @Composable (it reads battery-saver state), so it can't be
-    // called from inside a suspend lambda.
+    // Read at composable scope: lowPowerAwareSpring is @Composable and cannot be called from a suspend lambda.
     val dragSpring = lowPowerSoft<Float>(Spring.StiffnessMedium)
-    // How far down the pull has gone, 0..1 over 40% of the screen. The sheet shrinks toward its
-    // pebble as it is dragged, so letting go carries the SAME motion on, instead of the sheet snapping
-    // back to full size and then shrinking.
+    // Pull progress 0..1 over 40% of the screen. The sheet shrinks as dragged, so release continues the same motion.
     val closeDistPx = LocalWindowInfo.current.containerSize.height * 0.4f
-    // How far open the map is, 0 (the pebble) to 1 (the sheet), a little past either end while it overshoots. Part-way to the pebble already
-    // while dragged down; the rest on release.
+    // How open the map is, 0 (pebble) to 1 (sheet), slightly past either end in overshoot; partway down while dragged.
     fun progress(): Float {
         val drag = (dragPx.value / closeDistPx).coerceIn(0f, 1f)
         return expandFraction.value * (1f - 0.5f * drag)
     }
     var closing by remember { mutableStateOf(false) }
-    // The bar's details, held here: a dismiss folds them back to the car's single line first.
-    // Opening the map on a car shows that car's line, half expanded, and the bar comes down with the map. The details open on a tap.
+    // The bar's details, held here: a dismiss folds them back to the single line first. They open on a tap.
     var barDetailsOpen by remember { mutableStateOf(false) }
     val barMode = mapBarMode(barSelected, barDetailsOpen)
-    // The top bar and bottom buttons exist only once the chrome's own track has left zero. A derived
-    // boolean, so the sheet recomposes when it FLIPS, not on every frame of the springs.
+    // A derived boolean, so the sheet recomposes when the chrome flips, not every spring frame.
     val chromeShown by remember { derivedStateOf { chrome.value > 0.01f } }
-    // The markers' edge window only takes the bars into account while they are shown (see MapChromeInsets).
-    // The bar shows while the map is open, and also while it is closed in its card once a car is selected by a tap on its icon.
+    // The markers' edge window counts the bars only while shown. The bar shows while open, or closed once a car is tapped.
     val barVisible = isExpanded || barSelected
     SideEffect { chromeInsets?.chromeOn = barVisible && chromeShown }
     LogMapChromeWhenSettled(isExpanded && chromeShown, barDetailsOpen, chromeInsets)
@@ -286,15 +264,14 @@ internal fun ExpandableMapLayer(
         }
     }
 
-    // The blur behind the map fades as soon as the bar is dragged toward closing, over the first 24dp of it. It returns if the drag is let
-    // go short of closing; a close keeps it faded (see the guard) until the map is gone.
+    // The blur behind fades over the first 24dp of a closing drag; it returns if let go short, and a close keeps it faded.
     val dismissFadeDp = with(density) { 24.dp.toPx() }
     LaunchedEffect(Unit) {
         snapshotFlow { dragPx.value }.collect { drag ->
             if (!closing) onDismissDrag((drag / dismissFadeDp).coerceIn(0f, 1f))
         }
     }
-    // Reset when the map opens, not when it leaves: resetting on close brought the blur back at full strength while it was still fading out.
+    // Reset on open, not on leave: resetting on close brought the blur back while it was still fading.
     LaunchedEffect(isExpanded) {
         if (isExpanded) {
             // A new opening starts a new close: the last close's guard must not block this one.
@@ -306,8 +283,7 @@ internal fun ExpandableMapLayer(
     // Back handler for closing
     BackHandler(enabled = isExpanded) { close() }
 
-    // The overlay takes every touch that reaches it. A map open over the cards must not pass a tap down to the card behind it: that tap
-    // would open the card's own map.
+    // The overlay takes every touch, so a tap on the open map cannot reach the card behind and open its map.
     Box(
         Modifier
             .fillMaxSize()
@@ -315,20 +291,16 @@ internal fun ExpandableMapLayer(
             // Only while it is open: closed, the map is in its card and the card's swipes and taps must reach it.
             .consumeAllTouches(isExpanded),
     ) {
-        // Clear, not blurred: the app behind the map is not dimmed or blurred. Only the strip above the sheet closes it on a tap. A
-        // full-screen catcher here would also get every tap on the map, since pointer events reach each node they land on, so a pin
-        // tap or a pan could close the map.
+        // Clear, not blurred. Only the strip above the sheet closes on tap: a full-screen catcher would also get map taps.
         if (isExpanded) {
             Box(Modifier.fillMaxWidth().fillMaxHeight(0.15f).noRippleClickable { close() })
         }
 
-        // THE MAP. The very element that was in the pebble, moved here, and sized by hand every frame from the pebble's rectangle to
-        // the sheet's: its tiles stay at their own scale and the car stays at its centre, so what grows is the map's own box, not a picture
-        // of it. Closing runs the same rectangle back down to the pebble's, where the map is put back.
+        // THE MAP: the pebble's own element, sized each frame from the pebble's rect to the sheet's, so its box grows while
+        // tiles keep their scale. Closing runs it back down to the pebble.
         val sheetCornerPx = with(density) { SheetCorner.toPx() }
         val pebbleCornerPx = with(density) { PebbleMapCorner.toPx() }
-        // Closed, the map sits in its card, which can scroll under the status bar or the search bar. Its visible part is cut to the area
-        // between them; opening lifts the cut, so the full-screen map is not cut at all.
+        // Closed, the visible part is cut to the band between status and search bars; opening lifts the cut.
         val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
         val searchClearPx = with(density) { searchBarClearance(fallback = 132.dp).toPx() }
         val windowH = windowSize.height.toFloat()
@@ -346,8 +318,7 @@ internal fun ExpandableMapLayer(
                 }
                 .clipToBounds(),
         ) {
-        // The layer draws the map only while it is open or moving. Closed, the map is in its card (see LocationPebble), so the two never
-        // draw at once and the card's own pins stay the ones that get the touch.
+        // Drawn here only while open or moving; closed, the card draws it (see LocationPebble), so the card's pins get touch.
         if (mapLive) map(
             Modifier
                 .layout { measurable, constraints ->
@@ -370,8 +341,7 @@ internal fun ExpandableMapLayer(
                     // Not drawn until it knows where the overlay is, rather than for a frame in the wrong place.
                     alpha = if (rootPos == null) 0f else 1f
                     val t = progress().coerceIn(0f, 1f)
-                    // Pulled up toward the top of the screen, the sheet's top corners flatten, so the map runs to the edge (and under the
-                    // status bar's blur) instead of being rounded off there.
+                    // Pulled up, the sheet's top corners flatten so the map runs to the edge under the status bar's blur.
                     val pulled = (pull.up.value / gapPx).coerceIn(0f, 1f)
                     val top = lerp(pebbleCornerPx, sheetCornerPx, t) * (1f - pulled)
                     val bottom = lerp(pebbleCornerPx, 0f, t)
@@ -394,9 +364,8 @@ internal fun ExpandableMapLayer(
 
         // Whether the car itself is still on screen: its details fold away once the map has scrolled it out of view.
         val carMargin = with(LocalDensity.current) { 40.dp.toPx() }
-        // The car's place is read with the same pan the map is drawn with (panWeight), so while the map is still opening its pan is only
-        // partway there, and the car is not judged off screen by its final position.
-        // Measured from the car the bar shows, not the anchor: with another car chosen, the map is panned to centre that car.
+        // The car's place is read with the same partial pan the map draws with, so an opening map does not judge it off
+        // screen by its final position. Measured from the bar's car, not the anchor.
         val latestSelectedPan = rememberUpdatedState(selectedPan)
         val carOnScreen by remember {
             derivedStateOf {
@@ -409,12 +378,10 @@ internal fun ExpandableMapLayer(
         // The car the bar describes is off screen: nothing is selected any more, so the bar folds back to its handle.
         LaunchedEffect(carOnScreen) { if (!carOnScreen && barSelected && selectedIsExpanded) onDeselect() }
 
-        // The bars. The sheet's own frame, where it comes to rest (85% of the screen, taller as it is pulled up): it holds only the
-        // bars now, and moves only with the pull-down.
+        // The sheet's resting frame (85% of the screen, taller when pulled up), holding only the bars.
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                // 85% of the screen, plus however far it has been pulled up: the sheet's top rises with the finger while its bottom
-                // stays pinned to the screen bottom. Read in the measure phase.
+                // 85% plus the pull: the top rises with the finger, the bottom stays pinned. Read in the measure phase.
                 .layout { measurable, constraints ->
                     val base = (constraints.maxHeight * 0.85f).roundToInt()
                     val h = (base + pull.up.value.roundToInt()).coerceIn(base, constraints.maxHeight)
@@ -423,9 +390,7 @@ internal fun ExpandableMapLayer(
                 }
                 .graphicsLayer { translationY = dragPx.value },
         ) {
-            // One consolidated top bar -- name, drag handle, and refresh, all inside one shared
-            // floating pill background instead of three separate glass pieces (see MapTopBar's own
-            // doc).
+            // One consolidated top bar: name, drag handle and refresh in one floating pill (see MapTopBar).
             if (barVisible && chromeShown) {
                 MapTopBar(
                     items = barItems,
@@ -440,16 +405,14 @@ internal fun ExpandableMapLayer(
                     dragModifier = Modifier.pullToRefreshOrDismiss(
                         dragPx, pull, gapPx, scope, density, dragSpring, LocalHaptics.current, ::close,
                         {
-                            // The disc drops in from the top (as for any pull-to-refresh) and holds
-                            // while the location request is in flight.
+                            // The disc drops in and holds while the location request is in flight.
                             refreshIndicator?.requested = true
                             onRefreshLocation()
                         },
                     ),
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        // The bar's width follows the sheet's: as wide as the pebble at the start, the sheet's side gutters when open,
-                        // and back again on close, from the first frame of either.
+                        // The bar's width follows the sheet's, from the pebble's width to the sheet's gutters and back.
                         .then(if (frostHaze != null) Modifier.hazeSource(frostHaze) else Modifier)
                         .layout { measurable, constraints ->
                             // Closed, the bar is full width at the top of the screen, not the card's width.
@@ -472,8 +435,7 @@ internal fun ExpandableMapLayer(
                             // 0 is off the top of the screen, 1 its place; the bounce takes it a little past 1 either way. It stays solid as it goes.
                             translationY = -(1f - chrome.value) * (windowSize.height * 0.15f + size.height + barGapPx)
                         }
-                        // positionOnScreen reads the layout position only, so it leaves out the bar's slide-in offset above and the
-                        // sheet's drag offset. Add both, so the markers see where the bar is drawn, mid-motion as well as at rest.
+                        // positionOnScreen omits the slide-in and drag offsets, so add both for where the bar is actually drawn.
                         .onGloballyPositioned { c ->
                             val slideY = -(1f - chrome.value) * (windowSize.height * 0.15f + c.size.height + barGapPx)
                             // The bar's bottom edge, measured inside the map's own coordinates: the markers read this.
@@ -535,10 +497,7 @@ private fun KeepRefreshSpinning(owner: Any, refreshing: Boolean) {
     }
 }
 
-/**
- * Once the open map's bars have settled ([shown]), logs where they were measured, so an edge marker under a bar can be traced from a
- * log. Again when the bar's details open or close ([detailsOpen]), which moves them.
- */
+/** Logs where the open map's bars were measured once settled ([shown]) and when [detailsOpen] moves them. */
 @Composable
 private fun LogMapChromeWhenSettled(shown: Boolean, detailsOpen: Boolean, chromeInsets: MapChromeInsets?) {
     LaunchedEffect(shown, detailsOpen) {
@@ -561,10 +520,7 @@ private fun Modifier.consumeAllTouches(enabled: Boolean): Modifier =
         }
     }
 
-/**
- * Opening the map asks for the device location once per run if there is no fix yet, and always fetches a fresh one, so the "you are
- * here" dot is current rather than whatever was last seen.
- */
+/** Opening asks for location once per run if there is no fix, and always fetches a fresh one so the dot is current. */
 @Composable
 private fun AskForLocationOnOpen(isExpanded: Boolean, deviceRequest: DeviceLocationRequest?) {
     LaunchedEffect(isExpanded) {
@@ -576,17 +532,14 @@ private fun AskForLocationOnOpen(isExpanded: Boolean, deviceRequest: DeviceLocat
 }
 
 /**
- * The pan an opening starts from, so the car's pin stays where it was on screen: the card's map ([origin], in the overlay's coordinates)
- * is this far from the middle of the sheet (85% of the [height], at the bottom of a [width]-wide window), divided by the map's [scale].
- * The pan ramps in with the opening (see MapInputs.panWeight), so the map opens off-centre and just grows.
+ * The opening pan that keeps the pin in place: the card map's ([origin]) offset from the sheet's middle (85% of
+ * [height]), divided by [scale]. Ramped in with the opening (see MapInputs.panWeight).
  */
 private fun openingPan(origin: androidx.compose.ui.geometry.Rect, width: Float, height: Float, scale: Float): Pair<Float, Float> {
     val k = scale.coerceAtLeast(0.5f)
-    // Where the pin is kept, held inside the open map's clear middle: a card scrolled mostly under the status bar (or down by the search
-    // bar) had its pin there, and the map opened with the car hidden under the top bar or the buttons.
+    // Clamped to the open map's clear middle, so a card mostly under a bar does not open with the car hidden.
     val sheetTop = height * 0.15f
-    // A card mostly off screen (scrolled past, or the fallback box) has no place on screen to keep: the car opens in the middle of the
-    // map instead of pinned against its top bar.
+    // A card mostly off screen has no place to keep, so the car opens in the middle.
     val visible = (minOf(origin.bottom, height) - maxOf(origin.top, 0f)).coerceAtLeast(0f)
     if (origin.height <= 0f || visible < origin.height / 2f) return 0f to 0f
     val pinX = origin.center.x.coerceIn(width * 0.2f, width * 0.8f)

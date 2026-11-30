@@ -14,18 +14,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 
 /**
- * Plays a short celebratory sound for the first-run confetti moment. If a bundled clip exists at
- * `res/raw/celebrate` (drop in a royalty-free fireworks / party-popper file to use it), that's
- * played; otherwise it falls back to the device's default notification sound. No audio is
- * synthesized.
+ * Plays a short celebratory sound for the first-run confetti: an optional bundled `res/raw/celebrate` clip, else the
+ * default notification sound. No audio is synthesized.
  */
 object Fireworks {
     fun playSound(context: Context) {
         val ctx = context.applicationContext
         runCatching {
-            // getIdentifier by name, deliberately: the `celebrate` clip is an OPTIONAL drop-in
-            // resource (see this object's own doc) -- a compile-time R.raw.celebrate reference
-            // would fail the build for every checkout that has not added one.
+            // getIdentifier by name: `celebrate` is an optional drop-in, so a compile-time R.raw reference would fail builds without it.
             @Suppress("DiscouragedApi")
             val resId = ctx.resources.getIdentifier("celebrate", "raw", ctx.packageName)
             if (resId != 0) {
@@ -42,11 +38,7 @@ object Fireworks {
 }
 
 internal class Burst(val x: Float, val y: Float, val start: Float, val life: Float, val hue: Float, val count: Int, val maxR: Float)
-/**
- * A short, lightweight particle-burst fireworks animation drawn on a Canvas. Seven [Burst]s are
- * generated once (`remember`) with randomized position, start-delay, lifetime, hue, particle count,
- * and max radius.
- */
+/** A lightweight Canvas fireworks animation: seven [Burst]s generated once with randomized timing, hue and size. */
 @Composable
 internal fun FireworksOverlay(modifier: Modifier = Modifier, bursts: Int = 7) {
     val burstList = remember(bursts) {

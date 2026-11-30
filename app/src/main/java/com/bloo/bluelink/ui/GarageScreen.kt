@@ -27,15 +27,12 @@ import com.bloo.uicommon.lowPowerBounce
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
 
-/**
- * Top-level garage screen: picks between two fundamentally different layouts based on screen size
- * and dispatches to the right one, then owns the pager(s) that let the user swipe between cars.
- */
+/** Top-level garage screen: picks a layout by screen size and owns the pager(s) for swiping between cars. */
 @Composable
 internal fun GarageScreen(
     state: State<UiState>,
     vm: AppViewModel,
-    /** Defaults to a fresh one for every existing caller's exact prior behavior. */
+    /** Defaults to a fresh one. */
     hazeState: HazeState = remember { HazeState() },
 ) {
     TrackRecompositions("GarageScreen")
@@ -44,12 +41,9 @@ internal fun GarageScreen(
     val refreshing by remember { derivedStateOf { state.value.refreshing } }
     val showSettingsHint by remember { derivedStateOf { state.value.showSettingsHint } }
 
-    // Reading it in THIS composable is fine and intended -- this is one of the few places that
-    // genuinely needs it, and it is above the pages.
-    // Read as a State and only through the derived vehicle below: a settle that picks the same car does not recompose the garage.
+    // Read here (above the pages) as a State, only through the derived vehicle, so a same-car settle does not recompose.
     val currentIndexState = vm.currentIndex.collectAsStateWithLifecycle()
-    // lastIndex.coerceAtLeast(0): lastIndex is -1 on an empty list, and coerceIn(0, -1) throws (min
-    // > max) before getOrNull ever gets a chance to just return null for it.
+    // coerceAtLeast(0): lastIndex is -1 on an empty list, and coerceIn(0, -1) throws.
     val currentVehicle by remember(vehicles) {
         derivedStateOf { vehicles.getOrNull(currentIndexState.value.coerceIn(0, vehicles.lastIndex.coerceAtLeast(0))) }
     }
@@ -62,9 +56,7 @@ internal fun GarageScreen(
         if (fetchedAt != null &&
             fetchedAt < sessionStartMs &&
             System.currentTimeMillis() - fetchedAt > STALE_STATUS_MS) {
-            // Give the automatic background fetch time to land. If it returns fresh data,
-            // currentFetchedAt changes → this effect restarts → delay is cancelled → user never
-            // sees a spurious "stale" toast.
+            // Gives the background fetch time to land; fresh data restarts this effect and cancels the "stale" toast.
             delay(25_000)
             vm.reportInfo("Data is over 15 min old. Pull down to refresh")
         }
@@ -87,10 +79,7 @@ internal fun GarageScreen(
     }
     val pullFractionState = remember { mutableFloatStateOf(0f) }
     val count = vehicles.size
-    // At least one non-Settings page even with zero cars: the "no connection"/ "not signed in"/"no
-    // vehicles" status card (GarageStatusCard, Guard.kt) takes that one slot instead of a car, so
-    // Settings is still just one swipe away rather than a whole separate unreachable-by-swipe
-    // screen.
+    // At least one non-Settings page with zero cars: the status card (GarageStatusCard) takes it, so Settings stays a swipe away.
     val slots = maxOf(count, 1)
     val windowInfo = LocalWindowInfo.current
     val widthDp = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
@@ -98,32 +87,24 @@ internal fun GarageScreen(
     DisposableEffect(Unit) { onDispose { vm.setMapExpanded(false) } }
     // As many whole two-column cars as fit side by side; capped at the number of items.
     val naturalColumns = carColumnsFor(widthDp.value).coerceIn(1, slots)
-    // The hero shows its full-screen button only when there is more than one column to expand AWAY
-    // from: with a single column the car already fills the width, so there is nothing to open.
+    // The full-screen button only with more than one column to expand away from.
     val multiColumn = naturalColumns >= 2
-    // Full screen: one car takes the whole window (and so reflows to its own two columns) instead of
-    // sharing it with its neighbours. Only meaningful in the grid, so a narrow window resets it.
+    // Full screen: one car takes the whole window (reflowing to two columns). Grid only; a narrow window resets it.
     var fullScreen by remember { mutableStateOf(false) }
     LaunchedEffect(multiColumn) { if (!multiColumn) fullScreen = false }
     if (com.bloo.bluelink.BuildConfig.DEBUG) {
         LaunchedEffect(multiColumn) { DebugSampleGarage.fullScreenRequests.collect { if (multiColumn) fullScreen = !fullScreen } }
     }
     val perPage = if (fullScreen && multiColumn) 1 else naturalColumns
-    // THE single experience, scaling to the device: a car reflows to two columns (hero beside its pebbles, hot seat and all) when its
-    // own page is wide enough, and stays one column on a narrow window. No second screen, nothing to open or close, except the
-    // full-screen button, which only widens a car's PAGE.
-    //
-    // ONE motion drives all of it. The number of cars sharing the width (perPageAnim) springs, and everything else is derived from
-    // that value on every frame: the page width, the block width and the reflow (expandedT, below). Nothing is a separate boolean
-    // that flips on its own track, so the column change, the block growth and the two-column reflow move as one, the way the map's
-    // own open does.
+    // One experience scaling to the device: a car reflows to two columns when its page is wide enough. The full-screen
+    // button only widens a car's page.
+    // One motion drives it: perPageAnim springs and the page width, block width and reflow (expandedT) all derive from it
+    // each frame, so they move as one.
     val perPageTarget = if (fullScreen && multiColumn) 1 else naturalColumns
-    // The app's bounce spring, the same one the pebbles and the search bar use, so a car opening into two columns settles the way
-    // everything else on screen does instead of arriving flat.
+    // The app's bounce spring, so a car opening into two columns settles like everything else.
     val carSpring = lowPowerBounce<Float>(stiffness = Spring.StiffnessMediumLow)
     val perPageAnim = remember { androidx.compose.animation.core.Animatable(perPageTarget.toFloat()) }
-    // Where the current column change started (the count on screen when the target changed) and where it is going: the layout is eased
-    // between those two ends (see ColumnMotion).
+    // Where the column change started and where it is going; the layout eases between them (see ColumnMotion).
     val fromColumns = remember { androidx.compose.runtime.mutableFloatStateOf(perPageTarget.toFloat()) }
     val toColumns = remember { androidx.compose.runtime.mutableFloatStateOf(perPageTarget.toFloat()) }
     LaunchedEffect(perPageTarget) {
@@ -131,8 +112,7 @@ internal fun GarageScreen(
         toColumns.floatValue = perPageTarget.toFloat()
         perPageAnim.animateTo(perPageTarget.toFloat(), carSpring)
     }
-    // The count the layout reads: the bounce is clamped to the real range. An overshoot past one car (or past the grid's count) would
-    // widen every column for a beat and then snap back, so the car's photo swelled and shrank; clamped, the column only ever eases.
+    // Clamped to the real range: an overshoot would swell and shrink the car's photo; clamped, the column only eases.
     val shownColumns = remember(naturalColumns) {
         androidx.compose.runtime.derivedStateOf { perPageAnim.value.coerceIn(1f, naturalColumns.toFloat()) }
     }
@@ -145,9 +125,7 @@ internal fun GarageScreen(
     // The other cars, drawn as pins on the expanded map. The car that is expanded is the map's own pin, so it is left out.
     CompositionLocalProvider(LocalPullFraction provides pullFractionState) {
     BackdropHost {
-        // ONE page, ALWAYS the pager: a car's own layout scales with the device width, so there is no
-        // expand or collapse to reconcile -- the pebbles slide from under the hero to beside it purely
-        // as the page grows wide enough.
+        // One page, always the pager: the pebbles slide beside the hero as the page grows wide enough.
         run {
         CollapsedGaragePager(
             vehicles, count, slots, perPage, naturalColumns, shownColumns, vm.currentIndex,
@@ -156,17 +134,13 @@ internal fun GarageScreen(
             blockWidthDp = columnMotion::blockWidthDp,
             multiColumn = multiColumn,
             fullScreen = fullScreen,
-            // ONE COLUMN's width, not the page's. ReflowPair measures both blocks at this and moves
-            // the second from under the first to beside it -- so handing it the whole page made each
-            // block full-width, the two could not fit, and the pebble column was placed off-screen.
-            // The hero then stretched to fill and the pebbles stacked underneath, which is what a
-            // single car expanded to full screen looked like.
+            // One column's width, not the page's: ReflowPair measures both blocks at this, and a full-page width pushed the pebble
+            // column off screen.
             onToggleFullScreen = { real ->
                 if (fullScreen) {
                     fullScreen = false
                 } else {
-                    // Expand the car whose button was pressed: park the pager on it first, so the
-                    // single full-screen page is the one that was tapped, not whatever was centred.
+                    // Park the pager on the tapped car first, so it is the one that goes full screen.
                     vm.selectIndex(real)
                     fullScreen = true
                 }
@@ -192,15 +166,13 @@ internal fun MapBlurLayer(centralMap: CentralMap, content: @Composable () -> Uni
         animationSpec = androidx.compose.animation.core.tween(MapBlurMs),
         label = "garageBehindMap",
     )
-    // The last blur built, kept by its rounded radius: a new blur effect for every frame of the animation was a new allocation each time,
-    // when the radius only changes in quarter-pixel steps the eye cannot tell apart.
+    // The last blur, cached by rounded radius, rather than allocating a new effect every frame.
     val cached = remember { arrayOfNulls<Pair<Float, androidx.compose.ui.graphics.RenderEffect>>(1) }
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             // The drag toward closing fades the blur out (see CentralMap.dismissFade), and the release brings it back.
             val px = MapBlurDp * density * amount * (1f - centralMap.dismissFade)
-            // Decal edges: the blur fades to transparent at the layer's edge instead of smearing its edge pixels, so a blurred background
-            // never picks up dark bands. With the blur off, nothing is applied and the background shows as it is.
+            // Decal edges, so the blur fades at the layer's edge instead of smearing dark bands.
             renderEffect = if (amount > 0.01f) {
                 val step = kotlin.math.round(px * 4f) / 4f
                 val hit = cached[0]

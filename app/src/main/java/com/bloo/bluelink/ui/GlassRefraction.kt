@@ -19,11 +19,7 @@ import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.RefractionProfile
 import dev.chrisbanes.haze.glass.hazeGlass
 
-/**
- * Real glass: the backdrop is blurred AND refracted. Light bends where the pane curves, so what is
- * behind the element is displaced and split into its colours along the edge, with a specular rim on
- * top.
- */
+/** Real glass: the backdrop blurred and refracted, displaced and colour-split along the curved edge, with a specular rim. */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
 internal fun Modifier.appGlassEffect(
@@ -33,17 +29,13 @@ internal fun Modifier.appGlassEffect(
     clear: Boolean = false,
 ): Modifier {
     if (shape !is RoundedCornerShape) return this.appHazeEffect(state)
-    // A theme-matched backing behind the refracted backdrop, so a floating element is never a black
-    // hole where the backdrop has nothing to show (light mode especially). The user's clarity
-    // setting drives both the backing's opacity and how much it blurs: frosted is a thick soft
-    // pane, clear is a thin one with the refraction showing.
+    // A theme-matched backing so a floating element is never a black hole over an empty backdrop. The clarity setting
+    // drives its opacity and blur: frosted is thick and soft, clear is thin with refraction showing.
     val appearance = LocalAppearance.current
-    // Ultra glass: no backing at all (pure refraction) and the clearest possible blur, so the
-    // material reads as bare glass over whatever is behind it.
+    // Ultra glass: no backing (pure refraction) and the clearest blur.
     val ultra = appearance.ultraGlass
     val clarity = if (ultra || clear) 1f else appearance.glassClarity
-    // `surface` matches the app's own base tone, so the backing only ever lifts or matches, never
-    // darkens. Its alpha still falls to ~0 at high clarity, so clear glass has no tint at all.
+    // `surface` matches the base tone, so the backing only lifts or matches, never darkens; ~0 alpha at high clarity.
     val backing = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f * (1f - clarity))
     val blur = (18f - 16.5f * clarity).dp
     val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
@@ -58,8 +50,7 @@ private fun glassStyle(
     blur: androidx.compose.ui.unit.Dp,
     ultra: Boolean,
 ): GlassStyle = GlassStyle.clear.then {
-    // Liquid glass: nearly clear in the middle (a whisper of blur, no milky white lift), with the
-    // bending riding the material and a specular glint on top.
+    // Liquid glass: nearly clear in the middle (no milky lift), bending at the edge and a specular glint on top.
     shape(shape)
     backgroundColor(backing)
     optics(

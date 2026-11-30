@@ -49,10 +49,7 @@ import kotlin.math.roundToInt
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 
-/*
- * The hero card's two layers: the photo with the charge readout over it, and the numbers that fly
- * between their collapsed and expanded positions.
- */
+/* The hero card's two layers: the photo with the readout over it, and the numbers flying between layouts. */
 
 /** The hero's backdrop: the car photo (sliding and scaling in) and the readout sitting over it. */
 @Composable
@@ -70,14 +67,12 @@ internal fun BoxScope.HeroBackground(
     reportNumbers: (LayoutCoordinates) -> Unit,
     clearOfText: Boolean = false,
 ) {
-    // The card's own coordinate space; both anchors convert into it so the overlay lerps within one
-    // space.
+    // The card's coordinate space, which both anchors convert into.
     Spacer(
         Modifier.matchParentSize()
             .onGloballyPositioned { cardCoords.value = it },
     )
-    // The clear-text layout eases in and out rather than jumping: the photo's inset follows this, so the card and the settings preview both
-    // grow or shrink to it. Critically damped, like the other size springs on the card.
+    // The clear-text layout eases in and out; the photo's inset follows it. Critically damped, like the card's other sizes.
     val clearT = animateFloatAsState(
         targetValue = if (clearOfText) 1f else 0f,
         animationSpec = calmSpring(Spring.StiffnessMediumLow),
@@ -87,8 +82,7 @@ internal fun BoxScope.HeroBackground(
     val heroPhotoDensity = LocalDensity.current
     AnimatedVisibility(
         visible = photoExpanded,
-        // Shared collapse spec (fade + height reveal) plus a slide-and-settle for the photo, which
-        // reads as an object arriving rather than filling in.
+        // Shared collapse spec plus a slide-and-settle, so the photo reads as an object arriving.
         enter = expandEnterSized() +
             slideInVertically(
                 animationSpec = bounceSpring(stiffness = Spring.StiffnessLow),
@@ -104,28 +98,20 @@ internal fun BoxScope.HeroBackground(
             scaleOut(targetScale = 0.9f, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())) {
         HeroPhotoBackdrop(v, imageUrl, height, aspectRatio = 16f / 9f, clearT = clearT, contained = !clearOfText)
     }
-    // The expanded readout at the BOTTOM of the card: a sibling of the photo, not a child, so it
-    // does not inherit the photo's scale settle (text should not zoom).
+    // A sibling of the photo, not a child, so it does not inherit the photo's scale settle.
     Box(
         Modifier.align(Alignment.BottomStart).fillMaxWidth()
-            // The insets that place the readout against the card, derived from the header's own
-            // geometry (its icon + gap + weighted text column) rather than tuned by eye: `start`
-            // lines the collapsed readout up under the header's text column, `end` clears the
-            // chevron (plus the expand action when present), and `bottom` sits on the header's
-            // reserved readout slot (collapsedReadoutHeight + HeroReadoutBottomInset).
+            // Insets derived from the header's geometry: `start` aligns under the header text, `end` clears the chevron (and expand
+            // action), `bottom` sits on the reserved readout slot.
             .padding(
-                // Clears the car icon only; the name-clearing offset belongs to the numbers Row
-                // (`numbersStart`), or the bar would start under the percentage.
+                // Clears the car icon only; the name offset belongs to the numbers Row (`numbersStart`).
                 start = lerp(46.dp, 16.dp, heroT),
-                // Clears whatever sits at the END of the header row: the chevron (76dp), plus the
-                // expandAction in the dual-column view, plus one more gap to keep the bar narrower
-                // there.
+                // Clears the chevron (76dp), the expand action when present, and one more gap.
                 end = lerp(if (hasExpandAction) 76.dp + HeaderButtonSize + GapRow else 76.dp, 16.dp, heroT),
                 bottom = lerp(HeroReadoutBottomInset, 16.dp, heroT),
             ),
     ) {
-        // The readout sits on the photo once the card is open and reads LocalContentColor, so it
-        // needs this provider.
+        // The readout reads LocalContentColor over the photo, so it needs this provider.
         val tone = LocalHeroTone.current
         CompositionLocalProvider(
             LocalContentColor provides heroReadoutColor(tone, heroT),
@@ -137,9 +123,7 @@ internal fun BoxScope.HeroBackground(
                 onNumbersPositioned = reportNumbers,
                 numbersHoisted = hoisted,
                 statusAlpha = statusAlpha,
-                // Collapsed, the numbers start after the name; expanded, they own the left edge.
-                // Only this Row shifts -- the bar underneath does not. Zero: this copy only ever
-                // shows EXPANDED, where it owns the card's lower-left.
+                // Zero: this copy only shows expanded, where it owns the lower-left.
                 numbersStart = 0.dp,
             )
         }
@@ -185,10 +169,7 @@ internal fun HeroForeground(
     }
 }
 
-/**
- * The hero as it will look with [imageUrl], for the settings preview: the photo at the hero's own shape and height, the car's name over
- * it, and the charge readout over the photo's bottom, each in the colour the hero gives it on this photo.
- */
+/** The hero as it will look with [imageUrl], for the settings preview: photo, name and readout in the hero's colours. */
 @Composable
 internal fun HeroPhotoPreview(state: UiState, v: Vehicle, imageUrl: String?, metric: Boolean, clearOfText: Boolean = false) {
     val readout = chargeReadoutOf(state.statusFor(v), state.hasBattery(v), state.hasFuel(v), state.drivingLabel(v), metric, state.placeNames[v.vin])

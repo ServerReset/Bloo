@@ -57,19 +57,15 @@ import com.bloo.uicommon.MorphTextButton
 /** The garage pager's page shown in place of a car when there are none, like Settings after it. */
 @Composable
 internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState: HazeState? = null) {
-    // Derived reads of the four fields it draws, so other UiState emissions don't recompose this
-    // pager page.
+    // Derived reads of the fields it draws, so other UiState emissions do not recompose this page.
     val accounts by remember { derivedStateOf { state.value.accounts } }
     val garageLoadError by remember { derivedStateOf { state.value.garageLoadError } }
     val garageLoadOffline by remember { derivedStateOf { state.value.garageLoadOffline } }
     val loading by remember { derivedStateOf { state.value.loading } }
     val scheme = MaterialTheme.colorScheme
 
-    // A true connectivity failure (garageLoadOffline) gets its own plain "no connection" copy
-    // instead of a raw exception message -- there's nothing actionable in that message beyond
-    // "check your connection", which the dedicated copy already says -- and, gated the other way,
-    // an error that happens while the device IS online (an auth failure, Hyundai/Kia's own API
-    // returning a 500, etc.) keeps the more specific message since that one might actually help.
+    // A true connectivity failure (garageLoadOffline) gets plain "no connection" copy; an error while online (auth, a
+    // server 500) keeps its specific message, which might help.
     val loadFailed = accounts.isNotEmpty() && garageLoadError != null
     val offline = loadFailed && garageLoadOffline
     val (icon, headline, body) = when {
@@ -103,16 +99,11 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
         launch { contentOffset.animateTo(0f, bounceSpring(stiffness = Spring.StiffnessLow)) }
     }
 
-    // loadGarage() sets state.loading (not state.refreshing, which only ever covers a single car's
-    // own status fetch) -- that's the flag this card's pull gesture needs to reflect for the
-    // indicator/release behaviour to track the request it actually triggers.
+    // loadGarage() sets state.loading (state.refreshing covers only one car's fetch), so that is what this pull tracks.
     Refreshable(refreshing = loading, onRefresh = { vm.loadGarage() }) {
         Box(
             Modifier.fillMaxSize()
-                // Scrollable so the pull-to-refresh gesture reaches the Refreshable above: a
-                // PullToRefreshBox only sees the drag through a scrollable child's nested scroll, and
-                // a plain (non-scrolling) card swallowed it -- which is why "pull down to try again"
-                // did nothing here while it worked on a car page.
+                // Scrollable so the pull reaches the Refreshable: PullToRefreshBox only sees the drag through a scrollable child.
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .navigationBarsPadding()
@@ -162,8 +153,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                             textAlign = TextAlign.Center,
                         )
                     }
-                    // The body says "pull down to try again"; this makes the retry an actual, visible
-                    // control rather than a gesture someone has to already know.
+                    // The body says "pull down to try again"; this makes the retry a visible control too.
                     if (loadFailed) {
                         MorphTextButton(
                             text = "Try again",

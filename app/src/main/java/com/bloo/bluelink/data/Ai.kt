@@ -39,9 +39,7 @@ class Ai(context: Context) {
         const val CLIENT_WARMUP_MS = 400L
     }
 
-    // NOT `by lazy` any more -- a `by lazy` value, once created, is held (and the underlying AICore
-    // session it opens stays live) for as long as this Ai instance exists, with no way to hand it
-    // back.
+    // Not `by lazy`: a lazy value would hold the AICore session open with no way to release it.
     private var summarizerRef: Summarizer? = null
 
     private fun summarizer(): Summarizer = summarizerRef ?: Summarization.getClient(
@@ -52,25 +50,15 @@ class Ai(context: Context) {
             .build(),
     ).also { summarizerRef = it }
 
-    /**
-     * Closes the current client (if one is open) and forgets it, so the on-device model session
-     * AICore is holding on this app's behalf is actually released instead of just becoming
-     * unreachable garbage -- `close()` is the real signal AICore waits for, a `Summarizer` left to
-     * the GC eventually gets collected but keeps its session reserved until then.
-     */
+    /** Closes and forgets the current client: `close()` is what releases AICore's session, not GC. */
     private fun releaseSummarizer() {
         summarizerRef?.let { runCatching { it.close() } }
         summarizerRef = null
     }
 
-    /**
-     * Builds (or reuses an already-open) client for [block], then always releases it afterward --
-     * success, failure, or cancellation -- so every public entry point below leaves no session open
-     * behind it regardless of how it ends.
-     */
+    /** Builds or reuses a client for [block], then always releases it, however it ends. */
     private suspend fun <T> withSummarizer(block: suspend (Summarizer) -> T): T = lock.withLock {
-        // One caller at a time: they share one client, and whichever finished first used to close it
-        // under the others (a search could start a command guess, a setting guess and an answer at once).
+        // One caller at a time: they share one client, which the first to finish would close under the others.
         try {
             block(summarizer())
         } finally {
@@ -88,9 +76,7 @@ class Ai(context: Context) {
      */
     suspend fun availability(): AiAvailability = try {
         withTimeout(PROBE_TIMEOUT_MS) { withSummarizer { s ->
-            // Some devices (a Galaxy S25 report, googlesamples/mlkit#1071) throw a NullPointerException
-            // when the status is asked for in the same instant the client is built; the system service
-            // is still binding. A short settle first costs nothing on a background thread.
+            // Some devices (googlesamples/mlkit#1071) throw an NPE if asked while the service is still binding.
             kotlinx.coroutines.delay(CLIENT_WARMUP_MS)
             when (s.checkFeatureStatus().await()) {
                 FeatureStatus.AVAILABLE -> AiAvailability.Available
@@ -117,9 +103,8 @@ class Ai(context: Context) {
      * caller can surface a real message.
      */
     suspend fun summarize(text: String): String = withSummarizer { summarizer ->
-        // Both steps are bounded: a stalled model download or an inference that never returns held the lock and left
-        // the caller's busy flag set for good (no spinner clearing, no retry). A timeout is reported as a plain failure
-        // (it is a CancellationException otherwise, which the callers rightly rethrow instead of surfacing).
+        // Both steps are bounded so a stall can't hold the lock forever. A timeout is reported as a plain failure,
+        // not a CancellationException, which callers would rethrow.
         try {
             kotlinx.coroutines.withTimeout(DOWNLOAD_TIMEOUT_MS) { ensureFeatureReady(summarizer) }
             val request = SummarizationRequest.builder(padToMinimum(text)).build()
@@ -138,8 +123,6 @@ class Ai(context: Context) {
     private fun padToMinimum(text: String): String {
         if (text.length >= MIN_ARTICLE_CHARS) return text
         val sb = StringBuilder(text)
-        // Repeats the original text, each copy separated by a newline, until the combined length
-        // clears MIN_ARTICLE_CHARS.
         while (sb.length < MIN_ARTICLE_CHARS) sb.append('\n').append(text)
         return sb.toString()
     }

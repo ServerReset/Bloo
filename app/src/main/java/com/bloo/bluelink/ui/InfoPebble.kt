@@ -1,9 +1,6 @@
 package com.bloo.bluelink.ui
 
-/**
- * Car-info pebble and owner links: InfoPebble, OwnerLinks -- extracted from Pebbles.kt to keep the
- * UI file focused.
- */
+/** Car-info pebble and owner links: InfoPebble, OwnerLinks. */
 
 import android.content.Context
 import android.os.Build
@@ -82,9 +79,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val ev = status?.evStatus
     val plugged = ev.isPluggedOrCharging
 
-    // A null summary is omitted by Pebble, so the header simply carries no lock word until we
-    // actually know -- rather than asserting a state as fact in visible text and to TalkBack.
-    // Matches the lock control, which already handles unknown.
+    // A null summary is omitted, so the header shows no lock word until known rather than asserting a state.
     val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
     Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
@@ -137,9 +132,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
             }
         }
 
-        // "Service & identity" (VIN/plate/odometer/service) and the owner-links block are
-        // lookup/management surfaces with no at-a-glance value in a pinned/glance tile, and they're
-        // what overflows it into a long scroll.
+        // Service/identity and owner links are lookup surfaces with no glance value, and they overflow a glance tile.
         if (glance) {
             odoInt?.let { StatusRow("Odometer", formatDistance(it, metric)) }
         } else {
@@ -166,10 +159,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     }
 }
 
-/**
- * Owner/assistance destinations as compact labelled buttons that flow 2+ per row where they fit.
- * Each says where it goes; the phone icon dials, others open links.
- */
+/** Owner/assistance links as compact labelled buttons, 2+ per row where they fit; the phone icon dials. */
 @Composable
 internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppViewModel) {
     val links = v.brand.links
@@ -209,8 +199,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
                 icon = Icons.Filled.Person,
                 onClick = { openUrl(context, links.ownersUrl) },
             )
-            // Features-on-Demand store (themes, lighting patterns…). Offered for every car, even one the official app doesn't
-            // list, as the README describes; the other brands open their site.
+            // Features-on-Demand store, offered for every car (as the README describes); other brands open their site.
             val caps = vm.brandOf(v).capabilities
             MorphActionButton(
                 label = "Car store",
@@ -292,8 +281,8 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
                 onClick = { dial(context, links.roadsidePhone) },
             )
         }
-        // Digital Key: Gen5W head units use DK1 (BLE/NFC dedicated app). Gen3+ and all Kia models
-        // use DK2 (UWB via wallet). Kia has no gen field so isGen5W is always false for them.
+        // Digital Key: Gen5W head units use DK1 (dedicated BLE/NFC app); Gen3+ and all Kia use DK2 (UWB via wallet). Kia has no
+        // gen field, so isGen5W is always false there.
         val isGen5W = state.isGen5WEffective(v)
         group("Digital Car Key") {
             if (isGen5W) {
