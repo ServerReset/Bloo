@@ -77,9 +77,7 @@ internal fun SyncDeviceRow(
                     Modifier
                 },
             )
-            // The app's ONE inner-glass panel for something sitting inside a card
-            // (SettingsPrimitives), not a per-row outline: four outlined boxes in a card read as four
-            // boxes nested in a box, which is exactly the drift the onboarding section had.
+            // The app's one inner-glass panel (SettingsPrimitives), not per-row outlines that read as boxes in a box.
             .innerGlassPanel(GapSection)
             ,
         verticalAlignment = Alignment.CenterVertically,

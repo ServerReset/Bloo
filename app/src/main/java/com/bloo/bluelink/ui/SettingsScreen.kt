@@ -86,11 +86,8 @@ internal fun SettingsScreen(
   // Search is an app-root element (SearchLayer) that handles its own back. This is the last pager
   // page, so system back exits the app; no BackHandler needed.
   BackdropHost {
-        // LazyColumn instead of a plain Column for the same reason a car page could get away with a
-        // plain one and this can't: Settings holds many more, and heavier,
-        // independently-collapsible sections than a single car's pebble list, so composing every
-        // one of them unconditionally (a plain Column's only option) would be real, avoidable work
-        // paid on every visit regardless of which sections are actually open.
+        // LazyColumn: Settings holds many heavy, independently collapsible sections, and composing them all on every
+        // visit is avoidable work.
         Box(
             Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter
@@ -104,11 +101,7 @@ internal fun SettingsScreen(
         LazyColumn(
             state = settingsListState,
             modifier = Modifier.widthIn(max = 1100.dp).fillMaxWidth()
-                // Rows scroll right up under the status bar and the Simple/Advanced tab, clipped by the
-                // list like any other scrolling content. They used to fade to nothing well BELOW the
-                // status bar -- an offscreen DstIn mask, 44dp tall, starting at the inset -- which read
-                // as this page simply not going behind it, and was a bespoke edge effect besides. The
-                // status bar's own blur is what covers that edge now.
+                // Rows scroll right up under the status bar and tab, clipped by the list; the status bar's own blur covers that edge.
                 .hazeSource(hazeState)
                 // Edge-to-edge disables adjustResize; imePadding shrinks the list so focused fields
                 // scroll into view.
@@ -173,12 +166,8 @@ internal fun SettingsScreen(
             VisualsCardContent(appearance, advanced, vm)
             }
             item {
-            // Location -- was titled "Weather" and talked only about weather, even though choosing
-            // "My location" here does more than that: it sets Appearance.weatherFollowsDevice, and
-            // AppViewModel.refreshDeviceLocation() (the same place that keeps the map's own "you
-            // are here" dot and the Location pebble's distance-to-car current) re-syncs this
-            // location to that live fix on every refresh -- see
-            // WeatherController.refreshDeviceLocationForWeather's own doc.
+            // Location: "My location" also sets Appearance.weatherFollowsDevice, re-synced to the live fix on every refresh
+            // (see WeatherController.refreshDeviceLocationForWeather).
             LocationCardContent(appearance, vm)
             }
             item {

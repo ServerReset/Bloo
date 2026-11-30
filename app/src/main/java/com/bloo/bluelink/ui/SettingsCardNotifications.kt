@@ -85,9 +85,7 @@ internal fun NotificationsCardContent(
                 notif.charging,
                 description = "Progress, the charge limit and a Stop button.",
             ) { vm.setNotifyCharging(it) }
-            // The troubleshooting lives WITH the live notification it is about -- in the same
-            // "Charging" group, right under the toggle that turns it on -- not tucked at the bottom
-            // of the card behind advanced mode.
+            // The troubleshooting sits with the live notification it is about, under its toggle in the Charging group.
             PopVisible(visible = notif.charging) {
                 var showTroubleshoot by remember { mutableStateOf(false) }
                 MorphTextButton(
@@ -183,8 +181,7 @@ internal fun NotificationsCardContent(
                             MorphTextButton(
                                 "Hide watcher notification",
                                 onClick = { context.openChannelSettings(AutoLockNotification.CHANNEL_ID) },
-                                // The tonal emphasis already pairs the container with its own
-                                // legible on-colour; letting it do that is the fix.
+                                // The tonal emphasis already pairs the container with its own legible on-colour.
                                 icon = Icons.Filled.NotificationsOff,
                             )
                         }

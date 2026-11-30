@@ -45,9 +45,7 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
     SettingsCard("Visuals", Icons.Filled.Palette, vm, status = displayStatus(appearance)) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             ThemeGroups(appearance, advanced, vm)
-            // SIMPLE, not advanced: Atkinson Hyperlegible is a typeface for low vision, and an
-            // accessibility choice behind "advanced" is the one the people who need it are least
-            // likely to find.
+            // SIMPLE, not advanced: Atkinson Hyperlegible is a low-vision typeface; those who need it shouldn't have to dig.
             FontGroup(appearance, vm)
             SettingsGroup {
                 UnitSystemRow(appearance, vm)

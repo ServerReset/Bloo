@@ -14,8 +14,7 @@ import androidx.compose.material3.LocalContentColor
 
 // ---- Colour -------------------------------------------------------------------
 
-// Was a phone-only re-declaration of the same hex values shared/BlooColors.kt already centralizes
-// (bit-identical today, one edit away from silently diverging like chargerLabel's text had).
+// From shared/BlooColors.kt, not re-declared, so the phone's hex values can't diverge from it.
 internal val ChargeGreen = Color(com.bloo.bluelink.data.BlooColors.chargeGreen)
 
 /** Climate seat/wheel tints, on the canonical semantic heat/cool tokens. */
@@ -83,7 +82,6 @@ internal val ScreenGutter = 12.dp
  * The app's one bottom-chrome bar height, and the whole family that shares it: the search element
  * (bubble / pill / bar) and every toast that grows out of it, plus the settings tab. A toast is
  * exactly the bar it emerged from, so the two must never disagree -- one token, used by all of them.
- * Sized a step taller than it used to be (52dp), for a more comfortable tap target and a calmer bar.
  */
 internal val ChromeBarHeight = 62.dp
 

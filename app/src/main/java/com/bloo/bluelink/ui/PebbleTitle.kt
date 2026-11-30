@@ -39,10 +39,8 @@ import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.GapGroup
 
 /**
- * The pebble header's title line: the title itself (which can swell on expand for the hero) with an
- * optional trailing stat, either beside the name or pushed to the far end. Split out of
- * [PebbleShell], which only decides where this row goes; it needs nothing from the header's size or
- * press state.
+ * The pebble header's title line: the title (which can swell on expand for the hero) with an
+ * optional trailing stat, beside the name or pushed to the far end.
  */
 @Composable
 internal fun PebbleTitleRow(
@@ -67,11 +65,8 @@ internal fun PebbleTitleRow(
         },
         label = "pebbleHeaderGrow",
     )
-    // Drawn at the larger size and scaled down (draw phase only): animating the font size would
-    // relayout the text every frame (single-slot ParagraphLayoutCache). Scaling down keeps glyphs
-    // crisp.
-    // One style for every state: the size change to a floating card is a scale, animated with the rest of the header, never a swap
-    // of styles (which made the name jump).
+    // Drawn at the larger size and scaled down in draw: animating the font size relayouts every frame, and
+    // scaling down keeps glyphs crisp. One style for every state, so the floating-card change is a scale, not a swap.
     val titleStyle = MaterialTheme.typography.headlineSmall
     val largeT by animateFloatAsState(
         targetValue = if (largeTitle) 1f else 0f,
@@ -96,10 +91,7 @@ internal fun PebbleTitleRow(
             (collapsedTitleScale + (1f - collapsedTitleScale) * headerTState.value) * (1f + (largeStep - 1f) * largeT)
         }
     }
-    // Only a genuinely LARGE display/font scale may wrap the title (and the summary below), so the
-    // header grows instead of cutting. At normal zoom a long title ellipsizes cleanly on one line --
-    // wrapping there made "AI summary" a broken "AI / sum…" and turned ordinary pebbles into tall,
-    // odd blocks.
+    // Only a LARGE font scale may wrap the title (the header grows instead of cutting); at normal zoom it ellipsizes.
     val allowWrap = LocalDensity.current.fontScale >= 1.3f
     Row(
         // Only stretched when the trailing slot is being pushed to the end -- a row that merely
@@ -122,9 +114,7 @@ internal fun PebbleTitleRow(
         // Minimum gap before titleTrailing, on the title so SpaceBetween still sees two children.
         .then(if (titleTrailingAtEnd) Modifier.padding(end = GapGroup) else Modifier)
     if (growTitleOnExpand) {
-        // One title, drawn once at headline size and scaled down to its rest size. It used to swap between two copies (a native one at
-        // rest, a scaled one while open) in a Crossfade, and for a beat the copies drew in different states, which read as a flicker when
-        // the name collapsed.
+        // One title, drawn once at headline size and scaled down; two crossfaded copies flickered on collapse.
         RevealText(
             title,
             modifier = titleBaseModifier

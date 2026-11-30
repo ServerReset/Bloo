@@ -72,9 +72,7 @@ internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newC
         "Quick actions, a Tile and notifications on your wrist.",
     )
     OnboardingStepKind.CAR_POWERTRAIN -> OnboardingCardSpec(
-        // One shape for every car card -- "Car: aspect" -- including the new-car case, which used to
-        // be the only card in the deck whose TITLE changed form ("Meet Ioniq 5"). The friendliness
-        // lives in the summary instead, where it does not break the pattern the other two follow.
+        // Every car card is titled "Car: aspect", the new-car case included; the friendliness lives in the summary.
         AppIcons.DirectionsCar, "${carName ?: "Your car"}: what powers it",
         if (newCar) "A new car. Gas, hybrid, plug-in or electric?" else "Gas, hybrid, plug-in or electric?",
     )

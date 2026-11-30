@@ -24,10 +24,7 @@ import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapSection
 
 /**
- * Extracted after finding it hand-written three times over -- the pages differ only in their copy,
- * [titleStyle] (the intro page's welcome is a size up from the other two), and their tip list,
- * never in shape, so a future fourth page (or a copy edit to any existing one) has exactly one
- * place to change.
+ * The shared shape of the tip-list pages; they differ only in copy, [titleStyle] and their tips.
  */
 @Composable
 internal fun OnboardingTipListPage(tips: List<Triple<ImageVector, String, String>>) {
@@ -56,9 +53,7 @@ internal fun OnboardingTipsPage() {
 }
 
 /**
- * The actual final step -- the one screen shown right before "Enter Bloo" hands off to the garage,
- * so it is the one place every new user is guaranteed to see these highlighted at least once,
- * unlike a feature that only shows itself to someone who happens to open Settings.
+ * The final step, right before "Enter Bloo": the one screen every new user is guaranteed to see.
  */
 @Composable
 internal fun OnboardingFeaturesPage(state: UiState) {

@@ -75,7 +75,7 @@ internal fun UpdateAvailableTile(
 
 /**
  * What the update's primary action says and does, in one place. The pebble surfaces it as its header action and the Settings card as a
- * full-width button, so the CHROME differs -- but the label, the glyph and the branch it takes must not, and they had a copy each.
+ * full-width button, so the CHROME differs, but the label, glyph and branch are defined only here.
  */
 internal data class UpdateAction(val label: String, val icon: ImageVector, val ready: Boolean)
 
@@ -102,8 +102,7 @@ internal fun runUpdateAction(state: UiState, vm: AppViewModel, info: UpdateInfo,
         state.updateApkReady -> vm.installDownloadedUpdate()
         info.run.phoneApkUrl != null -> vm.downloadUpdateInBackground()
         else -> {
-            // Dismiss ONLY if the page really opened. Swallowing an ActivityNotFoundException and dismissing anyway meant a tap did visibly
-            // nothing AND cost the user the tile.
+            // Dismiss ONLY if the page really opened, so a failed launch doesn't silently cost the user the tile.
             val opened = context.openExternalUrl(info.run.htmlUrl)
             if (opened) vm.dismissUpdate() else vm.reportError("Couldn't open the release page.")
         }

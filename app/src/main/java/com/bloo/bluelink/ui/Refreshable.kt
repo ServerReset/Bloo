@@ -16,10 +16,7 @@ import com.bloo.uicommon.content
 /** Wraps content with the pull-to-refresh gesture -- no visual indicator at all, app-wide. */
 @Composable
 internal fun Refreshable(
-    // The single UiState field this needs, and NOT the whole UiState: passing the state object
-    // subscribed every caller's composition to every emission -- a weather tick for another car, an
-    // AI probe, a log line -- for all three live pager pages at once, which is exactly what the
-    // callers' State<UiState> indirection exists to avoid.
+    // Just this field, NOT the whole UiState, which would subscribe every live pager page to every emission.
     refreshing: Boolean,
     onRefresh: () -> Unit,
     content: @Composable BoxScope.() -> Unit,

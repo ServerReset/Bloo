@@ -233,9 +233,7 @@ fun blooColorScheme(
         else -> LightExpressive.applyPalette(colorPalette)
     }
 
-    // Dark mode overrides just the background/surface tiers to true (or near-true) black --
-    // actually turning off OLED pixels for the big flat areas -- while leaving every other role
-    // (text, accents, containers) exactly as the resolved base scheme already has them.
+    // Dark: only the background/surface tiers go to (near-)true black for OLED; every other role stays as resolved.
     val amoled = if (dark) {
         val black = Color(0xFF000000)
         base.copy(

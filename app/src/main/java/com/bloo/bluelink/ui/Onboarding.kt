@@ -73,9 +73,8 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
     val appearance by vm.appearance.collectAsStateWithLifecycle()
     val notif by vm.notifications.collectAsStateWithLifecycle()
     val firstRun = mode == OnboardingMode.FirstRun
-    // Notifications are REQUIRED on the setup card (API 33+), so the grant must be visible to the
-    // Next gate here, not only to the card's own button. Re-checked on resume so returning from the
-    // system permission screen updates it without a relaunch.
+    // Notifications are REQUIRED on the setup card (API 33+), so the Next gate must see the grant too.
+    // Re-checked on resume so returning from the system permission screen updates it.
     var notifGranted by remember { mutableStateOf(com.bloo.bluelink.data.Notifications.hasPermission(context)) }
     val notifLifecycle = LocalLifecycleOwner.current
     DisposableEffect(notifLifecycle) {
@@ -267,9 +266,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                     key = { it },
                 ) { idx ->
                     val step = steps.getOrNull(idx)
-                    // Centred and width-capped: on a wide screen (a tablet, a phone in landscape, a
-                    // foldable's inner display) a full-bleed card stretched the whole way across and
-                    // read as a wall of text. The garage caps its columns the same way.
+                    // Centred and width-capped so a wide screen doesn't stretch the card into a wall of text.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     Column(
                         Modifier.fillMaxSize().widthIn(max = OnboardingCardMaxWidth).verticalScroll(rememberScrollState())
@@ -314,11 +311,8 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                     }
                 }
 
-                // The one way forward through the button section: progress and Back/Next on a
-                // liquid-glass bar, which fluidly animates out as the swipe section begins -- EXCEPT
-                // on the last card, which keeps it. Without that the swipe section ends with no
-                // control on screen at all: the bar is gone, Back is gone, and the only way out is a
-                // gesture whose hand-off page is blank. Anyone it fails for is simply stuck.
+                // The way forward: progress and Back/Next on a glass bar that animates out once the swipe section begins,
+                // except on the last card, which keeps it so there is always an on-screen control.
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !inSwipe || isLast,
                     enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(MotionShort)) +
@@ -354,8 +348,6 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
 internal const val DECK_STEP_TAG = "onboardingDeckStep"
 
 /**
- * How wide an onboarding card may grow. On a wide display (a tablet, a phone in landscape, a
- * foldable's inner screen) a full-bleed card stretched the whole way across and read as a wall of
- * text with its action pushed off the bottom; the deck centres its cards and caps them here.
+ * How wide an onboarding card may grow; on wide displays the deck centres its cards and caps them here.
  */
 private val OnboardingCardMaxWidth = 600.dp

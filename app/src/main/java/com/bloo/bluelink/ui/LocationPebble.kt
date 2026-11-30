@@ -132,9 +132,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val appearance = LocalAppearance.current
     val fahrenheit = appearance.useFahrenheit
     val location = state.locations[v.vin]
-    // See rememberLocateAction's own doc -- ACCESS_FINE_LOCATION is otherwise only ever requested
-    // from AutoLock's settings screen, so tying the request to a "Locate" action is what lets a
-    // user who's never touched AutoLock grant it at all.
+    // ACCESS_FINE_LOCATION is otherwise only requested from AutoLock settings; this lets any user grant it.
     val locateWithPermission = rememberLocateAction(vm, v)
     val deviceRequest = rememberDeviceLocationRequest(vm)
     // In a pinned/glance context this is the identity pill's headline; the compact street + ZIP form
@@ -162,8 +160,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
         ExpandVisibility(location == null, from = Alignment.Bottom) {
             RevealText("Tap Locate to query the car's current position.")
         }
-        // Mirror of the "not located yet" AnimatedVisibility above -- same pebble, same boolean
-        // flip, only the empty side had the treatment.
+        // Mirror of the "not located yet" AnimatedVisibility above (same pebble, same boolean flip).
         ExpandVisibility(location != null, from = Alignment.Bottom) {
             val loc = location
             if (loc != null) {
@@ -201,9 +198,8 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                     .clip(StandardShape)
                     .semantics { contentDescription = "Map showing where ${v.name} is" }
                 Box(slot) {
-                    // Home car: the map covers this, and a tap that reaches it opens the map. Other cars: the same tap, with a label.
-                    // The card's own map, of the shared map, centred on this car with every car on it. Tapping its empty part opens the map;
-                    // tapping one of its icons selects that car. Taps on the map's own icons go to them, not to the card.
+                    // Home car: the map covers this and a tap on its empty part opens the map; other cars get the same tap,
+                    // with a label. Taps on the map's own car icons select that car instead of reaching the card.
                     val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
                     Box(
                         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)
@@ -249,10 +245,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 LaunchedEffect(state.deviceLocation?.latitude, state.deviceLocation?.longitude) {
                     if (state.deviceLocation != null && phoneWeather == null) vm.loadPhoneWeather()
                 }
-                // Its own PopVisible: weather can arrive AFTER this pebble is already open (it's a
-                // separate fetch triggered above), so this row pops in live rather than only ever
-                // being present from the first frame -- same idiom the Climate pebble's
-                // smart-climate section uses.
+                // Own PopVisible: weather is a separate fetch and can arrive after this pebble is already open.
                 PopVisible(visible = carWeather != null) {
                     val cw = carWeather
                     if (cw != null) {

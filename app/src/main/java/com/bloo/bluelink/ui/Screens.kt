@@ -96,10 +96,7 @@ fun BlooApp(vm: AppViewModel) {
 
 @Composable
 private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
-    // Cold-start instrumentation: "first composition" is the moment Compose starts running this
-    // root, and the withFrameNanos below is the moment a frame is actually produced -- the pair
-    // separates "compose is slow" from "the frame clock is late", which the frame monitor's own
-    // numbers alone cannot distinguish.
+    // Cold-start trace: first composition vs first produced frame separates slow compose from a late frame clock.
     StartupTrace.once("compose-root", StartupLabels.BLOO_APP_FIRST_COMPOSITION)
     LaunchedEffect(Unit) {
         withFrameNanos { }
@@ -117,10 +114,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val locked by remember { derivedStateOf { state.locked } }
     // Latches once the app has been unlocked; only the cold-start lock defers composing the garage.
     var unlockedThisSession by remember { mutableStateOf(false) }
-    // SideEffect, not a bare body write: this codebase's own convention (see BlooApp's haptics
-    // write) -- mutating state during composition can be discarded or re-ordered, so it runs after
-    // a successful (re)composition instead. Latching the instant a non-locked frame is composed is
-    // what lets the garage start building on that very frame.
+    // SideEffect, not a body write: state mutated during composition can be discarded. Latching here lets the
+    // garage start building on the first unlocked frame.
     SideEffect { if (!locked) unlockedThisSession = true }
     val loading by remember { derivedStateOf { state.loading } }
     val refreshing by remember { derivedStateOf { state.refreshing } }
@@ -132,19 +127,15 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val accounts by remember { derivedStateOf { state.accounts } }
     val onSettingsPageSlot by vm.onSettingsPageSlot.collectAsStateWithLifecycle()
     val mapExpanded by remember { derivedStateOf { state.mapExpanded } }
-    // The search bar comes up from below the bottom edge, as it does when the app opens, whenever nothing hides it, and drops out
-    // the same way when the lock or the full-screen map takes it away. It stays composed, parked off screen while hidden, so the rise
-    // never pays for composing it.
+    // The search bar rises from below the edge whenever nothing hides it and drops out when the lock or full-screen
+    // map takes it away; it stays composed off screen so the rise never pays for composing it.
     val searchHidden = locked || mapExpanded
     val searchRise = remember { Animatable(if (searchHidden) 1f else 0f) }
-    // Built here, in composition: lowPowerAwareSpring is @Composable, so it cannot be read inside the coroutine below.
-    // Calm rather than bouncy: the bar glides up and settles, instead of snapping up with an overshoot.
-    // The same easing and length as the map itself (ExpandableMap's open and close), so the bar rises and drops in step with the map. A
-    // spring of its own ran on a different timeline, so the bar jumped against the map's motion when a map opened or closed.
+    // Built in composition (lowPowerAwareSpring is @Composable). Same easing and length as ExpandableMap's
+    // open/close, so the bar moves in step with the map.
     SearchRiseEffect(locked, searchHidden, searchRise)
     val screenHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
-    // Derived too, so only a photo pick / welcome-card / install-guide change recomposes the root:
-    // reading `state.x` directly here subscribed BlooApp to EVERY UiState emission.
+    // Derived too, so only a photo pick / welcome-card / install-guide change recomposes the root, not every emission.
     val photoPickRequest by remember { derivedStateOf { state.photoPickRequest } }
     val welcomeCardsOpen by remember { derivedStateOf { state.welcomeCardsOpen } }
     val showInstallGuide by remember { derivedStateOf { state.showInstallGuide } }
@@ -221,10 +212,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     var contentSettled by remember { mutableStateOf(screen == Screen.Garage) }
     LaunchedEffect(screen) {
         if (screen == Screen.Garage) {
-            // Two frames, not a wall-clock delay: on hardware the garage's first frame is a few
-            // milliseconds, so the blur is back essentially immediately, while a device that needs
-            // 2.5s for that frame (the software-rendered emulator) keeps the cheaper opaque
-            // backdrop for exactly as long as it is struggling.
+            // Two frames, not a wall-clock delay: fast hardware gets the blur back at once, a struggling device keeps the
+            // cheaper opaque backdrop for as long as it struggles.
             withFrameNanos { }
             withFrameNanos { }
             contentSettled = true
@@ -290,10 +279,8 @@ internal const val FOUR_COLUMN_MIN_DP = 1500
 /**
  * How many car columns a window [widthDp] wide gets side by side: 1 on a phone, 2 on a foldable or
  * small tablet, 3 on a wide tablet or desktop. This is the GRID -- multiple cars visible at once.
- * Separately, each individual car reflows to its own two columns only when its column is wide enough
- * (GarageScreen's `twoColumn`), so a lone car on a wide screen gets the hero-beside-pebbles layout.
- * (An earlier take collapsed this to `width / 600`, which showed one wide car instead of the grid --
- * wrong: a large screen wants MORE columns, not fewer.)
+ * Separately, each car reflows to its own two columns when its column is wide enough
+ * (GarageScreen's `twoColumn`).
  */
 
 /** The garage behind the screen: its aurora and the pager, under the touch that drives the aurora. Moved out of the screen body as it was. */
@@ -335,12 +322,8 @@ private fun GarageLayer(
                 }
             },
         ) {
-            // `paused = searchOpen`: the search panel sits ABOVE this background, and
-            // while it's up (typing frames, panel scrolling) the ambient drift would
-            // otherwise keep redrawing the blurred backdrop underneath at ~12fps --
-            // real contention on exactly the frames search is using.
-            // The aurora leans with the pager/scroll and springs on a page settle; both
-            // screens publish into this holder, read in the aurora's draw phase.
+            // paused = searchOpen: the search panel sits above, and the drift would keep redrawing the blurred backdrop
+            // on the frames search is using. The aurora leans with the pager/scroll, read in its draw phase.
             CompositionLocalProvider(LocalAuroraReactions provides auroraReactions) {
             if (appearance.auroraBackground) CompositionLocalProvider(LocalAuroraTouch provides auroraTouch) {
                 AuroraBackground(Modifier.matchParentSize().hazeSource(backdropHaze).hazeSource(searchHazeState, zIndex = -1f), appearance, refreshing = refreshing, paused = searchOpen)
@@ -372,9 +355,8 @@ private fun SearchRiseLayer(
     // On the Settings pager page search is always shown (how you find a setting); the screen tracks it and passes it in.
     // Hidden while the map overlay is expanded: its bottom action row occupies the same corner.
     if (searchable) {
-        // No `.padding(padding)`: SearchLayer reads WindowInsets itself, and padding here would
-        // subtract the nav bar twice. The rise is a layout offset, not a graphicsLayer translation: the glass samples the
-        // backdrop by layout position, so a translated layer drew its blur a few pixels off from the content it sits behind.
+        // No .padding(padding): SearchLayer reads WindowInsets itself. The rise is a layout offset, not a graphicsLayer
+        // translation, because the glass samples its backdrop by layout position.
         Box(Modifier.fillMaxSize().offset { IntOffset(0, (searchRise.value * screenHeightPx).roundToInt()) }) {
             SearchLayer(
                 vm = vm,

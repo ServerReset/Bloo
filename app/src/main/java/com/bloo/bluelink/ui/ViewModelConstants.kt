@@ -3,22 +3,16 @@ package com.bloo.bluelink.ui
 import com.bloo.bluelink.data.SyncPoll
 
 /**
- * Pure top-level timing/constant literals peeled out of AppViewModel.kt: the weather-freshness TTL,
- * auto-push debounce, orphaned-photo sweep delay, the update tile's undo/reminder windows, the
- * Shizuku permission request code, and the command double-tap lockout.
+ * Top-level timing/constant literals for AppViewModel: the weather-freshness TTL, auto-push debounce,
+ * orphaned-photo sweep delay, the update tile's undo/reminder windows, the Shizuku permission request
+ * code, and the command double-tap lockout.
  */
 
 /** How long a cached weather reading is considered fresh (15 minutes). */
 internal const val WEATHER_TTL_MS = 15 * 60 * 1000L
 
-// Floor between two published UiState.deviceLocation updates from the live fused-location collector
-// (AppViewModel.beginLiveDeviceLocation) -- a real device OOM crash traced back to this: a fused
-// provider can deliver a BURST of fixes well inside its own requested interval (GPS jitter while
-// stationary, or "catching up" right after its first-ever fix, which is exactly what happens the
-// moment ACCESS_FINE_LOCATION is freshly granted), each one structurally different enough (a few
-// meters of jitter is still a different Double) that LocationPebble's own stateSlice treated every
-// single one as a genuine change -- hundreds of recompositions in under a second, each allocating a
-// full page's worth of objects.
+// Floor between published UiState.deviceLocation updates from the live fused-location collector: a provider can
+// burst fixes (jitter, catching up after a fresh grant), and recomposing on each one ran a device out of memory.
 internal const val MIN_DEVICE_LOCATION_INTERVAL_MS = 5000L
 
 /**

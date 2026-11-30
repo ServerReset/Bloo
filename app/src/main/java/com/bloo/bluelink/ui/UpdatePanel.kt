@@ -95,10 +95,8 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
     // The version jump, on the tile only (Settings shows it in its header). It sits above the card, as its headline.
     if (info != null && showHeadline) EnterOnce(expandFrom = Alignment.Top) { UpdateDeltaHero(current, info.run.runNumber) }
 
-    // One card holds the whole update: the status, the one action, dismiss, and the details. One glass surface, and one size animation
-    // (the details' own), instead of a stack of panels that each animate on their own.
-    // With no update waiting there is only the details disclosure, which sits on the card as it is: a glass panel round one button
-    // read as a box with nothing in it.
+    // One card holds the whole update (status, action, dismiss, details): one glass surface, one size animation.
+    // With no update waiting only the details disclosure shows, bare on the card (a panel round one button read empty).
     val body: @Composable () -> Unit = {
         Column(Modifier.then(if (info != null) Modifier.padding(GapGroup) else Modifier), verticalArrangement = Arrangement.spacedBy(GapRow)) {
             if (info != null) {

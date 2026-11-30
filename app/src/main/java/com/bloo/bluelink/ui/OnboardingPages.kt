@@ -243,9 +243,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
             pending = restoring,
         )
     }
-    // This card is in the BUTTON section of the deck, where the pager's userScrollEnabled is false:
-    // telling anyone to "swipe on" here was an instruction they could not follow. The swipeable part
-    // comes later and says so itself.
+    // This card is in the deck's button section, where the pager can't be swiped.
     MutedText("New here? Tap Next to set up fresh.")
 }
 
@@ -267,13 +265,8 @@ internal fun OnboardingLookPage(appearance: SettingsStore.Appearance, vm: AppVie
  */
 @Composable
 internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: AppViewModel) {
-    // No intro line: the card's own summary already says "Which alerts reach you", and the line that
-    // used to open this body said the same thing a second time in different words -- the exact
-    // duplication COPY.md's closing rule is about. The list starts where the summary stops.
-    //
-    // innerGlassPanel(GapSection), not outlinedPanel(12.dp): this is the app's ONE inner-glass panel
-    // for a group of things inside a card, and SettingsPrimitives names onboarding items among its
-    // users. The literal 12.dp is why this panel's inset did not match the setup cards beside it.
+    // No intro line: the card's own summary already says it.
+    // innerGlassPanel(GapSection): the app's one inner-glass panel for groups in a card, so insets match the setup cards.
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         ToggleRow("Live charging updates", notif.charging, description = "Progress and a Stop button while a car charges.") { vm.setNotifyCharging(it) }
         ToggleRow("Charge complete", notif.chargeComplete) { vm.setNotifyChargeComplete(it) }

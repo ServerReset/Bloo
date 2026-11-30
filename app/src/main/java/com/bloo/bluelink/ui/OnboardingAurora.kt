@@ -15,12 +15,9 @@ import dev.chrisbanes.haze.hazeSource
 import kotlin.math.sin
 
 /**
- * The onboarding backdrop: a deep vertical gradient under big, soft blobs of the app's accent
- * palette, all in the current step's colour.
+ * The onboarding backdrop: a deep vertical gradient under soft blobs of the current step's accent colour.
  *
- * Deliberately STATIC. It is a Haze source, so every frame it redraws is also a frame every glass
- * card and the bottom bar has to re-frost; a drifting backdrop made the whole flow janky. Drawn
- * once, the frost renders once and the deck stays smooth.
+ * Deliberately STATIC: it is a Haze source, so every redraw would re-frost every glass card and the bar.
  */
 @Composable
 internal fun OnboardingAurora(hazeState: HazeState, accent: Color, modifier: Modifier = Modifier) {

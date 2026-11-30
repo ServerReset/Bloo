@@ -31,9 +31,7 @@ internal fun CarsCardContent(state: UiState, vm: AppViewModel, pick: (String) ->
             )
         }
     } else {
-        // Each car is its OWN top-level pebble, not nested inside a wrapping "Cars" card: reaching a
-        // car's settings is a single tap instead of opening a card to find another one, and there is
-        // no pebble-inside-a-pebble chrome. The column reorders the cars by drag.
+        // Each car is its own top-level pebble (one tap to its settings, no pebble-in-a-pebble); the column reorders by drag.
         androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapRow)) {
         // The reorder gesture is a long-press, so say so (TalkBack users get Move up / Move down).
         BodySmallText("Hold a car and drag to change their order.")

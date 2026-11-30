@@ -137,21 +137,13 @@ private const val SideBySwipe = Int.MIN_VALUE
 private class BarSlot(val item: Int, val side: Int)
 
 /**
- * The bar over an expanded map sheet, in three states (see [MapBarMode]):
- *  - no car selected: only the drag handle, a small floating pill;
- *  - a car selected: one line, the car's photo and name at the start, its charge and range at the end;
- *  - that line tapped: the car's other details open below it.
+ * The bar over an expanded map sheet, in three states (see [MapBarMode]): only the drag handle with no car
+ * selected; one line (photo, name, charge, range) with a car; that line tapped opens the car's details below.
  *
- * With a car showing, the bar is an infinite carousel of every car, like the garage's own pages. A drag moves the strip of bars 1:1 under
- * the finger, the neighbouring car's real bar coming in beside this one with the bar's own margin between them. On release the strip
- * settles one car over (a flick, or a drag past a third of the bar) or springs back, carrying the flick's speed. One gesture never moves
- * more than one car, and flicks in quick succession each move one. The car changes only once the strip has landed, and in that same frame
- * the strip is put back at rest, so the bar that came in is the bar that stays: nothing jumps and nothing is swapped for a copy. The caller
- * hears of the change through [onIndexChange], and its [index] catches up a frame later to find the bar already there.
- *
- * The whole bar moves on one timeline. The grow from handle to line ([lineProgress], read in layout), the corners and the details all
- * run on the same spring, and every size, offset and fade is computed from that progress in layout or draw, so the bar is never
- * re-composed while it moves, nor while it is swiped. [dragModifier] carries the drag-to-dismiss and pull-to-refresh gesture.
+ * With a car showing it is an infinite carousel: a drag moves the strip 1:1, release settles one car over or
+ * springs back, and the car changes only once the strip has landed (reset in the same frame, so nothing jumps).
+ * Every size, offset and fade is derived from one spring's progress in layout or draw, so nothing recomposes
+ * while it moves. [dragModifier] carries the drag-to-dismiss and pull-to-refresh gesture.
  */
 @Composable
 internal fun MapTopBar(
@@ -329,10 +321,8 @@ internal fun MapTopBar(
                 }
             }
             .pointerInput(Unit) {
-                // Read in the INITIAL pass, before the map and the sheet behind the bar: read in the main pass, the expanded map's own pan
-                // took every sideways drag over it first. A tap is untouched: nothing is claimed until the finger has moved past the slop,
-                // and a mostly vertical drag is left to the pull. The strip does not move sideways itself, so the finger's position is
-                // read in steady coordinates.
+                // Read in the INITIAL pass so the expanded map's own pan doesn't claim sideways drags first. Nothing is claimed
+                // before the slop (taps pass through) and mostly vertical drags are left to the pull.
                 val slopPx = 10.dp.toPx()
                 val flingPx = 400.dp.toPx()
                 awaitEachGesture {

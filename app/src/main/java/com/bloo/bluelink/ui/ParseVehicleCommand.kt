@@ -16,9 +16,7 @@ import com.bloo.bluelink.data.parseClockMinute
  */
 private fun parseVehicleCommandNow(query: String, metric: Boolean): ParsedVehicleCommand? {
     val q = query.lowercase()
-    // Only meaningful for a climate START, and only when the phrasing is not already asking for
-    // smart climate (which computes its own target from the weather -- naming a temperature and
-    // asking for smart at once is a contradiction, and smart is the more specific request).
+    // Only for a climate START that isn't asking for smart climate (smart computes its own target).
     val temp = parseClimateTemperature(q, metric)
     // degLabel owns the F<->C-and-round rule; `temp` is an Int in °F and fahrenheit = !metric.
     val tempLabel = temp?.let { degLabel(it.toString(), fahrenheit = !metric) }
@@ -58,9 +56,7 @@ private fun parseVehicleCommandNow(query: String, metric: Boolean): ParsedVehicl
             } else {
                 ParsedVehicleCommand(CarCommandIds.CLIMATE_ON, "default", "Starting climate for")
             }
-        // Bare "heat <car> to 80" / "cool <car> to 65" / "warm <car> to 70" -- no start/turn-on
-        // prefix, no "up" -- the pattern above requires one of those, so a query that's just the
-        // verb plus a target temperature fell through to "not a command" entirely.
+        // Bare "heat <car> to 80": the verb plus a target temperature, with no start/turn-on prefix.
         temp != null && RxHeatCoolVerb.containsMatchIn(q) ->
             ParsedVehicleCommand(CarCommandIds.CLIMATE_ON, VehicleCommandRunner.TEMP_PREFIX + temp, "Starting climate at $tempLabel for")
         // Charge limit before charge start/stop: "set the charge limit to 80" contains "charg".
@@ -86,9 +82,8 @@ private fun parseVehicleCommandNow(query: String, metric: Boolean): ParsedVehicl
 }
 
 /**
- * Every constant search/command pattern, compiled once at class init instead of per call (the token
- * splitter would otherwise compile on every keystroke). Patterns built from runtime values stay
- * inline.
+ * Every constant search/command pattern, compiled once (the token splitter would otherwise compile per
+ * keystroke). Patterns built from runtime values stay inline.
  */
 internal val RxColdest = Regex("coldest|as cold as|max(imum)? (cold|cool)|lowest temp|full (cold|cool)")
 
@@ -122,9 +117,6 @@ internal val RxClimateOff = Regex(
         "|(climate|ac|a/c|heat(er)?|aircon|air con) (is )?off\\b",
 )
 
-// Was constructed fresh inline at its one call site, unlike every other pattern in this block --
-// missed when the rest were hoisted (see the doc above this block for why that hoist mattered: once
-// per submitted query, not once per frame, but still worth not re-parsing).
 internal val RxClimateStart = Regex(
     "(start|turn on|run|fire up|kick on) (the )?(climate|ac|a/c|heat(er)?|aircon|air con)" +
         "|pre.?(heat|cool|condition)|warm (it|the car|my car) up|cool (it|the car|my car) down" +

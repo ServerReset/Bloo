@@ -211,18 +211,14 @@ internal fun SettingsCard(
      */
     inlineSetting: (@Composable () -> Unit)? = null,
     /**
-     * A short piece of state for the title row -- "2 accounts", "On · auto", "Atkinson". This is
-     * the pebble treatment brought across: a car pebble tells you what it knows while collapsed,
-     * and a Settings card had no way to, so the only method of finding out what a setting was
-     * currently set to was to open the card and read the control.
+     * A short piece of state for the title row ("2 accounts", "On · auto"), so a collapsed card shows
+     * its current setting the way a car pebble does.
      */
     status: String? = null,
     content: @Composable () -> Unit,
 ) {
-    // Open/closed uses the car pebbles' collapse set and togglePebble (via SettingsPseudoVehicle),
-    // so it survives process death like they do.
-    // Only this card's own entry is read, through a derived value: reading the whole set recomposed every Settings card whenever any one
-    // card, or any car's pebble, was opened or closed.
+    // Open/closed uses the car pebbles' collapse set via SettingsPseudoVehicle, so it survives process death.
+    // Only this card's entry is read, through a derived value, so other cards opening don't recompose it.
     val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()
     val collapseKey = "$SETTINGS_CARD_VIN:$title"
     val collapsed by remember(collapseKey) { androidx.compose.runtime.derivedStateOf { collapseKey in collapsedSet.value } }
@@ -250,9 +246,7 @@ internal fun SettingsCard(
             },
             // Hard right like every other settings control (titleTrailingAtEnd).
             titleTrailingAtEnd = true,
-            // Settings cards space their own rows with explicit Spacers (the gap tokens), so the
-            // shell must not ALSO insert its default row gap -- that double-spaced every card and
-            // is what made the gaps read as uneven.
+            // Settings cards space their own rows with Spacers, so the shell must not add its default row gap too.
             contentGap = 0.dp,
             content = { content() },
         )

@@ -65,12 +65,8 @@ internal var inMultiWindowMode by mutableStateOf(false)
 private const val StatusStripTintAlpha = 0.18f
 
 /**
- * Whether the status strip may be drawn.
- *
- * It exists to sit on the app's own window edge and stops meaning anything when the app does not own
- * that edge: in multi-window, freeform or split screen the window is a card inside someone else's
- * layout and its top is not the device's, and in immersive full screen there is no status bar inset
- * for it to occupy.
+ * Whether the status strip may be drawn: only when the app owns the window's top edge (not in
+ * multi-window, freeform or split screen) and there is a status bar inset (not immersive full screen).
  */
 @Composable
 private fun statusStripAllowed(): Boolean =
@@ -200,9 +196,7 @@ internal fun FloatingIcon(
         modifier = modifier
             .padding(HeaderCornerGap)
             .size(HeaderButtonSize)
-            // Lambda form: the press spring is read at DRAW time, so the animation never recomposes
-            // this button (the arg-taking overload reads it in composition instead -- see
-            // ExpressiveButtons.kt for the same fix).
+            // Lambda form: the press spring is read at DRAW time, so the animation never recomposes this button.
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale

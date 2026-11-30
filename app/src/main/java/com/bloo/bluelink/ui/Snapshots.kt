@@ -2,8 +2,7 @@ package com.bloo.bluelink.ui
 
 /**
  * The pure reshapings between the in-memory [UiState] and the persisted / external
- * [VehicleSnapshot] form -- extracted from AppViewModel.kt so the mapping rules are pinnable on the
- * JVM and stable for every consumer.
+ * [VehicleSnapshot] form, kept out of AppViewModel so the mapping is pinnable on the JVM.
  */
 
 import com.bloo.bluelink.data.Vehicle
@@ -21,10 +20,8 @@ import com.bloo.bluelink.data.toGeoLocation
     internal fun snapshotOf(v: Vehicle, status: VehicleStatus?, state: UiState): VehicleSnapshot {
         // Use the effective powertrain (a PHEV reads battery %, not fuel %).
         val hasBattery = state.hasBattery(v)
-        // Same idea for generation: write the EFFECTIVE (override-applied) number, not the raw API
-        // one, so every consumer that only ever sees this snapshot, never the live in-memory
-        // Vehicle, agrees with the user's own correction via the exact same isGen5W numeric check
-        // they already run on whatever Vehicle they rebuild from it.
+        // Write the EFFECTIVE (override-applied) generation, so snapshot-only consumers agree with the user's
+        // correction via the same isGen5W check.
         val effectiveGeneration = if (v.platformOverridable) {
             when (state.platformOf(v)) {
                 VehiclePlatform.GEN5W -> "2"
@@ -62,9 +59,8 @@ import com.bloo.bluelink.data.toGeoLocation
             lon = fix?.longitude,
             speedMph = fix?.speed,
             updated = status?.dateTime,
-            // When this status was really fetched, not "now": every save (a reorder, a setting) used to stamp every car fresh, so the
-            // widget and watch called hours-old data "just now", and it outranked a newer status a background job had stored. 0 when
-            // there is no status yet (unknown).
+            // When this status was really fetched, not "now", so a save never makes old data look fresh or outrank a newer
+            // background status. 0 when there is no status yet.
             fetchedAt = if (status != null) state.lastFetched[v.vin] ?: System.currentTimeMillis() else 0L,
             odometer = v.odometer,
             licensePlate = state.licensePlates[v.vin],

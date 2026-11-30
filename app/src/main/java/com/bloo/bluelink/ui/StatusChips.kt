@@ -118,10 +118,7 @@ private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
         modifier
             .size(12.dp)
             .background(UpdateAvailableAmber, CircleShape)
-            // A hairline ring in the card's own container tone -- otherwise the dot's edge, sitting
-            // right at the card's rounded corner, has nothing separating it from whatever happens
-            // to be directly behind that corner (status bar icons, another card peeking from the
-            // next page over).
+            // A hairline ring in the card's tone, so the dot's edge stands apart from whatever is behind the card's corner.
             .border(2.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
     )
 }

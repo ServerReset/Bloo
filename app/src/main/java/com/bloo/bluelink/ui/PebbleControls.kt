@@ -91,10 +91,8 @@ internal fun CriticalContent(
     }
     val drivingLabel by remember(v.vin) { derivedStateOf { stateSource.value.drivingLabel(v) } }
     val metric = LocalAppearance.current.metricDistance
-    // The hero's trailing control is its own expand/collapse chevron on a narrow single column. In
-    // the grid it is swapped for the full-screen button (heroAction): several cars share the window
-    // there, so opening one to the whole screen is the thing worth a button, not the photo toggle --
-    // and the car already reflows to two columns on its own once the page is wide enough.
+    // Narrow single column: the hero's own expand chevron. Grid: the full-screen button (heroAction), since several
+    // cars share the window there.
     HeroHeader(
         v, status, imageUrl, hasBattery, hasFuel, vm,
         modifier = modifier,
@@ -155,11 +153,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with
             // large accessibility fonts.
             Box(Modifier.fillMaxWidth().heightIn(min = ControlHeight).padding(start = GapGroup, end = GapHairline)) {
-                // PrimaryActions' own default start padding (26.dp) plus this Box's 12.dp put the
-                // lock icon noticeably further right than every other pebble's header icon (Charge,
-                // Climate, ...), which only ever get Pebble's flat PebbleContentInset row padding.
-                // The 4.dp here lines the two icons up: 4 + this Box's own 12 ==
-                // PebbleContentInset.
+                // 4.dp + this Box's 12.dp == PebbleContentInset, lining the lock icon up with every other pebble's header icon.
                 PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = PebbleContentInset - 12.dp, end = 8.dp))
             }
             // Gated on the toggle alone: RemoteActionsInline draws its own empty state, and a
@@ -175,11 +169,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
 /**
  * The lock/unlock control plus brand-conditional Flash-lights/Horn icon actions, shared by
  * every quick-action surface; each passes its own [contentPadding] to match its inset convention.
- *
- * Built directly from the new button family: the control is a three-member [ButtonCluster] exactly
- * like a hero card's header control ([SplitExpandButton]) but with three buttons instead of two,
- * with the lock state as the pebble's own "title" beside it. This replaces the old stateful-control
- * component (the last place still using it), which is now gone.
+ * A three-member [ButtonCluster] like a hero header control, with the lock state as its title.
  */
 @Composable
 internal fun PrimaryActions(

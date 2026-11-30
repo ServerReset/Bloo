@@ -108,9 +108,8 @@ internal fun SearchPill(
         }
     }
     val interaction = remember { MutableInteractionSource() }
-    // No entrance scale: a graphicsLayer scale on this box re-rasterized the glass blur (and the
-    // border) every frame of the spring, which read as jank. The container's own size/position
-    // springs already carry the arrival.
+    // No entrance scale: scaling this box re-rasterized the glass blur every frame; the size/position springs
+    // carry the arrival.
     val latestDrag = androidx.compose.runtime.rememberUpdatedState(onDrag)
     val latestDragStart = androidx.compose.runtime.rememberUpdatedState(onDragStart)
     val latestDragEnd = androidx.compose.runtime.rememberUpdatedState(onDragEnd)
@@ -126,21 +125,9 @@ internal fun SearchPill(
         val pillShape = CircleShape
         val canBlur = hazeState != null && canBlurBackdrops()
         if (canBlur) {
-            // The glass, on its own layer under the pill, drawn in EVERY state.
-            //
-            // It used to be gated with `if (!motion.moving) drawContent()`, so a pager swipe or a car's
-            // pebble scroll skipped the refraction. While it moved this layer drew nothing at all, and
-            // the fill underneath is `glassTint(blurred = true)` -- two percent white, which only reads
-            // because a blur is doing the work behind it. So the search control went see-through for
-            // the length of every scroll. That is the whole bug.
-            //
-            // Removing the gate costs one small node's blur per frame of a scroll, and a scroll is the
-            // cheapest moment to pay it: the glass cards draw no backdrop blur at all (see
-            // GlassCardBackdrop), so this is one of very few blurs on screen.
-            //
-            // No `.clip(pillShape)` any more, unlike the chain this replaced. appGlassEffect's
-            // GlassStyle carries the shape itself and Haze clips to it (GraphicsLayer.setClip), so that
-            // clip was a second render layer drawn around an identical outline.
+            // The glass, on its own layer under the pill, drawn in EVERY state: the 2% white fill only reads with the
+            // blur behind it, so skipping the blur while moving made the control see-through during scrolls.
+            // No .clip(pillShape): appGlassEffect's GlassStyle carries the shape and Haze clips to it.
             Box(
                 Modifier.matchParentSize().appGlassEffect(hazeState, pillShape),
             )
@@ -167,10 +154,8 @@ internal fun SearchPill(
             ),
             interactionSource = interaction,
             modifier = Modifier.fillMaxSize()
-                // The search pill gets neither shadow nor glass rim: on a 40dp circle they read as
-                // a smudge. glassEdge (GlassChrome.kt) is the dropShadow + glassRim pair with the
-                // theme-aware shadow weight, so a change there reaches this pill too. shadow =
-                // !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
+                // No shadow or glass rim on the 40dp circle (reads as a smudge); glassEdge keeps the theme-aware weight.
+                // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
                 .glassEdge(pillShape, shadow = !expanded)
                 .then(
                     if (onDrag != null) {
@@ -309,8 +294,7 @@ internal fun SearchSuggestions(
         }
         if (!compact) {
             pillItem("head:settings", listState) { SearchHeading("Settings", hazeState) }
-            // Titles read from the catalog, never typed here: these were literals ("Text scale", "Glass style") that matched
-            // nothing, so the first suggestion a person tapped was "No matches". A unit test checks every one finds itself.
+            // Titles read from the catalog, never typed here, so each suggestion finds itself (a unit test checks every one).
             SuggestedSettingKeys.mapNotNull { SettingsCatalog.titleOf(it) }.forEach { label ->
                 pillItem("set:$label", listState) { ActionPill(AppIcons.Settings, label, null, scheme.primary, hazeState) { onPick(label, false) } }
             }

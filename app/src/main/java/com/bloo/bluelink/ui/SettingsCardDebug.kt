@@ -81,8 +81,7 @@ internal fun DebugCardContent(
     clipboard: Clipboard,
     aiAvailability: AiAvailability? = null,
 ) {
-    // The log is read here, only while this card is composed: collecting it in the Settings root re-copied up to
-    // 500 lines on every log line even with the card hidden.
+    // The log is read only while this card is composed, not at the Settings root, where it re-copied on every log line.
     val logsVersion by vm.logsVersion.collectAsStateWithLifecycle()
     // Newest first, here and in what Copy hands over: the latest line is the first thing seen, and the view opens on it.
     val logs = remember(logsVersion) { vm.logSnapshot().asReversed() }
@@ -163,9 +162,8 @@ internal fun DebugCardContent(
                     MorphTextButton("Copy", onClick = { copy("bloo logs", logs.joinToString("\n")) })
                     MorphTextButton("Clear", onClick = { vm.clearLogs() }, emphasis = ButtonEmphasis.Deny)
                 }
-                // One line per row, in a lazy list: only the lines on screen are laid out. As one text, all of up to 500 lines were joined
-                // and laid out again (a single huge layout) every time a line was added -- the largest main-thread stall in a performance
-                // log, and Advanced logging, which records that log, adds lines constantly. Copy still hands over the whole log.
+                // One line per row in a lazy list so only visible lines lay out; one joined text re-laid out all 500 lines on
+                // every added line. Copy still hands over the whole log.
                 if (logs.isEmpty()) {
                     BodySmallText("No activity yet.")
                 } else {
@@ -280,11 +278,8 @@ private fun CreditRow(entry: CreditEntry) {
             Spacer(Modifier.height(2.dp))
             BodySmallText(entry.description)
             Spacer(Modifier.height(GapHairline))
-            // The actual link, styled and tappable -- not a caption-coloured, inert copy of the
-            // URL. clip+clickable (not the whole Row, which would make the icon/name/description
-            // look tappable too when only the link is) sized to just this Row's own content via
-            // wrapContentWidth, so the tap target doesn't stretch across empty space to the card's
-            // far edge.
+            // The link itself is the tap target (clip+clickable on this wrapContentWidth Row), so it doesn't stretch across
+            // the card or make the icon and name look tappable.
             Row(
                 Modifier.clip(TinyShape)
                     .hapticClickable { openUrl(context, entry.url) }

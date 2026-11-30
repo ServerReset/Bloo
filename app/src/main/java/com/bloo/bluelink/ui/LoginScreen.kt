@@ -91,14 +91,7 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Sign-in form for every brand (US, Canada, Europe) on one screen. Field state is local until
- * [onLogin] fires, so switching brands keeps typed values.
- *
- * Laid out as a short story, top to bottom: who we are (the hero), which account (region and brand), your login (the fields,
- * the saved-login shortcut and the button), and the quiet things last (forgot password, privacy, updates). Each block eases
- * in a beat after the one above it.
- *
- * Password managers: only the email and the password are autofill fields; the screen asks the manager for a saved login by
- * itself when it opens, and a button asks again; keyboard actions walk email, password, PIN, and Go signs in.
+ * [onLogin] fires, so switching brands keeps typed values. Only email and password are autofill fields.
  */
 @Composable
 internal fun LoginScreen(
@@ -139,13 +132,8 @@ internal fun LoginScreen(
     val focus = LocalFocusManager.current
 
     // --- Password managers -----------------------------------------------------------------------------------------------
-    // Only the email and the password carry an autofill type (below), so a manager offers its saved login for exactly those
-    // two and offers to SAVE exactly those two: the Service PIN, the region and the brand pickers have none, and an untyped
-    // Compose field is not part of the autofill structure at all.
-    //
-    // The save is offered when a sign-in WORKED. Tapping Sign in marks the form submitted; if the form comes back from the
-    // attempt it failed (cancel: the manager must not keep a wrong password), and if the screen goes away while still
-    // submitted the account was signed in (commit: the manager asks to save it).
+    // Only email and password carry an autofill type, so a manager fills and saves exactly those two. Sign in marks the form
+    // submitted: coming back from the attempt cancels the save (wrong password); leaving while submitted commits it.
     val autofill = remember(context) { context.getSystemService(android.view.autofill.AutofillManager::class.java) }
     var submitted by remember { mutableStateOf(false) }
     var attempted by remember { mutableStateOf(false) }
@@ -169,9 +157,8 @@ internal fun LoginScreen(
         }
     }
 
-    // The saved login, asked of the password manager through Android's Credential Manager: one sheet of the logins it holds,
-    // one tap to fill both fields. Asked once when the screen opens (the screen only shows when signed out, so it is the moment
-    // a saved login is wanted) and again by the button. A cancelled sheet or a manager with nothing saved is not an error.
+    // The saved login via Credential Manager: one sheet, one tap fills both fields. Asked once on open (the screen only shows
+    // when signed out) and again by the button; a cancelled sheet or nothing saved is not an error.
     val scope = rememberCoroutineScope()
     var savedNote by remember { mutableStateOf<String?>(null) }
     var askedOnce by rememberSaveable { mutableStateOf(false) }
@@ -215,9 +202,7 @@ internal fun LoginScreen(
 
     if (onCancel != null) BackHandler { onCancel() }
 
-    // Backs the StatusBarScrim call below with a REAL backdrop blur of the Aurora background --
-    // same pattern GarageScreen.kt uses for its own two pagers. See StatusBarScrim's own doc for
-    // why plain Modifier.blur never worked here.
+    // Real backdrop blur of the Aurora background for the StatusBarScrim below (see its doc for why Modifier.blur won't do).
     val hazeState = remember { HazeState() }
     Box(Modifier.fillMaxSize()) {
         // Same gate as LoadingScreen.

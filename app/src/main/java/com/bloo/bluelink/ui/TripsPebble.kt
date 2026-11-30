@@ -48,9 +48,7 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
     // no generation and keeps it. Uses the user-confirmed generation (UiState.isGen5WEffective).
     val isGen5W = state.isGen5WEffective(v)
     if (isGen5W) return
-    // Same reasoning one step further out: a Gen5W head unit reports nothing, and neither does a
-    // backend with no trips endpoint. Kia US, Canada and Europe all inherit the repository's empty
-    // default, so without this they show the pebble and it never fills.
+    // A Gen5W head unit, or a backend with no trips endpoint (Kia US, Canada, Europe), reports nothing.
     if (!v.brand.supportsTrips) return
     val trips = state.trips[v.vin]
     val loading = state.isPending(v.vin, "trips")

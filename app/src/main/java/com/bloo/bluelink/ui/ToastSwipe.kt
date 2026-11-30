@@ -30,13 +30,9 @@ private val DismissDistance = 110.dp
 private const val FlyOffMs = 220
 
 /**
- * Horizontal swipe-to-dismiss for a toast: it follows the finger, then, past [DismissDistance], flies off the screen on the
- * side it was swiped to (all the way past the edge, not just out of sight), or springs back. The finger's position is a plain float written straight from
- * the gesture (no coroutine per delta); the Animatable only runs the fly-off or spring-back once the
- * finger lifts.
- *
- * A [Modifier] extension (not a bare factory) so it chains: see Compose's own convention for
- * anything returning a modifier.
+ * Horizontal swipe-to-dismiss for a toast: it follows the finger, then, past [DismissDistance], flies
+ * fully off the side it was swiped to, or springs back. The finger's position is a plain float written
+ * from the gesture (no coroutine per delta); the Animatable only runs once the finger lifts.
  */
 @Composable
 internal fun Modifier.rememberSwipeToDismiss(key: Any, onDismiss: () -> Unit): Modifier {

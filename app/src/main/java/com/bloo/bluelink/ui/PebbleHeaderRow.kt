@@ -52,10 +52,8 @@ import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.lowPowerCalm
 
 /**
- * Minimum width the header leaves for the title before the action button may take the rest. Zero on
- * purpose: the title column is weighted and truncates, so it already yields to the button, and any
- * fixed floor here (this was 140dp) subtracts from a narrow card's button cap and forces icon-only
- * even when there is obvious room.
+ * Minimum width left for the title before the action button. Zero on purpose: the weighted title
+ * already yields, and any fixed floor forces icon-only on a narrow card.
  */
 private val HeaderActionTitleFloor = 0.dp
 
@@ -87,23 +85,15 @@ internal fun PebbleHeaderRow(
 ) {
     val haptics = LocalHaptics.current
     val density = LocalDensity.current
-    // Header: tap anywhere to toggle, long-press to drag-reorder; the action button and chevron
-    // handle their own clicks. headerActionMaxWidth reserves room for the icon, gaps and a small
-    // title floor before SplitExpandButton gets the rest. The floor is deliberately small because
-    // the title column is WEIGHTED: it already takes whatever the button leaves, so a large fixed
-    // floor (this was 140dp) left the button a near-zero cap on a narrow card and forced it to
-    // icon-only even with obvious room beside a short title like "Charge".
-    // The fixed reservations here are what the row leaves OUTSIDE the header action: the leading
-    // padding, the glyph, its gap, the title floor and the chevron's own padding. Kept tight, so the
-    // action keeps its label longer instead of collapsing to a bare glyph while there is still room.
+    // Header: tap toggles, long-press drags to reorder; the action button and chevron handle their own clicks.
+    // headerActionMaxWidth is the row less what sits outside the action (padding, glyph, gap, title floor, chevron
+    // padding), kept tight so the action keeps its label while there is room.
     val headerActionMaxWidth = (
         rowWidthDp - 12.dp - 18.dp - ButtonIconGap - 8.dp - 10.dp - HeaderActionTitleFloor
         ).coerceAtLeast(0.dp)
     Row(
         Modifier.fillMaxWidth()
-            // Feeds collapsedCorner: this row's height is the collapsed card height and is stable
-            // across the animation. Also feeds headerActionMaxWidth from the same callback (see
-            // rowWidthDp).
+            // Feeds collapsedCorner (this row's height is the stable collapsed card height) and headerActionMaxWidth.
             .onSizeChanged {
                 onMeasured(it.height, with(density) { it.width.toDp() })
             }
@@ -123,11 +113,8 @@ internal fun PebbleHeaderRow(
             .padding(start = PebbleContentInset, end = GapGroup, top = GapRow, bottom = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Tinted with [titleColor] so the icon matches the title (the hero draws over a scrimmed
-        // photo). takeOrElse: titleColor is Unspecified for other pebbles, which Icon would treat
-        // as an untinted raw vector.
-        // A floating card has no icon: its name stands on the page by itself. The icon and its gap ease out with the title's own
-        // size change (the same calm spring), so the name moves across as they go, rather than jumping when the header flips.
+        // Tinted with [titleColor]; takeOrElse because Unspecified would draw an untinted raw vector.
+        // A floating card has no icon; icon and gap ease out with the title's size change so the name glides over.
         val iconT by animateFloatAsState(
             targetValue = if (largeHeader) 0f else 1f,
             animationSpec = lowPowerCalm(Spring.StiffnessLow),

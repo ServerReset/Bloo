@@ -56,10 +56,8 @@ private enum class WatchSetupStep { Prepare, Pair, Install, Done }
 @Composable
 internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    // The Play build has no phone-side installer at all: the ADB library is not in the APK, and neither
-    // are the permissions it needs. It does not want one either. On Play a paired watch gets Bloo from
-    // the Play Store by itself, and the release APK this dialog would otherwise push is signed with the
-    // sideload key, which a Play-signed watch app cannot accept. So the Play build shows the Play path.
+    // The Play build ships no phone-side installer (no ADB library or permissions): on Play the watch gets Bloo from
+    // the Play Store itself, and the sideload-signed APK could not replace a Play-signed watch app.
     if (!UpdateRuntime.usesGitHub(context)) {
         GlassAlertDialog(
             onDismissRequest = onDismiss,
@@ -127,9 +125,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
     var code by remember { mutableStateOf("") }
     var connectPort by remember { mutableStateOf("") }
 
-    // Prefill the watch's address from this phone's own Wi-Fi address: both devices are on the same
-    // network, so they share the first three octets and the user only has to type the watch's last
-    // one. Only fills an empty field, so a re-entry never overwrites what the user typed.
+    // Prefill the watch's address with this phone's first three Wi-Fi octets (same network); only fills an empty field.
     LaunchedEffect(step) {
         if (step == WatchSetupStep.Pair && host.isBlank()) phoneWifiPrefix()?.let { host = it }
     }

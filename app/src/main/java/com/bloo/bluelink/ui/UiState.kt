@@ -282,10 +282,8 @@ data class UiState(
     fun sectionsFor(v: Vehicle): List<String> = sectionOrders[v.vin] ?: DEFAULT_SECTIONS
 
     /**
-     * Effective powertrain: user override, else EV/gas inferred from the API. Delegates to
-     * [com.bloo.bluelink.data.resolvePowertrain], the one shared rule every powertrain-dependent
-     * surface in the app (this, and the background alert path in
-     * [CarAlerts]) resolves through -- see that function's own doc.
+     * Effective powertrain: user override, else EV/gas inferred from the API, via
+     * [com.bloo.bluelink.data.resolvePowertrain], the one rule shared with the background alerts ([CarAlerts]).
      */
     fun powertrainOf(v: Vehicle): Powertrain =
         resolvePowertrain(v, powertrains[v.vin])
@@ -329,10 +327,8 @@ data class UiState(
             // Only where Gemini Nano exists: a setting synced from a device that has it must not make
             // the pebble appear on one that does not.
             "ai" -> aiActive
-            // The trip-details feed is EV-only, Gen5W head units don't serve it at all, and only
-            // Hyundai/Genesis US actually has the endpoint (see Brand.supportsTrips) -- Kia US,
-            // every Canada brand and Europe all route to repositories with no trips() override, so
-            // they'd render nothing too.
+            // Trips: EV-only, not served by Gen5W head units, and only Hyundai/Genesis US has the endpoint
+            // (Brand.supportsTrips); the other repositories would render nothing.
             "trips" -> hasBattery(v) && !isGen5WEffective(v) && v.brand.supportsTrips
             // `!updateTileDismissed`: a dismissed tile renders nothing and would leave a phantom
             // slot.

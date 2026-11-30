@@ -48,12 +48,9 @@ import com.bloo.bluelink.data.HERO_PHOTO_SECTION
 import com.bloo.uicommon.LocalHaptics
 
 /**
- * The reorderable pebble stack for a car. [pinHotspot] defaults to true (exclude "controls" + any
- * secondary pin, on the assumption the caller renders them separately via [HotspotSlot] -- true for
- * the wide/dual-column [ExpandedCar]). A one-column car has no separate hero-column slot to pin
- * anything into, so it passes false: "controls" and any secondary pin then flow through this list
- * like any other pebble, landing in their normal [DEFAULT_SECTIONS] position (right after
- * "summary"/"update") instead of vanishing from the list with nothing rendering them in their place.
+ * The reorderable pebble stack for a car. With [pinHotspot] (the wide [ExpandedCar]), "controls" and any
+ * secondary pin are left to [HotspotSlot]; a one-column car passes false so they flow in at their
+ * [DEFAULT_SECTIONS] position.
  */
 @Composable
 internal fun PebbleList(
@@ -63,9 +60,7 @@ internal fun PebbleList(
     exclude: Set<String> = emptySet(),
     pinHotspot: Boolean = true,
 ) {
-    // One derived computation, not `state.value` read in this body: that would subscribe the whole
-    // stack to every UiState emission. As derived state it only invalidates when the resulting LIST
-    // differs.
+    // Derived, so the stack invalidates only when the resulting LIST differs, not on every UiState emission.
     val allSections by remember(v.vin) { derivedStateOf { state.value.sectionsFor(v) } }
     val sections by remember(v.vin, exclude) {
         derivedStateOf {
@@ -98,20 +93,13 @@ internal fun PebbleList(
             hotDrag.pendingPin = null
         }
     }
-    // PERF: each car-pager page composes this whole pebble stack. Composing all 8-10 pebbles
-    // eagerly (incl. ClimatePebble/ChargePebble's top-level effects, which run BEFORE their
-    // Pebble() call regardless of collapsed state) on the fling-settle frame is the biggest
-    // remaining car-swipe cost.
+    // PERF: each pager page composes this stack; composing every pebble eagerly on the fling-settle frame is the
+    // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
     val pagerIdle = LocalPagerIdle.current
     val eagerCount = EAGER_PEBBLES
     LaunchedEffect(v.vin, sections.size) {
-        // One per frame, in list order, first-below-the-fold first -- and never while the pager is
-        // moving: a page is composed on the first frame of a drag, and its remaining pebbles used to
-        // build on the next few frames of that same drag. They wait for the swipe to finish instead
-        // (the rows show as quiet placeholders until then).
-        // Two pebbles per frame once the swipe has stopped: the rows were showing as placeholders for a
-        // noticeable beat after a swipe at one per frame.
+        // The rest fill two per frame in list order, and only once the pager has stopped (placeholders until then).
         sections.drop(eagerCount).chunked(2).forEach { pair ->
             if (pagerIdle != null && !pagerIdle.value) snapshotFlow { pagerIdle.value }.first { it }
             withFrameNanos { }
@@ -179,8 +167,7 @@ internal fun PebbleList(
         // row (the AnimatedVisibility inside may render nothing), so a pinned row's slot stays live
         // even collapsed to zero -- the unpin flight targets exactly this point.
         Box(
-            // Only where there is a hot seat to fly to (the full-screen view): elsewhere this was a callback per
-            // row on every scroll frame, doing nothing.
+            // Only where there is a hot seat to fly to (the full-screen view); elsewhere it is a no-op per row per scroll frame.
             (if (hotDrag != null) {
                 Modifier.onGloballyPositioned { coords -> hotDrag.stackSlot[section] = coords.localToWindow(Offset.Zero) }
             } else {
@@ -216,9 +203,7 @@ internal fun PebbleList(
                         }
                     }
                 } else {
-                    // A row whose pebble has not been built yet (see the fill above). heightIn(min), not a fixed height: a pebble header carries a title plus an
-                    // optional summary line, and at a large accessibility font that stacked text is
-                    // taller than ControlHeight -- a hard height clipped it.
+                    // A row whose pebble isn't built yet. heightIn(min), not a fixed height, so large-font header text isn't clipped.
                     Box(
                         Modifier.fillMaxWidth().heightIn(min = PebbleHeaderHeight)
                             // A quiet pill, not a hole: on a tall screen these rows ARE on screen for the
@@ -258,9 +243,8 @@ internal fun stateSlice(state: State<UiState>, contextKey: Any?, keys: (UiState)
     // Diagnostic: which part of the slice changed, so a performance log names what keeps a pebble recomposing. Rate-limited per row.
     val lastKey = remember(contextKey) { arrayOfNulls<Any?>(1) }
     val lastLogAt = remember(contextKey) { longArrayOf(0L) }
-    // Structural equality: while the key is unchanged the slice keeps its OLD instance (and the UiState inside it). Without a policy the
-    // readers were not invalidated, but the stored slice still became a new one wrapping the latest UiState, so a row recomposing for any
-    // other reason handed its pebble a different UiState, and the pebble's skip check ran a deep equals over the whole state and failed.
+    // Structural equality keeps the OLD slice while the key is unchanged; otherwise a row recomposing for another
+    // reason hands its pebble a new UiState and the pebble's skip check fails.
     val slice by remember(state, contextKey) {
         derivedStateOf(androidx.compose.runtime.structuralEqualityPolicy()) {
             val s = state.value

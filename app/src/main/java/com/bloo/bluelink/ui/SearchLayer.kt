@@ -172,9 +172,8 @@ internal fun SearchLayer(
             )
         }
 
-        // Results / suggestions, anchored to the bottom rather than to the element: the element is always bottom-centre while
-        // open, so this never has to chase a bubble around the screen. Every result is its own floating pill (see SearchPills.kt),
-        // so there is no panel: the pills move, enter and leave one at a time over the frosted page.
+        // Results anchored to the bottom (the element is bottom-centre while open). Every result is its own floating
+        // pill (see SearchPills.kt); there is no panel.
         AnimatedVisibility(
             visible = open,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + slideInVertically(tween(MotionMedium)) { it / 8 },
@@ -282,10 +281,8 @@ private fun BoxScope.SearchElement(
     var dragX by remember { mutableStateOf(Float.NaN) }
     var lastDx by remember { mutableFloatStateOf(0f) }
 
-    // The four springs are read in layout and draw (lambdas below), never here, so a morph or a drag moves the pill
-    // without recomposing it every frame.
-    // Two springs: SIZE overshoots a little, POSITION is bouncier still so the edge-snap reads as
-    // landing. Numbers are the shared BounceDamping and its stiffness.
+    // The springs are read in layout/draw lambdas, never here, so morphs and drags don't recompose the pill.
+    // SIZE overshoots a little; POSITION is bouncier so the edge-snap reads as landing.
     val sizeSpec = lowPowerBounce<Dp>(stiffness = Spring.StiffnessLow)
     val w = animateDpAsState(targetW, sizeSpec, label = "searchW")
     val h = animateDpAsState(targetH, sizeSpec, label = "searchH")

@@ -24,9 +24,8 @@ internal class HotSeatDrag {
     var slotTopLeft by mutableStateOf(Offset.Zero)
     var slotSize by mutableStateOf(IntSize.Zero)
     /**
-     * The window y of the bottom of the page. The pin target is not just the empty slot but the whole left column from the
-     * slot DOWN to here (under the hero and the controls), so a pebble can be dropped anywhere there rather than aimed at a
-     * strip the right-hand column makes small.
+     * The window y of the page bottom: the pin target is the whole left column from the slot down to here,
+     * not just the slot.
      */
     var zoneBottom by mutableFloatStateOf(0f)
     /**
@@ -56,9 +55,7 @@ internal class HotSeatDrag {
 internal val LocalHotSeatDrag = staticCompositionLocalOf<HotSeatDrag?> { null }
 
 /**
- * Trivial full-size [Box] wrapper; exists as a distinct composable purely so the hot-seat drag
- * machinery has a single, stable, named host to reason about/hang [LocalHotSeatDrag] state around
- * rather than an anonymous Box.
+ * Full-size [Box] wrapper: a stable, named host for the [LocalHotSeatDrag] state.
  */
 @Composable
 internal fun BackdropHost(content: @Composable BoxScope.() -> Unit) {

@@ -68,13 +68,8 @@ internal fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
         .padding(padding)
 
 /**
- * A titled sub-group inside a settings card: a heading, then its controls, on its own filled card.
- * A filled card (a tonal fill plus the shared frosted rim), not a bare outlined box, so the groups
- * read as cards sitting inside the card's box rather than boxes nested in a box.
- *
- * [title] may be null/blank: the group then draws no heading. Used where a heading would only repeat
- * the control it sits above (a lone "Aurora background" toggle under a "Background" heading), which
- * adds a word and no meaning.
+ * A titled sub-group inside a settings card: a heading, then its controls, on its own filled card (tonal
+ * fill plus the frosted rim). A null/blank [title] draws no heading, for where it would only repeat the control.
  */
 @Composable
 internal fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {

@@ -1,9 +1,8 @@
 package com.bloo.bluelink.ui
 
 /**
- * Update surfaces split out of Hero.kt: [UpdateAvailableTile], the standalone update tile pinned
- * below the hero tile, and [UpdateStatusLine], the shared live-status row used by the tile and
- * [SettingsHeroCard]'s expanded body.
+ * Update surfaces: [UpdateAvailableTile], the standalone update tile pinned below the hero tile, and
+ * [UpdateStatusLine], the shared live-status row used by the tile and [SettingsHeroCard]'s expanded body.
  */
 
 import androidx.compose.animation.AnimatedContent
@@ -169,9 +168,8 @@ internal fun UpdateStatusLine(
 ) {
     val scheme = MaterialTheme.colorScheme
     val downloadProgress by vm.updateDownloadProgress.collectAsStateWithLifecycle()
-    // ONE state-driven status line -- see the tile's own long comment (git history) on why
-    // statusKind, not the rendered string, drives the AnimatedContent: the static word must stay
-    // put while the percent moves.
+    // ONE state-driven status line: statusKind, not the rendered string, drives the AnimatedContent, so the static
+    // word stays put while the percent moves.
     val (statusIcon, statusKind, statusTint) = when {
         state.updateInstalling -> Triple(Icons.Filled.SystemUpdate, "installing", scheme.onSurfaceVariant)
         state.updateDownloading -> Triple(Icons.Filled.Download, "downloading", scheme.onSurfaceVariant)
@@ -180,9 +178,7 @@ internal fun UpdateStatusLine(
         seamless -> Triple(AppIcons.Bolt, "seamless", scheme.onSurfaceVariant)
         else -> Triple(Icons.Filled.SystemUpdate, "update", scheme.primary)
     }
-    // Sprung, not a snap -- the tint is what carries "this got a step further along" (neutral ->
-    // ChargeGreen once the APK is ready), so it gets the same treatment the charge bar's own
-    // fill-colour spring does rather than cutting on one frame.
+    // Sprung, not snapped: the tint (neutral -> ChargeGreen once ready) carries the progress, like the charge bar's fill.
     val animatedStatusTint by androidx.compose.animation.animateColorAsState(
         targetValue = statusTint,
         animationSpec = lowPowerSoft(Spring.StiffnessLow),
@@ -211,20 +207,15 @@ internal fun UpdateStatusLine(
                 "ready_seamless" -> RevealText("Downloaded · installs silently via Shizuku", style = textStyle)
                 "ready" -> RevealText("Downloaded · tap Install", style = textStyle)
                 "seamless" -> RevealText("Installs silently via Shizuku, no prompts", style = textStyle)
-                // Never blank: when showDelta is false the caller's own summary line already says
-                // the delta, but leaving this Unit left the icon badge floating in the row with
-                // nothing beside it -- a real empty gap, not just an unused word.
+                // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
                 else -> RevealText(if (showDelta) deltaLabel else "Ready to download", style = textStyle)
             }
         }
     }
     // Live download progress bar. See PopVisible's own doc.
     PopVisible(visible = state.updateDownloading, sizeAnimated = true) {
-        // fillMaxWidth() is required here, not optional: a Row that's a DIRECT child of PopVisible
-        // (AnimatedVisibility) and relies on weight() to size a child (the progress bar below)
-        // collapses to a near-zero width without it -- AnimatedVisibility measures its content's
-        // "natural" size before it has anything but the weighted child to size against, unlike a
-        // Row inside an already-bounded parent.
+        // fillMaxWidth() is required: a Row directly inside AnimatedVisibility that sizes a weighted child collapses to
+        // near-zero width without it.
         Column(Modifier.fillMaxWidth()) {
             Spacer(Modifier.height(GapRow))
             ProgressBar(downloadProgress)

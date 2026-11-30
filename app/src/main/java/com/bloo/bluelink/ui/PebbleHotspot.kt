@@ -70,20 +70,12 @@ private val UnpinTravel = 88.dp
 private val UnpinFlightProgressSpec = calmSpring<Float>(Spring.StiffnessMediumLow)
 
 /**
- * The car-info column's "hot seat": the controls pebble pinned under the hero, plus the empty slot a
- * second pebble can be dragged into.
+ * The car-info column's "hot seat": the controls pebble pinned under the hero, plus a slot a second
+ * pebble can be dragged into (the pin target is the whole column under the hero, [HotSeatDrag.zoneBottom]).
  *
- * The second slot holds the pinned pebble itself, in the column: it scrolls and turns with the page, and a vertical drag on it
- * scrolls the column. While it is dragged out toward the stack the whole column is drawn above the stack (see
- * [HotSeatDrag.pinnedActive]), so it stays in front instead of sliding behind. The pin target is the whole column under the hero
- * and the controls ([HotSeatDrag.zoneBottom]), not just the empty slot.
- *
- * There is no remove button: a pinned pebble is unpinned by picking it up (long-press) and dragging it
- * back to the right, toward the stack. While a pebble is dragged over the seat from the stack the seat
- * leans toward the finger, a soft tick fires on entry, and the empty drop zone fills in.
- *
- * A pinned pebble is always expanded in the hot seat, on every page: pinning opens it and it stays open. Unpinned back
- * into the stack it folds up again on the way out if it was folded there (pinning never touches the stored state).
+ * The pinned pebble lives in the column and scrolls and turns with the page; while dragged out the column
+ * draws above the stack ([HotSeatDrag.pinnedActive]). It is unpinned by long-press dragging it back toward
+ * the stack. A pinned pebble is always expanded; unpinned, it returns to its stored state.
  */
 @Composable
 internal fun HotspotSlot(
@@ -104,9 +96,7 @@ internal fun HotspotSlot(
         }
     }
     val hotDrag = LocalHotSeatDrag.current
-    // Derived, so the per-move pointer updates during a drag recompute this cheaply but only
-    // RECOMPOSE the seat when the boolean actually flips -- reading `overSlot` directly in the body
-    // would re-run the whole seat (control pebble included) on every pointer event.
+    // Derived, so pointer moves during a drag recompose the seat only when the boolean flips.
     val hovered by remember(hotDrag) { derivedStateOf { hotDrag?.overSlot == true } }
     // A soft tick the moment a dragged pebble first crosses into the seat, so the drop is felt as
     // well as seen (the seat leans and the empty zone fills in the same beat).
@@ -128,10 +118,7 @@ internal fun HotspotSlot(
         animationSpec = bounceSpring(stiffness = Spring.StiffnessLow),
         label = "hotSeatScale",
     )
-    // No `spacedBy`: a hidden slot must leave NOTHING behind, and `spacedBy` still inserts a gap
-    // around a zero-height child -- which was the phantom gap that snapped away when the car
-    // collapsed back to one column. Each slot's gap therefore lives INSIDE its own content, so it
-    // appears and retreats with the slot.
+    // No spacedBy: it still inserts gaps around a zero-height child. Each slot carries its own gap instead.
     Column(
         Modifier.fillMaxWidth().graphicsLayer { scaleX = seatScale; scaleY = seatScale },
     ) {
@@ -143,10 +130,8 @@ internal fun HotspotSlot(
             }
         }
 
-        // SECOND SLOT: a reservation. It holds the space a second pinned pebble occupies and reports
-        // that space's position, so the drop target and the flight home are right.
-        // The reservation itself stays put while the seat is expanded (a pin in flight needs a stable
-        // target); only the drop-zone CONTENT retreats, and on the same beat as the flight.
+        // SECOND SLOT: a reservation holding the second pinned pebble's space and reporting its position for the drop
+        // target and flight home. It stays put while expanded; only the drop-zone CONTENT retreats.
         AnimatedVisibility(
             visible = expanded && (secondaryPebble != null || unpinned.isNotEmpty()),
             enter = EnterTransition.None,
@@ -168,14 +153,10 @@ internal fun HotspotSlot(
                             }
                         },
                 ) {
-                    // The pinned pebble itself, IN the column (not a layer above it): it scrolls with the page, turns with the
-                    // page when the pager moves, and a vertical drag on it scrolls the column like any other part of it. Only
-                    // while it is dragged out does the column draw above the stack (see HotSeatDrag.pinnedActive).
+                    // The pinned pebble lives IN the column, so it scrolls and turns with the page (see HotSeatDrag.pinnedActive).
                     if (secondaryPebble != null) PinnedPebble(v, stateSource, vm, secondaryPebble, hotDrag)
                     androidx.compose.animation.AnimatedVisibility(
-                        // Retreats the moment a released pebble starts its flight in (pendingPin), so
-                        // the zone is already leaving as the pebble arrives rather than lingering under
-                        // it once it has landed.
+                        // Retreats as soon as a released pebble starts flying in (pendingPin), not after it lands.
                         visible = secondaryPebble == null && hotDrag?.pendingPin == null,
                         enter = expandVertically(
                             expandFrom = Alignment.Top,
@@ -246,9 +227,7 @@ internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewMo
         val dy = dragY.floatValue
         if (dx > unpinPx) {
             haptics?.heavy()
-            // Collapse back to the state it came from, fly to its own slot in the stack, and only
-            // THEN commit the unpin -- so it travels to the right place instead of fading where it
-            // was dropped. The target is the row's slot, registered even while it is collapsed.
+            // Collapse back, fly to its own slot in the stack, then commit the unpin, so it lands in the right place.
             if (!storedExpanded) revealed = false
             val from = hotDrag?.slotTopLeft
             val to = hotDrag?.stackSlot?.get(section)
@@ -283,10 +262,7 @@ internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewMo
                 translationY = y
                 scaleX = pickScale
                 scaleY = pickScale
-                // Scale about the CENTRE so the pick-up grows symmetrically instead of the top-left
-                // pinning the left/top edge and pushing the right edge out (the same right-pop the
-                // stack's reorder had). The unpin flight still lands exactly: pickScale has eased back
-                // to 1.0 by the time it arrives, where the pivot no longer displaces anything.
+                // Scale about the CENTRE so the pick-up grows symmetrically; pickScale is back to 1.0 before an unpin flight lands.
                 transformOrigin = TransformOrigin.Center
             }
             .pointerInput(section) {

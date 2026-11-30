@@ -16,9 +16,7 @@ import com.bloo.uicommon.GapSection
  */
 @Composable
 internal fun OnboardingPowertrainPage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
-    // No intro line on any of the three car cards: the card's own summary carries the question
-    // ("Gas, hybrid, plug-in or electric?"), and the body used to open by restating it at length.
-    // One card, one line, then the control.
+    // No intro line on the car cards: the card's summary already asks the question.
     PowertrainPicker(current = state.powertrainOf(vehicle)) { pt ->
         vm.setPowertrain(vehicle, pt)
     }
@@ -42,8 +40,7 @@ internal fun OnboardingSurroundPage(vehicle: Vehicle, state: UiState, vm: AppVie
 @Composable
 internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
     val sc = state.seatConfigs[vehicle.vin] ?: SeatConfig()
-    // innerGlassPanel(GapSection) and a 0.5 divider, matching the alerts list and SettingsGroup: this
-    // panel was the last outlinedPanel(12.dp) in the deck, and its divider was the only 0.35 in the app.
+    // innerGlassPanel(GapSection) and a 0.5 divider, matching the alerts list and SettingsGroup.
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection)) {
         SeatPositions.forEachIndexed { i: Int, pos: SeatPosition ->
             if (i > 0) SectionDivider()

@@ -44,11 +44,8 @@ private inline fun <T> List<Vehicle>.perCarAll(read: (vin: String) -> T): Map<St
  * returns a UiState transform folding them in, plus the resolved shortcut set (needed outside the
  * copy to re-push launcher shortcuts).
  */
-// Dispatchers.Default, same reasoning as SettingsStore.appearance's own .flowOn(Default):
-// climatePresets(vin, prefs) below JSON-decodes each car's saved preset list, and this whole
-// function runs right on the Loading -> Garage transition frame (loadGarageInner) or a
-// settings-import refresh -- exactly the "decode ran on the main thread while the first frame was
-// trying to draw" cost that fix already called out elsewhere.
+// Dispatchers.Default: climatePresets JSON-decodes each car's presets, and this runs on the Loading -> Garage
+// transition frame (or a settings import), so it must stay off the main thread.
 internal suspend fun AppViewModel.perCarConfig(
     vehicles: List<Vehicle>,
     prefs: androidx.datastore.preferences.core.Preferences,
@@ -103,9 +100,8 @@ internal suspend fun AppViewModel.perCarConfig(
 }
 
 /**
- * Re-reads this device's local per-car config (seat capability, powertrain, photo, license plate,
- * service intervals, pebble order) for the currently loaded vehicles and folds it straight into
- * state -- the same local reads [loadGarageInner] already does once at startup, no network call.
+ * Re-reads this device's local per-car config for the loaded vehicles and folds it into state, as
+ * [loadGarageInner] does at startup; no network call.
  */
 internal suspend fun AppViewModel.refreshLocalCarConfig() {
     // One Preferences read for every per-car setting; see SettingsStore.snapshot().
@@ -116,9 +112,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
     val cfg = perCarConfig(vehicles, prefs)
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PER_CAR_CONFIG_DONE)
     _state.update { cfg.apply(it) }
-    // Quick-tile / shortcut changes must also re-push the launcher shortcuts, exactly as
-    // loadGarageInner does, so an imported shortcut-set change is reflected in the app-icon
-    // long-press menu and not just in-app.
+    // Also re-push launcher shortcuts, as loadGarageInner does, so imported changes reach the app-icon menu.
     Shortcuts.refresh(getApplication(), vehicles, cfg.shortcutSet)
 }
 

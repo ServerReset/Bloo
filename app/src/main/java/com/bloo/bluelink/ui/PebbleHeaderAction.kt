@@ -38,12 +38,8 @@ import com.bloo.uicommon.ButtonTargetHeight
 import com.bloo.uicommon.LocalHaptics
 
 /**
- * The pebble header action model and its split-button control. Split out of PebbleShell.kt --
- * Pebble/PebbleShell (staying there) reference PebbleHeaderAction only as a parameter type, needing
- * no import for the same-package reference.
- *
- * A data class, so two actions built with the same values compare equal: every pebble builds its action fresh each time it composes,
- * and as a plain class each new instance counted as a change, so the header and its split button could never skip a recomposition.
+ * The pebble header action model. A data class so equal actions built fresh each composition compare
+ * equal, letting the header and its split button skip recomposition.
  */
 internal data class PebbleHeaderAction(
     val label: String,
@@ -58,9 +54,7 @@ internal data class PebbleHeaderAction(
     val activeContent: Color? = null,
     val isWarning: Boolean = false,
     /**
-     * Explicit TalkBack label for icon-only actions (empty [label]) -- without it, an empty-label
-     * button inside a Surface (which doesn't merge descendant semantics) announces only "Button"
-     * with no indication of what it does. Only needed when [label] is blank.
+     * Explicit TalkBack label for icon-only actions (blank [label]); otherwise it announces only "Button".
      */
     val contentDescription: String? = null,
 )
@@ -117,10 +111,7 @@ internal fun SplitExpandButton(
         // An icon-only action (no label by design) is a button the size of its glyph.
         modifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
     ) {
-        // No width cap on the content. A cap here made the "does the label fit" decision TWICE: the
-        // group would size the button for a label, then this Box would refuse the label and draw the
-        // glyph alone -- a wide, empty pill. The group is the one place that decides (it drops a
-        // whole line to glyphs when they do not fit), so the content just reports what it needs.
+        // No width cap here: the group alone decides whether labels fit; a second check drew wide, empty pills.
         Box(Modifier.graphicsLayer { translationY = bounceY.value }) {
             MorphButtonLabel(action.icon, action.label, pending = action.pending && !bouncing, spinning = action.spinning)
         }
@@ -141,10 +132,7 @@ internal fun SplitExpandButton(
 
     ButtonCluster(
         listOfNotNull(actionButton, chevronButton.takeIf { canToggle }),
-        // The same target height as the lock/unlock/horn/lights group (and every other button), so
-        // a pebble's main header action lines up with the quick-action buttons instead of resting a
-        // few dp short. The pebble header is already PebbleHeaderHeight (84dp), so this does not
-        // inflate it.
+        // Same target height as the quick-action buttons, so header actions line up (fits the 84dp header).
         modifier.heightIn(min = ButtonTargetHeight),
     )
 }

@@ -19,7 +19,7 @@ import com.bloo.uicommon.SecondaryTextStyle
 import dev.chrisbanes.haze.HazeState
 
 /*
- * The update card, rebuilt from the ground up. It is one function of the state: the same card for both distributions.
+ * The update card, one function of the state: the same card for both distributions.
  *  - A Google Play copy hands Play its own flow, and Play owns the download and the install.
  *  - A GitHub copy downloads the APK in place, then installs it: silently through Shizuku when that is on and running, otherwise through
  *    the system installer after the install guide.

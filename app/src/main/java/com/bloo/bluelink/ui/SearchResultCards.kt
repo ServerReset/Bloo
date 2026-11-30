@@ -84,9 +84,7 @@ internal fun AiCommandProposal(
                 )
                 if (ran == null && car != null) {
                     val scope = rememberCoroutineScope()
-                    // MorphTextButton, not a bare Button: this was the one plain Material
-                    // button left in the app, so it was the only standard button that neither
-                    // morphed on press nor fired the click haptic every other button gives.
+                    // MorphTextButton, not a bare Button, so it morphs and fires the click haptic like every other button.
                     MorphTextButton(
                         text = if (running) "Working…" else "Run it",
                         onClick = {

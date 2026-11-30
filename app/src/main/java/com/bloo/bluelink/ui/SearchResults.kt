@@ -58,8 +58,7 @@ internal fun SettingsSearchResults(
             buildSettingsSearchEntries(state, appearance, notif, vm, canBio, prefs)
         }
     }
-    // What the person has picked, per result, on this device (SearchUsage). Every pill reports its presses under its own key, so this
-    // store learns across the whole search list: commands, settings and the pieces of a car's page. Among equal matches, the most
+    // Per-result pick counts on this device (SearchUsage), across the whole list; among equal matches the most
     // picked rise to the top.
     val context = androidx.compose.ui.platform.LocalContext.current
     val usage = remember(context) { SearchUsage(context) }

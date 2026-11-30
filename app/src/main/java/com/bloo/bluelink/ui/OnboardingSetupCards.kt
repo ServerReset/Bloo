@@ -42,9 +42,7 @@ internal fun OnboardingSetupCard(
     val scheme = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth()
-            // GapSection, not 14.dp: this is the app's one inner-glass padding for a panel inside a
-            // card (SettingsPrimitives names onboarding as a user of it), and a literal here meant
-            // this card's inset did not match the alerts and seat panels beside it in the same deck.
+            // GapSection: the shared inner-glass padding, so this inset matches the alerts and seat panels in the deck.
             .onboardingPanel(GapSection)
             .animateContentSize(),
         // GapRow, not GapGroup: every other stack of rows inside a card in this app -- SettingsGroup,

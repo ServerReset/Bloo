@@ -121,9 +121,7 @@ internal val ToggleSettings = listOf(
         phrases = "put the controls on the other side swap the two columns",
         checked = { a, _, _ -> a.columnsFlipped }, onToggle = { vm, v -> vm.persist { setColumnsFlipped(v) } },
     ),
-    // Same top-level gate the AI card itself uses -- these two only mean anything on a device
-    // Gemini Nano actually supports, same reason the card is hidden entirely rather than shown
-    // disabled.
+    // Same gate as the AI card: these only mean anything on a device Gemini Nano supports.
     ToggleSpec(
         key = PrefKeys.AI_ENABLED, label = "On-device AI (Gemini Nano)",
         visible = { it.aiSupported }, checked = { _, _, s -> s.aiEnabled }, onToggle = { vm, v -> vm.setAiEnabled(v) },
@@ -283,12 +281,9 @@ internal fun searchScore(tokens: List<String>, e: SearchEntry, fuzzy: Boolean): 
 }
 
 /**
- * A vehicle command recognised in a free-form search query. [cmd]/[climateTarget] use
- * [VehicleCommandRunner]'s command vocabulary.
- */
-/**
- * A command the search read from a phrase. [atMinute], when the phrase names a time, makes it a scheduled command for that minute of
- * the day (locks and unlocks only).
+ * A vehicle command read from a free-form search query; [cmd]/[climateTarget] use [VehicleCommandRunner]'s
+ * vocabulary. [atMinute], when the phrase names a time, schedules it for that minute of the day (locks and
+ * unlocks only).
  */
 internal class ParsedVehicleCommand(
     val cmd: String,

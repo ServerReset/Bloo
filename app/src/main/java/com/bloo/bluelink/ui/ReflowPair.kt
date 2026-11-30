@@ -11,21 +11,13 @@ import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.content
 
 /**
- * The garage's in-place expand/collapse reflow. Two content blocks -- a "lead" block (header, hero,
- * controls, the hot-seat slot) and a "trail" block (the reorderable pebble list) -- are positioned by
- * a single animated fraction [expandedT]:
+ * The garage's in-place expand/collapse reflow: a "lead" block (header, hero, controls, hot-seat slot)
+ * and a "trail" block (the pebble list) sit under each other at [expandedT] 0 and beside each other at 1.
  *
- *  - 0 (collapsed): the two blocks sit UNDER each other, both one column wide.
- *  - 1 (expanded): they sit BESIDE each other, each one column wide.
+ * Both are measured at one column's [blockWidth] so they never re-wrap; only positions animate. The caller
+ * eases the width when a car widens to full screen, and owns the scrolling.
  *
- * Both blocks are measured at [blockWidth] -- one column, the same width whether the page is showing
- * one column (collapsed) or two (expanded) -- so they do not re-wrap as the page grows between the
- * two; only their POSITIONS animate. When a car widens to full screen the width itself eases
- * continuously (the caller supplies it per frame), so the blocks grow with the page instead of jumping. The caller owns the scrolling (this positions the two
- * blocks).
- *
- * [expandedT] is a SUPPLIER, read only here in the measure phase, never in composition: that is what
- * keeps a running expand/collapse from recomposing the whole car every frame (it only re-lays-out).
+ * [expandedT] is a SUPPLIER read only in measure, so a running reflow re-lays-out without recomposing.
  */
 @Composable
 internal fun ReflowPair(
@@ -48,9 +40,7 @@ internal fun ReflowPair(
     ) { measurables, constraints ->
         val t = expandedT().coerceIn(0f, 1f)
         val gapPx = gap.roundToPx()
-        // Snapped to 6 dp steps: while a car widens, the width changes every frame, and every wrapping text in both blocks re-laid out
-        // on each one. Stepped, the texts re-lay out only when the step changes -- about a sixth as often -- and a 6 dp step is
-        // hard to see across a widen.
+        // Snapped to 6 dp steps so wrapping texts re-lay out only about a sixth as often while a car widens.
         val stepPx = WidthStep.roundToPx()
         val rawW = blockWidth().roundToPx()
         val w = ((rawW + stepPx / 2) / stepPx * stepPx).coerceIn(0, constraints.maxWidth)
@@ -77,16 +67,10 @@ private const val TwoColumnRampDp = 12f
 
 
 /**
- * The garage's column change as one motion between two layouts: from the car count it started at ([from]) to the one it is going to
- * ([to]), with [columns] the eased count in between. The reflow (two columns or one, see [ReflowPair]) and the width each block is laid
- * out at are each eased from their value in the starting layout to their value in the final one.
- *
- * Deriving them from the in-between count instead, as the garage once did, squashed and stretched a car opening to full screen: in the
- * grid each car is half the window, and at full screen its two columns are half the window each, so the block width is the same at both
- * ends; but at 1.5 cars the reflow was already two columns, the blocks fell to a third of the window and grew back, and the hero shrank
- * and swelled on the way. Eased between the ends, a width that is the same at both ends stays the same throughout.
- *
- * At rest (the motion done) both read the live window width, so a window that changes size (a fold opened) still reflows as before.
+ * The garage's column change as one motion from the car count it started at ([from]) to the one it is
+ * going to ([to]), with [columns] easing between. The reflow and block width are eased between their
+ * values in the two end layouts, not derived from the in-between count, so a width equal at both ends
+ * stays constant (no squash and stretch opening to full screen). At rest both read the live window width.
  */
 @androidx.compose.runtime.Stable
 internal class ColumnMotion(

@@ -145,10 +145,8 @@ internal fun PebbleShell(
      */
     headerContent: (@Composable () -> Unit)? = null,
     /**
-     * Whether the TITLE grows when this pebble expands. False for every pebble but the hero, and
-     * that is the point. Also the only one where the cost is justified: the growth lerps a real
-     * font size, so every frame misses the SINGLE-SLOT ParagraphLayoutCache and re-lays the text
-     * out.
+     * Whether the TITLE grows on expand. Hero only: the growth lerps a real font size, re-laying the text
+     * every frame.
      */
     largeHeader: Boolean = false,
     growTitleOnExpand: Boolean = false,
@@ -158,10 +156,8 @@ internal fun PebbleShell(
     /** If false, the chevron is hidden and onToggle is not called. */
     canToggle: Boolean = true,
     /**
-     * Drawn BEHIND the header and the collapsing body, inside the card's clip. A pebble is
-     * otherwise a plain vertical stack with no z-order, so nothing could sit under the header. The
-     * hero needs that: its photo runs up behind the header row so the title and the chevron overlay
-     * the top of the image.
+     * Drawn BEHIND the header and collapsing body, inside the card's clip; the hero's photo runs up
+     * under its header row.
      */
     background: (@Composable BoxScope.() -> Unit)? = null,
     /**
@@ -191,13 +187,8 @@ internal fun PebbleShell(
     // default would force compact on the first frame.
     var headerRowWidthDp by remember { mutableStateOf(1000.dp) }
     val density = LocalDensity.current
-    // Collapsed, the card is a true pill: half the HEADER ROW's height, which is the collapsed card's
-    // whole height (at rest the body is an AnimatedVisibility with nothing in it).
-    //
-    // This was briefly half the CARD's own measured height instead. That is right at rest and wrong
-    // for the entire length of a close: a closing card starts at its EXPANDED height, so the target
-    // became half of that, the corners jumped to a huge radius the moment the close began, and they
-    // then chased the card down as it shrank -- the broken close animation.
+    // Collapsed, the card is a true pill: half the HEADER ROW's height, not the card's (a closing card starts at
+    // its expanded height, which made the corners jump).
     val collapsedCorner = if (headerRowHeightPx > 0) {
         with(density) { (headerRowHeightPx / 2f).toDp() }
     } else {
@@ -215,9 +206,8 @@ internal fun PebbleShell(
     } else {
         lowPowerAwareSpring<Dp>(dampingRatio = PebbleCloseDamping, stiffness = Spring.StiffnessLow)
     }
-    // Animated only when the USER changed something (open, close, hold). A target that moves because the card
-    // was measured -- every pebble as it first fills in after a swipe -- snaps: springing it rebuilt the whole
-    // card on every frame for nothing, right when the page was busiest.
+    // Animated only on user changes (open, close, hold); measurement-driven targets snap, so first fill doesn't
+    // rebuild the card every frame.
     val cornerAnim = remember { androidx.compose.animation.core.Animatable(cornerTarget, Dp.VectorConverter) }
     val mode = expanded || chevronPressed
     val lastMode = remember { booleanArrayOf(mode) }
@@ -238,10 +228,8 @@ internal fun PebbleShell(
                 // can be skipped while the pager moves); its own panels stay solid.
                 .then(if (edge) Modifier.pebbleCardEdge(pebbleShape) else Modifier),
             shape = pebbleShape,
-            // No shadow elevation: the whole card is scaled by ReorderableRows's drag lift and the
-            // cold-start intro (a graphicsLayer on the pebble's own Box above), and the default 1dp
-            // shadow is a spot shadow baked into that layer -- so it re-rasterized on every frame
-            // of the lift, which is exactly the drag/float chug.
+            // No shadow elevation: the card is scaled in a graphicsLayer (drag lift, intro), so a baked spot shadow
+            // would re-rasterize on every frame of the lift.
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             colors = CardDefaults.cardColors(
                 // Slightly translucent so the aurora reads faintly through; 0.9 keeps text
@@ -277,39 +265,26 @@ internal fun PebbleShell(
                         onChevronPressChange = { chevronPressed = it },
                         largeHeader = largeHeader,
                     )
-                    // Animate the body sliding open/closed; the exit fades the block so the
-                    // shrinking bottom edge doesn't visibly clip the content.
-                    // The body only GROWS (nothing slides, nothing is cut at a line): each row pops in as the
-                    // growing card reaches it, a beat behind the opening (StaggeredRevealColumn runs on the
-                    // same spring as this growth).
+                    // The body only GROWS: each row pops in as the growing card reaches it (StaggeredRevealColumn, same spring).
                     AnimatedVisibility(
                         visible = expanded,
-                        // Grow DOWNWARD from under the header (expandFrom = Top). The default
-                        // (Bottom) bottom-anchored the body, so as the card grew the body slid down
-                        // out from behind the header; top-anchoring lets each row just pop in place.
+                        // Grow DOWNWARD from under the header so rows pop in place instead of sliding out from behind it.
                         enter = expandVertically(
                             animationSpec = pebbleOpenSizeSpec(),
                             expandFrom = Alignment.Top,
                             clip = false,
                         ),
-                        // No whole-body fade on the way out: closing is a per-row cascade too (see
-                        // StaggeredRevealColumn), and a body fade would wash the cascade out.
-                        // The same spring as the open, so the close mirrors it and the rows share the one clock on the way out.
+                        // No whole-body fade on close: it would wash out the per-row cascade. Same spring as the open.
                         exit = shrinkVertically(
                             animationSpec = pebbleOpenSizeSpec(),
                             shrinkTowards = Alignment.Top,
                             clip = false,
                         ),
                     ) {
-                        // StaggeredRevealColumn cascades rows; `transition` is this
-                        // AnimatedVisibilityScope's, so the card cannot finish closing before its
-                        // rows do.
+                        // `transition` is this AnimatedVisibilityScope's, so the card cannot finish closing before its rows do.
                         StaggeredRevealColumn(
                             transition = transition,
-                            // AnimatedVisibility only animates the whole block appearing and
-                            // disappearing; content that changes WHILE expanded (an install step
-                            // arriving, notes loading) still jumped the card's height. This
-                            // animates those in place too.
+                            // Also animates height changes WHILE expanded (an install step arriving, notes loading).
                             modifier = Modifier.animateContentSize(
                                 lowPowerSoft(Spring.StiffnessMediumLow),
                             ).padding(start = GapSection, end = GapSection, bottom = GapSection, top = GapHairline),

@@ -2,7 +2,7 @@ package com.bloo.bluelink.ui
 
 /**
  * Search results surface: the ranked settings/car-data result list, its stagger timing constant,
- * and the per-result pop-in helper. Peeled out of SettingsSearch.kt into its own file.
+ * and the per-result pop-in helper.
  */
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,8 +30,7 @@ import com.bloo.uicommon.rememberRelativeTime
 
 /**
  * Every searchable setting as a [SearchEntry]: its title, the words that find it, and the control
- * itself to draw in the result. Built from the live state so each control shows its real value, and
- * peeled out of [SettingsSearchResults] so that composable only deals with matching and showing.
+ * itself to draw in the result, built from live state so each control shows its real value.
  */
 internal fun buildSettingsSearchEntries(
     state: UiState,
@@ -50,9 +49,7 @@ internal fun buildSettingsSearchEntries(
     }
 
     // --- App-wide settings ---
-    // The dynamic half of the index: every plain toggle in ToggleSettings
-    // renders itself here with no per-toggle code -- see that list's own doc
-    // comment for what does and doesn't fit this shape.
+    // Every plain toggle in ToggleSettings renders itself here with no per-toggle code.
     ToggleSettings.forEach { spec ->
         if (!spec.visible(state)) return@forEach
         // Additional mode filter for ToggleSettings
@@ -61,16 +58,13 @@ internal fun buildSettingsSearchEntries(
             ToggleRow(spec.rowLabel, spec.checked(appearance, notif, state)) { spec.onToggle(vm, it) }
         }
     }
-    // Two of Security's own controls, missing from here entirely -- "biometric" and "lock" are
-    // exactly the words someone would type for this.
+    // Security's own biometric and lock controls; those are exactly the words someone would type.
     if (canBio) {
         add("App lock", "biometric biometrics fingerprint face lock security app unlock require timing grace re-lock screen off immediate") {
             AppLockRow(appearance, vm, LocalContext.current)
         }
     }
-    // The welcome-cards replay action: SettingsCardLook's Visuals card draws this button by hand, so
-    // unlike the registry-driven settings it needs its own search entry. "welcome cards" is exactly
-    // what someone would type for it.
+    // SettingsCardLook draws this button by hand, so unlike registry-driven settings it needs its own entry.
     add("Show welcome cards", "welcome cards onboarding intro tour replay walkthrough tips tutorial bring back show visuals") {
         MorphTextButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
     }
@@ -96,9 +90,7 @@ internal fun buildSettingsSearchEntries(
         add("VIN · ${v.name}", "vin identification ${v.name} ${v.vin} ${v.vin.takeLast(6)}") {
             SelectionContainer { StatusRow("VIN", v.vin) }
         }
-        // rememberRelativeTime itself (not its result) has to stay inside the entry's own
-        // @Composable content lambda -- it's a live, ticking value (its own LaunchedEffect
-        // re-labels it as it ages), not something this remember block can capture once and freeze.
+        // rememberRelativeTime must stay inside the entry's @Composable content: it ticks, so it can't be captured here.
         if (state.fetchedAt(v) != null) {
             add("Last refreshed · ${v.name}", "updated refreshed time ${v.name}") {
                 rememberRelativeTime(state.fetchedAt(v))?.let { rel -> StatusRow("Last refreshed", rel) }
@@ -117,26 +109,21 @@ internal fun buildSettingsSearchEntries(
                 vm.setLastServiceMiles(v.vin, it)
             }
         }
-        // The interval, which had no search entry while "Last service" above did. Both fields sit
-        // side by side in the per-car section; only the index had one of them.
+        // The service interval, searchable alongside "Last service" above.
         add("Service interval · ${v.name}", "service interval maintenance mileage due ${v.name}") {
             MilesField(state.serviceIntervalMiles[v.vin], "Interval (mi)", Modifier.fillMaxWidth()) {
                 vm.setServiceIntervalMiles(v.vin, it)
             }
         }
-        // The dynamic half of the per-car index: every seat heat/cool flag, the steering wheel, and
-        // every hideable dashboard section for THIS car, from VehicleToggleSettings -- no per-car,
-        // per-toggle code.
+        // Every seat heat/cool flag, the steering wheel and hideable sections for THIS car, from VehicleToggleSettings.
         VehicleToggleSettings.forEach { spec ->
             if (!spec.visible(v, state)) return@forEach
             add(spec.title(v), spec.keywords(v)) {
                 ToggleRow(spec.label, spec.checked(v, state)) { spec.onToggle(vm, v, it) }
             }
         }
-        // AutoLock's own toggles, same one-entry-per-toggle granularity as everything else in this
-        // per-car section -- NOT drivable through VehicleToggleSpec/[checked] like the seat/section
-        // ones above, though, since AutoLockConfig lives in SettingsStore's own DataStore keys
-        // rather than UiState: there's nothing synchronous here to read it from.
+        // AutoLock's own toggles, one entry each. Not via VehicleToggleSpec: AutoLockConfig lives in SettingsStore's
+        // DataStore, not UiState, so there is nothing synchronous to read.
         add("AutoLock · ${v.name}", "autolock automatic lock leave walk away bluetooth disconnect ${v.name}") {
             AutoLockSearchToggle(v, vm, "Enabled", { it.enabled }, { c, x -> c.copy(enabled = x) })
         }

@@ -117,9 +117,7 @@ fun ToggleRow(
     onChange: (Boolean) -> Unit,
 ) {
     val rowModifier = modifier.cascadeItem()
-    // No wrapper at all when there is no caption, so every existing call site keeps exactly the
-    // layout it had -- a Column around a single fillMaxWidth Row measures the same, but "the same"
-    // is not worth asserting across ~25 call sites for a branch that costs nothing.
+    // No wrapper without a caption, so existing call sites keep exactly their layout.
     if (description == null) {
         ToggleRowControl(label, checked, enabled, rowModifier, onChange)
     } else {

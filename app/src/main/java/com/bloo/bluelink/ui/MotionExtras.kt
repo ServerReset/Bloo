@@ -36,27 +36,19 @@ internal fun Modifier.entrance(key: String): Modifier {
 }
 
 /**
- * The app's page-turn: a page shrinks, leans away, drops and dims as it leaves the centre of a
- * pager. [offset] is the page's distance from its OWN resting slot as a fraction of a page
- * (-0.5..0.5), read only in the draw phase so a drag never recomposes. Taking the FRACTIONAL distance
- * (not the whole-page distance) is what lets this run on grids too: every page is perfectly flat at
- * rest, including the neighbours that are fully visible in a multi-column layout. [strength] scales
- * the whole effect.
+ * The app's page-turn: a page shrinks, drops and dims as it leaves the centre of a pager. [offset] is the
+ * page's FRACTIONAL distance from its own slot (-0.5..0.5), read in draw only, so every page (grid neighbours
+ * included) is flat at rest. [strength] scales the effect.
  */
 internal fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f): Modifier = graphicsLayer {
     val o = offset().coerceIn(-0.5f, 0.5f)
     val away = (kotlin.math.abs(o) * 2f).coerceIn(0f, 1f)
-    // Everything below is set only while the page is actually TURNED. At rest (away == 0) every
-    // layer property is then left at its default, so Compose draws a flat page straight to the frame
-    // with no offscreen buffer -- an unconditional compositingStrategy/cameraDistance made each
-    // on-screen page allocate one even when it was perfectly still.
+    // Layer properties are set only while turned, so a page at rest draws flat with no offscreen buffer.
     if (away > 0f) {
         // Never an offscreen page buffer while it turns: scaled and tilted, drawn straight to the frame.
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-        // No fade: every column sits at the same fractional offset, so a fade dimmed the whole screen
-        // mid-swipe (cards over the black backdrop) and lifted again at rest.
-        // No 3D tilt: a rotation with a perspective camera pushes every page through a perspective transform each frame, which forces the
-        // whole page subtree to be re-walked and knocks the shadows off their fast path. Scale and the lift carry the turn at no such cost.
+        // No fade: every column shares the offset, so a fade would dim the whole screen mid-swipe.
+        // No 3D tilt: a perspective rotation re-walks the page subtree each frame and knocks shadows off their fast path.
         translationY = away * 12.dp.toPx() * strength
         val scale = 1f - 0.09f * strength * away
         scaleX = scale

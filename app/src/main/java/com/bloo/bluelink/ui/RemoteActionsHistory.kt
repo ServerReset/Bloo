@@ -87,12 +87,8 @@ private fun shortTime(iso: String, use24Hour: Boolean): String = runCatching {
     // Clock style follows the device's 12/24h setting.
     val clock = if (use24Hour) "HH:mm" else "h:mm a"
     val fmt = if (at.toLocalDate() == today) clock else "d MMM $clock"
-    // NOT hoisted to four file-scope DateTimeFormatters the way SettingsIndex.kt's Rx* patterns
-    // are, even though ofPattern() does parse its pattern on every construction. ofPattern() with
-    // no explicit Locale captures Locale.getDefault() AT CONSTRUCTION, so a file-scope formatter
-    // would freeze this row's month name and AM/PM marker to whatever locale the process started in
-    // -- a device language change recreates activities but not the process, so the stale text would
-    // survive until the app was killed.
+    // Not hoisted to file scope: ofPattern() without a Locale captures the default locale at construction, so a
+    // cached formatter would keep a stale month name and AM/PM after a device language change.
     at.format(java.time.format.DateTimeFormatter.ofPattern(fmt))
 }.getOrDefault(iso)
 
@@ -109,10 +105,7 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
         // A hairline separating the controls from the history.
         SectionDivider(alpha = 0.35f, modifier = Modifier.padding(bottom = GapRow))
         if (actions.isEmpty()) {
-            // NOT nothing. This panel is revealed by pressing the pebble's background -- a gesture
-            // with no chrome to announce it -- so drawing nothing for a car that has not been
-            // commanded yet made a working gesture indistinguishable from a missing one. The empty
-            // state is the only feedback that the press did something.
+            // An empty state, not nothing: the press that reveals this has no chrome, so a blank looked like a dead gesture.
             RevealText(
                 text = "No remote actions yet", style = SecondaryTextStyle(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

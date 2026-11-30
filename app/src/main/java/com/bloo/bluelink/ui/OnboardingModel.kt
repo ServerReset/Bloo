@@ -18,16 +18,8 @@ internal fun OnboardingStepKind.isInfoSwipe(): Boolean =
     this == OnboardingStepKind.TIPS || this == OnboardingStepKind.FEATURES
 
 /**
- * Whether the watch app can be installed from Google Play yet.
- *
- * It cannot. Play will not carry a watch app until the Wear OS form factor is configured for the
- * application in the console, and until then there is no `wear:` track to publish to -- so a Play
- * copy of Bloo has no watch app to offer at all. The card promised one, which made onboarding the
- * first place a new user met a feature they could not have.
- *
- * So the step is not emitted. The card, its copy and its setup dialog all stay, one flag away from
- * returning: flip this the moment the form factor is live and the deck carries it again, in the same
- * place, with no other change.
+ * Whether the watch app can be installed from Google Play (needs the Wear OS form factor configured in the
+ * Play console). When false the watch step is not emitted; its card and dialog stay in place.
  */
 internal const val WatchInstallableFromPlay = true
 
