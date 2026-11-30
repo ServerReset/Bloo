@@ -118,8 +118,9 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                 val status: @Composable () -> Unit = {
                     if (plan.showStatus) {
                         RevealText(
-                            car?.stateLineOrParked(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance) ?: "Locked · 210 mi", fontSize = (plan.statusSp * us).sp,
-                            color = scheme.onSurfaceVariant, maxLines = plan.statusLines, overflow = TextOverflow.Ellipsis,
+                            car?.stateLineOrParked(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, withLock = !plan.statusWithoutLock)
+                                ?: if (plan.statusWithoutLock) "210 mi" else "Locked · 210 mi", fontSize = (plan.statusSp * us).sp,
+                            color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

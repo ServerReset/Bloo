@@ -23,8 +23,8 @@ fun VehicleSnapshot.rangeLabel(metric: Boolean): String? = (rangeMiExact ?: rang
  * The supporting line: lock state, charging and range, whichever the car reports, or null when it
  * reports none of them -- so a caller can leave the line out rather than show an empty one.
  */
-fun VehicleSnapshot.stateLine(metric: Boolean = false): String? = listOfNotNull(
-    locked?.let { if (it) "Locked" else "Unlocked" }.takeIf { percent != null },
+fun VehicleSnapshot.stateLine(metric: Boolean = false, withLock: Boolean = true): String? = listOfNotNull(
+    locked?.let { if (it) "Locked" else "Unlocked" }.takeIf { withLock && percent != null },
     if (charging == true) "Charging" else null,
     chargeLeftLabel()?.let { "$it left" },
     rangeLabel(metric),
@@ -35,7 +35,7 @@ fun VehicleSnapshot.chargeLeftLabel(): String? =
     chargeMinutes?.takeIf { charging == true && it > 0 }?.let { fmtMinutes(it) }
 
 /** [stateLine], never blank: "Parked" when the car reports nothing (for a surface with a fixed slot). */
-fun VehicleSnapshot.stateLineOrParked(metric: Boolean = false): String = stateLine(metric) ?: "Parked"
+fun VehicleSnapshot.stateLineOrParked(metric: Boolean = false, withLock: Boolean = true): String = stateLine(metric, withLock) ?: "Parked"
 
 /** How old this car's last fresh reading is before a glance should doubt it: half an hour. */
 private const val STALE_GLANCE_MS = 30L * 60_000L

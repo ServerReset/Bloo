@@ -113,10 +113,8 @@ class WidgetPlanTest {
     }
 
     @Test
-    fun aNarrowTallWidgetWrapsItsStatusRatherThanCutIt() {
-        val narrow = planWidget(130f, 300f, 1f, false, valueChars = 4, actionCount = 2)
-        kotlin.test.assertEquals(2, narrow.statusLines)
-        kotlin.test.assertTrue(narrow.heightDp(1f) <= 130f.let { 300f })
-        kotlin.test.assertEquals(1, planWidget(250f, 400f, 1f, false, valueChars = 4, actionCount = 3).statusLines)
+    fun aNarrowWidgetsStatusLeavesTheLockStateToTheLockButton() {
+        kotlin.test.assertTrue(planWidget(130f, 300f, 1f, false, valueChars = 4, actionCount = 2).statusWithoutLock)
+        kotlin.test.assertFalse(planWidget(250f, 400f, 1f, false, valueChars = 4, actionCount = 3).statusWithoutLock)
     }
 }

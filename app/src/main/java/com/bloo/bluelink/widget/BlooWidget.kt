@@ -193,7 +193,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                 Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp)
                 Spacer(GlanceModifier.defaultWeight())
                 Text(car.bigValue(), maxLines = 1, style = valueStyle)
-                if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, plan.statusLines)
+                if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
             }
             Spacer(GlanceModifier.width(12.dp))
             ControlGrid(car, pending, armed, opts, plan)
@@ -204,7 +204,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                 // What the plan left over is one fixed gap above the value.
                 Spacer(GlanceModifier.height((plan.spareDp / 2f).dp))
                 Text(car.bigValue(), maxLines = 1, style = valueStyle)
-                if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, plan.statusLines)
+                if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
                 if (plan.showDetails) {
                     car.detailLine(LocalWidgetMetric.current)?.let { line ->
                         Spacer(GlanceModifier.height(4.dp))
@@ -296,9 +296,9 @@ private fun ControlGrid(car: VehicleSnapshot, pending: String?, armed: Boolean, 
 
 /** The line under the value: a failure note (in red) else the car's state line. */
 @Composable
-private fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, lines: Int = 1) {
+private fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, withLock: Boolean = true) {
     Text(
-        note ?: car.stateLineOrParked(LocalWidgetMetric.current), maxLines = lines,
+        note ?: car.stateLineOrParked(LocalWidgetMetric.current, withLock), maxLines = 1,
         style = TextStyle(
             color = if (note != null) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
             fontSize = size,
