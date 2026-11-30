@@ -182,6 +182,8 @@ internal fun CarMap(
             colorFilter = darkMapFilter,
             prefetch = interactive && LocalPowerPolicy.current.prefetchMapTiles,
             modifier = Modifier.fillMaxSize(),
+            // A card's map opens out to full screen: have that screen's tiles ready (unless saving power).
+            growTo = if (!interactive && LocalPowerPolicy.current.prefetchMapTiles) androidx.compose.ui.platform.LocalWindowInfo.current.containerSize else null,
         )
         // The phone's position: a marker in view, or clamped to the edge pointing toward it. Outside the scaled layer so it
         // stays a constant size when pinching.

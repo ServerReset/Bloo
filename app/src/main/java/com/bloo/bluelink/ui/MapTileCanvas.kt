@@ -156,7 +156,14 @@ internal data class MapCamera(val zoom: Int, val anchorX: Double, val anchorY: D
  * a ring one tile wide round the view is warmed as well, for the next pan.
  */
 @Composable
-internal fun MapTileCanvas(view: () -> MapCamera, colorFilter: ColorFilter?, prefetch: Boolean, modifier: Modifier = Modifier) {
+internal fun MapTileCanvas(
+    view: () -> MapCamera,
+    colorFilter: ColorFilter?,
+    prefetch: Boolean,
+    modifier: Modifier = Modifier,
+    /** The box this map may open out to (a card's map growing to full screen): its tiles are fetched ahead, so the opening is never blank. */
+    growTo: IntSize? = null,
+) {
     // A square with nothing loaded yet (no tile, no level above or below it cached) is the map's own land colour, not a hole: dark mode
     // showed a black band across a card's map on its first load.
     val placeholder = if (colorFilter != null) PlaceholderDark else PlaceholderLight
@@ -176,7 +183,8 @@ internal fun MapTileCanvas(view: () -> MapCamera, colorFilter: ColorFilter?, pre
         }.distinctUntilChanged().collect {
             val v = currentView()
             val wanted = HashSet<Long>()
-            for ((x, y) in v.tiles(size, pad = if (prefetch) 1 else 0)) {
+            val reach = growTo?.let { IntSize(maxOf(it.width, size.width), maxOf(it.height, size.height)) }?.takeIf { size != IntSize.Zero } ?: size
+            for ((x, y) in v.tiles(reach, pad = if (prefetch) 1 else 0)) {
                 val wx = MapTiles.wrapX(x, v.zoom)
                 wanted += MapTileCache.key(v.zoom, wx, y)
                 MapTileCache.request(context, v.zoom, wx, y)
