@@ -202,6 +202,9 @@ internal class CentralMap {
 
     private val glide = MapGlide(mapState)
 
+    /** How much of its pan the hosted map draws right now (see MapInputs.panWeight); the cards copy the drawn view. */
+    private var hostPanWeight: () -> Float = { 1f }
+
     /**
      * A car card's own copy of the map: it keeps its own pan and zoom, so it stays put while the big map opens and closes. It is centred on
      * the car it is in, with every car on it.
@@ -215,7 +218,10 @@ internal class CentralMap {
             val anchor = anchorVin?.let { a -> cars.firstOrNull { it.vin == a }?.location }
             val z = mapState.zoom
             val (ox, oy) = if (anchor != null) panBetween(cardCar, anchor, z) else 0f to 0f
-            CardView(z, mapState.scale, mapState.panX + ox, mapState.panY + oy)
+            // The pan as the big map draws it (ramped with its opening), not as stored: the opening sets its pan at once and ramps it
+            // in, so copying the stored one moved the card a whole step before the big map had moved at all.
+            val w = hostPanWeight().coerceIn(0f, 1f)
+            CardView(z, mapState.scale, mapState.panX * w + ox, mapState.panY * w + oy)
         }
         val follow = { v: CardView -> own.takeZoomOf(v.zoom, v.scale); own.panTo(v.panX, v.panY) }
         // In step before the first frame: seeded only by the effect below, a card scrolled back into view drew one frame at the default
@@ -228,6 +234,7 @@ internal class CentralMap {
     /** The map, as it is drawn wherever it is hosted: the one instance, anchored on the car it was opened for. */
     @Composable
     fun Content(modifier: Modifier, inputs: MapInputs) {
+        hostPanWeight = inputs.panWeight
         MapView(modifier, inputs, mapState, interactive = inputs.interactive, panWeight = inputs.panWeight)
     }
 
