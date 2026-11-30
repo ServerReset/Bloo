@@ -71,10 +71,29 @@ internal object MapTileCache {
         }
     }
 
-    /** Stops fetching what no map wants any more (a fast pan or pinch leaves a trail of requests behind it). */
-    fun keepOnly(wanted: Set<Long>) {
-        val stale = inFlight.keys.filter { it !in wanted }
-        stale.forEach { inFlight.remove(it)?.cancel() }
+    /** What each map on screen wants now, by map: a fetch is only dropped once no map wants it. */
+    private val wantedBy = HashMap<Any, Set<Long>>()
+
+    /**
+     * [owner]'s tiles are now [wanted]; fetches no map wants any more stop (a fast pan or pinch leaves a trail of them). Per map, because
+     * several draw at once (the cards' small maps and the open one): one map's list cancelled every other map's fetches, and while the map
+     * opened none of its tiles arrived until it settled.
+     */
+    fun want(owner: Any, wanted: Set<Long>) {
+        wantedBy[owner] = wanted
+        cancelUnwanted()
+    }
+
+    /** [owner] has left the screen: its fetches stop unless another map wants them. */
+    fun release(owner: Any) {
+        wantedBy.remove(owner)
+        cancelUnwanted()
+    }
+
+    private fun cancelUnwanted() {
+        val all = wantedBy.values.flatten().toHashSet()
+        inFlight.keys.filter { it !in all }.forEach { inFlight.remove(it)?.cancel() }
+    }
     }
 }
 
@@ -125,6 +144,9 @@ internal fun MapTileCanvas(view: () -> MapCamera, colorFilter: ColorFilter?, pre
     val context = LocalContext.current.applicationContext
     val currentView by rememberUpdatedState(view)
     var size by remember { mutableStateOf(IntSize.Zero) }
+    // This map's identity in the shared cache, so another map's list never cancels its fetches.
+    val owner = remember { Any() }
+    androidx.compose.runtime.DisposableEffect(owner) { onDispose { MapTileCache.release(owner) } }
     LaunchedEffect(prefetch) {
         snapshotFlow {
             val v = currentView()
@@ -140,7 +162,7 @@ internal fun MapTileCanvas(view: () -> MapCamera, colorFilter: ColorFilter?, pre
                 wanted += MapTileCache.key(v.zoom, wx, y)
                 MapTileCache.request(context, v.zoom, wx, y)
             }
-            MapTileCache.keepOnly(wanted)
+            MapTileCache.want(owner, wanted)
         }
     }
     Canvas(modifier.onSizeChanged { size = it }) {
