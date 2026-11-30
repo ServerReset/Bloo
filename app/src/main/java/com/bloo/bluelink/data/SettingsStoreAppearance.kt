@@ -22,6 +22,10 @@ suspend fun SettingsStore.setKeyboardShortcuts(value: Boolean) {
     putFlag(SettingsStore.Keys.KEYBOARD_SHORTCUTS, value)
 }
 
+suspend fun SettingsStore.setShowSmartClimate(show: Boolean) {
+    putFlag(SettingsStore.Keys.SHOW_SMART_CLIMATE, show)
+}
+
 suspend fun SettingsStore.setBiometricLock(enabled: Boolean) {
     putFlag(SettingsStore.Keys.BIOMETRIC, enabled)
 }

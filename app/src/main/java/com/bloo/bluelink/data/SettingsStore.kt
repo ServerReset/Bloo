@@ -35,6 +35,7 @@ class SettingsStore(internal val context: Context) {
         val WEATHER_LABEL = stringPreferencesKey(PrefKeys.WEATHER_LABEL)
         val WEATHER_FOLLOWS_DEVICE = stringPreferencesKey(PrefKeys.WEATHER_FOLLOWS_DEVICE)
         val BIOMETRIC = stringPreferencesKey(PrefKeys.BIOMETRIC_LOCK)
+        val SHOW_SMART_CLIMATE = stringPreferencesKey(PrefKeys.SHOW_SMART_CLIMATE)
         val LOCK_TIMING = stringPreferencesKey(PrefKeys.LOCK_TIMING)
         val FLIPPED = stringPreferencesKey(PrefKeys.COLUMNS_FLIPPED)
         val UI_SCALE = stringPreferencesKey(PrefKeys.UI_SCALE)
@@ -98,6 +99,8 @@ class SettingsStore(internal val context: Context) {
         val lockTiming: LockTiming = LockTiming.IMMEDIATE,
         /** In the wide expanded view, put pebbles on the left, controls right. */
         val columnsFlipped: Boolean = false,
+        /** Whether the climate card shows the smart climate panel; off leaves the presets and controls only (GitHub issue #18). */
+        val showSmartClimate: Boolean = true,
         /** Text/UI scale multiplier (0.85 to 1.3). */
         val uiScale: Float = 1f,
         /** Colour vibrancy multiplier (0.5 to 1.6, 1 = default). */
@@ -160,6 +163,7 @@ class SettingsStore(internal val context: Context) {
             lockTiming = enumOrNull<LockTiming>(prefs[Keys.LOCK_TIMING])
                 ?: LockTiming.IMMEDIATE,
             columnsFlipped = prefs.flag(Keys.FLIPPED, false),
+            showSmartClimate = prefs.flag(Keys.SHOW_SMART_CLIMATE, true),
             // Clamp on read so a corrupt or foreign backup (e.g. ui_scale="10") can't lock the user out of Settings.
             uiScale = (prefs.floatOr(Keys.UI_SCALE, 1f)).coerceIn(0.85f, 1.3f),
             vibrancy = (prefs.floatOr(Keys.VIBRANCY, 1f)).coerceIn(0.5f, 1.6f),

@@ -100,6 +100,10 @@ fun AppViewModel.canUseBiometrics(): Boolean =
         BiometricManager.BIOMETRIC_SUCCESS
 
 /** Persists the biometric app-lock switch; locking itself is driven by [maybeRelock] and [unlocked]. */
+fun AppViewModel.setShowSmartClimate(show: Boolean) {
+    persist { setShowSmartClimate(show) }
+}
+
 fun AppViewModel.setBiometricLock(enabled: Boolean) {
     persist { setBiometricLock(enabled) }
 }

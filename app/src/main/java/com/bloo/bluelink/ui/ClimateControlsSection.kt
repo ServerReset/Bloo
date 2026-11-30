@@ -103,6 +103,8 @@ internal fun ClimateControlsSection(
     showSeats: Boolean,
     onSaveAsPreset: (() -> Unit)?,
     steeringLevels: List<WheelHeatLevel> = WheelHeatLevel.entries,
+    /** Turns on cooling for the front seats, offered while they can only heat; null offers nothing (the preset editor). */
+    onAddSeatCooling: (() -> Unit)? = null,
 ) = ClimateControlsSection(
     fahrenheit = fahrenheit,
     tempF = form.tempF, onTempF = { form.tempF = it },
@@ -117,6 +119,7 @@ internal fun ClimateControlsSection(
     rearLeft = form.rearLeft, onRearLeft = { form.rearLeft = it },
     rearRight = form.rearRight, onRearRight = { form.rearRight = it },
     onSaveAsPreset = onSaveAsPreset,
+    onAddSeatCooling = onAddSeatCooling,
 )
 
 /** The climate pebble's controls: temperature, run time, defrost, wheel and seat heat, and Save as preset. */
@@ -144,6 +147,7 @@ internal fun ClimateControlsSection(
     rearRight: SeatLevel,
     onRearRight: (SeatLevel) -> Unit,
     onSaveAsPreset: (() -> Unit)?,
+    onAddSeatCooling: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // No "Controls" heading: the pebble is already called Climate.
@@ -204,6 +208,14 @@ internal fun ClimateControlsSection(
                     }
                 }
                 SeatSliders(rows)
+                // Whether a car's seats are ventilated is not in the car's data, so cooling starts off; it is offered here, where it is
+                // looked for, not only in the car's settings (GitHub issue #17).
+                if (onAddSeatCooling != null && !seats.driverCool && !seats.passCool) {
+                    MorphTextButton(
+                        text = "Ventilated seats? Add cooling", onClick = onAddSeatCooling, modifier = Modifier.fillMaxWidth(),
+                        emphasis = ButtonEmphasis.Tonal,
+                    )
+                }
             }
         }
 

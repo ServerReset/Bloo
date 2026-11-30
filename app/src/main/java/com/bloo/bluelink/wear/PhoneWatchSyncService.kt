@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.bluelink.data.withDefaultStart
 import android.content.Context
 import androidx.compose.ui.graphics.toArgb
 import com.bloo.bluelink.data.AppLog
@@ -172,7 +173,7 @@ class PhoneWatchSyncService : WearableListenerService() {
     private suspend fun runCommand(request: WatchCommandRequest) {
         // The runner handles REFRESH itself (fresh status, which the snapshot write pushes back to the watch) and turns any failure
         // into a failed result; this only guards against the call itself throwing.
-        val result = suspendRunCatching { CarCommandRunner.execute(applicationContext, request.command) }
+        val result = suspendRunCatching { CarCommandRunner.execute(applicationContext, request.command.withDefaultStart(applicationContext)) }
             .getOrElse { CarCommandResult(request.command.vin, request.command.action, ok = false, message = it.message) }
         val out = WatchCommandResult(
             requestId = request.requestId, vin = result.vin, action = result.action, ok = result.ok,

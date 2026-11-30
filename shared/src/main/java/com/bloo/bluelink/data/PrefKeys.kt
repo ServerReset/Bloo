@@ -9,6 +9,7 @@ object PrefKeys {
     const val AURORA_BACKGROUND = "aurora_background"
     const val AUTOLOCK_VINS = "autolock_vins"
     const val BIOMETRIC_LOCK = "biometric_lock"
+    const val SHOW_SMART_CLIMATE = "show_smart_climate"
     const val COLOR_PALETTE = "color_palette"
     const val COLUMNS_FLIPPED = "columns_flipped"
     const val COMPACT = "compact"

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.bluelink.data.withDefaultStart
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -116,7 +117,7 @@ class CarActionCallback : ActionCallback {
         if (CarCommandGate.busy(CarCommandGate.keyFor(vin, action))) return
         val pendingKey = "$vin:$action"
         edit { it[WidgetKeys.PENDING] = pendingKey; it.remove(WidgetKeys.NOTE) }
-        val result = suspendRunCatching { CarCommandRunner.execute(context, CarCommand(vin, action)) }.getOrNull()
+        val result = suspendRunCatching { CarCommandRunner.execute(context, CarCommand(vin, action).withDefaultStart(context)) }.getOrNull()
         edit {
             // Only this command's own marker: a second tap while this ran replaced it, and clearing that one here
             // switched off the busy state of a command that is still running.

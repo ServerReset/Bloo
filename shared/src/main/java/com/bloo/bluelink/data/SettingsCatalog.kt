@@ -45,6 +45,7 @@ object SettingsCatalog {
         app(PrefKeys.AI_AUTO_SUMMARIZE, Kind.TOGGLE, "Summarize when I open the app", "ai automatic automatically summary open launch gemini nano"),
         app(PrefKeys.AURORA_BACKGROUND, Kind.TOGGLE, "Aurora background", "gradient animated theme background glow"),
         app(PrefKeys.BIOMETRIC_LOCK, Kind.TOGGLE, "App lock", "biometric fingerprint face lock security"),
+        app(PrefKeys.SHOW_SMART_CLIMATE, Kind.TOGGLE, "Smart climate panel", "smart climate weather panel hide show start"),
         app(PrefKeys.COLOR_PALETTE, Kind.CHOICE, "Colour palette", "color theme palette accent blue violet teal forest amber rose bloo"),
         app(PrefKeys.CUSTOM_PALETTES, Kind.LIST, "Custom palettes", "color theme palette accent custom saved"),
         app(PrefKeys.ACTIVE_CUSTOM_PALETTE_ID, Kind.CHOICE),

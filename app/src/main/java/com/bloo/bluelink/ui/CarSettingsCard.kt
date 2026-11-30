@@ -124,6 +124,8 @@ internal fun CarSettingsCard(
                         selectedKey = state.defaultClimatePresets[v.vin] ?: "smart",
                         onSelect = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) },
                     )
+                    // The climate card's smart panel: off leaves its presets and controls (all cars).
+                    ToggleRow("Smart climate panel", LocalAppearance.current.showSmartClimate) { vm.setShowSmartClimate(it) }
                 }
             }
         }

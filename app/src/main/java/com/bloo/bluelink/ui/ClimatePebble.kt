@@ -270,7 +270,7 @@ internal fun ClimatePebble(
         }
 
         // While climate runs, its presets, smart climate and controls go away, and what is running reads back in their place.
-        ExpandVisibility(!climateOn) {
+        ExpandVisibility(!climateOn && LocalAppearance.current.showSmartClimate) {
             SmartClimateSection(
                 ambientF = weather?.let { ambientFahrenheit(it.tempC) },
                 plan = smartPlan,
@@ -310,6 +310,10 @@ internal fun ClimatePebble(
                 onReorderPresets = { vm.reorderClimatePresets(v, it) },
                 onUpdatePreset = { id, name, request -> vm.updateClimatePreset(v, id, name, request) },
                 onSaveAsPreset = { showAddPreset = true },
+                onAddSeatCooling = {
+                    vm.setSeatFlag(v, "dc", true)
+                    vm.setSeatFlag(v, "pc", true)
+                },
             )
         }
 
@@ -356,6 +360,7 @@ private fun ClimatePanels(
     onReorderPresets: (List<ClimatePreset>) -> Unit,
     onUpdatePreset: (id: String, name: String, request: ClimateRequest) -> Unit,
     onSaveAsPreset: () -> Unit,
+    onAddSeatCooling: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         // Only once a preset exists (none made an empty pill); it folds away with the list so deleting the last animates out.
@@ -385,6 +390,7 @@ private fun ClimatePanels(
                 showSeats = showSeats,
                 onSaveAsPreset = onSaveAsPreset,
                 steeringLevels = steeringLevels,
+                onAddSeatCooling = onAddSeatCooling,
             )
         }
     }
