@@ -111,7 +111,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                 )
             }
             Box(Modifier.fillMaxSize().padding(pad)) {
-                val header: @Composable () -> Unit = { PreviewHeader(car, choice, plan.nameSp * us) }
+                val header: @Composable () -> Unit = { PreviewHeader(car, plan.refresh, plan.nameSp * us) }
                 val value: @Composable () -> Unit = {
                     RevealText(valueText, fontSize = (plan.valueSp * us).sp, fontWeight = FontWeight.Bold, color = levelColor, maxLines = 1, overflow = TextOverflow.Clip)
                 }
@@ -174,13 +174,13 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
 }
 
 @Composable
-private fun PreviewHeader(car: VehicleSnapshot?, choice: Choice, nameSp: Float) {
+private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.DirectionsCar, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         RevealText(car?.name ?: "Your car", fontWeight = FontWeight.Bold, fontSize = nameSp.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (choice.refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
+        if (refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
     }
 }
 

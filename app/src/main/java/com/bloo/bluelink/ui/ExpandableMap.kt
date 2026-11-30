@@ -587,7 +587,11 @@ private fun openingPan(origin: androidx.compose.ui.geometry.Rect, width: Float, 
     // Where the pin is kept, held inside the open map's clear middle: a card scrolled mostly under the status bar (or down by the search
     // bar) had its pin there, and the map opened with the car hidden under the top bar or the buttons.
     val sheetTop = height * 0.15f
+    // A card mostly off screen (scrolled past, or the fallback box) has no place on screen to keep: the car opens in the middle of the
+    // map instead of pinned against its top bar.
+    val visible = (minOf(origin.bottom, height) - maxOf(origin.top, 0f)).coerceAtLeast(0f)
+    if (origin.height <= 0f || visible < origin.height / 2f) return 0f to 0f
     val pinX = origin.center.x.coerceIn(width * 0.2f, width * 0.8f)
-    val pinY = origin.center.y.coerceIn(sheetTop + height * 0.14f, height * 0.8f)
+    val pinY = origin.center.y.coerceIn(sheetTop + height * 0.18f, height * 0.78f)
     return (pinX - width / 2f) / k to (pinY - (height - height * 0.85f / 2f)) / k
 }

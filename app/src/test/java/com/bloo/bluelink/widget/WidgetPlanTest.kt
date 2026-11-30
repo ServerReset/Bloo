@@ -102,4 +102,13 @@ class WidgetPlanTest {
         val innerW = 150f - 32f - 8f
         assertTrue(plan.valueSp * 3 * 0.76f <= innerW + 0.5f, "$plan")
     }
+
+    @Test
+    fun aNarrowWidgetGivesTheNameTheRoomTheRefreshButtonTook() {
+        // Two cells across: the name was cut to two letters beside the button.
+        kotlin.test.assertFalse(planWidget(130f, 300f, 1f, false, valueChars = 4, actionCount = 2).refresh)
+        kotlin.test.assertTrue(planWidget(250f, 180f, 1f, false, valueChars = 4, actionCount = 3).refresh)
+        // Switched off in the options, it stays off at any width.
+        kotlin.test.assertFalse(planWidget(250f, 180f, 1f, false, valueChars = 4, actionCount = 3, refreshButton = false).refresh)
+    }
 }

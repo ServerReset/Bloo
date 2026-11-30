@@ -59,6 +59,9 @@ private const val MIN_VALUE_SP = 24f
 private const val GAP = 8f
 /** The tallest a grid control grows when a tall widget has room to spare. */
 private const val MAX_BUTTON_DP = 96f
+/** The narrowest inner width whose header has room for the refresh button beside the car's name. */
+private const val HEADER_REFRESH_MIN_DP = 120f
+
 /** The header's refresh button, which makes the header at least this tall. */
 private const val REFRESH_DP = 32f
 /** The least width the readout beside a SIDE control grid keeps. */
@@ -85,6 +88,10 @@ internal fun planWidget(
     // little bigger than what is visible: budget against less, so nothing is ever clipped at an edge.
     val innerW = (widthDp - 2 * pad - LAUNCHER_INSET).coerceAtLeast(1f)
     val innerH = (heightDp - 2 * pad - LAUNCHER_INSET).coerceAtLeast(1f)
+    // A narrow widget (two cells across) has no room for the car's name AND the refresh button: it kept the button and cut the name
+    // to two letters. The name wins there; refresh is a control like any other.
+    @Suppress("NAME_SHADOWING")
+    val refreshButton = refreshButton && innerW >= HEADER_REFRESH_MIN_DP
     val fs = fontScale.coerceAtLeast(0.5f)
     val small = minOf(widthDp, heightDp)
     // Text shrinks with a narrow width (a 2-cell-wide widget is ~110dp), never below a readable floor.
