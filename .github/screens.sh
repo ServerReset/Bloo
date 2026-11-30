@@ -28,15 +28,18 @@ shot() {
 
 # Taps the centre of the first on-screen node whose text or content description matches the regex [$1], or the point [$2 $3]
 # when the screen cannot be read: uiautomator gives up waiting for an idle screen while the ambient background is still moving.
-tap_node() {
+# The centre of the first node whose text or description matches $1, as "x y"; nothing if none is on screen.
+find_node() {
   rm -f /tmp/ui.xml; adb shell rm -f /sdcard/ui.xml
-  adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tail -1
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-  local xy
-  xy=$(python3 - "$1" <<'PY'
+  python3 - "$1" <<'PY'
 import re, sys
 pat = re.compile(sys.argv[1], re.I)
-xml = open("/tmp/ui.xml", encoding="utf-8", errors="ignore").read()
+try:
+    xml = open("/tmp/ui.xml", encoding="utf-8", errors="ignore").read()
+except OSError:
+    sys.exit()
 for m in re.finditer(r'<node [^>]*>', xml):
     n = m.group(0)
     t = re.search(r' text="([^"]*)"', n); d = re.search(r' content-desc="([^"]*)"', n)
@@ -47,7 +50,11 @@ for m in re.finditer(r'<node [^>]*>', xml):
             print((x0 + x1) // 2, (y0 + y1) // 2)
             break
 PY
-)
+}
+
+tap_node() {
+  local xy
+  xy=$(find_node "$1")
   if [ -n "$xy" ]; then
     echo "tap '$1' at $xy"
     adb shell input tap $xy
@@ -57,6 +64,18 @@ PY
   else
     echo "no node matches '$1'"
   fi
+}
+
+# Scrolls down until a node matching $1 sits in the top half of the screen (at most $2 swipes, default 14), so a shot lands on it
+# whatever the page above it holds.
+scroll_to() {
+  local xy y
+  for _ in $(seq 1 "${2:-14}"); do
+    xy=$(find_node "$1"); y=${xy#* }
+    if [ -n "$xy" ] && [ "$y" -lt 1300 ]; then echo "scrolled to '$1' (y=$y)"; return; fi
+    scroll_down
+  done
+  echo "did not reach '$1'"
 }
 
 launch() {
@@ -181,13 +200,13 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 
 front map; launch 20
 # The Location card is under Car info, near the bottom of the garage.
-for i in 1 2 3 4 5 6 7 8 9 10; do scroll_down; done
+scroll_to '^Locate$'
 shot 06b-location-card
 labels
 labels
 shot 06a-garage-dark-bottom
-# The scrolls do not land in the same place on every run; one back keeps the Location card on screen, for the map to grow out of.
-scroll_up
+# Back to the Location card, for the map to grow out of.
+scroll_to '^Locate$'
 shot 06c-before-open
 # The map's open and close, recorded and cut into frames: at the emulator's speed each motion takes seconds, so the frames show its
 # whole path rather than one moment.
