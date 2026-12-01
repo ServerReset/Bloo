@@ -44,7 +44,6 @@ fun BlooSlider(
     enabled: Boolean = true,
 ) {
     val haptics = LocalHaptics.current
-    val scheme = MaterialTheme.colorScheme
     val start = valueRange.start
     val end = valueRange.endInclusive
     var draft by remember(value) { mutableFloatStateOf(value) }
@@ -82,11 +81,6 @@ fun BlooSlider(
                 onValueChange = { draft = it; onValueChange?.invoke(it) },
                 valueRange = valueRange,
                 steps = steps.coerceAtLeast(1),
-                accent = scheme.primary,
-                inactiveColor = scheme.surfaceContainerHighest,
-                dotOnActive = scheme.onPrimary.copy(alpha = 0.7f),
-                dotOnInactive = scheme.onSurfaceVariant.copy(alpha = 0.5f),
-                reduceMotion = LocalReduceMotion.current,
                 // Each notch's strength scales with where the value sits on the track: a light tick down low, a firm click up high.
                 onStepTick = { haptics?.ramp(((draft - start) / ((end - start).takeIf { it > 0f } ?: 1f)).coerceIn(0f, 1f)) },
                 onSettle = { haptics?.click(); settle(draft) },

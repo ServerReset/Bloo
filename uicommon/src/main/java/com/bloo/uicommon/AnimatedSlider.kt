@@ -61,14 +61,15 @@ fun AnimatedSlider(
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int,
-    accent: Color,
-    inactiveColor: Color,
-    dotOnActive: Color,
-    dotOnInactive: Color,
-    reduceMotion: Boolean,
-    onStepTick: () -> Unit,
-    onSettle: () -> Unit,
     modifier: Modifier = Modifier,
+    // The app's standard slider look; the watch passes its own theme's.
+    accent: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+    inactiveColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest,
+    dotOnActive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+    dotOnInactive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+    reduceMotion: Boolean = LocalReduceMotion.current,
+    onStepTick: () -> Unit = {},
+    onSettle: () -> Unit = {},
     /**
      * False makes the slider inert: no drag, tap or screen-reader set. Colour is the caller's, so a
      * disabled slider can pass its own muted accent.

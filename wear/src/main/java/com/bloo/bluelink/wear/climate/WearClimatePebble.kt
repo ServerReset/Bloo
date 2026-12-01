@@ -30,7 +30,6 @@ import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.uicommon.LocalReduceMotion
 import com.bloo.uicommon.AppIcons
 
 /**
@@ -87,9 +86,6 @@ internal fun WearClimatePebble(
                 inactiveColor = scheme.onSurface.copy(alpha = 0.2f),
                 dotOnActive = scheme.onPrimary,
                 dotOnInactive = scheme.onSurfaceVariant,
-                reduceMotion = LocalReduceMotion.current,
-                onStepTick = {},
-                onSettle = {},
                 enabled = !busy(CarAction.CLIMATE_ON),
             )
             // Seats, wheel and defrost, switched on or off from the smart choice, for what the car has. Only what the car has is shown.

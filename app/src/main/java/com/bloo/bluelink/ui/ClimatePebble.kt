@@ -459,7 +459,6 @@ private fun SmartClimateSection(
             // The same warm-to-cool tint as the temperature control below, so both temperatures on the card read alike.
             color = tempColor(target, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat()),
         )
-        val scheme = MaterialTheme.colorScheme
         val haptics = LocalHaptics.current
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             RevealMutedText("Colder")
@@ -470,11 +469,6 @@ private fun SmartClimateSection(
             onValueChange = { influence = it },
             valueRange = -1f..1f,
             steps = 1,
-            accent = scheme.primary,
-            inactiveColor = scheme.surfaceContainerHighest,
-            dotOnActive = scheme.onPrimary.copy(alpha = 0.7f),
-            dotOnInactive = scheme.onSurfaceVariant.copy(alpha = 0.5f),
-            reduceMotion = LocalReduceMotion.current,
             onStepTick = { haptics?.tick() },
             onSettle = { haptics?.click() },
             enabled = enabled,
