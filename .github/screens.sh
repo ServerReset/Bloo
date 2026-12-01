@@ -202,11 +202,6 @@ shot 04b-garage-dark-lowest
 tap_node '^Climate$'; sleep 4
 shot 05-climate-open-dark
 adb shell input keyevent KEYCODE_BACK; sleep 2
-# A toast (the sample garage has no account, so a lock comes back with one): its glass should sit squarely behind it once it has risen.
-front toast
-fixture testlockcar; sleep 1
-shot 05b-toast-rising
-sleep 3; shot 05c-toast-settled
 
 fi
 
