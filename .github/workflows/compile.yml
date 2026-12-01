@@ -36,3 +36,29 @@ jobs:
           # The errors alone, at the end, so they are the first thing a reader sees.
           grep -E "^e: " /tmp/compile.log | sort -u || true
           exit $status
+
+  # Android lint, on a commit tagged [lint]: errors and warnings for both apps, printed as one list.
+  lint:
+    if: contains(github.event.head_commit.message, '[lint]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Lint
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --continue :app:lintSideloadDebug :wear:lintSideloadDebug -Dlint.abortOnError=false || true
+          for f in app/build/reports/lint-results-sideloadDebug.txt wear/build/reports/lint-results-sideloadDebug.txt; do
+            echo "=====LINT $f"; [ -f "$f" ] && cat "$f" | head -400
+          done
