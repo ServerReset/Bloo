@@ -357,7 +357,7 @@ private fun AutoLockSettings(
             evalStates[v.vin]?.takeIf { it.detection != DetectionState.IDLE }?.let { s ->
                 StatusChip(
                     text = "${s.detection.label()}" +
-                        if (s.detection == DetectionState.GRACE) " · ${s.graceRemaining}s" else "",
+                        if (s.detection == DetectionState.GRACE && s.graceRemaining > 0) " · ${s.graceRemaining}s" else "",
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 // The detection says what happened; this says why (a skip and a failure otherwise look like nothing).

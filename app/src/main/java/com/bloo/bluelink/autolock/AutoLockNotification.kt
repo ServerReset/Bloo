@@ -58,10 +58,10 @@ object AutoLockNotification {
         if (countdown) ensureCountdownChannel(context)
         val (title, text) = when (state) {
             DetectionState.CONFIRMING -> "Watching $carName" to "Confirming you've left before locking…"
-            DetectionState.GRACE -> if (graceRemaining > 0) {
-                "Locking $carName in ${graceRemaining}s" to "Tap Cancel if you're coming right back."
-            } else {
-                "Waiting to lock $carName" to "You're still beside it. It locks once you step away."
+            DetectionState.GRACE -> when {
+                graceRemaining > 0 -> "Locking $carName in ${graceRemaining}s" to "Tap Cancel if you're coming right back."
+                graceRemaining == BESIDE_HOLD -> "Waiting to lock $carName" to "You're still beside it. It locks once you step away."
+                else -> "Locking $carName" to "You've left the car, so it locks now."
             }
             DetectionState.VERIFYING -> "Checking $carName" to "Reading the car's status…"
             DetectionState.LOCKING -> "Locking $carName" to "Sending the lock command…"

@@ -36,8 +36,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.bloo.bluelink.suspendRunCatching
 
 /** Snapshot the UI/notification observe for one car's in-flight (or last) evaluation. */
+/**
+ * [AutoLockEvalState.graceRemaining] while the lock is held because the phone is still beside the car. Its own value, not 0: every
+ * other way into the countdown starts at 0, and the notification read 0 as "you're still beside it" even with nobody near the car
+ * (a 0 s grace period, which the Gen 5W note suggests, showed that until the car locked).
+ */
+const val BESIDE_HOLD = -1
+
 data class AutoLockEvalState(
     val detection: DetectionState = DetectionState.IDLE,
+    /** Seconds left in the countdown; [BESIDE_HOLD] while the lock waits for the phone to leave the car's side. */
     val graceRemaining: Int = 0,
     val lastLockAtEpochMs: Long? = null,
     val lastOutcome: String? = null,
@@ -274,8 +282,8 @@ object AutoLockController {
             // Still beside the car (unloading)? Hold and look again. Only good evidence holds it (see WalkAwayGeometry).
             if (!skipGrace.contains(vin) && besideCar(context, vin)) {
                 AppLog.log("AutoLock: you're still beside $vin; waiting before locking.")
-                // The countdown is over but it is waiting: graceRemaining 0 is what the notification shows as "waiting for you to step away".
-                _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.GRACE, graceRemaining = 0)) }
+                // The countdown is over but it is waiting: BESIDE_HOLD is what the notification shows as "waiting for you to step away".
+                _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.GRACE, graceRemaining = BESIDE_HOLD)) }
                 val until = System.currentTimeMillis() + BESIDE_WAIT_MS
                 var beside = true
                 while (beside && System.currentTimeMillis() < until) {
