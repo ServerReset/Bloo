@@ -135,7 +135,7 @@ internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String
     ) {
         // Wider with the phone's text size: at a fixed 172dp, large text pushed "Advanced" out of the pill.
         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-        GlassSurface(shape = StandardShape, modifier = Modifier.width(172.dp * fontScale), hazeState = hazeState) {
+        GlassSurface(shape = StandardShape, modifier = Modifier.width(172.dp * fontScale + ((fontScale - 1f) * 40f).dp), hazeState = hazeState) {
             MorphSegmented(
                 options = segmentsOf("simple" to "Simple", "advanced" to "Advanced"),
                 selectedKey = settingsMode,
