@@ -50,6 +50,10 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     }
     if (com.bloo.bluelink.BuildConfig.DEBUG) {
         LaunchedEffect(Unit) { DebugSampleGarage.openMapRequests.collect { centralMap.homeVin?.let(centralMap::open) } }
+        // The screenshot run's way to the Location card: reading the screen to find it is unreliable on the emulator.
+        LaunchedEffect(Unit) {
+            DebugSampleGarage.showMapRequests.collect { centralMap.homeVin?.let { centralMap.bringCardTo(it, centralMap.screen.height * 0.3f) } }
+        }
     }
     // A car chosen on the map becomes the app's current car, so the garage travels to it behind the map.
     SideEffect {

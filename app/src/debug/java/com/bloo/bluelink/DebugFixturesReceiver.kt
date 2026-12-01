@@ -20,6 +20,7 @@ import com.bloo.bluelink.ui.DebugSampleGarage
  *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd off
  *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd light
  *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd dark
+ *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd showmap   (scroll to the Location card, now)
  *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd openmap   (the running app, now)
  *   adb shell am broadcast -n com.bloo.bluelink/.DebugFixturesReceiver --es cmd fullscreen   (the running app, now)
  *
@@ -77,6 +78,11 @@ class DebugFixturesReceiver : BroadcastReceiver() {
             "fullscreen" -> {
                 DebugSampleGarage.fullScreenRequests.tryEmit(Unit)
                 AppLog.log("DebugFixturesReceiver: cmd=fullscreen")
+                return
+            }
+            "showmap" -> {
+                com.bloo.bluelink.ui.DebugSampleGarage.showMapRequests.tryEmit(Unit)
+                AppLog.log("DebugFixturesReceiver: cmd=showmap")
                 return
             }
             "openmap" -> {

@@ -33,6 +33,8 @@ import com.bloo.bluelink.data.VehicleStatus
 internal object DebugSampleGarage {
     /** Debug captures only: asks the garage to open its map, as the Location card's Expand does (the captures cannot find the button reliably). */
     val openMapRequests = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** Scrolls the current car's page to its Location card (the screenshot run, `--es cmd showmap`). */
+    val showMapRequests = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Debug captures only: toggles a car between sharing the width and full screen, as its hero's full-screen button does. */
     val fullScreenRequests = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)

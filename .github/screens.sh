@@ -71,17 +71,6 @@ tap_node() {
   fi
 }
 
-# Scrolls down until a node matching $1 sits in the top half of the screen (at most $2 swipes, default 14), so a shot lands on it
-# whatever the page above it holds.
-scroll_to() {
-  local xy y
-  for _ in $(seq 1 "${2:-14}"); do
-    xy=$(find_node "$1"); y=${xy#* }
-    if [ -n "$xy" ] && [ "$y" -lt 1300 ]; then echo "scrolled to '$1' (y=$y)"; return; fi
-    scroll_down
-  done
-  echo "did not reach '$1'"
-}
 
 launch() {
   adb shell am force-stop $PKG
@@ -205,13 +194,13 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 
 front map; launch 20
 # The Location card is under Car info, near the bottom of the garage.
-scroll_to '^Located$'
+fixture showmap; sleep 3
 shot 06b-location-card
 labels
 labels
 shot 06a-garage-dark-bottom
 # Back to the Location card, for the map to grow out of.
-scroll_to '^Located$'
+fixture showmap; sleep 3
 shot 06c-before-open
 # The map's open and close, recorded and cut into frames: at the emulator's speed each motion takes seconds, so the frames show its
 # whole path rather than one moment.
