@@ -170,6 +170,13 @@ internal fun ExpandableMapLayer(
     // The overlay's own place on screen: the pebble's rect is in screen coordinates, and the map is placed in this box's.
     var rootPos by remember { mutableStateOf<androidx.compose.ui.geometry.Offset?>(null) }
     val windowSize = LocalWindowInfo.current.containerSize
+    // Turned (or resized) while open: the car goes back to the middle, as the Car button does. The opening's pan was measured for the
+    // old shape, and kept it left the car under the bar.
+    val openedSize = remember { mutableStateOf(windowSize) }
+    LaunchedEffect(windowSize, isExpanded) {
+        if (isExpanded && openedSize.value != windowSize) onCenterCar()
+        openedSize.value = windowSize
+    }
 
     // Animate from pebble size to full screen.
     val expandFraction = remember { Animatable(0f) }
