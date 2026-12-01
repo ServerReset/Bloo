@@ -240,6 +240,18 @@ if [ -s /tmp/map.mp4 ]; then
   done
 fi
 
+# The open map under a finger, at normal speed: a pan, a double-tap zoom and a fling, each followed by a shot, so tiles that fail
+# to keep up or markers that drift show.
+fixture showmap; sleep 3
+fixture openmap; sleep 8
+adb shell input swipe 540 1500 300 1100 600; sleep 4
+shot 06g-map-panned
+adb shell input tap 540 1300; adb shell input tap 540 1300; sleep 5
+shot 06h-map-zoomed
+adb shell input swipe 700 1600 300 900 120; sleep 6
+shot 06i-map-flung
+adb shell input keyevent KEYCODE_BACK; sleep 4
+shot 06j-map-closed-after
 fi
 
 if want settings; then
