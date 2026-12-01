@@ -39,6 +39,9 @@ object CarCommandGate {
  * into the on-disk [SnapshotStore].
  */
 object CarCommandRunner {
+    /** The longest a command may take, lock wait and the car's answer together. */
+    private const val COMMAND_TIMEOUT_MS = 3 * 60_000L
+
     /** Runs [command]; failures become a failed [CarCommandResult] rather than throwing. */
     suspend fun execute(context: Context, command: CarCommand): CarCommandResult {
         // REFRESH isn't a car action: it takes the status lock itself, so it runs before ours.
@@ -52,7 +55,10 @@ object CarCommandRunner {
             return CarCommandResult(command.vin, command.action, ok = false, message = "Already sending that", refused = true)
         }
         try {
-            return dispatch(context, command)
+            // Capped as a whole (lock wait and the car's answer), as the app's own commands are: a stalled one held its gate for good, so
+            // the widget's or watch's button stayed busy and every retry was refused as "Already sending that".
+            return kotlinx.coroutines.withTimeoutOrNull(COMMAND_TIMEOUT_MS) { dispatch(context, command) }
+                ?: CarCommandResult(command.vin, command.action, ok = false, message = "No answer from the car. It may still have done it; refresh to check.")
         } finally {
             CarCommandGate.end(key)
         }
