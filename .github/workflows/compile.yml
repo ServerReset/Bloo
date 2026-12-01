@@ -59,6 +59,14 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --continue :app:lintSideloadDebug :wear:lintSideloadDebug -Dlint.abortOnError=false || true
-          for f in app/build/reports/lint-results-sideloadDebug.txt wear/build/reports/lint-results-sideloadDebug.txt; do
-            echo "=====LINT $f"; [ -f "$f" ] && cat "$f" | head -400
+          # One line per finding, from the XML report lint always writes.
+          for f in app/build/reports/lint-results-sideloadDebug.xml wear/build/reports/lint-results-sideloadDebug.xml; do
+            echo "=====LINT $f"
+            [ -f "$f" ] && python3 - "$f" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          for i in ET.parse(sys.argv[1]).getroot().iter("issue"):
+              loc = i.find("location")
+              where = f'{loc.get("file","").split("/src/")[-1]}:{loc.get("line","")}' if loc is not None else ""
+              print(f'{i.get("severity")} {i.get("id")} {where} {i.get("message")}')
+          PY
           done
