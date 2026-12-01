@@ -257,6 +257,13 @@ launch 25
 shot 09-garage-light
 front light-second; next_car
 shot 10-second-car-light
+prev_car
+# The map in the light theme: its own tile colours and loading colour, never seen in the dark shots.
+fixture showmap; sleep 6
+shot 10b-location-card-light
+fixture openmap; sleep 10
+shot 10c-map-light
+adb shell input keyevent KEYCODE_BACK; sleep 4
 
 fi
 
