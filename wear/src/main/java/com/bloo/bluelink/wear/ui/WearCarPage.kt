@@ -1,6 +1,4 @@
 package com.bloo.bluelink.wear
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
@@ -204,13 +202,6 @@ internal fun WearCarPage(
         if (current) {
             WearPageMemory.page = page
             WearLog.log("page $page")
-        }
-    }
-    if (com.bloo.bluelink.wear.BuildConfig.DEBUG) {
-        // Debug: how far a swipe moves the pager, in tenths of a page (the screenshot runs read it).
-        LaunchedEffect(pagerState) {
-            snapshotFlow { (pagerState.currentPageOffsetFraction * 10).toInt() to pagerState.isScrollInProgress }
-                .distinctUntilChanged().collect { (tenths, moving) -> WearLog.log("pager offset ${tenths}/10 moving=$moving") }
         }
     }
     // The other cars follow the shared page, so they are on it when a swipe brings them up.
