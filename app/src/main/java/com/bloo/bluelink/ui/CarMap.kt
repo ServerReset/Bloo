@@ -1,6 +1,5 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.bluelink.data.AppLog
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -153,10 +152,7 @@ internal fun CarMap(
         modifier
             .background(mapBackground)
             .clipToBounds()
-            .onSizeChanged {
-                if (boxSize.value == IntSize.Zero && it != IntSize.Zero && !interactive) AppLog.log("Map: card map sized ${it.width}x${it.height}")
-                boxSize.value = it
-            }
+            .onSizeChanged { boxSize.value = it }
             .then(if (interactive) Modifier.mapGestures(state, motionScope) else Modifier),
     ) {
         val tilePx = MapTiles.TILE_PX.toFloat()

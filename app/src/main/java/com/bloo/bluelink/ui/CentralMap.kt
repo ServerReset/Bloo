@@ -235,7 +235,6 @@ internal class CentralMap {
         // zoom and then snapped.
         remember(own) { follow(view()) }
         LaunchedEffect(own) { snapshotFlow(view).collect(follow) }
-        LaunchedEffect(own) { AppLog.log("Map: card map composed") }
         MapView(modifier, inputs, own, interactive = false, panWeight = { 1f })
     }
 

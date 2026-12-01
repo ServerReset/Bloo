@@ -1,7 +1,6 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.LocalPowerPolicy
-import com.bloo.bluelink.data.AppLog
 import androidx.compose.foundation.gestures.scrollBy
 
 /**
@@ -215,7 +214,6 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                             cardSlot.bounds?.overlaps(Rect(0f, 0f, screenNow.width.toFloat(), screenNow.height.toFloat())) == true
                         }
                     }
-                    LaunchedEffect(onScreen) { AppLog.log("Map: ${v.name}'s card on screen=$onScreen at ${cardSlot.bounds}") }
                     // Off screen, its tiles are fetched anyway (unless saving power), so scrolling to it shows a map, not its loading colour.
                     val mapContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
                     val prefetchTiles = LocalPowerPolicy.current.prefetchMapTiles
