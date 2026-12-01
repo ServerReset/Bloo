@@ -162,20 +162,26 @@ internal class CarMapState {
         viewWidthPx: Float, viewHeightPx: Float,
     ) {
         if (userAdjusted || viewWidthPx <= 0f || viewHeightPx <= 0f) return
-        var z = CarMapDefaultZoom
-        while (z > CarMapMinZoom) {
+        // The car is centred, so the device need only fit in half the viewport (hence *2); 0.8x leaves a margin.
+        fun fits(z: Int): Boolean {
             val dxPx = kotlin.math.abs(MapTiles.tileDx(carLon, deviceLon, z)) * MapTiles.TILE_PX
             val dyPx = kotlin.math.abs(MapTiles.tileY(deviceLat, z) - MapTiles.tileY(carLat, z)) * MapTiles.TILE_PX
-            // The car is centred, so the device need only fit in half the viewport (hence *2); 0.8x leaves a margin.
-            if (dxPx * 2f <= viewWidthPx * 0.8f && dyPx * 2f <= viewHeightPx * 0.8f) break
-            z--
+            return dxPx * 2f <= viewWidthPx * 0.8f && dyPx * 2f <= viewHeightPx * 0.8f
         }
+        val z = (CarMapDefaultZoom downTo FitMinZoom).firstOrNull(::fits)
+        // A phone further off than that (another city, another country): the map stays on the car rather than zooming out to a
+        // continent in which neither can be made out. The edge marker already points the way to the phone.
+        if (z == null) return
+        if (z != zoom) com.bloo.bluelink.data.AppLog.log("Map: zoomed to $z to show the phone too")
         zoom = z
         panX = 0f
         panY = 0f
         scale = 1f
     }
 }
+
+/** The widest a fit to show the phone goes: about 60 miles either side of the car on a phone screen. */
+private const val FitMinZoom = 9
 
 @Composable
 internal fun rememberCarMapState(): CarMapState = remember { CarMapState() }
