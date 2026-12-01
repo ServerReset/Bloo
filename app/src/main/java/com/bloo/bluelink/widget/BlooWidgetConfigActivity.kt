@@ -304,7 +304,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                         }
                     }
                 } else {
-                    SettingsCaption("Tap to choose actions. Unlock asks twice.", bottomGap = 0.dp)
+                    SettingsCaption("Lock is always there. Tap to add the others; Unlock asks twice.", bottomGap = 0.dp)
                     ActionRow {
                         MorphTextButton("Lock", onClick = {}, icon = Icons.Filled.Lock, active = true, enabled = false)
                         MorphTextButton("Climate", onClick = { choice = choice.copy(climate = !choice.climate) }, icon = Icons.Filled.AcUnit, active = choice.climate)
