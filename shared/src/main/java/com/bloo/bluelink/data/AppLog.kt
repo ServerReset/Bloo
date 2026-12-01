@@ -21,7 +21,11 @@ object AppLog {
     val version: StateFlow<Int> = _version.asStateFlow()
 
     /** Appends a timestamped line. */
+    /** Debug builds only: every line, whether or not logging is on (the screenshot runs read it from logcat). */
+    @Volatile var debugSink: ((String) -> Unit)? = null
+
     fun log(message: String) {
+        debugSink?.invoke(message)
         // Normal logging switched off: nothing is kept or written (see DiagSettings).
         if (!DiagSettings.logging) return
         val line = synchronized(this) {
