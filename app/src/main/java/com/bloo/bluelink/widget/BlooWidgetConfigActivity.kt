@@ -178,7 +178,14 @@ internal data class Choice(
 
 private suspend fun loadConfig(context: Context, widgetId: Int): Loaded {
     val sealed = BootGate.isLocked(context)
-    val cars = if (sealed) emptyList() else suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
+    val cars = when {
+        sealed -> emptyList()
+        // The screenshot run's sample cars (debug only), so this screen's preview shows a car rather than its empty state.
+        com.bloo.bluelink.BuildConfig.DEBUG && com.bloo.bluelink.ui.DebugSampleGarage.enabled(context) ->
+            com.bloo.bluelink.ui.DebugSampleGarage.apply(com.bloo.bluelink.ui.UiState(), locked = false, full = true)
+                .let { st -> st.vehicles.map { com.bloo.bluelink.ui.snapshotOf(it, st.statuses[it.vin], st) } }
+        else -> suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
+    }
     val settings = SettingsStore(context)
     val photos = cars.mapNotNull { car ->
         suspendRunCatching { settings.imageUrl(car.vin) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { car.vin to it }
