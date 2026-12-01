@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.AppLog
 import androidx.compose.foundation.gestures.scrollBy
 
 /**
@@ -213,6 +214,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                             cardSlot.bounds?.overlaps(Rect(0f, 0f, screenNow.width.toFloat(), screenNow.height.toFloat())) == true
                         }
                     }
+                    LaunchedEffect(onScreen) { AppLog.log("Map: ${v.name}'s card on screen=$onScreen at ${cardSlot.bounds}") }
                     // The card's own copy of the map, only while its card is on screen.
                     if (onScreen) host?.CardContent(
                         Modifier.fillMaxSize(),

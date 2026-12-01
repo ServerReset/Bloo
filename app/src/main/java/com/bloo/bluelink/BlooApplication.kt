@@ -79,7 +79,12 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
         installCrashHandler()
         // The activity log is kept in a file as well as in the panel's buffer, so a long session can be saved in full.
         ActivityLogFile.init(this)
-        AppLog.sink = { ActivityLogFile.append(it) }
+        // Debug builds also print the log to logcat, so the screenshot runs can show what the app did.
+        AppLog.sink = if (BuildConfig.DEBUG) {
+            { line -> ActivityLogFile.append(line); android.util.Log.i("BlooApp", line) }
+        } else {
+            { line -> ActivityLogFile.append(line) }
+        }
         installStartupStrictMode()
         StartupTrace.mark(StartupLabels.APPLICATION_SUPER_ON_CREATE_DONE)
         DeviceStatus.ensureInitialized(this)

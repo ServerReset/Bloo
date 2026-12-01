@@ -314,6 +314,8 @@ adb shell settings put global animator_duration_scale 1
 
 fi
 
+echo "=====APP MAP LOG"
+grep "BlooApp" /tmp/logcat.txt | grep -E "Map|Debug" | tail -60
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -60
 echo "=====PERF LOG"
