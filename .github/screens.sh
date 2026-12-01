@@ -338,8 +338,10 @@ if want signin; then
 fixture off
 launch 20
 shot 15-signed-out
-scroll_down
-shot 15b-signed-out-scrolled
+# Europe, Kia: the sign-in most of the support questions have been about.
+tap_node '^Europe$' 889 752; sleep 3
+tap_node '^Kia$' 889 911; sleep 3
+shot 15b-signin-europe-kia
 fi
 
 echo "=====APP MAP LOG"
