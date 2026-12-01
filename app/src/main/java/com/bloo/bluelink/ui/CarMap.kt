@@ -91,7 +91,8 @@ internal fun CarMap(
     /** An icon was tapped: called with that car's VIN. */
     onCarTap: (String) -> Unit = {},
 ) {
-    var started by remember { mutableStateOf(MapStartGate.open) }
+    // An opened map (one that takes touch) starts at once: it was asked for, and waiting left the open sheet empty for its first frames.
+    var started by remember { mutableStateOf(MapStartGate.open || interactive) }
     if (!started) {
         LaunchedEffect(Unit) {
             repeat(MapStartFrames) { withFrameNanos { } }
