@@ -101,6 +101,12 @@ The steps for each option are above. For the APK:
 
 Bloo can check for and install its own updates. With [Shizuku](https://shizuku.rikka.app/) running, it can do so without asking. Otherwise Android's installer asks you to confirm.
 
+### ⌚ The watch app
+
+- **Installed from Google Play:** pair the watch in its Wear OS companion app, then install Bloo on the watch from the Play Store (on the phone it is under **Apps on your devices**).
+- **Installed from a release:** the phone installs the watch app for you. On the watch, open **Settings → System → About**, tap **Build number** seven times, then turn on **Developer options → Wireless debugging**, with the watch on the same Wi-Fi as the phone. On the phone, open **Settings → Backup & sync → Set up watch** and type in the pairing code and ports the watch shows.
+- Then open Bloo on the watch. **Settings → Backup & sync → Sign watch in** lets it run your car without the phone nearby.
+
 ---
 
 ## 🧑‍💻 For the curious
