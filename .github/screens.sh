@@ -31,11 +31,6 @@ shot() {
 # The centre of the first node whose text or description matches $1, as "x y"; nothing if none is on screen.
 find_node() {
   rm -f /tmp/ui.xml; adb shell rm -f /sdcard/ui.xml
-  # uiautomator waits for the screen to go idle, and the animated background never does: animations off for the dump.
-  local scale
-  scale=$(adb shell settings get global animator_duration_scale | tr -d '\r')
-  adb shell settings put global animator_duration_scale 0
-  sleep 1
   # "null root node" comes and goes while the window settles: a few tries.
   for _ in 1 2; do
     adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -v "dumped to" >&2
@@ -43,8 +38,6 @@ find_node() {
     grep -q "<node" /tmp/ui.xml 2>/dev/null && break
     sleep 2
   done
-  [ -z "$scale" ] || [ "$scale" = null ] && scale=1
-  adb shell settings put global animator_duration_scale "$scale"
   python3 - "$1" <<'PY'
 import re, sys
 pat = re.compile(sys.argv[1], re.I)
@@ -212,13 +205,13 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 
 front map; launch 20
 # The Location card is under Car info, near the bottom of the garage.
-scroll_to '^Locate$'
+scroll_to '^Located$'
 shot 06b-location-card
 labels
 labels
 shot 06a-garage-dark-bottom
 # Back to the Location card, for the map to grow out of.
-scroll_to '^Locate$'
+scroll_to '^Located$'
 shot 06c-before-open
 # The map's open and close, recorded and cut into frames: at the emulator's speed each motion takes seconds, so the frames show its
 # whole path rather than one moment.
