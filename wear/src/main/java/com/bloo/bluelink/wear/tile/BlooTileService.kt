@@ -184,14 +184,14 @@ class BlooTileService : TileService() {
     private fun hub(car: VehicleSnapshot, size: Float): LayoutElement {
         val stale = car.staleLabel()
         // An old reading says so (in red, as the face does) instead of passing as current; a car that is charging says how long is left.
-        val state = car.carStateLine()
-        val line = if (stale != null) tileText(stale, 10f, STALE, bold = true)
-        else state.takeIf { it.isNotBlank() }?.let { tileText(it, 10f, INK) }
+        // One short line per part of the state, as the face shows it: "Charging · Unlocked" on one line was cut to "Charging · Unlo".
+        val lines = if (stale != null) listOf(tileText(stale, 10f, STALE, bold = true))
+        else car.carStateLine().split(" · ").filter { it.isNotBlank() }.take(2).map { tileText(it, 10f, INK) }
         return tileBox(
             tileColumn(
                 // 24sp fits a percentage; a word ("Unlocked") would be cut off in the hub, so it is smaller.
                 tileText(car.bigValue(), if (car.bigValue().length > 4) 16f else 28f, if (car.percent != null) tint(car) else INK, bold = true),
-                *listOfNotNull(line).toTypedArray(),
+                *lines.toTypedArray(),
             ),
             width = dp(size),
             height = dp(size),
