@@ -58,6 +58,9 @@ class MainActivity : FragmentActivity() {
         @Volatile
         var current: MainActivity? = null
             private set
+
+        /** The longest the first frame waits for the saved appearance: a slow read must not hold the app off screen. */
+        private const val APPEARANCE_WAIT_MS = 400L
     }
 
     private val viewModel: AppViewModel by viewModels()
@@ -79,6 +82,22 @@ class MainActivity : FragmentActivity() {
 
     // Shizuku permission result → the ViewModel's update flow. Typed via the interface so this
     // Activity needn't import the library, which not every build has.
+
+    /**
+     * Holds the first frame (the launch window stays up) until the saved appearance is read, at most [APPEARANCE_WAIT_MS]: drawn
+     * before it, the app showed the defaults' wallpaper colours and then switched to the person's palette, a flash of the wrong colours.
+     */
+    private fun holdFirstFrameForAppearance() {
+        val content = findViewById<android.view.View>(android.R.id.content)
+        val giveUpAt = android.os.SystemClock.uptimeMillis() + APPEARANCE_WAIT_MS
+        content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                val go = viewModel.appearanceReady.value || android.os.SystemClock.uptimeMillis() >= giveUpAt
+                if (go) content.viewTreeObserver.removeOnPreDrawListener(this) else content.postInvalidateOnAnimation()
+                return go
+            }
+        })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_ON_CREATE_BEGIN)
@@ -128,6 +147,7 @@ class MainActivity : FragmentActivity() {
         viewModel
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_VIEW_MODEL_CONSTRUCTED)
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_SET_CONTENT_BEGIN)
+        holdFirstFrameForAppearance()
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             // The next launch screen follows the theme chosen here, not the phone's (see syncSystemNightMode).

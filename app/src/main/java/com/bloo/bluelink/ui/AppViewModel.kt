@@ -185,6 +185,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val appearance: StateFlow<SettingsStore.Appearance> =
         settingsStore.appearance.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsStore.Appearance())
 
+    /** True once the saved appearance has been read: until then [appearance] is the defaults, not the person's palette. */
+    val appearanceReady: StateFlow<Boolean> =
+        settingsStore.appearance.map { true }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val notifications: StateFlow<SettingsStore.NotificationPrefs> =
         settingsStore.notifications.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsStore.NotificationPrefs())
 
