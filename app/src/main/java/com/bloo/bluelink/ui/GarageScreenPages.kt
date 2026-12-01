@@ -164,6 +164,14 @@ internal fun CollapsedGaragePager(
                         (availableSpace / perPageAnim.value.coerceAtLeast(1f)).roundToInt().coerceAtLeast(1)
                 }
             }
+            // The neighbouring cars are built only once the first one is up: built with it, the second car's whole page (its photo
+            // too) held back the app's first frame. A swipe in the first moment still works; the page is just built as it comes in.
+            var neighboursReady by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                androidx.compose.runtime.withFrameNanos { }
+                kotlinx.coroutines.delay(NeighbourDelayMs)
+                neighboursReady = true
+            }
             HorizontalPager(
                 state = pager,
                 modifier = Modifier.fillMaxSize().hazeSource(hazeState)
@@ -172,7 +180,7 @@ internal fun CollapsedGaragePager(
                 pageSize = columnPageSize,
                 // Never a flat 1: if perPage + 2*beyond exceeds `total`, two virtual pages resolve to the same real item (Settings
                 // mounted twice) and crash.
-                beyondViewportPageCount = ((total - maxPerPage) / 2).coerceIn(0, 1),
+                beyondViewportPageCount = if (neighboursReady) ((total - maxPerPage) / 2).coerceIn(0, 1) else 0,
                 // Raw page index as key, never the modulo item: duplicate keys crash ("Key already used").
                 key = { page -> page },
             ) { page ->
@@ -226,3 +234,6 @@ internal fun CollapsedGaragePager(
         }
         }
 }
+
+/** How long after the first car is drawn its neighbours start being built (see the garage pager). */
+private const val NeighbourDelayMs = 600L
