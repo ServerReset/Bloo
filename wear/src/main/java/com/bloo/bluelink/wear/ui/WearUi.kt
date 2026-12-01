@@ -49,10 +49,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumnDefaults
-import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimeText
 import com.bloo.uicommon.MorphButton
@@ -103,16 +102,16 @@ import androidx.compose.ui.text.TextStyle
 fun WearListScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(vertical = 28.dp),
-    content: ScalingLazyListScope.() -> Unit,
+    content: TransformingLazyColumnScope.() -> Unit,
 ) {
-    val listState = rememberScalingLazyListState()
+    val listState = rememberTransformingLazyColumnState()
     // No scroll state handed to the scaffold: it would hide the clock while the list moves. The clock stays on top, always.
     ScreenScaffold(timeText = { TimeText() }, modifier = modifier) {
-        ScalingLazyColumn(
+        // From the top, under the clock: a scaling list centres its items, which pushed a tall section's heading up under the time.
+        // This one still turns with the crown or bezel.
+        TransformingLazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            // No per-item scaling: each element fits the round display on its own.
-            scalingParams = ScalingLazyColumnDefaults.scalingParams(edgeScale = 1f, edgeAlpha = 1f),
             // Air between the sections, so one group does not run into the next.
             verticalArrangement = Arrangement.spacedBy(SectionGap),
             contentPadding = contentPadding,
