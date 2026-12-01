@@ -47,11 +47,13 @@ shot w05-care
 adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w06-settings
 # The Tile, added through the system's debug surface (Wear OS 4+), then reached as a wearer does: from the watch face, a swipe left.
-adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation clear-tiles 2>&1 | tail -1
 adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile --ecn component $PKG/$PKG.wear.BlooTileService 2>&1 | tail -1
-adb shell input keyevent KEYCODE_HOME; sleep 4
-adb shell input swipe $((W * 7 / 8)) $cy $((W / 8)) $cy 300; sleep 10
-shot w07-tile
+adb shell input keyevent KEYCODE_HOME; sleep 6
+shot w07-watch-face
+adb shell input swipe $((W - 10)) $cy 10 $cy 250; sleep 10
+shot w08-tile
+adb shell input swipe $((W - 10)) $cy 10 $cy 250; sleep 10
+shot w09-tile-next
 
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -40
