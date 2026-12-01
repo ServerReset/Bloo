@@ -152,7 +152,10 @@ internal fun CarMap(
         modifier
             .background(mapBackground)
             .clipToBounds()
-            .onSizeChanged { boxSize.value = it }
+            .onSizeChanged {
+                if (com.bloo.bluelink.BuildConfig.DEBUG && boxSize.value == IntSize.Zero && !interactive) android.util.Log.i("BlooApp", "Map: card map sized $it")
+                boxSize.value = it
+            }
             .then(if (interactive) Modifier.mapGestures(state, motionScope) else Modifier),
     ) {
         val tilePx = MapTiles.TILE_PX.toFloat()
