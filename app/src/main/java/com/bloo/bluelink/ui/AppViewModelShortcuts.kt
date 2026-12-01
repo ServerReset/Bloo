@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.CarCommandIds
 import android.app.Application
 import androidx.core.net.toUri

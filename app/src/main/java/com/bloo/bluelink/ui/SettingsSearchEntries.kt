@@ -5,6 +5,7 @@ package com.bloo.bluelink.ui
  * and the per-result pop-in helper.
  */
 
+import com.bloo.bluelink.data.brand
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons

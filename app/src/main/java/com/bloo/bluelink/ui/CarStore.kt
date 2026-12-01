@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.brand
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent

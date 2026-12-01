@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.brand
 import android.location.Address
 import android.location.Geocoder
 import androidx.compose.foundation.layout.fillMaxWidth
