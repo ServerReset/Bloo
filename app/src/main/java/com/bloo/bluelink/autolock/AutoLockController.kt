@@ -258,7 +258,7 @@ object AutoLockController {
                             ))
                         }
                         AppLog.log("AutoLock: no walk-away confirmation for $vin — not locking.")
-                        notifyNotDetected(context, vin, carNameFor(context, vin), "No walk was detected after you left the car, so it was not locked. Lock it manually if needed.")
+                        notifyNotDetected(context, vin, carNameFor(context, vin), "No walk was detected after you left the car, so it was not locked. Lock it from here, or turn off Wait for a walk in AutoLock settings to lock on the disconnect alone.")
                         return@withLock
                     }
                     advance(vin, DetectionState.GRACE)
