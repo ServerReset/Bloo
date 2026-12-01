@@ -273,6 +273,13 @@ adb shell input motionevent DOWN 540 440
 for y in 520 640 780 940 1120 1320 1520 1720 1900; do adb shell input motionevent MOVE 540 $y; done
 adb shell input motionevent UP 540 1900; sleep 8
 shot 06o-closed-by-drag
+# The bar swiped sideways to the other car (raw touch events, as above): the bar and the map move to it together.
+fixture openmap; sleep 8
+adb shell input motionevent DOWN 900 440
+for x in 820 700 560 420 280 160; do adb shell input motionevent MOVE $x 440; done
+adb shell input motionevent UP 160 440; sleep 8
+shot 06p-bar-swiped
+adb shell input keyevent KEYCODE_BACK; sleep 6
 fi
 
 if want settings; then
