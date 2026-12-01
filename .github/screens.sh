@@ -256,16 +256,15 @@ shot 06i-map-flung
 sleep 12; shot 06i2-map-flung-later
 adb shell input keyevent KEYCODE_BACK; sleep 4
 shot 06j-map-closed-after
-# Another car picked on the open map (a swipe on its top bar): the map glides to it, and closing lands on that car's page at the same
+# Another car picked on the open map (a tap on its icon): the map glides to it, and closing lands on that car's page at the same
 # place on it as the page the map opened from.
 fixture showmap; sleep 3
 shot 06k-before-switch
 fixture openmap; sleep 8
-adb shell input swipe 950 440 100 440 150; sleep 6
+adb shell input tap 652 594; sleep 8
 shot 06l-map-switched-car
 adb shell input keyevent KEYCODE_BACK; sleep 6
 shot 06m-closed-on-other-car
-sleep 12; shot 06n-closed-later
 fi
 
 if want settings; then
