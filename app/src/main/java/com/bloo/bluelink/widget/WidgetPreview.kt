@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -143,7 +144,10 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                         Spacer(Modifier.width(12.dp))
                         PreviewControls(choice, car, plan, circles = true)
                     }
+                    // The controls are measured first and the rest takes what is left, as on the real widget (its controls are
+                    // anchored to the bottom): text running taller than planned gives way at the top, never cutting a control off.
                     WidgetArrangement.STACK -> Column(Modifier.fillMaxSize()) {
+                      Column(Modifier.weight(1f).clipToBounds()) {
                         header()
                         Spacer(Modifier.height((plan.spareDp / 2f).dp))
                         Spacer(Modifier.height(8.dp))
@@ -165,6 +169,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                             PreviewChips(car, plan.maxChips)
                         }
                         Spacer(Modifier.height((plan.spareDp / 2f).dp))
+                      }
                         Spacer(Modifier.height(8.dp))
                         PreviewControls(choice, car, plan, circles = false)
                     }

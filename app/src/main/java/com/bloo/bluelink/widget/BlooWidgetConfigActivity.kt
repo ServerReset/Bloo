@@ -313,7 +313,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 } else {
                     SettingsCaption("Lock is always there. Tap to add the others; Unlock asks twice.", bottomGap = 0.dp)
                     ActionRow {
-                        MorphTextButton("Lock", onClick = {}, icon = Icons.Filled.Lock, active = true, enabled = false)
+                        MorphTextButton("Lock", onClick = {}, icon = Icons.Filled.Lock, active = true)
                         MorphTextButton("Climate", onClick = { choice = choice.copy(climate = !choice.climate) }, icon = Icons.Filled.AcUnit, active = choice.climate)
                         MorphTextButton("Charge", onClick = { choice = choice.copy(charge = !choice.charge) }, icon = Icons.Filled.Bolt, active = choice.charge)
                         MorphTextButton("Flash", onClick = { choice = choice.copy(flash = !choice.flash) }, icon = AppIcons.Flash, active = choice.flash)
