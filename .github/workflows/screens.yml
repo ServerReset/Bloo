@@ -46,7 +46,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Photograph the sample garage
-        timeout-minutes: 30
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

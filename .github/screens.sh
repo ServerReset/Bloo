@@ -37,7 +37,7 @@ find_node() {
   adb shell settings put global animator_duration_scale 0
   sleep 1
   # "null root node" comes and goes while the window settles: a few tries.
-  for _ in 1 2 3; do
+  for _ in 1 2; do
     adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -v "dumped to" >&2
     adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
     grep -q "<node" /tmp/ui.xml 2>/dev/null && break
