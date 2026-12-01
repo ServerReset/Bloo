@@ -250,6 +250,8 @@ adb shell input tap 540 1300; adb shell input tap 540 1300; sleep 5
 shot 06h-map-zoomed
 adb shell input swipe 700 1600 300 900 120; sleep 6
 shot 06i-map-flung
+# Later: a square still in its loading colour now is a tile that never came, not one on its way.
+sleep 12; shot 06i2-map-flung-later
 adb shell input keyevent KEYCODE_BACK; sleep 4
 shot 06j-map-closed-after
 fi
