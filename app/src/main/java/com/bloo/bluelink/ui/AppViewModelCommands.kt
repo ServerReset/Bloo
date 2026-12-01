@@ -18,6 +18,7 @@ import com.bloo.bluelink.data.toGeoLocation
 import com.bloo.bluelink.rethrowIfCancellation
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import com.bloo.bluelink.autolock.LocationHelper
 import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.data.smartClimateRequestFor
@@ -267,8 +268,13 @@ internal fun AppViewModel.runCommand(
             persistSnapshots(changedNow = setOf(vin))
         }
         try {
-            // Serialize with status fetches: Hyundai rejects overlapping requests.
-            statusMutex.withLock { block() }
+            // Serialize with status fetches: Hyundai rejects overlapping requests. Capped as a whole: each request has its own timeouts,
+            // but nothing limited the wait for the lock plus the car's confirmation, so a stalled command could sit at "Sending…" for good.
+            // Null from withTimeoutOrNull is the cap, turned into an ordinary failure (a timeout's own exception is a cancellation).
+            withTimeoutOrNull(COMMAND_TIMEOUT_MS) { statusMutex.withLock { block() }; Unit }
+                ?: throw com.bloo.bluelink.data.BlueLinkException(
+                    "No answer from the car after ${COMMAND_TIMEOUT_MS / 60_000} minutes. It may still have done it; refresh to check.",
+                )
             AppLog.log(success)
             recordRemoteAction(vin, success, status = "Success")
             // Confirm the optimistic state (or reapply if it wasn't set above).
@@ -387,3 +393,6 @@ fun AppViewModel.setBatteryPreconditioning(v: Vehicle, on: Boolean) =
     runCommand(v.vin, "preconditioning", if (on) "Battery preconditioning on" else "Battery preconditioning off", null) {
         canadaRepo(v.brand).batteryPreconditioning(electric(v, _state.value), on)
     }
+
+/** The longest a command may take, lock wait and the car's answer together, before it is reported as unanswered. */
+private const val COMMAND_TIMEOUT_MS = 3 * 60_000L
