@@ -46,6 +46,9 @@ internal val LocalPageScroll = androidx.compose.runtime.staticCompositionLocalOf
  * The garage's [currentVin] is the one selected car: the bar shows it, [select] changes it (moving the garage too),
  * and the map closes onto its card, so nothing can disagree about "the selected car".
  */
+/** How many times [CentralMap.bringCardTo] measures and scrolls before it settles for where the card is. */
+private const val AlignAttempts = 3
+
 internal class CentralMap {
     /** The map's pan and zoom: the one state every view of the map uses. */
     val mapState = CarMapState()
@@ -81,8 +84,14 @@ internal class CentralMap {
             snapshotFlow { bestSlot(car)?.takeIf { s -> s.scrollPage != null && s.bounds?.let { onScreenAcross(it) } == true } }
                 .first { it != null }
         } ?: return
-        val delta = (slot.bounds ?: return).top - target
-        if (kotlin.math.abs(delta) >= 1f) slot.scrollPage?.invoke(delta)
+        // Measured again after each scroll: a page that has just arrived is still settling (its header changes size as it becomes the
+        // current car), so one scroll from the first measure overshot by most of a screen.
+        repeat(AlignAttempts) {
+            val delta = (slot.bounds ?: return).top - target
+            if (kotlin.math.abs(delta) < 1f) return
+            slot.scrollPage?.invoke(delta)
+            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        }
     }
 
     /** Whether at least half of [r]'s width is on screen: its page has arrived, not just a neighbour peeking in. */
