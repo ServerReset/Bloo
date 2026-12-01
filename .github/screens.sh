@@ -279,6 +279,7 @@ adb shell input motionevent DOWN 900 440
 for x in 820 700 560 420 280 160; do adb shell input motionevent MOVE $x 440; done
 adb shell input motionevent UP 160 440; sleep 8
 shot 06p-bar-swiped
+sleep 10; shot 06q-bar-swiped-later
 adb shell input keyevent KEYCODE_BACK; sleep 6
 fi
 
