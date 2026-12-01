@@ -46,6 +46,14 @@ adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w05-care
 adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w06-settings
+# The Tiles, added and shown through the system's debug surface (Wear OS 4+), as they sit beside the watch face.
+for t in BlooTileService BlooClimateTileService; do
+  adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile --ecn component $PKG/$PKG.wear.$t 2>&1 | tail -1
+done
+adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation show-tile --ei index 0 2>&1 | tail -1; sleep 8
+shot w07-tile
+adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation show-tile --ei index 1 2>&1 | tail -1; sleep 8
+shot w08-climate-tile
 
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -40
