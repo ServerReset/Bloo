@@ -261,7 +261,7 @@ shot 06j-map-closed-after
 fixture showmap; sleep 3
 shot 06k-before-switch
 fixture openmap; sleep 8
-adb shell input swipe 900 440 200 440 400; sleep 6
+adb shell input swipe 950 440 100 440 150; sleep 6
 shot 06l-map-switched-car
 adb shell input keyevent KEYCODE_BACK; sleep 6
 shot 06m-closed-on-other-car
