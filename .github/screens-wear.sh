@@ -35,14 +35,17 @@ shot w01-car
 # A flick, as a finger gives it: the pager needs a fast or long swipe to turn the page (a slow half swipe springs back).
 adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w02-car-scrolled
-# Again later: whether the page settles on its own, slowly, or is stuck part-way.
-sleep 10; shot w02b-car-scrolled-later
 adb shell input swipe $cx $((H / 4)) $cx $((H * 3 / 4)) 400; sleep 5
 # The next car.
 adb shell input swipe $((W * 7 / 8)) $cy $((W / 8)) $cy 400; sleep 6
 shot w03-second-car
 adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w04-second-car-scrolled
+# The rest of the car's pages: care, then the watch's settings.
+adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
+shot w05-care
+adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
+shot w06-settings
 
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -40
