@@ -160,7 +160,7 @@ enum class Brand(
         /** The brands offered for a sign-in region, in display order. */
         fun brandsForRegion(region: String): List<Brand> = when (region) {
             REGION_CA -> listOf(HYUNDAI_CA, GENESIS_CA, KIA_CA)
-            REGION_EU -> listOf(HYUNDAI_EU, KIA_EU, GENESIS_EU)
+            REGION_EU -> listOf(HYUNDAI_EU, GENESIS_EU, KIA_EU)
             else -> listOf(HYUNDAI, GENESIS, KIA)
         }
 

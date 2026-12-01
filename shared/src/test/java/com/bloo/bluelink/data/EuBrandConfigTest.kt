@@ -117,7 +117,8 @@ class EuBrandConfigTest {
 
     @Test
     fun `the Europe brands are listed, round-trip and share Europe's rules`() {
-        assertEquals(euBrands, Brand.brandsForRegion(Brand.REGION_EU))
+        // The picker lists them in the same order as every region (Hyundai, Genesis, Kia), so a region switch moves no button.
+        assertEquals(listOf(Brand.HYUNDAI_EU, Brand.GENESIS_EU, Brand.KIA_EU), Brand.brandsForRegion(Brand.REGION_EU))
         for (brand in euBrands) {
             assertEquals(brand, Brand.fromIndicator(brand.code))
             assertTrue(brand.capabilities.chargeLimits, brand.name)
