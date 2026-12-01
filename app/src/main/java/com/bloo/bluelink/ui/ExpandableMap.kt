@@ -377,7 +377,8 @@ internal fun ExpandableMapLayer(
         // The car's place is read with the same partial pan the map draws with, so an opening map does not judge it off
         // screen by its final position. Measured from the bar's car, not the anchor.
         val latestSelectedPan = rememberUpdatedState(selectedPan)
-        val carOnScreen by remember {
+        // Keyed on the window: remembered once, it judged against the shape the map opened in, so a turn of the phone misread it.
+        val carOnScreen by remember(windowSize) {
             derivedStateOf {
                 val w = progress().coerceIn(0f, 1f)
                 val (ox, oy) = latestSelectedPan.value()
@@ -386,7 +387,13 @@ internal fun ExpandableMapLayer(
             }
         }
         // The car the bar describes is off screen: nothing is selected any more, so the bar folds back to its handle.
-        LaunchedEffect(carOnScreen) { if (!carOnScreen && barSelected && selectedIsExpanded) onDeselect() }
+        // Folded only once the car has stayed off screen a moment: turning the phone puts it off screen until the map centres it again.
+        LaunchedEffect(carOnScreen) {
+            if (!carOnScreen && barSelected && selectedIsExpanded) {
+                kotlinx.coroutines.delay(CarOffScreenFoldMs)
+                onDeselect()
+            }
+        }
 
         // The sheet's resting frame (85% of the screen, taller when pulled up), holding only the bars.
         Box(
@@ -556,3 +563,6 @@ private fun openingPan(origin: androidx.compose.ui.geometry.Rect, width: Float, 
     val pinY = origin.center.y.coerceIn(sheetTop + height * 0.18f, height * 0.78f)
     return (pinX - width / 2f) / k to (pinY - (height - height * 0.85f / 2f)) / k
 }
+
+/** How long the open map's car must stay off screen before the bar folds its details away (see carOnScreen). */
+private const val CarOffScreenFoldMs = 700L
