@@ -67,7 +67,7 @@ internal class CentralMap {
 
     /**
      * Scrolls [car]'s page so its Location card sits where the opening card was, so closing lands where it came from.
-     * Waits briefly for the card to arrive on screen; a page too short to scroll that far stops at its end.
+     * Waits for the card to arrive on screen; a page too short to scroll that far stops at its end.
      */
     suspend fun alignCard(car: String) {
         bringCardTo(car, openedTop ?: return)
@@ -75,7 +75,9 @@ internal class CentralMap {
 
     /** Scrolls [car]'s page so its Location card's top sits at [target] (screen px), once the card has arrived. */
     suspend fun bringCardTo(car: String, target: Float) {
-        val slot = kotlinx.coroutines.withTimeoutOrNull(1500) {
+        // Generous: it runs behind the open map, and a page slow to arrive (a busy phone) missed a shorter wait, so the close landed at
+        // the far end of the other car's page.
+        val slot = kotlinx.coroutines.withTimeoutOrNull(5_000) {
             snapshotFlow { bestSlot(car)?.takeIf { s -> s.scrollPage != null && s.bounds?.let { onScreenAcross(it) } == true } }
                 .first { it != null }
         } ?: return
