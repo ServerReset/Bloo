@@ -30,14 +30,14 @@ sleep 3
 adb shell am start -n $PKG/$PKG.wear.WearMainActivity >/dev/null
 sleep 25
 shot w01-car
-# The car page scrolls down to its controls (slow: the emulator draws in software).
-adb shell input swipe $cx $((H * 3 / 4)) $cx $((H / 4)) 2000; sleep 5
+# The car page scrolls down to its controls. Quick swipes: a slow one stalls on the emulator and reads as a hold, which opens the face editor.
+adb shell input swipe $cx $((H * 3 / 4)) $cx $((H / 4)) 400; sleep 5
 shot w02-car-scrolled
-adb shell input swipe $cx $((H / 4)) $cx $((H * 3 / 4)) 2000; sleep 5
+adb shell input swipe $cx $((H / 4)) $cx $((H * 3 / 4)) 400; sleep 5
 # The next car.
-adb shell input swipe $((W * 7 / 8)) $cy $((W / 8)) $cy 2000; sleep 6
+adb shell input swipe $((W * 7 / 8)) $cy $((W / 8)) $cy 400; sleep 6
 shot w03-second-car
-adb shell input swipe $cx $((H * 3 / 4)) $cx $((H / 4)) 2000; sleep 5
+adb shell input swipe $cx $((H * 3 / 4)) $cx $((H / 4)) 400; sleep 5
 shot w04-second-car-scrolled
 
 echo "=====CRASHES"
