@@ -46,14 +46,12 @@ adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w05-care
 adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w06-settings
-# The Tiles, added and shown through the system's debug surface (Wear OS 4+), as they sit beside the watch face.
-for t in BlooTileService BlooClimateTileService; do
-  adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile --ecn component $PKG/$PKG.wear.$t 2>&1 | tail -1
-done
-adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation show-tile --ei index 0 2>&1 | tail -1; sleep 8
+# The Tile, added through the system's debug surface (Wear OS 4+), then reached as a wearer does: from the watch face, a swipe left.
+adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation clear-tiles 2>&1 | tail -1
+adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile --ecn component $PKG/$PKG.wear.BlooTileService 2>&1 | tail -1
+adb shell input keyevent KEYCODE_HOME; sleep 4
+adb shell input swipe $((W * 7 / 8)) $cy $((W / 8)) $cy 300; sleep 10
 shot w07-tile
-adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation show-tile --ei index 1 2>&1 | tail -1; sleep 8
-shot w08-climate-tile
 
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -40
