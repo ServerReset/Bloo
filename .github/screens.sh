@@ -173,7 +173,7 @@ scroll_down() { adb shell input swipe 540 1800 540 700 1800; sleep 4; }
 scroll_up() { adb shell input swipe 540 700 540 1800 1800; sleep 4; }
 
 # A commit tagged [screens:map] (or [screens:map,widget]) photographs only those groups, for a quick look at one area; plain [screens]
-# photographs everything. Groups: garage, map, settings, light, widget, tablet.
+# photographs everything. Groups: garage, map, settings, light, widget, tablet, signin.
 ONLY=$(printf '%s' "${SHOTS_MSG:-}" | grep -o '\[screens:[a-z,]*\]' | head -1 | sed -E 's/\[screens:([a-z,]*)\]/\1/' | tr ',' ' ')
 echo "groups: ${ONLY:-all}"
 want() { [ -z "$ONLY" ] || [[ " $ONLY " == *" $1 "* ]]; }
@@ -330,6 +330,16 @@ fi
 adb shell wm size reset; adb shell wm density reset
 adb shell settings put global animator_duration_scale 1
 
+fi
+
+# Signed out: what a new install opens on (onboarding, then sign-in), where every region's sign-in starts. Last, as it leaves the
+# sample garage off.
+if want signin; then
+fixture off
+launch 20
+shot 15-signed-out
+scroll_down
+shot 15b-signed-out-scrolled
 fi
 
 echo "=====APP MAP LOG"
