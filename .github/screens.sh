@@ -173,7 +173,7 @@ scroll_down() { adb shell input swipe 540 1800 540 700 1800; sleep 4; }
 scroll_up() { adb shell input swipe 540 700 540 1800 1800; sleep 4; }
 
 # A commit tagged [screens:map] (or [screens:map,widget]) photographs only those groups, for a quick look at one area; plain [screens]
-# photographs everything. Groups: garage, map, settings, light, widget, tablet, bigtext, signin.
+# photographs everything. Groups: garage, map, settings, light, widget, tablet, landscape, bigtext, signin.
 ONLY=$(printf '%s' "${SHOTS_MSG:-}" | grep -o '\[screens:[a-z,]*\]' | head -1 | sed -E 's/\[screens:([a-z,]*)\]/\1/' | tr ',' ' ')
 echo "groups: ${ONLY:-all}"
 want() { [ -z "$ONLY" ] || [[ " $ONLY " == *" $1 "* ]]; }
@@ -330,6 +330,19 @@ fi
 adb shell wm size reset; adb shell wm density reset
 adb shell settings put global animator_duration_scale 1
 
+fi
+
+# Landscape on the phone: turned sideways, where a phone layout runs short of height.
+if want landscape; then
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+fixture dark
+launch 25
+shot 17-landscape-garage
+fixture openmap; sleep 10
+shot 17b-landscape-map
+adb shell input keyevent KEYCODE_BACK; sleep 4
+adb shell settings put system user_rotation 0
 fi
 
 # Large text (font scale 1.3), as many people set it: where labels get cut off and rows run into each other.
