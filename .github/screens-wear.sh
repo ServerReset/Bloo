@@ -9,6 +9,7 @@ command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick >/dev/n
 
 shot() {
   local name=$1
+  adb shell log -t BlooWear "SHOT $name" >/dev/null 2>&1
   adb exec-out screencap -p > "/tmp/$name.png"
   convert "/tmp/$name.png" -resize 360x -quality 85 "/tmp/$name.jpg"
   echo "=====SHOT $name BEGIN"
@@ -42,5 +43,7 @@ shot w04-second-car-scrolled
 
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -40
+echo "=====WATCH LOG"
+adb logcat -d -s BlooWear:I | tail -60
 adb emu kill >/dev/null 2>&1
 exit 0

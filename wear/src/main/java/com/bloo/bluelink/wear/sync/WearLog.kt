@@ -41,6 +41,8 @@ internal object WearLog {
     }
 
     fun log(message: String) {
+        // Debug builds print every line to logcat, so the screenshot runs can show what the watch did.
+        if (com.bloo.bluelink.wear.BuildConfig.DEBUG) android.util.Log.i("BlooWear", message)
         if (!enabled) return
         val line = "${stamp.get()!!.format(Date())} $message"
         synchronized(pending) {
