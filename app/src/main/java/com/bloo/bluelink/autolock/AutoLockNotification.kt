@@ -56,21 +56,7 @@ object AutoLockNotification {
         ensureChannel(context)
         val countdown = state == DetectionState.GRACE
         if (countdown) ensureCountdownChannel(context)
-        val (title, text) = when (state) {
-            DetectionState.CONFIRMING -> "Watching $carName" to "Confirming you've left before locking…"
-            DetectionState.GRACE -> when {
-                graceRemaining > 0 -> "Locking $carName in ${graceRemaining}s" to "Tap Cancel if you're coming right back."
-                graceRemaining == BESIDE_HOLD -> "Waiting to lock $carName" to "You're still beside it. It locks once you step away."
-                else -> "Locking $carName" to "You've left the car, so it locks now."
-            }
-            DetectionState.VERIFYING -> "Checking $carName" to "Reading the car's status…"
-            DetectionState.LOCKING -> "Locking $carName" to "Sending the lock command…"
-            DetectionState.LOCKED -> "$carName locked" to "AutoLock locked it for you."
-            DetectionState.SKIPPED -> "AutoLock skipped $carName" to "Nothing to do — see the activity log for why."
-            DetectionState.ABORTED -> "AutoLock cancelled" to "$carName wasn't touched."
-            DetectionState.ERROR -> "AutoLock error" to "Couldn't finish evaluating $carName."
-            else -> "AutoLock" to carName
-        }
+        val (title, text) = texts(carName, state, graceRemaining)
         val builder = NotificationCompat.Builder(context, if (countdown) COUNTDOWN_CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bloo)
             .setContentTitle(title)
@@ -92,6 +78,23 @@ object AutoLockNotification {
             builder.addAction(0, "Cancel", actionIntent(context, vin, AutoLockService.ACTION_CANCEL))
         }
         return builder.build()
+    }
+
+    /** The notification's title and text for [state]: plain, so the wording is pinned by a test. */
+    internal fun texts(carName: String, state: DetectionState, graceRemaining: Int): Pair<String, String> = when (state) {
+        DetectionState.CONFIRMING -> "Watching $carName" to "Confirming you've left before locking…"
+        DetectionState.GRACE -> when {
+            graceRemaining > 0 -> "Locking $carName in ${graceRemaining}s" to "Tap Cancel if you're coming right back."
+            graceRemaining == BESIDE_HOLD -> "Waiting to lock $carName" to "You're still beside it. It locks once you step away."
+            else -> "Locking $carName" to "You've left the car, so it locks now."
+        }
+        DetectionState.VERIFYING -> "Checking $carName" to "Reading the car's status…"
+        DetectionState.LOCKING -> "Locking $carName" to "Sending the lock command…"
+        DetectionState.LOCKED -> "$carName locked" to "AutoLock locked it for you."
+        DetectionState.SKIPPED -> "AutoLock skipped $carName" to "Nothing to do — see the activity log for why."
+        DetectionState.ABORTED -> "AutoLock cancelled" to "$carName wasn't touched."
+        DetectionState.ERROR -> "AutoLock error" to "Couldn't finish evaluating $carName."
+        else -> "AutoLock" to carName
     }
 
     private fun openAppIntent(context: Context): PendingIntent {
