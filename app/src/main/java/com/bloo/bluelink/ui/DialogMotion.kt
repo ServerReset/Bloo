@@ -1,6 +1,5 @@
 package com.bloo.bluelink.ui
 
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -35,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -84,9 +82,10 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
     // Keyboard focus moves into the dialog as it opens, so Tab and Enter work on it and not on the page behind.
     val cardFocus = remember { FocusRequester() }
     // Only with a physical keyboard attached: on a touch-only phone it would take focus from a field that is about to autofocus.
-    val hasKeyboard = LocalContext.current.resources.configuration.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS
+    // LocalConfiguration, not the context's: it follows a keyboard attached or detached while the app is open.
+    val hasKeyboard = androidx.compose.ui.platform.LocalConfiguration.current.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS
     LaunchedEffect(entry) { if (hasKeyboard) runCatching { cardFocus.requestFocus() } }
-    val screenHeightPx = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().toPx() }
+    val screenHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
     Box(
         Modifier.fillMaxSize()
             // A screen reader reads the dialog first, ahead of the page it covers.
