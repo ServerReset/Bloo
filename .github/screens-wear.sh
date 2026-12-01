@@ -46,6 +46,13 @@ adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w05-care
 adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
 shot w06-settings
+# Large text on the watch (its own setting reaches 1.24), back on the face and one section: where a round screen runs out of room.
+adb shell settings put system font_scale 1.24
+adb shell am start -n $PKG/$PKG.wear.WearMainActivity >/dev/null; sleep 12
+shot w10-bigtext-face
+adb shell input swipe $cx $((H * 9 / 10)) $cx $((H / 10)) 150; sleep 5
+shot w11-bigtext-section
+adb shell settings put system font_scale 1.0; sleep 3
 # The Tile, added through the system's debug surface (Wear OS 4+), then reached as a wearer does: from the watch face, a swipe left.
 # Climate first: each add goes in at the front, so the car's Tile ends up first and Climate second.
 adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile --ecn component $PKG/$PKG.wear.BlooClimateTileService 2>&1 | tail -1
