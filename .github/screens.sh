@@ -266,6 +266,10 @@ adb shell input tap 652 594; sleep 8
 shot 06l-map-switched-car
 adb shell input keyevent KEYCODE_BACK; sleep 6
 shot 06m-closed-on-other-car
+# Closed by dragging the bar down, the other way out: the map follows the finger and lands back in its card.
+fixture openmap; sleep 8
+adb shell input swipe 540 440 540 1900 700; sleep 8
+shot 06o-closed-by-drag
 fi
 
 if want settings; then
