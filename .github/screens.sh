@@ -194,7 +194,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 
 front map; launch 20
 # The Location card is under Car info, near the bottom of the garage.
-fixture showmap; sleep 3
+fixture showmap; sleep 8
 shot 06b-location-card
 labels
 labels
