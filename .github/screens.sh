@@ -342,7 +342,15 @@ shot 17-landscape-garage
 fixture openmap; sleep 10
 shot 17b-landscape-map
 adb shell input keyevent KEYCODE_BACK; sleep 4
-adb shell settings put system user_rotation 0
+adb shell settings put system user_rotation 0; sleep 4
+# Turned with the map open: the map stays open and fills the new shape, in both directions.
+fixture showmap; sleep 4
+fixture openmap; sleep 8
+adb shell settings put system user_rotation 1; sleep 8
+shot 17c-map-turned-sideways
+adb shell settings put system user_rotation 0; sleep 8
+shot 17d-map-turned-back
+adb shell input keyevent KEYCODE_BACK; sleep 4
 fi
 
 # Large text (font scale 1.3), as many people set it: where labels get cut off and rows run into each other.
