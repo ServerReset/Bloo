@@ -168,6 +168,12 @@ prev_car() { adb shell input swipe 180 600 900 600 2500; sleep 6; }
 scroll_down() { adb shell input swipe 540 1800 540 700 1800; sleep 4; }
 scroll_up() { adb shell input swipe 540 700 540 1800 1800; sleep 4; }
 
+# A commit tagged [screens:map] (or [screens:map,widget]) photographs only those groups, for a quick look at one area; plain [screens]
+# photographs everything. Groups: garage, map, settings, light, widget, tablet.
+ONLY=$(printf '%s' "${SHOTS_MSG:-}" | grep -o '\[screens:[a-z,]*\]' | head -1 | sed -E 's/\[screens:([a-z,]*)\]/\1/' | tr ',' ' ')
+echo "groups: ${ONLY:-all}"
+want() { [ -z "$ONLY" ] || [[ " $ONLY " == *" $1 "* ]]; }
+
 fixture full
 fixture dark
 launch 25
@@ -175,6 +181,7 @@ shot 01-garage-dark
 anr_stack
 labels
 
+if want garage; then
 front scrolled; scroll_down
 shot 02-garage-dark-scrolled
 scroll_up
@@ -192,6 +199,9 @@ tap_node '^Climate$'; sleep 4
 shot 05-climate-open-dark
 adb shell input keyevent KEYCODE_BACK; sleep 2
 
+fi
+
+if want map; then
 front map; launch 20
 # The Location card is under Car info, near the bottom of the garage.
 fixture showmap; sleep 8
@@ -228,6 +238,9 @@ if [ -s /tmp/map.mp4 ]; then
   done
 fi
 
+fi
+
+if want settings; then
 # Settings is a page of the car pager, after the last car: two swipes on from the first (the pager does not wrap back to it).
 front settings; launch 20
 next_car; next_car
@@ -235,6 +248,9 @@ shot 07-settings-dark
 scroll_down
 shot 08-settings-dark-scrolled
 
+fi
+
+if want light; then
 # The light theme.
 fixture light
 launch 25
@@ -242,6 +258,9 @@ shot 09-garage-light
 front light-second; next_car
 shot 10-second-car-light
 
+fi
+
+if want widget; then
 # The widget, as its settings screen previews it (a made-up widget id: the screen shows the default options for it).
 fixture dark
 launch 20
@@ -256,6 +275,9 @@ scroll_down
 shot 14-widget-settings-scrolled
 adb shell input keyevent KEYCODE_BACK; sleep 2
 
+fi
+
+if want tablet; then
 # Two columns on a tablet-sized screen (800dp across): a car opening to full screen and back, recorded and cut into frames, to check it
 # grows and shrinks without squashing (its blocks are half the screen at both ends, and should stay so all the way).
 adb shell wm size 1600x2560
@@ -282,6 +304,8 @@ if [ -s /tmp/cols.mp4 ]; then
 fi
 adb shell wm size reset; adb shell wm density reset
 adb shell settings put global animator_duration_scale 1
+
+fi
 
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -60

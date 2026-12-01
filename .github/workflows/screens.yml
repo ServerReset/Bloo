@@ -12,8 +12,12 @@ permissions:
   contents: read
 
 jobs:
+  # [screens] photographs everything; [screens:map] (any groups, comma-separated: garage, map, settings, light, widget, tablet, watch)
+  # only those, for a quick look at one area.
   screens:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screens]')
+    if: >-
+      github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screens]') ||
+      (contains(github.event.head_commit.message, '[screens:') && !contains(github.event.head_commit.message, '[screens:watch]'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -58,10 +62,14 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: bash .github/screens.sh
+        env:
+          SHOTS_MSG: ${{ github.event.head_commit.message }}
 
   # The watch app on a Wear OS emulator, with sample cars (see .github/screens-wear.sh).
   watch:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screens]')
+    if: >-
+      github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screens]') ||
+      (contains(github.event.head_commit.message, '[screens:') && contains(github.event.head_commit.message, 'watch]'))
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:

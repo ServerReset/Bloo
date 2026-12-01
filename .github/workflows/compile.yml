@@ -1,0 +1,38 @@
+name: Compile
+
+# The quick check on every push: compiles the phone and watch apps' Kotlin (debug, one flavour) and nothing else, so a compile error
+# shows in a few minutes rather than at the end of the full build (tests, R8, the release APK and the Play bundle), which still runs
+# alongside in android.yml.
+on:
+  push:
+    branches: [ "**" ]
+
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compile
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:compileSideloadDebugKotlin :wear:compileSideloadDebugKotlin 2>&1 | tee /tmp/compile.log
+          status=${PIPESTATUS[0]}
+          # The errors alone, at the end, so they are the first thing a reader sees.
+          grep -E "^e: " /tmp/compile.log | sort -u || true
+          exit $status
