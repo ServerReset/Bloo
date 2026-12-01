@@ -136,6 +136,13 @@ internal fun WearCarPage(
     var editingFace by remember { mutableStateOf(false) }
     // The climate list, and what a pick from it means: put in a quarter (and, when that quarter was pressed, run too).
     var climateAsk by remember { mutableStateOf<ClimateAsk?>(null) }
+    // A quarter now holds [key]: kept here, on the tile, and with the phone (and Drive), and the picker closes.
+    fun setQuarter(slot: Int, key: String) {
+        WearFacePrefs.save(context, slotKeys.toMutableList().also { it[slot] = key })
+        WearSurfaces.refresh(context)
+        WearLook.sendToPhone(context)
+        choosingSlot = null
+    }
 
     // A tile-chosen action runs exactly as a tap on the face would (same pending state and haptic).
     LaunchedEffect(tileRequest) {
@@ -226,13 +233,8 @@ internal fun WearCarPage(
             title = "Which climate?",
             onPick = { key ->
                 climateAsk = null
-                if (ask.slot in slotKeys.indices) {
-                    // The quarter now holds this one (kept with the tile, the phone and Drive); a press runs it right away.
-                    WearFacePrefs.save(context, slotKeys.toMutableList().also { it[ask.slot] = key })
-                    WearSurfaces.refresh(context)
-                    WearLook.sendToPhone(context)
-                    choosingSlot = null
-                }
+                // The quarter now holds this one; a press runs it right away.
+                if (ask.slot in slotKeys.indices) setQuarter(ask.slot, key)
                 if (ask.run) WearFaceControls.byKey(key)?.let(ui::run)
             },
             onBack = { climateAsk = null },
@@ -249,11 +251,7 @@ internal fun WearCarPage(
                     // "Climate preset…": the quarter holds whichever preset (or smart climate) is picked from the list.
                     climateAsk = ClimateAsk(slot, run = false)
                 } else {
-                    WearFacePrefs.save(context, slotKeys.toMutableList().also { it[slot] = key })
-                    // The tile shows the same controls, and the phone (and Drive) keeps them.
-                    WearSurfaces.refresh(context)
-                    WearLook.sendToPhone(context)
-                    choosingSlot = null
+                    setQuarter(slot, key)
                 }
             },
             onBack = { choosingSlot = null },
@@ -291,13 +289,8 @@ internal fun WearCarPage(
                 Box(
                     Modifier.fillMaxSize()
                         .nestedScroll(pull.connection)
-                        .hazeSource(backdrop)
                         // The face never moves under a pull: the refresh disc alone shows the pull (see WearPullRefresh).
-                        .graphicsLayer {
-                            translationY = 0f
-                            scaleX = 1f
-                            scaleY = 1f
-                        },
+                        .hazeSource(backdrop),
                 ) {
                     VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { virtual ->
                         val real = wrap.wrap.real(virtual)
