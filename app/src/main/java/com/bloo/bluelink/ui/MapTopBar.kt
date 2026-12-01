@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -417,9 +418,13 @@ internal fun MapTopBar(
                     val isCenter = slot.side == 0
                     Box(
                         Modifier
-                            .graphicsLayer {
+                            // Moved in placement, not as a layer translation: the glass blurs the map from where the bar is placed, and a
+                            // layer move is never reported, so after a swipe the frost stayed where the bar was mid-slide.
+                            .offset {
                                 val side = if (slot.side == SideBySwipe) (if (offsetPx < 0f) 1 else -1) else slot.side
-                                translationX = side * slotPx[0] + offsetPx
+                                androidx.compose.ui.unit.IntOffset((side * slotPx[0] + offsetPx).roundToInt(), 0)
+                            }
+                            .graphicsLayer {
                                 if (isCenter) {
                                     scaleX = pillScale
                                     scaleY = pillScale
