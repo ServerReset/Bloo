@@ -130,7 +130,7 @@ suspend fun AppViewModel.loadGarageInner() {
     // When some brand answered, a failed brand keeps its on-screen cars, so one timeout does not drop them from the saved
     // list widgets and workers read. When none answered, the empty path below keeps everything.
     val fetched = if (answered.isEmpty()) answered
-    else answered + failedBrands.flatMap { b -> _state.value.vehicles.filter { brandOf(it) == b } }
+    else answered + failedBrands.flatMap { b -> _state.value.vehicles.filter { it.brand == b } }
     logStartup(
         "loadGarageInner: vehicle list fetched in " +
             "${System.currentTimeMillis() - vehiclesFetchStartedAt}ms: ${fetched.size} vehicle(s)",

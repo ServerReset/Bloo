@@ -40,7 +40,7 @@ internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit)
     var access by remember(v.vin) { mutableStateOf<StoreAccess?>(null) }
     var error by remember(v.vin) { mutableStateOf<String?>(null) }
     LaunchedEffect(v.vin) {
-        suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).storeAccess(v) }
+        suspendRunCatching { vm.canadaRepo(v.brand).storeAccess(v) }
             .onSuccess { access = it }
             .onFailure { error = it.message ?: "Bluelink wouldn't open the store for this car." }
     }
@@ -52,7 +52,7 @@ internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit)
             failure != null -> SheetNote(failure, isError = true, modifier = Modifier.padding(horizontal = GapSection))
             token == null -> SheetLoading()
             else -> CarStoreWeb(
-                url = token.rerouteUrl ?: vm.brandOf(v).links.storeUrl,
+                url = token.rerouteUrl ?: v.brand.links.storeUrl,
                 access = token,
                 modifier = Modifier.fillMaxSize(),
             )

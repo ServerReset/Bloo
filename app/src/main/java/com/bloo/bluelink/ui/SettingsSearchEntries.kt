@@ -99,7 +99,7 @@ internal fun buildSettingsSearchEntries(
         add("Powertrain · ${v.name}", "powertrain ev gas hybrid phev ${v.name}") {
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
         }
-        if (vm.brandOf(v).capabilities.surroundView) {
+        if (v.brand.capabilities.surroundView) {
             add("Surround view · ${v.name}", "surround view 360 cameras photos limited trims always off ${v.name}") {
                 SurroundViewPicker(current = state.surroundAccessOf(v)) { a -> vm.setSurroundView(v, a) }
             }

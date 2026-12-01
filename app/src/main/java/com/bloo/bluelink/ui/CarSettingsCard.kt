@@ -89,7 +89,7 @@ internal fun CarSettingsCard(
             SecondaryText("Head unit")
             BodySmallText(if (state.isGen5WEffective(v)) "Gen5W, detected from the car." else "ccNC, detected from the car.")
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
-            if (vm.brandOf(v).capabilities.surroundView) {
+            if (v.brand.capabilities.surroundView) {
                 SecondaryText("Surround view")
                 BodySmallText("Limited trims: ccNC limited cars only. Always: every ccNC car that takes the photos. Off: hidden.")
                 if (state.isGen5WEffective(v)) {

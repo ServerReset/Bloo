@@ -200,7 +200,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
                 onClick = { openUrl(context, links.ownersUrl) },
             )
             // Features-on-Demand store, offered for every car (as the README describes); other brands open their site.
-            val caps = vm.brandOf(v).capabilities
+            val caps = v.brand.capabilities
             MorphActionButton(
                 label = "Car store",
                 icon = Icons.Filled.Storefront,

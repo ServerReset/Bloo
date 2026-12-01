@@ -59,7 +59,7 @@ internal fun AppViewModel.tryRunPendingShortcut() {
 /** Launch the OEM Bluelink/Genesis/Kia app for this car's brand. */
 private fun AppViewModel.openOemApp(v: Vehicle) {
     val ctx = getApplication<Application>()
-    val links = brandOf(v).links
+    val links = v.brand.links
     val launch = ctx.packageManager.getLaunchIntentForPackage(links.appPackage)
         ?: android.content.Intent(
             android.content.Intent.ACTION_VIEW,

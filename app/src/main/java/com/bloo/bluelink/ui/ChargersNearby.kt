@@ -74,7 +74,7 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
     var active by remember(v.vin) { mutableStateOf(store.load(v.vin)) }
     var picked by remember(v.vin) { mutableStateOf<ChargingStation?>(null) }
     LaunchedEffect(v.vin) {
-        suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).chargingStations(v, at.latitude, at.longitude, NEARBY_RADIUS_KM) }
+        suspendRunCatching { vm.canadaRepo(v.brand).chargingStations(v, at.latitude, at.longitude, NEARBY_RADIUS_KM) }
             .onSuccess { stations = it }
             .onFailure { error = it.message ?: "Bluelink wouldn't give the chargers near this car." }
     }
@@ -141,7 +141,7 @@ private fun ConfirmChargeDialog(
     var starting by remember(station.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(station.id) {
-        suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).chargeOffer(v, station.id, station.chargerIds.first()) }
+        suspendRunCatching { vm.canadaRepo(v.brand).chargeOffer(v, station.id, station.chargerIds.first()) }
             .onSuccess { offer = it }
             .onFailure { error = it.message ?: "Bluelink wouldn't give the price for this charger." }
     }
@@ -172,7 +172,7 @@ private fun ConfirmChargeDialog(
                     val o = ready ?: return@MorphTextButton
                     starting = true
                     scope.launch {
-                        suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).startCharge(v, o.paymentId, station.id, o.cardId) }
+                        suspendRunCatching { vm.canadaRepo(v.brand).startCharge(v, o.paymentId, station.id, o.cardId) }
                             .onSuccess { reason ->
                                 if (reason == null) onStarted(ActiveCharge(o.paymentId, station.id, station.name)) else error = reason
                             }
@@ -199,7 +199,7 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
     val scope = rememberCoroutineScope()
     LaunchedEffect(charge.paymentId) {
         while (true) {
-            suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).chargeStatus(v, charge.paymentId) }
+            suspendRunCatching { vm.canadaRepo(v.brand).chargeStatus(v, charge.paymentId) }
                 .onSuccess { status = it }
                 .onFailure { note = it.message }
             delay(STATUS_EVERY_MS)
@@ -221,7 +221,7 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
             onClick = {
                 stopping = true
                 scope.launch {
-                    suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).stopCharge(v, charge.paymentId, charge.poiId) }
+                    suspendRunCatching { vm.canadaRepo(v.brand).stopCharge(v, charge.paymentId, charge.poiId) }
                         .onSuccess { reason -> if (reason == null) onStopped() else note = reason }
                         .onFailure { note = it.message ?: "The charge didn't stop. Try again." }
                     stopping = false

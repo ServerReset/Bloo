@@ -28,7 +28,7 @@ internal fun ChargeHistoryDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> 
     val month = remember { LocalDate.now().withDayOfMonth(1) }
     LaunchedEffect(v.vin) {
         val f = DateTimeFormatter.ofPattern("yyyyMMdd")
-        suspendRunCatching { vm.canadaRepo(vm.brandOf(v)).chargeOrders(v, month.format(f), month.withDayOfMonth(month.lengthOfMonth()).format(f)) }
+        suspendRunCatching { vm.canadaRepo(v.brand).chargeOrders(v, month.format(f), month.withDayOfMonth(month.lengthOfMonth()).format(f)) }
             .onSuccess { orders = it }
             .onFailure { error = it.message ?: "Bluelink wouldn't give the charging history for this car." }
     }

@@ -76,7 +76,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
         planning = true
         scope.launch {
             suspendRunCatching {
-                vm.canadaRepo(vm.brandOf(v)).tripPlan(v, at.latitude, at.longitude, p.lat, p.lon, CHARGER_ARRIVAL_PERCENT, DESTINATION_ARRIVAL_PERCENT)
+                vm.canadaRepo(v.brand).tripPlan(v, at.latitude, at.longitude, p.lat, p.lon, CHARGER_ARRIVAL_PERCENT, DESTINATION_ARRIVAL_PERCENT)
             }
                 .onSuccess { result ->
                     plan = result
