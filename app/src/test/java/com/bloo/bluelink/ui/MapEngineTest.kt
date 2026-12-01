@@ -92,4 +92,21 @@ class MapEngineTest {
         assertTrue(tiles.all { it.second in 0 until 8 })
         assertTrue(tiles.any { it.first < 0 }, "the window west of x=0 wraps to the far side")
     }
+
+    @Test
+    fun `a phone nearby zooms the map out just enough to show it too`() {
+        val s = CarMapState()
+        // About 3 km north of the car: not on screen at the default zoom.
+        s.fitBothLocations(43.6426, -79.3871, 43.6700, -79.3871, 1080f, 2000f)
+        assertTrue(s.zoom < CarMapDefaultZoom, "stayed at ${s.zoom}")
+        assertTrue(s.zoom >= 9, "zoomed out too far, to ${s.zoom}")
+    }
+
+    @Test
+    fun `a phone in another country leaves the map on the car`() {
+        val s = CarMapState()
+        // Toronto car, phone in Los Angeles: no zoom shows both usefully, so the view stays put.
+        s.fitBothLocations(43.6426, -79.3871, 34.0522, -118.2437, 1080f, 2000f)
+        assertEquals(CarMapDefaultZoom, s.zoom)
+    }
 }
