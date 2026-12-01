@@ -53,8 +53,9 @@ internal data class WidgetPlan(
 internal const val WIDGET_UPDATED_SP = 11f
 internal const val WIDGET_BAR_DP = 8f
 internal const val WIDGET_CHIP_DP = 30f
-private const val LINE = 1.3f
-private const val VALUE_LINE = 1.15f
+/** Line heights the plan counts with, as multiples of the text size; the preview draws its text with the same, so it fits alike. */
+internal const val LINE = 1.3f
+internal const val VALUE_LINE = 1.15f
 /** Average glyph width of the bold value, as a share of its size. */
 private const val VALUE_GLYPH = 0.76f
 private const val MIN_VALUE_SP = 24f
