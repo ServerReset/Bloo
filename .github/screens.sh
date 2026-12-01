@@ -151,6 +151,8 @@ adb logcat -c
 (adb logcat -v brief > /tmp/logcat.txt 2>&1 &)
 
 adb install -r -g "$APK"
+# Do Not Disturb: a heads-up notification (the app's own "update available", for one) lands on top of a shot or catches a swipe.
+adb shell cmd notification set_dnd priority >/dev/null 2>&1 || true
 adb shell wm size
 
 # Brings the app back to the front if anything (a stray gesture, the system) sent it away.
