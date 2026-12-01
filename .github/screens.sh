@@ -17,6 +17,8 @@ command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
 shot() {
   local name=$1
   alive "$name"
+  # A marker in the app's log, so its map lines read in order against the shots.
+  adb shell log -t BlooApp "SHOT $name" >/dev/null 2>&1
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
   adb exec-out screencap -p > "/tmp/$name.png"
   convert "/tmp/$name.png" -resize 540x -quality 80 "/tmp/$name.jpg"
