@@ -266,6 +266,13 @@ adb shell input tap 652 594; sleep 8
 shot 06l-map-switched-car
 adb shell input keyevent KEYCODE_BACK; sleep 6
 shot 06m-closed-on-other-car
+# Closed by dragging the bar down, as raw touch events (a plain swipe reads as a tap on the bar on this emulator): the map follows the
+# finger and lands back in its card.
+fixture openmap; sleep 8
+adb shell input motionevent DOWN 540 440
+for y in 520 640 780 940 1120 1320 1520 1720 1900; do adb shell input motionevent MOVE 540 $y; done
+adb shell input motionevent UP 540 1900; sleep 8
+shot 06o-closed-by-drag
 fi
 
 if want settings; then
