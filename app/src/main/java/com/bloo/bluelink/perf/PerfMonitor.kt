@@ -240,7 +240,10 @@ object PerfMonitor {
         probeJob?.cancel()
         probeJob = null
         // Best effort: a listener the system no longer holds must not take the activity down with it.
-        thermalListener?.let { l -> suspendRunCatching { thermalPower?.removeThermalStatusListener(l) } }
+        // The listener exists only on API 29+ (where it was added); the check says so to lint too.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            thermalListener?.let { l -> suspendRunCatching { thermalPower?.removeThermalStatusListener(l) } }
+        }
         thermalListener = null
         thermalPower = null
         powerReceiver?.let { r -> suspendRunCatching { device?.unregisterReceiver(r) } }

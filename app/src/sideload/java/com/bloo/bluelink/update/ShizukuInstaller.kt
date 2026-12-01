@@ -81,7 +81,10 @@ object ShizukuInstaller : ShizukuInstall {
      */
     override fun installApk(apk: File, callerPackageName: String): Result<Unit> = runCatching {
         // Lift the runtime non-SDK block before reflecting into PackageInstaller; only needed here.
-        runCatching { org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("") }
+        // Only Android 9+ blocks non-SDK calls; below that there is nothing to lift.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            runCatching { org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("") }
+        }
         require(apk.exists() && apk.length() > 0) { "APK missing or empty: ${apk.path}" }
 
         // Wrap the framework "package" service so the call runs in the privileged
