@@ -70,8 +70,9 @@ internal class WearPullRefresh(
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
             if (source != NestedScrollSource.UserInput) return Offset.Zero
             // Whatever a page's content can't take becomes the stretch, so the pager never goes back a page; an upward
-            // drag takes a stretch back first.
-            val left = available.y - consumed.y
+            // drag takes a stretch back first. [available] is already what is left after the pager: subtracting what it
+            // consumed as well turned every swipe up into a pull, which stretched the face and left the pager stuck part-way.
+            val left = available.y
             if (left > 0f) {
                 release?.cancel()
                 pulledPx += left
