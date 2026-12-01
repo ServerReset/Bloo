@@ -35,7 +35,8 @@ fun VehicleSnapshot.staleLabel(now: Long = System.currentTimeMillis()): String? 
 
 /** What the car is doing, in a few words (the watch face's centre, the tile): running or parked, locked or not, the climate on. */
 fun VehicleSnapshot.carStateLine(): String = listOfNotNull(
-    engineLabel(engineOn),
+    // A car on charge is parked, and charging is the news: the watch said "Parked" under a blue charging ring.
+    if (charging == true) CHARGING_WORD else engineLabel(engineOn),
     doorLockLabel(locked),
     if (climateOn == true) climateLabel(true) else null,
 ).joinToString(" · ")

@@ -31,6 +31,12 @@ class VehicleSnapshotTextTest {
         assertEquals("-", car().bigValue())
     }
 
+    @Test fun carStateLineSaysChargingRatherThanParked() {
+        val parked = car(locked = true).copy(engineOn = false)
+        assertEquals("Parked · Locked", parked.carStateLine())
+        assertEquals("Charging · Locked", parked.copy(charging = true).carStateLine())
+    }
+
     @Test fun stateLineJoinsWhatTheCarReports() {
         assertEquals(
             "Locked · Charging · 270 mi",
