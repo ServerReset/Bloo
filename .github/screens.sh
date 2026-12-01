@@ -265,6 +265,7 @@ adb shell input swipe 950 440 100 440 150; sleep 6
 shot 06l-map-switched-car
 adb shell input keyevent KEYCODE_BACK; sleep 6
 shot 06m-closed-on-other-car
+sleep 12; shot 06n-closed-later
 fi
 
 if want settings; then
