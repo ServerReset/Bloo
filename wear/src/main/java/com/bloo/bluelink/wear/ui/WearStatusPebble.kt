@@ -80,16 +80,21 @@ internal fun WearCarCarePebble(
     val care = WearCarFacts.care(v).toMap()
     val service = care["Service"]
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(SectionGap)) {
-    WearHero(service ?: care["Odometer"].orEmpty(), caption = if (service != null) "service" else "odometer")
+    // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
+    val hero = service ?: care["Odometer"]
+    if (hero != null) WearHero(hero, caption = if (service != null) "service" else "odometer")
     val car = listOf("Odometer", "Plate").mapNotNull { label -> care[label]?.let { label to it } }
     if (car.isNotEmpty()) {
         WearPebble(title = "Car", icon = AppIcons.Build) {
             car.forEach { (label, value) -> WearStatRow(label, value) }
         }
     }
-    WearPebble(title = "Data", icon = AppIcons.Refresh) {
-        // Live: the phone's own label (:uicommon), so "5 min ago" moves on while the page stays open.
-        val updated = rememberRelativeTime(v.fetchedAt)?.takeIf { it.isNotBlank() }
+    // Live: the phone's own label (:uicommon), so "5 min ago" moves on while the page stays open.
+    val updated = rememberRelativeTime(v.fetchedAt)?.takeIf { it.isNotBlank() }
+    if (hero == null && car.isEmpty() && !refreshing && updated == null && !canRefresh) {
+        WearCaption("Mileage and service show here once the car reports them.")
+    }
+    if (refreshing || updated != null || canRefresh) WearPebble(title = "Data", icon = AppIcons.Refresh) {
         if (refreshing || updated != null) {
             WearStatRow(
                 "Updated",
