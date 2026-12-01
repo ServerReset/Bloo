@@ -88,6 +88,16 @@ internal object MapTileCache {
     private const val RETRY_FIRST_MS = 2_000L
     private const val RETRY_MAX_MS = 30_000L
 
+    /**
+     * Fetches, ahead of time, the tiles a map of [size] centred on ([lat], [lon]) at [zoom] will show, held for [owner] until
+     * [release]: a card's map is built only on screen, and fetching then left it blank for a moment on a slow connection.
+     */
+    fun prefetch(owner: Any, context: Context, lat: Double, lon: Double, zoom: Int, size: IntSize) {
+        val view = MapCamera(zoom, MapTiles.tileX(lon, zoom), MapTiles.tileY(lat, zoom), 0f, 0f, 1f)
+        val keys = view.tiles(size).map { (x, y) -> MapTiles.wrapX(x, zoom).let { wx -> request(context, zoom, wx, y); key(zoom, wx, y) } }
+        want(owner, keys.toSet())
+    }
+
     /** What each map on screen wants now, by map: a fetch is only dropped once no map wants it. */
     private val wantedBy = HashMap<Any, Set<Long>>()
 
