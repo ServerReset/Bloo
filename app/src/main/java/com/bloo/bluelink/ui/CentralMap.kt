@@ -206,8 +206,11 @@ internal class CentralMap {
 
     private val glide = MapGlide(mapState)
 
-    /** How much of its pan the hosted map draws right now (see MapInputs.panWeight); the cards copy the drawn view. */
-    private var hostPanWeight: () -> Float = { 1f }
+    /**
+     * How much of its pan the big map draws right now (see MapInputs.panWeight); the cards copy the drawn view. Set by the map's layer,
+     * which is there while closed too: set by the map itself, it arrived only on the first opening, after the card had copied a whole step.
+     */
+    var hostPanWeight: () -> Float = { 0f }
 
     /**
      * A car card's own copy of the map: it keeps its own pan and zoom, so it stays put while the big map opens and closes. It is centred on
@@ -238,7 +241,6 @@ internal class CentralMap {
     /** The map, as it is drawn wherever it is hosted: the one instance, anchored on the car it was opened for. */
     @Composable
     fun Content(modifier: Modifier, inputs: MapInputs) {
-        hostPanWeight = inputs.panWeight
         MapView(modifier, inputs, mapState, interactive = inputs.interactive, panWeight = inputs.panWeight)
     }
 

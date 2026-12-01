@@ -135,6 +135,8 @@ internal fun ExpandableMapLayer(
     mapState: CarMapState,
     /** The garage's one map ([CentralMap.Content]), hosted here while it is open. */
     map: @Composable (Modifier, MapInputs) -> Unit,
+    /** Hands out how much of its pan the map draws (see MapInputs.panWeight), from the first frame, open or closed. */
+    onPanWeight: (() -> Float) -> Unit = {},
     onRefreshLocation: () -> Unit,
     /** See [MapTopBar]'s own doc -- the real command-pending flag, not a guess. */
     refreshing: Boolean = false,
@@ -305,6 +307,7 @@ internal fun ExpandableMapLayer(
         val searchClearPx = with(density) { searchBarClearance(fallback = 132.dp).toPx() }
         val windowH = windowSize.height.toFloat()
         val mapInputs = MapInputs(location, deviceLocation, interactive = isExpanded, tileArea = windowSize, panWeight = { progress().coerceIn(0f, 1f) })
+        onPanWeight(mapInputs.panWeight)
     // The map is always drawn: closed, it floats over the whole app, so it is no longer hosted inside a car's card.
     val mapLive by remember { androidx.compose.runtime.derivedStateOf { isExpanded || progress() > 0.001f } }
         // The cut, in layout: the map sits in a box that clips to the band it may show (see [visibleBand]), so the cut hides its taps as well.

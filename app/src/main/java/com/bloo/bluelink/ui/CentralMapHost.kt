@@ -156,6 +156,7 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
         deviceLocation = deviceLocation,
         mapState = centralMap.mapState,
         map = { m, i -> centralMap.Content(m, i) },
+        onPanWeight = { centralMap.hostPanWeight = it },
         onRefreshLocation = locateBarVehicle,
         deviceRequest = rememberDeviceLocationRequest(vm),
         // The real command-pending flag, not a guessed timer, so the refresh spin tracks the fetch this same button just started.
