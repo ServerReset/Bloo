@@ -324,6 +324,12 @@ adb shell input tap 428 532; sleep 3
 scroll_down
 shot 14-widget-settings-scrolled
 adb shell input keyevent KEYCODE_BACK; sleep 2
+# The strip widget's settings (a debug flag stands in for a strip placed on the home screen).
+adb shell am start -n $PKG/$APP.widget.BlooWidgetConfigActivity --ei appWidgetId 4243 --ez debug_strip true >/dev/null; sleep 12
+shot 14b-strip-settings
+scroll_down
+shot 14c-strip-settings-scrolled
+adb shell input keyevent KEYCODE_BACK; sleep 2
 
 fi
 

@@ -124,7 +124,9 @@ class BlooWidgetConfigActivity : ComponentActivity() {
             BlooTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                     val loaded by produceState<Loaded?>(null) {
-                        value = runCatching { loadConfig(context, widgetId) }.getOrDefault(Loaded.empty())
+                        // Debug only: the screenshot run asks for the strip's settings, which otherwise need a strip placed on a home screen.
+                        val forceStrip = com.bloo.bluelink.BuildConfig.DEBUG && intent?.getBooleanExtra("debug_strip", false) == true
+                        value = runCatching { loadConfig(context, widgetId, forceStrip) }.getOrDefault(Loaded.empty())
                     }
                     val l = loaded
                     if (l == null) {
@@ -176,7 +178,7 @@ internal data class Choice(
     val stripControls: List<StripControl> = StripControl.entries,
 )
 
-private suspend fun loadConfig(context: Context, widgetId: Int): Loaded {
+private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Boolean = false): Loaded {
     val sealed = BootGate.isLocked(context)
     val cars = when {
         sealed -> emptyList()
@@ -195,7 +197,7 @@ private suspend fun loadConfig(context: Context, widgetId: Int): Loaded {
         val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId)
         getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)
     }.getOrDefault(emptyPreferences())
-    val strip = suspendRunCatching {
+    val strip = forceStrip || suspendRunCatching {
         AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId)?.provider?.className == BlooStripWidgetReceiver::class.java.name
     }.getOrDefault(false)
     return Loaded(
