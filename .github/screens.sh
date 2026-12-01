@@ -258,6 +258,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 4
 shot 06j-map-closed-after
 # Another car picked on the open map (a tap on its icon): the map glides to it, and closing lands on that car's page at the same
 # place on it as the page the map opened from.
+front switch
 fixture showmap; sleep 3
 shot 06k-before-switch
 fixture openmap; sleep 8
