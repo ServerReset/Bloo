@@ -20,12 +20,12 @@ internal object PerfBench {
         "warmup" to Switches(),
         "allon" to Switches(),
         "noblur" to Switches(blur = false),
+        "nosearchblur" to Switches(searchBlur = false),
+        "nostatusblur" to Switches(statusBlur = false),
         "noedgeblur" to Switches(edgeBlur = false),
         "nochromeblur" to Switches(chromeBlur = false),
-        "noshadow" to Switches(shadows = false),
-        "norims" to Switches(rims = false),
-        "noaurora" to Switches(aurora = false),
         "swipepause" to Switches(pauseOnSwipe = true),
+        "noshadow" to Switches(shadows = false),
         "nofx" to Switches(blur = false, shadows = false, halos = false, aurora = false, rims = false),
         "allon2" to Switches(),
     )
@@ -39,6 +39,8 @@ internal object PerfBench {
         val aurora: Boolean = true,
         val rims: Boolean = true,
         val pauseOnSwipe: Boolean = false,
+        val searchBlur: Boolean = true,
+        val statusBlur: Boolean = true,
     )
 
     /** Asked for by the Debug card; the next car page centred on screen runs it (see [run]). */
@@ -99,6 +101,8 @@ internal object PerfBench {
         PerfOverrides.noChromeBlur = !s.chromeBlur
         PerfOverrides.noRims = !s.rims
         PerfOverrides.pauseBlurOnSwipe = s.pauseOnSwipe
+        PerfOverrides.noSearchBlur = !s.searchBlur
+        PerfOverrides.noStatusBlur = !s.statusBlur
     }
 
     /** The Debug card's trial switch, kept across the benchmark (which sets and resets the overrides). */

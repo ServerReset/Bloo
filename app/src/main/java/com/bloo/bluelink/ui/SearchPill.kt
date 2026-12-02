@@ -123,7 +123,7 @@ internal fun SearchPill(
     ) {
         // canBlur/pillShape are hoisted so the fill and the blur layer agree.
         val pillShape = CircleShape
-        val canBlur = hazeState != null && canBlurBackdrops()
+        val canBlur = hazeState != null && canBlurBackdrops() && !com.bloo.uicommon.PerfOverrides.noSearchBlur
         if (canBlur) {
             // The glass, on its own layer under the pill, drawn in EVERY state: the 2% white fill only reads with the
             // blur behind it, so skipping the blur while moving made the control see-through during scrolls.

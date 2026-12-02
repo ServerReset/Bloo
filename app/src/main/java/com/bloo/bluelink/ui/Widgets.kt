@@ -99,7 +99,7 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     val frostShown by remember { androidx.compose.runtime.derivedStateOf { mapAmount.value < 1f } }
     val evenShown by remember { androidx.compose.runtime.derivedStateOf { mapAmount.value > 0f } }
     Box(Modifier.fillMaxWidth().height(topInset).clipToBounds()) {
-        if (haze != null && canBlurBackdrops()) {
+        if (haze != null && canBlurBackdrops() && !com.bloo.uicommon.PerfOverrides.noStatusBlur) {
             // Strongest at the very top, none at the bar's bottom edge.
             if (frostShown) {
                 Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - mapAmount.value }.appHazeEffect(haze, progressive = true, progressiveEnd = 0f))

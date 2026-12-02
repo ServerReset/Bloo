@@ -47,6 +47,12 @@ object PerfOverrides {
     /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
     var noRims by androidx.compose.runtime.mutableStateOf(false)
 
+    /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
+    var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
+
+    /** The status-bar strip draws its tint without the blur behind it. */
+    var noStatusBlur by androidx.compose.runtime.mutableStateOf(false)
+
     /** Glass skips drawing its blur (its tint stays) while the car pager is moving: a trial, off unless the Debug card turns it on. */
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(false)
 }
