@@ -143,7 +143,7 @@ internal fun DebugCardContent(
                     })
                     MorphTextButton("Reset", onClick = { PerfMonitor.reset() }, emphasis = ButtonEmphasis.Deny)
                 }
-                BodySmallText("Effects benchmark: go back to a car's page and it scrolls by itself, down and up, once with everything on and once with each effect off (blur, shadows, text halos, aurora), about 50 seconds. Don't touch the phone while it runs; the report saves itself to Downloads at the end.")
+                BodySmallText("Effects benchmark: go back to a car's page and it runs by itself, scrolling the page and swiping to the next car and back, once with everything on and once with each effect off, about two minutes. Don't touch the phone while it runs; the report saves itself to Downloads at the end.")
                 ActionRow {
                     MorphTextButton(
                         "Run effects benchmark",

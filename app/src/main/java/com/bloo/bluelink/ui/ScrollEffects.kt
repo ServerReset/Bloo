@@ -88,7 +88,7 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
     val fadePx = with(density) { 48.dp.toPx() }
     val maxBlurPx = with(density) { 4.dp.toPx() }
     // The device's capability here; the pause while the garage moves is read in the layer, so a swipe does not recompose every row.
-    val blurOk = blurCapable()
+    val blurOk = blurCapable() && !com.bloo.uicommon.PerfOverrides.noEdgeBlur
     return this
         .onGloballyPositioned {
             // Not while the car pager is swiping: the page's window position moves with the swipe, and every

@@ -97,8 +97,10 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
             1f to Color.Transparent,
             endY = minOf(size.height, 28.dp.toPx()),
         )
+        val noRims = com.bloo.uicommon.PerfOverrides.noRims
         onDrawWithContent {
             drawContent()
+            if (noRims) return@onDrawWithContent
             // The lip is clipped to the shape's outline by drawing it as the outline's own fill.
             drawOutline(outline, lip)
             drawOutline(outline, rim, style = Stroke(line))

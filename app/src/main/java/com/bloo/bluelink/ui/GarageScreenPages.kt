@@ -85,7 +85,8 @@ internal fun CollapsedGaragePager(
         // currentIndex. Driving it from the finger too let mid-drag settles change the car again.
         // Frames while a page is being swiped are their own line in the performance report.
         LaunchedEffect(pager) {
-            snapshotFlow { pager.isScrollInProgress }.collect { if (it) PerfMonitor.scope("garage-swipe", 1_200) }
+            // Not during the effects benchmark, which files its own swipes under its own names.
+            snapshotFlow { pager.isScrollInProgress }.collect { if (it && !com.bloo.bluelink.perf.PerfBench.running) PerfMonitor.scope("garage-swipe", 1_200) }
         }
         // The aurora leans with the page as it turns, and springs once each time a page settles.
         val aurora = LocalAuroraReactions.current

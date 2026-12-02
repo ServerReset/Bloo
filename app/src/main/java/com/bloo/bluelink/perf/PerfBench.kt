@@ -15,18 +15,29 @@ import kotlinx.coroutines.delay
  * so on). On the owner's phone, the difference between a pass and "bench-allon" is what that effect costs there.
  */
 internal object PerfBench {
-    /** Each pass: its name, and the switches it sets. */
+    /** Each pass: its name, and the switches it sets. "warmup" is run first and not counted: the first pass ran slow on every phone. */
     private val passes = listOf(
+        "warmup" to Switches(),
         "allon" to Switches(),
         "noblur" to Switches(blur = false),
+        "noedgeblur" to Switches(edgeBlur = false),
+        "nochromeblur" to Switches(chromeBlur = false),
         "noshadow" to Switches(shadows = false),
-        "nohalo" to Switches(halos = false),
+        "norims" to Switches(rims = false),
         "noaurora" to Switches(aurora = false),
-        "nofx" to Switches(blur = false, shadows = false, halos = false, aurora = false),
+        "nofx" to Switches(blur = false, shadows = false, halos = false, aurora = false, rims = false),
         "allon2" to Switches(),
     )
 
-    private data class Switches(val blur: Boolean = true, val shadows: Boolean = true, val halos: Boolean = true, val aurora: Boolean = true)
+    private data class Switches(
+        val blur: Boolean = true,
+        val edgeBlur: Boolean = true,
+        val chromeBlur: Boolean = true,
+        val shadows: Boolean = true,
+        val halos: Boolean = true,
+        val aurora: Boolean = true,
+        val rims: Boolean = true,
+    )
 
     /** Asked for by the Debug card; the next car page centred on screen runs it (see [run]). */
     var pending by androidx.compose.runtime.mutableStateOf(false)
@@ -37,21 +48,31 @@ internal object PerfBench {
     /** How long one pass scrolls each way. */
     private const val SWEEP_MS = 2_500
 
-    /** Runs every pass on [scroll] (the current car's page), then puts every switch back and saves the report. Takes about 50 s. */
-    suspend fun run(scroll: ScrollState, context: android.content.Context) {
+    /** How long one swipe part runs: to the next car and back, twice (see the page's swipe in ExpandedCar). */
+    const val SWIPE_STEP_MS = 1_300L
+    private const val SWIPE_PASS_MS = 4 * SWIPE_STEP_MS + 200
+
+    /**
+     * Runs every pass on [scroll] (the current car's page): each pass scrolls the page down and up, then [swipe] goes to the next car
+     * and back twice, each part filed under its own name. Puts every switch back and saves the report. Takes about two minutes.
+     */
+    suspend fun run(scroll: ScrollState, context: android.content.Context, swipe: suspend () -> Unit) {
         if (running) return
         running = true
         pending = false
-        AppLog.log("Effects benchmark: starting (${passes.size} passes)")
+        AppLog.log("Effects benchmark: starting (${passes.size} passes, scroll and swipe)")
         try {
             for ((name, s) in passes) {
                 apply(s)
                 scroll.scrollTo(0)
                 // Let the switch's first, heavier frames (layers rebuilt) pass before measuring.
                 delay(1_500)
-                PerfMonitor.scope("bench-$name", (2 * SWEEP_MS + 400).toLong())
+                PerfMonitor.scope("bench-$name-scroll", (2 * SWEEP_MS + 400).toLong())
                 scroll.animateScrollTo(scroll.maxValue, tween(SWEEP_MS, easing = LinearEasing))
                 scroll.animateScrollTo(0, tween(SWEEP_MS, easing = LinearEasing))
+                delay(600)
+                PerfMonitor.scope("bench-$name-swipe", SWIPE_PASS_MS)
+                swipe()
                 delay(600)
             }
         } finally {
@@ -70,5 +91,8 @@ internal object PerfBench {
         PerfOverrides.noShadows = !s.shadows
         PerfOverrides.noTextHalo = !s.halos
         PerfOverrides.noAurora = !s.aurora
+        PerfOverrides.noEdgeBlur = !s.edgeBlur
+        PerfOverrides.noChromeBlur = !s.chromeBlur
+        PerfOverrides.noRims = !s.rims
     }
 }

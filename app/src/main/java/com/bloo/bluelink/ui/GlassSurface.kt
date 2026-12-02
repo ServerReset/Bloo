@@ -61,7 +61,7 @@ internal fun GlassSurface(
     content: @Composable () -> Unit = {},
 ) {
     // blurCapable, not canBlurBackdrops: the swipe pause is honoured in draw, so a swipe neither recomposes nor rebuilds the blur.
-    val canBlur = hazeState != null && blurCapable()
+    val canBlur = hazeState != null && blurCapable() && !com.bloo.uicommon.PerfOverrides.noChromeBlur
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
     // Whether any of the surface is on screen, from its window position, so every layout is judged alike. Off-window
     // surfaces draw no blur; it changes only at the edge, with a margin, so moves do not recompose.

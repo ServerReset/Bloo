@@ -37,6 +37,15 @@ object PerfOverrides {
 
     /** Drops the blurred halo behind secondary text, to measure what the halos cost. */
     var noTextHalo by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Drops the soft blur on rows sliding under the page's top and bottom edges (the fade and bend stay). */
+    var noEdgeBlur by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Draws floating glass (chips, search pill, bars) with its flat fill instead of a blur; cards and rows are untouched. */
+    var noChromeBlur by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
+    var noRims by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**

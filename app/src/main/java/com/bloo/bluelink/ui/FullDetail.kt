@@ -93,7 +93,19 @@ internal fun ExpandedCar(
     val benchContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(pebblesScroll) {
         snapshotFlow { com.bloo.bluelink.perf.PerfBench.pending && centred.value }.collect { go ->
-            if (go) com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext)
+            if (go) com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext) {
+                // To the next car and back, twice, as a swipe would: the garage animates to each.
+                val n = state.value.vehicles.size
+                if (n > 1) {
+                    val home = vm.currentIndex.value
+                    repeat(2) {
+                        vm.selectIndex((home + 1) % n)
+                        kotlinx.coroutines.delay(com.bloo.bluelink.perf.PerfBench.SWIPE_STEP_MS)
+                        vm.selectIndex(home)
+                        kotlinx.coroutines.delay(com.bloo.bluelink.perf.PerfBench.SWIPE_STEP_MS)
+                    }
+                }
+            }
         }
     }
     // The aurora leans as the page scrolls; see ExpandedCar.
