@@ -213,14 +213,6 @@ internal fun HeroVisual(
 ) {
     TrackRecompositions("HeroVisual")
     StartupTrace.once("hero-visual-${v.vin}", "HeroVisual composing for ${v.name}")
-    // Debug: who composes each car's hero first (the second car's was built before the first frame though its page is off screen).
-    if (com.bloo.bluelink.BuildConfig.DEBUG) androidx.compose.runtime.remember(v.vin) {
-        val path = Throwable().stackTrace.map { it.className.substringAfterLast('.') }.filter { "Kt" in it || "$" in it }
-            .filter { "Lambda" !in it && (it.startsWith("Garage") || it.startsWith("Expanded") || it.startsWith("CarPage") || it.startsWith("Screen") || it.startsWith("Pager") || it.startsWith("Wrap") || it.startsWith("Collapsed") || it.startsWith("Columns")) }
-            .distinct().take(12)
-        android.util.Log.i("BlooStartup", "HeroVisual ${v.name} composed from: ${path.joinToString(" < ")}")
-        true
-    }
     val density = LocalDensity.current
     val sizeModifier = when {
         // 16:9 but height-capped: a plain aspect ratio made a slab on wide columns, a fixed height cut the text on a phone.
