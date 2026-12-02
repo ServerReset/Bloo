@@ -1,8 +1,8 @@
 package com.bloo.bluelink.wear
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
-
 import com.bloo.uicommon.AppIcons
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -51,55 +51,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.MaterialTheme
 import kotlin.math.abs
-
-/**
- * What a car's pages need to show and do, in one place: the car, whether the watch has its own sign-in, what is in flight,
- * the last result, and [send] (runs a command as the wearer taps it).
- */
-@Stable
-internal class WearCarUi(
-    val repo: WearSnapshotRepository,
-    val car: VehicleSnapshot,
-    /** Every car on the account, for the map. */
-    val cars: List<VehicleSnapshot>,
-    val signedIn: Boolean,
-    val refreshing: Boolean,
-    val pending: Set<String>,
-    val lastResult: WatchCommandResult?,
-    val send: (() -> Unit) -> Unit,
-    /** The phone just refused a command as still pending: every command is held off until the hold lapses. */
-    val busy: Boolean = false,
-) {
-    /**
-     * Runs [control] for this car, carrying its climate settings. Both are decided at the press: a toggle
-     * becomes the direction shown ([resolved]), so a stale screen can't turn "Lock" into an unconfirmed
-     * unlock, and a preset's settings are read, so a deleted preset can't start climate on defaults.
-     */
-    fun run(control: FaceControl) {
-        val action = resolved(control.action)
-        val request = control.request?.invoke(car)
-        send { repo.command(car.vin, action, request) }
-    }
-
-    /** [action], with a lock, climate or charge TOGGLE turned into the lock/unlock, on/off the car's state on screen calls for. */
-    fun resolved(action: String): String =
-        if (action in TOGGLES) CarCommandRunner.resolveToggle(car, action) else action
-
-    fun isPending(action: String) = busy || WearCommands.key(car.vin, action) in pending
-}
-
-/**
- * One car: its face and, a swipe up, its details; over them the face editor and its control list. Unlock asks once
- * more first. Back or a swipe right peels one layer off.
- */
-/**
- * What the app hands a car page: the command gate, a Tile request to act on, and the call marking it handled.
- */
-internal data class CarPageActions(
-    val send: (() -> Unit) -> Unit,
-    val tileRequest: WearMainActivity.TileRequest?,
-    val onTileRequestHandled: () -> Unit,
-)
 
 @Composable
 internal fun WearCarPage(
@@ -329,28 +280,8 @@ internal fun WearCarPage(
 
 /** How long a refused command holds the car's buttons off, and how long a result toast stays up. */
 private const val BusyHoldMs = 12_000L
-private const val ToastMs = 3_000L
 
-/**
- * A toast over the bottom third of the round display, on a translucent dark panel (the watch has no backdrop blur).
- */
-@Composable
-private fun WearToast(text: String, backdrop: HazeState) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(
-            Modifier
-                .padding(bottom = 22.dp)
-                .fillMaxWidth(0.78f)
-                .clip(RoundedCornerShape(18.dp))
-                .wearBlur(backdrop)
-                .background(Color.Black.copy(alpha = 0.35f))
-                .padding(horizontal = 14.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            WearCenteredText(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        }
-    }
-}
+private const val ToastMs = 3_000L
 
 /** How far the face must be pulled down to refresh the car. */
 private val PullRefreshDistance = 56.dp
@@ -361,18 +292,11 @@ private const val RestFraction = 0.001f
 /** How small the face gets when its quarters are opened: the editor starts from this size and the face shrinks to it. */
 private const val FaceEditFrom = 0.6f
 
-/** The smallest step, forwards or back, that moves a wrapping pager of [CarPageCount] pages by [step]. */
-private fun wrapStep(step: Int): Int {
-    val n = CarPageCount
-    val forwards = ((step % n) + n) % n
-    return if (forwards > n / 2) forwards - n else forwards
-}
-
 /** A car's sections after its face, in the order a left swipe reaches them. */
 internal enum class CarSection { CLIMATE, STATUS, CARE, SETTINGS }
 
 /** The face plus every section. */
-private val CarPageCount get() = CarSection.entries.size + 1
+internal val CarPageCount get() = CarSection.entries.size + 1
 
 /**
  * The page the wearer is on, shared by every car while the app runs, so a sideways swipe keeps the same page.
@@ -381,48 +305,7 @@ internal object WearPageMemory {
     var page by mutableIntStateOf(0)
 }
 
-private val TOGGLES = setOf(CarAction.TOGGLE_LOCK, CarAction.TOGGLE_CLIMATE, CarAction.TOGGLE_CHARGE)
+internal val TOGGLES = setOf(CarAction.TOGGLE_LOCK, CarAction.TOGGLE_CLIMATE, CarAction.TOGGLE_CHARGE)
 
 /** Why the climate list is open: to pick a preset for face quarter [slot] (and run it too, when that quarter was pressed). */
 private class ClimateAsk(val slot: Int, val run: Boolean)
-
-/** A buzz when a command comes back (a confirm for success, a reject for a failure): a wrist is often felt, not looked at. */
-@Composable
-private fun ResultHaptics(result: WatchCommandResult?, vin: String) {
-    val haptics = LocalHapticFeedback.current
-    // The result already there when this page appeared belongs to an earlier moment: only a NEW one buzzes.
-    val baseline = remember { result }
-    LaunchedEffect(result) {
-        if (result === baseline) return@LaunchedEffect
-        result?.takeIf { it.vin == vin }?.let {
-            haptics.performHapticFeedback(if (it.ok) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
-        }
-    }
-}
-
-/**
- * The hub's moment line: "Sending…" while a command is out, its result briefly after, else a stale-reading warning.
- */
-@Composable
-private fun rememberFaceStatus(ui: WearCarUi): FaceStatus? {
-    val vin = ui.car.vin
-    var recent by remember { mutableStateOf<WatchCommandResult?>(null) }
-    val baseline = remember { ui.lastResult }
-    LaunchedEffect(ui.lastResult) {
-        if (ui.lastResult === baseline) return@LaunchedEffect
-        val r = ui.lastResult?.takeIf { it.vin == vin } ?: return@LaunchedEffect
-        recent = r
-        delay(FaceResultMs)
-        if (recent == r) recent = null
-    }
-    val shown = recent
-    return when {
-        ui.pending.any { it.startsWith("$vin:") } -> FaceStatus("Sending…")
-        shown != null -> if (shown.ok) FaceStatus("Done") else FaceStatus("Didn't go through", error = true)
-        ui.car.isStale() -> ui.car.updatedLabel()?.let { FaceStatus("Updated $it", error = true) }
-        else -> null
-    }
-}
-
-/** How long a command's result stays in the face's hub. */
-private const val FaceResultMs = 4_000L
