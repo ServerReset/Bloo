@@ -83,6 +83,13 @@ class MainActivity : FragmentActivity() {
     // Shizuku permission result → the ViewModel's update flow. Typed via the interface so this
     // Activity needn't import the library, which not every build has.
 
+    /** Runs [block] on the main thread just after the next frame is drawn: start-up work the first frame does not need. */
+    private fun afterFirstFrame(block: () -> Unit) {
+        android.view.Choreographer.getInstance().postFrameCallback {
+            android.os.Handler(android.os.Looper.getMainLooper()).post { if (!isDestroyed) block() }
+        }
+    }
+
     /**
      * Holds the first frame (the launch window stays up) until the saved appearance is read, at most [APPEARANCE_WAIT_MS]: drawn
      * before it, the app showed the defaults' wallpaper colours and then switched to the person's palette, a flash of the wrong colours.
@@ -105,10 +112,12 @@ class MainActivity : FragmentActivity() {
         current = this
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_SUPER_ON_CREATE_DONE)
         // ACTION_SCREEN_OFF is a protected broadcast (a manifest receiver never sees it) but a
-        // runtime-registered one does. Exported so the SYSTEM can deliver it.
-        ContextCompat.registerReceiver(
-            this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_EXPORTED,
-        )
+        // runtime-registered one does. Exported so the SYSTEM can deliver it. After the first frame: it only times a later re-lock.
+        afterFirstFrame {
+            ContextCompat.registerReceiver(
+                this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_EXPORTED,
+            )
+        }
         // Fully transparent system bars so the app's gradient shows through and content can draw
         // edge-to-edge behind the status & navigation bars.
         enableEdgeToEdge(
@@ -137,7 +146,10 @@ class MainActivity : FragmentActivity() {
             }
         }
         // Registered unconditionally so a Shizuku started after launch still routes its result. Removed in onDestroy.
-        runCatching { shizukuInstall().registerPermissionResultListener { code, result -> viewModel.onShizukuPermissionResult(code, result) } }
+        // After the first frame: it only carries the answer to a permission asked for later, and loading Shizuku took ~100 ms of start-up.
+        afterFirstFrame {
+            runCatching { shizukuInstall().registerPermissionResultListener { code, result -> viewModel.onShizukuPermissionResult(code, result) } }
+        }
         StartupTrace.mark("MainActivity: Shizuku listener done")
         // Notification permission is requested from the onboarding screen (on a button tap), not
         // silently on first launch.
