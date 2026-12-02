@@ -39,8 +39,9 @@ internal fun Modifier.appGlassEffect(
     val backing = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f * (1f - clarity))
     val blur = (18f - 16.5f * clarity).dp
     val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
-    // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
-    return this.hazeGlass(input = HazeInput.Sources(state), style = style, performanceMode = HazePerformanceMode.Balanced)
+    // Fixed rather than Adaptive, so the resolution cannot change mid-gesture; the lowest, as every blur here, since the search pill's
+    // glass sits over the page through every scroll.
+    return this.hazeGlass(input = HazeInput.Sources(state), style = style, performanceMode = HazePerformanceMode.Performance)
 }
 
 @OptIn(ExperimentalHazeApi::class)
