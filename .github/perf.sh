@@ -49,11 +49,12 @@ round() {
   adb uninstall $PKG >/dev/null 2>&1
   adb install -r -g "$apk" >/dev/null
   adb shell am start -n $PKG/$APP.MainActivity >/dev/null; sleep 8
-  fixture full; fixture dark
+  fixture full; fixture dark; fixture perfon
   adb shell am force-stop $PKG
   adb shell am start -n $PKG/$APP.MainActivity >/dev/null
   sleep 30
   adb shell dumpsys gfxinfo $PKG reset >/dev/null
+  adb logcat -c
   for i in 1 2 3; do
     adb shell input swipe 450 300 90 300 2500; sleep 5
     adb shell input swipe 90 300 450 300 2500; sleep 5
@@ -61,6 +62,9 @@ round() {
   for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
   for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
   measure "$label"
+  # The app's own frame monitor over the same gestures (head build only: the baseline has no perfon): per-window percentiles, phase
+  # times, GC, stalls with their stacks, and what recomposed most.
+  echo "=====MONITOR $label"; adb logcat -d -s BlooPerfWin:I BlooApp:I | grep -iE "WINDOW|stall|perf " | cut -c1-900 | tail -30
   # The map: open it full screen, then pan it about (the drags a hand gives a map, which the engine draws frame by frame).
   fixture openmap; sleep 6
   adb shell dumpsys gfxinfo $PKG reset >/dev/null

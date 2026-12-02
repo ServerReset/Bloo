@@ -19,7 +19,11 @@ internal object PerfFile {
     fun path(): String? = log.path()
 
     /** Appends one stamped line. Quiet on failure: the log must never be the thing that breaks the app. */
-    fun append(line: String) = log.append("${stamp()} $line")
+    fun append(line: String) {
+        log.append("${stamp()} $line")
+        // Debug builds print it too, so the perf job reads the window reports from logcat.
+        if (com.bloo.bluelink.BuildConfig.DEBUG) android.util.Log.i("BlooPerfWin", line)
+    }
 
     /** Every line still kept, oldest first. */
     fun readAll(): String = log.readAll()

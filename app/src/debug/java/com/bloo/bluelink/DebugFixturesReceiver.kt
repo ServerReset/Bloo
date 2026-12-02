@@ -80,6 +80,13 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=fullscreen")
                 return
             }
+            "perfon" -> {
+                // The frame monitor's window reports (PerfMonitor), for the perf job: advanced logging, on until the app is reinstalled.
+                com.bloo.bluelink.data.DiagSettings.setLevel(context, com.bloo.bluelink.data.LogLevel.ADVANCED)
+                com.bloo.bluelink.perf.PerfMonitor.setAdvanced(true)
+                AppLog.log("DebugFixturesReceiver: cmd=perfon")
+                return
+            }
             "showmap" -> {
                 com.bloo.bluelink.ui.DebugSampleGarage.showMapRequests.tryEmit(Unit)
                 AppLog.log("DebugFixturesReceiver: cmd=showmap")
