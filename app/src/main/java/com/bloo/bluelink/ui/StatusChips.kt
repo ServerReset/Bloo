@@ -145,7 +145,9 @@ internal fun UpdateBadgedCard(
                 lowPowerFloating(),
             ) + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
-            modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp),
+            // On the card's rounded corner, not the corner of its bounding box: a pill's box corner is empty space, and the dot
+            // floated beside the card there. 6 dp in sits on a collapsed pebble's curve and just inside an open one's.
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp),
         ) {
             UpdateAvailableDot()
         }
