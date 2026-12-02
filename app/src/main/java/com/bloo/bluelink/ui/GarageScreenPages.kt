@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import kotlinx.coroutines.flow.collectLatest
 import com.bloo.uicommon.wrapPageToward
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -103,12 +104,17 @@ internal fun CollapsedGaragePager(
         // Settle haptic when a car page lands (not on the first settle, which is the screen opening).
         val haptics = LocalHaptics.current
         val skipFirstSettle = remember { mutableStateOf(true) }
+        // The car the pager is travelling to for a choice made elsewhere (the map's bar, a pin, a shortcut), until it arrives. Pages it
+        // settles on along the way are not choices: reporting them put a stale car back over a newer one picked on the map, so closing
+        // the map landed on the wrong car.
+        val travellingTo = remember { arrayOf<Int?>(null) }
         LaunchedEffect(pager, total, perPage) {
             snapshotFlow { pager.settledPage }.collect { page ->
                 // The continuous offset is read only inside graphicsLayer{} below (draw phase only).
                 val real = realItem(page)
                 // Settings or the zero-car status slot is not a car selection; currentIndex keeps its car.
-                if (real < count) vm.selectIndex(real)
+                val pending = travellingTo[0]
+                if (real < count && (pending == null || pending == real)) vm.selectIndex(real)
                 // A car that is charging is read again as its page settles, so its charge bar is current when it is looked at.
                 vm.refreshSelectedIfCharging()
                 // Settings counts as on screen in any visible column; the search bar expands whenever it shows.
@@ -136,7 +142,15 @@ internal fun CollapsedGaragePager(
         }
         LaunchedEffect(Unit) {
             // Followed in an effect, not as a key: as a composition read it recomposed the pager and every page each swipe.
-            currentIndex.drop(1).collect { idx -> snapToIndex(idx) }
+            // collectLatest: a newer choice abandons the trip to an older one, so the pager always ends on the latest car.
+            currentIndex.drop(1).collectLatest { idx ->
+                travellingTo[0] = idx
+                try {
+                    snapToIndex(idx)
+                } finally {
+                    if (travellingTo[0] == idx) travellingTo[0] = null
+                }
+            }
         }
         // A car-count change shifts wrap's modulo and could reshuffle the shown car, so snap back to currentIndex. Skips its
         // first firing and the exit transition.

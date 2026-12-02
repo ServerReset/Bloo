@@ -306,6 +306,20 @@ adb shell input motionevent UP 160 440; sleep 8
 shot 06p-bar-swiped
 sleep 10; shot 06q-bar-swiped-later
 adb shell input keyevent KEYCODE_BACK; sleep 6
+# Two switches in quick succession, to the other car and straight back, then closed: the garage must land on the car the bar ended on
+# (the one it opened from), not the one in between. The pager settling late on the in-between car used to win.
+shot 06r-before-double-switch
+fixture openmap; sleep 8
+for pass in 1 2; do
+  if [ $pass = 1 ]; then xs="820 700 560 420 280 160"; x0=900; else xs="260 380 520 660 800 920"; x0=180; fi
+  adb shell input motionevent DOWN $x0 440
+  for x in $xs; do adb shell input motionevent MOVE $x 440; done
+  adb shell input motionevent UP ${xs##* } 440; sleep 1
+done
+sleep 6
+shot 06s-double-switched
+adb shell input keyevent KEYCODE_BACK; sleep 8
+shot 06t-closed-after-double-switch
 fi
 
 if want settings; then
