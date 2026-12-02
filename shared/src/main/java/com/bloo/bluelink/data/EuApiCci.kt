@@ -17,16 +17,25 @@ private const val MOZILLA_UA =
     "Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 " +
         "(KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
 
+/** The `country` the Europe authorize URL carries, for every account in the region (as hyundai_kia_connect_api sends). */
+private const val EU_LOGIN_COUNTRY = "de"
+
 /** CCI/OneApp sign-in (Hyundai EU): the flow that bypasses the IDPConnect WAF. */
 internal suspend fun EuApi.loginCci(username: String, password: String, deviceId: String, pin: String?): EuSession {
     // One cookie jar; signin's client must not follow redirects, so the 302 Location's code is readable.
     val store = mutableListOf<Cookie>()
     val jar = object : CookieJar {
+        // A cookie is the same cookie only with the same name, domain and path (as a browser and the reference's session keep them),
+        // and goes only to the URLs it matches: one name set at two paths during the redirects must not overwrite the other.
         override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-            store.removeAll { e -> cookies.any { it.name == e.name } }
+            store.removeAll { e -> cookies.any { it.name == e.name && it.domain == e.domain && it.path == e.path } }
             store.addAll(cookies)
         }
-        override fun loadForRequest(url: HttpUrl): List<Cookie> = store.toList()
+        override fun loadForRequest(url: HttpUrl): List<Cookie> {
+            val now = System.currentTimeMillis()
+            store.removeAll { it.expiresAt < now }
+            return store.filter { it.matches(url) }
+        }
     }
     val follow = sharedClient.newBuilder().cookieJar(jar).followRedirects(true).build()
     val noFollow = sharedClient.newBuilder().cookieJar(jar).followRedirects(false).build()
@@ -35,10 +44,12 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
     val mobileUa = MOZILLA_UA + "_CCS_APP_AOS"
     fun idp(url: String) = Request.Builder().url(url).header("User-Agent", mobileUa)
 
-    // 1. authorize with the OneApp client_id (passes the WAF).
+    // 1. authorize with the OneApp client_id (passes the WAF). country=de for every European account, as the reference library sends:
+    // the phone's own country here was a guess, and a Kia account that signs in through the reference was sent back to the login
+    // page by Bloo (#11).
     val authorizeUrl = "$loginFormHost/auth/api/v2/user/oauth2/authorize" +
         "?response_type=code&client_id=$oneAppClientId&redirect_uri=$oneAppRedirectUri" +
-        "&lang=en&state=ccsp&country=${euLoginCountry()}"
+        "&lang=en&state=ccsp&country=$EU_LOGIN_COUNTRY"
     follow.newCall(idp(authorizeUrl).get().build()).execute().use { resp ->
         val body = runCatching { resp.body.string() }.getOrDefault("")
         if (body.contains("abusing", ignoreCase = true)) {

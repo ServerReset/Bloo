@@ -26,17 +26,3 @@ fun driveSideFor(countryCode: String?): DriveSide =
 /** The drive side inferred from the phone's region: a heuristic (a UK owner on US English gets LEFT). */
 fun deviceDriveSide(): DriveSide = driveSideFor(Locale.getDefault().country)
 
-/** The countries Hyundai's Europe region serves, as the lower-case codes its IDP login expects. */
-private val EUROPE_LOGIN_COUNTRIES = setOf(
-    "at", "be", "bg", "ch", "cy", "cz", "de", "dk", "ee", "es", "fi", "fr",
-    "gb", "gr", "hr", "hu", "ie", "is", "it", "lt", "lu", "lv", "mt", "nl",
-    "no", "pl", "pt", "ro", "se", "si", "sk",
-)
-
-private const val DEFAULT_EU_LOGIN_COUNTRY = "de"
-
-/** The `country` to send on the Europe OAuth authorize URL. */
-fun euLoginCountry(countryCode: String? = Locale.getDefault().country): String {
-    val code = countryCode?.lowercase(Locale.US).orEmpty()
-    return if (code in EUROPE_LOGIN_COUNTRIES) code else DEFAULT_EU_LOGIN_COUNTRY
-}
