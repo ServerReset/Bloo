@@ -64,6 +64,15 @@ round() {
   measure "$label"
   # The app's own frame monitor over the same gestures (head build only: the baseline has no perfon): per-window percentiles, phase
   # times, GC, stalls with their stacks, and what recomposed most.
+  # The same scrolls with every backdrop blur off (head build only), so the difference is what the blur costs.
+  if [[ "$label" == head* ]]; then
+    fixture noblur
+    adb shell dumpsys gfxinfo $PKG reset >/dev/null
+    for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
+    for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
+    measure "$label-noblur"
+    fixture blur
+  fi
   echo "=====MONITOR $label"; adb logcat -d -s BlooPerfWin:I | grep -a "WINDOW" | cut -c1-900 | tail -8
   # The stalls, from the monitor's own file: where the main thread was while it was not drawing (stack samples, most frequent first).
   echo "=====STALLS $label"; adb shell run-as $PKG cat files/perf/bloo-perf.log 2>/dev/null | grep -a "STALL" | tail -12 | cut -c1-2500

@@ -22,7 +22,13 @@ fun canBlurBackdrops(): Boolean = blurCapable()
 @Composable
 fun blurCapable(): Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-        LocalPowerPolicy.current.blurBackdrops
+        LocalPowerPolicy.current.blurBackdrops && !PerfOverrides.noBlur
+
+/** Debug switches for measuring what parts of drawing cost (set by the debug fixtures receiver; never set in a release build). */
+object PerfOverrides {
+    /** Draws every glass surface with its flat fill instead of a blur, to measure what the blur costs. */
+    var noBlur by androidx.compose.runtime.mutableStateOf(false)
+}
 
 /**
  * The app's one inert (disabled) treatment: soften and fade, leaving the shape alone, so "disabled"

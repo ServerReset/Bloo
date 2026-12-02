@@ -80,6 +80,11 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=fullscreen")
                 return
             }
+            "noblur", "blur" -> {
+                com.bloo.uicommon.PerfOverrides.noBlur = cmd == "noblur"
+                AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                return
+            }
             "perfon" -> {
                 // The frame monitor's window reports (PerfMonitor), for the perf job: advanced logging, on until the app is reinstalled.
                 com.bloo.bluelink.data.DiagSettings.setLevel(context, com.bloo.bluelink.data.LogLevel.ADVANCED)
