@@ -65,13 +65,17 @@ round() {
   # The app's own frame monitor over the same gestures (head build only: the baseline has no perfon): per-window percentiles, phase
   # times, GC, stalls with their stacks, and what recomposed most.
   # The same scrolls with every backdrop blur off (head build only), so the difference is what the blur costs.
+  # Then each costly kind of drawing switched off on its own, over the same vertical scrolls: whatever a switch saves is what that kind
+  # of drawing costs. "scroll" is the same scrolls with everything on, the baseline the others compare against.
   if [[ "$label" == head* ]]; then
-    fixture noblur
-    adb shell dumpsys gfxinfo $PKG reset >/dev/null
-    for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
-    for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
-    measure "$label-noblur"
-    fixture blur
+    for mode in allon noblur noshadow noaurora; do
+      fixture $mode
+      adb shell dumpsys gfxinfo $PKG reset >/dev/null
+      for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
+      for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
+      measure "$label-scroll-$mode"
+    done
+    fixture allon
   fi
   echo "=====MONITOR $label"; adb logcat -d -s BlooPerfWin:I | grep -a "WINDOW" | cut -c1-900 | tail -8
   # The stalls, from the monitor's own file: where the main thread was while it was not drawing (stack samples, most frequent first).

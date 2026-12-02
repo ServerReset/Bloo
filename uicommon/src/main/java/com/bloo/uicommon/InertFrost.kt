@@ -28,6 +28,12 @@ fun blurCapable(): Boolean =
 object PerfOverrides {
     /** Draws every glass surface with its flat fill instead of a blur, to measure what the blur costs. */
     var noBlur by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Skips every drop shadow, to measure what the shadows cost. */
+    var noShadows by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Draws the aurora's plain base tone only, to measure what its moving blobs cost. */
+    var noAurora by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**

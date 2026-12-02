@@ -80,6 +80,13 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=fullscreen")
                 return
             }
+            "noshadow", "noaurora", "allon" -> {
+                com.bloo.uicommon.PerfOverrides.noShadows = cmd == "noshadow"
+                com.bloo.uicommon.PerfOverrides.noAurora = cmd == "noaurora"
+                com.bloo.uicommon.PerfOverrides.noBlur = false
+                AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                return
+            }
             "noblur", "blur" -> {
                 com.bloo.uicommon.PerfOverrides.noBlur = cmd == "noblur"
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")

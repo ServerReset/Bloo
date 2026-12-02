@@ -54,6 +54,7 @@ fun Modifier.dropShadow(
     val offXPx = offsetX.toPx()
     val offYPx = offsetY.toPx()
     onDrawBehind {
+        if (PerfOverrides.noShadows) return@onDrawBehind
         drawIntoCanvas { canvas ->
             canvas.save()
             canvas.translate(offXPx, offYPx)

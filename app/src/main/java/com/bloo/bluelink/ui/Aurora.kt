@@ -237,6 +237,7 @@ internal fun AuroraBackground(
             .background(scheme.surface)
             // No Modifier.blur: a full-screen blur per tick was the costliest draw; soft radial gradients look the same.
             .drawBehind {
+                if (com.bloo.uicommon.PerfOverrides.noAurora) return@drawBehind
                 val t = clock
                 val minDim = size.minDimension
                 val a = appear.value
