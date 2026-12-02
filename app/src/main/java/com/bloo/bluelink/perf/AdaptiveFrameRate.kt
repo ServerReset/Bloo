@@ -36,22 +36,11 @@ internal object AdaptiveFrameRate {
 
     private const val CAPPED_HZ = 60f
 
-    /** Step 2's deadline: one 60 Hz frame. */
-    private const val SIXTY_BUDGET_MS = 1000f / 60f
+    /** Step 2: whether frames keep 60 Hz, and when to set blur and ambient motion aside (see [FrameBudgetJudge]). */
+    private val judge = FrameBudgetJudge()
 
-    /** Frames in the first moments after start are slow on every phone (first compositions, shader warm-up): not judged. */
-    private const val SETTLE_MS = 5_000L
-
-    /** How long without a frame over [SIXTY_BUDGET_MS] before blur comes back. Long, so the effects don't flicker on and off. */
-    private const val RECOVER_MS = 20_000L
-
-    private val recent60 = BooleanArray(WINDOW)
-    private var cursor60 = 0
-    private var heavy60 = 0
-    @Volatile private var struggling = false
-    @Volatile private var lastOver60At = 0L
-    private var stepAsides = 0
-    private var installedAt = 0L
+    /** How often a step-aside checks whether it can end. */
+    private const val RECOVER_CHECK_MS = 5_000L
 
     private var listener: Window.OnFrameMetricsAvailableListener? = null
     private var thread: HandlerThread? = null
@@ -71,13 +60,13 @@ internal object AdaptiveFrameRate {
         val refresh = refreshRate(activity)
         val highRefresh = refresh >= HIGH_REFRESH_HZ
         val budgetMs = 1000f / refresh
-        installedAt = SystemClock.uptimeMillis()
+        judge.restart(SystemClock.uptimeMillis())
         val t = HandlerThread("bloo-frame-rate").also { it.start() }
         thread = t
         val handler = Handler(t.looper)
         val main = Handler(Looper.getMainLooper())
         // A recreated activity (a rotation) while the effects are aside: their way back is checked from this thread now.
-        if (struggling && stepAsides < 2) scheduleRecoverCheck(handler)
+        if (judge.canRecover) scheduleRecoverCheck(handler)
         val l = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
             val totalMs = metrics.getMetric(FrameMetrics.TOTAL_DURATION) / 1_000_000f
             val gpuMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) metrics.getMetric(FrameMetrics.GPU_DURATION) / 1_000_000f else 0f
@@ -103,41 +92,25 @@ internal object AdaptiveFrameRate {
         activity.window.addOnFrameMetricsAvailableListener(l, handler)
     }
 
-    /** Step 2: counts frames over one 60 Hz frame and steps the costliest drawing aside while most of them are (frame-metrics thread). */
+    /** Step 2, on the frame-metrics thread: feeds the judge and acts on its verdict. */
     private fun judgeSixty(frameMs: Float, handler: Handler) {
-        val now = SystemClock.uptimeMillis()
-        if (now - installedAt < SETTLE_MS) return
-        // A frame first drawn after a pause reports the whole pause as its duration: not a real overrun.
-        if (frameMs > 700f) return
-        val over = frameMs > SIXTY_BUDGET_MS * 1.05f
-        if (recent60[cursor60]) heavy60--
-        recent60[cursor60] = over
-        if (over) heavy60++
-        cursor60 = (cursor60 + 1) % WINDOW
-        if (over) lastOver60At = now
-        if (!struggling && heavy60 >= HEAVY_TO_CAP) {
-            struggling = true
-            stepAsides++
-            DeviceStatus.setStruggling(true)
-            AppLog.log("Frame budget: blur and ambient motion off ($heavy60 of $WINDOW frames over 16.7 ms)")
-            if (stepAsides < 2) scheduleRecoverCheck(handler)
-        }
+        if (!judge.onFrame(frameMs, SystemClock.uptimeMillis())) return
+        DeviceStatus.setStruggling(true)
+        AppLog.log("Frame budget: blur and ambient motion off (${judge.overInWindow} of 48 frames over 16.7 ms)")
+        if (judge.canRecover) scheduleRecoverCheck(handler)
     }
 
-    /** Brings the effects back after [RECOVER_MS] with no frame over budget; checks again until then. */
+    /** Brings the effects back once the judge says frames have kept their budget long enough; checks again until then. */
     private fun scheduleRecoverCheck(handler: Handler) {
         handler.postDelayed({
-            if (!struggling) return@postDelayed
-            if (SystemClock.uptimeMillis() - lastOver60At >= RECOVER_MS) {
-                struggling = false
-                recent60.fill(false)
-                heavy60 = 0
+            if (!judge.struggling) return@postDelayed
+            if (judge.checkRecover(SystemClock.uptimeMillis())) {
                 DeviceStatus.setStruggling(false)
                 AppLog.log("Frame budget: blur and ambient motion back on")
-            } else {
+            } else if (judge.canRecover) {
                 scheduleRecoverCheck(handler)
             }
-        }, RECOVER_MS / 4)
+        }, RECOVER_CHECK_MS)
     }
 
     /** Stops watching (the activity is going away) and drops any rate request with it. */
