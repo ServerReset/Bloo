@@ -182,6 +182,10 @@ fixture full
 fixture dark
 launch 25
 shot 01-garage-dark
+# The same garage with every backdrop blur off, to compare: over the aurora's soft gradients a card's blur may change little it can see.
+fixture noblur; sleep 4
+shot 01z-garage-dark-noblur
+fixture blur; sleep 3
 anr_stack
 labels
 
