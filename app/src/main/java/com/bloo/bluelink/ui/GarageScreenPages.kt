@@ -23,7 +23,6 @@ import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.MotionMedium
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics

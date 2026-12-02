@@ -10,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimeText
-import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.carStateLine
 import com.bloo.bluelink.data.bigValue
 import com.bloo.bluelink.data.isStale

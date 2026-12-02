@@ -3,10 +3,8 @@ package com.bloo.bluelink.work
 import com.bloo.bluelink.data.hasPermission
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.lastKnownStatus
-import androidx.work.ExistingPeriodicWorkPolicy
 import android.content.Context
 import androidx.work.WorkerParameters
-import com.bloo.bluelink.data.Brand
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.BlueLinkGate
 import com.bloo.bluelink.data.CarAlerts

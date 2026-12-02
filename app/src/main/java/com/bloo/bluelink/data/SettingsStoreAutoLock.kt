@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.bloo.bluelink.autolock.AutoLockConfig
 import com.bloo.bluelink.autolock.AutoLockBluetoothReceiver
-import com.bloo.bluelink.autolock.AutoLockController
 import com.bloo.bluelink.ui.AppViewModel
 import kotlinx.coroutines.flow.first
 

@@ -14,8 +14,6 @@ import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import com.bloo.bluelink.data.staleLabel
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.isStale
-import com.bloo.bluelink.data.updatedLabel
 
 /*
  * The building blocks every Bloo complication is made of, so each data source says WHAT it shows and none repeats HOW a

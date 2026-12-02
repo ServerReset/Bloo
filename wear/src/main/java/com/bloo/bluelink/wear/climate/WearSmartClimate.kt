@@ -9,7 +9,6 @@ import com.bloo.bluelink.data.Weather
 import com.bloo.bluelink.data.WeatherApi
 import com.bloo.bluelink.data.ambientFahrenheit
 import com.bloo.bluelink.data.cToF
-import com.bloo.bluelink.data.degLabel
 import com.bloo.bluelink.data.smartClimateMode
 import com.bloo.bluelink.data.smartClimatePlan
 import kotlinx.coroutines.flow.MutableStateFlow

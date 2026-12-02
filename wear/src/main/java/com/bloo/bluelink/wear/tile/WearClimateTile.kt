@@ -7,7 +7,6 @@ import com.bloo.bluelink.wear.TilePalette.BUTTON
 import androidx.concurrent.futures.CallbackToFutureAdapter
 import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
 import androidx.wear.protolayout.ResourceBuilders
-import androidx.wear.protolayout.TimelineBuilders
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService

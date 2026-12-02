@@ -62,3 +62,22 @@ internal fun widgetActionKeys(climate: Boolean, charge: Boolean, flash: Boolean,
     if (charge && hasBattery) add(com.bloo.bluelink.data.CarAction.TOGGLE_CHARGE)
     if (flash) add(com.bloo.bluelink.data.CarAction.FLASH_LIGHTS)
 }
+
+/**
+ * When the car was last read, as a clock time ("Updated 7:02", "Updated Mon 7:02", "Updated 3 Nov"). The widget redraws only on a
+ * change or every half hour, so a relative "just now" would sit there for up to thirty minutes; a clock time is never wrong.
+ */
+internal fun widgetUpdatedLabel(context: android.content.Context, fetchedAt: Long, now: Long = System.currentTimeMillis()): String? {
+    if (fetchedAt <= 0L) return null
+    val then = java.util.Calendar.getInstance().apply { timeInMillis = fetchedAt }
+    val today = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(fetchedAt))
+    val sameDay = then.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) &&
+        then.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR)
+    val label = when {
+        sameDay -> time
+        now - fetchedAt < 6L * 86_400_000L -> java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(fetchedAt)) + " " + time
+        else -> java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(java.util.Date(fetchedAt))
+    }
+    return "Updated $label"
+}

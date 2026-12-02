@@ -44,7 +44,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.data.ApiHttp
 import com.bloo.bluelink.data.BootGate
-import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.CarCommandResult
 import com.bloo.bluelink.data.DiagSettings
 import com.bloo.bluelink.data.LearnedSettings

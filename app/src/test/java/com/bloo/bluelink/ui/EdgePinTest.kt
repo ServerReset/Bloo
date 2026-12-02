@@ -2,7 +2,6 @@ package com.bloo.bluelink.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class EdgePinTest {
     // A window 200px wide each side, 150px up, 250px down.

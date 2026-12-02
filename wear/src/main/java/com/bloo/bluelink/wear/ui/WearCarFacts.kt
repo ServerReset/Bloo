@@ -8,7 +8,6 @@ import com.bloo.bluelink.data.formatDistanceGrouped
 import com.bloo.bluelink.data.parseOdometerMiles
 import com.bloo.bluelink.data.serviceCountdown
 import com.bloo.bluelink.data.serviceDue
-import java.util.Locale
 
 /**
  * What the details page says about a car as label/value pairs: a "status" group and a "care" group, each row only

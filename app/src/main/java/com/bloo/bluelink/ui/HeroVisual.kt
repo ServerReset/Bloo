@@ -1,6 +1,5 @@
 package com.bloo.bluelink.ui
 
-import androidx.compose.foundation.layout.padding
 import kotlin.math.roundToInt
 import com.bloo.bluelink.data.StartupTrace
 import androidx.compose.animation.core.Animatable
@@ -28,7 +27,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale

@@ -2,18 +2,15 @@ package com.bloo.bluelink.wear
 
 import android.content.Context
 import com.bloo.bluelink.data.WatchSyncProtocol
-import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.bloo.bluelink.suspendRunCatching
 
 /**
  * The watch's own log, kept only while advanced logging is on at the phone (see DiagSettings). Lines are gathered for a few seconds and

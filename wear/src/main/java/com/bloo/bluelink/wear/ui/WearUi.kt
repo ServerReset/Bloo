@@ -1,8 +1,5 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.uicommon.ButtonTargetHeight
-import com.bloo.uicommon.MorphedCornerPercent
-import com.bloo.uicommon.PillCornerPercent
 import com.bloo.uicommon.newCascade
 import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.LocalCascade
@@ -11,41 +8,25 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.semantics.role
 import com.bloo.uicommon.AppIcons
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,25 +36,12 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimeText
 import com.bloo.uicommon.MorphButton
-import com.bloo.uicommon.MorphButtonLabel
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GroupHeading
-import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.SectionHeading
-import com.bloo.uicommon.SettingRow
-import com.bloo.uicommon.SwitchTrack
-import com.bloo.uicommon.switchSemantics
-import com.bloo.uicommon.TitleSubtitle
-import com.bloo.uicommon.LabelValueRow
-import com.bloo.uicommon.standardButtonIcon
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.secondaryTextColor
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import com.bloo.uicommon.GapBlock
 import com.bloo.uicommon.GapRow
-import androidx.compose.ui.text.TextStyle
 
 /*
  * THE WATCH'S COMPONENT LIBRARY. Every screen on the watch is built from the pieces in this file and nothing else, so

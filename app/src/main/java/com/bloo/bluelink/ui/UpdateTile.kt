@@ -25,12 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.update.PlayUpdates
 import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.confirmTone
-import com.bloo.uicommon.container
-import com.bloo.uicommon.content
 import dev.chrisbanes.haze.HazeState
 import com.bloo.bluelink.data.buildLabel
-import kotlin.math.roundToInt
 
 @Composable
 internal fun UpdateAvailableTile(

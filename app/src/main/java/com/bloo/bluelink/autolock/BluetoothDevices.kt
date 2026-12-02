@@ -4,8 +4,6 @@ import com.bloo.bluelink.data.hasPermission
 import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.content.Context
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 
 data class PairedDevice(val name: String, val address: String)
 

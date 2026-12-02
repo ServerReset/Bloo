@@ -1,7 +1,6 @@
 package com.bloo.bluelink.data
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /** The model's classification of a request ([intent], [time] "HH:MM", [car]); run like a typed command, so garbage does nothing. */
 @Serializable

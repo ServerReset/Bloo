@@ -15,12 +15,8 @@ import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.data.decodeClimateChoices
 import com.bloo.bluelink.data.encodeClimateChoices
 import com.bloo.bluelink.data.privatePrefs
-import com.bloo.bluelink.ioScope
-import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
 
 /**

@@ -1,13 +1,7 @@
 package com.bloo.bluelink.svm3d
 
 import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.exp
-import kotlin.math.hypot
-import kotlin.math.ln
 import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.sqrt
 
 /** One fisheye frame, as 0xRRGGBB pixels. */
 class Fisheye(val camera: SvmCamera, val width: Int, val height: Int, val rgb: IntArray) {

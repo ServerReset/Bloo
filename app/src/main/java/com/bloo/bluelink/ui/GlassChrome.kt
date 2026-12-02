@@ -1,6 +1,5 @@
 package com.bloo.bluelink.ui
 
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Box
 import dev.chrisbanes.haze.HazePerformanceMode
@@ -10,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -22,7 +20,6 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
-import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.uicommon.blurCapable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope

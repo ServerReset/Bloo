@@ -6,10 +6,6 @@ import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.data.WatchLookPrefs
 import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.data.privatePrefs
-import com.bloo.bluelink.ioScope
-import com.google.android.gms.wearable.Wearable
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
 
 /**

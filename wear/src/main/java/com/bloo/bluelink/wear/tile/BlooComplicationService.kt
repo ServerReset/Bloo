@@ -16,8 +16,6 @@ import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.bigValue
 import com.bloo.bluelink.data.chargeLeftLabel
 import com.bloo.bluelink.data.doorLockLabel
-import com.bloo.bluelink.data.isStale
-import com.bloo.bluelink.data.updatedLabel
 import com.bloo.bluelink.suspendRunCatching
 
 /**
