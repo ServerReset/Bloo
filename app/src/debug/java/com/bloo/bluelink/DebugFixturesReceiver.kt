@@ -87,6 +87,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
             }
+            // The frame governor's verdict, forced: what a phone that cannot keep 60 Hz shows (see AdaptiveFrameRate).
+            "struggle", "nostruggle" -> {
+                com.bloo.bluelink.data.DeviceStatus.setStruggling(cmd == "struggle")
+                AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                return
+            }
             // Every costly kind of drawing off at once: the floor the others are measured against.
             "nofx" -> {
                 com.bloo.uicommon.PerfOverrides.noShadows = true

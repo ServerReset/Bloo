@@ -185,6 +185,11 @@ shot 01-garage-dark
 # The same garage with every backdrop blur off, to compare: over the aurora's soft gradients a card's blur may change little it can see.
 fixture noblur; sleep 4
 shot 01z-garage-dark-noblur
+fixture blur; sleep 2
+# What a phone that cannot keep 60 Hz gets: the frame governor sets blur and ambient motion aside (see AdaptiveFrameRate).
+fixture struggle; sleep 4
+shot 01x-garage-dark-struggling
+fixture nostruggle; sleep 2
 fixture blur; sleep 3
 # Overdraw: how many times each pixel is painted per frame (none, blue 1x, green 2x, pink 3x, red 4x+ over the first). Fill rate is
 # what a cheap phone's GPU runs out of, so large pink or red areas are layers worth removing. The poke makes the app re-read it.

@@ -21,6 +21,11 @@ data class DeviceState(
     val deviceLocked: Boolean = false,
     /** The wearer asked for reduced effects (the watch's own switch): everything runs lean, as under Battery Saver. */
     val manualLean: Boolean = false,
+    /**
+     * The app's own frames cannot keep a 60 Hz deadline on this device (see the phone's AdaptiveFrameRate): only the costliest drawing
+     * (backdrop blur, ambient motion) is cut, until frames recover. Unlike [manualLean], nothing else changes.
+     */
+    val struggling: Boolean = false,
 )
 
 /** Everything that changes when short on power or heat; nothing else reads Battery Saver or thermal state directly. */
@@ -29,15 +34,17 @@ data class PowerPolicy(
     val batterySaver: Boolean,
     /** Battery Saver on OR the phone throttling: the app runs lean. Every field below follows this. */
     val lean: Boolean,
+    /** Frames are missing their deadline (see [DeviceState.struggling]): blur and ambient motion step aside, nothing else does. */
+    val struggling: Boolean = false,
 ) {
-    /** Real backdrop blur on glass surfaces (solid tinted fills when lean). */
-    val blurBackdrops: Boolean get() = !lean
+    /** Real backdrop blur on glass surfaces (solid tinted fills when lean or struggling). */
+    val blurBackdrops: Boolean get() = !lean && !struggling
 
     /** Springs and bounces (short plain fades when lean). */
     val bouncySprings: Boolean get() = !lean
 
     /** Anything that moves on its own: the aurora drift, the tilt sensor, charge shimmer. */
-    val ambientMotion: Boolean get() = !lean
+    val ambientMotion: Boolean get() = !lean && !struggling
 
     /** Warm the next map tiles before they are needed. */
     val prefetchMapTiles: Boolean get() = !lean
@@ -55,6 +62,7 @@ data class PowerPolicy(
         fun of(state: DeviceState) = PowerPolicy(
             batterySaver = state.batterySaver,
             lean = state.batterySaver || state.thermalThrottled || state.manualLean,
+            struggling = state.struggling,
         )
     }
 }
@@ -79,6 +87,15 @@ object DeviceStatus {
     fun setManualLean(on: Boolean) {
         manualLean = on
         publish(_state.value.copy(manualLean = on))
+    }
+
+    /** The frame governor's verdict (see [DeviceState.struggling]); the policy follows at once. */
+    @Volatile private var struggling = false
+
+    fun setStruggling(on: Boolean) {
+        if (struggling == on) return
+        struggling = on
+        publish(_state.value.copy(struggling = on))
     }
 
     /** Starts the listeners (once) and returns the current policy. Safe from any thread or entry point. */
@@ -122,7 +139,7 @@ object DeviceStatus {
         _policy.value = PowerPolicy.of(s)
         // Logged on change, so the log shows why the app went lean.
         if (changed) {
-            AppLog.log("power: battery saver=${s.batterySaver} thermalThrottled=${s.thermalThrottled} manual=${s.manualLean} -> lean=${_policy.value.lean}")
+            AppLog.log("power: battery saver=${s.batterySaver} thermalThrottled=${s.thermalThrottled} manual=${s.manualLean} struggling=${s.struggling} -> lean=${_policy.value.lean}")
         }
     }
 
@@ -136,6 +153,7 @@ object DeviceStatus {
                 (pm?.currentThermalStatus ?: 0) >= PowerManager.THERMAL_STATUS_CRITICAL,
             deviceLocked = km?.isDeviceLocked == true,
             manualLean = manualLean,
+            struggling = struggling,
         )
     }
 }
