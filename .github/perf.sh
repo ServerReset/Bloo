@@ -68,8 +68,10 @@ round() {
   # Then each costly kind of drawing switched off on its own, over the same vertical scrolls: whatever a switch saves is what that kind
   # of drawing costs. "scroll" is the same scrolls with everything on, the baseline the others compare against.
   if [[ "$label" == head* ]]; then
-    for mode in allon noblur noshadow noaurora; do
-      fixture $mode
+    # "allon" runs again last (as allon2): the two differ only by when they ran, which is how much warm-up alone flatters the later
+    # modes. "nofx" is everything off at once, the floor.
+    for mode in allon noblur noshadow noaurora nofx allon2; do
+      fixture ${mode%2}
       adb shell dumpsys gfxinfo $PKG reset >/dev/null
       for i in 1 2 3; do adb shell input swipe 270 900 270 350 1800; sleep 4; done
       for i in 1 2 3; do adb shell input swipe 270 350 270 900 1800; sleep 4; done
