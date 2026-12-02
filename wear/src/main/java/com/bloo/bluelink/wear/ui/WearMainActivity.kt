@@ -75,18 +75,29 @@ class WearMainActivity : ComponentActivity() {
     }
 
     private fun startWork() {
-        // Listen for the phone's pushes; the watch never hits the network for car data (see WearDataLayerSync).
-        WearDataLayerSync.start(this)
         // Notifications need a one-time grant on Android 13+.
         if (!WearNotifier.canPost(this)) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 0)
-        WearNotifier.stopPhoneBridging(this)
+        // After the first frame: none of these changes what the first screen shows, and each is a Play services or system call
+        // that a watch's slow CPU pays for before drawing anything.
+        afterFirstFrame {
+            // Listen for the phone's pushes; the watch never hits the network for car data (see WearDataLayerSync).
+            WearDataLayerSync.start(this)
+            WearNotifier.stopPhoneBridging(this)
+            // The watch's own AutoLock (beta): re-arm its one-shot trigger sensor for this run.
+            WearAutoLock.arm(this)
+        }
         // The watch checks for its OWN updates over its own internet, independent of the phone.
         // Lean: not unasked; the watch has its own power budget.
         if (DeviceStatus.policy(this).pollIntervalMultiplier == 1) lifecycleScope.launch { WearUpdateChecker.check() }
         // A watch the phone has signed in fetches its own car status.
         lifecycleScope.launch { WearCredentialSync.refresh(this@WearMainActivity) }
-        // The watch's own AutoLock (beta): re-arm its one-shot trigger sensor for this run.
-        WearAutoLock.arm(this)
+    }
+
+    /** Runs [block] once the first frame has been drawn (a frame callback, then the next main-loop turn), unless the activity has gone. */
+    private fun afterFirstFrame(block: () -> Unit) {
+        android.view.Choreographer.getInstance().postFrameCallback {
+            android.os.Handler(android.os.Looper.getMainLooper()).post { if (!isDestroyed) block() }
+        }
     }
 
     companion object {
