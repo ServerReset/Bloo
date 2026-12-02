@@ -203,6 +203,10 @@ internal fun AuroraBackground(
             .drawBehind {
                 if (com.bloo.uicommon.PerfOverrides.noAurora) return@drawBehind
                 val t = clock
+                // The tilt is taken as the drift ticks (read without observing it): a tilt sample on its own no longer repaints the whole
+                // backdrop and, through it, every glass blur; the drift's ~9 ticks a second carry the parallax along.
+                val tiltX = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { tilt?.x ?: 0f }
+                val tiltY = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { tilt?.y ?: 0f }
                 val minDim = size.minDimension
                 val a = appear.value
                 val e = glow.floatValue
@@ -214,8 +218,8 @@ internal fun AuroraBackground(
                 // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
                 fun blob(c: Color, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
                     // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
-                    var cx = size.width * ((bx + ax * sin(t * f1 + ph) + (tilt?.x ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
-                    var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + (tilt?.y ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
+                    var cx = size.width * ((bx + ax * sin(t * f1 + ph) + tiltX * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
+                    var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + tiltY * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
                     if (e > 0.001f) {
                         val dx = finger.x - cx
                         val dy = finger.y - cy

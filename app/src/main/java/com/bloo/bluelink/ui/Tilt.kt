@@ -43,6 +43,14 @@ private const val HoldStep = 0.01f
 /** A write only when it has moved by more than the eye can see: each write redraws every reader. */
 private const val TiltStep = 0.004f
 
+/**
+ * The most often the tilt is published (ms between writes). The sensor rate asked for is only a hint: while anything else on the phone
+ * reads the accelerometer faster, samples arrive at 50 Hz or more, and a phone in the hand is never still, so writing on every sample
+ * redrew the aurora, every pebble's rim and, through the aurora, every glass blur, 60 times a second with nothing moving (seen in the
+ * owner's Pixel log, never on the emulator, which has no motion). The filters still take every sample.
+ */
+private const val TiltPublishMs = 100L
+
 /** The eased, high-passed tilt on each axis, -[TiltMax]..[TiltMax], and whether sampling is frozen (the search panel's IME animation). */
 @Stable
 internal class TiltState {
@@ -82,6 +90,7 @@ internal fun rememberTilt(active: Boolean, ambient: AmbientActivity?): TiltState
         var rawX = 0f; var rawY = 0f
         var baseX = 0f; var baseY = 0f
         var seeded = false
+        var lastPublish = 0L
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 // No writes while paused: samples stall instead of invalidating.
@@ -100,20 +109,26 @@ internal fun rememberTilt(active: Boolean, ambient: AmbientActivity?): TiltState
                 rawY = rawY * (1 - fastAlpha) + y * fastAlpha
                 baseX = baseX * (1 - slowAlpha) + x * slowAlpha
                 baseY = baseY * (1 - slowAlpha) + y * slowAlpha
+                com.bloo.bluelink.perf.PerfMonitor.count("tilt.samples")
+                val now = android.os.SystemClock.uptimeMillis()
+                if (now - lastPublish < TiltPublishMs) return
+                lastPublish = now
                 // A subtle parallax, never a displacement: small, capped, and eased so a change of grip glides instead of jumping.
                 val targetX = ((rawX - baseX) * TiltGain).coerceIn(-TiltMax, TiltMax)
                 val targetY = ((rawY - baseY) * TiltGain).coerceIn(-TiltMax, TiltMax)
                 val nx = tilt.x + (targetX - tilt.x) * TiltEase
                 val ny = tilt.y + (targetY - tilt.y) * TiltEase
-                if (abs(nx - tilt.x) > TiltStep) tilt.x = nx
-                if (abs(ny - tilt.y) > TiltStep) tilt.y = ny
+                var wrote = false
+                if (abs(nx - tilt.x) > TiltStep) { tilt.x = nx; wrote = true }
+                if (abs(ny - tilt.y) > TiltStep) { tilt.y = ny; wrote = true }
                 // The turn from the settled grip: the smoothed reading less the slow average (about 3 m/s^2, a lean of some 18 degrees, is all
                 // the way), then eased again so the sheen takes a few seconds to follow. Gravity's own pull on the axis is in both terms, so a phone
                 // held upright reads as level, not as a full lean.
                 val hx = tilt.holdX + (((rawX - baseX) / HoldRange).coerceIn(-1f, 1f) - tilt.holdX) * HoldEase
                 val hy = tilt.holdY + (((rawY - baseY) / HoldRange).coerceIn(-1f, 1f) - tilt.holdY) * HoldEase
-                if (abs(hx - tilt.holdX) > HoldStep) tilt.holdX = hx
-                if (abs(hy - tilt.holdY) > HoldStep) tilt.holdY = hy
+                if (abs(hx - tilt.holdX) > HoldStep) { tilt.holdX = hx; wrote = true }
+                if (abs(hy - tilt.holdY) > HoldStep) { tilt.holdY = hy; wrote = true }
+                if (wrote) com.bloo.bluelink.perf.PerfMonitor.count("tilt.writes")
             }
             override fun onAccuracyChanged(s: Sensor, acc: Int) {}
         }
