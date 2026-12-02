@@ -400,6 +400,8 @@ fi
 # Signed out: what a new install opens on (onboarding, then sign-in), where every region's sign-in starts. Last, as it leaves the
 # sample garage off.
 if want signin; then
+# Upright again, whatever an earlier group left: the landscape group turns the screen.
+adb shell settings put system user_rotation 0; sleep 3
 fixture off
 launch 20
 shot 15-signed-out
