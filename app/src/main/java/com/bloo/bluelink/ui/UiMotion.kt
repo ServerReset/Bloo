@@ -1,12 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPowerLean
 import com.bloo.uicommon.cascadeOvershoot
 import com.bloo.uicommon.lowPowerCalm
 import com.bloo.uicommon.lowPowerFloating
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContent
 import kotlinx.coroutines.delay
-import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalReduceMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
@@ -201,7 +201,7 @@ internal fun ExpandVisibility(
  */
 @Composable
 internal fun rememberPopClock(delayMs: Int = 0, durationMs: Int = 900): State<Float> {
-    val allowed = !LocalReduceMotion.current && !LocalPowerPolicy.current.lean
+    val allowed = !LocalReduceMotion.current && !LocalPowerLean.current
     val clock = remember { Animatable(if (allowed) 0f else 1f) }
     LaunchedEffect(Unit) {
         if (allowed) {

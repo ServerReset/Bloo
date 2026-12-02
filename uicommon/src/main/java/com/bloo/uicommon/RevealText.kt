@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
 /** Whether the text entrance may play right now: off under reduce-motion or power saving. */
 @Composable
 private fun textRevealAllowed(): Boolean =
-    !LocalReduceMotion.current && !LocalPowerPolicy.current.lean
+    !LocalReduceMotion.current && !LocalPowerLean.current
 
 /** How long a changed value takes to fade in. Short: a change is not an entrance. */
 private const val TextChangeMs = 180

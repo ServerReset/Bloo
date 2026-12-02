@@ -62,6 +62,7 @@ internal fun WearTheme(content: @Composable () -> Unit) {
         // The shared components lay themselves out for a round face: smaller switches, tighter rows, two lines of detail.
         LocalSurfaceProfile provides SurfaceProfile.ROUND,
         LocalPowerPolicy provides policy,
+        com.bloo.uicommon.LocalPowerLean provides policy.lean,
         // RevealText uses the phone Material3's Text, whose default LocalContentColor is black (invisible here), so set it.
         androidx.compose.material3.LocalContentColor provides scheme.onBackground,
     ) {

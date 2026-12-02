@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.foundation.layout.offset
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.StartupLabels
@@ -31,7 +32,6 @@ import dev.chrisbanes.haze.hazeSource
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import com.bloo.uicommon.LocalReduceMotion
-import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.Haptics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -185,7 +185,7 @@ internal fun ShortcutEffect(vm: AppViewModel, goBack: () -> Unit, showShortcuts:
  */
 @Composable
 internal fun SearchRiseEffect(locked: Boolean, searchHidden: Boolean, searchRise: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>) {
-val plainRise = LocalReduceMotion.current || LocalPowerPolicy.current.lean
+val plainRise = LocalReduceMotion.current || LocalPowerLean.current
 val searchRiseSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (plainRise) {
     androidx.compose.animation.core.tween(160)
 } else {

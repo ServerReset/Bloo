@@ -1,12 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import com.bloo.uicommon.lowPowerSoft
 import com.bloo.uicommon.lowPowerCalm
 import com.bloo.uicommon.bounceSpring
-import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalReduceMotion
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.CubicBezierEasing
@@ -164,7 +164,7 @@ internal fun ExpandableMapLayer(
     val chrome = remember { Animatable(0f) }
     // Read at composable scope. A ramp up, a slowing down and slight overshoot; a short plain ease under reduce-motion or
     // power saving.
-    val plainMotion = LocalReduceMotion.current || LocalPowerPolicy.current.lean
+    val plainMotion = LocalReduceMotion.current || LocalPowerLean.current
     val openSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapOpenMs, easing = MapOpenEasing)
     val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapCloseMs, easing = MapOpenEasing)
     // spring() and tokens are composable, so these are read here, not in the coroutine or draw block.

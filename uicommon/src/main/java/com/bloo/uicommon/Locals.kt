@@ -23,6 +23,12 @@ val LocalPowerPolicy = compositionLocalOf {
 }
 
 /**
+ * [PowerPolicy.lean] alone, provided beside [LocalPowerPolicy]: code that only asks "running lean?" (every text's entrance, plain
+ * motion) reads this, so a policy change that leaves lean alone (the frame governor's blur step) recomposes none of it.
+ */
+val LocalPowerLean = compositionLocalOf { false }
+
+/**
  * Whether animations are off in Accessibility settings, cached for the process: it is a synchronous
  * binder IPC on the first-frame path, and remember{} would still pay it per theme instance.
  */

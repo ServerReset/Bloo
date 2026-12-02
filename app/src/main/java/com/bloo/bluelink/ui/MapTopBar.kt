@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.layout
 import kotlin.math.abs
@@ -48,7 +49,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalReduceMotion
 
 /** What the top bar shows: only its handle (no car selected), the selected car's single line, or that line with its details open. */
@@ -113,7 +113,7 @@ internal fun MapTopBar(
     // the screen and comes in keeping the same margin the bar keeps.
     val gapPx = with(density) { GapSection.toPx() * 2f }
     val haptics = LocalHaptics.current
-    val plainMotion = LocalReduceMotion.current || LocalPowerPolicy.current.lean
+    val plainMotion = LocalReduceMotion.current || LocalPowerLean.current
     // A pager's settle: no bounce, and the flick's speed carried on. Under reduce-motion or power saving, a short plain ease.
     val settleSpec: AnimationSpec<Float> =
         if (plainMotion) tween(160) else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)

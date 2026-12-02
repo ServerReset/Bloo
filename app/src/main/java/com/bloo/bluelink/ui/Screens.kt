@@ -155,6 +155,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalBackdropHaze provides backdropHaze,
         LocalAmbientActivity provides ambientActivity,
         LocalPowerPolicy provides powerPolicy,
+        com.bloo.uicommon.LocalPowerLean provides powerPolicy.lean,
         LocalAccessibility provides a11y,
         LocalReduceMotion provides a11y.reduceMotion.value,
         LocalTilt provides tilt,

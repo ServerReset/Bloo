@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
@@ -29,7 +30,6 @@ import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.blurCapable
 import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.uicommon.glassTint
-import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.content
 
 /**
@@ -50,12 +50,12 @@ internal fun GlassSurface(
     /** See [glassEdge]; false for a glass panel nested inside an already-elevated card. */
     shadow: Boolean = true,
     /** Liquid refraction for floating elements; nested panels and large cards want the flat blur. */
-    liquid: Boolean = !LocalPowerPolicy.current.lean,
+    liquid: Boolean = !LocalPowerLean.current,
     /**
      * A plain small-radius blur instead of refraction, for the many small surfaces (status chips): the bend is invisible
      * at that size but costs extra passes on the most numerous glass nodes.
      */
-    cheap: Boolean = LocalPowerPolicy.current.lean,
+    cheap: Boolean = LocalPowerLean.current,
     /** Bare glass (see [appGlassEffect]): the caller passes a transparent [tint] too. */
     clear: Boolean = false,
     content: @Composable () -> Unit = {},
