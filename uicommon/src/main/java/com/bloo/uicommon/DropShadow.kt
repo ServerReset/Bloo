@@ -51,6 +51,9 @@ fun Modifier.dropShadow(
             is Outline.Generic -> outline.path
         }.asAndroidPath()
     }
+    // A rounded rectangle's shadow comes from a pre-blurred tile (see ShadowTiles): the pager scales pages every frame of a swipe,
+    // and a blurred draw was re-blurred at each new scale. Null for shapes the tile cannot express; those keep the blurred draw.
+    val tile = rr?.let { ShadowTiles.tile(color.toArgb(), if (blurRadius > 0.dp) blurRadius.toPx() else 0f, it.topLeftCornerRadius.x, it.width, it.height) }
     val offXPx = offsetX.toPx()
     val offYPx = offsetY.toPx()
     onDrawBehind {
@@ -60,6 +63,7 @@ fun Modifier.dropShadow(
             canvas.translate(offXPx, offYPx)
             val native = canvas.nativeCanvas
             when {
+                tile != null && rr != null -> ShadowTiles.draw(native, tile, rr.left, rr.top, rr.right, rr.bottom)
                 rr != null -> native.drawRoundRect(
                     rr.left, rr.top, rr.right, rr.bottom,
                     rr.topLeftCornerRadius.x, rr.topLeftCornerRadius.y, paint,
