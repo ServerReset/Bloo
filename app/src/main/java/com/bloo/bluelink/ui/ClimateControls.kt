@@ -1,10 +1,5 @@
 package com.bloo.bluelink.ui
 
-/**
- * Shared climate controls: [SeatControl], [WheelHeatControl], the seat/wheel tints, the preset
- * section and [ChargeLimitPill].
- */
-
 import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -293,80 +288,6 @@ internal fun PresetPill(
 
 // --- Charge limits --------------------------------------------------------
 
-/** Split pill for the charge limit: the wide half shows the value and hosts the slider; the narrow "Set ⚡" half sends. */
-@Composable
-internal fun ChargeLimitPill(
-    label: String,
-    limit: Int,
-    pending: Boolean,
-    enabled: Boolean,
-    icon: ImageVector = AppIcons.Bolt,
-    onValueChange: (Int) -> Unit,
-    onApply: () -> Unit,
-) {
-    val haptics = LocalHaptics.current
-    val step = { onValueChange(if (limit >= 100) 50 else limit + 10) }
-    val valueStyle = PrimaryTextStyle()
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val widestValue = remember(valueStyle, density) {
-        with(density) { measurer.measure("100%", valueStyle.copy(fontWeight = FontWeight.Bold)).size.width.toDp() }
-    }
-    Column(Modifier.fillMaxWidth()) {
-        ButtonCluster(
-            listOf(
-                // The value half: tapping bumps the limit one step, wrapping to 50% after 100%.
-                ClusterButton(
-                    onClick = step,
-                    onClickHaptic = { haptics?.tick() },
-                    enabled = enabled,
-                    contentPadding = PaddingValues(horizontal = ChipPaddingH, vertical = 11.dp),
-                    weight = 1f,
-                    // TalkBack hears both the value and that this half is itself a stepper, distinct from "Set".
-                    modifier = Modifier.semantics(mergeDescendants = true) {
-                        contentDescription = "$label, $limit percent"
-                        onClick(label = "Increase by 10 percent") { step(); true }
-                    },
-                ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        ButtonIcon(icon)
-                        Spacer(Modifier.width(ButtonIconGap))
-                        RevealText(label, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        // Held at the width of "100%", right-aligned, so AC and DC rows line up.
-                        Box(Modifier.widthIn(min = widestValue), contentAlignment = Alignment.CenterEnd) {
-                            RollingNumber(text = "$limit%", style = valueStyle, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                },
-                // "Set": sends the command; active while it is in flight.
-                ClusterButton(
-                    onClick = onApply,
-                    onClickHaptic = { haptics?.heavy() },
-                    enabled = enabled && !pending,
-                    active = pending,
-                    contentPadding = PaddingValues(horizontal = ButtonPaddingH),
-                ) {
-                    if (pending) LoadingIndicator(Modifier.size(ButtonIconSize))
-                    else RevealText("Set", fontWeight = FontWeight.Bold, style = PrimaryTextStyle())
-                }
-            ),
-            // The standard target height (the content padding alone fell a few dp short).
-            Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight),
-        )
-        Spacer(Modifier.height(GapRow))
-        BlooSlider(
-            value = limit.toFloat(),
-            valueRange = CHARGE_LIMIT_RANGE.first.toFloat()..CHARGE_LIMIT_RANGE.last.toFloat(),
-            steps = 4,
-            onValueChange = { onValueChange((it / 10f).roundToInt() * 10) },
-            enabled = enabled,
-        )
-        Spacer(Modifier.height(GapHairline))
-    }
-}
-
-// --- The climate layout's pieces ---------------------------------------------
-
 /** One step of a temperature in the unit the car is shown in, kept inside the car's range and never off a whole degree. */
 internal fun stepTempF(tempF: Int, step: Int, fahrenheit: Boolean): Int {
     if (fahrenheit) return (tempF + step).coerceIn(CLIMATE_TEMP_RANGE_F.first, CLIMATE_TEMP_RANGE_F.last)
@@ -406,46 +327,3 @@ internal fun ClimateStepper(
         )
     }
 }
-
-/** A feature in the tile grid: what it is, whether it is on, and a line of detail under its name. */
-internal class ClimateTile(val label: String, val icon: ImageVector, val active: Boolean, val detail: String?, val onTap: () -> Unit)
-
-/** The feature tiles, two to a row, each the same height; an odd one out takes the row's full width. */
-@Composable
-internal fun ClimateTileGrid(tiles: List<ClimateTile>) {
-    Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                row.forEach { tile -> ClimateTileCell(tile, Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    // Read in the draw phase, not here: the fill's animation then repaints the tile without recomposing it every frame.
-    val fill = animateColorAsState(
-        targetValue = if (tile.active) scheme.primaryContainer else scheme.surfaceVariant.copy(alpha = 0.5f),
-        animationSpec = lowPowerCalm(Spring.StiffnessMediumLow),
-        label = "climateTileFill",
-    )
-    val ink = if (tile.active) scheme.onPrimaryContainer else scheme.onSurfaceVariant
-    Column(
-        modifier
-            .heightIn(min = 76.dp)
-            .clip(PanelShape)
-            .drawBehind { drawRect(fill.value) }
-            .clickable(role = Role.Button, onClickLabel = tile.label, onClick = tile.onTap)
-            .padding(GapGroup),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(tile.icon, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(GapHairline))
-        RevealText(tile.label, style = SecondaryTextStyle(), color = ink, textAlign = TextAlign.Center, maxLines = 2)
-        tile.detail?.let { BodySmallText(it, color = ink) }
-    }
-}
-
