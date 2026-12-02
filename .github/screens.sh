@@ -192,6 +192,12 @@ adb shell setprop debug.hwui.overdraw show; adb shell service call activity 1599
 shot 01y-garage-dark-overdraw
 front scrolled; scroll_down; sleep 2
 shot 01y-garage-dark-overdraw-scrolled
+# The same with blur off, then every effect off: what disappears is what the blur's layers (or the effects) add.
+fixture noblur; sleep 3
+shot 01y-garage-dark-overdraw-noblur
+fixture nofx; sleep 3
+shot 01y-garage-dark-overdraw-nofx
+fixture allon; sleep 2
 scroll_up
 adb shell setprop debug.hwui.overdraw false; adb shell service call activity 1599295570 >/dev/null 2>&1; sleep 3
 anr_stack
