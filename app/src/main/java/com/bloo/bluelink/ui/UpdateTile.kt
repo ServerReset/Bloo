@@ -7,7 +7,6 @@ package com.bloo.bluelink.ui
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
@@ -47,7 +46,7 @@ internal fun UpdateAvailableTile(
         // Keyed on the build number so a different build starts collapsed.
         var expanded by rememberSaveable(info?.run?.runNumber) { mutableStateOf(false) }
         // Animates the card's own height as its state changes (the Play and GitHub bodies, the Details disclosure, a new summary).
-        UpdateBadgedCard(visible = true, modifier = Modifier.fillMaxWidth().animateContentSize(pebbleOpenSizeSpec())) {
+        UpdateBadgedCard(visible = true, modifier = Modifier.fillMaxWidth(), animateSize = pebbleOpenSizeSpec()) {
             PebbleShell(
                 expanded = expanded,
                 onToggle = { expanded = !expanded },

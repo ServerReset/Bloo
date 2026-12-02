@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -126,12 +127,18 @@ private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
 
 /**
  * Wraps [content] in a [Box] and overlays [UpdateAvailableDot] on its top-end corner, scaling
- * in/out as [visible] flips.
+ * in/out as [visible] flips. [animateSize] animates the content's height; it goes on the content, not the box, because
+ * animateContentSize clips to its bounds and the dot sits just outside the card's corner.
  */
 @Composable
-internal fun UpdateBadgedCard(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun UpdateBadgedCard(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    animateSize: androidx.compose.animation.core.FiniteAnimationSpec<androidx.compose.ui.unit.IntSize>? = null,
+    content: @Composable () -> Unit,
+) {
     Box(modifier) {
-        content()
+        if (animateSize != null) Box(Modifier.animateContentSize(animateSize)) { content() } else content()
         androidx.compose.animation.AnimatedVisibility(
             visible = visible,
             enter = androidx.compose.animation.scaleIn(
