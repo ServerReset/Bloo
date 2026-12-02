@@ -25,6 +25,7 @@ internal object PerfBench {
         "noshadow" to Switches(shadows = false),
         "norims" to Switches(rims = false),
         "noaurora" to Switches(aurora = false),
+        "swipepause" to Switches(pauseOnSwipe = true),
         "nofx" to Switches(blur = false, shadows = false, halos = false, aurora = false, rims = false),
         "allon2" to Switches(),
     )
@@ -37,6 +38,7 @@ internal object PerfBench {
         val halos: Boolean = true,
         val aurora: Boolean = true,
         val rims: Boolean = true,
+        val pauseOnSwipe: Boolean = false,
     )
 
     /** Asked for by the Debug card; the next car page centred on screen runs it (see [run]). */
@@ -77,6 +79,8 @@ internal object PerfBench {
             }
         } finally {
             apply(Switches())
+            // Each pass measured its own setting; the trial switch goes back to what the Debug card says.
+            PerfOverrides.pauseBlurOnSwipe = userPause
             running = false
         }
         val name = "bloo-benchmark-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date()) + ".txt"
@@ -94,5 +98,9 @@ internal object PerfBench {
         PerfOverrides.noEdgeBlur = !s.edgeBlur
         PerfOverrides.noChromeBlur = !s.chromeBlur
         PerfOverrides.noRims = !s.rims
+        PerfOverrides.pauseBlurOnSwipe = s.pauseOnSwipe
     }
+
+    /** The Debug card's trial switch, kept across the benchmark (which sets and resets the overrides). */
+    @Volatile var userPause = false
 }

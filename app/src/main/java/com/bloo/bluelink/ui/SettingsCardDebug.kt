@@ -143,6 +143,18 @@ internal fun DebugCardContent(
                     })
                     MorphTextButton("Reset", onClick = { PerfMonitor.reset() }, emphasis = ButtonEmphasis.Deny)
                 }
+                var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
+                ToggleRow(
+                    "Pause glass blur during swipes",
+                    checked = pause,
+                    description = "A trial: while you swipe between cars, glass shows its tint without the blur, and the blur returns as the page settles. Try it, see if it looks right and swipes feel smoother. Off again when the app restarts.",
+                    onChange = {
+                        pause = it
+                        com.bloo.bluelink.perf.PerfBench.userPause = it
+                        com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe = it
+                        AppLog.log("Trial: pause glass blur during swipes ${if (it) "on" else "off"}")
+                    },
+                )
                 BodySmallText("Effects benchmark: go back to a car's page and it runs by itself, scrolling the page and swiping to the next car and back, once with everything on and once with each effect off, about two minutes. Don't touch the phone while it runs; the report saves itself to Downloads at the end.")
                 ActionRow {
                     MorphTextButton(

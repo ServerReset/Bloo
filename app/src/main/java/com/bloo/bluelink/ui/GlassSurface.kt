@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.draw.drawWithContent
 import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -107,8 +108,14 @@ internal fun GlassSurface(
     ) {
         // Kept attached while the garage moves and only not drawn (a draw-phase read), so it returns on settle without a rebuild.
         if (canBlur && inView) {
+            val pagerIdle = LocalPagerIdle.current
             Box(
                 Modifier.matchParentSize().clip(shape)
+                    // The trial swipe pause (Debug card): skipping the draw skips the blur's work, with nothing torn down or rebuilt.
+                    // The pager is read only while the trial is on, so a swipe invalidates nothing otherwise.
+                    .drawWithContent {
+                        if (!com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe || pagerIdle?.value != false) drawContent()
+                    }
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {

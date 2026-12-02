@@ -46,6 +46,9 @@ object PerfOverrides {
 
     /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
     var noRims by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Glass skips drawing its blur (its tint stays) while the car pager is moving: a trial, off unless the Debug card turns it on. */
+    var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**
