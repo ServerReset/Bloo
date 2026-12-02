@@ -181,6 +181,8 @@ want() { [ -z "$ONLY" ] || [[ " $ONLY " == *" $1 "* ]]; }
 fixture full
 fixture dark
 launch 25
+# A newer build on offer, so the update card and its amber dot are always in the shots.
+fixture offerupdate; sleep 3
 shot 01-garage-dark
 # The same garage with every backdrop blur off, to compare: over the aurora's soft gradients a card's blur may change little it can see.
 fixture noblur; sleep 4

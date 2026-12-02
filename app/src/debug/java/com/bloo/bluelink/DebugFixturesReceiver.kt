@@ -71,6 +71,10 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 com.bloo.bluelink.ui.DebugAccountTest.commands.tryEmit(com.bloo.bluelink.ui.DebugAccountCommand.AutoLock(cmd == "testautolockon"))
                 return
             }
+            "offerupdate" -> {
+                com.bloo.bluelink.ui.DebugAccountTest.commands.tryEmit(com.bloo.bluelink.ui.DebugAccountCommand.OfferUpdate)
+                return
+            }
             "testlockcar" -> {
                 com.bloo.bluelink.ui.DebugAccountTest.commands.tryEmit(com.bloo.bluelink.ui.DebugAccountCommand.LockCar)
                 return

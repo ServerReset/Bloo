@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import kotlinx.coroutines.flow.update
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -30,6 +31,8 @@ internal sealed interface DebugAccountCommand {
     object FinishOnboarding : DebugAccountCommand
     /** AutoLock on (dry run: it never sends a command, 5 s countdown) or off for the first car, through the app's own settings path. */
     class AutoLock(val on: Boolean) : DebugAccountCommand
+    /** A made-up newer build on offer, so the screenshots always show the update card and its dot (a real one depends on timing). */
+    object OfferUpdate : DebugAccountCommand
 }
 
 internal object DebugAccountTest {
@@ -73,6 +76,11 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                 DebugAccountCommand.FinishOnboarding -> {
                     DebugProbe.mark("command: finish the first-run pages")
                     vm.finishOnboarding()
+                }
+                DebugAccountCommand.OfferUpdate -> {
+                    DebugProbe.mark("command: offer a made-up update")
+                    val run = com.bloo.bluelink.data.WorkflowRun(runNumber = 99_999, htmlUrl = "https://example.invalid/", displayTitle = "Build #99999")
+                    vm._state.update { it.copy(updateAvailable = com.bloo.bluelink.update.UpdateInfo(run), updateTileDismissed = false) }
                 }
                 DebugAccountCommand.LockCar -> {
                     val car = state.value.vehicles.firstOrNull()
