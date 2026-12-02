@@ -186,6 +186,14 @@ shot 01-garage-dark
 fixture noblur; sleep 4
 shot 01z-garage-dark-noblur
 fixture blur; sleep 3
+# Overdraw: how many times each pixel is painted per frame (none, blue 1x, green 2x, pink 3x, red 4x+ over the first). Fill rate is
+# what a cheap phone's GPU runs out of, so large pink or red areas are layers worth removing. The poke makes the app re-read it.
+adb shell setprop debug.hwui.overdraw show; adb shell service call activity 1599295570 >/dev/null 2>&1; sleep 3
+shot 01y-garage-dark-overdraw
+front scrolled; scroll_down; sleep 2
+shot 01y-garage-dark-overdraw-scrolled
+scroll_up
+adb shell setprop debug.hwui.overdraw false; adb shell service call activity 1599295570 >/dev/null 2>&1; sleep 3
 anr_stack
 labels
 
