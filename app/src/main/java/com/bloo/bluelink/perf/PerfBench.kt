@@ -3,6 +3,8 @@ package com.bloo.bluelink.perf
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.bloo.bluelink.data.AppLog
 import com.bloo.uicommon.PerfOverrides
 import kotlinx.coroutines.delay
