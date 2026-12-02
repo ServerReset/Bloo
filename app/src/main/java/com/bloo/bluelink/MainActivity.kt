@@ -116,11 +116,15 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        StartupTrace.mark("MainActivity: receiver + edge-to-edge done")
         // Performance numbers for the log and Debug card. Logging switches first; the monitor starts only if advanced logging is on.
         DiagSettings.load(this)
+        StartupTrace.mark("MainActivity: DiagSettings.load done")
         PerfMonitor.install(this)
+        StartupTrace.mark("MainActivity: PerfMonitor.install done")
         // A high-refresh screen steps down to a steady 60 Hz while the glass cannot keep up with it (see AdaptiveFrameRate).
         com.bloo.bluelink.perf.AdaptiveFrameRate.install(this)
+        StartupTrace.mark("MainActivity: AdaptiveFrameRate.install done")
         // Seed inMultiWindowMode: onMultiWindowModeChanged only fires on a transition, missing a cold start into split-screen.
         com.bloo.bluelink.ui.inMultiWindowMode = isInMultiWindowMode
         // Off main: each schedule() is a synchronous Room round-trip that would delay the first frame.
@@ -134,6 +138,7 @@ class MainActivity : FragmentActivity() {
         }
         // Registered unconditionally so a Shizuku started after launch still routes its result. Removed in onDestroy.
         runCatching { shizukuInstall().registerPermissionResultListener { code, result -> viewModel.onShizukuPermissionResult(code, result) } }
+        StartupTrace.mark("MainActivity: Shizuku listener done")
         // Notification permission is requested from the onboarding screen (on a button tap), not
         // silently on first launch.
         if (savedInstanceState == null) {
