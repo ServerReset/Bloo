@@ -24,7 +24,7 @@ fun blurCapable(): Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
         LocalPowerPolicy.current.blurBackdrops && !PerfOverrides.noBlur
 
-/** Debug switches for measuring what parts of drawing cost (set by the debug fixtures receiver; never set in a release build). */
+/** Switches for measuring what parts of drawing cost: set by the debug fixtures receiver, and by the Debug card's effects benchmark. */
 object PerfOverrides {
     /** Draws every glass surface with its flat fill instead of a blur, to measure what the blur costs. */
     var noBlur by androidx.compose.runtime.mutableStateOf(false)
@@ -34,6 +34,9 @@ object PerfOverrides {
 
     /** Draws the aurora's plain base tone only, to measure what its moving blobs cost. */
     var noAurora by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Drops the blurred halo behind secondary text, to measure what the halos cost. */
+    var noTextHalo by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**

@@ -1,0 +1,72 @@
+package com.bloo.bluelink.perf
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import com.bloo.bluelink.data.AppLog
+import com.bloo.uicommon.PerfOverrides
+import kotlinx.coroutines.delay
+
+/**
+ * The Debug card's effects benchmark: the current car's page scrolls down and up the same way once with everything on and once
+ * with each costly kind of drawing off in turn, each pass filed in the performance report under its own name ("bench-noblur" and
+ * so on). On the owner's phone, the difference between a pass and "bench-allon" is what that effect costs there.
+ */
+internal object PerfBench {
+    /** Each pass: its name, and the switches it sets. */
+    private val passes = listOf(
+        "allon" to Switches(),
+        "noblur" to Switches(blur = false),
+        "noshadow" to Switches(shadows = false),
+        "nohalo" to Switches(halos = false),
+        "noaurora" to Switches(aurora = false),
+        "nofx" to Switches(blur = false, shadows = false, halos = false, aurora = false),
+        "allon2" to Switches(),
+    )
+
+    private data class Switches(val blur: Boolean = true, val shadows: Boolean = true, val halos: Boolean = true, val aurora: Boolean = true)
+
+    /** Asked for by the Debug card; the next car page centred on screen runs it (see [run]). */
+    var pending by androidx.compose.runtime.mutableStateOf(false)
+
+    @Volatile var running = false
+        private set
+
+    /** How long one pass scrolls each way. */
+    private const val SWEEP_MS = 2_500
+
+    /** Runs every pass on [scroll] (the current car's page), then puts every switch back and saves the report. Takes about 50 s. */
+    suspend fun run(scroll: ScrollState, context: android.content.Context) {
+        if (running) return
+        running = true
+        pending = false
+        AppLog.log("Effects benchmark: starting (${passes.size} passes)")
+        try {
+            for ((name, s) in passes) {
+                apply(s)
+                scroll.scrollTo(0)
+                // Let the switch's first, heavier frames (layers rebuilt) pass before measuring.
+                delay(1_500)
+                PerfMonitor.scope("bench-$name", (2 * SWEEP_MS + 400).toLong())
+                scroll.animateScrollTo(scroll.maxValue, tween(SWEEP_MS, easing = LinearEasing))
+                scroll.animateScrollTo(0, tween(SWEEP_MS, easing = LinearEasing))
+                delay(600)
+            }
+        } finally {
+            apply(Switches())
+            running = false
+        }
+        val name = "bloo-benchmark-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date()) + ".txt"
+        val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.bloo.bluelink.data.saveToDownloads(context, name, PerfMonitor.saveableReport())
+        }
+        AppLog.log(if (saved != null) "Effects benchmark: done, saved to Downloads/$name" else "Effects benchmark: done; saving the report failed")
+    }
+
+    private fun apply(s: Switches) {
+        PerfOverrides.noBlur = !s.blur
+        PerfOverrides.noShadows = !s.shadows
+        PerfOverrides.noTextHalo = !s.halos
+        PerfOverrides.noAurora = !s.aurora
+    }
+}

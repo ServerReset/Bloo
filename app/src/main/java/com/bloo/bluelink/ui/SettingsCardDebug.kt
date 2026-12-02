@@ -143,6 +143,18 @@ internal fun DebugCardContent(
                     })
                     MorphTextButton("Reset", onClick = { PerfMonitor.reset() }, emphasis = ButtonEmphasis.Deny)
                 }
+                BodySmallText("Effects benchmark: go back to a car's page and it scrolls by itself, down and up, once with everything on and once with each effect off (blur, shadows, text halos, aurora), about 50 seconds. Don't touch the phone while it runs; the report saves itself to Downloads at the end.")
+                ActionRow {
+                    MorphTextButton(
+                        "Run effects benchmark",
+                        onClick = {
+                            PerfMonitor.reset()
+                            com.bloo.bluelink.perf.PerfBench.pending = true
+                            AppLog.log("Effects benchmark: waiting for a car page")
+                        },
+                        emphasis = ButtonEmphasis.Confirm,
+                    )
+                }
             }
             SettingsGroup("Activity log") {
                 BodySmallText("The newest ${logs.size} lines are shown here. Save file writes every line kept since install, to upload.")

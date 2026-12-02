@@ -48,6 +48,7 @@ fun secondaryTextColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha
 @Composable
 fun secondaryTextShadow(): Shadow {
     val color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
+    if (PerfOverrides.noTextHalo) return Shadow.None
     return remember(color) { Shadow(color = color, blurRadius = SecondaryHaloBlurPx) }
 }
 

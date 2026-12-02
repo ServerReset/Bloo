@@ -2,6 +2,8 @@ package com.bloo.bluelink.ui
 
 /** The car's detail view: [ExpandedCar] (one column, or two when wide) and the shared [CarHeaderRow] chips. */
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Vehicle
@@ -85,6 +88,14 @@ internal fun ExpandedCar(
     // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
     // is what the badge's tap-to-scroll-to-top needs.
     val pebblesScroll = rememberScrollState()
+    // The Debug card's effects benchmark runs on the car page centred on screen (the pager can compose a car twice).
+    val centred = remember { mutableStateOf(false) }
+    val benchContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(pebblesScroll) {
+        snapshotFlow { com.bloo.bluelink.perf.PerfBench.pending && centred.value }.collect { go ->
+            if (go) com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext)
+        }
+    }
     // The aurora leans as the page scrolls; see ExpandedCar.
     val aurora = LocalAuroraReactions.current
     LaunchedEffect(pebblesScroll, aurora) {
@@ -136,7 +147,15 @@ internal fun ExpandedCar(
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
-                Modifier.fillMaxSize().widthIn(max = 960.dp).verticalScroll(pebblesScroll)
+                Modifier.fillMaxSize().widthIn(max = 960.dp)
+                    .onGloballyPositioned { c ->
+                        val w = c.size.width.toFloat()
+                        val mid = c.positionInWindow().x + w / 2f
+                        val screenMid = c.findRootCoordinates().size.width / 2f
+                        val now = kotlin.math.abs(mid - screenMid) < w / 4f
+                        if (centred.value != now) centred.value = now
+                    }
+                    .verticalScroll(pebblesScroll)
                     .padding(horizontal = ScreenGutter),
             ) {
               // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
