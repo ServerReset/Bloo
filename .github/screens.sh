@@ -416,6 +416,8 @@ grep "BlooApp" /tmp/logcat.txt | grep -E "Map|Debug|SHOT" | tail -80
 echo "=====CRASHES"
 adb logcat -d -b crash | tail -60
 echo "=====PERF LOG"
-grep -E "BlooPerf|BlooStartup|Choreographer" /tmp/logcat.txt | tail -80
+# The first launch's start-up trace whole (its early marks are the ones that matter), then the frame lines.
+grep "BlooStartup" /tmp/logcat.txt | head -160
+grep -E "BlooPerf|Choreographer" /tmp/logcat.txt | tail -40
 adb emu kill >/dev/null 2>&1
 exit 0
