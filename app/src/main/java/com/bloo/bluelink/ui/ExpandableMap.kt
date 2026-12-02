@@ -83,32 +83,16 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.lowPowerAwareSpring
 import androidx.compose.ui.semantics.Role
 
-/** One entry in the full-screen map's bottom toolbar: an icon, a label and an action. */
-internal data class MapFeature(
-    val icon: ImageVector,
-    val label: String,
-    val enabled: Boolean = true,
-    val onClick: () -> Unit,
-)
-
-/**
- * The band the map may show, in layer coordinates: between status and search bars when closed, the whole layer as it
- * opens (by [t]). [root] is the layer's place on screen, or null (whole layer) before it is known.
- */
-private fun visibleBand(root: Offset?, windowH: Float, statusTop: Float, searchClear: Float, t: Float): Pair<Float, Float> {
-    val ry = root?.y ?: 0f
-    val top = lerp(statusTop - ry, 0f, t)
-    val bottom = lerp(windowH - searchClear - ry, windowH - ry, t)
-    return top to bottom
-}
-
 /** How long the map takes to open and to close, and the curve: a ramp up and a slowing down, with no overshoot: the map does not bounce. */
 private const val MapOpenMs = 520
+
 private const val MapCloseMs = 440
+
 private val MapOpenEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
 /** The pebble map's corner radius (its clip, StandardShape) and the sheet's top corners, which the map's own corners ease between. */
 private val PebbleMapCorner = 16.dp
+
 private val SheetCorner = 28.dp
 
 @Composable
@@ -495,73 +479,6 @@ internal fun ExpandableMapLayer(
             }
         }
     }
-}
-
-/** The open map bar's one state, from whether a car is selected and whether its details are open. Nothing selected is always the handle. */
-private fun mapBarMode(selected: Boolean, detailsOpen: Boolean): MapBarMode = when {
-    !selected -> MapBarMode.Handle
-    detailsOpen -> MapBarMode.Details
-    else -> MapBarMode.Line
-}
-
-/** Keeps the shared refresh indicator spinning, under [owner], for as long as [refreshing] (the map's location request) runs. */
-@Composable
-private fun KeepRefreshSpinning(owner: Any, refreshing: Boolean) {
-    val refreshIndicator = LocalRefreshIndicator.current
-    DisposableEffect(refreshing) {
-        refreshIndicator?.setRefreshing(owner, refreshing)
-        onDispose { refreshIndicator?.setRefreshing(owner, false) }
-    }
-}
-
-/** Logs where the open map's bars were measured once settled ([shown]) and when [detailsOpen] moves them. */
-@Composable
-private fun LogMapChromeWhenSettled(shown: Boolean, detailsOpen: Boolean, chromeInsets: MapChromeInsets?) {
-    LaunchedEffect(shown, detailsOpen) {
-        if (shown) {
-            kotlinx.coroutines.delay(500)
-            chromeInsets?.let {
-                AppLog.log(
-                    "Map chrome: mapBottom=${it.mapBottom} rowTop=${it.rowTop} topPx=${it.topPx()} bottomPx=${it.bottomPx()}",
-                )
-            }
-        }
-    }
-}
-
-/** While [enabled], takes every touch that reaches this node, so nothing under it (the cards behind the open map) gets one. */
-private fun Modifier.consumeAllTouches(enabled: Boolean): Modifier =
-    if (!enabled) this else pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) awaitPointerEvent().changes.forEach { it.consume() }
-        }
-    }
-
-/** Opening asks for location once per run if there is no fix, and always fetches a fresh one so the dot is current. */
-@Composable
-private fun AskForLocationOnOpen(isExpanded: Boolean, deviceRequest: DeviceLocationRequest?) {
-    LaunchedEffect(isExpanded) {
-        if (isExpanded) {
-            deviceRequest?.askOnce?.invoke()
-            deviceRequest?.refresh?.invoke()
-        }
-    }
-}
-
-/**
- * The opening pan that keeps the pin in place: the card map's ([origin]) offset from the sheet's middle (85% of
- * [height]), divided by [scale]. Ramped in with the opening (see MapInputs.panWeight).
- */
-private fun openingPan(origin: androidx.compose.ui.geometry.Rect, width: Float, height: Float, scale: Float): Pair<Float, Float> {
-    val k = scale.coerceAtLeast(0.5f)
-    // Clamped to the open map's clear middle, so a card mostly under a bar does not open with the car hidden.
-    val sheetTop = height * 0.15f
-    // A card mostly off screen has no place to keep, so the car opens in the middle.
-    val visible = (minOf(origin.bottom, height) - maxOf(origin.top, 0f)).coerceAtLeast(0f)
-    if (origin.height <= 0f || visible < origin.height / 2f) return 0f to 0f
-    val pinX = origin.center.x.coerceIn(width * 0.2f, width * 0.8f)
-    val pinY = origin.center.y.coerceIn(sheetTop + height * 0.18f, height * 0.78f)
-    return (pinX - width / 2f) / k to (pinY - (height - height * 0.85f / 2f)) / k
 }
 
 /** How long the open map's car must stay off screen before the bar folds its details away (see carOnScreen). */
