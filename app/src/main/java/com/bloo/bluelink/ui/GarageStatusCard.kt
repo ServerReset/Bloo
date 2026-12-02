@@ -112,6 +112,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
         ) {
             // The shared GlassSurface card shell, blurring the real Aurora behind it.
             GlassSurface(
+                liquid = false,
                 shape = ExtraLargeShape,
                 modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth()
                     .graphicsLayer {

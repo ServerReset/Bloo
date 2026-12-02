@@ -56,6 +56,7 @@ internal fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVe
     // GlassSurface (GlassChrome.kt): hazeState comes from the hero header's screen-level HazeState
     // for a real backdrop blur; callers without one fall back to the plain tint.
     GlassSurface(
+        liquid = false, cheap = true,
         shape = CircleShape,
         modifier = modifier,
         hazeState = hazeState,

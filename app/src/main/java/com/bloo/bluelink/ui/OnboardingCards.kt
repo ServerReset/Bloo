@@ -163,6 +163,7 @@ internal fun OnboardingBottomBar(
     hazeState: HazeState? = null,
 ) {
     GlassSurface(
+        liquid = false,
         // Match the step cards it sits under (PebbleShell's expanded corner), not the dialog radius.
         shape = RoundedCornerShape(PebbleCornerExpanded),
         hazeState = hazeState,

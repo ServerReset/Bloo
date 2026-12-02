@@ -171,6 +171,7 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
                 }
                 // The actions float at the bottom edge in a frosted pill, above the navigation bar.
                 GlassSurface(
+                    liquid = false,
                     shape = CircleShape,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
