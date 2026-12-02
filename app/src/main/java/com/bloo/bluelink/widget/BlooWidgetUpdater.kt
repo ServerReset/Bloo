@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.suspendRunCatching
 
@@ -28,7 +29,9 @@ object BlooWidgetUpdater {
         started = true
         val app = context.applicationContext
         scope.launch {
-            SnapshotStore(app).payload.debounce(600).collect { updateNow(app) }
+            // Only a real change redraws: the store is rewritten with the same cars often (a refresh that found nothing new), and
+            // each redraw re-sends every widget's images to the launcher.
+            SnapshotStore(app).payload.distinctUntilChanged().debounce(600).collect { updateNow(app) }
         }
     }
 

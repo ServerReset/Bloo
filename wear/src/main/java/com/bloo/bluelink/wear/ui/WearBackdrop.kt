@@ -32,7 +32,9 @@ private val WearBlurRadius = 10.dp
 internal fun Modifier.wearBlur(backdrop: HazeState): Modifier = this.hazeBlur(
     input = HazeInput.Sources(backdrop),
     style = HazeBlurStyle { blurRadius(WearBlurRadius) },
-    performanceMode = HazePerformanceMode.Balanced,
+    // The lowest sample resolution: a watch's GPU is small, and this band is re-blurred every frame a page swipes under it. A soft
+    // blur on a thin band looks the same sampled at a quarter of the pixels, as the phone's cards already are.
+    performanceMode = HazePerformanceMode.Performance,
 )
 
 /**

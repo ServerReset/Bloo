@@ -33,10 +33,18 @@ internal object WidgetPhoto {
     suspend fun load(context: Context, vin: String, blur: Int, night: Boolean): Bitmap? = withContext(Dispatchers.IO) {
         suspendRunCatching {
             val url = SettingsStore(context).imageUrl(vin)?.takeIf { it.isNotBlank() } ?: return@suspendRunCatching null
+            // The same photo, blur and theme as the last update: reused, not decoded and blurred again. Every press on the widget
+            // redraws it two or three times (sending, done), and the photo itself almost never changes.
+            val stamp = if (url.startsWith("/")) File(url).lastModified() else 0L
+            val key = "$url|$blur|$night|$stamp"
+            softened.get(key)?.let { return@suspendRunCatching it }
             val source = if (url.startsWith("/")) decodeSmall(File(url)) else fetch(context, url)
-            source?.let { soften(it, blur, night) }
+            source?.let { soften(it, blur, night) }?.also { softened.put(key, it) }
         }.getOrNull()
     }
+
+    /** The last few softened photos (a widget per car, day and night), by photo, blur, theme and file time. Each is a small bitmap. */
+    private val softened = android.util.LruCache<String, Bitmap>(6)
 
     private fun decodeSmall(file: File): Bitmap? {
         if (!file.exists()) return null
