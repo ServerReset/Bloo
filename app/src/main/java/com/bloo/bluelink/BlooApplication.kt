@@ -92,6 +92,9 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
         // Normal priority, not MIN: main can wait on this work (class init locks, the same DataStore).
         ioScope().launch {
             runCatching {
+                // First: MainActivity reads these on the main thread before its first frame, and a preferences file is read from
+                // disk once, by whoever opens it first. Opened here, that read was ~70 ms of start-up on the main thread.
+                com.bloo.bluelink.data.DiagSettings.load(applicationContext)
                 StartupTrace.trace(StartupLabels.CLASS_WARM_UP_STORES) {
                     val app = applicationContext
                     com.bloo.bluelink.data.SettingsStore(app)
