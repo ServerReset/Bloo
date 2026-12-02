@@ -230,7 +230,7 @@ internal fun LoginScreen(
                     LoginHero(modifier = Modifier.fillMaxWidth())
 
                     // Where the account lives, and which brand: two rows of segments.
-                    GlassSurface(liquid = false, shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             MorphSegmented(
                                 options = segmentsOf("US" to "United States", "CA" to "Canada", "EU" to "Europe"),
@@ -249,7 +249,7 @@ internal fun LoginScreen(
                     }
 
                     // Your login: the fields, the PIN when the brand wants one, the button, and the saved-login shortcut.
-                    GlassSurface(liquid = false, shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             onFingerprint?.let { unlock ->
                                 MorphTextButton(
@@ -324,7 +324,7 @@ internal fun LoginScreen(
                     }
 
                     // The privacy promise, in full, on the screen where the credentials are typed.
-                    GlassSurface(liquid = false, shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         CredentialsPrivacyNote(brand.label, modifier = Modifier.padding(GapGroup))
                     }
 

@@ -69,7 +69,6 @@ import com.bloo.uicommon.StatusCard
 @Composable
 internal fun NestedGlassPanel(hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
     GlassSurface(
-        liquid = false,
         modifier = Modifier.fillMaxWidth(), shape = SmallShape, hazeState = hazeState, shadow = false,
         content = content,
     )

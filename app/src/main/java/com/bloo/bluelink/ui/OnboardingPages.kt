@@ -299,7 +299,6 @@ internal fun OnboardingPebbleDemo() {
     val haptics = LocalHaptics.current
     var open by remember { mutableStateOf(false) }
     GlassSurface(
-        liquid = false,
         shape = StandardShape,
         shadow = false,
         onClick = {
