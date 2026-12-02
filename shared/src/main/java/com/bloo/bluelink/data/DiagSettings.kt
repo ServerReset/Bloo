@@ -25,14 +25,17 @@ object DiagSettings {
 
     private const val PREFS = "bloo_diag"
 
-    /** TEMPORARY: advanced logging on by default so the performance report is recorded; set false to revert. */
-    private const val TEMP_LOGGING_ON_BY_DEFAULT = false
+    /**
+     * TEMPORARY, for the owner's test build: advanced logging on at every start, whatever was saved, so the performance report is
+     * recorded from the first launch. Set false to revert.
+     */
+    private const val TEMP_LOGGING_ON_BY_DEFAULT = true
 
     /** Reads the saved switches. Call once, early, before anything logs. Off unless the person chose otherwise (or the temporary default is on). */
     fun load(context: Context) {
         val p = context.privatePrefs(PREFS)
-        logging = p.getBoolean("logging", TEMP_LOGGING_ON_BY_DEFAULT)
-        advanced = logging && p.getBoolean("advanced", TEMP_LOGGING_ON_BY_DEFAULT)
+        logging = TEMP_LOGGING_ON_BY_DEFAULT || p.getBoolean("logging", false)
+        advanced = TEMP_LOGGING_ON_BY_DEFAULT || (logging && p.getBoolean("advanced", false))
     }
 
     /** Sets the whole choice at once: Off, Simple, or Advanced. */

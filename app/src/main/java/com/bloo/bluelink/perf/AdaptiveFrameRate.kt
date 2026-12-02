@@ -39,6 +39,12 @@ internal object AdaptiveFrameRate {
     /** Step 2: whether frames keep 60 Hz, and when to set blur and ambient motion aside (see [FrameBudgetJudge]). */
     private val judge = FrameBudgetJudge()
 
+    /**
+     * Whether step 2 actually sets the effects aside, or only logs when it would. Off while the owner measures this build on their
+     * phone: the glass must look as designed, and the log shows when and why the governor would have stepped in.
+     */
+    private const val STEP_ASIDE = false
+
     /** How often a step-aside checks whether it can end. */
     private const val RECOVER_CHECK_MS = 5_000L
 
@@ -95,6 +101,11 @@ internal object AdaptiveFrameRate {
     /** Step 2, on the frame-metrics thread: feeds the judge and acts on its verdict. */
     private fun judgeSixty(frameMs: Float, handler: Handler) {
         if (!judge.onFrame(frameMs, SystemClock.uptimeMillis())) return
+        if (!STEP_ASIDE) {
+            // Watching only: the log says when the effects would have stepped aside, and the look never changes.
+            AppLog.log("Frame budget: would set blur and ambient motion aside (${judge.overInWindow} of 48 frames over 16.7 ms); watching only")
+            return
+        }
         DeviceStatus.setStruggling(true)
         AppLog.log("Frame budget: blur and ambient motion off (${judge.overInWindow} of 48 frames over 16.7 ms)")
         if (judge.canRecover) scheduleRecoverCheck(handler)

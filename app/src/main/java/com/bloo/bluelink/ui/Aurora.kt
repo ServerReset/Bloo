@@ -33,8 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -109,7 +107,6 @@ internal fun AuroraBackground(
     // Clock in seconds of ACTIVE time (a pause never jumps it), ticked at ~9fps: the aurora is the Haze source behind
     // every glass card, so each tick re-blurs them all, and the slow blobs look identical at this rate.
     var clock by remember { mutableFloatStateOf(0f) }
-    val raster = remember { AuroraRaster() }
     LaunchedEffect(Unit) {
         var seconds = 0f
         var last = System.nanoTime()
@@ -200,75 +197,59 @@ internal fun AuroraBackground(
     Box(
         modifier
             .fillMaxSize()
-            // The aurora is drawn at a sixth of the screen's resolution into one bitmap, then stretched over the screen in a single
-            // pass: the base tone and three or four full-screen gradients were each a pass over every pixel (the overdraw view showed the
-            // empty background painted four times and more), and every glass card blurs this layer. Soft gradients upscale invisibly.
+            // The static base tone is a background node drawn once, not a fill re-rasterized every tick.
+            .background(scheme.surface)
+            // No Modifier.blur: a full-screen blur per tick was the costliest draw; soft radial gradients look the same.
             .drawBehind {
-                if (com.bloo.uicommon.PerfOverrides.noAurora) {
-                    drawRect(scheme.surface)
-                    return@drawBehind
-                }
-                val full = size
-                val small = raster.bitmapFor(full)
-                raster.scope.draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(small), Size(small.width.toFloat(), small.height.toFloat())) {
-                    drawRect(scheme.surface)
-                    scale(small.width / full.width, small.height / full.height, pivot = Offset.Zero) {
-                        val size = full
-                        val t = clock
-                        val minDim = size.minDimension
-                        val a = appear.value
-                        val e = glow.floatValue
-                        val finger = glowAt.value
-                        // Navigation lean (-1..1) and action pulse (0..1), read in the draw phase; zero under battery saver.
-                        val leanX = if (saver) 0f else (reactions?.leanX?.floatValue ?: 0f)
-                        val leanY = if (saver) 0f else (reactions?.leanY?.floatValue ?: 0f)
-                        val k = if (saver) 0f else kickStep.floatValue
-                        // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
-                        fun blob(c: Color, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
-                            // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
-                            var cx = size.width * ((bx + ax * sin(t * f1 + ph) + (tilt?.x ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
-                            var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + (tilt?.y ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
-                            if (e > 0.001f) {
-                                val dx = finger.x - cx
-                                val dy = finger.y - cy
-                                val pull = e * 0.22f * kotlin.math.exp(-kotlin.math.sqrt(dx * dx + dy * dy) / (minDim * 0.9f))
-                                cx += dx * pull
-                                cy += dy * pull
-                            }
-                            val radius = minDim * r * (1f + 0.09f * sin(t * 0.55f + ph * 2f)) * explodeSize() * (1f + 0.18f * e) * (1f + 0.22f * k)
-                            val col = c.copy(alpha = (alpha * (1f + 0.5f * e) * explodeAlpha() * a * (1f + 0.35f * k)).coerceIn(0f, 1f))
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    listOf(col, col.copy(alpha = col.alpha * 0.55f), Color.Transparent),
-                                    center = Offset(cx, cy),
-                                    radius = radius,
-                                ),
-                                radius = radius,
-                                center = Offset(cx, cy),
-                            )
-                        }
-                        blob(basePrimary, 0.50f, 0.42f, 0.30f, 0.20f, 0.34f, 0.27f, 0.0f, 0.56f, 0.66f)
-                        blob(baseTertiary, 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
-                        blob(baseSecondary, 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
-                        if (e > 0.001f) {
-                            // A soft colour-shifting glow with a hot core under the finger, fading back into the drift on lift.
-                            val mixT = 0.5f + 0.5f * sin(t * 1.3f)
-                            val glow = lerp(basePrimary, baseTertiary, mixT)
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    listOf(lerp(glow, auroraWhite, 0.3f).copy(alpha = 0.6f * e), glow.copy(alpha = 0.22f * e), Color.Transparent),
-                                    center = finger, radius = minDim * 0.34f,
-                                ),
-                                radius = minDim * 0.34f, center = finger,
-                            )
-                        }
+                if (com.bloo.uicommon.PerfOverrides.noAurora) return@drawBehind
+                val t = clock
+                val minDim = size.minDimension
+                val a = appear.value
+                val e = glow.floatValue
+                val finger = glowAt.value
+                // Navigation lean (-1..1) and action pulse (0..1), read in the draw phase; zero under battery saver.
+                val leanX = if (saver) 0f else (reactions?.leanX?.floatValue ?: 0f)
+                val leanY = if (saver) 0f else (reactions?.leanY?.floatValue ?: 0f)
+                val k = if (saver) 0f else kickStep.floatValue
+                // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
+                fun blob(c: Color, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
+                    // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
+                    var cx = size.width * ((bx + ax * sin(t * f1 + ph) + (tilt?.x ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
+                    var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + (tilt?.y ?: 0f) * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
+                    if (e > 0.001f) {
+                        val dx = finger.x - cx
+                        val dy = finger.y - cy
+                        val pull = e * 0.22f * kotlin.math.exp(-kotlin.math.sqrt(dx * dx + dy * dy) / (minDim * 0.9f))
+                        cx += dx * pull
+                        cy += dy * pull
                     }
+                    val radius = minDim * r * (1f + 0.09f * sin(t * 0.55f + ph * 2f)) * explodeSize() * (1f + 0.18f * e) * (1f + 0.22f * k)
+                    val col = c.copy(alpha = (alpha * (1f + 0.5f * e) * explodeAlpha() * a * (1f + 0.35f * k)).coerceIn(0f, 1f))
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(col, col.copy(alpha = col.alpha * 0.55f), Color.Transparent),
+                            center = Offset(cx, cy),
+                            radius = radius,
+                        ),
+                        radius = radius,
+                        center = Offset(cx, cy),
+                    )
                 }
-                drawImage(
-                    small,
-                    dstSize = androidx.compose.ui.unit.IntSize(full.width.toInt(), full.height.toInt()),
-                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
-                )
+                blob(basePrimary, 0.50f, 0.42f, 0.30f, 0.20f, 0.34f, 0.27f, 0.0f, 0.56f, 0.66f)
+                blob(baseTertiary, 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
+                blob(baseSecondary, 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
+                if (e > 0.001f) {
+                    // A soft colour-shifting glow with a hot core under the finger, fading back into the drift on lift.
+                    val mixT = 0.5f + 0.5f * sin(t * 1.3f)
+                    val glow = lerp(basePrimary, baseTertiary, mixT)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            listOf(lerp(glow, auroraWhite, 0.3f).copy(alpha = 0.6f * e), glow.copy(alpha = 0.22f * e), Color.Transparent),
+                            center = finger, radius = minDim * 0.34f,
+                        ),
+                        radius = minDim * 0.34f, center = finger,
+                    )
+                }
             },
     )
 }
@@ -320,22 +301,6 @@ internal fun Modifier.observeUserActivity(activity: AmbientActivity?): Modifier 
             }
         }
     }
-
-/** How much smaller than the screen the aurora is drawn before it is stretched over it (see [AuroraBackground]). */
-private const val AuroraDownscale = 6
-
-/** The aurora's small bitmap and the draw scope that paints it, kept across frames and remade only when the size changes. */
-private class AuroraRaster {
-    val scope = androidx.compose.ui.graphics.drawscope.CanvasDrawScope()
-    private var bitmap: androidx.compose.ui.graphics.ImageBitmap? = null
-
-    fun bitmapFor(full: Size): androidx.compose.ui.graphics.ImageBitmap {
-        val w = (full.width / AuroraDownscale).toInt().coerceAtLeast(1)
-        val h = (full.height / AuroraDownscale).toInt().coerceAtLeast(1)
-        bitmap?.let { if (it.width == w && it.height == h) return it }
-        return androidx.compose.ui.graphics.ImageBitmap(w, h).also { bitmap = it }
-    }
-}
 
 /**
  * Takes the window's background away while composed and puts it back when the last caller leaves: for a backdrop that paints every
