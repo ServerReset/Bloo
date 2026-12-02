@@ -202,6 +202,9 @@ dependencies {
     // androidx.fragment (1.1.0), which Google Play flags as an outdated SDK. Gradle takes the highest version asked for.
     implementation("androidx.fragment:fragment:1.9.1")
     // The phone's own backdrop-blur library (same version), so the watch's glass is the same glass.
+    // Puts the baseline profile (src/main/baseline-prof.txt) in place on the watch: the watch app is sideloaded or installed through
+    // the phone, never with Play's install-time compilation, so without this the profile is inert (see the app module's note).
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("dev.chrisbanes.haze:haze:2.0.0")
     implementation("dev.chrisbanes.haze:haze-blur:2.0.0")
     // .await() for a Play Services Task in a coroutine.

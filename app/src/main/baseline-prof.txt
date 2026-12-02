@@ -9,6 +9,8 @@ HSPLandroidx/compose/material3/**->**(**)**
 HSPLandroidx/lifecycle/**->**(**)**
 HSPLandroidx/datastore/**->**(**)**
 HSPLdev/chrisbanes/haze/**->**(**)**
+HSPLcom/bloo/bluelink/*->**(**)**
+HSPLcom/bloo/bluelink/perf/**->**(**)**
 HSPLcom/bloo/bluelink/ui/**->**(**)**
 HSPLcom/bloo/bluelink/data/**->**(**)**
 HSPLcom/bloo/uicommon/**->**(**)**

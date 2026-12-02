@@ -1,0 +1,21 @@
+# Hand-written baseline profile, as the phone app's: AOT-compile the start-up and first-frame path (composition, layout, draw, the
+# watch's own UI) instead of interpreting it on first launch. Watches have the slowest CPUs Bloo runs on, so this matters most here.
+# Wildcards per the baseline profile rule format (H = hot, S = startup, P = post-startup).
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/wear/compose/**->**(**)**
+HSPLandroidx/lifecycle/**->**(**)**
+HSPLdev/chrisbanes/haze/**->**(**)**
+HSPLcom/bloo/bluelink/wear/**->**(**)**
+HSPLcom/bloo/bluelink/data/**->**(**)**
+HSPLcom/bloo/uicommon/**->**(**)**
+Landroidx/compose/runtime/**;
+Landroidx/compose/ui/**;
+Landroidx/compose/foundation/**;
+Landroidx/compose/animation/**;
+Landroidx/wear/compose/**;
+Ldev/chrisbanes/haze/**;
+Lcom/bloo/bluelink/wear/**;
+Lcom/bloo/uicommon/**;
