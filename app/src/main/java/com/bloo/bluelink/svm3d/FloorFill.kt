@@ -71,7 +71,7 @@ object FloorFill {
         val out = IntArray(total)
         for (k in 0 until total) {
             val a = if (known[k]) max(alpha[k] * 2 - 1, 0f) else 0f
-            val fade = SurroundBuilder.edgeFade(radius[k].toDouble()).toFloat()
+            val fade = SurroundFloor.edgeFade(radius[k].toDouble()).toFloat()
             val p = scene.groundPhoto[k]
             fun ch(photo: Int, paint: Float) = ((photo * a + paint * (1 - a)) * fade).toInt().coerceIn(0, 255)
             out[k] = if (!have[k]) 0 else
