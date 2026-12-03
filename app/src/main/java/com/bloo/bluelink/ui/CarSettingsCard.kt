@@ -133,7 +133,7 @@ internal fun CarSettingsCard(
                         carPresets.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
                     }
                     val startKey = state.defaultClimatePresets[v.vin] ?: "smart"
-                    val pickStart = { key: String -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }
+                    val pickStart: (String) -> Unit = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }
                     // Side by side only while every name fits: a few presets in one row cut each name to a sliver (#18).
                     if (startOptions.size <= 2 && startOptions.all { it.label.length <= 14 }) {
                         MorphSegmented(options = startOptions, selectedKey = startKey, onSelect = pickStart)
