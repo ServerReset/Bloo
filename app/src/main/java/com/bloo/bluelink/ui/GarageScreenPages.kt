@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.collectLatest
 import com.bloo.uicommon.wrapPageToward
 import androidx.compose.foundation.layout.Box
@@ -188,7 +189,10 @@ internal fun CollapsedGaragePager(
             }
             HorizontalPager(
                 state = pager,
-                modifier = Modifier.fillMaxSize().hazeSource(hazeState)
+                // Its own layer always: Haze records the pager into a layer only while some glass reads it, and drawn straight into
+                // the screen instead it cost ~9 ms more draw commands every scroll frame on the owner's Pixel (seen with the search pill's
+                // glass off). The search pill now reads the screen behind it, so nothing may depend on Haze for this.
+                modifier = Modifier.fillMaxSize().graphicsLayer().hazeSource(hazeState)
                     .onSizeChanged { boxWidthPx = it.width },
                 userScrollEnabled = true,
                 pageSize = columnPageSize,
