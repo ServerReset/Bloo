@@ -239,7 +239,9 @@ internal class CentralMap {
             // The pan as the big map draws it (ramped with its opening), not as stored: the opening sets its pan at once and ramps it
             // in, so copying the stored one moved the card a whole step before the big map had moved at all.
             val w = hostPanWeight().coerceIn(0f, 1f)
-            CardView(z, mapState.scale, mapState.panX * w + ox, mapState.panY * w + oy)
+            // The offset to the anchor car fades with the pan: closed, every card is centred on its own car. Kept whole, a car switched
+            // to on the open map showed the car the map had been opened on once it closed.
+            CardView(z, mapState.scale, (mapState.panX + ox) * w, (mapState.panY + oy) * w)
         }
         val follow = { v: CardView -> own.takeZoomOf(v.zoom, v.scale); own.panTo(v.panX, v.panY) }
         // In step before the first frame: seeded only by the effect below, a card scrolled back into view drew one frame at the default

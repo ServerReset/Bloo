@@ -103,8 +103,9 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
             // Strongest at the very top, none at the bar's bottom edge.
             if (frostShown) {
                 // A full blur faded out by a gradient, not a progressive blur: on the owner's Pixel 9 the progressive one cost about 1.7 ms
-                // of GPU every scroll frame for this thin strip, and on a band this short the two read the same.
-                Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - mapAmount.value }.appHazeEffect(haze, fadeMask = StatusStripMask))
+                // of GPU every scroll frame for this thin strip, and on a band this short the two read the same. Cheap (the lower sample
+                // resolution): behind the clock nobody can tell, and it still cost ~2 ms a scroll frame at full resolution.
+                Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - mapAmount.value }.appHazeEffect(haze, cheap = true, fadeMask = StatusStripMask))
             }
             if (evenShown) Box(Modifier.matchParentSize().graphicsLayer { alpha = mapAmount.value }.appHazeEffect(haze))
         }

@@ -91,9 +91,11 @@ internal fun ExpandedCar(
     // The Debug card's effects benchmark runs on the car page centred on screen (the pager can compose a car twice).
     val centred = remember { mutableStateOf(false) }
     val benchContext = androidx.compose.ui.platform.LocalContext.current
+    val benchToasts = LocalToasts.current
     LaunchedEffect(pebblesScroll) {
         snapshotFlow { com.bloo.bluelink.perf.PerfBench.pending && centred.value }.collect { go ->
-            if (go) com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext) {
+            if (!go) return@collect
+            val done = com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext) {
                 // To the next car and back, twice, as a swipe would: the garage animates to each.
                 val n = state.value.vehicles.size
                 if (n > 1) {
@@ -106,6 +108,8 @@ internal fun ExpandedCar(
                     }
                 }
             }
+            // Said on screen too: the run is two minutes of not touching the phone, and its end was easy to miss.
+            done?.let { benchToasts?.show(it, ToastKind.SUCCESS) }
         }
     }
     // The aurora leans as the page scrolls; see ExpandedCar.

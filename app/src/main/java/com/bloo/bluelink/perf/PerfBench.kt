@@ -60,8 +60,8 @@ internal object PerfBench {
      * Runs every pass on [scroll] (the current car's page): each pass scrolls the page down and up, then [swipe] goes to the next car
      * and back twice, each part filed under its own name. Puts every switch back and saves the report. Takes about two minutes.
      */
-    suspend fun run(scroll: ScrollState, context: android.content.Context, swipe: suspend () -> Unit) {
-        if (running) return
+    suspend fun run(scroll: ScrollState, context: android.content.Context, swipe: suspend () -> Unit): String? {
+        if (running) return null
         running = true
         pending = false
         AppLog.log("Effects benchmark: starting (${passes.size} passes, scroll and swipe)")
@@ -89,7 +89,9 @@ internal object PerfBench {
         val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             com.bloo.bluelink.data.saveToDownloads(context, name, PerfMonitor.saveableReport())
         }
-        AppLog.log(if (saved != null) "Effects benchmark: done, saved to Downloads/$name" else "Effects benchmark: done; saving the report failed")
+        val done = if (saved != null) "Benchmark done: saved to Downloads/$name" else "Benchmark done, but saving the report failed"
+        AppLog.log("Effects benchmark: $done")
+        return done
     }
 
     private fun apply(s: Switches) {
