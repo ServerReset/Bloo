@@ -1,5 +1,16 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GapHairline
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import com.bloo.bluelink.data.brand
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -117,14 +128,18 @@ internal fun CarSettingsCard(
                     SecondaryText("Default start")
                     BodySmallText("What Start runs: smart climate or a preset.")
                     val carPresets = state.climatePresets[v.vin].orEmpty()
-                    MorphSegmented(
-                        options = buildList {
-                            add(SegmentOption("smart", "Smart", null))
-                            carPresets.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
-                        },
-                        selectedKey = state.defaultClimatePresets[v.vin] ?: "smart",
-                        onSelect = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) },
-                    )
+                    val startOptions = buildList {
+                        add(SegmentOption("smart", "Smart", null))
+                        carPresets.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
+                    }
+                    val startKey = state.defaultClimatePresets[v.vin] ?: "smart"
+                    val pickStart = { key: String -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }
+                    // Side by side only while every name fits: a few presets in one row cut each name to a sliver (#18).
+                    if (startOptions.size <= 2 && startOptions.all { it.label.length <= 14 }) {
+                        MorphSegmented(options = startOptions, selectedKey = startKey, onSelect = pickStart)
+                    } else {
+                        ChoiceList(startOptions.map { it.key to it.label }, startKey, pickStart)
+                    }
                     // The climate card's smart panel: off leaves its presets and controls (all cars).
                     ToggleRow("Smart climate panel", LocalAppearance.current.showSmartClimate) { vm.setShowSmartClimate(it) }
                 }
@@ -151,5 +166,28 @@ internal fun CarSettingsCard(
             }
         }
       }
+    }
+}
+
+/** A short list of named choices, one picked, each name in full on its own line: for options too many or too long for a segmented row. */
+@Composable
+private fun ChoiceList(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
+        options.forEach { (key, label) ->
+            val on = key == selected
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(SmallShape)
+                    .background(if (on) scheme.primaryContainer else Color.Transparent)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(key) }
+                    .padding(horizontal = GapRow, vertical = GapRow),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = on, onClick = null)
+                Spacer(Modifier.width(GapRow))
+                Text(label, color = if (on) scheme.onPrimaryContainer else scheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
     }
 }

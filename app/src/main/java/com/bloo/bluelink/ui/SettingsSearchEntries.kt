@@ -126,7 +126,10 @@ internal fun buildSettingsSearchEntries(
         // AutoLock's own toggles, one entry each. Not via VehicleToggleSpec: AutoLockConfig lives in SettingsStore's
         // DataStore, not UiState, so there is nothing synchronous to read.
         add("AutoLock · ${v.name}", "autolock automatic lock leave walk away bluetooth disconnect ${v.name}") {
-            AutoLockSearchToggle(v, vm, "Enabled", { it.enabled }, { c, x -> c.copy(enabled = x) })
+            AutoLockSearchToggle(v, vm, "AutoLock for ${v.name}", { it.enabled }, { c, x -> c.copy(enabled = x) }) {
+                if (it.enabled) "On: locks ${v.name} when you walk away from it. Off: never locks it by itself."
+                else "Off: never locks ${v.name} by itself. Set it up in Settings, under ${v.name}, to use it."
+            }
         }
         add("AutoLock grace period · ${v.name}", "autolock grace period seconds wait delay countdown before locking ${v.name} how long before it locks") {
             AutoLockGraceSearchRow(v, vm)
@@ -138,7 +141,10 @@ internal fun buildSettingsSearchEntries(
             }
         }
         add("AutoLock dry run · ${v.name}", "autolock dry run test simulate safety ${v.name}") {
-            AutoLockSearchToggle(v, vm, "Dry run", { it.dryRun }, { c, x -> c.copy(dryRun = x) })
+            AutoLockSearchToggle(v, vm, "Dry run (testing)", { it.dryRun }, { c, x -> c.copy(dryRun = x) }) {
+                "For trying AutoLock out: it goes through everything and tells you when it would have locked ${v.name}, but never " +
+                    "sends the lock. Only matters while AutoLock is on."
+            }
         }
     }
     // The rest of the store: every searchable setting the catalog knows that has no control above,

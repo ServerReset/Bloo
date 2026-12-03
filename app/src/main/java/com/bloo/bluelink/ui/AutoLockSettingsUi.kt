@@ -122,6 +122,21 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
     }
 
     if (showSetup) {
+        // The way out is always here: AutoLock switched on but not fully set up (a permission missing) showed only the setup steps,
+        // with no switch to turn it off (#19). Off and never set up, it says so, rather than leaving the question open.
+        SettingsGroup {
+            if (current.enabled) {
+                ToggleRow(
+                    "AutoLock for ${v.name}",
+                    true,
+                    description = "On, but not fully set up. Turn it off and AutoLock never locks ${v.name} by itself.",
+                    onChange = { update(current.copy(enabled = it)) },
+                )
+            } else {
+                StatusRow("AutoLock for ${v.name}", "Off")
+                BodySmallText("Off until you set it up below; it never locks ${v.name} by itself while off.")
+            }
+        }
         AutoLockSetup(
             carName = v.name,
             bluetoothOk = bluetoothOk,

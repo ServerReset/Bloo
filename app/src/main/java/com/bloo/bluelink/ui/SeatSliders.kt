@@ -98,6 +98,21 @@ private fun SeatSliderRow(seat: SeatSlider) {
             steps = high - low - 1,
             readout = null,
             onValueChange = { seat.onChange(SeatScale.levelOf(it.roundToInt())) },
+            // Coloured by what the seat is doing, filled out from Off (#17): blue only while cooling, red only while heating, nothing
+            // filled when off. A two-way seat's track shades faintly from cool to heat, so each end is plain at a glance.
+            accent = if (seat.level == SeatLevel.OFF) MaterialTheme.colorScheme.outline else seatTint(seat.level),
+            fillFrom = if (low < 0 && high > 0) 0f else null,
+            trackBrush = if (low < 0 && high > 0) {
+                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    listOf(
+                        seatTint(SeatLevel.HIGH_COOL).copy(alpha = 0.22f),
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        seatTint(SeatLevel.HIGH_HEAT).copy(alpha = 0.22f),
+                    ),
+                )
+            } else {
+                null
+            },
         )
         // Which end of the slider is which, under it: a one-way seat shows only its own end.
         Row(Modifier.fillMaxWidth()) {

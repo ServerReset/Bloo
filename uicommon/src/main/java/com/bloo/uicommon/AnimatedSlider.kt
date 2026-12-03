@@ -67,6 +67,13 @@ fun AnimatedSlider(
     dotOnActive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
     dotOnInactive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
     reduceMotion: Boolean = LocalReduceMotion.current,
+    /**
+     * Where the filled part starts, as a value: null fills from the start of the track (the usual slider); a value inside the range
+     * fills between it and the thumb, for a two-sided scale (seat cool ... off ... heat), so the middle reads as nothing at all.
+     */
+    fillFrom: Float? = null,
+    /** Paints the unfilled track instead of [inactiveColor], e.g. a faint cool-to-heat gradient. */
+    inactiveBrush: androidx.compose.ui.graphics.Brush? = null,
     onStepTick: () -> Unit = {},
     onSettle: () -> Unit = {},
     /**
@@ -249,14 +256,22 @@ fun AnimatedSlider(
             val top = cy - th / 2f
             val radius = CornerRadius(th / 2f)
             // Inactive track, drawn only if there's room past the thumb.
-            drawRoundRect(inactiveColor, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
-            if (thumbX > 0f) {
-                clipRect(left = 0f, top = 0f, right = thumbX, bottom = size.height) {
+            if (inactiveBrush != null) {
+                drawRoundRect(inactiveBrush, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
+            } else {
+                drawRoundRect(inactiveColor, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
+            }
+            // The filled stretch: from the track's start, or from [fillFrom] to the thumb on a two-sided scale.
+            val originX = fillFrom?.let { padPx + travel * ((it - valueRange.start) / span).coerceIn(0f, 1f) } ?: 0f
+            val fillLeft = minOf(originX, thumbX)
+            val fillRight = maxOf(originX, thumbX)
+            if (fillRight - fillLeft > 0.5f) {
+                clipRect(left = fillLeft, top = 0f, right = fillRight, bottom = size.height) {
                     drawRoundRect(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            listOf(accent.copy(alpha = 0.82f), accent),
-                            startX = 0f,
-                            endX = thumbX.coerceAtLeast(1f),
+                            if (thumbX >= originX) listOf(accent.copy(alpha = 0.82f), accent) else listOf(accent, accent.copy(alpha = 0.82f)),
+                            startX = fillLeft,
+                            endX = fillRight.coerceAtLeast(fillLeft + 1f),
                         ),
                         topLeft = Offset(0f, top),
                         size = Size(size.width, th),
@@ -276,7 +291,8 @@ fun AnimatedSlider(
                     if (abs(x - thumbX) < halfThumb + 4.dp.toPx()) continue
                     // Near the held thumb the dots swell.
                     val near = (1f - abs(x - thumbX) / (padPx * 4f)).coerceIn(0f, 1f)
-                    drawCircle(if (x <= thumbX) dotOnActive else dotOnInactive, rPx * (1f + 0.7f * near * press), Offset(x, cy))
+                    val onFill = x >= fillLeft && x <= fillRight
+                    drawCircle(if (onFill) dotOnActive else dotOnInactive, rPx * (1f + 0.7f * near * press), Offset(x, cy))
                 }
             }
             // A glow under the thumb while held, then the thumb, narrowing as it is pressed.

@@ -23,11 +23,13 @@ internal fun AutoLockSearchToggle(
     label: String,
     checked: (AutoLockConfig) -> Boolean,
     update: (AutoLockConfig, Boolean) -> AutoLockConfig,
+    /** The line under the switch, saying what it does (a bare "Dry run" in search said nothing, #19). */
+    description: ((AutoLockConfig) -> String)? = null,
 ) {
     var config by remember(v.vin) { mutableStateOf<AutoLockConfig?>(null) }
     LaunchedEffect(v.vin) { config = vm.autoLockConfig(v.vin) }
     val current = config ?: return
-    ToggleRow(label, checked(current)) { value ->
+    ToggleRow(label, checked(current), description = description?.invoke(current)) { value ->
         val updated = update(current, value)
         config = updated
         vm.setAutoLockConfig(v.vin, updated)

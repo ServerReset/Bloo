@@ -41,6 +41,12 @@ fun BlooSlider(
     onValueChange: ((Float) -> Unit)? = null,
     onValueSettled: ((Float) -> Unit)? = null,
     enabled: Boolean = true,
+    /** The fill and thumb colour; null is the theme's. */
+    accent: androidx.compose.ui.graphics.Color? = null,
+    /** See [AnimatedSlider]'s fillFrom: a value the fill grows from, for a two-sided scale. */
+    fillFrom: Float? = null,
+    /** See [AnimatedSlider]'s inactiveBrush. */
+    trackBrush: androidx.compose.ui.graphics.Brush? = null,
 ) {
     val haptics = LocalHaptics.current
     val start = valueRange.start
@@ -84,6 +90,9 @@ fun BlooSlider(
                 onStepTick = { haptics?.ramp(((draft - start) / ((end - start).takeIf { it > 0f } ?: 1f)).coerceIn(0f, 1f)) },
                 onSettle = { haptics?.click(); settle(draft) },
                 enabled = enabled,
+                accent = accent ?: androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                fillFrom = fillFrom,
+                inactiveBrush = trackBrush,
                 // An inert slider wears the same standard disabled treatment as every button.
                 modifier = if (enabled) track else track.inertButtonFrost(true),
             )
