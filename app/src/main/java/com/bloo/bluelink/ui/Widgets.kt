@@ -102,7 +102,9 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
         if (haze != null && canBlurBackdrops() && !com.bloo.uicommon.PerfOverrides.noStatusBlur) {
             // Strongest at the very top, none at the bar's bottom edge.
             if (frostShown) {
-                Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - mapAmount.value }.appHazeEffect(haze, progressive = true, progressiveEnd = 0f))
+                // A full blur faded out by a gradient, not a progressive blur: on the owner's Pixel 9 the progressive one cost about 1.7 ms
+                // of GPU every scroll frame for this thin strip, and on a band this short the two read the same.
+                Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - mapAmount.value }.appHazeEffect(haze, fadeMask = StatusStripMask))
             }
             if (evenShown) Box(Modifier.matchParentSize().graphicsLayer { alpha = mapAmount.value }.appHazeEffect(haze))
         }
@@ -239,3 +241,6 @@ internal val LocalForceExpanded = staticCompositionLocalOf { false }
 internal val LocalPullFraction =
 
     staticCompositionLocalOf<MutableState<Float>> { mutableFloatStateOf(0f) }
+
+/** The status strip's blur fade: strongest at the very top, none at the strip's bottom edge. */
+private val StatusStripMask = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent)

@@ -179,6 +179,11 @@ internal fun Modifier.appHazeEffect(
     cheap: Boolean = false,
     /** With [progressive]: how much blur is left at the far end (0 fades to none); negative uses the standard taper. */
     progressiveEnd: Float = -1f,
+    /**
+     * An alpha mask over the whole blur: one blur pass faded by a gradient, Haze's far cheaper stand-in for [progressive], which
+     * recomputes the blur at every strength along the taper.
+     */
+    fadeMask: androidx.compose.ui.graphics.Brush? = null,
 ): Modifier =
     this.hazeBlur(
         input = HazeInput.Sources(state),
@@ -186,6 +191,7 @@ internal fun Modifier.appHazeEffect(
             // [cheap] for surfaces there are many of: a smaller kernel and no grain pass.
             blurRadius(if (cheap) CardBlurRadius else StandardBlurRadius)
             if (cheap) noiseFactor(0f)
+            if (fadeMask != null) mask(fadeMask)
             if (progressive) {
                 this.progressive(
                     if (progressiveEnd < 0f) StandardBlurProgressive
