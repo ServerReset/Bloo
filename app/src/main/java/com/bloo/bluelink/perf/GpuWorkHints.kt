@@ -49,11 +49,37 @@ internal class GpuWorkHints private constructor(private val session: Performance
         }
     }
 
+    private var lastLoadUpMs = 0L
+
+    /**
+     * Asks for more GPU at once (the session's GPU load-up hint) when a frame ran over its budget with the GPU the larger part: the
+     * reported durations alone took the governor 20 seconds and more to raise the clock (the owner's first benchmark on this build was
+     * slow until then). At most twice a second.
+     */
+    fun nudgeIfLate(totalNs: Long, gpuNs: Long) {
+        if (targetNs <= 0 || totalNs <= targetNs || gpuNs * 2 < targetNs) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastLoadUpMs < LOAD_UP_EVERY_MS) return
+        lastLoadUpMs = now
+        val hint = GPU_LOAD_UP ?: return
+        runCatching { session.sendHint(hint) }
+    }
+
     fun close() {
         runCatching { session.close() }
     }
 
     companion object {
+        private const val LOAD_UP_EVERY_MS = 500L
+
+        /**
+         * The platform's own GPU load-up hint (PerformanceHintManager.Session.GPU_LOAD_UP), read from the platform rather than written
+         * here as a number, so a release without it simply sends nothing.
+         */
+        private val GPU_LOAD_UP: Int? by lazy {
+            runCatching { PerformanceHintManager.Session::class.java.getField("GPU_LOAD_UP").getInt(null) }.getOrNull()
+        }
+
         /**
          * A hint session for this process's main thread and render thread, or null where GPU hints cannot be reported (before Android 15,
          * no hint service, or the render thread not found). Call on the main thread.

@@ -141,11 +141,10 @@ internal object AdaptiveFrameRate {
         }
         val h = hints ?: return
         h.setTarget(budgetNs)
-        h.report(
-            startNs = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP),
-            totalNs = metrics.getMetric(FrameMetrics.TOTAL_DURATION),
-            gpuNs = metrics.getMetric(FrameMetrics.GPU_DURATION),
-        )
+        val totalNs = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
+        val gpuNs = metrics.getMetric(FrameMetrics.GPU_DURATION)
+        h.report(startNs = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP), totalNs = totalNs, gpuNs = gpuNs)
+        h.nudgeIfLate(totalNs, gpuNs)
     }
 
     /** Stops watching (the activity is going away) and drops any rate request with it. */
