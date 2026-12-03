@@ -96,7 +96,8 @@ internal class GpuWorkHints private constructor(private val session: Performance
             val renderThread = renderThreadTid() ?: return null
             val tids = intArrayOf(Process.myTid(), renderThread)
             val session = runCatching { manager.createHintSession(tids, budgetNs) }.getOrNull() ?: return null
-            AppLog.log("GPU hints: reporting frame GPU time to the performance hint service")
+            AppLog.log("GPU hints: reporting frame GPU time to the performance hint service; load-up hint ${if (SEND_HINT != null && GPU_LOAD_UP != null) "available" else "not available"}")
+            PerfMonitor.event("gpu-hints", if (SEND_HINT != null && GPU_LOAD_UP != null) "durations + load-up" else "durations only")
             return GpuWorkHints(session).also { it.targetNs = budgetNs }
         }
 
