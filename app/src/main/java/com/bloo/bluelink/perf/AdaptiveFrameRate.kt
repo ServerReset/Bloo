@@ -73,7 +73,9 @@ internal object AdaptiveFrameRate {
         val main = Handler(Looper.getMainLooper())
         // A recreated activity (a rotation) while the effects are aside: their way back is checked from this thread now.
         if (judge.canRecover) scheduleRecoverCheck(handler)
+        val appContext = activity.applicationContext
         val l = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+            reportGpuHint(appContext, metrics, refresh)
             val totalMs = metrics.getMetric(FrameMetrics.TOTAL_DURATION) / 1_000_000f
             val gpuMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) metrics.getMetric(FrameMetrics.GPU_DURATION) / 1_000_000f else 0f
             val frameMs = maxOf(totalMs, gpuMs)
@@ -124,8 +126,33 @@ internal object AdaptiveFrameRate {
         }, RECOVER_CHECK_MS)
     }
 
+    /** The performance-hint session the frames are reported to (see [GpuWorkHints]); made on the first frame, once a render thread exists. */
+    private var hints: GpuWorkHints? = null
+    private var hintsTried = false
+
+    /** Reports one frame's timings, GPU time included, against the budget the screen runs at now (frame-metrics thread). */
+    private fun reportGpuHint(context: android.content.Context, metrics: FrameMetrics, refresh: Float) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return
+        val budgetNs = (1_000_000_000.0 / (if (capped) CAPPED_HZ else refresh)).toLong()
+        if (!hintsTried) {
+            hintsTried = true
+            hints = GpuWorkHints.create(context, budgetNs)
+        }
+        val h = hints ?: return
+        h.setTarget(budgetNs)
+        h.report(
+            startNs = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP),
+            totalNs = metrics.getMetric(FrameMetrics.TOTAL_DURATION),
+            gpuNs = metrics.getMetric(FrameMetrics.GPU_DURATION),
+        )
+    }
+
     /** Stops watching (the activity is going away) and drops any rate request with it. */
     fun uninstall(activity: Activity) {
+        hints?.close()
+        hints = null
+        hintsTried = false
         listener?.let { runCatching { activity.window.removeOnFrameMetricsAvailableListener(it) } }
         listener = null
         thread?.quitSafely()
