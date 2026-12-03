@@ -27,6 +27,13 @@ internal fun Modifier.appGlassEffect(
     shape: Shape,
     /** Bare glass: no backing and the clearest blur, so only the bending rim and the specular show. */
     clear: Boolean = false,
+    /**
+     * Samples the pixels already drawn behind it (Android 37's native backdrop, enabled in BlooApplication) instead of drawing
+     * [state]'s sources into a layer of its own every frame; [state] is the fallback wherever that is unavailable. Only for glass
+     * whose sources are everything behind it anyway (the search pill), so the look is the same; glass inside a card would also
+     * sample the card.
+     */
+    backdrop: Boolean = false,
 ): Modifier {
     if (shape !is RoundedCornerShape) return this.appHazeEffect(state)
     // A theme-matched backing so a floating element is never a black hole over an empty backdrop. The clarity setting
@@ -40,7 +47,8 @@ internal fun Modifier.appGlassEffect(
     val blur = (18f - 16.5f * clarity).dp
     val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
     // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
-    return this.hazeGlass(input = HazeInput.Sources(state), style = style, performanceMode = HazePerformanceMode.Balanced)
+    val input = if (backdrop) HazeInput.Backdrop(state) else HazeInput.Sources(state)
+    return this.hazeGlass(input = input, style = style, performanceMode = HazePerformanceMode.Balanced)
 }
 
 @OptIn(ExperimentalHazeApi::class)

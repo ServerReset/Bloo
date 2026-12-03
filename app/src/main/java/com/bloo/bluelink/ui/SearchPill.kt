@@ -129,7 +129,9 @@ internal fun SearchPill(
             // blur behind it, so skipping the blur while moving made the control see-through during scrolls.
             // No .clip(pillShape): appGlassEffect's GlassStyle carries the shape and Haze clips to it.
             Box(
-                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape),
+                // Native backdrop where the phone has it: on the owner's Pixel the pill's glass cost about 2 ms a scroll frame drawing the
+                // whole page into its own layer; the pixels behind it on screen are the same page and aurora, read directly.
+                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true),
             )
         }
         Surface(

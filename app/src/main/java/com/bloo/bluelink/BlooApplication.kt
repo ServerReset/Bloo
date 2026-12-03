@@ -76,6 +76,9 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
     override fun onCreate() {
         StartupTrace.mark(StartupLabels.APPLICATION_ON_CREATE_BEGIN)
         super.onCreate()
+        // Before any glass attaches (the flag is read on attach): lets glass marked `backdrop` read the pixels behind it on Android 37
+        // rather than redraw its sources each frame. Experimental in Haze 2.0; any failure falls back to the sources by itself.
+        enablePlatformBackdrop()
         installCrashHandler()
         // The activity log is kept in a file as well as in the panel's buffer, so a long session can be saved in full.
         ActivityLogFile.init(this)
@@ -242,4 +245,10 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
             "(API ${Build.VERSION.SDK_INT}) · Bloo build ${BuildConfig.BUILD_RUN_NUMBER} " +
             "on $branch · $time"
     }
+}
+
+/** Haze's native-backdrop switch (experimental API), set once at process start; see the call in [BlooApplication.onCreate]. */
+@OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
+private fun enablePlatformBackdrop() {
+    dev.chrisbanes.haze.HazeFeatureFlags.isPlatformBackdropEnabled = true
 }
