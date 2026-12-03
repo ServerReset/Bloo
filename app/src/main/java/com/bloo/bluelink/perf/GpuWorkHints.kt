@@ -62,7 +62,8 @@ internal class GpuWorkHints private constructor(private val session: Performance
         if (now - lastLoadUpMs < LOAD_UP_EVERY_MS) return
         lastLoadUpMs = now
         val hint = GPU_LOAD_UP ?: return
-        runCatching { session.sendHint(hint) }
+        val send = SEND_HINT ?: return
+        runCatching { send.invoke(session, hint) }
     }
 
     fun close() {
@@ -76,6 +77,11 @@ internal class GpuWorkHints private constructor(private val session: Performance
          * The platform's own GPU load-up hint (PerformanceHintManager.Session.GPU_LOAD_UP), read from the platform rather than written
          * here as a number, so a release without it simply sends nothing.
          */
+        /** The session's hint call, where the platform exposes it to apps; absent (null), only the durations are reported. */
+        private val SEND_HINT: java.lang.reflect.Method? by lazy {
+            runCatching { PerformanceHintManager.Session::class.java.getMethod("sendHint", Int::class.javaPrimitiveType) }.getOrNull()
+        }
+
         private val GPU_LOAD_UP: Int? by lazy {
             runCatching { PerformanceHintManager.Session::class.java.getField("GPU_LOAD_UP").getInt(null) }.getOrNull()
         }
