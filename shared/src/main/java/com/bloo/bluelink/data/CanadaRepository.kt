@@ -58,9 +58,37 @@ class CanadaRepository(
 
     // --- Commands ------------------------------------------------------------
 
-    override suspend fun lock(v: Vehicle) = withCommandAuth(v) { s, summary, pAuth -> api.lock(s, summary, pAuth) }
+    override suspend fun lock(v: Vehicle) = withCommandAuth(v) { s, summary, pAuth ->
+        api.lock(s, summary, pAuth)?.let { follow(s, summary, pAuth, it, "lock") }
+        Unit
+    }
 
-    override suspend fun unlock(v: Vehicle) = withCommandAuth(v) { s, summary, pAuth -> api.unlock(s, summary, pAuth) }
+    override suspend fun unlock(v: Vehicle) = withCommandAuth(v) { s, summary, pAuth ->
+        api.unlock(s, summary, pAuth)?.let { follow(s, summary, pAuth, it, "unlock") }
+        Unit
+    }
+
+    /**
+     * Follows a door command until the server says it ran ("C") or failed, every 5 s for up to a minute. A failure is thrown, marked
+     * [BlueLinkException.carRefused]; no verdict in time returns quietly and the app checks the car's own status (as for Hyundai US).
+     */
+    private suspend fun follow(s: CanadaSession, summary: CanadaVehicleSummary, pAuth: String, tid: String, verb: String) {
+        repeat(12) {
+            kotlinx.coroutines.delay(5_000L)
+            when (val r = com.bloo.bluelink.suspendRunCatching { api.commandStatus(s, summary, pAuth, tid) }.getOrNull()) {
+                "C" -> { AppLog.log("Door command ($verb): the server says the car did it"); return }
+                null, "P" -> Unit
+                else -> {
+                    AppLog.log("Door command ($verb): the server says the car did NOT do it ($r)")
+                    throw BlueLinkException(
+                        "The car didn't $verb. The server says the command failed; remote lock may not be available on this account.",
+                        carRefused = true,
+                    )
+                }
+            }
+        }
+        AppLog.log("Door command ($verb): no verdict from the server yet; checking the car's status instead")
+    }
 
     override suspend fun startClimate(v: Vehicle, req: ClimateRequest) =
         withCommandAuth(v) { s, summary, pAuth -> api.startClimate(s, summary, pAuth, req) }

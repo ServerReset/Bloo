@@ -222,11 +222,43 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
 
     // --- Commands --------------------------------------------------------------
 
-    suspend fun lock(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String) =
-        pinCommand("drlck", session, v, pAuth)
+    /** Locks the doors; returns the transaction id to follow with [commandStatus], when the server gives one. */
+    suspend fun lock(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String): String? =
+        trackedPinCommand("drlck", session, v, pAuth)
 
-    suspend fun unlock(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String) =
-        pinCommand("drulck", session, v, pAuth)
+    /** Unlocks the doors; returns the transaction id to follow. */
+    suspend fun unlock(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String): String? =
+        trackedPinCommand("drulck", session, v, pAuth)
+
+    /**
+     * What the server says became of a command ([tid] from its answer), as the reference client reads rmtsts: "C" done, "P" still
+     * running, anything else (or an error envelope) failed; null when the answer could not be read.
+     */
+    suspend fun commandStatus(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String, tid: String): String? =
+        withContext(Dispatchers.IO) {
+            val req = Request.Builder().url(apiUrl + "rmtsts").post("{}".toRequestBody(jsonMedia))
+                .commandHeaders(session, v.id, pAuth).header("transactionId", tid).build()
+            client.newCall(req).execute().use { resp ->
+                val root = runCatching { json.parseToJsonElement(resp.body.string()) }.getOrNull() ?: return@use null
+                if (root.path("responseHeader", "responseCode").int() == 1) return@use "F"
+                root.path("result", "transaction", "apiResult").str()
+            }
+        }
+
+    /** [pinCommand], also returning the transaction id from the answer's headers, to follow with [commandStatus]. */
+    internal suspend fun trackedPinCommand(path: String, session: CanadaSession, v: CanadaVehicleSummary, pAuth: String): String? =
+        withContext(Dispatchers.IO) {
+            val body = buildJsonObject { put("pin", session.pin.orEmpty()) }.toString().toRequestBody(jsonMedia)
+            var tid: String? = null
+            val req = Request.Builder().url(apiUrl + path).post(body).commandHeaders(session, v.id, pAuth).build()
+            // The same checks as every call (in-band errors, expired sessions), with the transaction id read on the way.
+            val tracked = client.newBuilder().addNetworkInterceptor { chain ->
+                chain.proceed(chain.request()).also { tid = it.header("transactionId") }
+            }.build()
+            executeJson(tracked, json, req, ::friendly) { root, r, httpCode -> inBandCheck(root, r, httpCode) }
+            AppLog.log("Command $path: taken by the server, ${if (tid != null) "following its transaction" else "no transaction id to follow"}")
+            tid
+        }
 
     suspend fun stopClimate(session: CanadaSession, v: CanadaVehicleSummary, pAuth: String) =
         pinCommand(if (v.isEv) "evc/rfoff" else "rmtstp", session, v, pAuth)
@@ -265,13 +297,15 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
     // --- Plumbing ----------------------------------------------------------
 
     /** Runs [request]: non-2xx and Canada's in-band error codes throw; an expired session surfaces as 401 so the repository re-authenticates. */
-    internal fun call(request: Request): JsonElement = executeJson(client, json, request, ::friendly) { root, req, httpCode ->
-        // A 2xx can still carry an in-band error (per KiaUvoApiCA).
+    internal fun call(request: Request): JsonElement = executeJson(client, json, request, ::friendly) { root, req, httpCode -> inBandCheck(root, req, httpCode) }
+
+    /** A 2xx can still carry an in-band error (per KiaUvoApiCA): thrown, with dead-session codes as 401 so the repository signs in again. */
+    private fun inBandCheck(root: JsonElement, req: Request, httpCode: Int) {
         val respCode = root.path("responseHeader", "responseCode").int()
         if (respCode != null && respCode != 0) {
             val errCode = root.path("error", "errorCode").str()
             // 7110 "OTP required" is not a failure: authUser falls through to the MFA flow.
-            if (errCode == "7110") return@executeJson
+            if (errCode == "7110") return
             val msg = root.path("error", "errorDesc").str()
                 ?: root.path("error", "errorMessage").str()
                 ?: "Canada request failed (${errCode ?: respCode})"
