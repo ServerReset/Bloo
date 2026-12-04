@@ -97,6 +97,8 @@ data class VehicleStatus(
     val smartKeyBatteryWarning: Boolean? = null,
     val fuelLevel: Int? = null,
     val tirePressure: TirePressure? = null,
+    /** Everything the car's answer reported, flattened and readable (see [ReportedFacts]); empty from an older cache. */
+    val reported: Map<String, String> = emptyMap(),
 ) {
     /** True when the embedded location's last-known speed says the car is moving. */
     val isDriving: Boolean get() = (vehicleLocation?.speed?.value ?: 0.0) > 0.0

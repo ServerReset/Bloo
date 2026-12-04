@@ -169,7 +169,8 @@ class KiaUsaApi {
     /** Fetch status via cmm/gvi; EVs also get [chargeTargets] best-effort, so its failure doesn't blank the status. */
     suspend fun status(session: KiaSession, vehicle: KiaVehicleSummary): VehicleStatus? = withContext(Dispatchers.IO) {
         val info = fetchInfo(session, vehicle) ?: return@withContext null
-        val parsed = parseStatus(info)
+        // Everything cmm/gvi sent: the status, and the vehicle details and maintenance asked for alongside it.
+        val parsed = parseStatus(info).copy(reported = ReportedFacts.flatten(info))
         // Charge limits live on a separate endpoint (cmm/gvi omits targetSOC).
         val ev = parsed.evStatus
         if (ev == null) parsed

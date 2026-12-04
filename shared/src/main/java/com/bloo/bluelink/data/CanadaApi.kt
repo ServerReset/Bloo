@@ -205,7 +205,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
             val req = Request.Builder().url(apiUrl + path)
                 .post(ByteArray(0).toRequestBody(null)).vehicleHeaders(session, v.id).build()
             val statusObj = call(req).path("result", "status") as? JsonObject ?: return@withContext null
-            parseStatus(statusObj, v.year)
+            parseStatus(statusObj, v.year).copy(reported = ReportedFacts.flatten(statusObj))
         }
 
     /** Last-known GPS fix; PIN-gated like other Canada commands. */

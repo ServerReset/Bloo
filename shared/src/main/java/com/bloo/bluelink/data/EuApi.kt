@@ -179,7 +179,7 @@ class EuApi(internal val brand: Brand) {
                 call(Request.Builder().url("$base/latest").get().authHeaders(session, v.ccs2).build())
                     .path("resMsg", "state", "Vehicle") as? JsonObject
 
-            if (!refresh) return@withContext readLatest()?.let { parseStatus(it) }
+            if (!refresh) return@withContext readLatest()?.let { parseStatus(it).copy(reported = ReportedFacts.flatten(it)) }
 
             val before = readLatest()
             val beforeDate = before.path("Date").str()
@@ -188,9 +188,9 @@ class EuApi(internal val brand: Brand) {
             repeat(REFRESH_POLLS) {
                 delay(REFRESH_POLL_INTERVAL_MS)
                 val now = readLatest()
-                if (now != null && now.path("Date").str() != beforeDate) return@withContext parseStatus(now)
+                if (now != null && now.path("Date").str() != beforeDate) return@withContext parseStatus(now).copy(reported = ReportedFacts.flatten(now))
             }
-            (before ?: readLatest())?.let { parseStatus(it) }
+            (before ?: readLatest())?.let { parseStatus(it).copy(reported = ReportedFacts.flatten(it)) }
         }
 
     /** Parked GPS via `/location/park` (carstatus doesn't reliably carry one); not rate-limited. */

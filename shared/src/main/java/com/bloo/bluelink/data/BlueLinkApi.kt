@@ -129,7 +129,8 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
                     logChargingPowerFieldsOnce("Blue Link US", ev)
                 }
             }
-            json.decodeFromString(VehicleStatusResponse.serializer(), body).vehicleStatus
+            val raw = runCatching { json.parseToJsonElement(body).jsonObject["vehicleStatus"] as? JsonObject }.getOrNull()
+            json.decodeFromString(VehicleStatusResponse.serializer(), body).vehicleStatus?.copy(reported = ReportedFacts.flatten(raw))
         }
 
     /** Fetch the car's last-known GPS fix via the dedicated (rate-limited) findMyCar endpoint. */
