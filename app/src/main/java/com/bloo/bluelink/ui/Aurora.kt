@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -194,6 +195,14 @@ internal fun AuroraBackground(
             }
         }
     }
+    // Each blob's gradient built once, as a unit circle at the origin: a frame only moves, scales and fades it (draw alpha), instead
+    // of building three new gradient shaders every frame the aurora draws, which it does on every frame of a scroll (it leans with it).
+    val blobBrushes = remember(basePrimary, baseTertiary, baseSecondary) {
+        listOf(basePrimary, baseTertiary, baseSecondary).map { c ->
+            val solid = c.copy(alpha = 1f)
+            Brush.radialGradient(listOf(solid, solid.copy(alpha = 0.55f), Color.Transparent), center = Offset.Zero, radius = 1f)
+        }
+    }
     Box(
         modifier
             .fillMaxSize()
@@ -216,7 +225,7 @@ internal fun AuroraBackground(
                 val leanY = if (saver) 0f else (reactions?.leanY?.floatValue ?: 0f)
                 val k = if (saver) 0f else kickStep.floatValue
                 // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
-                fun blob(c: Color, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
+                fun blob(brush: Brush, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
                     // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
                     var cx = size.width * ((bx + ax * sin(t * f1 + ph) + tiltX * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
                     var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + tiltY * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
@@ -228,20 +237,16 @@ internal fun AuroraBackground(
                         cy += dy * pull
                     }
                     val radius = minDim * r * (1f + 0.09f * sin(t * 0.55f + ph * 2f)) * explodeSize() * (1f + 0.18f * e) * (1f + 0.22f * k)
-                    val col = c.copy(alpha = (alpha * (1f + 0.5f * e) * explodeAlpha() * a * (1f + 0.35f * k)).coerceIn(0f, 1f))
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            listOf(col, col.copy(alpha = col.alpha * 0.55f), Color.Transparent),
-                            center = Offset(cx, cy),
-                            radius = radius,
-                        ),
-                        radius = radius,
-                        center = Offset(cx, cy),
-                    )
+                    val shown = (alpha * (1f + 0.5f * e) * explodeAlpha() * a * (1f + 0.35f * k)).coerceIn(0f, 1f)
+                    if (radius <= 0f || shown <= 0f) return
+                    // The unit gradient, moved to the blob and scaled to its radius.
+                    withTransform({ translate(cx, cy); scale(radius, radius, pivot = Offset.Zero) }) {
+                        drawCircle(brush = brush, radius = 1f, center = Offset.Zero, alpha = shown)
+                    }
                 }
-                blob(basePrimary, 0.50f, 0.42f, 0.30f, 0.20f, 0.34f, 0.27f, 0.0f, 0.56f, 0.66f)
-                blob(baseTertiary, 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
-                blob(baseSecondary, 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
+                blob(blobBrushes[0], 0.50f, 0.42f, 0.30f, 0.20f, 0.34f, 0.27f, 0.0f, 0.56f, 0.66f)
+                blob(blobBrushes[1], 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
+                blob(blobBrushes[2], 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
                 if (e > 0.001f) {
                     // A soft colour-shifting glow with a hot core under the finger, fading back into the drift on lift.
                     val mixT = 0.5f + 0.5f * sin(t * 1.3f)
