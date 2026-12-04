@@ -54,7 +54,6 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.bluelink.BuildConfig
-import com.bloo.uicommon.GapPage
 
 /**
  * Delays an advanced-only card's entrance by `index * STAGGER_STEP_MS` once [advanced] flips true, so
@@ -158,7 +157,8 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
         shape = PanelShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(Modifier.padding(GapPage)) {
+        // The same inset as the cards below it, so their icons and buttons line up down the page.
+        Column(Modifier.padding(GapSection)) {
             // The chip's compactness is handled by MorphButtonLabel.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(

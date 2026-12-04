@@ -136,9 +136,9 @@ internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String
         Modifier.fillMaxWidth().statusBarsPadding().padding(top = HeaderCornerGap, end = HeaderCornerGap),
         contentAlignment = Alignment.TopEnd,
     ) {
-        // Wider with the phone's text size: at a fixed 172dp, large text pushed "Advanced" out of the pill.
+        // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-        GlassSurface(shape = StandardShape, modifier = Modifier.width(172.dp * fontScale + ((fontScale - 1f) * 40f).dp), hazeState = hazeState) {
+        GlassSurface(shape = StandardShape, modifier = Modifier.width(SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp), hazeState = hazeState) {
             MorphSegmented(
                 options = segmentsOf("simple" to "Simple", "advanced" to "Advanced"),
                 selectedKey = settingsMode,
@@ -152,6 +152,9 @@ internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String
         }
     }
 }
+
+/** The Simple/Advanced tab's width at normal text size: the chosen half widens, and the other must still fit "Advanced" with a margin (172dp left none). */
+private val SettingsModeTabWidth = 188.dp
 
 /** The shared gap below the status bar that free-floating header elements align to. */
 internal val HeaderCornerGap = 12.dp
