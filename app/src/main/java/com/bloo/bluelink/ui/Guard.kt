@@ -1,5 +1,13 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.GapSection
+import com.bloo.uicommon.SecondaryTextStyle
+import com.bloo.uicommon.RevealText
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -106,17 +114,57 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             modifier = Modifier.align(Alignment.TopStart).statusBarsPadding(),
         )
 
-        // The app's name and logo, then one button: the lock screen is only a way back in.
+        // The logo, the name and what is going on, then one button: the lock screen is only a way back in. Each part arrives in turn.
+        val reduce = com.bloo.uicommon.LocalReduceMotion.current
+        val enter = remember { List(3) { androidx.compose.animation.core.Animatable(if (reduce) 1f else 0f) } }
+        LaunchedEffect(Unit) {
+            if (!reduce) enter.forEachIndexed { i, a ->
+                launch {
+                    kotlinx.coroutines.delay(i * LOCK_STAGGER_MS)
+                    a.animateTo(1f, com.bloo.uicommon.bounceSpring())
+                }
+            }
+        }
+        fun Modifier.arrive(i: Int) = graphicsLayer {
+            val t = enter[i].value
+            alpha = t.coerceIn(0f, 1f)
+            translationY = (1f - t) * 48.dp.toPx()
+        }
         Column(
             Modifier.align(Alignment.Center).widthIn(max = 420.dp).padding(horizontal = GapHero),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(GapHero),
+            verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
-            LoginHero()
+            LoginHero(Modifier.arrive(0), large = true)
+            RevealText(
+                "Bloo is locked. Use your fingerprint, face or screen lock to open it.",
+                style = SecondaryTextStyle(),
+                color = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.SecondaryText),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.arrive(1),
+            )
+            Spacer(Modifier.height(GapGroup))
             val unlockSource = remember { MutableInteractionSource() }
+            // The button breathes a ring of its own colour while it waits to be pressed.
+            val pulse = if (reduce) null else androidx.compose.animation.core.rememberInfiniteTransition(label = "unlockPulse").animateFloat(
+                initialValue = 0f, targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1800)),
+                label = "unlockPulseT",
+            )
+            val ring = MaterialTheme.colorScheme.primary
             MorphButton(
                 onClick = { vm.promptBiometricUnlock(context) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = ControlHeight),
+                modifier = Modifier.fillMaxWidth().heightIn(min = ControlHeight).arrive(2)
+                    .drawBehind {
+                        val t = pulse?.value ?: return@drawBehind
+                        val grow = 10.dp.toPx() * t
+                        drawRoundRect(
+                            ring.copy(alpha = 0.35f * (1f - t)),
+                            topLeft = androidx.compose.ui.geometry.Offset(-grow, -grow),
+                            size = androidx.compose.ui.geometry.Size(size.width + 2 * grow, size.height + 2 * grow),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2 + grow),
+                        )
+                    },
                 interactionSource = unlockSource,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -142,3 +190,6 @@ internal fun AppViewModel.promptBiometricUnlock(context: android.content.Context
         )
     }
 }
+
+/** The lock screen's parts arrive this far apart (ms): the logo, the line under it, the button. */
+private const val LOCK_STAGGER_MS = 110L

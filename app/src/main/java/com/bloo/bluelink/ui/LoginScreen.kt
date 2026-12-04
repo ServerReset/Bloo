@@ -127,6 +127,8 @@ internal fun LoginScreen(
     val shortScreen = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height.toDp() < 520.dp
     }
+    // A tablet, a foldable open, a desktop window: two columns instead of one tall one.
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 840.dp }
     val context = LocalContext.current
     val focus = LocalFocusManager.current
 
@@ -220,15 +222,9 @@ internal fun LoginScreen(
                     .then(if (shortScreen) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(horizontal = GapSection, vertical = GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(GapGroup),
+                verticalArrangement = if (wide && !shortScreen) Arrangement.Center else Arrangement.spacedBy(GapGroup),
             ) {
-                Column(
-                    Modifier.fillMaxWidth().widthIn(max = 420.dp),
-                    verticalArrangement = Arrangement.spacedBy(GapGroup),
-                ) {
-                    // The app's logo and name, centred: the only decoration on the screen.
-                    LoginHero(modifier = Modifier.fillMaxWidth())
-
+                val regionCard: @Composable () -> Unit = {
                     // Where the account lives, and which brand: two rows of segments.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
@@ -247,7 +243,8 @@ internal fun LoginScreen(
                             )
                         }
                     }
-
+                }
+                val loginCard: @Composable () -> Unit = {
                     // Your login: the fields, the PIN when the brand wants one, the button, and the saved-login shortcut.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
@@ -324,12 +321,14 @@ internal fun LoginScreen(
                             )
                         }
                     }
-
+                }
+                val privacyCard: @Composable () -> Unit = {
                     // The privacy promise, in full, on the screen where the credentials are typed.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         CredentialsPrivacyNote(brand.label, modifier = Modifier.padding(GapGroup))
                     }
-
+                }
+                val quietActions: @Composable () -> Unit = {
                     // The quiet things last, on one row.
                     ActionRow {
                         MorphTextButton(text = "Forgot password?", onClick = { openUrl(context, brand.forgotPasswordUrl) })
@@ -356,6 +355,47 @@ internal fun LoginScreen(
                         )
                     }
                 }
+                if (wide) {
+                    // A large display: the app on the left, the sign-in on the right, side by side and centred.
+                    Row(
+                        Modifier.fillMaxWidth().widthIn(max = 1040.dp),
+                        horizontalArrangement = Arrangement.spacedBy(GapHero),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(GapSection),
+                        ) {
+                            LoginHero(modifier = Modifier.fillMaxWidth(), large = true)
+                            RevealText(
+                                "Your Hyundai, Genesis or Kia, from your phone. Sign in with the account you use in your car brand's own app.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = scheme.onSurfaceVariant,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.widthIn(max = 420.dp),
+                            )
+                            Box(Modifier.widthIn(max = 460.dp)) { privacyCard() }
+                        }
+                        Column(Modifier.weight(1f).widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+                            regionCard()
+                            loginCard()
+                            quietActions()
+                        }
+                    }
+                } else {
+                    Column(
+                        Modifier.fillMaxWidth().widthIn(max = 420.dp),
+                        verticalArrangement = Arrangement.spacedBy(GapGroup),
+                    ) {
+                        // The app's logo and name, centred: the only decoration on the screen.
+                        LoginHero(modifier = Modifier.fillMaxWidth())
+                        regionCard()
+                        loginCard()
+                        privacyCard()
+                        quietActions()
+                    }
+                }
             }
         }
         // The hero wordmark draws under the status bar (no top inset, deliberate); the app-wide
@@ -364,25 +404,17 @@ internal fun LoginScreen(
 }
 
 /**
- * The hero: the app's logo, a plain tile, over the app's name in the classic serif. Nothing animates here, so the screen
- * stays quiet and the form is what the eye lands on.
+ * The hero: the app's own logo in its circle (see [BlooLogo]), springing in and breathing, over the app's name in the classic serif.
+ * [large] for a large display's left column and the lock screen, where it is the whole of one side.
  */
 @Composable
-internal fun LoginHero(modifier: Modifier = Modifier) {
+internal fun LoginHero(modifier: Modifier = Modifier, large: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        Box(
-            Modifier
-                .size(64.dp)
-                .clip(PanelShape)
-                .background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(AppIcons.DirectionsCar, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(com.bloo.uicommon.IconSize.Hero))
-        }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) GapSection else 0.dp)) {
+        BlooLogo(size = if (large) 132.dp else 88.dp)
         RevealText(
             "Bloo",
-            style = MaterialTheme.typography.displaySmall.copy(fontFamily = FontFamily.Serif),
+            style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall).copy(fontFamily = FontFamily.Serif),
             color = scheme.onSurface,
         )
     }
