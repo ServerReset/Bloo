@@ -153,8 +153,8 @@ internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String
     }
 }
 
-/** The Simple/Advanced tab's width at normal text size. */
-private val SettingsModeTabWidth = 172.dp
+/** The Simple/Advanced tab's width at normal text size: both labels with their margins, and room for the chosen one to widen. */
+private val SettingsModeTabWidth = 200.dp
 
 /** The shared gap below the status bar that free-floating header elements align to. */
 internal val HeaderCornerGap = 12.dp
