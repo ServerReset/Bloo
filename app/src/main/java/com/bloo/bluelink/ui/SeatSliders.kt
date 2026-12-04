@@ -91,7 +91,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
             .padding(GapGroup),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RevealText(seat.label, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
+            com.bloo.uicommon.LabelText(seat.label, maxLines = 1, modifier = Modifier.weight(1f))
             RevealText(readout, style = SecondaryTextStyle(), fontWeight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 1)
         }
         Spacer(Modifier.height(GapHairline))

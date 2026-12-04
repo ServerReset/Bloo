@@ -228,10 +228,7 @@ internal fun PrimaryActions(
                 )
             }
             AnimatedSwap(stateText, label = "lockStateText") { text ->
-                RevealText(
-                    text,
-                    style = PrimaryTextStyle(),
-                    fontWeight = FontWeight.Bold,
+                com.bloo.uicommon.TitleText(text,
                     color = stateColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

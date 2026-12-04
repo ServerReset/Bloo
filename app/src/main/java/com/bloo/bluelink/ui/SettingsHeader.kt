@@ -170,7 +170,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
                 )
                 Spacer(Modifier.width(GapGroup))
                 Column(Modifier.weight(1f)) {
-                    RevealText("Bloo", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    com.bloo.uicommon.TitleText("Bloo", maxLines = 1, softWrap = false)
                     RevealMutedText(if (carCount == 0) "No vehicles yet" else "$carCount car${if (carCount == 1) "" else "s"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // Only the GitHub build updates itself. The Play build updates through Play, so it has no updates control here.

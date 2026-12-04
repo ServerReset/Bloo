@@ -269,12 +269,10 @@ private fun ClimateHighlight(label: String, value: String) {
             .padding(horizontal = GapGroup, vertical = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RevealText(
-            label, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold,
+        com.bloo.uicommon.LabelText(label,
             color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1, modifier = Modifier.weight(1f),
         )
-        RevealText(
-            value, style = PrimaryTextStyle(), fontWeight = FontWeight.Bold,
+        com.bloo.uicommon.TitleText(value,
             color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1,
         )
     }

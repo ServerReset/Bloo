@@ -258,7 +258,7 @@ internal fun DebugCardContent(
 @Composable
 private fun LogGuideStep(n: Int, text: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-        RevealText("$n.", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        com.bloo.uicommon.TitleText("$n.", color = MaterialTheme.colorScheme.primary)
         BodySmallText(text, modifier = Modifier.weight(1f))
     }
 }
@@ -353,7 +353,7 @@ private fun CreditRow(entry: CreditEntry) {
             iconSize = 20.dp,
         )
         Column(Modifier.weight(1f)) {
-            RevealText(entry.name, style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            com.bloo.uicommon.TitleText(entry.name, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(2.dp))
             BodySmallText(entry.description)
             Spacer(Modifier.height(GapHairline))

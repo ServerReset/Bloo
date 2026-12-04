@@ -84,7 +84,7 @@ internal fun ChargeLimitPill(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         ButtonIcon(icon)
                         Spacer(Modifier.width(ButtonIconGap))
-                        RevealText(label, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        com.bloo.uicommon.LabelText(label, modifier = Modifier.weight(1f))
                         // Held at the width of "100%", right-aligned, so AC and DC rows line up.
                         Box(Modifier.widthIn(min = widestValue), contentAlignment = Alignment.CenterEnd) {
                             RollingNumber(text = "$limit%", style = valueStyle, fontWeight = FontWeight.Bold)

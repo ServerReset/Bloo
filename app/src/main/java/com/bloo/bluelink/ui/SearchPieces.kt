@@ -85,7 +85,7 @@ private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appea
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         RevealText(readout.pctText, style = androidx.compose.material3.MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-            readout.rangeText?.let { RevealText(it, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold) }
+            readout.rangeText?.let { com.bloo.uicommon.LabelText(it) }
             MutedText(readout.statusLine)
         }
     }

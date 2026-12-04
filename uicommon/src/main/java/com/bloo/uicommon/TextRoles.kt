@@ -74,3 +74,25 @@ fun PrimaryText(
 /** The SECONDARY role as text: what a line is about. Same as [BodySmallText]. */
 @Composable
 fun SecondaryText(text: String, modifier: Modifier = Modifier) = RevealText(text, style = SecondaryTextStyle(), modifier = modifier, color = secondaryTextColor())
+
+/** A TITLE: what a card, a row or an entry is called, in the primary size, bold. The one way to set one. */
+@Composable
+fun TitleText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip,
+) = RevealText(text, modifier, color = color, fontWeight = FontWeight.Bold, overflow = overflow, softWrap = softWrap, maxLines = maxLines, style = PrimaryTextStyle())
+
+/** A LABEL: the name of a control or a figure beside its value, in the primary size, semi-bold, a step quieter than a title. */
+@Composable
+fun LabelText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip,
+) = RevealText(text, modifier, color = color, fontWeight = FontWeight.SemiBold, overflow = overflow, softWrap = softWrap, maxLines = maxLines, style = PrimaryTextStyle())

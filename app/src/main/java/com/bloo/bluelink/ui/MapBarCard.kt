@@ -213,7 +213,7 @@ internal fun MapBarCard(
                     item.details.forEach { (label, value) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SecondaryText(label, modifier = Modifier.weight(1f))
-                            RevealText(value, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            com.bloo.uicommon.LabelText(value, maxLines = 1)
                         }
                     }
                 }

@@ -107,7 +107,7 @@ internal fun WeatherBlock(
 private fun WeatherLocationHeading(title: String, subtitle: String?, weather: Weather) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
         WeatherGlyph(weather.condition, weather.isDay, 16.dp, describe = false)
-        RevealText(title, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold)
+        com.bloo.uicommon.LabelText(title)
         if (!subtitle.isNullOrBlank()) {
             RevealText(subtitle, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -130,7 +130,7 @@ private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
             )
-            RevealText(weather.condition.label, style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold)
+            com.bloo.uicommon.LabelText(weather.condition.label)
         }
     }
 }
@@ -180,10 +180,7 @@ private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifi
         RevealText(label, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         WeatherGlyph(hour.condition, true, 22.dp)
         // Bare degrees on one line, as the week rows show them: "39°F" broke the unit onto its own line in the cell.
-        RevealText(
-            weatherDegrees(hour.tempC, fahrenheit),
-            style = PrimaryTextStyle(),
-            fontWeight = FontWeight.SemiBold,
+        com.bloo.uicommon.LabelText(weatherDegrees(hour.tempC, fahrenheit),
             maxLines = 1,
         )
         RevealText(

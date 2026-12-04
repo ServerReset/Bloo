@@ -67,10 +67,7 @@ internal fun WheelGrid(wheels: List<DiagRow>, modifier: Modifier = Modifier) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        RevealText(
-                            wheel.value,
-                            style = PrimaryTextStyle(),
-                            fontWeight = FontWeight.SemiBold,
+                        com.bloo.uicommon.LabelText(wheel.value,
                             color = if (wheel.value == "OK") MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                             maxLines = 1,
                         )

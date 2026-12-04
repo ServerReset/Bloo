@@ -167,7 +167,7 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
                         .padding(horizontal = GapGroup),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RevealText("Privacy policy", style = PrimaryTextStyle(), fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                    com.bloo.uicommon.LabelText("Privacy policy", color = scheme.onSurface)
                 }
                 // The actions float at the bottom edge in a frosted pill, above the navigation bar.
                 GlassSurface(

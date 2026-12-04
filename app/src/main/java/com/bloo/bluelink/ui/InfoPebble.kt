@@ -192,10 +192,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     @Composable
     fun group(title: String, content: @Composable () -> Unit) {
         // A quiet subheading: the group of links is already under "<brand> owners".
-        RevealText(
-            title,
-            style = PrimaryTextStyle(),
-            fontWeight = FontWeight.SemiBold,
+        com.bloo.uicommon.LabelText(title,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, lineSpacing = GapRow) {
