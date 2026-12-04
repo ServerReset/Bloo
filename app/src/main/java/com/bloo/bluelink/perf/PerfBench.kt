@@ -87,7 +87,9 @@ internal object PerfBench {
         }
         val name = "bloo-benchmark-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date()) + ".txt"
         val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            com.bloo.bluelink.data.saveToDownloads(context, name, PerfMonitor.saveableReport())
+            // Private details taken out, as every report the app saves (see LogRedactor): this file gets posted on GitHub.
+            val text = com.bloo.bluelink.data.LogRedactor.redact(PerfMonitor.saveableReport(), com.bloo.bluelink.data.LogRedactor.privateTerms(context))
+            com.bloo.bluelink.data.saveToDownloads(context, name, text)
         }
         val done = if (saved != null) "Benchmark done: saved to Downloads/$name" else "Benchmark done, but saving the report failed"
         AppLog.log("Effects benchmark: $done")
