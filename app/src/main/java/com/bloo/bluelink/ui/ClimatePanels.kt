@@ -190,7 +190,7 @@ internal fun SmartClimateSection(
             onSettle = { haptics?.click() },
             enabled = enabled,
         )
-        // The start and the reasons' toggle share one row, the start taking the width; the reasons, one per line, fold open below.
+        // The start and the reasons' toggle share one row; the reasons, one per line, fold open below.
         var showWhy by remember { mutableStateOf(false) }
         val reasons = plan.reasons.joinToString("\n").takeIf { it.isNotBlank() }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.CenterVertically) {

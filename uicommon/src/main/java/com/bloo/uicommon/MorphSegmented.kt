@@ -298,7 +298,8 @@ fun MorphSegmented(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                // A margin each side that counts toward the width a squeezed segment keeps, so its label never touches the edge.
+                Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     opt.icon?.let { icon ->
                         Image(
                             painter = rememberVectorPainter(icon), contentDescription = null,

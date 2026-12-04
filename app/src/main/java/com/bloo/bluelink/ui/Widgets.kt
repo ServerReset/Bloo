@@ -153,8 +153,8 @@ internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String
     }
 }
 
-/** The Simple/Advanced tab's width at normal text size: the chosen half widens, and the other must still fit "Advanced" with a margin (172dp left none). */
-private val SettingsModeTabWidth = 188.dp
+/** The Simple/Advanced tab's width at normal text size. */
+private val SettingsModeTabWidth = 172.dp
 
 /** The shared gap below the status bar that free-floating header elements align to. */
 internal val HeaderCornerGap = 12.dp
