@@ -52,7 +52,26 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
     // --- Headers -----------------------------------------------------------
 
     /** Headers every call needs, authenticated or not. */
-    internal fun Request.Builder.apiHeaders(deviceId: String): Request.Builder = this
+    internal fun Request.Builder.apiHeaders(deviceId: String): Request.Builder =
+        if (brand == Brand.GENESIS_CA) genesisAppHeaders(deviceId) else portalHeaders(deviceId)
+
+    /**
+     * Genesis Canada signs in as its phone app does (the reference client's Genesis profile): the app's user agent, "from: SPA",
+     * brand G and Genesis's own client keys, not the web portal's shape the other two brands use.
+     */
+    private fun Request.Builder.genesisAppHeaders(deviceId: String): Request.Builder = this
+        .header("Content-Type", "application/json;charset=UTF-8")
+        .header("User-Agent", "okhttp/4.12.0")
+        .header("from", "SPA")
+        .header("brand", "G")
+        .header("offset", gmtOffsetHours())
+        .header("language", "0")
+        .header("client_id", clientId)
+        .header("client_secret", clientSecret)
+        .header("Deviceid", Base64.getEncoder().encodeToString(deviceId.toByteArray(Charsets.UTF_8)))
+
+    /** The web portal's headers, which Hyundai and Kia Canada sign in with. */
+    private fun Request.Builder.portalHeaders(deviceId: String): Request.Builder = this
         .header("Content-Type", "application/json;charset=UTF-8")
         .header("Accept", "application/json, text/plain, */*")
         .header("Accept-Language", "en-CA,en-US;q=0.8,en;q=0.5,fr;q=0.3")

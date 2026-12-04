@@ -54,8 +54,9 @@ enum class Brand(
         code = "GCA",
         baseUrl = "https://genesisconnect.ca/tods/api",
         host = "genesisconnect.ca",
-        clientId = "HATAHSPACA0232141ED9722C67715A0B",
-        clientSecret = "CLISCR01AHSPA",
+        // Genesis's own app keys, as the Genesis CA app and the reference client send them (see CanadaApi.apiHeaders).
+        clientId = "HATAGSPACA0232141ED9722C67715A0B",
+        clientSecret = "CLISCR01AGSPA",
         label = "Genesis (Canada)",
     ),
     KIA_CA(
