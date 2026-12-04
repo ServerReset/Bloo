@@ -30,6 +30,10 @@ internal object ShadowTiles {
 
     private val draw = Paint(Paint.FILTER_BITMAP_FLAG)
 
+    // Reused by every draw (drawing is on the main thread only), so a shadow allocates nothing per frame.
+    private val src = Rect()
+    private val dst = RectF()
+
     /**
      * The tile for a [radius]-cornered shape [height] tall, or null when a plain blurred draw is better (no blur, or a shape too small
      * for the pieces to meet).
@@ -70,8 +74,6 @@ internal object ShadowTiles {
         val t = top - p
         val r = right + p
         val btm = bottom + p
-        val src = Rect()
-        val dst = RectF()
         fun piece(sl: Int, st: Int, sr: Int, sb: Int, dl: Float, dt: Float, dr: Float, db: Float) {
             if (dr <= dl || db <= dt) return
             src.set(sl, st, sr, sb)
