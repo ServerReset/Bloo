@@ -64,6 +64,8 @@ data class ControlVehicle(
     val year: Int? = null,
     val ccs2: Int = 0,
     val key: String = "",
+    /** The odometer as the account lists it (Kia US: the car summary's mileage), or null where the account sends none. */
+    val odometer: String? = null,
 ) : AccountVehicle
 
 typealias CanadaVehicleSummary = ControlVehicle

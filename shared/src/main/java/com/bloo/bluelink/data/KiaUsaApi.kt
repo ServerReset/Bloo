@@ -148,6 +148,9 @@ class KiaUsaApi {
             val o = e.obj() ?: return@mapNotNull null
             val id = o["vehicleIdentifier"]?.str() ?: return@mapNotNull null
             logAccountCar(o)
+            // The odometer: Kia lists it as the summary's mileage (it was never read, so Kia drivers saw no odometer at all).
+            val mileage = (o["mileage"] ?: o["odometer"])?.str()?.takeIf { it.isNotBlank() && it != "0" }
+            AppLog.log("Kia car summary: mileage ${if (mileage != null) "found" else "not sent"}")
             KiaVehicleSummary(
                 id = id,
                 name = vehicleDisplayName(o["nickName"]?.str(), o["modelName"]?.str(), id),
@@ -156,6 +159,7 @@ class KiaUsaApi {
                 isEv = o["fuelType"]?.int() == 4,
                 colour = paintOf(o).colour,
                 trim = paintOf(o).trim,
+                odometer = mileage,
             )
         }
     }

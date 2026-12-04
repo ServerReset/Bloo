@@ -96,6 +96,7 @@ class KiaRepository(
         isEv = isEv,
         colour = colour,
         trim = trim,
+        odometer = odometer,
     )
 
     override fun SessionStore.Session.toSession() =
