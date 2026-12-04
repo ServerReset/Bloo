@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.ScrollState
@@ -87,8 +90,51 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val fadePx = with(density) { 48.dp.toPx() }
     val maxBlurPx = with(density) { 4.dp.toPx() }
+    val screenH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
     // The device's capability here; the pause while the garage moves is read in the layer, so a swipe does not recompose every row.
     val blurOk = blurCapable() && !com.bloo.uicommon.PerfOverrides.noEdgeBlur
+
+    /** How far into an edge the row is, 0..1, and which edge (true for the top). */
+    fun edgeT(): Pair<Float, Boolean> {
+        val vp = edge.viewportPx.value.toFloat()
+        val scroll = edge.scroll
+        if (vp <= 0f || h <= 0f) return 0f to true
+        val top = y - edge.windowTop.value
+        val bottom = top + h
+        val topGate = (scroll.value / fadePx).coerceIn(0f, 1f)
+        val bottomGate = ((scroll.maxValue - scroll.value) / fadePx).coerceIn(0f, 1f)
+        // A row bends only as its trailing edge slides off the top or its leading edge enters at the
+        // bottom, so a tall block stays crisp until it is almost gone, not for its whole length.
+        val intoTop = ((fadePx - bottom) / fadePx).coerceIn(0f, 1f) * topGate
+        val intoBottom = ((top - (vp - fadePx)) / fadePx).coerceIn(0f, 1f) * bottomGate
+        return maxOf(intoTop, intoBottom) to (intoTop >= intoBottom)
+    }
+
+    /** The blur radius at [t], rounded to quarter pixels so a slow scroll does not build a new effect each frame. */
+    fun blurAt(t: Float): Float = if (blurOk && t > 0.03f) kotlin.math.round(maxBlurPx * t * 4f) / 4f else 0f
+
+    /** Whether the row reaches past the screen (a tall card): its blur is then drawn for the part on screen only. */
+    fun reachesOffScreen(): Boolean = h > 0f && (y < -0.5f || y + h > screenH + 0.5f)
+
+    // A tall card under an edge shows only a strip, yet blurring it as a whole drew the whole card offscreen every frame (the emulator's
+    // render-thread markers: 1016 x 2177 several times a frame, during swipes too). Blurring just the part on screen, with room for the
+    // blur to reach past its ends, gives the same pixels. Null unless a blur is drawn for a row that reaches off screen, so a row away from
+    // the edges is not redrawn as the page scrolls.
+    val band = remember {
+        androidx.compose.runtime.derivedStateOf {
+            val r = blurAt(edgeT().first)
+            if (r <= 0f || !reachesOffScreen()) {
+                null
+            } else {
+                val pad = r * 3f
+                val visTop = (-y).coerceAtLeast(0f)
+                val visBottom = (screenH - y).coerceAtMost(h)
+                floatArrayOf(r, (visTop - pad).coerceAtLeast(0f), (visBottom + pad).coerceAtMost(h))
+            }
+        }
+    }
+    val whole = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val strip = androidx.compose.ui.graphics.rememberGraphicsLayer()
     return this
         .onGloballyPositioned {
             // Not while the car pager is swiping: the page's window position moves with the swipe, and every
@@ -96,18 +142,7 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
             if (pagerIdle?.value != false) { y = it.positionInWindow().y; h = it.size.height.toFloat() }
         }
         .graphicsLayer {
-            val vp = edge.viewportPx.value.toFloat()
-            val scroll = edge.scroll
-            if (vp <= 0f || h <= 0f) return@graphicsLayer
-            val top = y - edge.windowTop.value
-            val bottom = top + h
-            val topGate = (scroll.value / fadePx).coerceIn(0f, 1f)
-            val bottomGate = ((scroll.maxValue - scroll.value) / fadePx).coerceIn(0f, 1f)
-            // A row bends only as its trailing edge slides off the top or its leading edge enters at the
-            // bottom, so a tall block stays crisp until it is almost gone, not for its whole length.
-            val intoTop = ((fadePx - bottom) / fadePx).coerceIn(0f, 1f) * topGate
-            val intoBottom = ((top - (vp - fadePx)) / fadePx).coerceIn(0f, 1f) * bottomGate
-            val t = maxOf(intoTop, intoBottom)
+            val (t, fromTop) = edgeT()
             alpha = 1f - 0.55f * t
             // The fade modulates each draw rather than going through an offscreen copy of the row: a tall card spends a scroll crossing
             // an edge, and as an alpha layer it was redrawn offscreen at full size every frame (the owner's Pixel trace, and the
@@ -117,12 +152,24 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
             // little, so it reads as curving away like glass, not as being cropped or just going out of focus.
             scaleY = 1f - 0.22f * t
             scaleX = 1f - 0.07f * t
-            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, if (intoTop >= intoBottom) 0f else 1f)
-            renderEffect = if (blurOk && t > 0.03f) {
-                // Rounded to quarter pixels, so a slow scroll does not build a new blur effect on every frame for a change no one sees.
-                softBlur(kotlin.math.round(maxBlurPx * t * 4f) / 4f)
-            } else {
-                null
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, if (fromTop) 0f else 1f)
+            // A row wholly on screen blurs as a whole, as it always has; a tall one's blur is drawn below, for its strip on screen.
+            val r = blurAt(t)
+            renderEffect = if (r > 0f && !reachesOffScreen()) softBlur(r) else null
+        }
+        .drawWithContent {
+            val b = band.value
+            if (b == null) {
+                drawContent()
+                return@drawWithContent
             }
+            val top = b[1]
+            val stripH = (b[2] - top).toInt().coerceAtLeast(1)
+            whole.record { this@drawWithContent.drawContent() }
+            strip.renderEffect = softBlur(b[0])
+            strip.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt().coerceAtLeast(1), stripH)) {
+                translate(0f, -top) { drawLayer(whole) }
+            }
+            translate(0f, top) { drawLayer(strip) }
         }
 }
