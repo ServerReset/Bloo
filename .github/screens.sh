@@ -224,11 +224,28 @@ savelayers() {
   scroll_down; scroll_up
   wait $tp
   grep -o "alpha caused saveLayer [0-9]*x[0-9]*" "/tmp/atrace-$1.txt" | sort | uniq -c | sort -rn | head -12
+  # Every other offscreen kind the render thread names (render effects, layer updates, clip layers), by name with sizes folded.
+  grep -o "tracing_mark_write: B|[0-9]*|[A-Za-z ]*\(saveLayer\|Layer\|RenderEffect\|offscreen\)[A-Za-z ]*" "/tmp/atrace-$1.txt" \
+    | sed 's/.*|//' | grep -v "alpha caused" | sort | uniq -c | sort -rn | head -10
   echo "frames: $(grep -c 'DrawFrames' "/tmp/atrace-$1.txt")"
+}
+# The same census over two swipes to the next car and back.
+swipelayers() {
+  echo "=====SAVELAYERS swipe-$1"
+  ( adb shell atrace -t 8 -b 8192 gfx view > "/tmp/atrace-swipe-$1.txt" 2>/dev/null ) &
+  local tp=$!
+  sleep 1
+  next_car; prev_car
+  wait $tp
+  grep -o "alpha caused saveLayer [0-9]*x[0-9]*" "/tmp/atrace-swipe-$1.txt" | sort | uniq -c | sort -rn | head -10
+  grep -o "tracing_mark_write: B|[0-9]*|[A-Za-z ]*\(saveLayer\|Layer\|RenderEffect\|offscreen\)[A-Za-z ]*" "/tmp/atrace-swipe-$1.txt" \
+    | sed 's/.*|//' | grep -v "alpha caused" | sort | uniq -c | sort -rn | head -10
+  echo "frames: $(grep -c 'DrawFrames' "/tmp/atrace-swipe-$1.txt")"
 }
 savelayers allon
 fixture noblur; sleep 2; savelayers noblur; fixture blur; sleep 2
 fixture nofx; sleep 2; savelayers nofx; fixture allon; sleep 2
+swipelayers allon
 
 front second-car; next_car
 shot 03-second-car-dark
