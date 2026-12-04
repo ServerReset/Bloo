@@ -118,7 +118,7 @@ jobs:
     timeout-minutes: 75
     env:
       # The commit before the map engine was rebuilt, so the map timings compare the new engine with the old.
-      BASE_SHA: 814c2dae
+      BASE_SHA: 0d53de3d
     steps:
       - name: Checkout
         uses: actions/checkout@v4
