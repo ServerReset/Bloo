@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.FontChoice
 import com.bloo.bluelink.data.AlertKeys
 import com.bloo.bluelink.data.PrefKeys
@@ -95,9 +96,11 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
         phrases = "change the accent colour make the app green use a different color",
     ) { a, _, _, vm ->
         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-            ColorPalette.entries.forEach { palette ->
-                ChoiceRow(palette.label, a.colorPalette == palette) { vm.setColorPalette(palette) }
-            }
+            ChoicePicker(
+                options = ColorPalette.entries.map { SegmentOption(it.name, it.label, null) },
+                selectedKey = a.colorPalette.name,
+                onSelect = { key -> vm.setColorPalette(ColorPalette.valueOf(key)) },
+            )
         }
     },
     SettingSpec(
@@ -105,9 +108,11 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
         phrases = "change the font easier to read dyslexia friendly",
     ) { a, _, _, vm ->
         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-            FontChoice.entries.forEach { choice ->
-                ChoiceRow(choice.label, a.fontChoice == choice) { vm.persist { setFontChoice(choice) } }
-            }
+            ChoicePicker(
+                options = FontChoice.entries.map { SegmentOption(it.name, it.label, null) },
+                selectedKey = a.fontChoice.name,
+                onSelect = { key -> vm.persist { setFontChoice(FontChoice.valueOf(key)) } },
+            )
         }
     },
 )

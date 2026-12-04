@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SegmentOption
 import com.bloo.uicommon.ExpressiveButtonGroup
 import com.bloo.uicommon.MorphIconButton
 import androidx.compose.foundation.layout.Arrangement
@@ -103,10 +104,11 @@ private fun CustomPaletteControl(appearance: SettingsStore.Appearance, vm: AppVi
         if (appearance.customPalettes.isEmpty()) {
             BodySmallText("No custom palettes yet.")
         } else {
-            ChoiceRow("Built-in palette", appearance.activeCustomPaletteId == null) { vm.setActiveCustomPaletteId(null) }
-            appearance.customPalettes.forEach { p ->
-                ChoiceRow(p.name, appearance.activeCustomPaletteId == p.id) { vm.setActiveCustomPaletteId(p.id) }
-            }
+            ChoicePicker(
+                options = listOf(SegmentOption("", "Built-in palette", null)) + appearance.customPalettes.map { SegmentOption(it.id, it.name, null) },
+                selectedKey = appearance.activeCustomPaletteId.orEmpty(),
+                onSelect = { key -> vm.setActiveCustomPaletteId(key.ifEmpty { null }) },
+            )
         }
     }
 }
@@ -115,11 +117,12 @@ private fun CustomPaletteControl(appearance: SettingsStore.Appearance, vm: AppVi
 private fun PinnedPebbleControl(v: Vehicle, state: UiState, vm: AppViewModel) {
     val pinned = state.hotspotSections[v.vin]
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        ChoiceRow("None", pinned == null) { pinned?.let { vm.setHotspot(v, it) } }
-        pinnablePebbles(v, state).forEach { section ->
-            // setHotspot toggles, so choosing the pebble that is already pinned must do nothing.
-            ChoiceRow(sectionLabel(section), pinned == section) { if (pinned != section) vm.setHotspot(v, section) }
-        }
+        ChoicePicker(
+            options = listOf(SegmentOption("", "None", null)) + pinnablePebbles(v, state).map { SegmentOption(it, sectionLabel(it), null) },
+            selectedKey = pinned.orEmpty(),
+            // setHotspot toggles: "None" unpins the pinned pebble, and a pebble is pinned only when it is not already.
+            onSelect = { key -> if (key.isEmpty()) pinned?.let { vm.setHotspot(v, it) } else if (pinned != key) vm.setHotspot(v, key) },
+        )
     }
 }
 

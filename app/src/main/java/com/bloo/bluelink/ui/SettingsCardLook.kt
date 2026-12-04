@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.FontChoice
 import com.bloo.uicommon.MorphIconButton
 import androidx.compose.foundation.layout.Arrangement
@@ -88,9 +89,11 @@ private fun displayStatus(appearance: SettingsStore.Appearance): String = listOf
 @Composable
 private fun FontGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     SettingsGroup("Font") {
-        FontChoice.entries.forEach { choice ->
-            ChoiceRow(choice.label, appearance.fontChoice == choice) { vm.persist { setFontChoice(choice) } }
-        }
+        ChoicePicker(
+            options = FontChoice.entries.map { SegmentOption(it.name, it.label, null) },
+            selectedKey = appearance.fontChoice.name,
+            onSelect = { key -> vm.persist { setFontChoice(FontChoice.valueOf(key)) } },
+        )
         ToggleRow(
             "Classic headings",
             appearance.classicHeadings,

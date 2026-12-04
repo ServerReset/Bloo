@@ -134,12 +134,8 @@ internal fun CarSettingsCard(
                     }
                     val startKey = state.defaultClimatePresets[v.vin] ?: "smart"
                     val pickStart: (String) -> Unit = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }
-                    // Side by side only while every name fits: a few presets in one row cut each name to a sliver (#18).
-                    if (startOptions.size <= 2 && startOptions.all { it.label.length <= 14 }) {
-                        MorphSegmented(options = startOptions, selectedKey = startKey, onSelect = pickStart)
-                    } else {
-                        ChoiceList(startOptions.map { it.key to it.label }, startKey, pickStart)
-                    }
+                    // Side by side while every name fits, a list once they would not (#18): the picker decides.
+                    ChoicePicker(options = startOptions, selectedKey = startKey, onSelect = pickStart)
                     // The climate card's smart panel: off leaves its presets and controls (all cars).
                     ToggleRow("Smart climate panel", LocalAppearance.current.showSmartClimate) { vm.setShowSmartClimate(it) }
                 }
@@ -169,25 +165,3 @@ internal fun CarSettingsCard(
     }
 }
 
-/** A short list of named choices, one picked, each name in full on its own line: for options too many or too long for a segmented row. */
-@Composable
-private fun ChoiceList(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
-        options.forEach { (key, label) ->
-            val on = key == selected
-            Row(
-                Modifier.fillMaxWidth()
-                    .clip(SmallShape)
-                    .background(if (on) scheme.primaryContainer else Color.Transparent)
-                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onSelect(key) }
-                    .padding(horizontal = GapRow, vertical = GapRow),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = on, onClick = null)
-                Spacer(Modifier.width(GapRow))
-                Text(label, color = if (on) scheme.onPrimaryContainer else scheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-    }
-}

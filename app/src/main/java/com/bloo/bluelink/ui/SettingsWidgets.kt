@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GapHairline
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -72,11 +73,7 @@ import com.bloo.uicommon.content
 /** One option in a [MorphSegmented] control; re-exported from :uicommon. */
 typealias SegmentOption = SegmentOption
 
-/**
- * A full-width segmented selector: a tonal track whose active segment fills with the primary
- * accent. Thin wrapper over [MorphSegmented] supplying M3 colours, label
- * typography and haptics.
- */
+/** Any picker in the app: see [ChoicePicker], which this is. */
 @Composable
 fun MorphSegmented(
     options: List<SegmentOption>,
@@ -85,6 +82,66 @@ fun MorphSegmented(
     modifier: Modifier = Modifier,
     containerColor: Color? = null,
     trackHeight: Dp? = null,
+) = ChoicePicker(options, selectedKey, onSelect, modifier, containerColor, trackHeight)
+
+/**
+ * The app's ONE "pick one of these": a segmented slider while every option fits across it in full, and a vertical list (each option a
+ * full-width row with a check) once they would not: too many options, labels too long for the width, or large text. Decided from the
+ * labels as they will be drawn and the room there is, so the same picker is a slider on a tablet and a list on a narrow phone, and
+ * never squeezes a label to a sliver.
+ */
+@Composable
+fun ChoicePicker(
+    options: List<SegmentOption>,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color? = null,
+    trackHeight: Dp? = null,
+) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val style = ButtonLabelStyle
+        val room = constraints.maxWidth
+        val fits = remember(options, room, style, density) {
+            if (options.size > PICKER_MAX_SEGMENTS) return@remember false
+            with(density) {
+                // Each segment needs its label (semi-bold, as when chosen), its icon, and the margin either side; the track adds its
+                // padding and the gaps between segments. Kept a little short of the room, so a fit is a comfortable one.
+                val each = options.sumOf { o ->
+                    val label = measurer.measure(o.label, style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)).size.width
+                    val icon = if (o.icon != null) (16.dp + 6.dp).roundToPx() else 0
+                    label + icon + (2 * 10.dp).roundToPx()
+                }
+                val chrome = (2 * 4.dp).roundToPx() + (options.size - 1) * 4.dp.roundToPx()
+                each + chrome <= room * PICKER_FILL
+            }
+        }
+        if (fits) SegmentedTrack(options, selectedKey, onSelect, containerColor, trackHeight)
+        else {
+            Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
+                options.forEach { o -> ListButton(title = o.label, onClick = { if (o.key != selectedKey) onSelect(o.key) }, icon = o.icon, active = o.key == selectedKey, showCheck = true) }
+            }
+        }
+    }
+}
+
+/** More options than this never go side by side: past five, even short labels make a slider hard to hit. */
+private const val PICKER_MAX_SEGMENTS = 5
+
+/** How much of the width the labels may take for a slider (the rest is breathing room). */
+private const val PICKER_FILL = 0.92f
+
+/** The slider form of [ChoicePicker]: a tonal track whose chosen segment fills with the accent, with the app's label type and haptics. */
+@Composable
+private fun SegmentedTrack(
+    options: List<SegmentOption>,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    containerColor: Color?,
+    trackHeight: Dp?,
+    modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHaptics.current
     val scheme = MaterialTheme.colorScheme
