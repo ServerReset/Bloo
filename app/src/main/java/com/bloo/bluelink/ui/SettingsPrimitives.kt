@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import androidx.compose.foundation.layout.width
+import com.bloo.uicommon.GapGroup
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
