@@ -346,6 +346,15 @@ private fun logVehicleFieldNames(body: String) {
             .toSortedSet()
     }.getOrNull() ?: return
     if (names.isNotEmpty()) AppLog.log("Account vehicle fields (names only): ${names.joinToString()}")
+    // What the account may do with each car (subscription, package, enrolment, shared-key role), values only where they are a short
+    // status word: a shared-key driver without the remote package had the server take commands the car never ran, and these say why.
+    runCatching {
+        val cars = BlooJson.parseToJsonElement(body).jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return@runCatching
+        cars.mapNotNull { (it as? JsonObject)?.get("vehicleDetails") as? JsonObject }.forEachIndexed { i, o ->
+            val access = accessFields(o)
+            if (access.isNotEmpty()) AppLog.log("Account car ${i + 1} access: ${access.joinToString()}")
+        }
+    }
     // Colour and trim are not private (logged without the VIN).
     paintByVin(body).values.forEach { AppLog.log("Account vehicle paint: colour=${it.colour ?: "none"}, code=${it.colourCode ?: "none"}, trim=${it.trim ?: "none"}, model=${it.model ?: "none"}") }
 }
@@ -357,3 +366,28 @@ private fun paintByVin(body: String): Map<String, VehiclePaint> = runCatching {
         .mapNotNull { o -> o["vin"]?.let { (it as? JsonPrimitive)?.content }?.let { it to paintOf(o) } }
         .toMap()
 }.getOrDefault(emptyMap())
+
+private val ACCESS_KEY = Regex("(?i)(status|subscri|package|enrol|usertype|shared|owner|role|access|remote|service|plan|category|type|term)")
+private val PRIVATE_KEY = Regex("(?i)(vin|regid|nick|name|email|phone|mobile|address|id$|date|time|number|token|code)")
+
+/**
+ * The access-related fields of one car's enrolment entry as "key=value", for the log: a key that names access or subscription, never
+ * one that identifies the car or the person, and only short values (a status word, not free text). One level down too, for package
+ * lists ("packageDetails[0].displayCategory=Remote").
+ */
+internal fun accessFields(o: JsonObject, prefix: String = ""): List<String> = buildList {
+    for ((key, value) in o) {
+        if (PRIVATE_KEY.containsMatchIn(key)) continue
+        when (value) {
+            is JsonPrimitive -> if (ACCESS_KEY.containsMatchIn(key)) {
+                val v = value.content
+                if (v.length <= 24 && v.none { it == '@' }) add("$prefix$key=$v")
+            }
+            is JsonObject -> if (prefix.isEmpty() && ACCESS_KEY.containsMatchIn(key)) addAll(accessFields(value, "$key."))
+            is kotlinx.serialization.json.JsonArray -> if (prefix.isEmpty() && ACCESS_KEY.containsMatchIn(key)) {
+                value.take(6).forEachIndexed { i, item -> (item as? JsonObject)?.let { addAll(accessFields(it, "$key[$i].")) } }
+            }
+            else -> Unit
+        }
+    }
+}

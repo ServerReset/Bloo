@@ -112,6 +112,11 @@ data class UiState(
     /** Commands the car has accepted but not yet confirmed, as "vin:action". Their controls stay blurred until it confirms. */
     val awaitingCar: Set<String> = emptySet(),
     /**
+     * Cars whose account cannot lock or unlock them remotely, as learned (see [RemoteAbility]): a shared-key driver without the paid
+     * remote package has the server take the command and the car never do it. Their door controls are greyed with a note.
+     */
+    val remoteLockUnavailable: Set<String> = emptySet(),
+    /**
      * Recent remote commands by VIN, newest first, a rolling [REMOTE_ACTION_HISTORY_DAYS]-day
      * window written by [AppViewModel.runCommand]. Shown by RemoteActionsInline.
      */

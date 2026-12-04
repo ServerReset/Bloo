@@ -136,9 +136,9 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
 
 // Lock/unlock share the "doors" key, so one in flight blocks the other rather than racing through the API.
 fun AppViewModel.lock(v: Vehicle) =
-    runCommand(v.vin, "doors", "Locked", { it.copy(doorLock = true) }, confirm = { it.doorLock == true }) { repoFor(v).lock(v) }
+    runCommand(v.vin, "doors", "Locked", { it.copy(doorLock = true) }, confirm = { it.doorLock == true }, notDone = "The car didn't lock") { repoFor(v).lock(v) }
 fun AppViewModel.unlock(v: Vehicle) =
-    runCommand(v.vin, "doors", "Unlocked", { it.copy(doorLock = false) }, confirm = { it.doorLock == false }) { repoFor(v).unlock(v) }
+    runCommand(v.vin, "doors", "Unlocked", { it.copy(doorLock = false) }, confirm = { it.doorLock == false }, notDone = "The car didn't unlock") { repoFor(v).unlock(v) }
 
 // Both share the "hornLights" key. Momentary, with no state to flip, so no optimistic patch: only the spinner.
 fun AppViewModel.flashLights(v: Vehicle) = runCommand(v.vin, "hornLights", "Lights flashing", null) { repoFor(v).flashLights(v) }
@@ -246,6 +246,11 @@ internal fun AppViewModel.runCommand(
     optimistic: ((VehicleStatus) -> VehicleStatus)?,
     // The status that shows the car really did it; when given, the app watches for it after acceptance (see [confirmWithCar]).
     confirm: ((VehicleStatus) -> Boolean)? = null,
+    /**
+     * What to say when the server took the command but the car's status never shows it done ("The car didn't unlock"). Given, the shown
+     * state goes back to the car's real one and the command is recorded as not done, instead of standing as a success it never was.
+     */
+    notDone: String? = null,
     block: suspend () -> Unit,
 ) {
     val key = "$vin:$action"
@@ -275,8 +280,9 @@ internal fun AppViewModel.runCommand(
                 ?: throw com.bloo.bluelink.data.BlueLinkException(
                     "No answer from the car after ${COMMAND_TIMEOUT_MS / 60_000} minutes. It may still have done it; refresh to check.",
                 )
-            AppLog.log(success)
-            recordRemoteAction(vin, success, status = "Success")
+            AppLog.log("$success: accepted by the server" + if (confirm != null) ", waiting for the car" else "")
+            // Watched commands are only "sent" until the car shows them; unwatched ones have nothing more to wait for.
+            recordRemoteAction(vin, success, status = if (confirm != null) "Sent" else "Success")
             // Confirm the optimistic state (or reapply if it wasn't set above).
             _state.update { st ->
                 val statuses = if (optimistic != null && st.statuses[vin] != null) {
@@ -289,7 +295,7 @@ internal fun AppViewModel.runCommand(
             persistSnapshots(changedNow = setOf(vin))
             if (confirm != null) {
                 _state.update { it.copy(awaitingCar = it.awaitingCar + key) }
-                confirmWithCar(vin, key, success, confirm)
+                confirmWithCar(vin, key, success, confirm, notDone)
             }
             // Auto-AI: a command changed the car's state, refresh the summary.
             _state.value.vehicles.firstOrNull { it.vin == vin }?.let { autoSummarize(it) }
@@ -350,12 +356,13 @@ private const val CONFIRM_ATTEMPTS = 9
  * car"; after about 45 s says "sent, not yet confirmed" and shows the real state. A newer command for the same action
  * replaces the watch.
  */
-private fun AppViewModel.confirmWithCar(vin: String, key: String, success: String, confirm: (VehicleStatus) -> Boolean) {
+private fun AppViewModel.confirmWithCar(vin: String, key: String, success: String, confirm: (VehicleStatus) -> Boolean, notDone: String?) {
     commandConfirmJobs[key]?.cancel()
     commandConfirmJobs[key] = viewModelScope.launch {
         val me = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
         try {
             val v = _state.value.vehicles.firstOrNull { it.vin == vin } ?: return@launch
+            var lastSeen: VehicleStatus? = null
             repeat(CONFIRM_ATTEMPTS) {
                 kotlinx.coroutines.delay(CONFIRM_INTERVAL_MS)
                 val seen = try {
@@ -364,17 +371,32 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
                     rethrowIfCancellation(e)
                     null
                 }
+                if (seen != null) lastSeen = seen
                 if (seen != null && confirm(seen)) {
                     // Take the car's reading in (location, alerts and all), then say it is done.
                     loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
                     AppLog.log("$success: confirmed by the car")
+                    recordRemoteAction(vin, success, status = "Success")
+                    noteDoorCommand(vin, key, done = true)
                     _state.update { it.copy(message = "$success, confirmed by the car", messageType = ToastKind.SUCCESS) }
                     return@launch
                 }
             }
-            AppLog.log("$success: sent, the car has not confirmed yet")
-            loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
-            reportInfo("$success was sent. The car hasn't confirmed yet")
+            val last = lastSeen
+            if (notDone != null && last != null) {
+                // The car answered every check and never showed it done: the command did nothing. Show its real state again and say
+                // so, rather than leaving the optimistic "Unlocked" standing (a key user without remote access saw exactly that).
+                AppLog.log("$success: NOT done, the car's status never changed")
+                _state.update { st -> st.copy(statuses = st.statuses + (vin to last)) }
+                persistSnapshots(changedNow = setOf(vin))
+                recordRemoteAction(vin, success, status = "Failed", details = "The server took it, but the car never did it")
+                reportError("$notDone. The server took the request, but the car never did it.")
+                noteDoorCommand(vin, key, done = false)
+            } else {
+                AppLog.log("$success: sent, the car has not confirmed yet")
+                loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
+                reportInfo("$success was sent. The car hasn't confirmed yet")
+            }
         } finally {
             // Only the newest confirmation clears the mark: one it replaced is cancelled and must not unblur a command it no longer owns.
             if (commandConfirmJobs[key] === me) _state.update { it.copy(awaitingCar = it.awaitingCar - key) }
@@ -396,3 +418,54 @@ fun AppViewModel.setBatteryPreconditioning(v: Vehicle, on: Boolean) =
 
 /** The longest a command may take, lock wait and the car's answer together, before it is reported as unanswered. */
 private const val COMMAND_TIMEOUT_MS = 3 * 60_000L
+
+/**
+ * What the app has learned about which remote commands an account can really send: kept on the phone, per car, so a car whose door
+ * commands never do anything has its lock controls greyed out from the next start too. A command that does work clears it.
+ */
+internal object RemoteAbility {
+    private const val PREFS = "bloo-remote-ability"
+    private const val KEY_NO_LOCK = "noRemoteLock"
+
+    fun noRemoteLock(context: android.content.Context): Set<String> =
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getStringSet(KEY_NO_LOCK, emptySet()).orEmpty()
+
+    fun setNoRemoteLock(context: android.content.Context, vin: String, unavailable: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+        val now = prefs.getStringSet(KEY_NO_LOCK, emptySet()).orEmpty().toMutableSet()
+        if (if (unavailable) now.add(vin) else now.remove(vin)) prefs.edit().putStringSet(KEY_NO_LOCK, now).apply()
+    }
+}
+
+/** Two door commands in a row that the car never did mean this account cannot send them; one that the car did clears that. */
+private const val DOOR_NOT_DONE_LIMIT = 2
+
+/**
+ * Counts a door command's outcome for [vin] ([key] "vin:doors" only; other commands are ignored). After [DOOR_NOT_DONE_LIMIT] in a row
+ * not done, remote lock is marked unavailable for the car (greyed controls, remembered); one done clears it.
+ */
+internal fun AppViewModel.noteDoorCommand(vin: String, key: String, done: Boolean) {
+    if (!key.endsWith(":doors")) return
+    if (done) {
+        doorCommandsNotDone.remove(vin)
+        if (vin in _state.value.remoteLockUnavailable) {
+            RemoteAbility.setNoRemoteLock(getApplication(), vin, false)
+            _state.update { it.copy(remoteLockUnavailable = it.remoteLockUnavailable - vin) }
+        }
+        return
+    }
+    val count = (doorCommandsNotDone[vin] ?: 0) + 1
+    doorCommandsNotDone[vin] = count
+    if (count >= DOOR_NOT_DONE_LIMIT && vin !in _state.value.remoteLockUnavailable) {
+        AppLog.log("Remote lock looks unavailable on this account for a car: $count door commands taken by the server, none done by the car")
+        RemoteAbility.setNoRemoteLock(getApplication(), vin, true)
+        _state.update { it.copy(remoteLockUnavailable = it.remoteLockUnavailable + vin) }
+    }
+}
+
+/** Clears what was learned about [vin]'s remote lock, so its controls work again (the account may have gained access since). */
+fun AppViewModel.retryRemoteLock(vin: String) {
+    doorCommandsNotDone.remove(vin)
+    RemoteAbility.setNoRemoteLock(getApplication(), vin, false)
+    _state.update { it.copy(remoteLockUnavailable = it.remoteLockUnavailable - vin) }
+}

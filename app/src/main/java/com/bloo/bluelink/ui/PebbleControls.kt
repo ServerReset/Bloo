@@ -200,6 +200,9 @@ internal fun PrimaryActions(
     var rowWidthDp by remember { mutableStateOf(1000.dp) }
     val density = LocalDensity.current
     val groupMaxWidth = (rowWidthDp - 120.dp - GapGroup).coerceAtLeast(0.dp)
+    // This account was found unable to lock or unlock the car remotely: the button is greyed, with why under it.
+    val noRemoteLock = v.vin in state.remoteLockUnavailable
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
     Row(
         Modifier.fillMaxWidth().padding(contentPadding)
             // heightIn(min): the status and button text outgrow ControlHeight at large font sizes.
@@ -269,7 +272,7 @@ internal fun PrimaryActions(
                         onClick = { haptics?.heavy(); if (locked == true) vm.unlock(v) else vm.lock(v) },
                         onClickHaptic = { haptics?.heavy() },
                         // Frosted, like every disabled control, until the car confirms the lock or unlock, not just until the request left the phone.
-                        enabled = !pending && !state.isAwaitingCar(v.vin, "doors"),
+                        enabled = !noRemoteLock && !pending && !state.isAwaitingCar(v.vin, "doors"),
                         active = highlighted,
                         activeContainerColor = scheme.primary,
                         activeContentColor = scheme.onPrimary,
@@ -285,6 +288,16 @@ internal fun PrimaryActions(
                 .testTag(PrimaryActionsClusterTag),
             horizontalAlignment = Alignment.CenterHorizontally,
         )
+    }
+    ExpandVisibility(noRemoteLock) {
+        androidx.compose.foundation.layout.Column(
+            Modifier.fillMaxWidth().padding(start = contentPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr), end = GapGroup, bottom = GapRow),
+            verticalArrangement = Arrangement.spacedBy(GapHairline),
+        ) {
+            RevealMutedText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.")
+            com.bloo.uicommon.MorphTextButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
+        }
+    }
     }
 }
 

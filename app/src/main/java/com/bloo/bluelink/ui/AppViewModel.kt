@@ -225,6 +225,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { LearnedSettings.changed.collect { refreshLocalCarConfig() } }
         bootstrapColdStart()
         startChargingPoll()
+        // Which cars this account was found unable to lock remotely (greyed controls); a small preferences read, off the main thread.
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val noLock = RemoteAbility.noRemoteLock(getApplication())
+            if (noLock.isNotEmpty()) _state.update { it.copy(remoteLockUnavailable = noLock) }
+        }
     }
 
     // --- Auth ------------------------------------------------------------
@@ -285,6 +290,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val climateSaveJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
     /** The watch-the-car-until-it-agrees job for each command key; a newer command for the same action replaces it. */
     internal val commandConfirmJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
+    /** Door commands in a row the server took and the car never did, by VIN (see [noteDoorCommand]). */
+    internal val doorCommandsNotDone = mutableMapOf<String, Int>()
 
     internal var liveLocationJob: kotlinx.coroutines.Job? = null
 
