@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun SurroundNote(text: String, emphasised: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    Column(Modifier.tintedPanel(if (emphasised) scheme.errorContainer.copy(alpha = com.bloo.uicommon.BlooAlpha.PanelStrong) else scheme.surfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel))) {
+    Column(Modifier.tonePanel(if (emphasised) PanelTone.Alert else PanelTone.Neutral)) {
         BodySmallText(text, color = if (emphasised) scheme.onErrorContainer else scheme.onSurfaceVariant)
     }
 }

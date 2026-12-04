@@ -87,7 +87,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
         Modifier
             .fillMaxWidth()
             .clip(PanelShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel))
+            .background(panelColor(PanelTone.Neutral))
             .padding(GapGroup),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

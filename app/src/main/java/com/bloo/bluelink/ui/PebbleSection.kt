@@ -42,7 +42,7 @@ internal fun PebbleSection(
         SectionHeading(title, icon, trailing = trailing, trailingColor = trailingColor)
         if (panel) {
             Column(
-                Modifier.tintedPanel(LocalContentColor.current.copy(alpha = 0.06f), PanelShape, PaddingValues(GapGroup)),
+                Modifier.tonePanel(PanelTone.Subtle, PanelShape, PaddingValues(GapGroup)),
                 verticalArrangement = Arrangement.spacedBy(GapGroup),
                 content = content,
             )

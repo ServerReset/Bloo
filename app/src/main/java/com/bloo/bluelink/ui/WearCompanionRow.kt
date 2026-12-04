@@ -117,7 +117,7 @@ internal fun DriveSyncSetupDialog(
             if (warnNewFile) {
                 // The one risky step, said plainly, with the safe choice one tap away.
                 Column(
-                    Modifier.tintedPanel(scheme.errorContainer.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
+                    Modifier.tonePanel(PanelTone.Alert),
                     verticalArrangement = Arrangement.spacedBy(GapRow),
                 ) {
                     RevealText(

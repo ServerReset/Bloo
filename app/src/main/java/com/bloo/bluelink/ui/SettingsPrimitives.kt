@@ -56,6 +56,41 @@ internal fun Modifier.tintedPanel(
     padding: PaddingValues = PaddingValues(GapSection),
 ): Modifier = this.fillMaxWidth().clip(shape).background(color).padding(padding)
 
+/** What an inner panel is saying, which picks its colour: every tinted panel in a card is one of these. */
+internal enum class PanelTone {
+    /** A plain group of controls or facts. */
+    Neutral,
+
+    /** A group that should read as one without showing a box. */
+    Subtle,
+
+    /** Something on offer or worth a look (nearby chargers, a suggestion). */
+    Accent,
+
+    /** Something wrong or needing attention. */
+    Alert,
+}
+
+/** The fill a [tone]'s panel uses, for a panel drawn by hand (an animated fill, a slider's track) rather than by [tonePanel]. */
+@Composable
+internal fun panelColor(tone: PanelTone): androidx.compose.ui.graphics.Color {
+    val scheme = MaterialTheme.colorScheme
+    return when (tone) {
+        PanelTone.Neutral -> scheme.surfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)
+        PanelTone.Subtle -> androidx.compose.material3.LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Faint)
+        PanelTone.Accent -> scheme.primaryContainer.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)
+        PanelTone.Alert -> scheme.errorContainer.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)
+    }
+}
+
+/** A full-width tinted panel in [tone]'s colour (see [tintedPanel]). */
+@Composable
+internal fun Modifier.tonePanel(
+    tone: PanelTone,
+    shape: androidx.compose.ui.graphics.Shape = StandardShape,
+    padding: PaddingValues = PaddingValues(GapSection),
+): Modifier = this.tintedPanel(panelColor(tone), shape, padding)
+
 /**
  * The app's ONE inner glass panel: a soft tonal fill with the shared frosted rim, for a group of things
  * sitting inside a glass card (settings groups, onboarding items, tips). One definition so they cannot drift.

@@ -17,9 +17,11 @@ object BlooAlpha {
     /** The unfilled track of a progress bar or a gauge (on-surface colour). */
     const val Track = 0.12f
 
-    /** A tinted panel inside a card (a container colour), and the stronger one for something that needs attention. */
+    /** A tinted panel inside a card (a container colour; see the app's PanelTone). */
     const val Panel = 0.5f
-    const val PanelStrong = 0.6f
+
+    /** The faintest panel: a breath of the content colour, so a group reads as one without a visible box. */
+    const val Faint = 0.06f
 
     /** A secondary icon beside text, and a heading a step below body text. */
     const val MutedIcon = 0.7f

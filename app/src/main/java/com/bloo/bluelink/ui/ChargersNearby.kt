@@ -207,7 +207,7 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
         }
     }
     Column(
-        Modifier.fillMaxWidth().tintedPanel(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
+        Modifier.fillMaxWidth().tonePanel(PanelTone.Accent),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         val s = status

@@ -132,8 +132,8 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
 @Composable
 private fun SyncErrorBanner(message: String) {
     Row(
-        Modifier.tintedPanel(
-            MaterialTheme.colorScheme.errorContainer.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel),
+        Modifier.tonePanel(
+            PanelTone.Alert,
             padding = PaddingValues(horizontal = GapGroup, vertical = GapRow),
         ),
         verticalAlignment = Alignment.CenterVertically,
