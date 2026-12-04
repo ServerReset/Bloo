@@ -93,6 +93,7 @@ internal object AdaptiveFrameRate {
                 capped = true
                 main.post { vote(activity, CAPPED_HZ) }
                 AppLog.log("Frame rate: stepping down to ${CAPPED_HZ.toInt()} Hz ($heavyCount of $WINDOW frames over ${"%.1f".format(budgetMs)} ms)")
+                PerfMonitor.event("frame-rate", "asking for ${CAPPED_HZ.toInt()} Hz ($heavyCount of $WINDOW frames over ${"%.1f".format(budgetMs)} ms)")
                 scheduleCalmCheck(activity, handler, main)
             }
         }
@@ -174,6 +175,7 @@ internal object AdaptiveFrameRate {
                 heavyCount = 0
                 main.post { vote(activity, 0f) }
                 AppLog.log("Frame rate: back to the screen's full rate")
+                PerfMonitor.event("frame-rate", "back to the screen's full rate")
             } else {
                 scheduleCalmCheck(activity, handler, main)
             }

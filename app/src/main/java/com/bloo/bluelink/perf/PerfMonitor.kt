@@ -340,6 +340,15 @@ object PerfMonitor {
         )
         // The first frame after the window appears is always expensive and says nothing about the app.
         if (m.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return
+        // Each frame's own deadline (Android 12+), so the budget follows the rate the screen really runs at: the frame-rate governor
+        // drops a 120 Hz screen to 60 while frames are heavy, and judged against 8.3 ms every frame of a 60 Hz run read as missed.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val deadlineMs = m.getMetric(FrameMetrics.DEADLINE) / 1_000_000f
+            if (deadlineMs in 4f..50f && kotlin.math.abs(deadlineMs - budgetMs) > 1f) {
+                budgetMs = deadlineMs
+                event("refresh", "the screen now runs at ${"%.0f".format(1000f / deadlineMs)} Hz (budget ${fmt(deadlineMs)} ms)")
+            }
+        }
         val label = clock.labelAt(m.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP))
         stats.getOrPut(label) { ScopeStats() }.add(cost, budgetMs)
         window.add(cost, budgetMs)
