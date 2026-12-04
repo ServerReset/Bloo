@@ -38,10 +38,7 @@ import kotlinx.coroutines.withContext
 /** A status or error panel: the one look the surround-view screens use for their messages. */
 @Composable
 internal fun SurroundNote(text: String, emphasised: Boolean = false) {
-    val scheme = MaterialTheme.colorScheme
-    Column(Modifier.tonePanel(if (emphasised) PanelTone.Alert else PanelTone.Neutral)) {
-        BodySmallText(text, color = if (emphasised) scheme.onErrorContainer else scheme.onSurfaceVariant)
-    }
+    Notice(text, if (emphasised) PanelTone.Alert else PanelTone.Neutral)
 }
 
 /**

@@ -116,15 +116,7 @@ internal fun DriveSyncSetupDialog(
             )
             if (warnNewFile) {
                 // The one risky step, said plainly, with the safe choice one tap away.
-                Column(
-                    Modifier.tonePanel(PanelTone.Alert),
-                    verticalArrangement = Arrangement.spacedBy(GapRow),
-                ) {
-                    RevealText(
-                        "Other devices stop syncing with this one.",
-                        style = SecondaryTextStyle(),
-                        color = scheme.onErrorContainer,
-                    )
+                Notice("Other devices stop syncing with this one.", PanelTone.Alert) {
                     MorphTextButton(
                         text = "Start a new file", onClick = onSaveToDrive,
                         modifier = Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Deny,

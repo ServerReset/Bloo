@@ -131,17 +131,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
 /** A live sync failure: the one fact that never hides behind the diagnostics disclosure. */
 @Composable
 private fun SyncErrorBanner(message: String) {
-    Row(
-        Modifier.tonePanel(
-            PanelTone.Alert,
-            padding = PaddingValues(horizontal = GapGroup, vertical = GapRow),
-        ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ButtonIcon(Icons.Filled.CloudOff, tint = MaterialTheme.colorScheme.error)
-        Spacer(Modifier.width(GapGroup))
-        BodySmallText(message, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.weight(1f))
-    }
+    Notice(message, PanelTone.Alert, icon = Icons.Filled.CloudOff)
 }
 
 /**

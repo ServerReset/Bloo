@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
@@ -90,6 +91,45 @@ internal fun Modifier.tonePanel(
     shape: androidx.compose.ui.graphics.Shape = StandardShape,
     padding: PaddingValues = PaddingValues(GapSection),
 ): Modifier = this.tintedPanel(panelColor(tone), shape, padding)
+
+/** The text colour that reads on a [tone]'s panel. */
+@Composable
+internal fun panelInk(tone: PanelTone): androidx.compose.ui.graphics.Color {
+    val scheme = MaterialTheme.colorScheme
+    return when (tone) {
+        PanelTone.Neutral, PanelTone.Subtle -> scheme.onSurfaceVariant
+        PanelTone.Accent -> scheme.onPrimaryContainer
+        PanelTone.Alert -> scheme.onErrorContainer
+    }
+}
+
+/**
+ * A message in a [tone]'s panel: the one notice, banner and warning. An optional [icon] leads it (tinted to match: the error colour for
+ * an alert), and an optional [action] (a button) sits under the text, full width.
+ */
+@Composable
+internal fun Notice(
+    text: String,
+    tone: PanelTone,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    action: (@Composable () -> Unit)? = null,
+) {
+    val ink = panelInk(tone)
+    androidx.compose.foundation.layout.Column(
+        modifier.tonePanel(tone, padding = PaddingValues(horizontal = GapGroup, vertical = GapRow)),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapRow),
+    ) {
+        androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            if (icon != null) {
+                com.bloo.uicommon.ButtonIcon(icon, tint = if (tone == PanelTone.Alert) MaterialTheme.colorScheme.error else ink)
+                androidx.compose.foundation.layout.Spacer(Modifier.width(GapGroup))
+            }
+            BodySmallText(text, color = ink, modifier = Modifier.weight(1f))
+        }
+        action?.invoke()
+    }
+}
 
 /**
  * The app's ONE inner glass panel: a soft tonal fill with the shared frosted rim, for a group of things
