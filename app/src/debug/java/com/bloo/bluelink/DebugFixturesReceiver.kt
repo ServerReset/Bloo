@@ -71,6 +71,13 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 com.bloo.bluelink.ui.DebugAccountTest.commands.tryEmit(com.bloo.bluelink.ui.DebugAccountCommand.AutoLock(cmd == "testautolockon"))
                 return
             }
+            // The seat sliders in every state on one screen, before cooling is added and after (DebugSeatPreview).
+            "seats", "seatscool", "noseats" -> {
+                com.bloo.bluelink.ui.DebugSeatPreviewState.cooling = cmd == "seatscool"
+                com.bloo.bluelink.ui.DebugSeatPreviewState.shown = cmd != "noseats"
+                AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                return
+            }
             "offerupdate" -> {
                 com.bloo.bluelink.ui.DebugAccountTest.commands.tryEmit(com.bloo.bluelink.ui.DebugAccountCommand.OfferUpdate)
                 return

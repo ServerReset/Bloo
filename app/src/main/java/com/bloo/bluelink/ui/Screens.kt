@@ -53,6 +53,7 @@ fun BlooApp(vm: AppViewModel) {
         BlooAppContent(vm, centralMap)
     }
     DebugAccountTestHost(vm)
+    DebugSeatPreview()
 }
 
 @Composable
