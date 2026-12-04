@@ -210,7 +210,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
         ) {
             Spacer(Modifier.height(GapRow))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
-                IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, size = 44.dp, iconSize = 24.dp)
+                IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Large)
                 Column {
                     RevealText("Your Bloo widget", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     SettingsCaption("Make it yours. You can change all of this later.", bottomGap = 0.dp)

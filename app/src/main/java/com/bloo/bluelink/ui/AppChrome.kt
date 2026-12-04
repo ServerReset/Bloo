@@ -142,7 +142,7 @@ private fun DialogCard(
             .padding(GapBlock),
     ) {
         if (icon != null) {
-            IconBadge(icon, tint = scheme.onPrimaryContainer, containerColor = scheme.primaryContainer, size = 48.dp)
+            IconBadge(icon, tint = scheme.onPrimaryContainer, containerColor = scheme.primaryContainer, badge = com.bloo.uicommon.BadgeSize.Hero)
             Spacer(Modifier.height(GapSection))
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -350,7 +350,7 @@ private fun RoundChoice(icon: ImageVector, label: String, container: Color, cont
 @Composable
 private fun ScreenBadge(icon: ImageVector, tint: Color) {
     // The phone's badge (:uicommon), sized for the watch and rimmed like its glass.
-    IconBadge(icon, tint, modifier = Modifier, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooWatch.BadgeFill), size = 44.dp, iconSize = 24.dp)
+    IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooWatch.BadgeFill))
 }
 
 /** One label/value line in a pebble: the label muted on the start, the value on the end. */

@@ -15,6 +15,34 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** Every size a badge comes in: its disc and its glyph, so the same kind of badge is the same size everywhere. */
+enum class BadgeSize(val disc: Dp, val glyph: Dp) {
+    /** Inside a pill or a small preview card. */
+    Small(28.dp, 16.dp),
+
+    /** Beside a toast's or a compact row's text. */
+    Medium(36.dp, 18.dp),
+
+    /** A row's or a card's badge (the default). */
+    Standard(40.dp, 20.dp),
+
+    /** The head of a page or a watch screen. */
+    Large(44.dp, 24.dp),
+
+    /** The one badge of an empty or a welcome state. */
+    Hero(48.dp, 24.dp),
+}
+
+/** An [IconBadge] at one of the [BadgeSize] steps. */
+@Composable
+fun IconBadge(
+    icon: ImageVector,
+    tint: Color,
+    badge: BadgeSize,
+    modifier: Modifier = Modifier,
+    containerColor: Color = tint.copy(alpha = BlooAlpha.BadgeFill),
+) = IconBadge(icon, tint, modifier, containerColor, size = badge.disc, iconSize = badge.glyph)
+
 /** The circular tinted container an [IconBadge] draws into. */
 @Composable
 fun IconBadgeContainer(

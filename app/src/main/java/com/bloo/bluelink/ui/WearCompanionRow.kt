@@ -54,7 +54,7 @@ fun WearCompanionRow(
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(icon = Icons.Filled.Watch, tint = MaterialTheme.colorScheme.primary, size = 36.dp, iconSize = 18.dp)
+            IconBadge(icon = Icons.Filled.Watch, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Medium)
             Spacer(Modifier.width(GapGroup))
             Column(Modifier.weight(1f)) {
                 PrimaryText(name.ifBlank { "Watch" }, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -312,15 +312,12 @@ internal fun OnboardingPebbleDemo() {
             verticalArrangement = Arrangement.spacedBy(GapRow),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(AppIcons.Bolt, tint = scheme.primary, size = 28.dp, iconSize = 15.dp)
+                IconBadge(AppIcons.Bolt, tint = scheme.primary, badge = com.bloo.uicommon.BadgeSize.Small)
                 Spacer(Modifier.width(GapRow))
                 RevealText("Charge", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 Spacer(Modifier.weight(1f))
-                Icon(
-                    if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = if (open) "Collapse" else "Expand",
-                    tint = scheme.onSurfaceVariant,
-                )
+                // The app's one expand chevron, turning as the card opens.
+                ExpandChevronIcon(open, rememberChevronSpin(open, "onboardingPreviewChevron"), tint = scheme.onSurfaceVariant)
             }
             AnimatedVisibility(visible = open) {
                 RevealText(

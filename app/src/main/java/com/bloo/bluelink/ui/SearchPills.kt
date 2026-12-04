@@ -90,7 +90,7 @@ private fun PillBody(
 ) {
     Row(Modifier.fillMaxWidth().padding(horizontal = GapSection, vertical = GapGroup), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            IconBadge(icon, tint = tint, size = 40.dp)
+            IconBadge(icon, tint = tint, badge = com.bloo.uicommon.BadgeSize.Standard)
             Spacer(Modifier.width(GapGroup))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GapHairline), content = content)
@@ -256,7 +256,7 @@ internal fun LiftedPiece(
     ) {
         Column(Modifier.fillMaxWidth().padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(icon, tint = MaterialTheme.colorScheme.primary, size = 28.dp, iconSize = 16.dp)
+                IconBadge(icon, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Small)
                 Spacer(Modifier.width(GapRow))
                 MutedText(origin)
             }

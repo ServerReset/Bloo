@@ -60,10 +60,11 @@ internal fun rememberChevronSpin(expanded: Boolean, label: String): ChevronSpin 
 
 /** The chevron glyph itself: a down-arrow that reads as "expand", flipped 180 when open, with the easter-egg spin riding on top. */
 @Composable
-internal fun ExpandChevronIcon(expanded: Boolean, spin: ChevronSpin) {
+internal fun ExpandChevronIcon(expanded: Boolean, spin: ChevronSpin, tint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current) {
     Icon(
         Icons.Filled.KeyboardArrowDown,
         contentDescription = if (expanded) "Collapse" else "Expand",
+        tint = tint,
         modifier = Modifier.size(ButtonIconOnlySize).graphicsLayer {
             rotationZ = spin.rotation.value + spin.eggSpin.value
         },

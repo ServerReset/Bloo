@@ -289,7 +289,7 @@ private fun ToastCard(
                 .graphicsLayer { alpha = contentAlpha() },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconBadge(icon = icon, tint = accent, size = 34.dp, iconSize = 19.dp)
+            IconBadge(icon = icon, tint = accent, badge = com.bloo.uicommon.BadgeSize.Medium)
             Spacer(Modifier.width(GapGroup))
             SelectionContainer(Modifier.weight(1f)) {
                 RevealText(toast.message, style = SecondaryTextStyle(), maxLines = 2, overflow = TextOverflow.Ellipsis)
