@@ -196,25 +196,29 @@ internal fun ClimateControlsSection(
 
         if (hasSeats) {
             ExpandVisibility(seatsOpen, from = Alignment.Top) {
-                // Each seat has its own full-width slider, in the car's seat order. A seat the car does not have is not drawn.
-                val rows = buildList {
-                    if (seats.driverHeat || seats.driverCool) add(SeatSlider("Driver", driver, seats.driverHeat, seats.driverCool, onDriver))
-                    if (seats.passHeat || seats.passCool) add(SeatSlider("Passenger", passenger, seats.passHeat, seats.passCool, onPassenger))
-                    if (seats.rearLeftHeat || seats.rearLeftCool) {
-                        add(SeatSlider("Rear left", rearLeft, seats.rearLeftHeat, seats.rearLeftCool, onRearLeft))
+                // A Column: AnimatedVisibility lays its children on top of each other, which drew the Add cooling button over the
+                // first seat's slider.
+                Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
+                    // Each seat has its own full-width slider, in the car's seat order. A seat the car does not have is not drawn.
+                    val rows = buildList {
+                        if (seats.driverHeat || seats.driverCool) add(SeatSlider("Driver", driver, seats.driverHeat, seats.driverCool, onDriver))
+                        if (seats.passHeat || seats.passCool) add(SeatSlider("Passenger", passenger, seats.passHeat, seats.passCool, onPassenger))
+                        if (seats.rearLeftHeat || seats.rearLeftCool) {
+                            add(SeatSlider("Rear left", rearLeft, seats.rearLeftHeat, seats.rearLeftCool, onRearLeft))
+                        }
+                        if (seats.rearRightHeat || seats.rearRightCool) {
+                            add(SeatSlider("Rear right", rearRight, seats.rearRightHeat, seats.rearRightCool, onRearRight))
+                        }
                     }
-                    if (seats.rearRightHeat || seats.rearRightCool) {
-                        add(SeatSlider("Rear right", rearRight, seats.rearRightHeat, seats.rearRightCool, onRearRight))
+                    SeatSliders(rows)
+                    // Whether a car's seats are ventilated is not in the car's data, so cooling starts off; it is offered here, where it
+                    // is looked for, not only in the car's settings (GitHub issue #17). It folds away once cooling is added.
+                    ExpandVisibility(onAddSeatCooling != null && !seats.driverCool && !seats.passCool) {
+                        MorphTextButton(
+                            text = "Ventilated seats? Add cooling", onClick = { onAddSeatCooling?.invoke() },
+                            modifier = Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Tonal,
+                        )
                     }
-                }
-                SeatSliders(rows)
-                // Whether a car's seats are ventilated is not in the car's data, so cooling starts off; it is offered here, where it is
-                // looked for, not only in the car's settings (GitHub issue #17).
-                if (onAddSeatCooling != null && !seats.driverCool && !seats.passCool) {
-                    MorphTextButton(
-                        text = "Ventilated seats? Add cooling", onClick = onAddSeatCooling, modifier = Modifier.fillMaxWidth(),
-                        emphasis = ButtonEmphasis.Tonal,
-                    )
                 }
             }
         }

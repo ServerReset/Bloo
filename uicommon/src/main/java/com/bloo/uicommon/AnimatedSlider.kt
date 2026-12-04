@@ -72,7 +72,7 @@ fun AnimatedSlider(
      * fills between it and the thumb, for a two-sided scale (seat cool ... off ... heat), so the middle reads as nothing at all.
      */
     fillFrom: Float? = null,
-    /** Paints the unfilled track instead of [inactiveColor], e.g. a faint cool-to-heat gradient. */
+    /** Laid over the unfilled track ([inactiveColor] stays under it), e.g. faint cool and heat tints at its two ends. */
     inactiveBrush: androidx.compose.ui.graphics.Brush? = null,
     onStepTick: () -> Unit = {},
     onSettle: () -> Unit = {},
@@ -256,10 +256,10 @@ fun AnimatedSlider(
             val top = cy - th / 2f
             val radius = CornerRadius(th / 2f)
             // Inactive track, drawn only if there's room past the thumb.
+            // The solid track always, with [inactiveBrush] laid over it (a tint alone would leave the track see-through).
+            drawRoundRect(inactiveColor, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
             if (inactiveBrush != null) {
                 drawRoundRect(inactiveBrush, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
-            } else {
-                drawRoundRect(inactiveColor, topLeft = Offset(0f, top), size = Size(size.width, th), cornerRadius = radius)
             }
             // The filled stretch: from the track's start, or from [fillFrom] to the thumb on a two-sided scale.
             val originX = fillFrom?.let { padPx + travel * ((it - valueRange.start) / span).coerceIn(0f, 1f) } ?: 0f

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +79,9 @@ private fun SeatSliderRow(seat: SeatSlider) {
     val low = if (seat.canCool) -SeatScale.MAX else 0
     val high = if (seat.canHeat) SeatScale.MAX else 0
     val step = SeatScale.stepOf(seat.level).coerceIn(low, high)
+    // The cool end eases in (or out) when cooling is added or removed, so the thumb glides from the left end to the middle (Off)
+    // instead of jumping there; the stops are the final ones throughout.
+    val shownLow by androidx.compose.animation.core.animateFloatAsState(low.toFloat(), androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium), label = "seatLow")
     val readout = if (seat.level == SeatLevel.OFF) "Off" else seat.level.label
     Column(
         Modifier
@@ -93,21 +97,23 @@ private fun SeatSliderRow(seat: SeatSlider) {
         Spacer(Modifier.height(GapHairline))
         BlooSlider(
             value = step.toFloat(),
-            valueRange = low.toFloat()..high.toFloat(),
+            valueRange = minOf(shownLow, step.toFloat())..high.toFloat(),
             // One stop per whole step between the two ends, as the climate sliders do.
             steps = high - low - 1,
             readout = null,
             onValueChange = { seat.onChange(SeatScale.levelOf(it.roundToInt())) },
             // Coloured by what the seat is doing, filled out from Off (#17): blue only while cooling, red only while heating, nothing
             // filled when off. A two-way seat's track shades faintly from cool to heat, so each end is plain at a glance.
-            accent = if (seat.level == SeatLevel.OFF) MaterialTheme.colorScheme.outline else seatTint(seat.level),
+            // Off: the plain text colour, so the thumb stands out on the track (the outline grey all but vanished on it).
+            accent = if (seat.level == SeatLevel.OFF) MaterialTheme.colorScheme.onSurface else seatTint(seat.level),
             fillFrom = if (low < 0 && high > 0) 0f else null,
+            // Tints over the solid track, clear in the middle: the gradient alone left the track see-through at its ends.
             trackBrush = if (low < 0 && high > 0) {
                 androidx.compose.ui.graphics.Brush.horizontalGradient(
                     listOf(
-                        seatTint(SeatLevel.HIGH_COOL).copy(alpha = 0.22f),
-                        MaterialTheme.colorScheme.surfaceContainerHighest,
-                        seatTint(SeatLevel.HIGH_HEAT).copy(alpha = 0.22f),
+                        seatTint(SeatLevel.HIGH_COOL).copy(alpha = 0.30f),
+                        androidx.compose.ui.graphics.Color.Transparent,
+                        seatTint(SeatLevel.HIGH_HEAT).copy(alpha = 0.30f),
                     ),
                 )
             } else {
@@ -116,7 +122,9 @@ private fun SeatSliderRow(seat: SeatSlider) {
         )
         // Which end of the slider is which, under it: a one-way seat shows only its own end.
         Row(Modifier.fillMaxWidth()) {
-            if (seat.canCool) RevealText("Cool", style = SecondaryTextStyle(), color = seatTint(SeatLevel.HIGH_COOL), maxLines = 1)
+            androidx.compose.animation.AnimatedVisibility(seat.canCool, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                RevealText("Cool", style = SecondaryTextStyle(), color = seatTint(SeatLevel.HIGH_COOL), maxLines = 1)
+            }
             Spacer(Modifier.weight(1f))
             if (seat.canHeat) RevealText("Heat", style = SecondaryTextStyle(), color = seatTint(SeatLevel.HIGH_HEAT), maxLines = 1)
         }

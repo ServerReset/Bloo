@@ -57,7 +57,8 @@ internal fun DebugSeatPreview() {
                 SeatSlider("Rear right", rearRight, canHeat = true, canCool = false) { rearRight = it },
             ),
         )
-        if (!DebugSeatPreviewState.cooling) {
+        // As the Climate card does it: the button folds away once cooling is added.
+        ExpandVisibility(!DebugSeatPreviewState.cooling) {
             MorphTextButton(
                 text = "Ventilated seats? Add cooling",
                 onClick = { DebugSeatPreviewState.cooling = true },
