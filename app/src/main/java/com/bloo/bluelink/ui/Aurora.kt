@@ -200,7 +200,7 @@ internal fun AuroraBackground(
     val blobBrushes = remember(basePrimary, baseTertiary, baseSecondary) {
         listOf(basePrimary, baseTertiary, baseSecondary).map { c ->
             val solid = c.copy(alpha = 1f)
-            Brush.radialGradient(listOf(solid, solid.copy(alpha = 0.55f), Color.Transparent), center = Offset.Zero, radius = 1f)
+            Brush.radialGradient(listOf(solid, solid.copy(alpha = com.bloo.uicommon.BlooGlass.AuroraBlobMid), Color.Transparent), center = Offset.Zero, radius = 1f)
         }
     }
     Box(
@@ -253,7 +253,7 @@ internal fun AuroraBackground(
                     val glow = lerp(basePrimary, baseTertiary, mixT)
                     drawCircle(
                         brush = Brush.radialGradient(
-                            listOf(lerp(glow, auroraWhite, 0.3f).copy(alpha = 0.6f * e), glow.copy(alpha = 0.22f * e), Color.Transparent),
+                            listOf(lerp(glow, auroraWhite, 0.3f).copy(alpha = com.bloo.uicommon.BlooGlass.AuroraTouchCore * e), glow.copy(alpha = com.bloo.uicommon.BlooGlass.AuroraTouchHalo * e), Color.Transparent),
                             center = finger, radius = minDim * 0.34f,
                         ),
                         radius = minDim * 0.34f, center = finger,

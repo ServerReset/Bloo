@@ -149,8 +149,8 @@ internal fun SearchPill(
                 // the whole pill and text field on every tick.
                 Brush.verticalGradient(
                     listOf(
-                        scheme.primary.copy(alpha = if (expanded) 0.65f else 0.4f),
-                        scheme.primary.copy(alpha = 0.05f),
+                        scheme.primary.copy(alpha = if (expanded) com.bloo.uicommon.BlooGlass.SearchGlowOpen else com.bloo.uicommon.BlooGlass.SearchGlowRest),
+                        scheme.primary.copy(alpha = com.bloo.uicommon.BlooGlass.SearchGlowFoot),
                     ),
                 ),
             ),

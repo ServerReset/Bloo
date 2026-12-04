@@ -90,8 +90,11 @@ internal object WidgetPhoto {
         val canvas = android.graphics.Canvas(bmp)
         val paint = android.graphics.Paint().apply {
             shader = android.graphics.LinearGradient(
-                0f, bmp.height * 0.35f, 0f, bmp.height.toFloat(),
-                if (night) intArrayOf(0x00000000, 0x59000000) else intArrayOf(0x00FFFFFF, 0x59FFFFFF),
+                0f, bmp.height * com.bloo.bluelink.data.BlooColors.widgetBandStart, 0f, bmp.height.toFloat(),
+                run {
+                    val a = (com.bloo.bluelink.data.BlooColors.widgetBandAlpha * 255f + 0.5f).toInt() shl 24
+                    if (night) intArrayOf(0x00000000, a) else intArrayOf(0x00FFFFFF, a or 0xFFFFFF)
+                },
                 null, android.graphics.Shader.TileMode.CLAMP,
             )
         }

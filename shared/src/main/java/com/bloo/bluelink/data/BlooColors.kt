@@ -44,6 +44,13 @@ object BlooColors {
     const val widgetVeilDay   = 0xB3FFFFFF.toInt()
     const val widgetVeilNight = 0x99000000.toInt()
 
+    /**
+     * The soft band baked into the widget's photo under its text: clear down to [widgetBandStart] of the height, then rising to
+     * [widgetBandAlpha] of the veil's colour at the bottom. The widget picker's preview draws the same band.
+     */
+    const val widgetBandStart = 0.35f
+    const val widgetBandAlpha = 0.35f
+
     /** Weather icons (a clear day uses [warn]). */
     const val weatherClearNight = 0xFFB0BEC5.toInt()
     const val weatherCloud      = 0xFF90A4AE.toInt()

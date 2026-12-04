@@ -61,6 +61,10 @@ object BlooAlpha {
     const val PhotoEdge = 0.85f
     const val MarkerHalo = 0.22f
 
+    /** An icon drawn straight on a filled colour (the car stand-in on the widget picker's tile), and the dim over a photo behind a choice. */
+    const val IconOnFill = 0.8f
+    const val PhotoDim = 0.6f
+
     /** The open map's backing in the dark theme, under its tiles. */
     const val MapBacking = 0.3f
 }
@@ -125,6 +129,16 @@ object BlooGlass {
     /** The app backdrop's two soft theme glows, where the aurora is off (primary at the top left, tertiary at the bottom right). */
     const val BackdropGlowPrimary = 0.22f
     const val BackdropGlowTertiary = 0.18f
+
+    /** The search pill's glow, from its top (brighter while open) to its foot. */
+    const val SearchGlowOpen = 0.65f
+    const val SearchGlowRest = 0.4f
+    const val SearchGlowFoot = 0.05f
+
+    /** The aurora's blobs: each fades to this at mid-radius; the touch glow's hot core and its halo. */
+    const val AuroraBlobMid = 0.55f
+    const val AuroraTouchCore = 0.6f
+    const val AuroraTouchHalo = 0.22f
 
     /** The tint of a glass chip (the search pills) and of the nearly solid settings tab. */
     const val ChipTint = 0.5f

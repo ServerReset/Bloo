@@ -105,7 +105,8 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                 Box(
                     Modifier.fillMaxSize().background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
-                            0f to Color.Transparent, 0.35f to Color.Transparent, 1f to scheme.surface.copy(alpha = 0.35f),
+                            0f to Color.Transparent, com.bloo.bluelink.data.BlooColors.widgetBandStart to Color.Transparent,
+                            1f to scheme.surface.copy(alpha = com.bloo.bluelink.data.BlooColors.widgetBandAlpha),
                         ),
                     ),
                 )

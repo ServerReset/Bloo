@@ -82,7 +82,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
             } else {
                 Icon(
                     Icons.Filled.DirectionsCar, null,
-                    tint = scheme.onPrimary.copy(alpha = 0.8f),
+                    tint = scheme.onPrimary.copy(alpha = com.bloo.uicommon.BlooAlpha.IconOnFill),
                     modifier = Modifier.size(36.dp).align(Alignment.Center),
                 )
             }
@@ -112,7 +112,7 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
                 model = rememberPhotoModel(photoUrl),
                 contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
             )
-            Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = 0.6f)))
+            Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = com.bloo.uicommon.BlooAlpha.PhotoDim)))
         }
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
