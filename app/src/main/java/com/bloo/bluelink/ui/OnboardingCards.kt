@@ -175,7 +175,7 @@ internal fun OnboardingBottomBar(
                         Modifier.weight(1f).height(5.dp).clip(CircleShape)
                             .background(
                                 if (i <= current) accent
-                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                                else MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track),
                             ),
                     )
                 }

@@ -39,7 +39,7 @@ fun SecondaryTextStyle(): TextStyle = secondaryTextStyle()
 
 /** Secondary text's colour: onSurface, barely eased -- contrast, not a grey wash. */
 @Composable
-fun secondaryTextColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
+fun secondaryTextColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = BlooAlpha.SecondaryText)
 
 /**
  * The halo behind secondary text: a blurred copy of the surface colour the text sits on, not a hard
@@ -47,7 +47,7 @@ fun secondaryTextColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha
  */
 @Composable
 fun secondaryTextShadow(): Shadow {
-    val color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f)
+    val color = MaterialTheme.colorScheme.surface.copy(alpha = BlooAlpha.TextHalo)
     if (PerfOverrides.noTextHalo) return Shadow.None
     return remember(color) { Shadow(color = color, blurRadius = SecondaryHaloBlurPx) }
 }

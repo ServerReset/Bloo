@@ -24,8 +24,8 @@ internal val Cool = Color(com.bloo.bluelink.data.BlooColors.cool)
 /** The "something new" notification dot colour (the canonical warning amber). */
 internal val UpdateAvailableAmber = Color(com.bloo.bluelink.data.BlooColors.warn)
 
-/** The app's muted/secondary-text alpha over LocalContentColor. 0.86: strong enough to clear contrast on busy glass, still a step below full so a value can stand out beside its label. */
-internal const val MutedContentAlpha = 0.86f
+/** The app's muted/secondary-text alpha over LocalContentColor (see BlooAlpha.SecondaryText). */
+internal const val MutedContentAlpha = com.bloo.uicommon.BlooAlpha.SecondaryText
 
 /**
  * The ambient content colour, muted: secondary text on any surface (tinted pebbles, glass, the map

@@ -208,7 +208,7 @@ internal fun PebbleList(
                         Modifier.fillMaxWidth().heightIn(min = PebbleHeaderHeight)
                             // A quiet pill, not a hole: on a tall screen these rows ARE on screen for the
                             // length of a swipe, and an empty gap reads as broken.
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f), RoundedCornerShape(PebbleCornerCollapsed))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), RoundedCornerShape(PebbleCornerCollapsed))
                             .then(itemDragHandle),
                     )
                 }

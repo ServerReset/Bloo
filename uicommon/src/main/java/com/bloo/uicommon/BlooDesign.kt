@@ -27,6 +27,15 @@ object BlooAlpha {
 
     /** A page dot that is not the current one. */
     const val InactiveDot = 0.3f
+
+    /** Secondary text, a step below body text: strong enough to read on busy glass, still a step below so a value stands out beside its label. */
+    const val SecondaryText = 0.88f
+
+    /** The soft halo behind text on glass (surface colour), so it reads over any backdrop. */
+    const val TextHalo = 0.65f
+
+    /** A faint wash of the raised surface colour behind a group of controls inside a card. */
+    const val Wash = 0.36f
 }
 
 /** One drop shadow: how dark ([alpha], of black), how soft ([blur]) and how far it falls ([dropY]). */
