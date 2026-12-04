@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
  */
 fun Modifier.dropShadow(
     shape: Shape,
-    color: Color = Color.Black.copy(alpha = 0.38f),
-    blurRadius: Dp = 14.dp,
-    offsetY: Dp = 5.dp,
+    color: Color = Color.Black.copy(alpha = BlooShadow.Dark.alpha),
+    blurRadius: Dp = BlooShadow.Dark.blur,
+    offsetY: Dp = BlooShadow.Dark.dropY,
     offsetX: Dp = 0.dp,
 ): Modifier = this.drawWithCache {
     val paint = android.graphics.Paint().apply {

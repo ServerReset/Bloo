@@ -14,16 +14,16 @@ import com.bloo.uicommon.dropShadow
  * brighter along the top, fading down the sides, like a real card's edge catching ambient light.
  */
 fun Modifier.frostedRim(shape: Shape, onSurface: Color): Modifier =
-    // A 1dp border with a vertical gradient (0.24 top, 0.10 middle, 0.16 bottom): the top-lit asymmetry
+    // A 1dp border with a vertical gradient (see BlooGlass.Rim*): the top-lit asymmetry
     // reads as a physical highlight.
     this.border(
         BorderStroke(
             1.dp,
             Brush.verticalGradient(
                 listOf(
-                    onSurface.copy(alpha = 0.24f),
-                    onSurface.copy(alpha = 0.10f),
-                    onSurface.copy(alpha = 0.16f),
+                    onSurface.copy(alpha = BlooGlass.RimTop),
+                    onSurface.copy(alpha = BlooGlass.RimMiddle),
+                    onSurface.copy(alpha = BlooGlass.RimBottom),
                 ),
             ),
         ),
@@ -35,4 +35,4 @@ fun Modifier.frostedRim(shape: Shape, onSurface: Color): Modifier =
  * photo background.
  */
 fun Modifier.ambientRing(shape: Shape): Modifier =
-    this.dropShadow(shape, color = Color.Black.copy(alpha = 0.30f), blurRadius = 10.dp, offsetY = 0.dp, offsetX = 0.dp)
+    this.dropShadow(shape, color = Color.Black.copy(alpha = BlooShadow.HaloDark.alpha), blurRadius = BlooShadow.HaloDark.blur, offsetY = BlooShadow.HaloDark.dropY, offsetX = 0.dp)

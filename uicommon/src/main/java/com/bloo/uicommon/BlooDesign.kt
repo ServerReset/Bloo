@@ -28,3 +28,56 @@ object BlooAlpha {
     /** A page dot that is not the current one. */
     const val InactiveDot = 0.3f
 }
+
+/** One drop shadow: how dark ([alpha], of black), how soft ([blur]) and how far it falls ([dropY]). */
+data class ShadowSpec(val alpha: Float, val blur: androidx.compose.ui.unit.Dp, val dropY: androidx.compose.ui.unit.Dp)
+
+/** Every shadow the app casts. Dark themes carry a real shadow; light ones a soft contact shadow, as heavy black smudges a pale page. */
+object BlooShadow {
+    /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
+    val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
+
+    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
+    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
+
+    /** The light theme's contact shadow under floating glass. */
+    val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
+
+    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
+    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
+    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
+}
+
+/** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
+object BlooGlass {
+    /** How far a glass surface blurs what is behind it, and a card's slightly softer blur. */
+    val BlurRadius = androidx.compose.ui.unit.Dp(20f)
+    val CardBlurRadius = androidx.compose.ui.unit.Dp(22f)
+
+    /** The tint a glass card keeps over the page: enough to read text on, little enough to look frosted. */
+    const val CardVeil = 0.34f
+
+    /** A card's fill where there is no blur: solid enough to read, and see-through while a card is picked up. */
+    const val CardFillNoBlur = 0.82f
+    const val CardFillLifted = 0.30f
+
+    /** The frosted rim on chrome: brightest at the top, faintest midway. */
+    const val RimTop = 0.24f
+    const val RimMiddle = 0.10f
+    const val RimBottom = 0.16f
+
+    /** The liquid rim's line width, in dp, and its light: top-left, two midpoints, bottom-right, for the dark and the light theme. */
+    const val LiquidLineDp = 1.25f
+    val LiquidRimDark = floatArrayOf(0.62f, 0.22f, 0.14f, 0.28f)
+    val LiquidRimLight = floatArrayOf(0.9f, 0.20f, 0.16f, 0.55f)
+
+    /** The glow along a card's top lip, and how far down it reaches (dp). */
+    const val LipDark = 0.14f
+    const val LipLight = 0.35f
+    const val LipReachDp = 28f
+
+    /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
+    const val SheenStart = 0.09f
+    const val SheenMiddle = 0.01f
+    const val SheenEnd = 0.04f
+}

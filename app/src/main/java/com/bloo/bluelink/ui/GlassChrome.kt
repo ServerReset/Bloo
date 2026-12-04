@@ -41,7 +41,7 @@ private fun Modifier.glassDropShadow(shape: Shape): Modifier =
     if (appIsDarkTheme()) {
         this.dropShadow(shape)
     } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = 0.06f), blurRadius = 8.dp, offsetY = 1.dp)
+        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooShadow.LightContact.alpha), blurRadius = com.bloo.uicommon.BlooShadow.LightContact.blur, offsetY = com.bloo.uicommon.BlooShadow.LightContact.dropY)
     }
 
 /** The shared frosted rim in onSurface colour, called by [glassEdge]; separate for rim-only cases. */
@@ -55,7 +55,7 @@ fun Modifier.ambientRing(shape: Shape): Modifier =
     if (appIsDarkTheme()) {
         this.sharedAmbientRing(shape)
     } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = 0.05f), blurRadius = 6.dp, offsetY = 0.dp, offsetX = 0.dp)
+        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooShadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooShadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooShadow.HaloLight.dropY, offsetX = 0.dp)
     }
 
 /** The standard opaque pebble/card edge: an outline always, plus a drop shadow in dark mode. */
@@ -64,7 +64,7 @@ internal fun Modifier.pebbleCardEdge(shape: Shape): Modifier {
     // [appIsDarkTheme], not isSystemInDarkTheme(): the app's Light override on a dark system must get the light treatment.
     val dark = appIsDarkTheme()
     // Dark adds a drop shadow and firmer line; light has a hairline only, so a pale pebble still has an edge.
-    return (if (dark) this.dropShadow(shape, blurRadius = 14.dp, offsetY = 5.dp) else this)
+    return (if (dark) this.dropShadow(shape) else this)
         .liquidRim(shape, dark)
 }
 
@@ -83,19 +83,20 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
     val tilt = if (motion) LocalTilt.current else null
     return this.drawWithCache {
         val outline = shape.createOutline(size, layoutDirection, this)
-        val line = 1.25.dp.toPx()
+        val line = com.bloo.uicommon.BlooGlass.LiquidLineDp.dp.toPx()
+        val stops = if (dark) com.bloo.uicommon.BlooGlass.LiquidRimDark else com.bloo.uicommon.BlooGlass.LiquidRimLight
         val rim = Brush.linearGradient(
-            0f to highlight.copy(alpha = if (dark) 0.62f else 0.9f),
-            0.38f to edge.copy(alpha = if (dark) 0.22f else 0.20f),
-            0.62f to edge.copy(alpha = if (dark) 0.14f else 0.16f),
-            1f to highlight.copy(alpha = if (dark) 0.28f else 0.55f),
+            0f to highlight.copy(alpha = stops[0]),
+            0.38f to edge.copy(alpha = stops[1]),
+            0.62f to edge.copy(alpha = stops[2]),
+            1f to highlight.copy(alpha = stops[3]),
             start = Offset.Zero,
             end = Offset(size.width, size.height),
         )
         val lip = Brush.verticalGradient(
-            0f to highlight.copy(alpha = if (dark) 0.14f else 0.35f),
+            0f to highlight.copy(alpha = if (dark) com.bloo.uicommon.BlooGlass.LipDark else com.bloo.uicommon.BlooGlass.LipLight),
             1f to Color.Transparent,
-            endY = minOf(size.height, 28.dp.toPx()),
+            endY = minOf(size.height, com.bloo.uicommon.BlooGlass.LipReachDp.dp.toPx()),
         )
         val noRims = com.bloo.uicommon.PerfOverrides.noRims
         onDrawWithContent {
@@ -214,16 +215,16 @@ internal val LocalPebbleFloating = androidx.compose.runtime.staticCompositionLoc
 internal val LocalBackdropHaze = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
 
 /** Tint kept by a glass card over the blur: enough to read text on, little enough to look frosted. */
-private const val GlassCardTintAlpha = 0.34f
+private const val GlassCardTintAlpha = com.bloo.uicommon.BlooGlass.CardVeil
 
 /**
  * The one glass-sheen brush: light from the top-left fading across. [glassSheen] lays it behind a surface; the
  * locked-control frost draws it on top. One shared immutable instance, so no per-card allocation.
  */
 private val GlassSheen = Brush.linearGradient(
-    0f to Color.White.copy(alpha = 0.09f),
-    0.45f to Color.White.copy(alpha = 0.01f),
-    1f to Color.White.copy(alpha = 0.04f),
+    0f to Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.SheenStart),
+    0.45f to Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.SheenMiddle),
+    1f to Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.SheenEnd),
 )
 
 internal fun glassSheenBrush(): Brush = GlassSheen
@@ -254,23 +255,23 @@ internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
         Box(
             Modifier.matchParentSize()
                 // 0.30 while lifted, not 0.6: a picked-up pebble has to stay clearly see-through.
-                .background(tint.copy(alpha = if (floating) 0.30f else 0.82f), shape)
+                .background(tint.copy(alpha = if (floating) com.bloo.uicommon.BlooGlass.CardFillLifted else com.bloo.uicommon.BlooGlass.CardFillNoBlur), shape)
                 .glassSheen(),
         )
     }
 }
 
 /** The radius every glass surface blurs its backdrop by (Haze 2.0's 20dp default). */
-private val StandardBlurRadius = 20.dp
+private val StandardBlurRadius = com.bloo.uicommon.BlooGlass.BlurRadius
 
 /** The blur radius cards use; see [appHazeEffect]'s `cheap`. */
-private val CardBlurRadius = 22.dp
+private val CardBlurRadius = com.bloo.uicommon.BlooGlass.CardBlurRadius
 
 /** A drop shadow at the theme's weight: full in dark, a soft contact shadow in light (heavy black on pale smudges). */
 @Composable
-internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = 14.dp, offsetY: Dp = 4.dp): Modifier = this.dropShadow(
+internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = com.bloo.uicommon.BlooShadow.DarkRaised.blur, offsetY: Dp = com.bloo.uicommon.BlooShadow.DarkRaised.dropY): Modifier = this.dropShadow(
     shape,
-    color = Color.Black.copy(alpha = if (appIsDarkTheme()) 0.38f else 0.06f),
+    color = Color.Black.copy(alpha = if (appIsDarkTheme()) com.bloo.uicommon.BlooShadow.DarkRaised.alpha else com.bloo.uicommon.BlooShadow.LightContact.alpha),
     blurRadius = blurRadius,
     offsetY = offsetY,
 )
