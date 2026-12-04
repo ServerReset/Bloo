@@ -222,9 +222,19 @@ class EuApi(internal val brand: Brand) {
     internal suspend fun control(
         session: EuSession, v: EuVehicleSummary, controlToken: String, path: String, cmd: JsonObject,
     ) = withContext(Dispatchers.IO) {
-        val req = Request.Builder().url(spaV2 + "vehicles/${v.id}/ccs2/control/$path")
-            .post(cmd.toString().toRequestBody(jsonMedia))
-            .commandHeaders(session, v.ccs2, controlToken).build()
+        val req = if (v.ccs2 == 0) {
+            // A car without the CCS2 protocol takes the older v1 control (as the reference client sends it): the same verb as
+            // "action" with this device's id, and the ordinary signed-in headers. It was sent the CCS2 call it does not understand.
+            val action = (cmd["command"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+            val body = buildJsonObject { put("action", action); put("deviceId", session.deviceId) }
+            Request.Builder().url(spa + "vehicles/${v.id}/control/$path")
+                .post(body.toString().toRequestBody(jsonMedia))
+                .authHeaders(session, v.ccs2).build()
+        } else {
+            Request.Builder().url(spaV2 + "vehicles/${v.id}/ccs2/control/$path")
+                .post(cmd.toString().toRequestBody(jsonMedia))
+                .commandHeaders(session, v.ccs2, controlToken).build()
+        }
         call(req)
         Unit
     }
