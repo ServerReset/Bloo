@@ -38,6 +38,16 @@ object BlooAlpha {
 
     /** A faint wash of the raised surface colour behind a group of controls inside a card. */
     const val Wash = 0.36f
+
+    /** The ticks along a slider: on its filled part, and on its empty track. Also a scroll bar's thumb. */
+    const val TickOnFill = 0.7f
+    const val TickOnTrack = 0.5f
+
+    /** The edge round the panel that is chosen (a picked climate preset). */
+    const val SelectedRim = 0.45f
+
+    /** Something shown but not the one in focus: another car's marker on the map. */
+    const val NotFocused = 0.7f
 }
 
 /** One drop shadow: how dark ([alpha], of black), how soft ([blur]) and how far it falls ([dropY]). */
@@ -86,6 +96,20 @@ object BlooGlass {
     const val LipDark = 0.14f
     const val LipLight = 0.35f
     const val LipReachDp = 28f
+
+    /** The lit pill of a segmented control: a sheen from the top, a little shade at the foot, and a rim brightest at the top. */
+    const val PillSheen = 0.30f
+    const val PillShade = 0.10f
+    const val PillRimTop = 0.55f
+    const val PillRimBottom = 0.12f
+
+    /** A slider's fill fading in toward its thumb, and the glow under the thumb while it is held. */
+    const val SliderFillTail = 0.82f
+    const val SliderGlow = 0.38f
+
+    /** The app backdrop's two soft theme glows, where the aurora is off (primary at the top left, tertiary at the bottom right). */
+    const val BackdropGlowPrimary = 0.22f
+    const val BackdropGlowTertiary = 0.18f
 
     /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
     const val SheenStart = 0.09f

@@ -185,7 +185,7 @@ private fun PresetEditor(
             .fillMaxWidth()
             .clip(panel)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), panel)
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.SelectedRim), panel)
             .padding(GapGroup),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {

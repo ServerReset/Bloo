@@ -69,9 +69,9 @@ internal fun SegmentTrack(
                 drawRoundRect(indicatorColor.copy(alpha = indicatorColor.alpha * 0.78f * vis), topLeft, sz, corner)
                 drawRoundRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.30f * vis),
+                        0f to Color.White.copy(alpha = BlooGlass.PillSheen * vis),
                         0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.10f * vis),
+                        1f to Color.Black.copy(alpha = BlooGlass.PillShade * vis),
                         startY = 0f,
                         endY = size.height,
                     ),
@@ -79,8 +79,8 @@ internal fun SegmentTrack(
                 )
                 drawRoundRect(
                     androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.55f * vis),
-                        1f to Color.White.copy(alpha = 0.12f * vis),
+                        0f to Color.White.copy(alpha = BlooGlass.PillRimTop * vis),
+                        1f to Color.White.copy(alpha = BlooGlass.PillRimBottom * vis),
                         startY = 0f,
                         endY = size.height,
                     ),

@@ -167,7 +167,7 @@ private fun DialogCard(
 /** A thin scrollbar on a dialog body, shown only while there is more to scroll. */
 @Composable
 private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
-    val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+    val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.TickOnTrack)
     return drawWithContent {
         drawContent()
         val max = state.maxValue

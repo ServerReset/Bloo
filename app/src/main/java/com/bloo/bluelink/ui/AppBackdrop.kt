@@ -45,14 +45,14 @@ internal fun AppBackdrop(
                 )
                 drawRect(
                     Brush.radialGradient(
-                        listOf(scheme.primary.copy(alpha = 0.22f), Color.Transparent),
+                        listOf(scheme.primary.copy(alpha = com.bloo.uicommon.BlooGlass.BackdropGlowPrimary), Color.Transparent),
                         center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.2f),
                         radius = size.width * 0.9f,
                     ),
                 )
                 drawRect(
                     Brush.radialGradient(
-                        listOf(scheme.tertiary.copy(alpha = 0.18f), Color.Transparent),
+                        listOf(scheme.tertiary.copy(alpha = com.bloo.uicommon.BlooGlass.BackdropGlowTertiary), Color.Transparent),
                         center = androidx.compose.ui.geometry.Offset(size.width * 0.9f, size.height * 0.75f),
                         radius = size.width * 0.9f,
                     ),

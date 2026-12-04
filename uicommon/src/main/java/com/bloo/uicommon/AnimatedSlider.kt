@@ -64,8 +64,8 @@ fun AnimatedSlider(
     // The app's standard slider look; the watch passes its own theme's.
     accent: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
     inactiveColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest,
-    dotOnActive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
-    dotOnInactive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+    dotOnActive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary.copy(alpha = BlooAlpha.TickOnFill),
+    dotOnInactive: Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = BlooAlpha.TickOnTrack),
     reduceMotion: Boolean = LocalReduceMotion.current,
     /**
      * Where the filled part starts, as a value: null fills from the start of the track (the usual slider); a value inside the range
@@ -269,7 +269,7 @@ fun AnimatedSlider(
                 clipRect(left = fillLeft, top = 0f, right = fillRight, bottom = size.height) {
                     drawRoundRect(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
-                            if (thumbX >= originX) listOf(accent.copy(alpha = 0.82f), accent) else listOf(accent, accent.copy(alpha = 0.82f)),
+                            if (thumbX >= originX) listOf(accent.copy(alpha = BlooGlass.SliderFillTail), accent) else listOf(accent, accent.copy(alpha = BlooGlass.SliderFillTail)),
                             startX = fillLeft,
                             endX = fillRight.coerceAtLeast(fillLeft + 1f),
                         ),
@@ -299,7 +299,7 @@ fun AnimatedSlider(
             if (press > 0.01f) {
                 drawCircle(
                     androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(accent.copy(alpha = 0.38f * press), Color.Transparent),
+                        listOf(accent.copy(alpha = BlooGlass.SliderGlow * press), Color.Transparent),
                         center = Offset(thumbX, cy),
                         radius = 30.dp.toPx(),
                     ),
