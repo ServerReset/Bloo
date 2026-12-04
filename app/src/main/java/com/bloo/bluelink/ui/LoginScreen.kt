@@ -268,7 +268,7 @@ internal fun LoginScreen(
                                 onValueChange = { email = it },
                                 label = { RevealText(emailLabel) },
                                 singleLine = true,
-                                leadingIcon = { Icon(Icons.Filled.MailOutline, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                                leadingIcon = { Icon(Icons.Filled.MailOutline, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row)) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
                                 modifier = Modifier.fillMaxWidth().semantics {
@@ -280,7 +280,7 @@ internal fun LoginScreen(
                                 onValueChange = { password = it },
                                 label = { RevealText("Password") },
                                 singleLine = true,
-                                leadingIcon = { Icon(AppIcons.Lock, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                                leadingIcon = { Icon(AppIcons.Lock, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row)) },
                                 trailingIcon = { RevealToggle(showPassword, "password") { showPassword = !showPassword } },
                                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                                 // Next to the PIN when the brand has one, else Go signs in from the keyboard.
@@ -304,7 +304,7 @@ internal fun LoginScreen(
                                         digitsOnly = false,
                                         revealed = showPin,
                                         // An icon like the email and password above, so the three fields' text lines up.
-                                        leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                                        leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row)) },
                                         trailingIcon = { RevealToggle(showPin, "service PIN") { showPin = !showPin } },
                                         onDone = { submit() },
                                     )
@@ -378,7 +378,7 @@ internal fun LoginHero(modifier: Modifier = Modifier) {
                 .background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary))),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(AppIcons.DirectionsCar, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(34.dp))
+            Icon(AppIcons.DirectionsCar, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(com.bloo.uicommon.IconSize.Hero))
         }
         RevealText(
             "Bloo",

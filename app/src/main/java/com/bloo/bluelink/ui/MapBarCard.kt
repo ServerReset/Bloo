@@ -151,7 +151,7 @@ internal fun MapBarCard(
                                 modifier = Modifier.size(width = 48.dp, height = 36.dp).clip(RoundedCornerShape(10.dp)),
                             )
                         } else {
-                            Icon(AppIcons.DirectionsCar, contentDescription = null, modifier = Modifier.size(24.dp))
+                            Icon(AppIcons.DirectionsCar, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
                         }
                         RollingNumber(
                             item.name,

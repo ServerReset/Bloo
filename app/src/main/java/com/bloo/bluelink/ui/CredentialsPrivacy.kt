@@ -55,7 +55,7 @@ internal fun CredentialsPrivacyNote(brandLabel: String?, modifier: Modifier = Mo
     val scheme = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-            Icon(AppIcons.Lock, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(18.dp))
+            Icon(AppIcons.Lock, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(com.bloo.uicommon.IconSize.Button))
             RevealText(
                 "Your password never leaves this phone, except to sign in",
                 style = PrimaryTextStyle(),

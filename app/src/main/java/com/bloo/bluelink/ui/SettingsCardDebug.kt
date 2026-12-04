@@ -319,7 +319,7 @@ private fun CreditRow(entry: CreditEntry) {
                     Icons.AutoMirrored.Filled.OpenInNew,
                     contentDescription = "Open link",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Chip),
                 )
             }
         }

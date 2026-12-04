@@ -191,7 +191,7 @@ internal fun SearchPill(
                         Modifier.fillMaxSize().padding(horizontal = GapSection),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row))
                         Spacer(Modifier.width(GapGroup))
                         Box(Modifier.weight(1f)) {
                             BasicTextField(
@@ -235,7 +235,7 @@ internal fun SearchPill(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row))
                         Spacer(Modifier.width(GapGroup))
                         RevealText("Search", style = PrimaryTextStyle(), maxLines = 1)
                     }
@@ -246,7 +246,7 @@ internal fun SearchPill(
                             AppIcons.Search,
                             contentDescription = "Search",
                             // 18dp in a 40dp circle left an oversized empty ring.
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature),
                         )
                     }
                 }

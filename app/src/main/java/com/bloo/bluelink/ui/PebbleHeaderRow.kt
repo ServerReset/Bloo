@@ -125,7 +125,7 @@ internal fun PebbleHeaderRow(
                 icon,
                 contentDescription = null,
                 tint = titleColor.takeOrElse { LocalContentColor.current },
-                modifier = Modifier.size(20.dp).graphicsLayer { alpha = iconT },
+                modifier = Modifier.size(com.bloo.uicommon.IconSize.Row).graphicsLayer { alpha = iconT },
             )
         }
         // ButtonIconGap: the standard icon-then-label gap, eased with the icon.

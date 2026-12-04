@@ -74,7 +74,7 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
                 Icons.Filled.ContentCopy,
                 contentDescription = "Copy",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = GapRow).size(16.dp),
+                modifier = Modifier.padding(start = GapRow).size(com.bloo.uicommon.IconSize.Inline),
             )
         }
     }
@@ -153,7 +153,7 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
                 Row(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.Top) {
                     Icon(
                         imageVector = Icons.Filled.Security, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 2.dp).size(16.dp),
+                        tint = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 2.dp).size(com.bloo.uicommon.IconSize.Inline),
                     )
                     RevealText(
                         text = "Share only when support asks.",

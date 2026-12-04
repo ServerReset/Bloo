@@ -94,7 +94,7 @@ internal fun RevealToggle(shown: Boolean, noun: String, onToggle: () -> Unit) {
         Icon(
             if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
             contentDescription = if (shown) "Hide $noun" else "Show $noun",
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(com.bloo.uicommon.IconSize.Row),
         )
     }
 }

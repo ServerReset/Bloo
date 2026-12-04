@@ -193,7 +193,7 @@ internal fun UpdateStatusLine(
                 transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },
                 label = "updateStatusIcon",
             ) { icon ->
-                Icon(icon, contentDescription = null, tint = animatedStatusTint, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = animatedStatusTint, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row))
             }
         }
         AnimatedSwap(statusKind, label = "updateStatusText", modifier = Modifier.weight(1f).announcesChanges()) { kind ->

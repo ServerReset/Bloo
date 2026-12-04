@@ -86,7 +86,7 @@ internal fun SyncDeviceRow(
             Icons.Filled.DragHandle,
             contentDescription = "Drag to reorder",
             tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon),
-            modifier = modifier.size(20.dp),
+            modifier = modifier.size(com.bloo.uicommon.IconSize.Row),
         )
         Spacer(Modifier.width(GapGroup))
         // One icon per row: the device itself. The star was a second signal for what the chip says.
@@ -94,7 +94,7 @@ internal fun SyncDeviceRow(
             Icons.Filled.Smartphone,
             contentDescription = null,
             tint = if (isPrimary) scheme.primary else scheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature),
         )
         Spacer(Modifier.width(GapGroup))
         Column(Modifier.weight(1f)) {

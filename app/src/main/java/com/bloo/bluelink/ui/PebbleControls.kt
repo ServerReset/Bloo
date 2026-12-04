@@ -221,7 +221,7 @@ internal fun PrimaryActions(
                     if (locked == true) AppIcons.Lock else Icons.Filled.LockOpen,
                     contentDescription = null,
                     tint = stateColor,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature),
                 )
             }
             AnimatedSwap(stateText, label = "lockStateText") { text ->
@@ -254,14 +254,14 @@ internal fun PrimaryActions(
                             onClick = { vm.flashLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(0.dp),
-                        ) { Icon(AppIcons.Flash, contentDescription = "Flash lights", modifier = Modifier.size(22.dp)) },
+                        ) { Icon(AppIcons.Flash, contentDescription = "Flash lights", modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature)) },
                     )
                     add(
                         ClusterButton(
                             onClick = { vm.hornAndLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(0.dp),
-                        ) { Icon(Icons.Filled.Campaign, contentDescription = "Horn & lights", modifier = Modifier.size(22.dp)) },
+                        ) { Icon(Icons.Filled.Campaign, contentDescription = "Horn & lights", modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature)) },
                     )
                 }
                 add(

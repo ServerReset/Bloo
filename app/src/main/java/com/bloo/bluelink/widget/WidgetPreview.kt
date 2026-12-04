@@ -184,7 +184,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
 private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Filled.DirectionsCar, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.DirectionsCar, null, tint = scheme.primary, modifier = Modifier.size(com.bloo.uicommon.IconSize.Inline))
         Spacer(Modifier.width(6.dp))
         RevealText(car?.name ?: "Your car", fontWeight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
@@ -230,7 +230,7 @@ private fun PreviewControls(choice: Choice, car: VehicleSnapshot?, plan: WidgetP
                         Modifier.weight(1f).height(d).clip(RoundedCornerShape(d / 2)).background(scheme.secondaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(icon, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
+                        Icon(icon, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
                     }
                 }
             }

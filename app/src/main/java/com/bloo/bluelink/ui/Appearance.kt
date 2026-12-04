@@ -120,7 +120,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
                 Icon(
                     AppIcons.Settings,
                     contentDescription = "Edit palette",
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Inline),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -246,7 +246,7 @@ private fun snapStep(v: Float, step: Float): Float = Math.round(v / step) * step
 /** A swatch caption's colour: full-strength when chosen, muted otherwise. */
 @Composable
 private fun SelectedCheck() {
-    Icon(AppIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+    Icon(AppIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
 }
 
 /** A swatch caption's colour: full-strength when chosen, muted otherwise. */
