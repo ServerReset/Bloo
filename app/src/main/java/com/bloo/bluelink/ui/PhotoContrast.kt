@@ -70,8 +70,8 @@ internal data class BandOverlay(val darkText: Boolean, val behind: BandLuma) {
 }
 
 /** The hero's two text colours, matching the dark and light tones the card has always used. */
-internal val HeroDarkText = Color(0xFF1A1B20)
-internal val HeroLightText = Color(0xFFF7F7FA)
+internal val HeroDarkText = Color(com.bloo.bluelink.data.BlooColors.heroDarkText)
+internal val HeroLightText = Color(com.bloo.bluelink.data.BlooColors.heroLightText)
 private val DarkTextLuma = relativeLuminance(0x1A, 0x1B, 0x20)
 private val LightTextLuma = relativeLuminance(0xF7, 0xF7, 0xFA)
 

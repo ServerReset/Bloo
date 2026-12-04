@@ -29,10 +29,10 @@ fun weatherIcon(condition: WeatherCode, isDay: Boolean): ImageVector = when (con
 
 /** The tint for a weather [condition]: a colour per kind of weather, and [neutralColor] where there is nothing to say. */
 fun weatherTint(condition: WeatherCode, isDay: Boolean, neutralColor: Color): Color = when (condition) {
-    WeatherCode.CLEAR -> if (isDay) Color(BlooColors.warn) else Color(0xFFB0BEC5)
-    WeatherCode.PARTLY_CLOUDY -> Color(0xFF90A4AE)
+    WeatherCode.CLEAR -> if (isDay) Color(BlooColors.warn) else Color(BlooColors.weatherClearNight)
+    WeatherCode.PARTLY_CLOUDY -> Color(BlooColors.weatherCloud)
     WeatherCode.CLOUDY, WeatherCode.FOG, WeatherCode.UNKNOWN -> neutralColor
-    WeatherCode.DRIZZLE, WeatherCode.RAIN, WeatherCode.SHOWERS -> Color(0xFF4FC3F7)
-    WeatherCode.SNOW -> Color(0xFF81D4FA)
-    WeatherCode.THUNDERSTORM -> Color(0xFF9575CD)
+    WeatherCode.DRIZZLE, WeatherCode.RAIN, WeatherCode.SHOWERS -> Color(BlooColors.weatherRain)
+    WeatherCode.SNOW -> Color(BlooColors.weatherSnow)
+    WeatherCode.THUNDERSTORM -> Color(BlooColors.weatherStorm)
 }

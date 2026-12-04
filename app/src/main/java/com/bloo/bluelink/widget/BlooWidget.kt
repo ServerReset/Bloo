@@ -118,9 +118,9 @@ private fun WidgetContent(data: WidgetCars) {
 }
 
 /** The veil over a photo background: light enough to keep the car visible, firm enough for the text. */
-internal val PhotoVeilDay = androidx.compose.ui.graphics.Color(0xB3FFFFFF)
+internal val PhotoVeilDay = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.widgetVeilDay)
 
-internal val PhotoVeilNight = androidx.compose.ui.graphics.Color(0x99000000)
+internal val PhotoVeilNight = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.widgetVeilNight)
 
 @Composable
 private fun Message(root: GlanceModifier, title: String, detail: String) {

@@ -215,8 +215,8 @@ internal fun MapTileCanvas(
 private const val MaxFallbackLevels = 4
 
 /** OSM's land colour, and the same through the dark filter: what a square shows before its tile arrives. */
-private val PlaceholderLight = androidx.compose.ui.graphics.Color(0xFFF2EFE9)
-private val PlaceholderDark = androidx.compose.ui.graphics.Color(0xFF26292E)
+private val PlaceholderLight = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.mapPlaceholderLight)
+private val PlaceholderDark = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.mapPlaceholderDark)
 
 private fun DrawScope.drawTiles(v: MapCamera, colorFilter: ColorFilter?, placeholder: androidx.compose.ui.graphics.Color) {
     val w = size.width.toInt()

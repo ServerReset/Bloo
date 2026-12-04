@@ -14,6 +14,43 @@ object BlooColors {
     const val warn            = 0xFFF5A623.toInt() // generic warning/caution color
     const val brandAccent     = 0xFF7B83EB.toInt() // Bloo brand accent: notification tint
 
+    // ---- Every other fixed colour the apps draw, named here so the look is set in one place --------------------------------
+
+    /** Confirm and deny buttons (ButtonEmphasis): the fill and the label on it, in the dark and the light theme. */
+    const val confirmDark     = 0xFF7BD389.toInt()
+    const val onConfirmDark   = 0xFF06290E.toInt()
+    const val confirmLight    = 0xFF1E7B34.toInt()
+    const val denyDark        = 0xFFFF8A80.toInt()
+    const val onDenyDark      = 0xFF4A0507.toInt()
+    const val denyLight       = 0xFFC62828.toInt()
+    const val onActionLight   = 0xFFFFFFFF.toInt()
+
+    /** Text on the hero card, which is always the opposite tone of the theme. */
+    const val heroDarkText    = 0xFF1A1B20.toInt()
+    const val heroLightText   = 0xFFF7F7FA.toInt()
+
+    /** A map tile still loading. */
+    const val mapPlaceholderLight = 0xFFF2EFE9.toInt()
+    const val mapPlaceholderDark  = 0xFF26292E.toInt()
+
+    /** Behind the 3D surround view. */
+    const val surroundBackdrop = 0xFF0A0B0D.toInt()
+
+    /** The AI card's text, in the dark and the light theme. */
+    const val aiInkDark       = 0xFFF4EFFF.toInt()
+    const val aiInkLight      = 0xFF1E1A2E.toInt()
+
+    /** The veil over a car photo on the widget, by day and by night. */
+    const val widgetVeilDay   = 0xB3FFFFFF.toInt()
+    const val widgetVeilNight = 0x99000000.toInt()
+
+    /** Weather icons (a clear day uses [warn]). */
+    const val weatherClearNight = 0xFFB0BEC5.toInt()
+    const val weatherCloud      = 0xFF90A4AE.toInt()
+    const val weatherRain       = 0xFF4FC3F7.toInt()
+    const val weatherSnow       = 0xFF81D4FA.toInt()
+    const val weatherStorm      = 0xFF9575CD.toInt()
+
     /** Levels below which a charge or fuel reading warns (amber) and then alarms (red). */
     const val LOW_LEVEL = 15
     const val WARN_LEVEL = 30

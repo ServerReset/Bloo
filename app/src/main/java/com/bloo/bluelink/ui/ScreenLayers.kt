@@ -187,7 +187,7 @@ internal fun ShortcutEffect(vm: AppViewModel, goBack: () -> Unit, showShortcuts:
 internal fun SearchRiseEffect(locked: Boolean, searchHidden: Boolean, searchRise: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>) {
 val plainRise = LocalReduceMotion.current || LocalPowerLean.current
 val searchRiseSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (plainRise) {
-    androidx.compose.animation.core.tween(160)
+    androidx.compose.animation.core.tween(com.bloo.uicommon.MotionPlain)
 } else {
     androidx.compose.animation.core.tween(durationMillis = 480, easing = androidx.compose.animation.core.CubicBezierEasing(0.32f, 0f, 0.2f, 1f))
 }

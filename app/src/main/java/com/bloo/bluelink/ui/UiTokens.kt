@@ -40,7 +40,7 @@ internal fun mutedContentColor(): Color =
  * the light theme, a light card in the dark theme), so its text is the opposite of the surface's own.
  */
 @Composable
-internal fun heroOnPhoto(): Color = if (appIsDarkTheme()) Color(0xFF1A1B20) else Color(0xFFF7F7FA)
+internal fun heroOnPhoto(): Color = if (appIsDarkTheme()) Color(com.bloo.bluelink.data.BlooColors.heroDarkText) else Color(com.bloo.bluelink.data.BlooColors.heroLightText)
 
 // ---- Sizing -------------------------------------------------------------------
 
@@ -126,4 +126,4 @@ internal val StandardBlurProgressive
 //
 // The handful of tween lengths the UI uses, so the same kind of transition takes the same time
 // everywhere. Springs set their own timing; these are for fades, slides and colour changes.
-internal const val MotionFast = 140    // micro feedback, hints leaving
+internal const val MotionFast = com.bloo.uicommon.MotionFast // micro feedback, hints leaving (see BlooMotion.kt)

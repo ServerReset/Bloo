@@ -46,9 +46,7 @@ import androidx.compose.runtime.LaunchedEffect
 // The design-system vocabulary the button system is built on, shared with the watch: label icons, the
 // in-flight glyph spin, and the three motion durations.
 
-const val MotionShort = 180   // fades and small slides
-const val MotionMedium = 320  // panels, cards, colour sweeps
-const val MotionLong = 400    // large or emphasised moves
+// The motion durations are in BlooMotion.kt, with every other timing the apps use.
 
 object AppIcons {
   // Icons.Filled.X, not a bare `X`: these are extension properties, and a bare name would resolve

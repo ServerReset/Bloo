@@ -91,7 +91,7 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     // same even blur over the map's own duration: the status bar then continues the blur with no seam.
     val mapAmount = androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (mapOpen) 1f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(320),
+        animationSpec = androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium),
         label = "statusMapBlur",
     )
     // Each blur is composed only while it can be seen: one at alpha 0 still cost a blur pass every frame on devices that draw it anyway.

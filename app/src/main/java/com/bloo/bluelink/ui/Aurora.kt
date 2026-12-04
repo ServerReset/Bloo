@@ -150,7 +150,7 @@ internal fun AuroraBackground(
                     if (p != null) {
                         if (energy.value < 0.02f) { follow.snapTo(p); glowAt.value = p }
                         coroutineScope {
-                            launch { energy.animateTo(1f, tween(160)) }
+                            launch { energy.animateTo(1f, tween(com.bloo.uicommon.MotionPlain)) }
                             launch { follow.animateTo(p, bounceSpring(stiffness = Spring.StiffnessLow)) }
                         }
                     } else {

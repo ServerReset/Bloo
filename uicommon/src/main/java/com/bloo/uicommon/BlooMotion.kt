@@ -78,4 +78,17 @@ fun <T> lowPowerFloating() = lowPowerAwareSpring<T>(dampingRatio = FloatingDampi
  */
 val ChargeRampEasing: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 
+// ---- Durations (ms) -----------------------------------------------------------------------------------------------------------
+//
+// Every tween length the apps use, so the same kind of transition takes the same time everywhere. Springs above set their own timing.
 
+const val MotionInstant = 90   // a leaving element that should just be gone
+const val MotionQuick = 120    // the briefest fade (map chrome, plain-motion stand-ins)
+const val MotionFast = 140     // micro feedback, hints leaving
+const val MotionValueOut = 150 // a changed value leaving
+const val MotionPlain = 160    // what a spring becomes under reduced motion or power saving
+const val MotionShort = 180    // fades and small slides
+const val MotionValueIn = 200  // a changed value arriving
+const val MotionIntro = 260    // a list row's first entrance
+const val MotionMedium = 320   // panels, cards, colour sweeps
+const val MotionLong = 400     // large or emphasised moves

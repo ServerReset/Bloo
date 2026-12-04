@@ -19,11 +19,11 @@ class ActionTone(val container: Color, val content: Color)
 
 @Composable
 fun confirmTone(): ActionTone =
-    if (LocalIsDarkTheme.current) ActionTone(Color(0xFF7BD389), Color(0xFF06290E)) else ActionTone(Color(0xFF1E7B34), Color.White)
+    if (LocalIsDarkTheme.current) ActionTone(Color(com.bloo.bluelink.data.BlooColors.confirmDark), Color(com.bloo.bluelink.data.BlooColors.onConfirmDark)) else ActionTone(Color(com.bloo.bluelink.data.BlooColors.confirmLight), Color(com.bloo.bluelink.data.BlooColors.onActionLight))
 
 @Composable
 fun denyTone(): ActionTone =
-    if (LocalIsDarkTheme.current) ActionTone(Color(0xFFFF8A80), Color(0xFF4A0507)) else ActionTone(Color(0xFFC62828), Color.White)
+    if (LocalIsDarkTheme.current) ActionTone(Color(com.bloo.bluelink.data.BlooColors.denyDark), Color(com.bloo.bluelink.data.BlooColors.onDenyDark)) else ActionTone(Color(com.bloo.bluelink.data.BlooColors.denyLight), Color(com.bloo.bluelink.data.BlooColors.onActionLight))
 
 /**
  * How a button speaks, resolved to colours in one place. [Tonal]: the standard button. [Confirm]: go ahead

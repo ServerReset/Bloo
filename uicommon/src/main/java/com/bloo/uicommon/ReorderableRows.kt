@@ -171,7 +171,7 @@ fun <T> ReorderableRows(
                 LaunchedEffect(Unit) {
                     if (playIntro) {
                         delay(index * 45L)
-                        intro.animateTo(1f, tween(260, easing = FastOutSlowInEasing))
+                        intro.animateTo(1f, tween(MotionIntro, easing = FastOutSlowInEasing))
                     }
                 }
                 Box(

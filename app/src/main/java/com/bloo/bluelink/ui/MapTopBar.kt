@@ -116,7 +116,7 @@ internal fun MapTopBar(
     val plainMotion = LocalReduceMotion.current || LocalPowerLean.current
     // A pager's settle: no bounce, and the flick's speed carried on. Under reduce-motion or power saving, a short plain ease.
     val settleSpec: AnimationSpec<Float> =
-        if (plainMotion) tween(160) else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        if (plainMotion) tween(com.bloo.uicommon.MotionPlain) else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
     val scope = rememberCoroutineScope()
 
     // The car the strip is centred on. Kept here, so a swipe changes it in the same frame the strip comes back to rest.

@@ -165,8 +165,8 @@ internal fun ExpandableMapLayer(
     // Read at composable scope. A ramp up, a slowing down and slight overshoot; a short plain ease under reduce-motion or
     // power saving.
     val plainMotion = LocalReduceMotion.current || LocalPowerLean.current
-    val openSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapOpenMs, easing = MapOpenEasing)
-    val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(160, easing = LinearEasing) else tween(MapCloseMs, easing = MapOpenEasing)
+    val openSpec: AnimationSpec<Float> = if (plainMotion) tween(com.bloo.uicommon.MotionPlain, easing = LinearEasing) else tween(MapOpenMs, easing = MapOpenEasing)
+    val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(com.bloo.uicommon.MotionPlain, easing = LinearEasing) else tween(MapCloseMs, easing = MapOpenEasing)
     // spring() and tokens are composable, so these are read here, not in the coroutine or draw block.
     val barGapPx = with(density) { GapSection.toPx() * 2f }
     // The bar's gutter, from the screen's edges and from the top, read here for the same reason.
@@ -178,7 +178,7 @@ internal fun ExpandableMapLayer(
         animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
         label = "mapBarSelected",
     )
-    val chromeInSpec: AnimationSpec<Float> = if (plainMotion) tween(120) else bounceSpring(stiffness = Spring.StiffnessLow)
+    val chromeInSpec: AnimationSpec<Float> = if (plainMotion) tween(com.bloo.uicommon.MotionQuick) else bounceSpring(stiffness = Spring.StiffnessLow)
 
     val placed = rootPos != null
     // Keyed on every opening: the layer stays composed while closed, so keyed on placement alone it would never run again.
@@ -238,10 +238,10 @@ internal fun ExpandableMapLayer(
             // One motion: the bar retreats up while the sheet shrinks, and the bar's width follows the sheet from the first frame.
             val retreat = launch {
                 if (plainMotion) {
-                    chrome.animateTo(0f, tween(120))
+                    chrome.animateTo(0f, tween(com.bloo.uicommon.MotionQuick))
                 } else {
                     // A small bounce out, then off the top it came from.
-                    chrome.animateTo(1.07f, tween(90, easing = FastOutSlowInEasing))
+                    chrome.animateTo(1.07f, tween(com.bloo.uicommon.MotionInstant, easing = FastOutSlowInEasing))
                     chrome.animateTo(0f, tween(MapCloseMs - 90, easing = FastOutLinearInEasing))
                 }
             }

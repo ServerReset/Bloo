@@ -107,8 +107,8 @@ fun AnimatedValue(
             modifier = modifier,
             transitionSpec = {
                 if (reduceMotion) fadeIn(tween(1)) togetherWith fadeOut(tween(1))
-                else (fadeIn(tween(200)) + slideInVertically(tween(200)) { -it / 3 }) togetherWith
-                    (fadeOut(tween(150)) + slideOutVertically(tween(150)) { it / 3 })
+                else (fadeIn(tween(MotionValueIn)) + slideInVertically(tween(MotionValueIn)) { -it / 3 }) togetherWith
+                    (fadeOut(tween(MotionValueOut)) + slideOutVertically(tween(MotionValueOut)) { it / 3 })
             },
             label = "animVal",
         ) { v -> WiggleText(v, style = style, maxLines = maxLines, reduceMotion = reduceMotion) }

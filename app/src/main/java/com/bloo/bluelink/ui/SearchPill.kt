@@ -182,7 +182,7 @@ internal fun SearchPill(
                 transitionSpec = {
                     // Cross-fade only, fast, not delayed: the container's spring carries the
                     // motion, so a second scale or delay on the content would fight it.
-                    fadeIn(tween(MotionFast)) togetherWith fadeOut(tween(90))
+                    fadeIn(tween(MotionFast)) togetherWith fadeOut(tween(com.bloo.uicommon.MotionInstant))
                 },
                 label = "searchContentMorph",
             ) { (shape, isOpen) ->
