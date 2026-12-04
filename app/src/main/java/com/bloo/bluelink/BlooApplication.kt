@@ -162,6 +162,8 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
                     appendLine()
                     appendLine("--- Stack trace ---")
                     appendLine(trace)
+                    // The log file's queued lines, written before the process goes.
+                    runCatching { com.bloo.bluelink.data.ActivityLogFile.flushNow() }
                     // Newest first, as the app's own log view is.
                     val logLines = AppLog.snapshot().asReversed()
                     appendLine("--- App log (most recent ${logLines.size} lines, newest first) ---")

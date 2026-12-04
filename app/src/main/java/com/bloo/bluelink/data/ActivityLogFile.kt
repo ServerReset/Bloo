@@ -12,6 +12,9 @@ internal object ActivityLogFile {
 
     fun append(line: String) = log.append(line)
 
+    /** Writes out the queued lines now, on this thread (the crash handler, before the process goes). */
+    fun flushNow() = log.flushNow()
+
     /** Every line still kept, oldest first. */
     fun readAll(): String = log.readAll()
 }

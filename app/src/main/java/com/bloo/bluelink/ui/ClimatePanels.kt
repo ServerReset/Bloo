@@ -177,10 +177,7 @@ internal fun SmartClimateSection(
             color = tempColor(target, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat()),
         )
         val haptics = LocalHaptics.current
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            RevealMutedText("Colder")
-            RevealMutedText("Hotter")
-        }
+        com.bloo.uicommon.SliderEnds(start = "Colder", end = "Hotter")
         AnimatedSlider(
             value = influence,
             onValueChange = { influence = it },

@@ -121,12 +121,11 @@ private fun SeatSliderRow(seat: SeatSlider) {
             },
         )
         // Which end of the slider is which, under it: a one-way seat shows only its own end.
-        Row(Modifier.fillMaxWidth()) {
-            androidx.compose.animation.AnimatedVisibility(seat.canCool, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                RevealText("Cool", style = SecondaryTextStyle(), color = seatTint(SeatLevel.HIGH_COOL), maxLines = 1)
-            }
-            Spacer(Modifier.weight(1f))
-            if (seat.canHeat) RevealText("Heat", style = SecondaryTextStyle(), color = seatTint(SeatLevel.HIGH_HEAT), maxLines = 1)
-        }
+        com.bloo.uicommon.SliderEnds(
+            start = "Cool".takeIf { seat.canCool },
+            end = "Heat".takeIf { seat.canHeat },
+            startColor = seatTint(SeatLevel.HIGH_COOL),
+            endColor = seatTint(SeatLevel.HIGH_HEAT),
+        )
     }
 }
