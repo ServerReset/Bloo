@@ -214,6 +214,21 @@ if want garage; then
 front scrolled; scroll_down
 shot 02-garage-dark-scrolled
 scroll_up
+# Which views are drawn through an alpha layer (an offscreen pass each) while the page scrolls: the render thread's own markers, by
+# size and count, with everything on and then with each suspect switched off, so a layer that disappears names its owner.
+savelayers() {
+  echo "=====SAVELAYERS $1"
+  ( adb shell atrace -t 6 -b 8192 gfx view > "/tmp/atrace-$1.txt" 2>/dev/null ) &
+  local tp=$!
+  sleep 1
+  scroll_down; scroll_up
+  wait $tp
+  grep -o "alpha caused saveLayer [0-9]*x[0-9]*" "/tmp/atrace-$1.txt" | sort | uniq -c | sort -rn | head -12
+  echo "frames: $(grep -c 'DrawFrames' "/tmp/atrace-$1.txt")"
+}
+savelayers allon
+fixture noblur; sleep 2; savelayers noblur; fixture blur; sleep 2
+fixture nofx; sleep 2; savelayers nofx; fixture allon; sleep 2
 
 front second-car; next_car
 shot 03-second-car-dark
