@@ -229,6 +229,7 @@ shot 05-climate-open-dark
 adb shell input keyevent KEYCODE_BACK; sleep 2
 # The seat sliders, which the captures cannot reach inside the Climate card: before cooling is added (with its button), then after,
 # then a cooling seat's slider dragged on screen to the heat end (the button's own tap is shot too).
+front seats
 fixture seats; sleep 3
 shot 05s-seats-heat-only-dark
 adb shell input tap 540 1200; sleep 2
