@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.LogRedactor
+
+import com.bloo.bluelink.data.LogReport
+
+import androidx.compose.runtime.mutableIntStateOf
+
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.ClipData
@@ -69,8 +75,8 @@ import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.uicommon.MorphTextButton
 
 /**
- * The "Debug" card: this device's diagnostics and the activity log, one place for support
- * troubleshooting.
+ * The "Logs & reports" card: one report to send (the device, the activity log and, with Advanced logging, the performance log), private
+ * details taken out unless shown on purpose, a guide to sending it on GitHub, and the specialist tools folded away underneath.
  */
 @Composable
 internal fun DebugCardContent(
@@ -81,41 +87,24 @@ internal fun DebugCardContent(
 ) {
     // The log is read only while this card is composed, not at the Settings root, where it re-copied on every log line.
     val logsVersion by vm.logsVersion.collectAsStateWithLifecycle()
-    // Newest first, here and in what Copy hands over: the latest line is the first thing seen, and the view opens on it.
+    // Newest first: the latest line is the first thing seen.
     val logs = remember(logsVersion) { vm.logSnapshot().asReversed() }
     val context = androidx.compose.ui.platform.LocalContext.current
-    fun copy(label: String, text: String) {
-        clipboardScope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text))) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var level by remember { mutableStateOf(DiagSettings.level) }
+    // Private details go into the NEXT report only, and only after two confirmations; then it is back to taken out.
+    var keepPrivateNext by remember { mutableStateOf(false) }
+    var privateStep by remember { mutableIntStateOf(0) }
+    /** Builds the report off the main thread, hands it to [deliver], and puts private details back to taken out. */
+    fun withReport(deliver: suspend (String) -> Unit) {
+        val keep = keepPrivateNext
+        keepPrivateNext = false
+        scope.launch { deliver(LogReport.build(context, keepPrivate = keep)) }
     }
-    // Save writes the whole log to a file the user picks (Downloads, Drive), ready to upload. The text is made off the main thread.
-    val saveScope = androidx.compose.runtime.rememberCoroutineScope()
-    val savePerformance = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain"),
-    ) { uri ->
-        if (uri != null) saveScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            writeLogTo(context, uri, "performance") { PerfMonitor.saveableReport() }
-        }
-    }
-    val saveActivity = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain"),
-    ) { uri ->
-        if (uri != null) saveScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            writeLogTo(context, uri, "activity") { ActivityLogFile.readAll() }
-        }
-    }
-    SettingsCard("Debug", Icons.Filled.BugReport, vm, status = "${logs.size} log lines") {
+    SettingsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("Device info") {
-                DebugSettingsPanel(onCopyToClipboard = { copy("bloo debug", it) })
-                // Why the AI features are or are not offered. This is a diagnostic line only: nothing AI
-                // appears elsewhere unless this device reports a usable Gemini Nano.
-                StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
-                MorphTextButton("Check again", onClick = { vm.reprobeAi() })
-            }
             SettingsGroup("Logging") {
-                // Off logs nothing (the default). Simple keeps the activity log. Advanced adds detailed timing and the watch's log, and slows the app.
-                var level by remember { mutableStateOf(DiagSettings.level) }
-                BodySmallText("Off logs nothing. Simple keeps the activity log. Advanced also keeps detailed timing and the watch's log, and slows the app while it runs.")
+                BodySmallText("Simple keeps a log of what the app does. Advanced also times every frame, for slowness; it costs a little speed while on. Off keeps nothing.")
                 EnumSegmented(
                     entries = LogLevel.entries,
                     selected = level,
@@ -123,86 +112,154 @@ internal fun DebugCardContent(
                     onSelect = { choice -> vm.setLogLevel(choice); level = choice },
                 )
             }
-            SettingsGroup("Performance") {
-                BodySmallText("Needs Advanced logging on. The cost of every frame (composition, layout, draw, GPU), main-thread stalls with the code that was running, recompositions, garbage collection, CPU and memory, filed under what you were doing. Reset, use the app for a minute, then save the file and upload it. A trace records every method on every thread for ten seconds, for a profiler to open. The whole timeline is in the file, not only the summary.")
+            SettingsGroup("Send a report") {
+                BodySmallText(
+                    if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
+                    else "One file with everything needed. VINs, car names, email addresses, places and sign-in tokens are taken out.",
+                )
                 ActionRow {
                     MorphTextButton(
                         "Save to Downloads",
                         onClick = {
-                            saveScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                saveToDownloads(context, "bloo-performance-${fileStamp()}.txt", PerfMonitor.saveableReport())
+                            withReport { text ->
+                                val where = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    saveToDownloads(context, "bloo-report-${fileStamp()}.txt", text)
+                                }
+                                vm.reportInfo(if (where != null) "Saved to $where" else "Couldn't save the report")
                             }
                         },
                         emphasis = ButtonEmphasis.Confirm,
                     )
-                    MorphTextButton("Save file", onClick = { savePerformance.launch("bloo-performance-${fileStamp()}.txt") })
-                    MorphTextButton("Copy report", onClick = { copy("bloo performance", PerfMonitor.report()) })
-                    MorphTextButton("Record 10 s trace", onClick = { PerfMonitor.recordTrace(context) })
-                    MorphTextButton("Share log file", onClick = {
-                        PerfFile.shareIntent(context)?.let { context.startActivity(android.content.Intent.createChooser(it, "Send the performance log")) }
+                    MorphTextButton("Copy", onClick = {
+                        withReport { text ->
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bloo report", text)))
+                            vm.reportInfo("Report copied")
+                        }
                     })
-                    MorphTextButton("Reset", onClick = { PerfMonitor.reset() }, emphasis = ButtonEmphasis.Deny)
+                    MorphTextButton("Share", onClick = {
+                        withReport { text ->
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, "Bloo report")
+                                putExtra(android.content.Intent.EXTRA_TEXT, text)
+                            }
+                            context.startActivity(android.content.Intent.createChooser(send, "Send the report"))
+                        }
+                    })
                 }
-                var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
-                ToggleRow(
-                    "Pause glass blur during swipes",
-                    checked = pause,
-                    description = "A trial: while you swipe between cars, glass shows its tint without the blur, and the blur returns as the page settles. Try it, see if it looks right and swipes feel smoother. Off again when the app restarts.",
-                    onChange = {
-                        pause = it
-                        com.bloo.bluelink.perf.PerfBench.userPause = it
-                        com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe = it
-                        AppLog.log("Trial: pause glass blur during swipes ${if (it) "on" else "off"}")
-                    },
-                )
-                BodySmallText("Effects benchmark: go back to a car's page and it runs by itself, scrolling the page and swiping to the next car and back, once with everything on and once with each effect off, about two minutes. Don't touch the phone while it runs; the report saves itself to Downloads at the end.")
-                ActionRow {
-                    MorphTextButton(
-                        "Run effects benchmark",
-                        onClick = {
-                            PerfMonitor.reset()
-                            com.bloo.bluelink.perf.PerfBench.pending = true
-                            AppLog.log("Effects benchmark: waiting for a car page")
-                        },
-                        emphasis = ButtonEmphasis.Confirm,
-                    )
+                if (keepPrivateNext) {
+                    MorphTextButton("Take private details out again", onClick = { keepPrivateNext = false })
+                } else {
+                    MorphTextButton("Include private details…", onClick = { privateStep = 1 }, emphasis = ButtonEmphasis.Deny)
                 }
             }
-            SettingsGroup("Activity log") {
-                BodySmallText("The newest ${logs.size} lines are shown here. Save file writes every line kept since install, to upload.")
-                ActionRow {
-                    MorphTextButton(
-                        "Save to Downloads",
-                        onClick = {
-                            saveScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                saveToDownloads(context, "bloo-activity-${fileStamp()}.txt", ActivityLogFile.readAll())
-                            }
-                        },
-                        emphasis = ButtonEmphasis.Confirm,
-                    )
-                    MorphTextButton("Save file", onClick = { saveActivity.launch("bloo-activity-${fileStamp()}.txt") })
-                    MorphTextButton("Copy", onClick = { copy("bloo logs", logs.joinToString("\n")) })
-                    MorphTextButton("Clear", onClick = { vm.clearLogs() }, emphasis = ButtonEmphasis.Deny)
-                }
-                // One line per row in a lazy list so only visible lines lay out; one joined text re-laid out all 500 lines on
-                // every added line. Copy still hands over the whole log.
-                if (logs.isEmpty()) {
-                    BodySmallText("No activity yet.")
-                } else {
-                    val logStyle = SecondaryTextStyle()
-                    SelectionContainer {
-                        androidx.compose.foundation.lazy.LazyColumn(
-                            Modifier.fillMaxWidth().heightIn(max = 300.dp),
-                            state = androidx.compose.foundation.lazy.rememberLazyListState(),
-                        ) {
-                            items(logs.size) { i ->
-                                androidx.compose.material3.Text(logs[i], style = logStyle, fontFamily = FontFamily.Monospace)
+            SettingsGroup("How to send a log on GitHub") {
+                LogGuideStep(1, "Turn logging on above: Simple for a problem, Advanced for slowness.")
+                LogGuideStep(2, "Make it happen again: do what went wrong. For slowness, use the app for a minute, or run the effects benchmark under More tools.")
+                LogGuideStep(3, "Tap Save to Downloads. The file is in your Downloads folder, private details taken out.")
+                LogGuideStep(4, "Open a GitHub issue, say what you did and what happened, and attach the file (or paste it, from Copy).")
+                MorphTextButton(
+                    "Open a GitHub issue",
+                    onClick = { openUrl(context, "https://github.com/ServerReset/Bloo/issues/new") },
+                    emphasis = ButtonEmphasis.Confirm,
+                )
+            }
+            var toolsOpen by remember { mutableStateOf(false) }
+            MorphTextButton(if (toolsOpen) "Hide tools" else "More tools", onClick = { toolsOpen = !toolsOpen })
+            ExpandVisibility(toolsOpen) {
+                Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+                    SettingsGroup("Performance") {
+                        BodySmallText("The effects benchmark scrolls a car's page and swipes between cars by itself, with each effect on and off, about two minutes; don't touch the phone. Its report saves itself to Downloads. A trace records every thread for ten seconds, for a profiler.")
+                        ActionRow {
+                            MorphTextButton(
+                                "Run effects benchmark",
+                                onClick = {
+                                    PerfMonitor.reset()
+                                    com.bloo.bluelink.perf.PerfBench.pending = true
+                                    AppLog.log("Effects benchmark: waiting for a car page")
+                                    vm.reportInfo("Go back to a car's page: the benchmark starts there")
+                                },
+                                emphasis = ButtonEmphasis.Confirm,
+                            )
+                            MorphTextButton("Record 10 s trace", onClick = { PerfMonitor.recordTrace(context) })
+                            MorphTextButton("Reset timings", onClick = { PerfMonitor.reset() })
+                        }
+                        var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
+                        ToggleRow(
+                            "Pause glass blur during swipes",
+                            checked = pause,
+                            description = "A trial: glass shows its tint without the blur while you swipe between cars. Off again when the app restarts.",
+                            onChange = {
+                                pause = it
+                                com.bloo.bluelink.perf.PerfBench.userPause = it
+                                com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe = it
+                                AppLog.log("Trial: pause glass blur during swipes ${if (it) "on" else "off"}")
+                            },
+                        )
+                    }
+                    SettingsGroup("This device") {
+                        DebugSettingsPanel(onCopyToClipboard = { text ->
+                            clipboardScope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("bloo debug", LogRedactor.redact(text)))) }
+                        })
+                        StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
+                        MorphTextButton("Check again", onClick = { vm.reprobeAi() })
+                    }
+                    SettingsGroup("Recent activity") {
+                        BodySmallText("The newest lines, as the app wrote them. The report has every line, with private details taken out.")
+                        if (logs.isEmpty()) {
+                            BodySmallText("No activity yet.")
+                        } else {
+                            val logStyle = SecondaryTextStyle()
+                            SelectionContainer {
+                                androidx.compose.foundation.lazy.LazyColumn(
+                                    Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                                    state = androidx.compose.foundation.lazy.rememberLazyListState(),
+                                ) {
+                                    items(logs.size) { i ->
+                                        androidx.compose.material3.Text(logs[i], style = logStyle, fontFamily = FontFamily.Monospace)
+                                    }
+                                }
                             }
                         }
+                        MorphTextButton("Clear the log", onClick = { vm.clearLogs() }, emphasis = ButtonEmphasis.Deny)
                     }
                 }
             }
         }
+    }
+    // Two confirmations before a report may carry private details, and then only the next one.
+    if (privateStep == 1) {
+        GlassAlertDialog(
+            onDismissRequest = { privateStep = 0 },
+            title = "Include private details?",
+            icon = AppIcons.Warning,
+            text = { BodySmallText("The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.") },
+            buttons = { ConfirmCancelButtons("Continue", onConfirm = { privateStep = 2 }, onCancel = { privateStep = 0 }, confirmEmphasis = ButtonEmphasis.Deny) },
+        )
+    } else if (privateStep == 2) {
+        GlassAlertDialog(
+            onDismissRequest = { privateStep = 0 },
+            title = "Are you sure?",
+            icon = AppIcons.Warning,
+            text = { BodySmallText("Anyone who sees the report, on GitHub that is everyone, can read these details. They are included in the next report only.") },
+            buttons = {
+                ConfirmCancelButtons(
+                    "Include them",
+                    onConfirm = { keepPrivateNext = true; privateStep = 0; AppLog.log("The next report will include private details (confirmed twice)") },
+                    onCancel = { privateStep = 0 },
+                    confirmEmphasis = ButtonEmphasis.Deny,
+                )
+            },
+        )
+    }
+}
+
+/** One numbered step of the "send a log" guide. */
+@Composable
+private fun LogGuideStep(n: Int, text: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+        RevealText("$n.", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        BodySmallText(text, modifier = Modifier.weight(1f))
     }
 }
 
@@ -328,12 +385,3 @@ private fun CreditRow(entry: CreditEntry) {
 
 /** A stamp for a saved file's name: sortable, and different each time. */
 private fun fileStamp(): String = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
-
-/** Writes [text] to the file the user picked. The text is made here, on the caller's (background) thread, and the outcome is logged. */
-private fun writeLogTo(context: android.content.Context, uri: android.net.Uri, what: String, text: () -> String) {
-    val saved = runCatching {
-        val body = text()
-        context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(body) } ?: error("no output stream")
-    }.isSuccess
-    AppLog.log(if (saved) "Saved the $what log to the file you chose" else "Could not save the $what log")
-}
