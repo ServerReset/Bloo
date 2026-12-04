@@ -67,8 +67,9 @@ internal fun rememberShowMyLocation(
 
 /** The buttons under a map: one [MorphActionButton] per [MapFeature] in the standard [ExpressiveButtonGroup] row. */
 @Composable
-internal fun MapFeatureRow(features: List<MapFeature>, modifier: Modifier = Modifier) {
-    Box(modifier.padding(horizontal = GapGroup, vertical = GapRow)) {
+/** [inset]: its own side margin, for the open map; off inside a card, whose content already has one, so the row lines up with the rest. */
+internal fun MapFeatureRow(features: List<MapFeature>, modifier: Modifier = Modifier, inset: Boolean = true) {
+    Box(modifier.padding(horizontal = if (inset) GapGroup else 0.dp, vertical = GapRow)) {
         // Never wraps onto a second line: when the labels do not all fit, every button drops to its icon, so the row stays one set.
         ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, wrap = false, collapseTogether = true) {
             features.forEach { feature ->

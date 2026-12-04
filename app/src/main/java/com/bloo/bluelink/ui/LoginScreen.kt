@@ -303,6 +303,8 @@ internal fun LoginScreen(
                                         label = if (brand.pinRequiredToSignIn) "Service PIN" else "Service PIN (optional)",
                                         digitsOnly = false,
                                         revealed = showPin,
+                                        // An icon like the email and password above, so the three fields' text lines up.
+                                        leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(20.dp)) },
                                         trailingIcon = { RevealToggle(showPin, "service PIN") { showPin = !showPin } },
                                         onDone = { submit() },
                                     )

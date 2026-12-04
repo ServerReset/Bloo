@@ -236,6 +236,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                         host?.let { h -> MapFeature(Icons.Filled.Fullscreen, "Expand") { h.open(v.vin) } },
                         MapFeature(Icons.Filled.Map, "Open in Maps") { openInExternalMaps(context, loc, v.name) },
                     ),
+                    inset = false,
                 )
                 if (!glance && place == null) StatusRow("Location", loc.coordString())
                 // Phone-to-car distance; absent (not zero) until a device fix exists.
