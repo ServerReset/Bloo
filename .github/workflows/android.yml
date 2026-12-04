@@ -263,47 +263,30 @@ jobs:
           {
             echo "## Bloo - build #${{ github.run_number }}"
             echo
-            echo "Two apps in this release:"
+            # Play first: nearly everyone should install from Google Play, so this page leads with it and its three steps. The APK is
+            # for phones that cannot use Play. Above "### What's changed" deliberately: everything below that marker is also what the app
+            # shows under "What's new", and install steps are not a changelog.
+            echo "### Most people: install from Google Play"
+            echo "This is the version to use: it installs like any other app, updates itself through the Play Store, and gets builds that have been tested for longer. Bloo is in a closed test on Play, so it takes three steps, on your phone, with the Google account the Play Store uses:"
+            echo
+            echo "1. **Join the testers group:** open https://groups.google.com/g/bloo-testing and tap **Join group**."
+            echo "2. **Become a tester:** open https://play.google.com/apps/testing/com.bloo.bluelink and tap **Become a tester** (if the page isn't there yet, wait a minute after joining and try again)."
+            echo "3. **Install:** open https://play.google.com/store/apps/details?id=com.bloo.bluelink and tap **Install**."
+            echo
+            echo "Play keeps it up to date from then on, and installs the watch app too (Play Store on the phone, **Apps on your devices**)."
+            echo
+            echo "### Only if you can't use Google Play: the APK"
+            echo "For phones without the Play Store or a Google account. It gets every build first, before it is tested for long, so it can have bugs, slowdowns or crashes. It can't update a Play copy or be updated by one: moving between them means uninstalling, which deletes the app's data (export your settings first: **Settings > Backup & sync > Export**)."
             echo
             echo "| File | What it is |"
             echo "| --- | --- |"
-            echo "| \`Bloo.apk\` | The phone app. **Install this first.** |"
-            echo "| \`Bloo-watch.apk\` | The Wear OS companion. Only if you have a paired watch. |"
+            echo "| \`Bloo.apk\` | The phone app. |"
+            echo "| \`Bloo-watch.apk\` | The Wear OS app. Only with a paired watch. |"
             echo
-            echo "### Install - phone"
-            echo "Download **[Bloo.apk](https://github.com/ServerReset/Bloo/releases/latest/download/Bloo.apk)** - or grab it from the Assets below."
-            echo "1. Open it from your notification shade or the Downloads app."
-            echo "3. If Android shows **\\\"Blocked by Play Protect\\\"**, tap **\\\"More details\\\"**, then **\\\"Install anyway\\\"**, and confirm with biometrics or your device password."
+            echo "1. Download **[Bloo.apk](https://github.com/ServerReset/Bloo/releases/latest/download/Bloo.apk)** (or from the Assets below) and open it from the notification or the Downloads app."
+            echo "2. If Android shows **\\\"Blocked by Play Protect\\\"**, tap **\\\"More details\\\"**, then **\\\"Install anyway\\\"**, and confirm with your fingerprint, face or PIN."
             echo
-            echo "Already have Bloo? Just open it and pull to refresh - it offers to download and install this build for you."
-            echo
-            echo "### Install - watch (optional)"
-            echo "Pair your watch to the phone first. Bloo then pushes the watch update to it for you: on the watch, open Bloo and tap **Update now**."
-            echo "Or sideload \`Bloo-watch.apk\` manually the same way as the phone (see above)."
-            echo
-            # The Play join link belongs HERE, on the release page, because this is where people
-            # arriving from a search or a link actually land -- and it was the one GitHub surface
-            # without it (the README and the Pages site have both had it for a while). Above
-            # "### What's changed" deliberately: everything below that marker is also what the app
-            # shows under "What's new", and a "how to join" section is not a changelog.
-            echo "### Or get it from Google Play (closed test)"
-            echo "Bloo is in closed testing there. Two steps, both with the Google account you use on your phone:"
-            echo
-            echo "1. Join the testing group: https://groups.google.com/g/bloo-testing -- this is what puts you on the tester list."
-            echo "2. Then install from Google Play: https://play.google.com/store/apps/details?id=com.bloo.bluelink -- it resolves once you are in the group, and Play keeps the app up to date from there."
-            echo
-            echo "The opt-in only works for accounts in the group. Testing tracks skip review, so new builds arrive the day they are built."
-            echo
-            echo "### Play or APK?"
-            echo "The same features either way, but they are NOT interchangeable: the package name is the same and the signing key is not, because Play re-signs every upload with Google's app-signing key. A Play copy and an APK copy cannot update each other, so moving between them costs one uninstall -- and an uninstall takes the app's data with it. What differs is how each updates and how the watch gets its app:"
-            echo
-            echo "| | Google Play | The APK |"
-            echo "| --- | --- | --- |"
-            echo "| **Updates** | Play installs them | the app does it itself, silently with Shizuku |"
-            echo "| **Watch app** | Play installs it on the watch | the phone pushes it over wireless debugging |"
-            echo "| **Needs** | a Google account on the tester list | nothing but the file |"
-            echo
-            echo "The APK is the fuller one: it carries its own installer, which is exactly why it cannot go on Play -- Play does not allow an app to install other apps. Neither is a test build in the unfinished sense; both are the same release, published at the same moment."
+            echo "Already have the APK version? Open Bloo and pull to refresh: it offers this build itself. The watch: open Bloo on it and tap **Update now**, or sideload \`Bloo-watch.apk\` the same way."
             echo
             echo "### What's changed"
             echo
