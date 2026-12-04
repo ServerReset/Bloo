@@ -16,7 +16,6 @@ import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.CarCommand
 import com.bloo.bluelink.data.CarCommandRunner
-import com.bloo.bluelink.data.Notifications
 import com.bloo.bluelink.data.notificationPrefs
 import com.bloo.bluelink.data.autoLockConfig
 import com.bloo.bluelink.data.repositoryFor
@@ -221,7 +220,7 @@ object AutoLockController {
                     ))
                 }
                 AppLog.log("AutoLock: Activity Recognition permission is off, so $vin cannot be locked.")
-                notifyNotDetected(context, vin, carName, "Activity Recognition is off, so AutoLock can't tell that you walked away. Turn it on in Settings.")
+                AutoLockNotices.notDetected(context, vin, carName, "Activity Recognition is off, so AutoLock can't tell that you walked away. Turn it on in Settings.")
                 return@withLock
             }
 
@@ -257,7 +256,7 @@ object AutoLockController {
                             ))
                         }
                         AppLog.log("AutoLock: no walk-away confirmation for $vin — not locking.")
-                        notifyNotDetected(context, vin, carNameFor(context, vin), "No walk was detected after you left the car, so it was not locked. Lock it from here, or turn off Wait for a walk in AutoLock settings to lock on the disconnect alone.")
+                        AutoLockNotices.notDetected(context, vin, carNameFor(context, vin), "No walk was detected after you left the car, so it was not locked. Lock it from here, or turn off Wait for a walk in AutoLock settings to lock on the disconnect alone.")
                         return@withLock
                     }
                     advance(vin, DetectionState.GRACE)
@@ -299,7 +298,7 @@ object AutoLockController {
                         ))
                     }
                     AppLog.log("AutoLock: still beside $vin after ${BESIDE_WAIT_MS / 1000}s; not locking.")
-                    notifyNotDetected(context, vin, carNameFor(context, vin), "You were still beside it, so AutoLock didn't lock it. Lock it yourself when you leave.")
+                    AutoLockNotices.notDetected(context, vin, carNameFor(context, vin), "You were still beside it, so AutoLock didn't lock it. Lock it yourself when you leave.")
                     return@withLock
                 }
             }
@@ -427,7 +426,7 @@ object AutoLockController {
         } else {
             // notifyLockFailed below is this failure's notification; fail() must not post a second one for it.
             fail(context, vin, "AutoLock: lock command failed after $attempt attempts${result?.message?.let { " - $it" } ?: ""}.", notify = false)
-            notifyLockFailed(context, vin, carName, result?.message)
+            AutoLockNotices.lockFailed(context, vin, carName, result?.message)
         }
     }
 
@@ -437,60 +436,10 @@ object AutoLockController {
     private suspend fun carNameFor(context: Context, vin: String): String =
         suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.name }.getOrNull() ?: "Your car"
 
-    /** Tells the person AutoLock did not lock a car when it should have been able to, with the reason. */
-    private fun notifyNotDetected(context: Context, vin: String, carName: String, text: String) {
-        Notifications.post(
-            context,
-            id = AutoLockNotification.notificationId(vin) + 3,
-            title = "AutoLock didn't lock $carName",
-            text = text,
-            clears = false,
-            channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
-            // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.
-            actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
-        )
-    }
-
     private fun fail(context: Context, vin: String, message: String, notify: Boolean = true) {
         AppLog.log("⚠ $message")
         _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.ERROR, lastOutcome = message)) }
-        if (notify) {
-            Notifications.post(
-                context,
-                id = AutoLockNotification.notificationId(vin) + 2,
-                title = "AutoLock couldn't lock your car",
-                text = message,
-                clears = false,
-                channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
-                // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.
-                actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
-            )
-        }
-    }
-
-    /**
-     * A standalone notification for a failed automatic lock, saying why; [reason] is the server's
-     * message, checked for the daily-limit wording.
-     */
-    private fun notifyLockFailed(context: Context, vin: String, carName: String, reason: String?) {
-        val limited = LockRetry.isLimit(reason)
-        val text = if (limited) {
-            "$carName may be over today's command limit. Lock it manually."
-        } else {
-            "AutoLock couldn't lock $carName" + (reason?.let { " ($it)" } ?: "") + ". Lock it manually if needed."
-        }
-        // +1: separate from the progress notification's id, so the next evaluation can't replace it.
-        Notifications.post(
-            context,
-            id = AutoLockNotification.notificationId(vin) + 1,
-            title = "$carName didn't lock",
-            text = text,
-            // Stays until dealt with; the other AutoLock notices clear themselves.
-            clears = false,
-            channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
-            // Lock right from here (see Notifications.commandAction): sends the lock command, no walk or countdown.
-            actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
-        )
+        if (notify) AutoLockNotices.couldNotLock(context, vin, message)
     }
 
     private fun advance(vin: String, next: DetectionState) {
