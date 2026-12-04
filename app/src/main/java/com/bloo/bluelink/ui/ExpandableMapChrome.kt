@@ -8,6 +8,15 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -78,6 +87,41 @@ internal fun MapFeatureRow(features: List<MapFeature>, modifier: Modifier = Modi
                 )
             }
         }
+    }
+}
+
+/**
+ * The open map's bottom row of buttons, sliding up from below the screen as the map's chrome comes in ([shown]: 0 off the bottom, 1 in
+ * place; the bounce takes it a little past either way). It reports its top to [chromeInsets], so the markers keep clear of it.
+ */
+@Composable
+internal fun androidx.compose.foundation.layout.BoxScope.MapBottomButtons(
+    shown: () -> Float,
+    chromeInsets: MapChromeInsets?,
+    refreshing: Boolean,
+    onCar: () -> Unit,
+    onMe: () -> Unit,
+    onRefresh: () -> Unit,
+    onShare: () -> Unit,
+    onOpenInMaps: () -> Unit,
+) {
+    androidx.compose.foundation.layout.Column(
+        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth()
+            .then(Modifier.navigationBarsPadding())
+            .then(Modifier.imePadding())
+            .graphicsLayer { translationY = (1f - shown()) * (size.height + 120.dp.toPx()) }
+            .onGloballyPositioned { c -> chromeInsets?.rowTop = c.positionOnScreen().y },
+    ) {
+        MapFeatureRow(
+            features = listOf(
+                MapFeature(com.bloo.uicommon.AppIcons.DirectionsCar, "Car", onClick = onCar),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.MyLocation, "Me", onClick = onMe),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.Refresh, "Refresh", enabled = !refreshing, onClick = onRefresh),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.Share, "Share", onClick = onShare),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.Map, "Open in Maps", onClick = onOpenInMaps),
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

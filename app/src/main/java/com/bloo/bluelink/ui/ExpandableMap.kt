@@ -445,33 +445,19 @@ internal fun ExpandableMapLayer(
                 )
             }
 
-            // Bottom buttons, which appear once the map is expanded.
+            // Bottom buttons, which appear once the map is expanded. Every button acts on the car the bar shows, so a swipe to another
+            // car moves all of them to it.
             if (isExpanded && chromeShown) {
-                Column(
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
-                        .imePadding()
-                        .graphicsLayer {
-                            // 0 is off the bottom of the screen, 1 its place; the bounce takes it a little past 1 either way. It stays solid as it goes.
-                            translationY = (1f - chrome.value) * (size.height + 120.dp.toPx())
-                        }
-                        .onGloballyPositioned { c -> chromeInsets?.rowTop = c.positionOnScreen().y },
-                ) {
-                    MapFeatureRow(
-                        features = listOf(
-                            // Every button acts on the car the bar shows, so a swipe to another car moves all of them to it.
-                            MapFeature(AppIcons.DirectionsCar, "Car") { onCenterCar() },
-                            MapFeature(Icons.Filled.MyLocation, "Me") { showMe() },
-                            MapFeature(Icons.Filled.Refresh, "Refresh", enabled = !refreshing) { onRefreshLocation() },
-                            MapFeature(Icons.Filled.Share, "Share") {
-                                shareLocation(context, selectedLocation, selectedName)
-                            },
-                            MapFeature(Icons.Filled.Map, "Open in Maps") {
-                                openInExternalMaps(context, selectedLocation, selectedName)
-                            },
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                MapBottomButtons(
+                    shown = { chrome.value },
+                    chromeInsets = chromeInsets,
+                    refreshing = refreshing,
+                    onCar = onCenterCar,
+                    onMe = { showMe() },
+                    onRefresh = onRefreshLocation,
+                    onShare = { shareLocation(context, selectedLocation, selectedName) },
+                    onOpenInMaps = { openInExternalMaps(context, selectedLocation, selectedName) },
+                )
             }
         }
     }
