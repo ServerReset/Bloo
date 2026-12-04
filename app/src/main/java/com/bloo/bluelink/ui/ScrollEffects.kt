@@ -135,6 +135,9 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
     }
     val whole = androidx.compose.ui.graphics.rememberGraphicsLayer()
     val strip = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    // The strip's blur radius as last set: a new effect object on every draw counts as a change and asks for another frame, which drew
+    // the page about 30 times a second at rest whenever a tall card sat at an edge (the owner's Pixel log on build 4626).
+    val stripRadius = remember { floatArrayOf(-1f) }
     return this
         .onGloballyPositioned {
             // Not while the car pager is swiping: the page's window position moves with the swipe, and every
@@ -166,7 +169,10 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
             val top = b[1]
             val stripH = (b[2] - top).toInt().coerceAtLeast(1)
             whole.record { this@drawWithContent.drawContent() }
-            strip.renderEffect = softBlur(b[0])
+            if (b[0] != stripRadius[0]) {
+                stripRadius[0] = b[0]
+                strip.renderEffect = softBlur(b[0])
+            }
             strip.record(size = androidx.compose.ui.unit.IntSize(size.width.toInt().coerceAtLeast(1), stripH)) {
                 translate(0f, -top) { drawLayer(whole) }
             }

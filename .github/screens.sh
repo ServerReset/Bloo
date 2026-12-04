@@ -246,6 +246,17 @@ savelayers allon
 fixture noblur; sleep 2; savelayers noblur; fixture blur; sleep 2
 fixture nofx; sleep 2; savelayers nofx; fixture allon; sleep 2
 swipelayers allon
+# At rest: how many frames the app draws in five seconds with nothing touched, scrolled to where a tall card sits at the bottom edge.
+# Close to none is right; a steady stream means something asks for frames by itself.
+idleframes() {
+  echo "=====IDLE $1"
+  sleep 3
+  adb shell atrace -t 5 -b 4096 gfx view > "/tmp/atrace-idle-$1.txt" 2>/dev/null
+  echo "frames at rest in 5 s: $(grep -c 'DrawFrames' "/tmp/atrace-idle-$1.txt")"
+}
+idleframes top
+scroll_down; idleframes lower
+scroll_up
 
 front second-car; next_car
 shot 03-second-car-dark
