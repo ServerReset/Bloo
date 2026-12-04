@@ -171,11 +171,34 @@ class BlueLinkRepository(
     }
 
     override suspend fun lock(v: Vehicle) {
-        withSession { s -> api.lock(s.accessToken, s.username, s.pin, v) }
+        withSession { s -> api.lock(s.accessToken, s.username, s.pin, v)?.let { follow(s, v, it, "lock") } }
     }
 
     override suspend fun unlock(v: Vehicle) {
-        withSession { s -> api.unlock(s.accessToken, s.username, s.pin, v) }
+        withSession { s -> api.unlock(s.accessToken, s.username, s.pin, v)?.let { follow(s, v, it, "unlock") } }
+    }
+
+    /**
+     * Follows a door command ([tid]) until the server says it ran or failed, every few seconds for up to a minute. A failure is thrown
+     * (marked [BlueLinkException.carRefused]); no verdict in time returns quietly, and the app then checks the car's own status. A key
+     * user without the remote package had the server take the command and the car never do it, and the app said it was done.
+     */
+    private suspend fun follow(s: SessionStore.Session, v: Vehicle, tid: String, verb: String) {
+        repeat(FOLLOW_ATTEMPTS) {
+            delay(FOLLOW_EVERY_MS)
+            when (suspendRunCatching { api.commandStatus(s.accessToken, s.username, s.pin, v, tid) }.getOrNull()) {
+                "SUCCESS" -> { AppLog.log("Door command ($verb): the server says the car did it"); return }
+                "ERROR" -> {
+                    AppLog.log("Door command ($verb): the server says the car did NOT do it")
+                    throw BlueLinkException(
+                        "The car didn't $verb. The server says the command failed; remote lock may not be available on this account.",
+                        carRefused = true,
+                    )
+                }
+                else -> Unit
+            }
+        }
+        AppLog.log("Door command ($verb): no verdict from the server yet; checking the car's status instead")
     }
 
     override suspend fun startClimate(v: Vehicle, req: ClimateRequest) {
@@ -276,3 +299,7 @@ internal class SummaryCache<S : AccountVehicle> {
 private const val SVM_FIRST_CHECK_MS = 15_000L
 private const val SVM_POLL_MS = 15_000L
 private const val SVM_TIMEOUT_MS = 120_000L
+
+/** How often, and how many times, a door command's verdict is asked for: every 3 s for up to a minute. */
+private const val FOLLOW_EVERY_MS = 3_000L
+private const val FOLLOW_ATTEMPTS = 20

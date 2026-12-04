@@ -155,13 +155,27 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             json.decodeFromString(EvTripDetailsResponse.serializer(), call(request)).tripdetails
         }
 
-    /** Lock the doors: "rdo/off" locks (remote door operation off = secured). */
-    suspend fun lock(token: String, username: String, pin: String, v: Vehicle) =
-        formCommand("/ac/v2/rcs/rdo/off", token, username, pin, v)
+    /** Lock the doors: "rdo/off" locks (remote door operation off = secured). Returns the transaction id to follow, when the server gives one. */
+    suspend fun lock(token: String, username: String, pin: String, v: Vehicle): String? =
+        trackedFormCommand("/ac/v2/rcs/rdo/off", token, username, pin, v)
 
-    /** Unlock the doors ("rdo/on" - see [lock] for the naming logic). */
-    suspend fun unlock(token: String, username: String, pin: String, v: Vehicle) =
-        formCommand("/ac/v2/rcs/rdo/on", token, username, pin, v)
+    /** Unlock the doors ("rdo/on" - see [lock] for the naming logic). Returns the transaction id to follow. */
+    suspend fun unlock(token: String, username: String, pin: String, v: Vehicle): String? =
+        trackedFormCommand("/ac/v2/rcs/rdo/on", token, username, pin, v)
+
+    /**
+     * What the server says became of a command ([tid] from its response): "SUCCESS", "ERROR", or something else while it is still
+     * running (or null when the answer could not be read). The reference client's rmt/getRunningStatus.
+     */
+    suspend fun commandStatus(token: String, username: String, pin: String, v: Vehicle, tid: String): String? = execute {
+        val request = baseRequest("/ac/v2/rmt/getRunningStatus", token, username, pin, v)
+            .header("tid", tid)
+            .header("login_id", username)
+            .header("service_type", "REMOTE_POLL")
+            .get()
+            .build()
+        runCatching { (json.parseToJsonElement(call(request)) as? JsonObject)?.get("status")?.let { (it as? JsonPrimitive)?.contentOrNull } }.getOrNull()
+    }
 
     /** Flash the hazard lights (rcs/rhl/light). Hyundai/Genesis only. */
     suspend fun flashLights(token: String, username: String, pin: String, v: Vehicle) =
@@ -203,6 +217,32 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             .post(form)
             .build()
         call(request)
+    }
+
+    /**
+     * [formCommand], also reading the answer: an error the server puts in a 200's body ("errorCode", as the reference client checks)
+     * fails the command, and the transaction id in its headers is returned, to follow with [commandStatus].
+     */
+    internal suspend fun trackedFormCommand(path: String, token: String, username: String, pin: String, v: Vehicle): String? = execute {
+        val form = "userName=$username&vin=${v.vin}".toRequestBody(formMedia)
+        val request = baseRequest(path, token, username, pin, v).post(form).build()
+        client.newCall(request).execute().use { resp ->
+            val text = resp.bodyWithSlowReadLog()
+            if (!resp.isSuccessful) {
+                val message = friendlyError(resp.code, text)
+                AppLog.log("ERROR ${resp.code} ${request.method} ${request.url.encodedPath}: $message")
+                throw BlueLinkException(message, code = resp.code)
+            }
+            val body = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
+            if (body != null && body["errorCode"] != null) {
+                val message = friendlyError(resp.code, text)
+                AppLog.log("ERROR in a 200 answer ${request.url.encodedPath}: code ${body["errorCode"]}, $message")
+                throw BlueLinkException(message, code = resp.code, carRefused = true)
+            }
+            val tid = listOf("tmsTid", "transactionId", "Xid").firstNotNullOfOrNull { resp.header(it) }
+            AppLog.log("Command ${request.url.encodedPath}: taken by the server, ${if (tid != null) "following its transaction" else "no transaction id to follow"}")
+            tid
+        }
     }
 
     /** [formCommand]'s payload as JSON: the horn/lights endpoints reject form bodies. */

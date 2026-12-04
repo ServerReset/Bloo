@@ -303,6 +303,8 @@ internal fun AppViewModel.runCommand(
             rethrowIfCancellation(e)
             val msg = e.message ?: "Command failed"
             recordRemoteAction(vin, success, status = "Failed", details = msg)
+            // The server said the car did not do it: that counts toward learning the account cannot (see noteDoorCommand).
+            if ((e as? com.bloo.bluelink.data.BlueLinkException)?.carRefused == true) noteDoorCommand(vin, key, done = false)
             reportError(msg)
             if (optimistic != null && prior != null) {
                 _state.update { st -> st.copy(statuses = st.statuses + (vin to prior)) }
