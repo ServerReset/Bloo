@@ -109,7 +109,7 @@ object PerfMonitor {
     private var lastCpuAt = 0L
     private var peakHeapMb = 0L
     private var thread: HandlerThread? = null
-    private var handler: Handler? = null
+    @Volatile private var handler: Handler? = null
     private var listener: Window.OnFrameMetricsAvailableListener? = null
     private var attachedTo: Window? = null
     private val watching = AtomicBoolean(false)
@@ -142,17 +142,25 @@ object PerfMonitor {
         h.postDelayed(tick, WINDOW_MS)
         val app = activity.applicationContext
         device = app
-        PerfFile.init(app)
-        PerfDevice.header(app, budgetMs).forEach { PerfFile.append("HEADER $it") }
-        PerfFile.append("HEADER log ${PerfFile.path()}")
-        AppLog.log("perf: monitor on (display ${"%.0f".format(1000f / budgetMs)} Hz, frame budget ${fmt(budgetMs)} ms); log ${PerfFile.path()}")
-        event("install", "frame budget ${fmt(budgetMs)} ms")
-        registerDeviceListeners(activity, h)
-        startProbes()
+        // The log file, the device header and the listeners on the monitor's own thread, not the main one before the first frame
+        // (opening and writing the file and reading the device's details took ~90 ms there on the CI emulator). Posted at the front,
+        // so it runs before the first frame report, which arrives on the same thread.
+        val budget = budgetMs
+        h.postAtFrontOfQueue {
+            // Taken down before this ran: register nothing that uninstall has already passed.
+            if (handler !== h) return@postAtFrontOfQueue
+            PerfFile.init(app)
+            PerfDevice.header(app, budget).forEach { PerfFile.append("HEADER $it") }
+            PerfFile.append("HEADER log ${PerfFile.path()}")
+            AppLog.log("perf: monitor on (display ${"%.0f".format(1000f / budget)} Hz, frame budget ${fmt(budget)} ms); log ${PerfFile.path()}")
+            event("install", "frame budget ${fmt(budget)} ms")
+            registerDeviceListeners(app, h)
+            startProbes()
+        }
     }
 
     /** Thermal, power-save and battery changes, as events: they explain a sudden change in the frames that follows them. */
-    private fun registerDeviceListeners(activity: Activity, h: Handler) {
+    private fun registerDeviceListeners(activity: Context, h: Handler) {
         val power = activity.getSystemService(PowerManager::class.java)
         if (power != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val l = PowerManager.OnThermalStatusChangedListener { status ->
