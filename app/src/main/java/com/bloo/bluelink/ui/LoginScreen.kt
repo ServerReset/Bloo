@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GapHero
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.filled.Fingerprint
 import com.bloo.uicommon.segmentsOf
 import androidx.activity.compose.BackHandler
