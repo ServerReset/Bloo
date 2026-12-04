@@ -4,129 +4,114 @@
 
 <h1 align="center">Bloo</h1>
 
-<p align="center"><b>Lock it from the couch. Cool it from the car park. Charge it from bed.</b></p>
-
 <p align="center">
-  An independent app for Hyundai, Genesis and Kia cars, for phones, foldables, tablets and Wear OS.<br>
-  Open source. No server of ours. Your password is encrypted on your phone.
+  An unofficial app for Hyundai, Genesis and Kia cars, for Android phones, tablets and Wear OS watches.<br>
+  Open source. No server of ours in between: the app talks to your car brand's own service directly.
 </p>
 
 <p align="center">
-  <a href="https://serverreset.github.io/Bloo/"><img alt="Visit the website" src="https://img.shields.io/badge/Visit%20the%20website-serverreset.github.io%2FBloo-2f4fd1?style=for-the-badge"></a>
-</p>
-
-<p align="center">
-  <a href="https://serverreset.github.io/Bloo/privacy.html"><b>Privacy policy</b></a> ·
-  <a href="https://serverreset.github.io/Bloo/privacy-plain.html">Privacy (plain HTML)</a> ·
-  <a href="https://groups.google.com/g/bloo-testing"><b>Join the testers</b></a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.bloo.bluelink"><b>Google Play</b></a> ·
-  <a href="https://github.com/ServerReset/Bloo/releases"><b>Releases</b></a>
+  <a href="https://serverreset.github.io/Bloo/">Website</a> ·
+  <a href="https://serverreset.github.io/Bloo/privacy.html">Privacy policy</a> ·
+  <a href="https://github.com/ServerReset/Bloo/releases/latest">Latest release</a> ·
+  <a href="https://play.google.com/store/apps/details?id=com.bloo.bluelink">Google Play</a>
 </p>
 
 ---
 
-## 🌐 Start on the website
+## Get it
 
-The website is the easiest place to read about Bloo, and it is where the **privacy policy** lives. Everything below is also on it, with the friendlier layout.
+There are two versions. They are the same app, but you can't switch between them without uninstalling, so pick one.
 
-**[serverreset.github.io/Bloo](https://serverreset.github.io/Bloo/)**
+| | Google Play | GitHub |
+|---|---|---|
+| **Needs** | A Google account and the Play Store | Nothing from Google |
+| **Updates** | Through the Play Store, less often | A new build with almost every change, installed from the app |
+| **Stability** | Fewer builds, each tested for longer | The newest code: features arrive sooner, but some get changed or taken out again, and a build can have bugs, slowdowns or crashes |
+| **Good for** | Most people | People who want the latest and don't mind the odd broken build |
 
-- The **[privacy policy](https://serverreset.github.io/Bloo/privacy.html)** explains what is stored, where it goes, what happens to a transaction, and what to do if a pirate takes the wheel. It is also in the app, under the sign-in screen and in Settings.
-- Prefer plain text? The **[plain HTML version](https://serverreset.github.io/Bloo/privacy-plain.html)** is the same policy with no styling at all.
+### Google Play
 
----
+Play is in closed testing for now:
 
-## 🚪 Get it
+1. Join the testers group with the Google account on your phone: [groups.google.com/g/bloo-testing](https://groups.google.com/g/bloo-testing).
+2. Open the [Play listing](https://play.google.com/store/apps/details?id=com.bloo.bluelink), tap **Become a tester**, then **Install**.
 
-There are two ways in. They are the same app, and they are **not interchangeable**, so pick one and stick with it.
+### GitHub
 
-### Option 1: Google Play (closed testing)
+Download [Bloo.apk](https://github.com/ServerReset/Bloo/releases/latest/download/Bloo.apk) from the latest release and install it ([steps below](#installing-the-apk)). For a watch, there's also [Bloo-watch.apk](https://github.com/ServerReset/Bloo/releases/latest/download/Bloo-watch.apk).
 
-Play is the easiest route. It keeps the app up to date for you.
+The GitHub version doesn't need a Google account, the Play Store or a Google sign-in. The core of the app (signing in, status, locking, climate, charging, widgets) works without Google services. A few extras use them when the phone has them: Drive sync, the on-device AI, the watch connection, and AutoLock's location check.
 
-1. **Join the testing group** with the Google account you use on your phone: **[groups.google.com/g/bloo-testing](https://groups.google.com/g/bloo-testing)**. This puts the account on the tester list. The Play link only works once you are on it.
-2. **Open the Play listing:** **[play.google.com/store/apps/details?id=com.bloo.bluelink](https://play.google.com/store/apps/details?id=com.bloo.bluelink)**, tap **Become a tester**, then **Install**.
-
-### Option 2: the APK, straight from a release
-
-No Play account and no GitHub sign-in are needed.
-
-- **[Bloo.apk](https://github.com/ServerReset/Bloo/releases/latest/download/Bloo.apk)**: the phone app.
-- **[Bloo-watch.apk](https://github.com/ServerReset/Bloo/releases/latest/download/Bloo-watch.apk)**: the Wear OS app.
-- **[All releases](https://github.com/ServerReset/Bloo/releases)**: each build is listed with its number.
-
-Step-by-step instructions are under [Install](#-install).
-
-Pick one route and stick with it. Moving between them means an uninstall, and an uninstall removes the app's data, so export your settings first from **Settings → Backup & sync → Export**.
+To move from one version to the other, export your settings first (**Settings → Backup & sync → Export**), because uninstalling deletes the app's data.
 
 ---
 
-## 🚗 What it does
+## What it does
 
-- **Live status.** Charge or fuel, range, lock state, tyre pressure and trips, straight from your car's own service.
-- **Control.** Lock and unlock, remote climate, charging, live location and weather.
-- **Smart climate.** Start the cabin with a preset, or let it pick a temperature for the weather where the car is parked.
-- **AutoLock.** Locks the car when you walk away from it.
-- **Several cars.** Sign in to more than one account and swipe between every car you own.
-- **Widgets.** A home-screen widget you can style (car photo, corners, text size, colour by charge level), plus a slim strip for quick controls.
-- **Watch app.** The charge as a ring round the display, four controls you choose from a dozen, pull-to-refresh, a Tile, and a complication for any watch face.
-- **On-device AI.** Gemini Nano summaries and plain-language commands. The model runs on your phone.
-- **Sync.** Settings and photos follow you across devices through a file in your own Google Drive.
-- **Big screens.** Adaptive layouts for foldables and tablets, with reorderable pebbles, custom palettes and an animated background.
-- **Accessible.** Reduce motion, keyboard shortcuts (Ctrl + / lists them), and labels for screen readers.
-
----
-
-## 🔐 Security, without the hand-waving
-
-- **Two vaults, two keys.** Sign-in credentials, car service PINs and session tokens live in a vault sealed by a hardware-backed Android Keystore key that needs the phone to be unlocked (for 30 days after each unlock). Background work (status, alerts, AutoLock, the watch) uses a second vault sealed by a key that needs no unlock, so it keeps running.
-- **App lock.** Unlocks with your phone's own lock: fingerprint, face, PIN, pattern or password. The app has no PIN of its own, and you choose when it re-locks.
-- **After a restart.** Bloo waits until you unlock it before its background work resumes.
-- **Nothing leaves the device** except requests to the car brand's own servers, and the update check. The app collects no data.
-
-The full policy is on the [website](https://serverreset.github.io/Bloo/privacy.html), and the same text is shown inside the app.
+- **Status:** charge or fuel, range, locks, tyres and trips, from your car's own service.
+- **Controls:** lock and unlock, climate, charging, location and the weather where the car is.
+- **Climate presets:** start the cabin with a saved preset, or let the app pick for the weather.
+- **AutoLock:** locks the car when you walk away from it. Off until you set it up.
+- **Several cars:** sign in to more than one account and swipe between cars.
+- **Widgets:** a home-screen widget and a slim strip of controls.
+- **Watch:** an app, a Tile and a watch-face complication.
+- **Sync:** settings and photos can follow you between devices through a file in your own Google Drive (optional).
+- **Big screens:** layouts for foldables and tablets.
+- **Accessibility:** works with reduced motion and screen readers, and has keyboard shortcuts (Ctrl + / lists them).
 
 ---
 
-## 🛠️ Install
+## Privacy and security
 
-The steps for each option are above. For the APK:
+- Your password, PINs and sign-in tokens are encrypted on the phone with a hardware-backed Android Keystore key.
+- The app can lock behind your phone's own fingerprint, face, PIN or pattern.
+- The only things that leave the phone are requests to your car brand's servers and the update check. The app collects no data.
 
-1. On your phone, open the [latest release](https://github.com/ServerReset/Bloo/releases/latest) and, under **Assets**, download **`Bloo.apk`**. Wear OS owners: `Bloo-watch.apk` is there too.
-2. Open the downloaded file. If you can't find it, pull down your notifications and tap the finished download, or open **Downloads**. In your browser it is usually behind the **⋮** or **☰** menu. Or use the **Files** app → **Downloads**.
-3. Android will warn that Bloo isn't from a trusted source. What you tap depends on the warning:
-   - **"Blocked by Play Protect" or "unsafe app":** tap **More details** (if you don't see it, look for a **⌄** or **⋮** on the warning sheet to expand it), then **Install anyway**.
-   - **"For your security…" (unknown sources):** tap **Settings**, turn on **Allow from this source** for the app you are installing with (your browser, or Files), go **Back**, then tap **Install**.
-4. Confirm with your **fingerprint, face, PIN, pattern or password**.
-
-Bloo can check for and install its own updates. With [Shizuku](https://shizuku.rikka.app/) running, it can do so without asking. Otherwise Android's installer asks you to confirm.
-
-### ⌚ The watch app
-
-- **Installed from Google Play:** pair the watch in its Wear OS companion app, then install Bloo on the watch from the Play Store (on the phone it is under **Apps on your devices**).
-- **Installed from a release:** the phone installs the watch app for you. On the watch, open **Settings → System → About**, tap **Build number** seven times, then turn on **Developer options → Wireless debugging**, with the watch on the same Wi-Fi as the phone. On the phone, open **Settings → Backup & sync → Set up watch** and type in the pairing code and ports the watch shows.
-- Then open Bloo on the watch. **Settings → Backup & sync → Sign watch in** lets it run your car without the phone nearby.
+The full [privacy policy](https://serverreset.github.io/Bloo/privacy.html) is on the website ([plain version](https://serverreset.github.io/Bloo/privacy-plain.html)) and in the app.
 
 ---
 
-## 🧑‍💻 For the curious
+## Installing the APK
+
+1. On your phone, open the [latest release](https://github.com/ServerReset/Bloo/releases/latest) and download **Bloo.apk** under **Assets**.
+2. Open the downloaded file, from the download notification or the **Files** app → **Downloads**.
+3. Android will warn you the app isn't from the Play Store:
+   - **"Blocked by Play Protect" or "unsafe app":** tap **More details**, then **Install anyway**.
+   - **"For your security…":** tap **Settings**, turn on **Allow from this source** for your browser or Files app, go back and tap **Install**.
+4. Confirm with your fingerprint, face, PIN or pattern.
+
+After that, the app checks for new builds and installs them itself. With [Shizuku](https://shizuku.rikka.app/) running, it can update without asking each time.
+
+### The watch app
+
+- **From Play:** install Bloo on the watch from the Play Store (on the phone it's under **Apps on your devices**).
+- **From GitHub:** the phone installs it for you:
+  1. On the watch, go to **Settings → System → About** and tap **Build number** seven times.
+  2. Turn on **Developer options → Wireless debugging**, with the watch on the same Wi-Fi as the phone.
+  3. On the phone, open **Settings → Backup & sync → Set up watch** and enter the pairing code and ports the watch shows.
+
+Then open Bloo on the watch. **Settings → Backup & sync → Sign watch in** lets it work without the phone nearby.
+
+---
+
+## Building it
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-You need JDK 17 and Android Studio Meerkat or newer.
+You need JDK 17 and a recent Android Studio.
 
-- **`:app`** is the UI, the workers and AutoLock.
-- **`:shared`** holds the API clients, models and stores.
-- **`:uicommon`** holds the shared Compose components.
-- **`:wear`** is the Wear OS app.
-- **`docs/`** is the website. Its privacy policy is copied into the app at build time, so editing the page updates what the app shows.
+- `app`: the phone app (screens, background work, AutoLock)
+- `shared`: API clients, models and storage
+- `uicommon`: shared Compose components
+- `wear`: the Wear OS app
+- `docs/`: the website. The app's privacy policy is copied from it at build time.
 
-Every user-facing string follows one page of rules: **[docs/COPY.md](docs/COPY.md)**.
+User-facing text follows [docs/COPY.md](docs/COPY.md).
 
 ---
 
-## ⚠️ Disclaimer
+## Disclaimer
 
-Bloo is unofficial and is not affiliated with Hyundai, Genesis or Kia. Remote commands physically operate your vehicle, so use them responsibly.
+Bloo is not affiliated with Hyundai, Genesis or Kia. Remote commands operate a real car, so use them with care.
