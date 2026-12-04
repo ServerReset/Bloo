@@ -109,10 +109,12 @@ fun ChoicePicker(
             with(density) {
                 // Each segment needs its label (semi-bold, as when chosen), its icon, and the margin either side; the track adds its
                 // padding and the gaps between segments. Kept a little short of the room, so a fit is a comfortable one.
-                val each = options.sumOf { o ->
-                    val label = measurer.measure(o.label, style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)).size.width
-                    val icon = if (o.icon != null) (16.dp + 6.dp).roundToPx() else 0
-                    label + icon + (2 * 10.dp).roundToPx()
+                val chosenStyle = style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                var each = 0
+                for (o in options) {
+                    val label: Int = measurer.measure(o.label, chosenStyle).size.width
+                    val icon: Int = if (o.icon != null) (16.dp + 6.dp).roundToPx() else 0
+                    each += label + icon + (2 * 10.dp).roundToPx()
                 }
                 val chrome = (2 * 4.dp).roundToPx() + (options.size - 1) * 4.dp.roundToPx()
                 each + chrome <= room * PICKER_FILL
