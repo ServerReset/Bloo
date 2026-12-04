@@ -187,7 +187,17 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     MapBlurLayer(centralMap) {
     Box(Modifier.fillMaxSize()) {
     // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
-    AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
+    // Covered by the garage's aurora once the garage has settled (not mid-transition, where a fading screen would show through).
+    var backdropCovered by remember { mutableStateOf(false) }
+    val auroraOn = appearance.auroraBackground
+    LaunchedEffect(target, auroraOn) {
+        backdropCovered = false
+        if (target == Screen.Garage && auroraOn) {
+            kotlinx.coroutines.delay(com.bloo.uicommon.MotionLong * 2L)
+            backdropCovered = true
+        }
+    }
+    AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState, covered = { backdropCovered })
     ScreenScaffold(target, tilt, vm, stateHolder, appearance, loading, accounts.isNotEmpty(), refreshing, locked, unlockedThisSession,
         backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
     }
