@@ -150,10 +150,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
 @Composable
 private fun SurroundCard(c: SurroundCapture, onSave: () -> Unit) {
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RevealText(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            MorphTextButton("Save", onSave)
-        }
+        com.bloo.uicommon.TitleRow(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall) { MorphTextButton("Save", onSave) }
         AsyncImage(
             model = c.jpeg,
             contentDescription = "Surround-view photo",

@@ -189,9 +189,8 @@ private fun PresetEditor(
             .padding(GapGroup),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RevealText("Edit preset", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            // Delete sits in the editor's header; opening the editor is the deliberate step, so it does not arm.
+        // Delete sits in the editor's header; opening the editor is the deliberate step, so it does not arm.
+        com.bloo.uicommon.TitleRow("Edit preset") {
             MorphIconButton(
                 onClick = onDelete,
                 description = "Delete ${preset.name}",

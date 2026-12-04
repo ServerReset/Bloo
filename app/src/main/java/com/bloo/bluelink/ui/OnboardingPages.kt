@@ -311,14 +311,13 @@ internal fun OnboardingPebbleDemo() {
             Modifier.fillMaxWidth().animateContentSize().padding(GapSection),
             verticalArrangement = Arrangement.spacedBy(GapRow),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(AppIcons.Bolt, tint = scheme.primary, badge = com.bloo.uicommon.BadgeSize.Small)
-                Spacer(Modifier.width(GapRow))
-                RevealText("Charge", style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                Spacer(Modifier.weight(1f))
+            com.bloo.uicommon.TitleRow(
+                "Charge",
+                color = scheme.onSurface,
+                leading = { IconBadge(AppIcons.Bolt, tint = scheme.primary, badge = com.bloo.uicommon.BadgeSize.Small) },
                 // The app's one expand chevron, turning as the card opens.
-                ExpandChevronIcon(open, rememberChevronSpin(open, "onboardingPreviewChevron"), tint = scheme.onSurfaceVariant)
-            }
+                trailing = { ExpandChevronIcon(open, rememberChevronSpin(open, "onboardingPreviewChevron"), tint = scheme.onSurfaceVariant) },
+            )
             AnimatedVisibility(visible = open) {
                 RevealText(
                     "Tap a pebble for details. Hold to reorder.",

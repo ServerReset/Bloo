@@ -145,13 +145,7 @@ private fun DialogCard(
             IconBadge(icon, tint = scheme.onPrimaryContainer, containerColor = scheme.primaryContainer, badge = com.bloo.uicommon.BadgeSize.Hero)
             Spacer(Modifier.height(GapSection))
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RevealText(title, style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (titleTrailing != null) {
-                Spacer(Modifier.width(GapRow))
-                titleTrailing()
-            }
-        }
+        com.bloo.uicommon.TitleRow(title, trailing = titleTrailing?.let { t -> { t() } })
         Spacer(Modifier.height(GapRow))
         Column(
             // fill = false: wrap the body while it fits, take only the leftover (and scroll) once capped.
