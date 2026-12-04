@@ -369,6 +369,12 @@ dependencies {
     "sideloadImplementation"("com.github.MuntashirAkon:libadb-android:3.1.1")
     "sideloadImplementation"("org.conscrypt:conscrypt-android:2.5.3")
     "sideloadImplementation"("org.bouncycastle:bcpkix-jdk15to18:1.81")
+    // bcpkix asks for its helpers as a range ([1.81,1.82)); resolving a range lists the repositories' versions, and a failed listing on
+    // one repository broke the screenshot build. Pinned exactly, nothing needs listing.
+    constraints {
+        "sideloadImplementation"("org.bouncycastle:bcutil-jdk15to18") { version { strictly("1.81") } }
+        "sideloadImplementation"("org.bouncycastle:bcprov-jdk15to18") { version { strictly("1.81") } }
+    }
 
     implementation("com.squareup.okhttp3:okhttp:5.5.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
