@@ -117,6 +117,24 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
     ) {
         // See diagSummary above.
         if (rows.isEmpty()) SecondaryText("No diagnostics yet.")
+        // The problems, named, first; then the readings people check most, large; then everything, grouped.
+        val problems = remember(status) {
+            listOfNotNull(
+                "tire pressure warning".takeIf { status?.tirePressureLamp?.hasWarning == true },
+                "low fuel".takeIf { status?.lowFuelLight == true && hasFuel },
+                "washer fluid low".takeIf { status?.washerFluidStatus == true },
+                "check brake fluid".takeIf { status?.breakOilStatus == true },
+                "key fob battery low".takeIf { status?.smartKeyBatteryWarning == true },
+            )
+        }
+        if (problems.isNotEmpty()) Notice(problems.joinToString(" · ").replaceFirstChar { it.uppercase() }, PanelTone.Alert, icon = AppIcons.Warning)
+        com.bloo.uicommon.StatTiles(
+            listOfNotNull(
+                status?.tirePressureLamp?.let { com.bloo.uicommon.StatTile("Tires", if (it.hasWarning) "Check" else "OK", alert = it.hasWarning) },
+                status?.battery?.level?.let { com.bloo.uicommon.StatTile("12V battery", "$it%", alert = it < 50) },
+                status?.smartKeyBatteryWarning?.let { com.bloo.uicommon.StatTile("Key fob", if (it) "Low" else "OK", alert = it) },
+            ),
+        )
         // Grouped by what the reading is about, in the order a person would check them; a group with nothing to say is left out.
         val grouped = remember(rows) { rows.groupBy { diagGroupOf(it.label) } }
         DiagGroup.entries.forEach { group ->
@@ -138,11 +156,12 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
 
 /** The headings of the Diagnostics pebble, in the order they appear. */
 internal enum class DiagGroup(val title: String, val icon: ImageVector) {
-    Tires("Tires", Icons.Filled.TireRepair),
-    Power("Battery & range", Icons.Filled.BatteryChargingFull),
-    Fluids("Fluids & key", Icons.Filled.WaterDrop),
-    Comfort("Climate & comfort", AppIcons.Climate),
+    // Problems first, comfort (nice to know) last.
     Alerts("Doors & alerts", Icons.Filled.Warning),
+    Tires("Tires", Icons.Filled.TireRepair),
+    Fluids("Fluids & key", Icons.Filled.WaterDrop),
+    Power("Battery & range", Icons.Filled.BatteryChargingFull),
+    Comfort("Climate & comfort", AppIcons.Climate),
 }
 
 /** Which heading a diagnostic reading sits under, by its label. */

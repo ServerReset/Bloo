@@ -85,6 +85,24 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
         PebbleStatusGate(status, state.refreshing) { status ->
             val hasBattery = state.hasBattery(v)
+            // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
+            val attention = buildList {
+                status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("${it.joinToString(", ")} open") }
+                status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("windows open: ${it.joinToString(", ")}") }
+                if (status.trunkOpen == true) add("trunk open")
+                if (status.hoodOpen == true) add("hood open")
+                if (status.doorLock == false && status.engine != true) add("unlocked while parked")
+            }
+            if (attention.isNotEmpty()) Notice(attention.joinToString(" · ").replaceFirstChar { it.uppercase() }, PanelTone.Alert, icon = AppIcons.Warning)
+            // The figures that matter most, large: locks, charge or fuel, range, odometer.
+            com.bloo.uicommon.StatTiles(
+                listOfNotNull(
+                    doorLockLabel(status.doorLock)?.let { com.bloo.uicommon.StatTile("Doors", it, alert = status.doorLock == false) },
+                    status.percentFor(hasBattery)?.let { com.bloo.uicommon.StatTile(if (hasBattery) "Charge" else "Fuel", "$it%", alert = it <= 15) },
+                    status.rangeMiFor(hasBattery)?.let { com.bloo.uicommon.StatTile("Range", formatDistance(it, metric)) },
+                    odoInt?.let { com.bloo.uicommon.StatTile("Odometer", formatDistance(it, metric)) },
+                ),
+            )
             PebbleSection("Status", AppIcons.Info) {
                 status.engine?.let { StatusRow("Engine", if (it) "On" else "Off") }
                 doorLockLabel(status.doorLock)?.let { StatusRow("Doors", it) }
