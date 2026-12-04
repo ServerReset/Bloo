@@ -61,10 +61,10 @@ import kotlinx.coroutines.launch
 val coldStartIntroPlayed = mutableSetOf<Any>()
 
 /** A put-down that is not a pin: a short, slightly springy settle into the slot it belongs in. */
-private val DragSettleSpec = spring<Float>(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
+private val DragSettleSpec = spring<Float>(dampingRatio = SettleDamping, stiffness = Spring.StiffnessMediumLow)
 
 /** The spring a released pebble flies into its drop target on (see [ReorderableRows]'s onDragEnd). */
-private val DragFlightSpec = spring<Float>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
+private val DragFlightSpec = spring<Float>(dampingRatio = SoftDamping, stiffness = Spring.StiffnessMediumLow)
 
 /**
  * The app's one standard reorderable list, so drag, drop and neighbour settling match everywhere.
@@ -157,12 +157,12 @@ fun <T> ReorderableRows(
                     targetValue = if (lifted) 1.08f else 1f,
                     animationSpec = when {
                         // Picking up / putting back down: a small springy pop.
-                        lifted -> spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium)
+                        lifted -> spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium)
                         // Flying: no overshoot, so the pebble the caller then draws in place lines up.
-                        flying -> spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)
+                        flying -> spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
                         // Settling after an ordinary drop: a touch of overshoot reads as a landing bounce.
-                        settling -> spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)
-                        else -> spring(dampingRatio = 0.3f, stiffness = Spring.StiffnessMediumLow)
+                        settling -> spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMediumLow)
+                        else -> spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMediumLow)
                     },
                     label = "lift"
                 )

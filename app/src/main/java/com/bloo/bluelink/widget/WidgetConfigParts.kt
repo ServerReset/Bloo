@@ -66,7 +66,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     val scheme = MaterialTheme.colorScheme
     val ring by animateColorAsState(if (selected) scheme.primary else Color.Transparent, label = "carRing")
     // Read in the layer, not here: the pick's bounce then redraws the card without recomposing it every frame.
-    val lift = animateFloatAsState(if (selected) 1f else 0.94f, spring(dampingRatio = 0.6f), label = "carLift")
+    val lift = animateFloatAsState(if (selected) 1f else 0.94f, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
     Column(
         Modifier.width(150.dp).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(22.dp))
             .border(BorderStroke(2.dp, ring), RoundedCornerShape(22.dp))

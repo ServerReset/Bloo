@@ -47,7 +47,7 @@ fun WearFaceHub(
 ) {
     val scheme = MaterialTheme.colorScheme
     // The hub gives a little under a finger and springs back: less than it did, so the centre reads as steady.
-    val press by animateFloatAsState(if (pressed) 0.98f else 1f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium), label = "hubPress")
+    val press by animateFloatAsState(if (pressed) 0.98f else 1f, spring(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMedium), label = "hubPress")
     Box(
         Modifier.size(size)
             .graphicsLayer { scaleX = press; scaleY = press }

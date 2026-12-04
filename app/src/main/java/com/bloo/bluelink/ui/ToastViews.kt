@@ -72,7 +72,7 @@ import androidx.compose.ui.graphics.TransformOrigin
  */
 private val EnterSpring = floatingSpring<Float>()
 private val ExitSpring = calmSpring<Float>(Spring.StiffnessMedium)
-private val ReflowSpring = spring<Float>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium)
+private val ReflowSpring = spring<Float>(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMedium)
 
 /** How much of each older toast peeks out above the newest while the pile is folded. */
 private val PeekHeight = 9.dp

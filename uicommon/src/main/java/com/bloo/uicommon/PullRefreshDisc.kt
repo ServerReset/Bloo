@@ -56,7 +56,7 @@ fun PullRefreshDisc(
             refreshSpring.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow))
         } else if (refreshSpring.value > 0.01f) {
             retracting = true
-            refreshSpring.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow))
+            refreshSpring.animateTo(0f, spring(dampingRatio = SoftDamping, stiffness = Spring.StiffnessMediumLow))
             retracting = false
         }
     }
@@ -66,7 +66,7 @@ fun PullRefreshDisc(
     val liveStretch = over / (1f + over)
     val releaseStretch by animateFloatAsState(
         if (active || retracting) 0f else liveStretch,
-        spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium),
+        spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMedium),
         label = "refreshStretch",
     )
     val stretch = if (active || retracting) releaseStretch else liveStretch

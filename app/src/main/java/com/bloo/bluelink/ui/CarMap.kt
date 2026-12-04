@@ -277,7 +277,7 @@ internal fun BoxScope.CarIconLayer(
             val pinT = remember(car.vin) { Animatable(0f) }
             val offEdge by remember(car.vin, index) { derivedStateOf { markers()[index].offEdge } }
             LaunchedEffect(offEdge) {
-                pinT.animateTo(if (offEdge) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
+                pinT.animateTo(if (offEdge) 1f else 0f, spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMediumLow))
             }
             val isFollower = { leaders[index] != index }
             val isPillLeader = { leaders[index] == index && leaders.count { it == index } > 1 }

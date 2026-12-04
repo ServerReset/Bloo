@@ -108,14 +108,14 @@ fun AnimatedSlider(
     LaunchedEffect(value) {
         if (!dragging && !settling && anim.value != value) {
             if (currentReduceMotion) anim.snapTo(value)
-            else anim.animateTo(value, animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow))
+            else anim.animateTo(value, animationSpec = spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
         }
     }
 
     // 0 at rest, 1 while held: the thumb narrows, glows, and nearby dots swell.
     val press by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (dragging) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium),
         label = "sliderPress",
     )
     val trackThickness = 14.dp
@@ -169,7 +169,7 @@ fun AnimatedSlider(
                 if (currentReduceMotion) {
                     anim.snapTo(target)
                 } else {
-                    anim.animateTo(target, animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow))
+                    anim.animateTo(target, animationSpec = spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
                 }
             } finally {
                 settling = false

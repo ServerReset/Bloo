@@ -123,7 +123,7 @@ fun MorphSegmented(
     LaunchedEffect(visualIndex, n) {
         if (visualIndex >= 0) {
             launch { shown.animateTo(1f, spring(stiffness = Spring.StiffnessMedium)) }
-            pos.animateTo(visualIndex.toFloat(), spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow))
+            pos.animateTo(visualIndex.toFloat(), spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMediumLow))
         } else {
             shown.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
         }
@@ -236,7 +236,7 @@ fun MorphSegmented(
                                         if (!crossed) {
                                             crossed = true
                                             val heldAt = startFrac + (if (dxPx > 0) 1f else -1f) * resistPx * 0.3f / stepPx
-                                            scope.launch { lag.snapTo(target - heldAt); lag.animateTo(0f, spring(0.8f, Spring.StiffnessMedium)) }
+                                            scope.launch { lag.snapTo(target - heldAt); lag.animateTo(0f, spring(SettleDamping, Spring.StiffnessMedium)) }
                                         }
                                         dragFrac = target
                                     }
@@ -261,8 +261,8 @@ fun MorphSegmented(
                                     pos.snapTo(from)
                                     dragFrac = Float.NaN
                                     lag.snapTo(0f)
-                                    launch { stretch.animateTo(1f, spring(0.7f, Spring.StiffnessMediumLow)) }
-                                    pos.animateTo(land.toFloat(), spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow))
+                                    launch { stretch.animateTo(1f, spring(SettleDamping, Spring.StiffnessMediumLow)) }
+                                    pos.animateTo(land.toFloat(), spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMediumLow))
                                 }
                             }
                         }

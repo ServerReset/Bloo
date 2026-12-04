@@ -92,7 +92,7 @@ internal class WearPullRefresh(
             val pulling = pulledPx > 0f
             if (pulling && onFace() && pulledPx >= thresholdPx) onRefresh()
             release = scope.launch {
-                animate(pulledPx, 0f, initialVelocity = 0f, animationSpec = spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium)) { value, _ ->
+                animate(pulledPx, 0f, initialVelocity = 0f, animationSpec = spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMedium)) { value, _ ->
                     pulledPx = value
                 }
             }

@@ -19,6 +19,12 @@ const val SoftDamping = 0.82f
  */
 const val BounceDamping = 0.6f
 
+/** A value landing with a small overshoot: a slider thumb settling, a toast arriving, a segment sliding over. */
+const val SettleDamping = 0.75f
+
+/** A playful wobble: a dropped row landing, a stretched disc snapping back, a car marker crossing the map's edge. */
+const val WobbleDamping = 0.4f
+
 /**
  * The stiffness for things that pop up and float: pop-ups, toasts and the badge on a card. Fast enough to rise quickly, and with
  * [FloatingDamping] it carries a couple of small swings before it settles, roughly a second in all.

@@ -209,7 +209,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
     // The pile's openness, read per frame by each slot's layer.
     val expandFrac = animateFloatAsState(
         if (expandedNow) 1f else 0f,
-        spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+        spring(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMediumLow),
         label = "toastExpand",
     )
     // Fanned out, the clocks stand still so the toasts can be read.
