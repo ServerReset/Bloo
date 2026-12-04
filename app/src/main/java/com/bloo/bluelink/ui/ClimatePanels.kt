@@ -190,19 +190,20 @@ internal fun SmartClimateSection(
             onSettle = { haptics?.click() },
             enabled = enabled,
         )
-        MorphActionButton(
-            label = "Start at ${degLabel(target.toString(), fahrenheit)}",
-            icon = Icons.Filled.AcUnit,
-            onClick = { onSubmitFeel(step * FEEL_STEP_F) },
-            enabled = enabled,
-        )
-        // The reasons sit behind a toggle, one per line, for when someone asks why.
+        // The start and the reasons' toggle share one row, the start taking the width; the reasons, one per line, fold open below.
         var showWhy by remember { mutableStateOf(false) }
         val reasons = plan.reasons.joinToString("\n").takeIf { it.isNotBlank() }
-        if (reasons != null) {
-            MorphTextButton(if (showWhy) "Hide why" else "Why this temperature?", onClick = { showWhy = !showWhy })
-            if (showWhy) RevealMutedText(reasons)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.CenterVertically) {
+            MorphActionButton(
+                label = "Start at ${degLabel(target.toString(), fahrenheit)}",
+                icon = Icons.Filled.AcUnit,
+                onClick = { onSubmitFeel(step * FEEL_STEP_F) },
+                enabled = enabled,
+                modifier = Modifier.weight(1f),
+            )
+            if (reasons != null) MorphTextButton(if (showWhy) "Hide why" else "Why?", onClick = { showWhy = !showWhy })
         }
+        if (reasons != null) ExpandVisibility(showWhy) { RevealMutedText(reasons) }
     }
 }
 
