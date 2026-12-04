@@ -74,6 +74,9 @@ fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
             val r = InertBlurRadius.toPx() * a
             renderEffect = if (canBlur) softBlur(r) else null
             alpha = 1f - (if (canBlur) 0.08f else 0.4f) * a
+            // An inert control stays faded for as long as it is inert: modulated per draw, not an offscreen copy every frame (a blur, where
+            // there is one, still makes its layer).
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         } else {
             renderEffect = null
             alpha = 1f

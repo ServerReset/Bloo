@@ -109,6 +109,10 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
             val intoBottom = ((top - (vp - fadePx)) / fadePx).coerceIn(0f, 1f) * bottomGate
             val t = maxOf(intoTop, intoBottom)
             alpha = 1f - 0.55f * t
+            // The fade modulates each draw rather than going through an offscreen copy of the row: a tall card spends a scroll crossing
+            // an edge, and as an alpha layer it was redrawn offscreen at full size every frame (the owner's Pixel trace, and the
+            // emulator's). A blur still needs the layer, and a render effect makes one whatever this says.
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
             // The pane bends the row as it slides under the edge: it flattens toward that edge and narrows a
             // little, so it reads as curving away like glass, not as being cropped or just going out of focus.
             scaleY = 1f - 0.22f * t
