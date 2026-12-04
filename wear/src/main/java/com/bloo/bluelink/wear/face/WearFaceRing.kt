@@ -20,7 +20,7 @@ import kotlin.math.sin
 @Composable
 fun WearEdgeRing(progress: Float?, limitPct: Int?, tint: Color, stroke: Dp, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    val track = scheme.onSurface.copy(alpha = 0.16f)
+    val track = scheme.onSurface.copy(alpha = com.bloo.uicommon.BlooWatch.RingTrack)
     val mark = scheme.onSurface
     Canvas(modifier) {
         val s = stroke.toPx()

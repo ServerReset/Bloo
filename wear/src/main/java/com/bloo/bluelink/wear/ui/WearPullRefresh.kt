@@ -128,8 +128,8 @@ private fun WearGlassDisc(modifier: Modifier, content: @Composable () -> Unit, b
         modifier
             .clip(CircleShape)
             .wearBlur(backdrop)
-            .background(Color.White.copy(alpha = 0.10f))
-            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+            .background(Color.White.copy(alpha = com.bloo.uicommon.BlooWatch.DiscFill))
+            .border(1.dp, Color.White.copy(alpha = com.bloo.uicommon.BlooWatch.DiscRim), CircleShape),
         contentAlignment = Alignment.Center,
     ) { content() }
 }

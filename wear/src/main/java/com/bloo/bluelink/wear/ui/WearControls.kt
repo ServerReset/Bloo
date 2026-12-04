@@ -180,7 +180,7 @@ fun WearRoundButton(
     size: Dp,
     description: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooWatch.ControlFill),
     onClick: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -314,7 +314,7 @@ fun WearConfirmScreen(
     val scheme = MaterialTheme.colorScheme
     WearMessageScreen(icon = icon, title = title, detail = detail, tint = if (destructive) scheme.error else scheme.primary) {
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            RoundChoice(AppIcons.Close, "Cancel", scheme.surfaceContainerHigh.copy(alpha = 0.6f), scheme.onSurface, onCancel)
+            RoundChoice(AppIcons.Close, "Cancel", scheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooWatch.ControlFill), scheme.onSurface, onCancel)
             RoundChoice(
                 AppIcons.Check, confirmLabel,
                 if (destructive) scheme.error else scheme.primary,
@@ -350,7 +350,7 @@ private fun RoundChoice(icon: ImageVector, label: String, container: Color, cont
 @Composable
 private fun ScreenBadge(icon: ImageVector, tint: Color) {
     // The phone's badge (:uicommon), sized for the watch and rimmed like its glass.
-    IconBadge(icon, tint, modifier = Modifier, containerColor = tint.copy(alpha = 0.2f), size = 44.dp, iconSize = 24.dp)
+    IconBadge(icon, tint, modifier = Modifier, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooWatch.BadgeFill), size = 44.dp, iconSize = 24.dp)
 }
 
 /** One label/value line in a pebble: the label muted on the start, the value on the end. */
@@ -360,7 +360,7 @@ internal fun WearStatRow(label: String, value: String, valueColor: Color? = null
     // A glass pill, like the phone's status rows.
     Row(
         Modifier.fillMaxWidth().fitRound().cascadeItem().clip(CircleShape)
-            .background(scheme.surfaceContainerHigh.copy(alpha = 0.5f))
+            .background(scheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooWatch.ControlFill))
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

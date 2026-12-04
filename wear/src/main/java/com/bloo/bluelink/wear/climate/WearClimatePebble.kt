@@ -83,7 +83,7 @@ internal fun WearClimatePebble(
                 valueRange = -1f..1f,
                 steps = 1,
                 accent = scheme.primary,
-                inactiveColor = scheme.onSurface.copy(alpha = 0.2f),
+                inactiveColor = scheme.onSurface.copy(alpha = com.bloo.uicommon.BlooWatch.SliderTrack),
                 dotOnActive = scheme.onPrimary,
                 dotOnInactive = scheme.onSurfaceVariant,
                 enabled = !busy(CarAction.CLIMATE_ON),

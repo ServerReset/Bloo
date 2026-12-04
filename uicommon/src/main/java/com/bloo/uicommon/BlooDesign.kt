@@ -116,3 +116,19 @@ object BlooGlass {
     const val SheenMiddle = 0.01f
     const val SheenEnd = 0.04f
 }
+
+/** The watch's own strengths: its screen is black, so fills and tracks sit a step stronger than the phone's to read at all. */
+object BlooWatch {
+    /** A control's fill (a stat row, a pebble, a cancel button). */
+    const val ControlFill = 0.55f
+
+    /** An icon badge's disc, a slider's empty track, and the face's ring track. */
+    const val BadgeFill = 0.2f
+    const val SliderTrack = 0.2f
+    const val RingTrack = 0.16f
+
+    /** The dark veil under a caption over a photo, and the pull-to-refresh disc's glass fill and rim. */
+    const val PhotoScrim = 0.35f
+    const val DiscFill = 0.10f
+    const val DiscRim = 0.35f
+}
