@@ -114,10 +114,10 @@ fun ChoicePicker(
                 for (o in options) {
                     val label: Int = measurer.measure(o.label, chosenStyle).size.width
                     val icon: Int = if (o.icon != null) (16.dp + 6.dp).roundToPx() else 0
-                    each += label + icon + (2 * 10.dp).roundToPx()
+                    each += label + icon + 20.dp.roundToPx()
                 }
-                val chrome = (2 * 4.dp).roundToPx() + (options.size - 1) * 4.dp.roundToPx()
-                each + chrome <= room * PICKER_FILL
+                val chrome = 8.dp.roundToPx() + (options.size - 1) * 4.dp.roundToPx()
+                (each + chrome).toFloat() <= room * PICKER_FILL
             }
         }
         if (fits) SegmentedTrack(options, selectedKey, onSelect, containerColor, trackHeight)
