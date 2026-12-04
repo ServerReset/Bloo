@@ -57,14 +57,14 @@ internal fun ChargeSegmentBar(
     val limit = limitPct?.takeIf { it in 1..99 }
     // The track must read against what is actually behind it: collapsed, the plain card surface (its content tone);
     // expanded, the photo's opposite-tone scrim (the on-photo colour).
-    val trackColor = if (collapsed) scheme.onSurface.copy(alpha = 0.30f) else heroReadoutOnPhoto().copy(alpha = 0.42f)
+    val trackColor = if (collapsed) scheme.onSurface.copy(alpha = com.bloo.uicommon.BlooChargeBar.TrackOnCard) else heroReadoutOnPhoto().copy(alpha = com.bloo.uicommon.BlooChargeBar.TrackOnPhoto)
     // The past-the-limit zone flips between collapsed and expanded, on top of the theme's inversion. Expanded, overlays take
     // the readout text's tone.
     val readoutDark = LocalHeroTone.current.bottom?.darkText ?: appIsDarkTheme()
     val darkCardBehind = if (collapsed) appIsDarkTheme() else !readoutDark
     val heavyScrim = darkCardBehind
-    val farBackdropColor = if (heavyScrim) Color.White.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.24f)
-    val trackDimColor = if (heavyScrim) Color.White.copy(alpha = 0.13f) else Color.Black.copy(alpha = 0.14f)
+    val farBackdropColor = if (heavyScrim) Color.White.copy(alpha = com.bloo.uicommon.BlooChargeBar.PastLimitOnDark) else Color.Black.copy(alpha = com.bloo.uicommon.BlooChargeBar.PastLimitOnLight)
+    val trackDimColor = if (heavyScrim) Color.White.copy(alpha = com.bloo.uicommon.BlooChargeBar.DimOnDark) else Color.Black.copy(alpha = com.bloo.uicommon.BlooChargeBar.DimOnLight)
     // Springing both gradient stops so the colour transitions rather than popping.
     val fill = rememberChargeFillColors(stuckAtLimit, lowPowerSoft(Spring.StiffnessLow))
     val limitAnim = remember { Animatable(0f) }
@@ -117,7 +117,7 @@ internal fun ChargeSegmentBar(
                 val bandCenter = layout.fillWidth * (-0.6f + shimmer.value * 2.2f)
                 drawRoundRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.38f), Color.Transparent),
+                        colors = listOf(Color.Transparent, Color.White.copy(alpha = com.bloo.uicommon.BlooChargeBar.Glint), Color.Transparent),
                         start = Offset(bandCenter - bandWidth, 0f),
                         end = Offset(bandCenter + bandWidth, 0f),
                     ),

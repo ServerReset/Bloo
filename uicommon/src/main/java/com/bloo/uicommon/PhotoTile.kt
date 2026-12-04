@@ -45,7 +45,7 @@ fun PhotoTile(
             .size(size)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(if (selected) 2.dp else 1.dp, if (selected) tint else Color.White.copy(alpha = 0.85f), shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) tint else Color.White.copy(alpha = BlooAlpha.PhotoEdge), shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         contentAlignment = Alignment.Center,

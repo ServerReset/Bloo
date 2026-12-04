@@ -91,7 +91,7 @@ internal fun GlassAlertDialog(
             shape = ExtraLargeShape,
             // Fills the screen: a small inset on a phone, a wider card on a tablet.
             modifier = Modifier.padding(horizontal = GapGroup).widthIn(max = 640.dp).fillMaxWidth(),
-            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
+            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.TabTint),
         ) { card() }
     }
 }

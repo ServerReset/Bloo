@@ -111,9 +111,9 @@ private fun SeatSliderRow(seat: SeatSlider) {
             trackBrush = if (low < 0 && high > 0) {
                 androidx.compose.ui.graphics.Brush.horizontalGradient(
                     listOf(
-                        seatTint(SeatLevel.HIGH_COOL).copy(alpha = 0.30f),
+                        seatTint(SeatLevel.HIGH_COOL).copy(alpha = com.bloo.uicommon.BlooAlpha.TrackTint),
                         androidx.compose.ui.graphics.Color.Transparent,
-                        seatTint(SeatLevel.HIGH_HEAT).copy(alpha = 0.30f),
+                        seatTint(SeatLevel.HIGH_HEAT).copy(alpha = com.bloo.uicommon.BlooAlpha.TrackTint),
                     ),
                 )
             } else {

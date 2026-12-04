@@ -43,8 +43,8 @@ internal fun Modifier.appGlassEffect(
     val ultra = appearance.ultraGlass
     val clarity = if (ultra || clear) 1f else appearance.glassClarity
     // `surface` matches the base tone, so the backing only lifts or matches, never darkens; ~0 alpha at high clarity.
-    val backing = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f * (1f - clarity))
-    val blur = (18f - 16.5f * clarity).dp
+    val backing = MaterialTheme.colorScheme.surface.copy(alpha = com.bloo.uicommon.BlooRefraction.BackingMax * (1f - clarity))
+    val blur = (com.bloo.uicommon.BlooRefraction.BlurFrosty - (com.bloo.uicommon.BlooRefraction.BlurFrosty - com.bloo.uicommon.BlooRefraction.BlurClear) * clarity).dp
     val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
     // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
     val input = if (backdrop) HazeInput.Backdrop(state) else HazeInput.Sources(state)
@@ -64,22 +64,22 @@ private fun glassStyle(
     optics(
         GlassOptics(
             // The bending rides a bezel at the shape's own boundary; Ultra pushes every part of it to its ceiling.
-            refractionStrength = if (ultra) 1f else 0.85f,
-            refractionHeightFraction = 0.35f,
-            refractionDisplacement = if (ultra) 36.dp else 18.dp,
+            refractionStrength = if (ultra) 1f else com.bloo.uicommon.BlooRefraction.Strength,
+            refractionHeightFraction = com.bloo.uicommon.BlooRefraction.HeightFraction,
+            refractionDisplacement = (if (ultra) com.bloo.uicommon.BlooRefraction.UltraDisplacementDp else com.bloo.uicommon.BlooRefraction.DisplacementDp).dp,
             depth = OpticalSizeValue.Fixed(1f),
             blurRadius = OpticalSizeValue.Fixed(blur),
             refractionFoldStrength = 0f,
-            refractionDetailIntensity = 0.7f,
-            refractionProfile = RefractionProfile.Edge(if (ultra) 30.dp else 16.dp),
+            refractionDetailIntensity = com.bloo.uicommon.BlooRefraction.DetailIntensity,
+            refractionProfile = RefractionProfile.Edge((if (ultra) com.bloo.uicommon.BlooRefraction.UltraEdgeDp else com.bloo.uicommon.BlooRefraction.EdgeDp).dp),
         ),
     )
     // A visible colour fringe along the edge, where the glass bends the light.
-    chromaticAberrationStrength(if (ultra) 1f else 0.4f)
+    chromaticAberrationStrength(if (ultra) 1f else com.bloo.uicommon.BlooRefraction.ColourFringe)
     chromaticAberrationMode(ChromaticAberrationMode.Simple)
-    specularIntensity(if (ultra) 1f else 0.7f)
-    ambientResponse(0.45f)
-    whitePoint(0.05f)
-    chromaMultiplier(1.1f)
-    contrast(0.04f)
+    specularIntensity(if (ultra) 1f else com.bloo.uicommon.BlooRefraction.Specular)
+    ambientResponse(com.bloo.uicommon.BlooRefraction.AmbientResponse)
+    whitePoint(com.bloo.uicommon.BlooRefraction.WhitePoint)
+    chromaMultiplier(com.bloo.uicommon.BlooRefraction.ChromaMultiplier)
+    contrast(com.bloo.uicommon.BlooRefraction.Contrast)
 }

@@ -117,7 +117,7 @@ internal fun CarMap(
 
     // Tiles carry the map theme; background stays minimal.
     val mapBackground = if (isDarkMode) {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
+        MaterialTheme.colorScheme.surface.copy(alpha = com.bloo.uicommon.BlooAlpha.MapBacking)
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }

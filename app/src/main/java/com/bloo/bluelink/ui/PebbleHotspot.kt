@@ -295,8 +295,8 @@ private fun EmptyDropZone(hovered: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val glow by animateFloatAsState(if (hovered) 1f else 0f, bounceSpring(stiffness = Spring.StiffnessLow), label = "hotseatGlow")
     val tone = lerp(scheme.onSurfaceVariant, scheme.primary, glow)
-    val outline = lerp(scheme.outline.copy(alpha = 0.5f), scheme.primary, glow)
-    val fill = scheme.primary.copy(alpha = 0.14f * glow)
+    val outline = lerp(scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.DropTargetRim), scheme.primary, glow)
+    val fill = scheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill * glow)
     val shape = RoundedCornerShape(PebbleCornerCollapsed)
     val dash = with(LocalDensity.current) { floatArrayOf(8.dp.toPx(), 6.dp.toPx()) }
     val stroke = with(LocalDensity.current) { (1f + glow).dp.toPx() }

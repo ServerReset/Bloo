@@ -48,6 +48,21 @@ object BlooAlpha {
 
     /** Something shown but not the one in focus: another car's marker on the map. */
     const val NotFocused = 0.7f
+
+    /** A coloured end of a track (the heat and cool ends of a two-way seat slider), and a bar that fades in to its colour. */
+    const val TrackTint = 0.30f
+    const val FadeFrom = 0.45f
+
+    /** A drop target's edge before it lights (it blends to the primary colour as a dragged row nears). */
+    const val DropTargetRim = 0.5f
+
+    /** A drag handle, the edge round a photo, and the soft halo round a dot on the map. */
+    const val Handle = 0.55f
+    const val PhotoEdge = 0.85f
+    const val MarkerHalo = 0.22f
+
+    /** The open map's backing in the dark theme, under its tiles. */
+    const val MapBacking = 0.3f
 }
 
 /** One drop shadow: how dark ([alpha], of black), how soft ([blur]) and how far it falls ([dropY]). */
@@ -111,6 +126,10 @@ object BlooGlass {
     const val BackdropGlowPrimary = 0.22f
     const val BackdropGlowTertiary = 0.18f
 
+    /** The tint of a glass chip (the search pills) and of the nearly solid settings tab. */
+    const val ChipTint = 0.5f
+    const val TabTint = 0.97f
+
     /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
     const val SheenStart = 0.09f
     const val SheenMiddle = 0.01f
@@ -131,4 +150,41 @@ object BlooWatch {
     const val PhotoScrim = 0.35f
     const val DiscFill = 0.10f
     const val DiscRim = 0.35f
+}
+
+/** The charge bar's tracks, which must read on a plain card (collapsed) and on the hero photo's scrim (open). */
+object BlooChargeBar {
+    const val TrackOnCard = 0.30f
+    const val TrackOnPhoto = 0.42f
+
+    /** The part past the charge limit, over a dark and over a light card. */
+    const val PastLimitOnDark = 0.30f
+    const val PastLimitOnLight = 0.24f
+    const val DimOnDark = 0.13f
+    const val DimOnLight = 0.14f
+
+    /** The glint that runs along a charging bar. */
+    const val Glint = 0.38f
+}
+
+/** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
+object BlooRefraction {
+    /** The milky backing at the frostiest clarity (none at the clearest), and the blur from frosty to clear (dp). */
+    const val BackingMax = 0.9f
+    const val BlurFrosty = 18f
+    const val BlurClear = 1.5f
+
+    const val Strength = 0.85f
+    const val HeightFraction = 0.35f
+    const val DisplacementDp = 18f
+    const val UltraDisplacementDp = 36f
+    const val DetailIntensity = 0.7f
+    const val EdgeDp = 16f
+    const val UltraEdgeDp = 30f
+    const val ColourFringe = 0.4f
+    const val Specular = 0.7f
+    const val AmbientResponse = 0.45f
+    const val WhitePoint = 0.05f
+    const val ChromaMultiplier = 1.1f
+    const val Contrast = 0.04f
 }

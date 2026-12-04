@@ -270,7 +270,7 @@ private fun DayRangeBar(low: Int?, high: Int?, weekLow: Int?, weekHigh: Int?, mo
         // A minimum, so a single-degree day still shows a mark rather than a hairline.
         val w = (end - start).coerceAtLeast(r * 2f).coerceAtMost(size.width - start)
         drawRoundRect(
-            brush = Brush.horizontalGradient(listOf(accent.copy(alpha = 0.45f), accent)),
+            brush = Brush.horizontalGradient(listOf(accent.copy(alpha = com.bloo.uicommon.BlooAlpha.FadeFrom), accent)),
             topLeft = Offset(start, 0f),
             size = Size(w, size.height),
             cornerRadius = CornerRadius(r),

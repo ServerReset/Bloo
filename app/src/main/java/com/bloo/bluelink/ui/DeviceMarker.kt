@@ -63,7 +63,7 @@ internal fun BoxScope.DeviceMarker(
             .semantics { contentDescription = "Your location" },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(DotSize).background(color.copy(alpha = 0.22f), CircleShape))
+        Box(Modifier.size(DotSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), CircleShape))
         Box(
             Modifier.size(16.dp).background(Color.White, CircleShape).padding(3.dp).background(color, CircleShape),
         )

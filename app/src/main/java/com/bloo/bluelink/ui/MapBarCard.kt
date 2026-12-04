@@ -167,7 +167,7 @@ internal fun MapBarCard(
                     Box(
                         Modifier
                             .size(width = 24.dp, height = 4.dp)
-                            .background(LocalContentColor.current.copy(alpha = 0.55f), RoundedCornerShape(2.dp)),
+                            .background(LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Handle), RoundedCornerShape(2.dp)),
                     )
                 }
                 // The charge and the range at the end: they fade and slide in from the end, as the car's side does from the start.

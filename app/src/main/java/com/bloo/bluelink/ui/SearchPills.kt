@@ -141,7 +141,7 @@ internal fun SearchHeading(text: String, hazeState: HazeState?) {
         shape = CircleShape,
         hazeState = hazeState,
         shadow = false,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.ChipTint),
     ) {
         RevealText(
             text,
