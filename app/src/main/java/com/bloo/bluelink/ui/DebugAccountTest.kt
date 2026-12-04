@@ -37,6 +37,9 @@ internal sealed interface DebugAccountCommand {
 
 internal object DebugAccountTest {
     val commands = MutableSharedFlow<DebugAccountCommand>(extraBufferCapacity = 4)
+
+    /** Set by the screenshot run's made-up update: the app's own check, finding nothing newer, must not take it away mid-run. */
+    @Volatile var offerPinned = false
 }
 
 /** Runs the test's commands against the app and logs each change of the app's state, with every car's name and VIN taken out. */
@@ -79,6 +82,7 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                 }
                 DebugAccountCommand.OfferUpdate -> {
                     DebugProbe.mark("command: offer a made-up update")
+                    DebugAccountTest.offerPinned = true
                     val run = com.bloo.bluelink.data.WorkflowRun(runNumber = 99_999, htmlUrl = "https://example.invalid/", displayTitle = "Build #99999")
                     vm._state.update { it.copy(updateAvailable = com.bloo.bluelink.update.UpdateInfo(run), updateTileDismissed = false) }
                 }

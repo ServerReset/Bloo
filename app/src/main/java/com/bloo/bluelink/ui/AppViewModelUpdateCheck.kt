@@ -61,6 +61,8 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
                     _state.update {
                         // Never yank the tile from under in-flight work or a ready-to-install APK.
                         if (it.updateDownloading || it.updateInstalling || it.updateApkReady) it
+                        // (Debug builds: the screenshot run's made-up offer stays put.)
+                        else if (com.bloo.bluelink.BuildConfig.DEBUG && DebugAccountTest.offerPinned) it
                         else it.copy(updateAvailable = null, updateApkReady = false, updateTileDismissed = false)
                     }
                     if (surfaceResult) reportInfo("You're on the latest build.")
