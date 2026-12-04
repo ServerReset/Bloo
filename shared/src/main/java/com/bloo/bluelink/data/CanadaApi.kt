@@ -331,7 +331,7 @@ class CanadaApi(override val brand: Brand) : BrandEndpoints {
             // Dead-session codes surface as 401 so CanadaRepository.withSession re-authenticates.
             val expired = errCode in setOf("7402", "7403", "7404", "7549", "7602", "7606")
             AppLog.log("ERROR ${req.method} ${req.url.encodedPath}: $msg (code $errCode)")
-            throw BlueLinkException(msg, code = if (expired) 401 else httpCode)
+            throw BlueLinkException(msg, code = if (expired) 401 else httpCode, serverCode = errCode)
         }
     }
 

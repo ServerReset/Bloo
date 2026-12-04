@@ -118,17 +118,33 @@ suspend fun CanadaApi.startClimate(
             })
         }
     }
-    val body = if (v.isEv) {
-        buildJsonObject { put("pin", session.pin.orEmpty()); put("hvacInfo", climateFields()) }
-    } else {
-        buildJsonObject { put("setting", climateFields()); put("pin", session.pin.orEmpty()) }
-    }
     val path = if (v.isEv) "evc/rfon" else "rmtstrt"
-    val request = Request.Builder().url(apiUrl + path)
-        .post(body.toString().toRequestBody(jsonMedia)).commandHeaders(session, v.id, pAuth).build()
-    call(request)
+    fun send(evBodyKey: String) {
+        val body = if (v.isEv) {
+            buildJsonObject { put("pin", session.pin.orEmpty()); put(evBodyKey, climateFields()) }
+        } else {
+            buildJsonObject { put("setting", climateFields()); put("pin", session.pin.orEmpty()) }
+        }
+        val request = Request.Builder().url(apiUrl + path)
+            .post(body.toString().toRequestBody(jsonMedia)).commandHeaders(session, v.id, pAuth).build()
+        call(request)
+    }
+    // The newest EVs (EV5, EV9, IONIQ 9) take their climate as "remoteControl" and reject "hvacInfo" (as the reference client sends
+    // it); others take "hvacInfo", and one that rejects it as the wrong body (15109) is asked once more with "remoteControl".
+    val newestEv = v.isEv && v.model.replace(" ", "").uppercase(Locale.US) in REMOTE_CONTROL_CLIMATE_MODELS
+    if (newestEv) send("remoteControl")
+    else try {
+        send("hvacInfo")
+    } catch (e: BlueLinkException) {
+        if (!v.isEv || e.serverCode != "15109") throw e
+        AppLog.log("Climate: the car rejected hvacInfo (15109), trying remoteControl")
+        send("remoteControl")
+    }
     Unit
 }
+
+/** Canada EVs whose climate request is "remoteControl" (model without spaces, upper case). */
+private val REMOTE_CONTROL_CLIMATE_MODELS = setOf("EV5", "EV9", "IONIQ9")
 
 /** °F to the API's hex index encoding ("0AH"); ported from KiaUvoApiCA get_index_into_hex_temp. */
 internal fun CanadaApi.tempToHex(tempF: Int, modelYear: Int?): String {
