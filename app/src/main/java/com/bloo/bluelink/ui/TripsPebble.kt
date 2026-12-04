@@ -84,7 +84,7 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
     // Same color-role swap as DiagnosticsPebble's indented rows: onSurfaceVariant is full alpha, so
     // dimness is the role. Boosted in a glance context, which has no other contrast handling.
     val captionColor = if (LocalForceExpanded.current) {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+        MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Heading)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }

@@ -55,7 +55,7 @@ private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     // Read in the draw phase, not here: the fill's animation then repaints the tile without recomposing it every frame.
     val fill = animateColorAsState(
-        targetValue = if (tile.active) scheme.primaryContainer else scheme.surfaceVariant.copy(alpha = 0.5f),
+        targetValue = if (tile.active) scheme.primaryContainer else scheme.surfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel),
         animationSpec = lowPowerCalm(Spring.StiffnessMediumLow),
         label = "climateTileFill",
     )

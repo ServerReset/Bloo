@@ -62,7 +62,7 @@ fun SwitchTrack(
             .size(trackWidth, trackHeight)
             .clip(CircleShape)
             .background(trackColor)
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)), CircleShape)
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = BlooAlpha.Hairline)), CircleShape)
             .clearAndSetSemantics {},
         contentAlignment = Alignment.CenterStart,
     ) {

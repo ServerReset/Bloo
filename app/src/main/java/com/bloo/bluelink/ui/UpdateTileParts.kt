@@ -187,7 +187,7 @@ internal fun UpdateStatusLine(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
         // A tonal badge behind the icon, not a bare glyph -- the same "icon gets its own coloured
         // circle" weight every pebble's stat hero leads with.
-        IconBadgeContainer(containerColor = animatedStatusTint.copy(alpha = 0.15f), size = 36.dp) {
+        IconBadgeContainer(containerColor = animatedStatusTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill), size = 36.dp) {
             AnimatedContent(
                 targetState = statusIcon,
                 transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },

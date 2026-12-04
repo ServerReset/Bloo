@@ -123,7 +123,7 @@ internal fun StatusHeaderRow(icon: ImageVector, tint: Color, title: String, stat
     val animTint by androidx.compose.animation.animateColorAsState(tint, label = "statusHeaderTint")
     Row(verticalAlignment = Alignment.CenterVertically) {
         // The standard badge container; only the glyph inside it animates between icons.
-        IconBadgeContainer(containerColor = animTint.copy(alpha = 0.15f)) {
+        IconBadgeContainer(containerColor = animTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill)) {
             AnimatedContent(targetState = icon, label = "statusHeaderIcon") { i ->
                 Icon(i, contentDescription = null, tint = animTint, modifier = Modifier.size(22.dp))
             }

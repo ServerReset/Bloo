@@ -45,7 +45,7 @@ fun MorphIconButton(
         interactionSource = interactionSource,
         containerColor = if (filled) emphasis.container() else Color.Transparent,
         contentColor = if (filled) emphasis.content() else LocalContentColor.current,
-        border = if (filled) BorderStroke(1.dp, scheme.outline.copy(alpha = 0.18f)) else null,
+        border = if (filled) BorderStroke(1.dp, scheme.outline.copy(alpha = BlooAlpha.Hairline)) else null,
         contentPadding = PaddingValues(0.dp),
         minHeight = 0.dp,
         groupWeight = 0f,

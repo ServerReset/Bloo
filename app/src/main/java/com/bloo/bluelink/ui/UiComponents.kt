@@ -99,7 +99,7 @@ internal fun IconLeadRow(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    containerColor: Color = tint.copy(alpha = 0.14f),
+    containerColor: Color = tint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
     badgeSize: Dp = 40.dp,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     trailing: @Composable (() -> Unit)? = null,

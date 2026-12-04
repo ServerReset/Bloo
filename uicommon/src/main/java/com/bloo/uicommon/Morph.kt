@@ -61,7 +61,7 @@ fun MorphButton(
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     activeContainerColor: Color = MaterialTheme.colorScheme.primary,
     activeContentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = BlooAlpha.Hairline)),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     /**
      * Overrides the disabled content tone (default: content at 38% alpha, so only the label fades).

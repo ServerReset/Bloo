@@ -99,7 +99,7 @@ fun MorphSegmented(
         modifier = modifier,
         trackHeight = trackHeight ?: (if (options.any { it.icon != null }) 48.dp else 44.dp),
         // Hairline rim like every other interactive surface.
-        borderColor = scheme.outline.copy(alpha = 0.18f),
+        borderColor = scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.Hairline),
     )
 }
 

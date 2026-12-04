@@ -91,7 +91,7 @@ internal fun StatusChip(tint: Color, modifier: Modifier = Modifier, icon: ImageV
     Row(
         modifier
             .clip(CircleShape)
-            .background(tint.copy(alpha = 0.15f))
+            .background(tint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill))
             .padding(horizontal = GapGroup, vertical = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {

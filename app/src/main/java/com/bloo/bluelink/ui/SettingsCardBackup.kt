@@ -133,7 +133,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
 private fun SyncErrorBanner(message: String) {
     Row(
         Modifier.tintedPanel(
-            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+            MaterialTheme.colorScheme.errorContainer.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel),
             padding = PaddingValues(horizontal = GapGroup, vertical = GapRow),
         ),
         verticalAlignment = Alignment.CenterVertically,

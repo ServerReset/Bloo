@@ -131,7 +131,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                     IconBadge(
                         icon,
                         tint = badgeTint,
-                        containerColor = badgeTint.copy(alpha = 0.15f),
+                        containerColor = badgeTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
                         size = 64.dp,
                         iconSize = 32.dp,
                     )

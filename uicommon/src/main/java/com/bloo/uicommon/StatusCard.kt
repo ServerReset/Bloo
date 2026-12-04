@@ -34,7 +34,7 @@ fun StatusCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(GapRow),
         ) {
-            IconBadgeContainer(containerColor = tint.copy(alpha = 0.15f), size = 36.dp) {
+            IconBadgeContainer(containerColor = tint.copy(alpha = BlooAlpha.BadgeFill), size = 36.dp) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GapHairline)) {

@@ -39,7 +39,7 @@ fun IconBadge(
     icon: ImageVector,
     tint: Color,
     modifier: Modifier = Modifier,
-    containerColor: Color = tint.copy(alpha = 0.14f),
+    containerColor: Color = tint.copy(alpha = BlooAlpha.BadgeFill),
     size: Dp = 40.dp,
     iconSize: Dp = size * 0.5f,
 ) {

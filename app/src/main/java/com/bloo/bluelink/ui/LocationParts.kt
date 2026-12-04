@@ -258,7 +258,7 @@ private fun dayTemp(c: Double?, fahrenheit: Boolean): Int? =
 /** One day's low-to-high on a shared track scaled to the week's extremes, so rows compare at a glance. */
 @Composable
 private fun DayRangeBar(low: Int?, high: Int?, weekLow: Int?, weekHigh: Int?, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track)
     val accent = MaterialTheme.colorScheme.primary
     Canvas(modifier.height(6.dp)) {
         val r = size.height / 2f

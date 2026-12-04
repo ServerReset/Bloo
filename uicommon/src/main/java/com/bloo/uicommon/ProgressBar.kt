@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
  */
 @Composable
 fun ProgressBar(progress: Float?, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = BlooAlpha.Track)
     if (progress != null) {
         LinearWavyProgressIndicator(progress = { progress }, modifier = modifier.fillMaxWidth(), trackColor = track)
     } else {

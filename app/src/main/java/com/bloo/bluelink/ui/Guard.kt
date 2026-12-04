@@ -101,7 +101,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             icon = Icons.AutoMirrored.Filled.ArrowBack,
             description = "Back to sign in",
             onClick = { haptics?.click(); vm.lockToLogin() },
-            containerColor = lockFg.copy(alpha = 0.16f),
+            containerColor = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
             contentColor = lockFg,
             modifier = Modifier.align(Alignment.TopStart).statusBarsPadding(),
         )

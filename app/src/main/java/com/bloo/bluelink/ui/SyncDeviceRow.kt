@@ -85,7 +85,7 @@ internal fun SyncDeviceRow(
         Icon(
             Icons.Filled.DragHandle,
             contentDescription = "Drag to reorder",
-            tint = scheme.onSurfaceVariant.copy(alpha = 0.7f),
+            tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon),
             modifier = modifier.size(20.dp),
         )
         Spacer(Modifier.width(GapGroup))

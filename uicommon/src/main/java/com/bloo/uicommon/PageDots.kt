@@ -29,7 +29,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
         repeat(count) { i ->
             Box(
                 Modifier.padding(horizontal = 3.dp).size(if (i == current) 7.dp else 5.dp).clip(CircleShape)
-                    .background(if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)),
+                    .background(if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = BlooAlpha.InactiveDot)),
             )
         }
     }
