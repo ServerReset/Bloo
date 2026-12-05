@@ -152,7 +152,8 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
     val appearance = LocalAppearance.current
     UpdateBadgedCard(visible = state.updateOffered(), modifier = Modifier.fillMaxWidth()) {
     Surface(
-        modifier = Modifier.fillMaxWidth().semantics { heading() },
+        // The same edge as every card below it (the liquid rim), so the page reads as one set; it was the one card without one.
+        modifier = Modifier.fillMaxWidth().semantics { heading() }.liquidRim(CardShape),
         // The garage hero's own corner, so Settings' hero matches the car's.
         shape = CardShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
