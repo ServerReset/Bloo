@@ -292,6 +292,8 @@ internal fun ClimatePebble(
         ExpandVisibility(climateOn) {
             ClimateRunningSummary(
                 status = status,
+                // What was just sent stands in until the car reports it (see CarCatchUpMs).
+                sent = lastSent?.takeIf { System.currentTimeMillis() - it.second < CarCatchUpMs }?.first,
                 presetName = presets.firstOrNull { it.id == activePresetId }?.name,
                 fahrenheit = fahrenheit,
             )

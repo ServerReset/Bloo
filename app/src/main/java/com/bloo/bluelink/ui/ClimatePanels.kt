@@ -214,24 +214,32 @@ internal fun SavePresetForm(onSave: (String) -> Unit, onCancel: () -> Unit) {
     }
 }
 
-/** What a running climate shows instead of its controls: the car-reported set temperature and what is on. */
+/**
+ * What a running climate shows instead of its controls: the set temperature, how long it runs and everything that is on, seats
+ * included. The car's own reading wins where it gives one; until then (it lags a command, and many cars never report their seats)
+ * the settings just [sent] stand in, so the card shows what is running the moment the command goes.
+ */
 @Composable
-internal fun ClimateRunningSummary(status: VehicleStatus?, presetName: String?, fahrenheit: Boolean) {
-    val setTo = status?.airTemp?.let { t -> t.value?.let { degLabel(it, fahrenheit, t.unit) } }
+internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?, presetName: String?, fahrenheit: Boolean) {
+    val setTo = sent?.let { degLabel(it.tempF.toString(), fahrenheit) }
+        ?: status?.airTemp?.let { t -> t.value?.let { degLabel(it, fahrenheit, t.unit) } }
+    val defrostOn = status?.defrost ?: sent?.defrost
+    val wheelOn = status?.steerWheelHeat?.let { it != 0 } ?: sent?.steeringWheelHeat?.isOn
+    val seatsFromCar = status?.seatHeaterVentState
     val highlights = buildList {
         presetName?.let { add("Preset" to it) }
-        if (status?.defrost == true) add("Defrost" to "On")
-        if (status?.steerWheelHeat?.let { it != 0 } == true) add("Steering wheel" to "On")
-        status?.seatHeaterVentState?.let { seatState ->
-            // Every seat, always: an off seat reads "Off" rather than dropping out of the list.
-            listOf(
-                "Driver" to seatState.flSeatHeatState,
-                "Passenger" to seatState.frSeatHeatState,
-                "Rear left" to seatState.rlSeatHeatState,
-                "Rear right" to seatState.rrSeatHeatState,
-            ).forEach { (label, state) ->
-                if (state != null) add(label to seatLevelLabel(state))
-            }
+        sent?.durationMinutes?.let { add("Runs for" to "$it min") }
+        if (defrostOn == true) add("Defrost" to "On")
+        if (wheelOn == true) add("Steering wheel" to "On")
+        // Every seat, always: an off seat reads "Off" rather than dropping out of the list. The car's reading where it sends one.
+        listOf(
+            Triple("Driver", seatsFromCar?.flSeatHeatState, sent?.seatFrontLeft),
+            Triple("Passenger", seatsFromCar?.frSeatHeatState, sent?.seatFrontRight),
+            Triple("Rear left", seatsFromCar?.rlSeatHeatState, sent?.seatRearLeft),
+            Triple("Rear right", seatsFromCar?.rrSeatHeatState, sent?.seatRearRight),
+        ).forEach { (label, fromCar, fromSent) ->
+            val shown = fromCar?.let { seatLevelLabel(it) } ?: fromSent?.let { if (it == SeatLevel.OFF) "Off" else it.label }
+            if (shown != null) add(label to shown)
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
