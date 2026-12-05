@@ -345,9 +345,6 @@ internal fun SecretRow(label: String, value: String) {
     }
 }
 
-@Composable
-internal fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit) =
-    ListButton(title = label, onClick = onSelect, active = selected, showCheck = true)
 
 /**
  * The app's ONE full-width list button: a title, an optional caption under it and an optional leading icon,
