@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UiAction
+import com.bloo.uicommon.ActionButtons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -68,19 +70,9 @@ internal fun WeatherPlaceControls(appearance: SettingsStore.Appearance, vm: AppV
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         )
-        ActionRow {
-            MorphActionButton(
-                label = "Set place",
-                icon = Icons.Filled.Place,
-                enabled = query.isNotBlank(),
-                onClick = { vm.setWeatherPlace(query); query = "" },
-                emphasis = ButtonEmphasis.Confirm,
-            )
-            MorphActionButton(
-                label = "My location",
-                icon = Icons.Filled.MyLocation,
-                onClick = { permission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) },
-            )
-        }
+        ActionButtons(buildList {
+            add(UiAction("Set place", icon = Icons.Filled.Place, emphasis = ButtonEmphasis.Confirm, enabled = query.isNotBlank(), onClick = { vm.setWeatherPlace(query); query = "" }))
+            add(UiAction("My location", icon = Icons.Filled.MyLocation, onClick = { permission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }))
+        })
     }
 }

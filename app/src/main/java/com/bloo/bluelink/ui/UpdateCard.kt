@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UiAction
+import com.bloo.uicommon.ActionButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,20 +86,14 @@ internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?,
             state.updateDownloading -> ProgressBar(progress = downloadProgress)
             state.updateInstalling -> ProgressBar(progress = null)
         }
-        ActionRow {
-            MorphTextButton(
-                primaryLabel,
-                onClick = primaryOnClick,
-                enabled = primaryEnabled,
-                pending = primaryPending,
-                emphasis = ButtonEmphasis.Confirm,
-            )
-            MorphTextButton("Later", onClick = { vm.snoozeUpdate() })
-        }
+        ActionButtons(buildList {
+            add(UiAction(primaryLabel, emphasis = ButtonEmphasis.Confirm, enabled = primaryEnabled, pending = primaryPending, onClick = primaryOnClick))
+            add(UiAction("Later", onClick = { vm.snoozeUpdate() }))
+        })
         if (!playAvailable && info != null) {
-            ActionRow {
-                MorphTextButton("Release notes", onClick = { context.openExternalUrl(info.run.htmlUrl) })
-            }
+            ActionButtons(buildList {
+                add(UiAction("Release notes", onClick = { context.openExternalUrl(info.run.htmlUrl) }))
+            })
         }
     }
 }

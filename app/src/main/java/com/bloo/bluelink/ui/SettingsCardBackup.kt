@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UiAction
+import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonIcon
 import com.bloo.uicommon.segmentsOf
 import androidx.compose.foundation.layout.PaddingValues
@@ -107,14 +109,10 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
                         onSelect = { vm.setSyncWifiOnly(it == "wifi") },
                     )
                     val disable = rememberConfirmArm()
-                    ActionRow {
-                        MorphTextButton("Change Drive file", onClick = { showDriveDialog = true })
-                        MorphTextButton(
-                            text = if (disable.armed) "Tap again to disable" else "Disable",
-                            onClick = { if (disable.armed) vm.clearSyncUri() else disable.arm() },
-                            emphasis = ButtonEmphasis.Deny,
-                        )
-                    }
+                    ActionButtons(buildList {
+                        add(UiAction("Change Drive file", onClick = { showDriveDialog = true }))
+                        add(UiAction(if (disable.armed) "Tap again to disable" else "Disable", emphasis = ButtonEmphasis.Deny, onClick = { if (disable.armed) vm.clearSyncUri() else disable.arm() }))
+                    })
                 }
                 SyncDiagnostics(state, vm)
             }
@@ -171,9 +169,9 @@ private fun ManualBackup(vm: AppViewModel, context: Context) {
     }
     SettingsGroup("Manual backup") {
         BodySmallText("A one-time snapshot file. Credentials are never included.")
-        ActionRow {
-            MorphTextButton("Export", onClick = { vm.exportSettings(context) })
-            MorphTextButton("Restore", onClick = { importLauncher.launch("application/json") }, emphasis = ButtonEmphasis.Confirm)
-        }
+        ActionButtons(buildList {
+            add(UiAction("Export", onClick = { vm.exportSettings(context) }))
+            add(UiAction("Restore", emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))
+        })
     }
 }

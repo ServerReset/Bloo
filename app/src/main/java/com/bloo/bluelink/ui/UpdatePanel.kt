@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UiAction
+import com.bloo.uicommon.ActionButtons
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -235,14 +237,9 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
         }
     }
     EnterOnce(expandFrom = Alignment.Top) {
-        ActionRow {
-            MorphTextButton(
-                "Check",
-                onClick = { PlayUpdates.refresh(context.applicationContext) },
-                icon = Icons.Filled.Refresh,
-                emphasis = ButtonEmphasis.Confirm,
-            )
-        }
+        ActionButtons(buildList {
+            add(UiAction("Check", icon = Icons.Filled.Refresh, emphasis = ButtonEmphasis.Confirm, onClick = { PlayUpdates.refresh(context.applicationContext) }))
+        })
     }
     EnterOnce(expandFrom = Alignment.Top) {
         PlayStoreLinks()

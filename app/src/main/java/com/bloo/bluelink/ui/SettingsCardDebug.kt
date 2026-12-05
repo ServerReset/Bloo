@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UiAction
+import com.bloo.uicommon.ActionButtons
 import com.bloo.bluelink.data.LogRedactor
 
 import com.bloo.bluelink.data.LogReport
@@ -117,26 +119,22 @@ internal fun DebugCardContent(
                     if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
                     else "One file with everything needed. VINs, car names, email addresses, places and sign-in tokens are taken out.",
                 )
-                ActionRow {
-                    MorphTextButton(
-                        "Save to Downloads",
-                        onClick = {
+                ActionButtons(buildList {
+                    add(UiAction("Save to Downloads", emphasis = ButtonEmphasis.Confirm, onClick = {
                             withReport { text ->
                                 val where = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                     saveToDownloads(context, "bloo-report-${fileStamp()}.txt", text)
                                 }
                                 vm.reportInfo(if (where != null) "Saved to $where" else "Couldn't save the report")
                             }
-                        },
-                        emphasis = ButtonEmphasis.Confirm,
-                    )
-                    MorphTextButton("Copy", onClick = {
+                        }))
+                    add(UiAction("Copy", onClick = {
                         withReport { text ->
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bloo report", text)))
                             vm.reportInfo("Report copied")
                         }
-                    })
-                    MorphTextButton("Share", onClick = {
+                    }))
+                    add(UiAction("Share", onClick = {
                         withReport { text ->
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -145,8 +143,8 @@ internal fun DebugCardContent(
                             }
                             context.startActivity(android.content.Intent.createChooser(send, "Send the report"))
                         }
-                    })
-                }
+                    }))
+                })
                 if (keepPrivateNext) {
                     MorphTextButton("Take private details out again", onClick = { keepPrivateNext = false })
                 } else {
@@ -170,20 +168,16 @@ internal fun DebugCardContent(
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                     SettingsGroup("Performance") {
                         BodySmallText("The effects benchmark scrolls a car's page and swipes between cars by itself, with each effect on and off, about two minutes; don't touch the phone. Its report saves itself to Downloads. A trace records every thread for ten seconds, for a profiler.")
-                        ActionRow {
-                            MorphTextButton(
-                                "Run effects benchmark",
-                                onClick = {
+                        ActionButtons(buildList {
+                            add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
                                     com.bloo.bluelink.perf.PerfBench.pending = true
                                     AppLog.log("Effects benchmark: waiting for a car page")
                                     vm.reportInfo("Go back to a car's page: the benchmark starts there")
-                                },
-                                emphasis = ButtonEmphasis.Confirm,
-                            )
-                            MorphTextButton("Record 10 s trace", onClick = { PerfMonitor.recordTrace(context) })
-                            MorphTextButton("Reset timings", onClick = { PerfMonitor.reset() })
-                        }
+                                }))
+                            add(UiAction("Record 10 s trace", onClick = { PerfMonitor.recordTrace(context) }))
+                            add(UiAction("Reset timings", onClick = { PerfMonitor.reset() }))
+                        })
                         var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
                         ToggleRow(
                             "Pause glass blur during swipes",
