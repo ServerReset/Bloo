@@ -50,8 +50,7 @@ internal fun AutoLockSetup(
     onHideWatcher: () -> Unit,
 ) {
     val permissionsOk = bluetoothOk && notificationsOk
-    SettingsGroup("AutoLock") {
-        BodySmallText("Locks $carName when you walk away.")
+    SettingsGroup("AutoLock", description = "Locks $carName when you walk away.") {
         BodySmallText(
             "Finish these four steps to turn it on.",
         )

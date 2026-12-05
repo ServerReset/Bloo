@@ -66,8 +66,7 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
                 MorphTextButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
             AccessibilityGroup(appearance, vm)
-            SettingsGroup("Keyboard") {
-                BodySmallText("Keyboard shortcuts. Press F1 to see them.")
+            SettingsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
                 MorphTextButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
             }
         }

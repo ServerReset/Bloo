@@ -105,8 +105,7 @@ internal fun DebugCardContent(
     }
     SettingsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("Logging") {
-                BodySmallText("Simple keeps a log of what the app does. Advanced also times every frame, for slowness; it costs a little speed while on. Off keeps nothing.")
+            SettingsGroup("Logging", description = "Simple keeps a log of what the app does. Advanced also times every frame, for slowness; it costs a little speed while on. Off keeps nothing.") {
                 EnumSegmented(
                     entries = LogLevel.entries,
                     selected = level,
@@ -166,8 +165,7 @@ internal fun DebugCardContent(
             MorphTextButton(if (toolsOpen) "Hide tools" else "More tools", onClick = { toolsOpen = !toolsOpen })
             ExpandVisibility(toolsOpen) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                    SettingsGroup("Performance") {
-                        BodySmallText("The effects benchmark scrolls a car's page and swipes between cars by itself, with each effect on and off, about two minutes; don't touch the phone. Its report saves itself to Downloads. A trace records every thread for ten seconds, for a profiler.")
+                    SettingsGroup("Performance", description = "The effects benchmark scrolls a car's page and swipes between cars by itself, with each effect on and off, about two minutes; don't touch the phone. Its report saves itself to Downloads. A trace records every thread for ten seconds, for a profiler.") {
                         ActionButtons(buildList {
                             add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
@@ -198,8 +196,7 @@ internal fun DebugCardContent(
                         StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
                         MorphTextButton("Check again", onClick = { vm.reprobeAi() })
                     }
-                    SettingsGroup("Recent activity") {
-                        BodySmallText("The newest lines, as the app wrote them. The report has every line, with private details taken out.")
+                    SettingsGroup("Recent activity", description = "The newest lines, as the app wrote them. The report has every line, with private details taken out.") {
                         if (logs.isEmpty()) {
                             BodySmallText("No activity yet.")
                         } else {

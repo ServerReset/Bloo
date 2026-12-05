@@ -114,8 +114,7 @@ internal fun CarSettingsCard(
             }
         }
 
-        SettingsGroup("Climate") {
-            BodySmallText("Which seats heat or cool.")
+        SettingsGroup("Climate", description = "Which seats heat or cool.") {
             SeatPositions.forEach { pos ->
                 SeatConfigRow(pos.label, pos.heat(seats), pos.cool(seats),
                     { vm.setSeatFlag(v, pos.heatKey, it) }, { vm.setSeatFlag(v, pos.coolKey, it) })

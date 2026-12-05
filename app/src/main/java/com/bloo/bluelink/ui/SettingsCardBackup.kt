@@ -165,8 +165,7 @@ private fun ManualBackup(vm: AppViewModel, context: Context) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { vm.importSettings(context, it) }
     }
-    SettingsGroup("Manual backup") {
-        BodySmallText("A one-time snapshot file. Credentials are never included.")
+    SettingsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
         ActionButtons(buildList {
             add(UiAction("Export", onClick = { vm.exportSettings(context) }))
             add(UiAction("Restore", emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))

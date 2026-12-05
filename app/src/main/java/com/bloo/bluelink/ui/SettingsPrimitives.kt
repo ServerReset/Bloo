@@ -148,9 +148,15 @@ internal fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
  * fill plus the frosted rim). A null/blank [title] draws no heading, for where it would only repeat the control.
  */
 @Composable
-internal fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsGroup(
+    title: String? = null,
+    /** One line on what the group is for, under its heading (folds with it). */
+    description: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     if (title.isNullOrBlank()) {
         Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+            if (description != null) BodySmallText(description)
             content()
         }
         return
@@ -168,6 +174,7 @@ internal fun SettingsGroup(title: String? = null, content: @Composable ColumnSco
         }
         AnimatedVisibility(visible = open, enter = expandEnterSized(), exit = expandExitSized(fade = false)) {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
+                if (description != null) BodySmallText(description)
                 content()
             }
         }
