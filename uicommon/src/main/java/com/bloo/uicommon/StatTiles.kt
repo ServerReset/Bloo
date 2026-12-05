@@ -20,15 +20,16 @@ import androidx.compose.ui.unit.dp
 data class StatTile(val label: String, val value: String, val alert: Boolean = false)
 
 /**
- * The few figures that matter most, large, side by side: the top of a panel, above its detail rows. Up to three to a line, so each
- * stays readable; a fourth starts a second line.
+ * The few figures that matter most, large, side by side: the top of a panel, above its detail rows. Three to a line, so each stays
+ * readable; four make a two-by-two grid (a lone fourth tile looked stranded, and a long figure fits half the width).
  */
 @Composable
 fun StatTiles(tiles: List<StatTile>, modifier: Modifier = Modifier) {
     if (tiles.isEmpty()) return
     val scheme = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        tiles.chunked(3).forEach { line ->
+        val perLine = if (tiles.size == 4) 2 else 3
+        tiles.chunked(perLine).forEach { line ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
                 line.forEach { tile ->
                     Column(
@@ -52,7 +53,7 @@ fun StatTiles(tiles: List<StatTile>, modifier: Modifier = Modifier) {
                     }
                 }
                 // A short last line keeps the tiles their width, rather than stretching to fill.
-                repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
+                repeat(perLine - line.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

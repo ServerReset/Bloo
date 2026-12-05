@@ -104,8 +104,8 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                 ),
             )
             PebbleSection("Status", AppIcons.Info) {
+                // The lock state is the first tile above; the rest of the car's state is here.
                 status.engine?.let { StatusRow("Engine", if (it) "On" else "Off") }
-                doorLockLabel(status.doorLock)?.let { StatusRow("Doors", it) }
                 status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }
                     ?.let { StatusRow("Doors open", it.joinToString(", ")) }
                 status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }
@@ -125,9 +125,8 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                 status.sideMirrorHeat?.takeIf { it != 0 }?.let { StatusRow("Mirror heat", "On") }
                 status.sideBackWindowHeat?.takeIf { it != 0 }?.let { StatusRow("Rear defroster", "On") }
             }
-            PebbleSection(if (hasBattery) "Battery & range" else "Fuel & range", AppIcons.Bolt) {
-                status.percentFor(hasBattery)?.let { StatusRow(if (hasBattery) "Charge" else "Fuel", "$it%") }
-                status.rangeMiFor(hasBattery)?.let { StatusRow("Range", formatDistance(it, metric)) }
+            if (status.battery?.level != null || plugged) PebbleSection(if (hasBattery) "Battery & charging" else "12V battery", AppIcons.Bolt) {
+                // Charge or fuel and range are tiles above; the 12V and the charging detail are here.
                 status.battery?.level?.let { StatusRow("12V battery", "$it%") }
                 // Only while plugged: what the charge is doing, in the same group as the charge itself.
                 if (plugged) {
