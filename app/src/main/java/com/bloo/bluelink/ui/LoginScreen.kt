@@ -14,6 +14,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +57,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,6 +75,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Brand
 import com.bloo.bluelink.data.brand
@@ -130,6 +133,9 @@ internal fun LoginScreen(
     var region by remember { mutableStateOf("US") }
     var brand by remember { mutableStateOf(Brand.HYUNDAI) }
     val scheme = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    // The height the sign-in form takes, measured as it lays out; the single-column logo takes what the form leaves.
+    var formHeight by remember { mutableStateOf(0.dp) }
     // LocalWindowInfo, not LocalConfiguration: containerSize is the app's window, correct in
     // multi-window.
     val shortScreen = with(LocalDensity.current) {
@@ -223,13 +229,14 @@ internal fun LoginScreen(
             modifier = Modifier.fillMaxSize(),
             enter = fadeIn(tween(MotionLong)) + slideInVertically(tween(MotionLong)) { it / 8 },
         ) {
+            // The room left after the bars and the keyboard: the single-column logo sizes itself to what the form leaves.
+            BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
+            val cramped = !wide && formHeight + GapGroup * 3 + MinLogoSize * 1.5f > maxHeight
             Column(
                 Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .imePadding()
-                    .then(if (shortScreen) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .then(if (shortScreen || cramped) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(horizontal = GapSection, vertical = GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (wide && !shortScreen) Arrangement.Center else Arrangement.spacedBy(GapGroup),
@@ -398,18 +405,27 @@ internal fun LoginScreen(
                         }
                     }
                 } else {
+                    // The logo and name side by side. Logo layout is 1.5x its size (BlooLogo's halo), so the size is the room left
+                    // after the form (and the gaps) divided by 1.5, clamped to [MinLogoSize, MaxLogoSize].
+                    val logoSize = ((maxHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
                     Column(
                         Modifier.fillMaxWidth().widthIn(max = 420.dp),
                         verticalArrangement = Arrangement.spacedBy(GapGroup),
                     ) {
-                        // The app's logo and name, centred: the only decoration on the screen.
-                        LoginHero(modifier = Modifier.fillMaxWidth())
-                        regionCard()
-                        loginCard()
-                        privacyCard()
-                        quietActions()
+                        // The app's logo and name: the only decoration on the screen.
+                        LoginHero(modifier = Modifier.fillMaxWidth(), logoSize = logoSize, sideBySide = true)
+                        Column(
+                            Modifier.fillMaxWidth().onSizeChanged { formHeight = with(density) { it.height.toDp() } },
+                            verticalArrangement = Arrangement.spacedBy(GapGroup),
+                        ) {
+                            regionCard()
+                            loginCard()
+                            privacyCard()
+                            quietActions()
+                        }
                     }
                 }
+            }
             }
         }
         // The hero wordmark draws under the status bar (no top inset, deliberate); the app-wide
@@ -417,20 +433,45 @@ internal fun LoginScreen(
     }
 }
 
+/** The smallest the sign-in logo gets on a cramped screen; below it the form scrolls rather than shrinking further. */
+private val MinLogoSize = 48.dp
+/** The sign-in logo's largest size (the normal mark). */
+private val MaxLogoSize = 88.dp
+
 /**
  * The hero: the app's own logo in its circle (see [BlooLogo]), springing in and breathing, over the app's name in the classic serif.
- * [large] for a large display's left column and the lock screen, where it is the whole of one side.
+ * [large] for a large display's left column and the lock screen, where it is the whole of one side. [sideBySide] puts the name to the
+ * right of the logo instead of under it.
  */
 @Composable
-internal fun LoginHero(modifier: Modifier = Modifier, large: Boolean = false) {
+internal fun LoginHero(
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+    logoSize: Dp = if (large) 132.dp else 88.dp,
+    sideBySide: Boolean = false,
+) {
     val scheme = MaterialTheme.colorScheme
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) GapSection else 0.dp)) {
-        BlooLogo(size = if (large) 132.dp else 88.dp)
+    val name: @Composable () -> Unit = {
         RevealText(
             "Bloo",
             style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall).copy(fontFamily = FontFamily.Serif),
             color = scheme.onSurface,
         )
+    }
+    if (sideBySide) {
+        Row(
+            modifier,
+            horizontalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BlooLogo(size = logoSize)
+            name()
+        }
+    } else {
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) GapSection else 0.dp)) {
+            BlooLogo(size = logoSize)
+            name()
+        }
     }
 }
 
