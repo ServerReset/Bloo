@@ -311,7 +311,7 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit) {
             onCopy(toast.message)
             copied = true
             scope.launch {
-                delay(1400)
+                delay(com.bloo.uicommon.MotionCopiedShown)
                 copied = false
             }
         },

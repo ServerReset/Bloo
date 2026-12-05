@@ -62,7 +62,7 @@ internal fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: H
     // ...and if a caller's refresh never sets one at all, don't hold the disc forever.
     LaunchedEffect(state.requested) {
         if (state.requested) {
-            delay(700)
+            delay(com.bloo.uicommon.MotionRefreshHold)
             if (!state.refreshing) state.requested = false
         }
     }

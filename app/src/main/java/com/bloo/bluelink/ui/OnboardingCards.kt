@@ -116,7 +116,7 @@ internal fun onboardingAccent(kind: OnboardingStepKind): Color {
 internal fun OnboardingStagger(index: Int, content: @Composable () -> Unit) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(60L + index * 70L)
+        kotlinx.coroutines.delay(com.bloo.uicommon.MotionStaggerFirst + index * com.bloo.uicommon.MotionStaggerStep)
         visible = true
     }
     PopVisible(visible = visible) { content() }

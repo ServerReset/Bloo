@@ -48,7 +48,7 @@ fun AppViewModel.unlocked() {
         val index = _currentIndex.value
         logStartup("unlocked(): deferred status fetch starting")
         viewModelScope.launch {
-            delay(500)  // Wait for unlock blur animation (450ms) to complete
+            delay(com.bloo.uicommon.MotionUnlockBlur)
             vehicles.getOrNull(index)?.let {
                 logStartup("unlocked(): fetching status for ${it.name} (current car)")
                 ensureStatus(it, logStartupTiming = true)

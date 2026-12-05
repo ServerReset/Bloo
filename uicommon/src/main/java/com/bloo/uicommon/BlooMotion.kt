@@ -118,3 +118,23 @@ const val MotionSpinSettle = 700     // the last turn, coming to rest
 const val MotionWiggle = 620         // one wiggle of a waiting label
 const val MotionWatchProgress = 520  // the watch's progress ring filling
 const val MotionLockStagger = 110L   // the lock screen's parts arriving one after another
+
+// ---- Pacing: how long one step of an animation waits for the next (ms) ----
+const val MotionDeleteOut = 240L      // a deleted row's fold before it is removed
+const val MotionLoadingBeat = 560L    // between the haptic sweeps while loading
+const val MotionHeroBeat = 200L       // the update hero's pop before its text arrives
+const val MotionStaggerFirst = 60L    // the first onboarding card's wait, then MotionStaggerStep more for each after it
+const val MotionStaggerStep = 70L
+const val MotionBurstHold = 220L      // the aurora's refresh burst at its height before it settles
+const val MotionCopiedShown = 1400L   // a "copied" tick before it turns back into the copy glyph
+const val MotionRefreshHold = 700L    // the pull-to-refresh disc held when a refresh never reports
+const val MotionChoiceHold = 1200L    // a dragged segment's choice held while the new selection arrives
+const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) before the app takes touches
+
+/**
+ * How often the aurora's drift moves (ms): about nine steps a second, slow enough that its gentle motion reads as smooth. Each step
+ * redraws the backdrop and every glass blur over it, so this is also how often the idle garage repaints.
+ */
+const val AuroraTickMs = 110L
+const val AuroraPausedCheckMs = 120L  // how often a paused aurora (background, not resumed) looks again
+const val AuroraGlowTickMs = 90L      // the touch glow following the finger

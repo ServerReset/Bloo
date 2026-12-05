@@ -109,7 +109,7 @@ fun MorphSegmented(
     LaunchedEffect(pendingIndex, selectedIndex) {
         val pending = pendingIndex ?: return@LaunchedEffect
         if (pending == selectedIndex) pendingIndex = null else {
-            kotlinx.coroutines.delay(1200)
+            kotlinx.coroutines.delay(MotionChoiceHold)
             pendingIndex = null
         }
     }

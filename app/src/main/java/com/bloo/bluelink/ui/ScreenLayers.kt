@@ -146,7 +146,7 @@ internal fun LoadingSweepEffect(busy: Boolean, haptics: Haptics) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 haptics.loadingSweep()
-                delay(560)
+                delay(com.bloo.uicommon.MotionLoadingBeat)
             }
         }
     }

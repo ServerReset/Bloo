@@ -94,7 +94,7 @@ internal fun AuroraBackground(
     LaunchedEffect(refreshing) {
         if (refreshing) {
             explosion.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow))
-            delay(220)
+            delay(com.bloo.uicommon.MotionBurstHold)
         }
         explosion.animateTo(0f, bounceSpring(stiffness = Spring.StiffnessLow))
     }
@@ -119,7 +119,7 @@ internal fun AuroraBackground(
                 !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             ) {
                 last = now
-                delay(120)
+                delay(com.bloo.uicommon.AuroraPausedCheckMs)
                 continue
             }
             // Idle: suspend until the next touch rather than polling; the clock is not advanced, so blobs resume where they froze.
@@ -133,7 +133,7 @@ internal fun AuroraBackground(
             seconds += ((now - last) / 1_000_000_000f).coerceAtMost(0.2f)
             last = now
             clock = seconds
-            delay(110)
+            delay(com.bloo.uicommon.AuroraTickMs)
         }
     }
 
@@ -163,7 +163,7 @@ internal fun AuroraBackground(
             snapshotFlow { touch.pos.value != null || energy.value > 0.001f }.collectLatest { active ->
                 if (!active) return@collectLatest
                 while (true) {
-                    delay(90)
+                    delay(com.bloo.uicommon.AuroraGlowTickMs)
                     val e = energy.value.coerceIn(0f, 1f)
                     if (kotlin.math.abs(e - glow.floatValue) >= 0.08f) glow.floatValue = e
                     val f = follow.value

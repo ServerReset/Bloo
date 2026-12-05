@@ -108,7 +108,7 @@ internal fun ClimatePresetSection(
     val removePreset: (String) -> Unit = { id ->
         scope.launch {
             deletingIds = deletingIds + id
-            delay(240)
+            delay(com.bloo.uicommon.MotionDeleteOut)
             onDelete(id)
             deletingIds = deletingIds - id
         }

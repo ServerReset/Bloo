@@ -58,7 +58,7 @@ internal fun UpdateDeltaHero(currentBuild: Int, newBuild: Int, modifier: Modifie
             bloom.animateTo(1f, tween(com.bloo.uicommon.MotionBloom, easing = FastOutSlowInEasing))
         }
         launch { pop.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow)) }
-        kotlinx.coroutines.delay(200)
+        kotlinx.coroutines.delay(com.bloo.uicommon.MotionHeroBeat)
         fromShown = true
     }
     Row(
