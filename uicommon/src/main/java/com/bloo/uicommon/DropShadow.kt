@@ -26,10 +26,14 @@ fun Modifier.dropShadow(
     offsetY: Dp = BlooShadow.Dark.dropY,
     offsetX: Dp = 0.dp,
 ): Modifier = this.drawWithCache {
-    val paint = android.graphics.Paint().apply {
-        this.color = color.toArgb()
-        isAntiAlias = true
-        if (blurRadius > 0.dp) maskFilter = BlurMaskFilter(blurRadius.toPx(), BlurMaskFilter.Blur.NORMAL)
+    // Built only when a draw needs it: a rounded card's shadow comes from a tile and never touches the paint, and this block reruns on
+    // every frame of a corner animation, so an eager paint (and its native blur filter) was allocated each time for nothing.
+    val paint by lazy(LazyThreadSafetyMode.NONE) {
+        android.graphics.Paint().apply {
+            this.color = color.toArgb()
+            isAntiAlias = true
+            if (blurRadius > 0.dp) maskFilter = BlurMaskFilter(blurRadius.toPx(), BlurMaskFilter.Blur.NORMAL)
+        }
     }
     val outline = shape.createOutline(size, layoutDirection, this)
     // Prefer drawRoundRect/drawRect over drawPath: Skia blurs round rects analytically, while a path

@@ -269,12 +269,11 @@ internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
         val veilAndSheen = remember(tint, ultra) { if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = GlassCardTintAlpha)) }
         Box(Modifier.matchParentSize().background(veilAndSheen))
     } else {
-        Box(
-            Modifier.matchParentSize()
-                // 0.30 while lifted, not 0.6: a picked-up pebble has to stay clearly see-through.
-                .background(tint.copy(alpha = if (floating) com.bloo.uicommon.BlooGlass.CardFillLifted else com.bloo.uicommon.BlooGlass.CardFillNoBlur), shape)
-                .glassSheen(),
-        )
+        // 0.30 while lifted, not 0.6: a picked-up pebble has to stay clearly see-through. Fill and sheen as ONE fill, as on the blur path
+        // above: this path (Battery Saver, no blur, a lifted pebble) painted the whole card twice every frame.
+        val fillAlpha = if (floating) com.bloo.uicommon.BlooGlass.CardFillLifted else com.bloo.uicommon.BlooGlass.CardFillNoBlur
+        val fillAndSheen = remember(tint, fillAlpha) { veilWithSheen(tint.copy(alpha = fillAlpha)) }
+        Box(Modifier.matchParentSize().background(fillAndSheen, shape))
     }
 }
 
