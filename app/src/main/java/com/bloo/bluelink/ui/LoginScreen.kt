@@ -231,6 +231,8 @@ internal fun LoginScreen(
         ) {
             // The room left after the bars and the keyboard: the single-column logo sizes itself to what the form leaves.
             BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            // Read once here: the logo size below sits in a nested layout where the box's own maxHeight is not in implicit scope.
+            val availableHeight = maxHeight
             // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
             val cramped = !wide && formHeight + GapGroup * 3 + MinLogoSize * 1.5f > maxHeight
             Column(
@@ -407,7 +409,7 @@ internal fun LoginScreen(
                 } else {
                     // The logo and name side by side. Logo layout is 1.5x its size (BlooLogo's halo), so the size is the room left
                     // after the form (and the gaps) divided by 1.5, clamped to [MinLogoSize, MaxLogoSize].
-                    val logoSize = ((maxHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
+                    val logoSize = ((availableHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
                     Column(
                         Modifier.fillMaxWidth().widthIn(max = 420.dp),
                         verticalArrangement = Arrangement.spacedBy(GapGroup),
