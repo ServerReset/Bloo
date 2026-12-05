@@ -90,25 +90,25 @@ internal fun CarSettingsCard(
             ToggleRow(
                 "Floating photo",
                 textClear,
-                description = "The name and charge sit around the photo.",
+                description = "Name and charge sit around the photo, not over it.",
             ) { vm.setTextClearPhoto(v, it) }
         }
 
         SettingsGroup("Car") {
             SecondaryText("Powertrain")
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
-            // The head unit is detected from the car's own generation; there is nothing to set.
-            SecondaryText("Head unit")
-            BodySmallText(if (state.isGen5WEffective(v)) "Gen5W, detected from the car." else "ccNC, detected from the car.")
+            // The head unit is detected from the car's own generation; there is nothing to set, so it is one fact on one row.
+            StatusRow("Head unit", if (state.isGen5WEffective(v)) "Gen5W · detected" else "ccNC · detected")
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
             if (v.brand.capabilities.surroundView) {
                 SecondaryText("Surround view")
-                BodySmallText("Limited trims: ccNC limited cars only. Always: every ccNC car that takes the photos. Off: hidden.")
+                BodySmallText("Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.")
+                // Only when it matters: a quiet panel, not a paragraph every car carries.
                 if (state.isGen5WEffective(v)) {
-                    BodySmallText("Needs a ccNC head unit. This car's head unit is Gen5W, so the feature stays hidden.")
+                    Notice("Needs a ccNC head unit. This car is Gen5W, so it stays hidden.", PanelTone.Subtle)
                 }
                 if (state.surroundRefused[v.vin] == true) {
-                    BodySmallText("Bluelink refused this car's photo request, so the feature is hidden. Choose a setting to try again.")
+                    Notice("Bluelink refused this car's photo request, so it is hidden. Choose a setting to try again.", PanelTone.Alert)
                 }
                 SurroundViewPicker(current = state.surroundAccessOf(v)) { a -> vm.setSurroundView(v, a) }
             }
@@ -124,8 +124,7 @@ internal fun CarSettingsCard(
                 Column {
                     SectionDivider()
                     Spacer(Modifier.height(GapRow))
-                    SecondaryText("Default start")
-                    BodySmallText("What Start runs: smart climate or a preset.")
+                    SecondaryText("Start runs")
                     val carPresets = state.climatePresets[v.vin].orEmpty()
                     val startOptions = buildList {
                         add(SegmentOption("smart", "Smart", null))
@@ -153,7 +152,6 @@ internal fun CarSettingsCard(
                     vm.setServiceIntervalMiles(v.vin, it)
                 }
             }
-            BodySmallText("When it was last serviced.")
             if (advanced) {
                 SectionDivider()
                 SelectionContainer { StatusRow("VIN", v.vin) }
