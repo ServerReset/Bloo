@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -90,6 +91,7 @@ import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.MorphSegmented
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.perf.TrackRecompositions
+import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -114,6 +116,8 @@ internal fun LoginScreen(
      * release page.
      */
     updateAvailableUrl: String? = null,
+    /** Shows a short toast line (the same one the Settings copy actions use). */
+    onInfo: (String) -> Unit = {},
 ) {
     TrackRecompositions("LoginScreen")
     var email by remember { mutableStateOf("") }
@@ -135,6 +139,7 @@ internal fun LoginScreen(
     // medium width class).
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 600.dp }
     val context = LocalContext.current
+    val clipboard = LocalClipboard.current
     val focus = LocalFocusManager.current
 
     // --- Password managers -----------------------------------------------------------------------------------------------
@@ -338,6 +343,13 @@ internal fun LoginScreen(
                     ActionButtons(buildList {
                         add(UiAction("Forgot password?") { openUrl(context, brand.forgotPasswordUrl) })
                         add(UiAction("Saved sign-in", Icons.Filled.VpnKey) { scope.launch { fillFromManager(quiet = false) } })
+                        // Private details stay out (keepPrivate = false): this copy is for someone who cannot sign in to send a log.
+                        add(UiAction("Copy logs", quiet = true) {
+                            scope.launch {
+                                val whole = clipboard.copyText("Bloo report", LogReport.build(context, keepPrivate = false))
+                                onInfo(if (whole) "Logs copied" else "Logs copied, shortened to fit")
+                            }
+                        })
                         if (onCancel != null) add(UiAction("Cancel", onClick = onCancel))
                         add(
                             UiAction(

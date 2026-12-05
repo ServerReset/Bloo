@@ -92,6 +92,7 @@ private fun LoginPage(
                 onCheckForUpdates = { vm.checkForUpdate(force = true, surfaceResult = true) },
                 updateChecking = loginUpdateChecking,
                 updateAvailableUrl = loginUpdateAvailable?.run?.htmlUrl,
+                onInfo = vm::reportInfo,
                 // After a restart there is no biometric way in: the account details come first, and the one prompt follows them (see
                 // reauthAfterRestart).
                 onFingerprint = if (fingerprintOffered) ({ vm.promptBiometricUnlock(loginContext) }) else null,
