@@ -491,3 +491,73 @@ enum class BadgeSize(val disc: Dp, val glyph: Dp) {
     /** The one badge of an empty or a welcome state. */
     Hero(48.dp, 24.dp),
 }
+
+// ======================================================================================================================
+// Colour: the theme palettes (the base colours shared with the widget and notifications are BlooColors, in :shared)
+// ======================================================================================================================
+
+/** The app's own colour schemes (when dynamic colour is off), the palette swatches a person can pick, and the watch's accents. */
+object BlooPalette {
+    /** The expressive light and dark schemes: the vibrant default the built-in palettes are rotated from. */
+    val Light = androidx.compose.material3.lightColorScheme(
+        primary = androidx.compose.ui.graphics.Color(0xFF005AC1),
+        onPrimary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+        primaryContainer = androidx.compose.ui.graphics.Color(0xFFD8E2FF),
+        onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFF001A41),
+        secondary = androidx.compose.ui.graphics.Color(0xFF7B4DFF),
+        onSecondary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+        secondaryContainer = androidx.compose.ui.graphics.Color(0xFFE9DDFF),
+        onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF21005D),
+        tertiary = androidx.compose.ui.graphics.Color(0xFF00696E),
+        onTertiary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+        tertiaryContainer = androidx.compose.ui.graphics.Color(0xFF6FF6FF),
+        onTertiaryContainer = androidx.compose.ui.graphics.Color(0xFF002022),
+        background = androidx.compose.ui.graphics.Color(0xFFFAF8FF),
+        onBackground = androidx.compose.ui.graphics.Color(0xFF1A1B20),
+        surface = androidx.compose.ui.graphics.Color(0xFFFAF8FF),
+        onSurface = androidx.compose.ui.graphics.Color(0xFF1A1B20),
+        surfaceVariant = androidx.compose.ui.graphics.Color(0xFFE0E2EC),
+        error = androidx.compose.ui.graphics.Color(0xFFBA1A1A),
+    )
+
+    val Dark = androidx.compose.material3.darkColorScheme(
+        primary = androidx.compose.ui.graphics.Color(0xFFADC6FF),
+        onPrimary = androidx.compose.ui.graphics.Color(0xFF002E69),
+        primaryContainer = androidx.compose.ui.graphics.Color(0xFF004494),
+        onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFD8E2FF),
+        secondary = androidx.compose.ui.graphics.Color(0xFFCFBCFF),
+        onSecondary = androidx.compose.ui.graphics.Color(0xFF381E72),
+        secondaryContainer = androidx.compose.ui.graphics.Color(0xFF4F378A),
+        onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFFE9DDFF),
+        tertiary = androidx.compose.ui.graphics.Color(0xFF4CD9E0),
+        onTertiary = androidx.compose.ui.graphics.Color(0xFF00373A),
+        tertiaryContainer = androidx.compose.ui.graphics.Color(0xFF004F53),
+        onTertiaryContainer = androidx.compose.ui.graphics.Color(0xFF6FF6FF),
+        background = androidx.compose.ui.graphics.Color(0xFF111318),
+        onBackground = androidx.compose.ui.graphics.Color(0xFFE2E2E9),
+        surface = androidx.compose.ui.graphics.Color(0xFF111318),
+        onSurface = androidx.compose.ui.graphics.Color(0xFFE2E2E9),
+        surfaceVariant = androidx.compose.ui.graphics.Color(0xFF44474F),
+        error = androidx.compose.ui.graphics.Color(0xFFFFB4AB),
+    )
+
+    /** The built-in palettes' swatches (and their seed colours). */
+    val SwatchBlue = androidx.compose.ui.graphics.Color(0xFF005AC1)
+    val SwatchViolet = androidx.compose.ui.graphics.Color(0xFF7B4DFF)
+    val SwatchTeal = androidx.compose.ui.graphics.Color(0xFF00696E)
+    val SwatchForest = androidx.compose.ui.graphics.Color(0xFF3A6A2E)
+    val SwatchAmber = androidx.compose.ui.graphics.Color(0xFFB26A00)
+    val SwatchRose = androidx.compose.ui.graphics.Color(0xFFB02E55)
+
+    /** The dark theme's surface tiers on an OLED screen: true black, and a few steps just above it for raised surfaces. */
+    val OledBlack = androidx.compose.ui.graphics.Color(0xFF000000)
+    val OledLow = androidx.compose.ui.graphics.Color(0xFF0A0A0A)
+    val OledContainer = androidx.compose.ui.graphics.Color(0xFF101012)
+    val OledHigh = androidx.compose.ui.graphics.Color(0xFF161618)
+    val OledHighest = androidx.compose.ui.graphics.Color(0xFF1D1D1F)
+
+    /** The watch's secondary and tertiary accents and its raised surface. */
+    val WatchSecondary = androidx.compose.ui.graphics.Color(0xFFCCC2DC)
+    val WatchTertiary = androidx.compose.ui.graphics.Color(0xFFEFB8C8)
+    val WatchSurfaceContainer = androidx.compose.ui.graphics.Color(0xFF1C1C22)
+}

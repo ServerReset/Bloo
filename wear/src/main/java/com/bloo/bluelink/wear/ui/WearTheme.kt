@@ -82,10 +82,10 @@ internal fun WearTheme(content: @Composable () -> Unit) {
 
 // The watch's dark palette beyond the user's accent: the one place these values live. The accent (primary, onPrimary, and the watch's
 // secondary and tertiary when the phone sends them) comes from WearAccent; these are the fallbacks and the surfaces.
-private val WearSecondary = Color(0xFFCCC2DC)
-private val WearTertiary = Color(0xFFEFB8C8)
+private val WearSecondary = com.bloo.uicommon.BlooPalette.WatchSecondary
+private val WearTertiary = com.bloo.uicommon.BlooPalette.WatchTertiary
 private val WearSecondaryContainer = Color(TilePalette.BUTTON)
-private val WearSurfaceContainer = Color(0xFF1C1C22)
+private val WearSurfaceContainer = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer
 
 /** The background behind every watch screen: plain, so the face's own colours carry the screen. */
 @Composable

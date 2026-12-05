@@ -35,12 +35,12 @@ val FontChoice.label: String
 
 /** Built-in colour palettes the user can pick from when dynamic colour (Material You) is off. */
 enum class ColorPalette(val label: String, val swatch: Color, internal val hue: Float) {
-    BLUE("Bloo", Color(0xFF005AC1), 217f),
-    VIOLET("Violet", Color(0xFF7B4DFF), 255f),
-    TEAL("Teal", Color(0xFF00696E), 184f),
-    GREEN("Forest", Color(0xFF3A6A2E), 107f),
-    AMBER("Amber", Color(0xFFB26A00), 36f),
-    ROSE("Rose", Color(0xFFB02E55), 338f),
+    BLUE("Bloo", com.bloo.uicommon.BlooPalette.SwatchBlue, 217f),
+    VIOLET("Violet", com.bloo.uicommon.BlooPalette.SwatchViolet, 255f),
+    TEAL("Teal", com.bloo.uicommon.BlooPalette.SwatchTeal, 184f),
+    GREEN("Forest", com.bloo.uicommon.BlooPalette.SwatchForest, 107f),
+    AMBER("Amber", com.bloo.uicommon.BlooPalette.SwatchAmber, 36f),
+    ROSE("Rose", com.bloo.uicommon.BlooPalette.SwatchRose, 338f),
 }
 
 /**
@@ -137,47 +137,9 @@ internal fun ColorScheme.applyPalette(palette: ColorPalette): ColorScheme {
 // A vibrant, high-emphasis Material 3 palette used when dynamic color
 // (Material You) is unavailable or disabled.
 
-private val LightExpressive = lightColorScheme(
-    primary = Color(0xFF005AC1),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD8E2FF),
-    onPrimaryContainer = Color(0xFF001A41),
-    secondary = Color(0xFF7B4DFF),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE9DDFF),
-    onSecondaryContainer = Color(0xFF21005D),
-    tertiary = Color(0xFF00696E),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFF6FF6FF),
-    onTertiaryContainer = Color(0xFF002022),
-    background = Color(0xFFFAF8FF),
-    onBackground = Color(0xFF1A1B20),
-    surface = Color(0xFFFAF8FF),
-    onSurface = Color(0xFF1A1B20),
-    surfaceVariant = Color(0xFFE0E2EC),
-    error = Color(0xFFBA1A1A),
-)
+private val LightExpressive = com.bloo.uicommon.BlooPalette.Light
 
-private val DarkExpressive = darkColorScheme(
-    primary = Color(0xFFADC6FF),
-    onPrimary = Color(0xFF002E69),
-    primaryContainer = Color(0xFF004494),
-    onPrimaryContainer = Color(0xFFD8E2FF),
-    secondary = Color(0xFFCFBCFF),
-    onSecondary = Color(0xFF381E72),
-    secondaryContainer = Color(0xFF4F378A),
-    onSecondaryContainer = Color(0xFFE9DDFF),
-    tertiary = Color(0xFF4CD9E0),
-    onTertiary = Color(0xFF00373A),
-    tertiaryContainer = Color(0xFF004F53),
-    onTertiaryContainer = Color(0xFF6FF6FF),
-    background = Color(0xFF111318),
-    onBackground = Color(0xFFE2E2E9),
-    surface = Color(0xFF111318),
-    onSurface = Color(0xFFE2E2E9),
-    surfaceVariant = Color(0xFF44474F),
-    error = Color(0xFFFFB4AB),
-)
+private val DarkExpressive = com.bloo.uicommon.BlooPalette.Dark
 
 // Expressive shapes: generous rounded corners, with a cut-corner accent on the smallest slot to
 // create the intentional "visual tension" of mixed geometry.
@@ -235,15 +197,14 @@ fun blooColorScheme(
 
     // Dark: only the background/surface tiers go to (near-)true black for OLED; every other role stays as resolved.
     val amoled = if (dark) {
-        val black = Color(0xFF000000)
         base.copy(
-            background = black,
-            surface = black,
-            surfaceContainerLowest = black,
-            surfaceContainerLow = Color(0xFF0A0A0A),
-            surfaceContainer = Color(0xFF101012),
-            surfaceContainerHigh = Color(0xFF161618),
-            surfaceContainerHighest = Color(0xFF1D1D1F),
+            background = com.bloo.uicommon.BlooPalette.OledBlack,
+            surface = com.bloo.uicommon.BlooPalette.OledBlack,
+            surfaceContainerLowest = com.bloo.uicommon.BlooPalette.OledBlack,
+            surfaceContainerLow = com.bloo.uicommon.BlooPalette.OledLow,
+            surfaceContainer = com.bloo.uicommon.BlooPalette.OledContainer,
+            surfaceContainerHigh = com.bloo.uicommon.BlooPalette.OledHigh,
+            surfaceContainerHighest = com.bloo.uicommon.BlooPalette.OledHighest,
         )
     } else {
         base
