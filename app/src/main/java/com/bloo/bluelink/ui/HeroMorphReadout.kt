@@ -76,12 +76,7 @@ internal fun HeroMorphReadout(
             val fuelColor = LocalContentColor.current
                 .copy(alpha = statusAlpha * MutedContentAlpha)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.LocalGasStation,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonIconSize),
-                    tint = fuelColor,
-                )
+                com.bloo.uicommon.BlooIcon(Icons.Filled.LocalGasStation, size = ButtonIconSize, tint = fuelColor)
                 Spacer(Modifier.width(ButtonIconGap))
                 RevealText("Fuel $fuelPct%", style = type.bodyMedium, color = fuelColor, maxLines = 1)
             }

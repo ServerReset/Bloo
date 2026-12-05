@@ -77,12 +77,7 @@ internal fun UpdateDeltaHero(currentBuild: Int, newBuild: Int, modifier: Modifie
                 horizontalArrangement = Arrangement.spacedBy(GapRow),
             ) {
                 RollingNumber("$currentBuild", style = PrimaryTextStyle(), fontWeight = FontWeight.Normal, color = scheme.onSurface)
-                Icon(
-                    AppIcons.ArrowForward,
-                    contentDescription = "to",
-                    tint = scheme.onSurfaceVariant,
-                    modifier = Modifier.size(ButtonIconSize),
-                )
+                com.bloo.uicommon.BlooIcon(AppIcons.ArrowForward, size = ButtonIconSize, tint = scheme.onSurfaceVariant, description = "to")
             }
         }
         Box(

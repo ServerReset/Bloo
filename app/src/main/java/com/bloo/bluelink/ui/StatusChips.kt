@@ -65,7 +65,7 @@ internal fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVe
     ) {
         Row(Modifier.padding(horizontal = GapRow, vertical = GapHairline), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Chip))
+                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Chip)
                 Spacer(Modifier.width(GapHairline))
             }
             RevealText(text, style = SecondaryTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -96,7 +96,7 @@ internal fun StatusChip(tint: Color, modifier: Modifier = Modifier, icon: ImageV
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(com.bloo.uicommon.IconSize.Inline))
+            com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Inline, tint = tint)
             Spacer(Modifier.width(GapRow))
         }
         CompositionLocalProvider(

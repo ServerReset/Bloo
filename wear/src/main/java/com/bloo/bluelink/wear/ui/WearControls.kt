@@ -340,7 +340,7 @@ private fun RoundChoice(icon: ImageVector, label: String, container: Color, cont
     ) {
         CompositionLocalProvider(LocalContentColor provides content) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Large))
+                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Large)
             }
         }
     }

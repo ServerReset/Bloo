@@ -295,7 +295,7 @@ private fun ToastCard(
                 RevealText(toast.message, style = SecondaryTextStyle(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             CopyButton(toast, accent, onCopy)
-            MorphIconButton(onClick = onDismiss, description = "Dismiss") { Icon(AppIcons.Close, contentDescription = null) }
+            MorphIconButton(onClick = onDismiss, description = "Dismiss") { com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard) }
         }
     }
 }
@@ -316,7 +316,7 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit) {
             }
         },
     ) {
-        if (copied) Icon(AppIcons.Check, contentDescription = "Copied", tint = accent)
-        else Icon(Icons.Filled.ContentCopy, contentDescription = "Copy message")
+        if (copied) com.bloo.uicommon.BlooIcon(AppIcons.Check, size = com.bloo.uicommon.IconSize.Standard, tint = accent, description = "Copied")
+        else com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, size = com.bloo.uicommon.IconSize.Standard, description = "Copy message")
     }
 }

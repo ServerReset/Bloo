@@ -27,6 +27,9 @@ object IconSize {
     /** A control's or a card header's own glyph. */
     val Feature: Dp = 22.dp
 
+    /** Material's own default, for an icon that sets no size of its own (a field's trailing toggle, a chip's mark). */
+    val Standard: Dp = 24.dp
+
     /** A watch control's glyph, read at arm's length. */
     val Large: Dp = 26.dp
 

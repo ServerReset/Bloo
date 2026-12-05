@@ -220,7 +220,7 @@ internal fun FloatingIcon(
         if (busy) {
             LoadingIndicator(Modifier.size(22.dp))
         } else {
-            Icon(icon, contentDescription = null)
+            com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Standard)
         }
     }
 }

@@ -72,6 +72,6 @@ fun IconBadge(
     iconSize: Dp = size * 0.5f,
 ) {
     IconBadgeContainer(modifier = modifier, containerColor = containerColor, size = size) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
+        com.bloo.uicommon.BlooIcon(icon, size = iconSize, tint = tint)
     }
 }

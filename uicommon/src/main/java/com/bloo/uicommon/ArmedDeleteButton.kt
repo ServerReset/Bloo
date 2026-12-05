@@ -30,11 +30,6 @@ fun ArmedDeleteButton(
         filled = confirm.armed,
         emphasis = ButtonEmphasis.Deny,
     ) {
-        Icon(
-            Icons.Filled.Delete,
-            contentDescription = if (confirm.armed) "Confirm delete $name" else "Delete $name",
-            tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current,
-            modifier = Modifier.size(glyphSize),
-        )
+        com.bloo.uicommon.BlooIcon(Icons.Filled.Delete, size = glyphSize, tint = if (confirm.armed) MaterialTheme.colorScheme.error else LocalContentColor.current, description = if (confirm.armed) "Confirm delete $name" else "Delete $name")
     }
 }

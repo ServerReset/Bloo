@@ -70,12 +70,7 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
 
         // A vector Icon, not an emoji: matches the app's ContentCopy affordance and is tintable.
         if (info.copyable && onCopy != null) {
-            Icon(
-                Icons.Filled.ContentCopy,
-                contentDescription = "Copy",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = GapRow).size(com.bloo.uicommon.IconSize.Inline),
-            )
+            com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, modifier = Modifier.padding(start = GapRow), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Copy")
         }
     }
 }
@@ -151,10 +146,7 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
             item {
                 Spacer(Modifier.height(GapRow))
                 Row(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.Top) {
-                    Icon(
-                        imageVector = Icons.Filled.Security, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 2.dp).size(com.bloo.uicommon.IconSize.Inline),
-                    )
+                    com.bloo.uicommon.BlooIcon(Icons.Filled.Security, modifier = Modifier.padding(top = 2.dp), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.error)
                     RevealText(
                         text = "Share only when support asks.",
                         style = SecondaryTextStyle(),

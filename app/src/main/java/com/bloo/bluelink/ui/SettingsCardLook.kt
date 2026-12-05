@@ -176,7 +176,7 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 MorphIconButton(onClick = { editing = null; showEditor = true }, description = "New custom palette") {
-                    Icon(Icons.Filled.Add, contentDescription = "New custom palette")
+                    com.bloo.uicommon.BlooIcon(Icons.Filled.Add, size = com.bloo.uicommon.IconSize.Standard, description = "New custom palette")
                 }
                 BodySmallText("New")
             }

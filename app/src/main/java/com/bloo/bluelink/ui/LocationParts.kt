@@ -49,12 +49,7 @@ import com.bloo.bluelink.data.weatherDegrees
 /** A weather symbol in its condition's own tint, as every weather surface draws it. */
 @Composable
 internal fun WeatherGlyph(code: WeatherCode, isDay: Boolean, size: Dp, describe: Boolean = true) {
-    Icon(
-        weatherIcon(code, isDay),
-        contentDescription = if (describe) code.label else null,
-        tint = weatherTint(code, isDay),
-        modifier = Modifier.size(size),
-    )
+    com.bloo.uicommon.BlooIcon(weatherIcon(code, isDay), size = size, tint = weatherTint(code, isDay), description = if (describe) code.label else null)
 }
 
 @Composable
@@ -118,12 +113,7 @@ private fun WeatherLocationHeading(title: String, subtitle: String?, weather: We
 @Composable
 private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapSection)) {
-        Icon(
-            weatherIcon(weather.condition, weather.isDay),
-            contentDescription = weather.condition.label,
-            tint = tint,
-            modifier = Modifier.size(64.dp),
-        )
+        com.bloo.uicommon.BlooIcon(weatherIcon(weather.condition, weather.isDay), size = 64.dp, tint = tint, description = weather.condition.label)
         Column(Modifier.weight(1f)) {
             RollingNumber(
                 text = weather.tempLabel(fahrenheit),

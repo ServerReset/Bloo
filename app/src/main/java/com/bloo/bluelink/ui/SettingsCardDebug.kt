@@ -363,12 +363,7 @@ private fun CreditRow(entry: CreditEntry) {
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
                 )
-                Icon(
-                    Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = "Open link",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Chip),
-                )
+                com.bloo.uicommon.BlooIcon(Icons.AutoMirrored.Filled.OpenInNew, size = com.bloo.uicommon.IconSize.Chip, tint = MaterialTheme.colorScheme.primary, description = "Open link")
             }
         }
     }

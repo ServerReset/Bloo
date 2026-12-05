@@ -63,7 +63,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                                     onDone()
                                 },
                             ) {
-                                Icon(AppIcons.Check, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(face * 0.16f))
+                                com.bloo.uicommon.BlooIcon(AppIcons.Check, size = face * 0.16f, tint = scheme.primary)
                             }
                         }
                         RevealText(

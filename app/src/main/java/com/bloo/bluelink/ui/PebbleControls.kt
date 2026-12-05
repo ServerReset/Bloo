@@ -220,12 +220,7 @@ internal fun PrimaryActions(
             if (pending) {
                 LoadingIndicator(Modifier.size(22.dp))
             } else {
-                Icon(
-                    if (locked == true) AppIcons.Lock else Icons.Filled.LockOpen,
-                    contentDescription = null,
-                    tint = stateColor,
-                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature),
-                )
+                com.bloo.uicommon.BlooIcon(if (locked == true) AppIcons.Lock else Icons.Filled.LockOpen, size = com.bloo.uicommon.IconSize.Feature, tint = stateColor)
             }
             AnimatedSwap(stateText, label = "lockStateText") { text ->
                 com.bloo.uicommon.TitleText(text,
@@ -254,14 +249,14 @@ internal fun PrimaryActions(
                             onClick = { vm.flashLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(0.dp),
-                        ) { Icon(AppIcons.Flash, contentDescription = "Flash lights", modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature)) },
+                        ) { com.bloo.uicommon.BlooIcon(AppIcons.Flash, size = com.bloo.uicommon.IconSize.Feature, description = "Flash lights") },
                     )
                     add(
                         ClusterButton(
                             onClick = { vm.hornAndLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(0.dp),
-                        ) { Icon(Icons.Filled.Campaign, contentDescription = "Horn & lights", modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature)) },
+                        ) { com.bloo.uicommon.BlooIcon(Icons.Filled.Campaign, size = com.bloo.uicommon.IconSize.Feature, description = "Horn & lights") },
                     )
                 }
                 add(

@@ -124,7 +124,7 @@ internal fun StatusHeaderRow(icon: ImageVector, tint: Color, title: String, stat
         // The standard badge container; only the glyph inside it animates between icons.
         IconBadgeContainer(containerColor = animTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill)) {
             AnimatedContent(targetState = icon, label = "statusHeaderIcon") { i ->
-                Icon(i, contentDescription = null, tint = animTint, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
+                com.bloo.uicommon.BlooIcon(i, size = com.bloo.uicommon.IconSize.Feature, tint = animTint)
             }
         }
         Spacer(Modifier.width(GapGroup))

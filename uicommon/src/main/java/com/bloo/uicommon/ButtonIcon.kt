@@ -11,5 +11,5 @@ import androidx.compose.ui.graphics.vector.ImageVector
 /** An [Icon] at the standard in-button size ([ButtonIconSize]); [description] null marks it decorative. */
 @Composable
 fun ButtonIcon(icon: ImageVector, description: String? = null, tint: Color = LocalContentColor.current) {
-    Icon(icon, contentDescription = description, modifier = Modifier.size(ButtonIconSize), tint = tint)
+    com.bloo.uicommon.BlooIcon(icon, size = ButtonIconSize, tint = tint, description = description)
 }

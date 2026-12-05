@@ -46,7 +46,7 @@ fun SectionHeading(
         horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(iconSize))
+        com.bloo.uicommon.BlooIcon(icon, size = iconSize, tint = iconTint)
         Spacer(Modifier.width(if (centered) 6.dp else GapRow))
         val titleText: @Composable () -> Unit = {
             RevealText(

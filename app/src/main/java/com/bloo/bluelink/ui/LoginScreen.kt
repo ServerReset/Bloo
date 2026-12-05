@@ -269,7 +269,7 @@ internal fun LoginScreen(
                                 onValueChange = { email = it },
                                 label = { RevealText(emailLabel) },
                                 singleLine = true,
-                                leadingIcon = { Icon(Icons.Filled.MailOutline, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row)) },
+                                leadingIcon = { com.bloo.uicommon.BlooIcon(Icons.Filled.MailOutline, size = com.bloo.uicommon.IconSize.Row) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
                                 modifier = Modifier.fillMaxWidth().semantics {
@@ -281,7 +281,7 @@ internal fun LoginScreen(
                                 onValueChange = { password = it },
                                 label = { RevealText("Password") },
                                 singleLine = true,
-                                leadingIcon = { Icon(AppIcons.Lock, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row)) },
+                                leadingIcon = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Row) },
                                 trailingIcon = { RevealToggle(showPassword, "password") { showPassword = !showPassword } },
                                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                                 // Next to the PIN when the brand has one, else Go signs in from the keyboard.
@@ -305,7 +305,7 @@ internal fun LoginScreen(
                                         digitsOnly = false,
                                         revealed = showPin,
                                         // An icon like the email and password above, so the three fields' text lines up.
-                                        leadingIcon = { Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row)) },
+                                        leadingIcon = { com.bloo.uicommon.BlooIcon(Icons.Filled.VpnKey, size = com.bloo.uicommon.IconSize.Row) },
                                         trailingIcon = { RevealToggle(showPin, "service PIN") { showPin = !showPin } },
                                         onDone = { submit() },
                                     )

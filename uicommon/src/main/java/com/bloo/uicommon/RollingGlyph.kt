@@ -51,15 +51,9 @@ fun RollingGlyph(
         contentAlignment = Alignment.Center,
     ) {
         // The glyph that is leaving: it goes the way the press pushes (up for the plus, down for the minus).
-        Icon(
-            icon, contentDescription = null, tint = tint,
-            modifier = Modifier.size(ButtonIconSize).graphicsLayer { translationY = -d * roll.value * heightPx },
-        )
+        com.bloo.uicommon.BlooIcon(icon, modifier = Modifier.size(ButtonIconSize).graphicsLayer { translationY = -d * roll.value * heightPx }, size = com.bloo.uicommon.IconSize.Standard, tint = tint)
         // The glyph that is arriving: it comes in from the opposite side and settles into place.
-        Icon(
-            icon, contentDescription = null, tint = tint,
-            modifier = Modifier.size(ButtonIconSize).graphicsLayer { translationY = d * (1f - roll.value) * heightPx },
-        )
+        com.bloo.uicommon.BlooIcon(icon, modifier = Modifier.size(ButtonIconSize).graphicsLayer { translationY = d * (1f - roll.value) * heightPx }, size = com.bloo.uicommon.IconSize.Standard, tint = tint)
     }
 }
 

@@ -117,7 +117,7 @@ private fun MorphButtonGlyph(icon: ImageVector, pending: Boolean, iconSize: Dp, 
             animationSpec = tween(MotionShort),
             label = "buttonGlyph",
         ) { glyph ->
-            Icon(glyph, contentDescription = null, tint = LocalContentColor.current, modifier = Modifier.size(iconSize))
+            com.bloo.uicommon.BlooIcon(glyph, size = iconSize, tint = LocalContentColor.current)
         }
     }
 }

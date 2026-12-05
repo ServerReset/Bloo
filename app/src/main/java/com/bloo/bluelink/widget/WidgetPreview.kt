@@ -184,7 +184,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
 private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Filled.DirectionsCar, null, tint = scheme.primary, modifier = Modifier.size(com.bloo.uicommon.IconSize.Inline))
+        com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
         Spacer(Modifier.width(6.dp))
         RevealText(car?.name ?: "Your car", fontWeight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
@@ -195,7 +195,7 @@ private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float
 private fun PreviewButton(icon: ImageVector, diameter: Dp, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     Box(modifier.size(diameter).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size((diameter.value * 0.45f).coerceIn(14f, 26f).dp))
+        com.bloo.uicommon.BlooIcon(icon, size = (diameter.value * 0.45f).coerceIn(14f, 26f).dp, tint = scheme.onSecondaryContainer)
     }
 }
 
@@ -230,7 +230,7 @@ private fun PreviewControls(choice: Choice, car: VehicleSnapshot?, plan: WidgetP
                         Modifier.weight(1f).height(d).clip(RoundedCornerShape(d / 2)).background(scheme.secondaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(icon, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
+                        com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature, tint = scheme.onSecondaryContainer)
                     }
                 }
             }

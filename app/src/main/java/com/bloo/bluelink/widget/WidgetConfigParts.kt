@@ -80,11 +80,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Icon(
-                    Icons.Filled.DirectionsCar, null,
-                    tint = scheme.onPrimary.copy(alpha = com.bloo.uicommon.BlooAlpha.IconOnFill),
-                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Hero).align(Alignment.Center),
-                )
+                com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Hero).align(Alignment.Center, tint = scheme.onPrimary.copy(alpha = com.bloo.uicommon.BlooAlpha.IconOnFill))
             }
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
@@ -122,7 +118,7 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
             choice.stripControls.take(count).forEach { c ->
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(38.dp).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(stripControlIcon(c), null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row))
+                    com.bloo.uicommon.BlooIcon(stripControlIcon(c), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
                 }
             }
         }

@@ -53,7 +53,7 @@ fun PhotoTile(
         if (hasPhoto) {
             photo(Modifier.size(size))
         } else {
-            Icon(glyph, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
+            com.bloo.uicommon.BlooIcon(glyph, size = glyphSize, tint = tint)
         }
     }
 }

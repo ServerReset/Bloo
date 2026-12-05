@@ -117,12 +117,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
             RevealText(palette.name, style = SecondaryTextStyle(), color = swatchLabelColor(selected))
             // 32dp: it sits in a caption row inside a tight 58dp swatch column.
             MorphIconButton(onClick = onEdit, description = "Edit palette", modifier = Modifier.size(32.dp)) {
-                Icon(
-                    AppIcons.Settings,
-                    contentDescription = "Edit palette",
-                    modifier = Modifier.size(com.bloo.uicommon.IconSize.Inline),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Edit palette")
             }
         }
     }
@@ -246,7 +241,7 @@ private fun snapStep(v: Float, step: Float): Float = Math.round(v / step) * step
 /** A swatch caption's colour: full-strength when chosen, muted otherwise. */
 @Composable
 private fun SelectedCheck() {
-    Icon(AppIcons.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
+    com.bloo.uicommon.BlooIcon(AppIcons.Check, size = com.bloo.uicommon.IconSize.Feature, tint = Color.White)
 }
 
 /** A swatch caption's colour: full-strength when chosen, muted otherwise. */

@@ -70,7 +70,7 @@ private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(tile.icon, contentDescription = null, tint = ink, modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature))
+        com.bloo.uicommon.BlooIcon(tile.icon, size = com.bloo.uicommon.IconSize.Feature, tint = ink)
         Spacer(Modifier.height(GapHairline))
         RevealText(tile.label, style = SecondaryTextStyle(), color = ink, textAlign = TextAlign.Center, maxLines = 2)
         tile.detail?.let { BodySmallText(it, color = ink) }

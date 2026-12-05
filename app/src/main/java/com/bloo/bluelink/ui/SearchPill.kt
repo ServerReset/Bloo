@@ -191,7 +191,7 @@ internal fun SearchPill(
                         Modifier.fillMaxSize().padding(horizontal = GapSection),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row))
+                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
                         Spacer(Modifier.width(GapGroup))
                         Box(Modifier.weight(1f)) {
                             BasicTextField(
@@ -226,7 +226,7 @@ internal fun SearchPill(
                             onClick = { if (query.isNotEmpty()) onQueryChange("") else onFocusChange(false) },
                             description = if (query.isNotEmpty()) "Clear" else "Close",
                         ) {
-                            Icon(AppIcons.Close, contentDescription = if (query.isNotEmpty()) "Clear" else "Close")
+                            com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard, description = if (query.isNotEmpty()) "Clear" else "Close")
                         }
                     }
                     // Closed PILL (Settings): the icon plus the word, centred.
@@ -235,19 +235,15 @@ internal fun SearchPill(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row))
+                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
                         Spacer(Modifier.width(GapGroup))
                         RevealText("Search", style = PrimaryTextStyle(), maxLines = 1)
                     }
                     // Closed BUBBLE: the glyph alone; contentDescription is on the icon since there
                     // is no label.
                     else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(
-                            AppIcons.Search,
-                            contentDescription = "Search",
-                            // 18dp in a 40dp circle left an oversized empty ring.
-                            modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature),
-                        )
+                        // 18dp in a 40dp circle left an oversized empty ring.
+                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Feature, description = "Search")
                     }
                 }
             }

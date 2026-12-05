@@ -91,11 +91,7 @@ internal fun PinField(
 @Composable
 internal fun RevealToggle(shown: Boolean, noun: String, onToggle: () -> Unit) {
     MorphIconButton(onClick = onToggle, description = if (shown) "Hide $noun" else "Show $noun") {
-        Icon(
-            if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-            contentDescription = if (shown) "Hide $noun" else "Show $noun",
-            modifier = Modifier.size(com.bloo.uicommon.IconSize.Row),
-        )
+        com.bloo.uicommon.BlooIcon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, size = com.bloo.uicommon.IconSize.Row, description = if (shown) "Hide $noun" else "Show $noun")
     }
 }
 

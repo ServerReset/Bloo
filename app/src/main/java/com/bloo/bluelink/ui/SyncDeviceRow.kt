@@ -82,20 +82,10 @@ internal fun SyncDeviceRow(
             ,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            Icons.Filled.DragHandle,
-            contentDescription = "Drag to reorder",
-            tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon),
-            modifier = modifier.size(com.bloo.uicommon.IconSize.Row),
-        )
+        com.bloo.uicommon.BlooIcon(Icons.Filled.DragHandle, modifier = modifier, size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon), description = "Drag to reorder")
         Spacer(Modifier.width(GapGroup))
         // One icon per row: the device itself. The star was a second signal for what the chip says.
-        Icon(
-            Icons.Filled.Smartphone,
-            contentDescription = null,
-            tint = if (isPrimary) scheme.primary else scheme.onSurfaceVariant,
-            modifier = Modifier.size(com.bloo.uicommon.IconSize.Feature),
-        )
+        com.bloo.uicommon.BlooIcon(Icons.Filled.Smartphone, size = com.bloo.uicommon.IconSize.Feature, tint = if (isPrimary) scheme.primary else scheme.onSurfaceVariant)
         Spacer(Modifier.width(GapGroup))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -167,11 +157,6 @@ internal fun DeviceTag(text: String, color: Color) {
 internal fun RemoveDeviceButton(name: String, fallbackNoun: String, onRemove: () -> Unit) {
     val who = name.ifBlank { fallbackNoun }
     MorphIconButton(onClick = onRemove, description = "Remove $who from synced devices") {
-        Icon(
-            Icons.Filled.Delete,
-            contentDescription = "Remove $who from synced devices",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(ButtonIconSize),
-        )
+        com.bloo.uicommon.BlooIcon(Icons.Filled.Delete, size = ButtonIconSize, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Remove $who from synced devices")
     }
 }
