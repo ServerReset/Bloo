@@ -131,8 +131,9 @@ internal fun LoginScreen(
     val shortScreen = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height.toDp() < 520.dp
     }
-    // A tablet, a foldable open, a desktop window: two columns instead of one tall one.
-    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 840.dp }
+    // A tablet, a foldable open, a desktop window, a phone on its side: two columns instead of one tall one (from 600 dp, the
+    // medium width class).
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 600.dp }
     val context = LocalContext.current
     val focus = LocalFocusManager.current
 

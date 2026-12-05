@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.material.icons.filled.Close
 import android.content.Context
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -48,72 +49,46 @@ import com.bloo.uicommon.SecondaryTextStyle
 
 /**
  * What happens to credentials, shared by the sign-in screen and Accounts card so the promise cannot drift. [brandLabel]
- * names who receives the password (null for "your manufacturer").
+ * names who receives the password (null for "your manufacturer"). The policy opens in the app in one tap.
  */
 @Composable
 internal fun CredentialsPrivacyNote(brandLabel: String?, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    var reading by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-            com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Button, tint = scheme.primary)
-            RevealText(
-                "Your password never leaves this phone, except to sign in",
-                style = PrimaryTextStyle(),
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onSurface,
-            )
-        }
-        RevealText(
-            "Your password and service PIN are encrypted on this phone. Only ${brandLabel ?: "your manufacturer"} gets them, to sign in and send commands.",
-            style = SecondaryTextStyle(),
-            color = scheme.onSurfaceVariant,
+        com.bloo.uicommon.TitleRow(
+            "Your password never leaves this phone, except to sign in",
+            color = scheme.onSurface,
+            leading = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Button, tint = scheme.primary) },
         )
-        // Three ways to read it: inside the app (the plain copy, kept for offline), the plain HTML page, or the styled web page.
-        var choosing by remember { mutableStateOf(false) }
-        var reading by remember { mutableStateOf(false) }
-        val context = LocalContext.current
-        if (!choosing) {
-            MorphTextButton(
-                text = "Read the privacy policy",
-                onClick = { choosing = true },
-                icon = Icons.AutoMirrored.Filled.OpenInNew,
-                fillOnPress = false,
-            )
-        } else {
-            // The three ways to read it, as one button set rather than three stacked buttons.
-            ButtonCluster(
-                listOf(
-                    privacyChoice("In the app") { choosing = false; reading = true },
-                    privacyChoice("HTML page") { choosing = false; openPrivacyPage(context, styled = false) },
-                    privacyChoice("Web page") { choosing = false; openPrivacyPage(context, styled = true) },
-                ),
-            )
-        }
-        if (reading) PrivacyPolicyViewer(onClose = { reading = false })
+        BodySmallText("Your password and service PIN are encrypted on this phone. Only ${brandLabel ?: "your manufacturer"} gets them, to sign in and send commands.")
+        com.bloo.uicommon.ActionButtons(
+            listOf(
+                com.bloo.uicommon.UiAction("Read the privacy policy", AppIcons.Lock) { reading = true },
+                com.bloo.uicommon.UiAction("Open in browser", Icons.AutoMirrored.Filled.OpenInNew, quiet = true) { openPrivacyPage(context, styled = true) },
+            ),
+        )
     }
+    if (reading) PrivacyPolicyViewer(onClose = { reading = false })
 }
-
-/** One choice in the privacy button set: an equal share of the row, labelled in one line. */
-private fun privacyChoice(label: String, onClick: () -> Unit) = ClusterButton(
-    onClick = onClick,
-    weight = 1f,
-    onClickHaptic = null,
-    content = {
-        RevealText(label, style = ButtonLabelStyle, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    },
-)
 
 /**
- * The in-app privacy policy: the last copy pulled from the site (or the bundled one), refreshed on open when online so
- * it still reads offline. JavaScript stays off: the policy is a document, not a page.
+ * The policy set for reading in the app: the site's own document with its page chrome dropped, in the app's colours, at a comfortable
+ * size and line spacing, with margins and a readable width on a large screen. JavaScript stays off: the policy is a document.
  */
-/** The policy in the app's colours: drops the white background and themes text and links, leaving the site's stylesheet. */
-private fun themedPage(html: String, text: Color, link: Color): String {
-    val style = "<style>html,body{background:transparent!important;color:${text.hexCode()}!important}" +
-        "a{color:${link.hexCode()}!important}</style>"
+private fun themedPage(html: String, text: Color, muted: Color, link: Color, rule: Color): String {
+    val style = "<style>" +
+        "html,body{background:transparent!important;color:${text.hexCode()}!important;margin:0}" +
+        "body{font:16px/1.6 -apple-system,Roboto,'Google Sans',sans-serif;padding:8px 20px 24px;max-width:720px;margin:0 auto}" +
+        "h1{font-size:26px;line-height:1.25;margin:12px 0 8px}h2{font-size:19px;margin:28px 0 6px}h3{font-size:16px;margin:20px 0 4px}" +
+        "p,li{color:${text.hexCode()}}small,.muted{color:${muted.hexCode()}}" +
+        "a{color:${link.hexCode()}!important;text-decoration:none;font-weight:600}" +
+        "hr{border:0;border-top:1px solid ${rule.hexCode()};margin:24px 0}" +
+        "header,nav,footer{display:none!important}" +
+        "</style>"
     return if ("</head>" in html) html.replace("</head>", "$style</head>") else style + html
 }
-
 
 /** Opens the policy in a browser, styled or plain HTML; falls back to plain HTML if the styled page cannot open. */
 internal fun openPrivacyPage(context: Context, styled: Boolean) {
@@ -121,27 +96,35 @@ internal fun openPrivacyPage(context: Context, styled: Boolean) {
     if (!context.openExternalUrl(target)) context.openExternalUrl(PrivacyCopy.PLAIN_URL)
 }
 
+/**
+ * The privacy policy, full screen: a title bar with Close, the document below it (the last copy pulled from the site, or the bundled
+ * one, refreshed when online so it still reads offline), and the browser link as an ordinary action at the foot.
+ */
 @Composable
 internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     var html by remember { mutableStateOf(PrivacyCopy.local(context)) }
     LaunchedEffect(Unit) { PrivacyCopy.pull(context.applicationContext)?.let { html = it } }
-    val page = remember(html, scheme) { themedPage(html, scheme.onSurface, scheme.primary) }
-    // Edge to edge: the dialog draws behind the system bars, and the title and the bottom bar pad themselves for them.
+    val page = remember(html, scheme) { themedPage(html, scheme.onSurface, scheme.onSurfaceVariant, scheme.primary, scheme.outlineVariant) }
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Surface(Modifier.fillMaxSize(), color = scheme.surface) {
-            Box(Modifier.fillMaxSize()) {
-                // The text fills the screen between the title and the floating bar, so nothing scrolls under either.
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                com.bloo.uicommon.TitleRow(
+                    "Privacy policy",
+                    modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = scheme.onSurface,
+                ) {
+                    com.bloo.uicommon.MorphIconButton(onClick = onClose, description = "Close") {
+                        com.bloo.uicommon.BlooIcon(Icons.Filled.Close, size = com.bloo.uicommon.IconSize.Feature)
+                    }
+                }
                 AndroidView(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(top = TitleHeight)
-                        .padding(bottom = BarReserve),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     factory = { ctx ->
                         WebView(ctx).apply {
                             settings.javaScriptEnabled = false
@@ -157,55 +140,11 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
                         }
                     },
                 )
-                // The title, at the top, over the status bar's own space.
-                Row(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(TitleHeight)
-                        .padding(horizontal = GapGroup),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    com.bloo.uicommon.LabelText("Privacy policy", color = scheme.onSurface)
-                }
-                // The actions float at the bottom edge in a frosted pill, above the navigation bar.
-                GlassSurface(
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(horizontal = GapGroup, vertical = GapGroup)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = GapRow, vertical = GapRow),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                    ) {
-                        MorphTextButton(text = "Close", onClick = onClose)
-                        MorphTextButton(
-                            text = "HTML page",
-                            onClick = { openPrivacyPage(context, styled = false) },
-                            icon = Icons.AutoMirrored.Filled.OpenInNew,
-                            fillOnPress = false,
-                        )
-                        MorphTextButton(
-                            text = "Web page",
-                            onClick = { openPrivacyPage(context, styled = true) },
-                            icon = Icons.AutoMirrored.Filled.OpenInNew,
-                            fillOnPress = false,
-                        )
-                    }
-                }
+                com.bloo.uicommon.ActionButtons(
+                    listOf(com.bloo.uicommon.UiAction("Open in browser", Icons.AutoMirrored.Filled.OpenInNew) { openPrivacyPage(context, styled = true) }),
+                    Modifier.padding(horizontal = GapGroup, vertical = GapRow),
+                )
             }
         }
     }
 }
-
-/** The title strip at the top of the viewer. */
-private val TitleHeight = 56.dp
-
-/** Room left at the bottom of the text for the floating action pill, so the last lines of the policy can clear it. */
-private val BarReserve = 120.dp
