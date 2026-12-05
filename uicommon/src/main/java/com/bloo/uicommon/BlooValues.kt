@@ -1,0 +1,493 @@
+package com.bloo.uicommon
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/*
+ * EVERY VALUE THAT DECIDES HOW BLOO LOOKS AND MOVES, in one file, for the phone, the watch and the widget alike. Change a value here
+ * and it changes everywhere it is used; no screen keeps a number of its own.
+ *
+ *   Colour      the base palette is com.bloo.bluelink.data.BlooColors (in :shared, so the widget and notifications read it too);
+ *               the theme palettes' own colours are in BlooPalette below.
+ *   Look        BlooAlpha (how see-through), BlooGlass (blur, veil, rims, sheen), BlooShadow, BlooShape (corners),
+ *               BlooRefraction (the search pill's liquid glass), BlooWatch, BlooChargeBar.
+ *   Motion      dampings and springs, Motion* durations, effect timings, pacing, the aurora's tick.
+ *   Spacing     SpaceUnit and the Gap* steps.
+ *   Sizes       IconSize, BadgeSize, BlooSize (the app's shared control and bar sizes).
+ *   Type        BlooTypography.kt (the type scale, with the fonts it loads).
+ */
+
+// ======================================================================================================================
+// Look: transparency, glass and blur, shadows, shapes, the watch, the charge bar, refraction
+// ======================================================================================================================
+
+/*
+ * The values that set Bloo's look, in one place, for the phone and the watch. Colours are in :shared's BlooColors (the widget and the
+ * notifications read them too), motion is in BlooMotion, spacing in Spacing. Everything else that decides how a surface looks
+ * (how see-through, how round, how much glass and shadow) is here, so the look is tuned by changing a value here, not in each screen.
+ */
+
+/** How see-through things are, as the alpha a colour is drawn at. One scale, so the same kind of thing looks the same everywhere. */
+object BlooAlpha {
+    /** A hairline border on a control or a field (outline colour). */
+    const val Hairline = 0.18f
+
+    /** The tinted disc behind an icon badge (the badge's own colour). */
+    const val BadgeFill = 0.15f
+
+    /** The unfilled track of a progress bar or a gauge (on-surface colour). */
+    const val Track = 0.12f
+
+    /** A tinted panel inside a card (a container colour; see the app's PanelTone). */
+    const val Panel = 0.5f
+
+    /** The faintest panel: a breath of the content colour, so a group reads as one without a visible box. */
+    const val Faint = 0.06f
+
+    /** A secondary icon beside text, and a heading a step below body text. */
+    const val MutedIcon = 0.7f
+    const val Heading = 0.85f
+
+    /** A page dot that is not the current one. */
+    const val InactiveDot = 0.3f
+
+    /** Secondary text, a step below body text: strong enough to read on busy glass, still a step below so a value stands out beside its label. */
+    const val SecondaryText = 0.88f
+
+    /** The soft halo behind text on glass (surface colour), so it reads over any backdrop. */
+    const val TextHalo = 0.65f
+
+    /** A faint wash of the raised surface colour behind a group of controls inside a card. */
+    const val Wash = 0.36f
+
+    /** The ticks along a slider: on its filled part, and on its empty track. Also a scroll bar's thumb. */
+    const val TickOnFill = 0.7f
+    const val TickOnTrack = 0.5f
+
+    /** The edge round the panel that is chosen (a picked climate preset). */
+    const val SelectedRim = 0.45f
+
+    /** Something shown but not the one in focus: another car's marker on the map. */
+    const val NotFocused = 0.7f
+
+    /** A coloured end of a track (the heat and cool ends of a two-way seat slider), and a bar that fades in to its colour. */
+    const val TrackTint = 0.30f
+    const val FadeFrom = 0.45f
+
+    /** A drop target's edge before it lights (it blends to the primary colour as a dragged row nears). */
+    const val DropTargetRim = 0.5f
+
+    /** A drag handle, the edge round a photo, and the soft halo round a dot on the map. */
+    const val Handle = 0.55f
+    const val PhotoEdge = 0.85f
+    const val MarkerHalo = 0.22f
+
+    /** An icon drawn straight on a filled colour (the car stand-in on the widget picker's tile), and the dim over a photo behind a choice. */
+    const val IconOnFill = 0.8f
+    const val PhotoDim = 0.6f
+
+    /** The open map's backing in the dark theme, under its tiles. */
+    const val MapBacking = 0.3f
+}
+
+/** One drop shadow: how dark ([alpha], of black), how soft ([blur]) and how far it falls ([dropY]). */
+data class ShadowSpec(val alpha: Float, val blur: androidx.compose.ui.unit.Dp, val dropY: androidx.compose.ui.unit.Dp)
+
+/** Every shadow the app casts. Dark themes carry a real shadow; light ones a soft contact shadow, as heavy black smudges a pale page. */
+object BlooShadow {
+    /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
+    val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
+
+    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
+    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
+
+    /** The light theme's contact shadow under floating glass. */
+    val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
+
+    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
+    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
+    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
+}
+
+/** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
+object BlooGlass {
+    /** How far a glass surface blurs what is behind it, and a card's slightly softer blur. */
+    val BlurRadius = androidx.compose.ui.unit.Dp(20f)
+    val CardBlurRadius = androidx.compose.ui.unit.Dp(22f)
+
+    /** The soft blur on content scrolling out under the screen's edge: a horizontal strip's, and a page's rows near top or bottom. */
+    val EdgeBlurStrip = androidx.compose.ui.unit.Dp(3f)
+    val EdgeBlurRows = androidx.compose.ui.unit.Dp(4f)
+    /** How far before the edge a row starts to fade and soften. */
+    val EdgeFadeRows = androidx.compose.ui.unit.Dp(48f)
+
+    /** The app behind the lock screen, blurred (dp). */
+    const val LockBlurDp = 22f
+
+    /** The faint frost over a control that cannot be pressed yet, and the watch backdrop's blur. */
+    val InertBlur = androidx.compose.ui.unit.Dp(1.2f)
+    val WatchBlur = androidx.compose.ui.unit.Dp(10f)
+
+    /** The halo behind secondary text on glass, in px. */
+    const val TextHaloBlurPx = 9f
+
+    /** The widget preview's photo blur for the "soft" and "strong" choices (the light choice is sharp). */
+    val WidgetPhotoBlurSoft = androidx.compose.ui.unit.Dp(2f)
+    val WidgetPhotoBlurStrong = androidx.compose.ui.unit.Dp(8f)
+
+    /** The tint a glass card keeps over the page: enough to read text on, little enough to look frosted. */
+    const val CardVeil = 0.34f
+
+    /** A card's fill where there is no blur: solid enough to read, and see-through while a card is picked up. */
+    const val CardFillNoBlur = 0.82f
+    const val CardFillLifted = 0.30f
+
+    /** The frosted rim on chrome: brightest at the top, faintest midway. */
+    const val RimTop = 0.24f
+    const val RimMiddle = 0.10f
+    const val RimBottom = 0.16f
+
+    /** The liquid rim's line width, in dp, and its light: top-left, two midpoints, bottom-right, for the dark and the light theme. */
+    const val LiquidLineDp = 1.25f
+    val LiquidRimDark = floatArrayOf(0.62f, 0.22f, 0.14f, 0.28f)
+    val LiquidRimLight = floatArrayOf(0.9f, 0.20f, 0.16f, 0.55f)
+
+    /** How much of the tilt sheen along a pebble's edge the light theme shows (the dark theme shows all of it). */
+    const val SheenLightSoften = 0.8f
+
+    /** The glow along a card's top lip, and how far down it reaches (dp). */
+    const val LipDark = 0.14f
+    const val LipLight = 0.35f
+    const val LipReachDp = 28f
+
+    /** The lit pill of a segmented control: a sheen from the top, a little shade at the foot, and a rim brightest at the top. */
+    const val PillSheen = 0.30f
+    const val PillShade = 0.10f
+    const val PillRimTop = 0.55f
+    const val PillRimBottom = 0.12f
+
+    /** A slider's fill fading in toward its thumb, and the glow under the thumb while it is held. */
+    const val SliderFillTail = 0.82f
+    const val SliderGlow = 0.38f
+
+    /** The app backdrop's two soft theme glows, where the aurora is off (primary at the top left, tertiary at the bottom right). */
+    const val BackdropGlowPrimary = 0.22f
+    const val BackdropGlowTertiary = 0.18f
+
+    /** The search pill's glow, from its top (brighter while open) to its foot. */
+    const val SearchGlowOpen = 0.65f
+    const val SearchGlowRest = 0.4f
+    const val SearchGlowFoot = 0.05f
+
+    /** The aurora's blobs: each fades to this at mid-radius; the touch glow's hot core and its halo. */
+    const val AuroraBlobMid = 0.55f
+    const val AuroraTouchCore = 0.6f
+    const val AuroraTouchHalo = 0.22f
+
+    /** The tint of a glass chip (the search pills) and of the nearly solid settings tab. */
+    const val ChipTint = 0.5f
+    const val TabTint = 0.97f
+
+    /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
+    const val SheenStart = 0.09f
+    const val SheenMiddle = 0.01f
+    const val SheenEnd = 0.04f
+}
+
+/** The watch's own strengths: its screen is black, so fills and tracks sit a step stronger than the phone's to read at all. */
+object BlooWatch {
+    /** A control's fill (a stat row, a pebble, a cancel button). */
+    const val ControlFill = 0.55f
+
+    /** An icon badge's disc, a slider's empty track, and the face's ring track. */
+    const val BadgeFill = 0.2f
+    const val SliderTrack = 0.2f
+    const val RingTrack = 0.16f
+
+    /** The dark veil under a caption over a photo, and the pull-to-refresh disc's glass fill and rim. */
+    const val PhotoScrim = 0.35f
+    const val DiscFill = 0.10f
+    const val DiscRim = 0.35f
+}
+
+/** The charge bar's tracks, which must read on a plain card (collapsed) and on the hero photo's scrim (open). */
+object BlooChargeBar {
+    const val TrackOnCard = 0.30f
+    const val TrackOnPhoto = 0.42f
+
+    /** The part past the charge limit, over a dark and over a light card. */
+    const val PastLimitOnDark = 0.30f
+    const val PastLimitOnLight = 0.24f
+    const val DimOnDark = 0.13f
+    const val DimOnLight = 0.14f
+
+    /** The glint that runs along a charging bar. */
+    const val Glint = 0.38f
+}
+
+/** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
+object BlooRefraction {
+    /** The milky backing at the frostiest clarity (none at the clearest), and the blur from frosty to clear (dp). */
+    const val BackingMax = 0.9f
+    const val BlurFrosty = 18f
+    const val BlurClear = 1.5f
+
+    const val Strength = 0.85f
+    const val HeightFraction = 0.35f
+    const val DisplacementDp = 18f
+    const val UltraDisplacementDp = 36f
+    const val DetailIntensity = 0.7f
+    const val EdgeDp = 16f
+    const val UltraEdgeDp = 30f
+    const val ColourFringe = 0.4f
+    const val Specular = 0.7f
+    const val AmbientResponse = 0.45f
+    const val WhitePoint = 0.05f
+    const val ChromaMultiplier = 1.1f
+    const val Contrast = 0.04f
+}
+
+/**
+ * Corners, nested concentric: an open card's corner, and one step less for every surface inside it (a panel, a tile, a notice), so an
+ * inner corner never bulges against the card around it.
+ */
+object BlooShape {
+    val CardCorner = androidx.compose.ui.unit.Dp(20f)
+    val InnerCorner = androidx.compose.ui.unit.Dp(14f)
+
+    /** A text field, the segmented control's track and its chosen segment. */
+    val Field = androidx.compose.ui.unit.Dp(18f)
+    val SegmentTrack = androidx.compose.ui.unit.Dp(16f)
+    val Segment = androidx.compose.ui.unit.Dp(12f)
+
+    /** The floating search pill, a search result's card, and the widget picker's preview card. */
+    val SearchPill = androidx.compose.ui.unit.Dp(30f)
+    val SearchResult = androidx.compose.ui.unit.Dp(26f)
+    val WidgetPreview = androidx.compose.ui.unit.Dp(22f)
+
+    /** A photo thumbnail, the map bar's car thumbnail, its drag handle, and a caption over a watch photo. */
+    val Photo = androidx.compose.ui.unit.Dp(8f)
+    val Thumbnail = androidx.compose.ui.unit.Dp(10f)
+    val Handle = androidx.compose.ui.unit.Dp(2f)
+    val WatchCaption = androidx.compose.ui.unit.Dp(18f)
+}
+
+// ======================================================================================================================
+// Motion: dampings, springs, durations, effect timings, pacing
+// ======================================================================================================================
+
+/**
+ * The standard damping for most transitions: slightly overdamped so motions settle without oscillation.
+ */
+const val SoftDamping = 0.82f
+
+/**
+ * The one bounce in the app (the search bar's): with [Spring.StiffnessLow] it stretches a little past
+ * rest and settles slowly. Drags, fades and sizes use non-bouncy springs instead.
+ */
+const val BounceDamping = 0.6f
+
+/** A value landing with a small overshoot: a slider thumb settling, a toast arriving, a segment sliding over. */
+const val SettleDamping = 0.75f
+
+/** A playful wobble: a dropped row landing, a stretched disc snapping back, a car marker crossing the map's edge. */
+const val WobbleDamping = 0.4f
+
+/**
+ * The stiffness for things that pop up and float: pop-ups, toasts and the badge on a card. Fast enough to rise quickly, and with
+ * [FloatingDamping] it carries a couple of small swings before it settles, roughly a second in all.
+ */
+const val FloatingStiffness = 200f
+
+/**
+ * The damping for pop-ups, toasts and badges. Keep it low: higher values lose the second swing and read as a snap.
+ */
+const val FloatingDamping = 0.6f
+
+/**
+ * The morph button's two corner states, as a percentage of the shorter side: a pill at rest, a
+ * rounded rectangle while active or pressed.
+ */
+const val PillCornerPercent = 50f
+const val MorphedCornerPercent = 28f
+
+/**
+ * The app's bounce as a spring: [BounceDamping] at [stiffness]. For coroutines and top-level values, where no composable can run.
+ */
+fun <T> bounceSpring(stiffness: Float = Spring.StiffnessLow): SpringSpec<T> = spring(dampingRatio = BounceDamping, stiffness = stiffness)
+
+/** The same bounce, leaning to a plain tween under battery saver (see [lowPowerAwareSpring]). For composables. */
+@Composable
+fun <T> lowPowerBounce(stiffness: Float = Spring.StiffnessLow) = lowPowerAwareSpring<T>(dampingRatio = BounceDamping, stiffness = stiffness)
+
+/**
+ * A spring that settles without overshoot: the fades, sizes and drags that must not bounce. [stiffness] is one of Spring's own constants.
+ * For coroutines and top-level values.
+ */
+fun <T> calmSpring(stiffness: Float): SpringSpec<T> = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness)
+
+/** The same calm spring, leaning to a plain tween under battery saver (see [lowPowerAwareSpring]). For composables. */
+@Composable
+fun <T> lowPowerCalm(stiffness: Float) = lowPowerAwareSpring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness)
+
+/**
+ * A soft spring: [SoftDamping], slightly overdamped, so a value settles without ringing. For coroutines and top-level values.
+ */
+fun <T> softSpring(stiffness: Float): SpringSpec<T> = spring(dampingRatio = SoftDamping, stiffness = stiffness)
+
+/** The same soft spring, leaning to a plain tween under battery saver (see [lowPowerAwareSpring]). For composables. */
+@Composable
+fun <T> lowPowerSoft(stiffness: Float) = lowPowerAwareSpring<T>(dampingRatio = SoftDamping, stiffness = stiffness)
+
+/** A pop-up's spring: [FloatingDamping] at [FloatingStiffness]. For coroutines and top-level values. */
+fun <T> floatingSpring(): SpringSpec<T> = spring(dampingRatio = FloatingDamping, stiffness = FloatingStiffness)
+
+/** A pop-up's spring, leaning to a plain tween under battery saver. For composables. */
+@Composable
+fun <T> lowPowerFloating() = lowPowerAwareSpring<T>(dampingRatio = FloatingDamping, stiffness = FloatingStiffness)
+
+/**
+ * The ease for anything that charges (slow start, fast middle, slow finish), shared by phone and watch so
+ * every part of a charge animation moves the same way.
+ */
+val ChargeRampEasing: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+
+// ---- Durations (ms) -----------------------------------------------------------------------------------------------------------
+//
+// Every tween length the apps use, so the same kind of transition takes the same time everywhere. Springs above set their own timing.
+
+const val MotionInstant = 90   // a leaving element that should just be gone
+const val MotionQuick = 120    // the briefest fade (map chrome, plain-motion stand-ins)
+const val MotionFast = 140     // micro feedback, hints leaving
+const val MotionValueOut = 150 // a changed value leaving
+const val MotionPlain = 160    // what a spring becomes under reduced motion or power saving
+const val MotionShort = 180    // fades and small slides
+const val MotionValueIn = 200  // a changed value arriving
+const val MotionIntro = 260    // a list row's first entrance
+const val MotionMedium = 320   // panels, cards, colour sweeps
+const val MotionLong = 400     // large or emphasised moves
+
+// ---- Effects: each one-off animation's own timing, named here so every motion in the app is set in this file (ms) ----
+const val MotionScreenSwitch = 480   // one whole screen giving way to another
+const val MotionRevealIn = 360       // a card's content arriving as it opens, after MotionRevealDelay
+const val MotionRevealDelay = 150
+const val MotionRevealOut = 220      // and leaving as it closes
+const val MotionAmbientFade = 500    // the ambient backdrop fading in or out
+const val MotionOnboardIn = 650      // an onboarding page arriving, after MotionOnboardDelay
+const val MotionOnboardDelay = 350
+const val MotionLogoBreath = 2600    // one slow breath of the logo (each way)
+const val MotionUnlockPulse = 1800   // one ring of the lock screen's unlock button
+const val MotionBloom = 900          // the update hero's bloom
+const val MotionGlowFade = 1100      // the aurora's touch glow fading after the finger lifts
+const val MotionFireworks = 2600     // the celebration
+const val MotionSpinStart = 850      // a refresh glyph's first turn, winding up
+const val MotionSpin = 600           // each turn while it keeps going
+const val MotionSpinSettle = 700     // the last turn, coming to rest
+const val MotionWiggle = 620         // one wiggle of a waiting label
+const val MotionWatchProgress = 520  // the watch's progress ring filling
+const val MotionLockStagger = 110L   // the lock screen's parts arriving one after another
+
+// ---- Pacing: how long one step of an animation waits for the next (ms) ----
+const val MotionDeleteOut = 240L      // a deleted row's fold before it is removed
+const val MotionLoadingBeat = 560L    // between the haptic sweeps while loading
+const val MotionHeroBeat = 200L       // the update hero's pop before its text arrives
+const val MotionStaggerFirst = 60L    // the first onboarding card's wait, then MotionStaggerStep more for each after it
+const val MotionStaggerStep = 70L
+const val MotionBurstHold = 220L      // the aurora's refresh burst at its height before it settles
+const val MotionCopiedShown = 1400L   // a "copied" tick before it turns back into the copy glyph
+const val MotionRefreshHold = 700L    // the pull-to-refresh disc held when a refresh never reports
+const val MotionChoiceHold = 1200L    // a dragged segment's choice held while the new selection arrives
+const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) before the app takes touches
+
+/**
+ * How often the aurora's drift moves (ms): about nine steps a second, slow enough that its gentle motion reads as smooth. Each step
+ * redraws the backdrop and every glass blur over it, so this is also how often the idle garage repaints.
+ */
+const val AuroraTickMs = 110L
+const val AuroraPausedCheckMs = 120L  // how often a paused aurora (background, not resumed) looks again
+const val AuroraGlowTickMs = 90L      // the touch glow following the finger
+
+// ======================================================================================================================
+// Spacing
+// ======================================================================================================================
+
+/**
+ * The app's vertical rhythm: one base unit every gap and inset is a multiple of, scaled at half the
+ * display scale. Provided by the theme, read through [LocalSpaceScale].
+ */
+
+val LocalSpaceScale = androidx.compose.runtime.compositionLocalOf { 1f }
+
+/** Display scale → gap scale: gaps breathe with the app's display scale at half its swing. */
+fun spaceScaleFor(scale: Float): Float = 1f + (scale - 1f) * 0.5f
+
+const val MaxFontScale = 1.8f
+
+/** The one spacing unit (4dp at 1.0 scale). Everything below is a multiple of it. */
+val SpaceUnit: Dp @Composable get() = 4.dp * LocalSpaceScale.current
+val GapHairline: Dp @Composable get() = SpaceUnit
+val GapRow: Dp @Composable get() = SpaceUnit * 2
+val GapGroup: Dp @Composable get() = SpaceUnit * 3
+val GapSection: Dp @Composable get() = SpaceUnit * 4
+val GapPage: Dp @Composable get() = SpaceUnit * 5
+val GapBlock: Dp @Composable get() = SpaceUnit * 6
+val GapHero: Dp @Composable get() = SpaceUnit * 8
+
+val ButtonPaddingH = 18.dp
+val ChipPaddingH = 16.dp
+
+// ======================================================================================================================
+// Sizes: icons and badges
+// ======================================================================================================================
+
+/** Every size an icon is drawn at, so the same kind of icon is the same size on every screen. */
+object IconSize {
+    /** Inside a small chip. */
+    val Chip: Dp = 12.dp
+
+    /** Beside a line of text. */
+    val Inline: Dp = 16.dp
+
+    /** Inside a button (the same as [ButtonIconSize]). */
+    val Button: Dp = ButtonIconSize
+
+    /** At the start of a row, a field or a pill. */
+    val Row: Dp = 20.dp
+
+    /** A control's or a card header's own glyph. */
+    val Feature: Dp = 22.dp
+
+    /** Material's own default, for an icon that sets no size of its own (a field's trailing toggle, a chip's mark). */
+    val Standard: Dp = 24.dp
+
+    /** A watch control's glyph, read at arm's length. */
+    val Large: Dp = 26.dp
+
+    /** The one big glyph of a screen or a tile. */
+    val Hero: Dp = 36.dp
+}
+
+/** Every size a badge comes in: its disc and its glyph, so the same kind of badge is the same size everywhere. */
+enum class BadgeSize(val disc: Dp, val glyph: Dp) {
+    /** Inside a pill or a small preview card. */
+    Small(28.dp, 16.dp),
+
+    /** Beside a toast's or a compact row's text. */
+    Medium(36.dp, 18.dp),
+
+    /** A row's or a card's badge (the default). */
+    Standard(40.dp, 20.dp),
+
+    /** The head of a page or a watch screen. */
+    Large(44.dp, 24.dp),
+
+    /** The one badge of an empty or a welcome state. */
+    Hero(48.dp, 24.dp),
+}
