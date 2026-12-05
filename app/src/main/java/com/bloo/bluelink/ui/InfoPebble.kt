@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ActionButtons
+
+import com.bloo.uicommon.UiAction
+
 /** Car-info pebble and owner links: InfoPebble, OwnerLinks. */
 
 import android.content.Context
@@ -188,154 +192,69 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     var showLimits by remember { mutableStateOf(false) }
     var show3DSurround by remember { mutableStateOf(false) }
 
-    @Composable
-    fun group(title: String, content: @Composable () -> Unit) {
-        // A quiet subheading: the group of links is already under "<brand> owners".
-        com.bloo.uicommon.LabelText(title,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, lineSpacing = GapRow) {
-            content()
-        }
-    }
-
     val isSamsung = remember { Build.MANUFACTURER.lowercase() == "samsung" }
 
-    Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        group("App & account") {
-            MorphActionButton(
-                label = "${links.appName} app",
-                icon = Icons.AutoMirrored.Filled.OpenInNew,
-                onClick = { openApp(context, listOf(links.appPackage), links.playStoreUrl) },
-            )
-            MorphActionButton(
-                label = "Owners site",
-                icon = Icons.Filled.Person,
-                onClick = { openUrl(context, links.ownersUrl) },
-            )
-            // Features-on-Demand store, offered for every car (as the README describes); other brands open their site.
-            val caps = v.brand.capabilities
-            MorphActionButton(
-                label = "Car store",
-                icon = Icons.Filled.Storefront,
-                // Where the store can open in the app (with its token), it does; the other brands open their site.
-                onClick = { if (caps.store) showCarStore = true else openUrl(context, links.storeUrl) },
-            )
-            if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
-            if (caps.inAppCharging) {
-                MorphActionButton(
-                    label = "Charging history",
-                    icon = AppIcons.Bolt,
-                    onClick = { showChargeHistory = true },
-                )
-            }
-            if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }
-            // Nearby chargers need the car's position; they are offered once the car has reported one.
-            val at = state.locations[v.vin]
-            if (caps.inAppCharging && at != null) {
-                MorphActionButton(
-                    label = "Chargers nearby",
-                    icon = AppIcons.Bolt,
-                    onClick = { showChargers = true },
-                )
-            }
-            if (showChargers && at != null) ChargersNearbyDialog(vm, v, at) { showChargers = false }
-            if (caps.inAppCharging && at != null) {
-                MorphActionButton(
-                    label = "Plan a trip",
-                    icon = AppIcons.Bolt,
-                    onClick = { showTrip = true },
-                )
-            }
-            if (showTrip && at != null) TripPlannerDialog(vm, v, at) { showTrip = false }
-            // Charge limits and the charge port, for electric cars whose brand has them (see BrandCapabilities).
-            if (caps.chargeLimitsSetOnly && v.isEv) {
-                MorphActionButton(label = "Charge limits", icon = AppIcons.Bolt, onClick = { showLimits = true })
-            }
-            if (caps.chargePortAndPreconditioning && v.isEv) {
-                MorphActionButton(label = "Open charge port", icon = AppIcons.Bolt, onClick = { vm.setChargePort(v, true) })
-                MorphActionButton(label = "Close charge port", icon = AppIcons.Bolt, onClick = { vm.setChargePort(v, false) })
-                MorphActionButton(label = "Precondition battery", icon = AppIcons.Bolt, onClick = { vm.setBatteryPreconditioning(v, true) })
-                MorphActionButton(label = "Stop preconditioning", icon = AppIcons.Bolt, onClick = { vm.setBatteryPreconditioning(v, false) })
-            }
-            if (state.surroundOn(v, caps.surroundView)) {
-                MorphActionButton(
-                    label = "Surround view",
-                    icon = AppIcons.Bolt,
-                    onClick = { showSurround = true },
-                )
-            }
-            if (showSurround) SurroundViewDialog(vm, v) { showSurround = false }
-            if (showLimits) ChargeLimitsSetOnlyDialog(vm, v) { showLimits = false }
-            // The 3D surroundings are built from the newest surround-view set, so they are offered where that set can be had.
-            if (state.surroundOn(v, caps.surround3D)) {
-                MorphActionButton(label = "3D surroundings", icon = AppIcons.DirectionsCar, onClick = { show3DSurround = true })
-            }
-            if (show3DSurround) Surround3DDialog(v) { show3DSurround = false }
+    val caps = v.brand.capabilities
+    // Nearby chargers and trips need the car's position; they are offered once the car has reported one.
+    val at = state.locations[v.vin]
+    val isGen5W = state.isGen5WEffective(v)
+    // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
+    val appAndAccount = buildList {
+        add(UiAction("${links.appName} app", Icons.AutoMirrored.Filled.OpenInNew) { openApp(context, listOf(links.appPackage), links.playStoreUrl) })
+        add(UiAction("Owners site", Icons.Filled.Person) { openUrl(context, links.ownersUrl) })
+        // Features-on-Demand store, offered for every car: in the app (with its token) where it can open there, else the brand's site.
+        add(UiAction("Car store", Icons.Filled.Storefront) { if (caps.store) showCarStore = true else openUrl(context, links.storeUrl) })
+        if (caps.inAppCharging) add(UiAction("Charging history", AppIcons.Bolt) { showChargeHistory = true })
+        if (caps.inAppCharging && at != null) {
+            add(UiAction("Chargers nearby", AppIcons.Bolt) { showChargers = true })
+            add(UiAction("Plan a trip", AppIcons.Bolt) { showTrip = true })
         }
-        group("Service") {
-            MorphActionButton(
-                label = "Schedule service",
-                icon = Icons.Filled.Build,
-                onClick = { openUrl(context, links.serviceScheduleUrl) },
-            )
-            MorphActionButton(
-                label = links.dealerLabel,
-                icon = Icons.Filled.Place,
-                onClick = { openUrl(context, links.dealerUrl) },
-            )
-            MorphActionButton(
-                label = "Manuals",
-                icon = Icons.AutoMirrored.Filled.MenuBook,
-                onClick = { openUrl(context, links.manualsUrl) },
-            )
-            MorphActionButton(
-                label = "Roadside",
-                icon = Icons.Filled.Call,
-                onClick = { dial(context, links.roadsidePhone) },
-            )
+        // Charge limits and the charge port, for electric cars whose brand has them (see BrandCapabilities).
+        if (caps.chargeLimitsSetOnly && v.isEv) add(UiAction("Charge limits", AppIcons.Bolt) { showLimits = true })
+        if (caps.chargePortAndPreconditioning && v.isEv) {
+            add(UiAction("Open charge port", AppIcons.Bolt) { vm.setChargePort(v, true) })
+            add(UiAction("Close charge port", AppIcons.Bolt) { vm.setChargePort(v, false) })
+            add(UiAction("Precondition battery", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, true) })
+            add(UiAction("Stop preconditioning", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, false) })
         }
-        // Digital Key: Gen5W head units use DK1 (dedicated BLE/NFC app); Gen3+ and all Kia use DK2 (UWB via wallet). Kia has no
-        // gen field, so isGen5W is always false there.
-        val isGen5W = state.isGen5WEffective(v)
-        group("Digital Car Key") {
-            if (isGen5W) {
-                // The brand's own Digital Key app (DK1): only the US Hyundai and Genesis apps exist for these head units.
-                val keyApp = when (v.brand) {
-                    Brand.HYUNDAI -> "com.hyundaiusa.hyundai.digitalcarkey"
-                    Brand.GENESIS -> "com.genesisusa.genesis.digitalcarkey"
-                    Brand.KIA, Brand.HYUNDAI_CA, Brand.GENESIS_CA, Brand.KIA_CA, Brand.HYUNDAI_EU, Brand.KIA_EU, Brand.GENESIS_EU -> null
-                }
-                if (keyApp != null) {
-                    MorphActionButton(
-                        label = "Digital Key",
-                        icon = Icons.Filled.VpnKey,
-                        onClick = { openApp(context, listOf(keyApp), "https://play.google.com/store/apps/details?id=$keyApp") },
-                    )
-                }
-            } else {
-                if (isSamsung) {
-                    MorphActionButton(
-                        label = "Digital Key",
-                        icon = Icons.Filled.CreditCard,
-                        onClick = {
-                            openApp(context, listOf("com.samsung.android.spay"), "https://www.samsung.com/us/samsung-wallet/")
-                        },
-                    )
-                } else {
-                    MorphActionButton(
-                        label = "Digital Key",
-                        icon = Icons.Filled.AccountBalanceWallet,
-                        onClick = {
-                            openApp(
-                                context,
-                                listOf("com.google.android.apps.walletnfcrel", "com.google.android.apps.wallet"),
-                                "https://pay.google.com/",
-                            )
-                        },
-                    )
-                }
+        if (state.surroundOn(v, caps.surroundView)) add(UiAction("Surround view", AppIcons.Bolt) { showSurround = true })
+        // The 3D surroundings are built from the newest surround-view set, so they are offered where that set can be had.
+        if (state.surroundOn(v, caps.surround3D)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
+    }
+    val service = listOf(
+        UiAction("Schedule service", Icons.Filled.Build) { openUrl(context, links.serviceScheduleUrl) },
+        UiAction(links.dealerLabel, Icons.Filled.Place) { openUrl(context, links.dealerUrl) },
+        UiAction("Manuals", Icons.AutoMirrored.Filled.MenuBook) { openUrl(context, links.manualsUrl) },
+        UiAction("Roadside", Icons.Filled.Call) { dial(context, links.roadsidePhone) },
+    )
+    // Digital Key: Gen5W head units use DK1 (the brand's own BLE/NFC app, US Hyundai and Genesis only); Gen3+ and all Kia use DK2
+    // (UWB, through the phone's wallet). Kia has no gen field, so isGen5W is always false there.
+    val digitalKey = buildList {
+        if (isGen5W) {
+            val keyApp = when (v.brand) {
+                Brand.HYUNDAI -> "com.hyundaiusa.hyundai.digitalcarkey"
+                Brand.GENESIS -> "com.genesisusa.genesis.digitalcarkey"
+                Brand.KIA, Brand.HYUNDAI_CA, Brand.GENESIS_CA, Brand.KIA_CA, Brand.HYUNDAI_EU, Brand.KIA_EU, Brand.GENESIS_EU -> null
             }
+            if (keyApp != null) add(UiAction("Digital Key", Icons.Filled.VpnKey) { openApp(context, listOf(keyApp), "https://play.google.com/store/apps/details?id=$keyApp") })
+        } else if (isSamsung) {
+            add(UiAction("Digital Key", Icons.Filled.CreditCard) { openApp(context, listOf("com.samsung.android.spay"), "https://www.samsung.com/us/samsung-wallet/") })
+        } else {
+            add(UiAction("Digital Key", Icons.Filled.AccountBalanceWallet) {
+                openApp(context, listOf("com.google.android.apps.walletnfcrel", "com.google.android.apps.wallet"), "https://pay.google.com/")
+            })
         }
     }
+    Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
+        ActionButtons(appAndAccount, title = "App & account")
+        ActionButtons(service, title = "Service")
+        ActionButtons(digitalKey, title = "Digital Car Key")
+    }
+    if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
+    if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }
+    if (showChargers && at != null) ChargersNearbyDialog(vm, v, at) { showChargers = false }
+    if (showTrip && at != null) TripPlannerDialog(vm, v, at) { showTrip = false }
+    if (showSurround) SurroundViewDialog(vm, v) { showSurround = false }
+    if (showLimits) ChargeLimitsSetOnlyDialog(vm, v) { showLimits = false }
+    if (show3DSurround) Surround3DDialog(v) { show3DSurround = false }
 }
