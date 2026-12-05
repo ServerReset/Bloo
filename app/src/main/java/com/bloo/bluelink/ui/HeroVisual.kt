@@ -230,7 +230,11 @@ internal fun HeroVisual(
         // A transparent PNG renders edge to edge with fit, not crop, so the whole subject shows. A floating cut-out has no edge;
         // inside the card it is clipped to the corners.
         val cutout = isCutoutPhoto(imageUrl)
-        val transparent = cutout && !contained
+        // The car's "Floating photo" choice decides how any photo is drawn, not its file type: floating shows the whole photo (the name and
+        // charge sit around it), otherwise it fills the card behind them. The file type only decides the default (see isCutoutPhoto) and
+        // whether a floating photo has an edge: a cut-out has none, anything else keeps its rounded corners.
+        val floating = !contained
+        val transparent = cutout && floating
         // The photo arrives with a fade, slide and scale rather than popping.
         val photoKey = remember(model) { model.toString() }
         // Already decoded this session (see HeroPhotoReady): shown at once, no stagger, no fade.
@@ -270,7 +274,7 @@ internal fun HeroVisual(
             AsyncImage(
                 model = imageRequest,
                 contentDescription = v.model,
-                contentScale = if (cutout) ContentScale.Fit else ContentScale.Crop,
+                contentScale = if (floating) ContentScale.Fit else ContentScale.Crop,
                 onState = { state ->
                     if (state is AsyncImagePainter.State.Success) {
                         loadedFrom = state.result.dataSource
