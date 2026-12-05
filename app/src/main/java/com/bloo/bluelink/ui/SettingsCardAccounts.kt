@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UiAction
+import com.bloo.uicommon.ActionButtons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,22 +72,10 @@ private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boole
         if (creds.brand.requiresPin) {
             PinField(pin, { pin = it }, label = "Service PIN", digitsOnly = false)
         }
-        ActionRow {
-            if (creds.brand.requiresPin && pin.isNotBlank() && pin != creds.pin) {
-                MorphTextButton("Update PIN", onClick = { vm.updatePin(creds.brand, pin) }, emphasis = ButtonEmphasis.Confirm)
-            }
-            MorphTextButton(
-                text = if (signOut.armed) "Tap again to confirm" else "Sign out",
-                onClick = { if (signOut.armed) vm.logout(creds.brand) else signOut.arm() },
-                emphasis = ButtonEmphasis.Deny,
-            )
-            if (addAnother) {
-                MorphTextButton(
-                    text = "Add another account",
-                    onClick = { vm.beginAddAccount() },
-                    icon = Icons.Filled.PersonAdd,
-                )
-            }
-        }
+        ActionButtons(buildList {
+            if (creds.brand.requiresPin && pin.isNotBlank() && pin != creds.pin) add(UiAction("Update PIN", emphasis = ButtonEmphasis.Confirm, onClick = { vm.updatePin(creds.brand, pin) }))
+            add(UiAction(if (signOut.armed) "Tap again to confirm" else "Sign out", emphasis = ButtonEmphasis.Deny, onClick = { if (signOut.armed) vm.logout(creds.brand) else signOut.arm() }))
+            if (addAnother) add(UiAction("Add another account", icon = Icons.Filled.PersonAdd, onClick = { vm.beginAddAccount() }))
+        })
     }
 }

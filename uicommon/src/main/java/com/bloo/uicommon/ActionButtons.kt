@@ -32,12 +32,9 @@ fun ActionButtons(actions: List<UiAction>, modifier: Modifier = Modifier, title:
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         if (title != null) LabelText(title, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, lineSpacing = GapRow) {
+            // One button for every action, so they all press the same way (a missing icon is the standard one for the label).
             actions.forEach { a ->
-                if (a.icon != null) {
-                    MorphActionButton(label = a.label, icon = a.icon, onClick = a.onClick, enabled = a.enabled, pending = a.pending, emphasis = a.emphasis)
-                } else {
-                    MorphTextButton(text = a.label, onClick = a.onClick, enabled = a.enabled, pending = a.pending, emphasis = a.emphasis)
-                }
+                MorphTextButton(text = a.label, onClick = a.onClick, enabled = a.enabled, pending = a.pending, emphasis = a.emphasis, icon = a.icon)
             }
         }
     }

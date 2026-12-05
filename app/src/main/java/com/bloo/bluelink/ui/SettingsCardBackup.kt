@@ -148,15 +148,13 @@ private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
             // picked different files (Drive allows duplicate names), the usual reason sync doesn't
             // converge.
             state.syncFileFingerprint?.let { StatusRow("File ID", it, valueMono = true) }
-            ActionRow {
+            ActionButtons(buildList {
                 // A non-destructive round trip through the real provider, to confirm sync works.
-                MorphTextButton("Test sync", onClick = { vm.testSync() })
+                add(UiAction("Test sync", onClick = { vm.testSync() }))
                 // Adopt the primary's full settings -- only when a primary exists and it isn't this
                 // device (pulling from yourself is a no-op).
-                if (state.syncPrimaryId != null && state.syncPrimaryId != state.thisDeviceId) {
-                    MorphTextButton("Pull from primary", onClick = { vm.pullFromPrimary() })
-                }
-            }
+                if (state.syncPrimaryId != null && state.syncPrimaryId != state.thisDeviceId) add(UiAction("Pull from primary", onClick = { vm.pullFromPrimary() }))
+            })
         }
     }
 }
