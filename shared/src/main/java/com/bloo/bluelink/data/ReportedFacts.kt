@@ -49,3 +49,36 @@ object ReportedFacts {
     /** The group a flattened label sits under: its first part ("Ev status"). */
     fun groupOf(label: String): String = label.substringBefore(" › ")
 }
+
+/** One core figure picked out of what the car reported, ready to show: what it is and its value. */
+data class CoreFact(val label: String, val value: String)
+
+/**
+ * The few figures from a car's full report worth showing, found by what their fields are called (every region names them its own
+ * way): tire pressures, battery health, charging power, outside temperature, distance to the next service. Everything else the car
+ * sends is left out: it is detail nobody reads at a glance.
+ */
+object CoreFacts {
+    private data class Rule(val label: String, val match: (String) -> Boolean, val unit: String = "", val plausible: (Double) -> Boolean = { true })
+
+    private fun has(key: String, vararg words: String) = words.all { key.contains(it, ignoreCase = true) }
+
+    private val rules = listOf(
+        Rule("Front left tire", { has(it, "pressure") && (has(it, "front left") || has(it, "fl")) }, plausible = { it in 10.0..500.0 }),
+        Rule("Front right tire", { has(it, "pressure") && (has(it, "front right") || has(it, "fr")) }, plausible = { it in 10.0..500.0 }),
+        Rule("Rear left tire", { has(it, "pressure") && (has(it, "rear left") || has(it, "rl")) }, plausible = { it in 10.0..500.0 }),
+        Rule("Rear right tire", { has(it, "pressure") && (has(it, "rear right") || has(it, "rr")) }, plausible = { it in 10.0..500.0 }),
+        Rule("Battery health", { has(it, "soh") || has(it, "state of health") }, unit = "%", plausible = { it in 1.0..100.0 }),
+        Rule("Charging power", { (has(it, "charg") && has(it, "power")) && !has(it, "limit") }, unit = " kW", plausible = { it in 0.5..400.0 }),
+        Rule("Outside", { (has(it, "outside") || has(it, "ambient") || has(it, "exterior")) && has(it, "temp") }, unit = "°", plausible = { it in -50.0..60.0 }),
+        Rule("Next service", { has(it, "service") && (has(it, "remain") || has(it, "distance") || has(it, "mile") || has(it, "km")) }, plausible = { it in 1.0..100000.0 }),
+    )
+
+    /** The core figures in [reported], at most one per kind, in a fixed order. */
+    fun pick(reported: Map<String, String>): List<CoreFact> = rules.mapNotNull { rule ->
+        reported.entries.firstNotNullOfOrNull { (key, value) ->
+            val n = value.toDoubleOrNull() ?: return@firstNotNullOfOrNull null
+            if (rule.match(key) && rule.plausible(n)) CoreFact(rule.label, (if (n % 1.0 == 0.0) n.toLong().toString() else "%.1f".format(n)) + rule.unit) else null
+        }
+    }
+}

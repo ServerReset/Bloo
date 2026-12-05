@@ -155,24 +155,12 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
                 PebbleSection(group.title, group.icon) { inGroup.forEach { StatusRow(it.label, it.value) } }
             }
         }
-        // The rest of what the car reported, in its own words: every figure, for every region and brand, folded away.
-        val reported = status?.reported.orEmpty()
-        if (reported.isNotEmpty()) {
-            var showAll by remember { mutableStateOf(false) }
-            com.bloo.uicommon.MorphTextButton(
-                if (showAll) "Hide what the car reports" else "Everything the car reports (${reported.size})",
-                onClick = { showAll = !showAll },
-            )
-            ExpandVisibility(showAll) {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapRow)) {
-                    reported.entries.groupBy { com.bloo.bluelink.data.ReportedFacts.groupOf(it.key) }.forEach { (group, facts) ->
-                        PebbleSection(group, Icons.Filled.ErrorOutline) {
-                            facts.forEach { (label, value) ->
-                                StatusRow(label.substringAfter(" › ", label).ifBlank { group }, value)
-                            }
-                        }
-                    }
-                }
+        // The core figures from the car's full report (tire pressures, battery health, charging power, outside temperature, next
+        // service), large and always shown; the rest of what it sends is detail nobody reads at a glance, so it is left out.
+        val core = remember(status?.reported) { com.bloo.bluelink.data.CoreFacts.pick(status?.reported.orEmpty()) }
+        if (core.isNotEmpty()) {
+            PebbleSection("From the car", Icons.Filled.ErrorOutline) {
+                com.bloo.uicommon.StatTiles(core.map { com.bloo.uicommon.StatTile(it.label, it.value) })
             }
         }
     }

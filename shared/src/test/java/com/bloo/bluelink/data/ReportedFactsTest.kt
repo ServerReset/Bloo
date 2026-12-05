@@ -18,4 +18,18 @@ class ReportedFactsTest {
         assertEquals("36", facts["Tire pressure › Front left"])
         assertFalse(facts.keys.any { it.contains("Lat") || it.contains("Vin") || it.contains("Nick") || it.contains("Date time") })
     }
+
+    @Test fun picksOnlyTheCoreFigures() {
+        val facts = linkedMapOf(
+            "Tire pressure › Front left" to "36", "Tire pressure › Front right" to "35",
+            "Ev status › Battery soh" to "97", "Ev status › Charge power" to "11.2",
+            "Some flag › Option" to "3", "Outside temp" to "12",
+        )
+        val core = CoreFacts.pick(facts).associate { it.label to it.value }
+        assertEquals("36", core["Front left tire"])
+        assertEquals("97%", core["Battery health"])
+        assertEquals("11.2 kW", core["Charging power"])
+        assertEquals("12°", core["Outside"])
+        assertFalse(core.values.contains("3"))
+    }
 }
