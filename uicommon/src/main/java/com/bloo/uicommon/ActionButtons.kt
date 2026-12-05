@@ -18,6 +18,10 @@ data class UiAction(
     val emphasis: ButtonEmphasis = ButtonEmphasis.Tonal,
     val enabled: Boolean = true,
     val pending: Boolean = false,
+    /** A toggle that is on: the primary fill (a widget's chosen controls). */
+    val active: Boolean = false,
+    /** A quiet action, a step back from the others (muted text): "Check for updates" beside sign-in's own actions. */
+    val quiet: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -28,13 +32,21 @@ data class UiAction(
  */
 @Composable
 fun ActionButtons(actions: List<UiAction>, modifier: Modifier = Modifier, title: String? = null) {
+    // (See below: every action is the one text button.)
     if (actions.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         if (title != null) LabelText(title, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, lineSpacing = GapRow) {
             // One button for every action, so they all press the same way (a missing icon is the standard one for the label).
+            // A lone button may swell to fill its line when pressed; buttons sharing a line must not shove each other (fillOnPress).
+            val alone = actions.size == 1
+            val quietInk = MaterialTheme.colorScheme.onSurfaceVariant
             actions.forEach { a ->
-                MorphTextButton(text = a.label, onClick = a.onClick, enabled = a.enabled, pending = a.pending, emphasis = a.emphasis, icon = a.icon)
+                MorphTextButton(
+                    text = a.label, onClick = a.onClick, enabled = a.enabled, pending = a.pending, emphasis = a.emphasis, icon = a.icon,
+                    active = a.active, fillOnPress = alone,
+                    contentColor = if (a.quiet) quietInk else androidx.compose.ui.graphics.Color.Unspecified,
+                )
             }
         }
     }

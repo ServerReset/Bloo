@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.ActionButtons
+import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.segmentsOf
@@ -272,41 +274,35 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             SettingsGroup("Controls") {
                 if (loaded.strip) {
                     SettingsCaption("Tap to add or remove. Unlock asks twice.", bottomGap = 0.dp)
-                    ActionRow {
-                        StripControl.entries.forEach { c ->
-                            val index = choice.stripControls.indexOf(c)
-                            MorphTextButton(
-                                if (index >= 0) "${index + 1} ${c.label}" else c.label,
-                                onClick = {
-                                    val now = choice.stripControls
-                                    // Never empty: a strip with no button is just a label.
-                                    choice = choice.copy(stripControls = if (c in now) (now - c).ifEmpty { now } else now + c)
-                                },
-                                icon = stripControlIcon(c),
-                                active = index >= 0,
-                            )
+                    ActionButtons(StripControl.entries.map { c ->
+                        val index = choice.stripControls.indexOf(c)
+                        UiAction(if (index >= 0) "${index + 1} ${c.label}" else c.label, stripControlIcon(c), active = index >= 0) {
+                            val now = choice.stripControls
+                            // Never empty: a strip with no button is just a label.
+                            choice = choice.copy(stripControls = if (c in now) (now - c).ifEmpty { now } else now + c)
                         }
-                    }
+                    })
                 } else {
                     SettingsCaption("Lock is always there. Tap to add the others; Unlock asks twice.", bottomGap = 0.dp)
-                    ActionRow {
-                        MorphTextButton("Lock", onClick = {}, icon = Icons.Filled.Lock, active = true)
-                        MorphTextButton("Climate", onClick = { choice = choice.copy(climate = !choice.climate) }, icon = Icons.Filled.AcUnit, active = choice.climate)
-                        MorphTextButton("Charge", onClick = { choice = choice.copy(charge = !choice.charge) }, icon = Icons.Filled.Bolt, active = choice.charge)
-                        MorphTextButton("Flash", onClick = { choice = choice.copy(flash = !choice.flash) }, icon = AppIcons.Flash, active = choice.flash)
-                        MorphTextButton("Refresh", onClick = { choice = choice.copy(refresh = !choice.refresh) }, icon = Icons.Filled.Refresh, active = choice.refresh)
-                    }
+                    ActionButtons(
+                        listOf(
+                            UiAction("Lock", Icons.Filled.Lock, active = true) {},
+                            UiAction("Climate", Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
+                            UiAction("Charge", Icons.Filled.Bolt, active = choice.charge) { choice = choice.copy(charge = !choice.charge) },
+                            UiAction("Flash", AppIcons.Flash, active = choice.flash) { choice = choice.copy(flash = !choice.flash) },
+                            UiAction("Refresh", Icons.Filled.Refresh, active = choice.refresh) { choice = choice.copy(refresh = !choice.refresh) },
+                        ),
+                    )
                 }
             }
             Spacer(Modifier.height(GapRow))
         }
-        ActionRow(Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup)) {
-            MorphTextButton("Cancel", onClick = { finish(Activity.RESULT_CANCELED) })
-            MorphTextButton(
-                if (loaded.cars.isEmpty()) "Add widget" else "Done",
-                onClick = { saveAndFinish(context, scope, widgetId, choice, finish) },
-                emphasis = ButtonEmphasis.Confirm,
-            )
-        }
+        ActionButtons(
+            listOf(
+                UiAction("Cancel") { finish(Activity.RESULT_CANCELED) },
+                UiAction(if (loaded.cars.isEmpty()) "Add widget" else "Done", emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
+            ),
+            Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
+        )
     }
 }

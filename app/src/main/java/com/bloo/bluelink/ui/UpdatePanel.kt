@@ -147,22 +147,14 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
     if (info != null) NestedGlassPanel(hazeState) { body() } else body()
 
     // The two ways to look for this yourself, always at the foot.
-    EnterOnce(expandFrom = Alignment.Top) { ActionRow {
-        MorphTextButton(
-            "Check",
-            onClick = { vm.checkForUpdateManually() },
-            enabled = !state.updateChecking,
-            icon = Icons.Filled.Refresh,
-            pending = state.updateChecking,
-            emphasis = ButtonEmphasis.Confirm,
+    EnterOnce(expandFrom = Alignment.Top) {
+        ActionButtons(
+            listOf(
+                UiAction("Check", Icons.Filled.Refresh, ButtonEmphasis.Confirm, enabled = !state.updateChecking, pending = state.updateChecking) { vm.checkForUpdateManually() },
+                UiAction("Releases", Icons.AutoMirrored.Filled.OpenInNew) { context.openExternalUrl(UpdateApi.RELEASES_URL) },
+            ),
         )
-        MorphTextButton(
-            "Releases",
-            onClick = { context.openExternalUrl(UpdateApi.RELEASES_URL) },
-            icon = Icons.AutoMirrored.Filled.OpenInNew,
-            fillOnPress = false,
-        )
-    } }
+    }
 }
 
 /**

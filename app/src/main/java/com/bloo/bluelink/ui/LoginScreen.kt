@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ActionButtons
+import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.GapHero
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.filled.Fingerprint
@@ -332,30 +334,27 @@ internal fun LoginScreen(
                 }
                 val quietActions: @Composable () -> Unit = {
                     // The quiet things last, on one row.
-                    ActionRow {
-                        MorphTextButton(text = "Forgot password?", onClick = { openUrl(context, brand.forgotPasswordUrl) })
-                        MorphTextButton(
-                            text = "Saved sign-in",
-                            onClick = { scope.launch { fillFromManager(quiet = false) } },
-                            icon = Icons.Filled.VpnKey,
-                        )
-                        if (onCancel != null) MorphTextButton(text = "Cancel", onClick = onCancel)
-                        MorphTextButton(
-                            text = when {
-                                updateChecking -> "Checking…"
-                                updateAvailableUrl != null -> "Update available"
-                                else -> "Check for updates"
-                            },
-                            onClick = {
+                    ActionButtons(buildList {
+                        add(UiAction("Forgot password?") { openUrl(context, brand.forgotPasswordUrl) })
+                        add(UiAction("Saved sign-in", Icons.Filled.VpnKey) { scope.launch { fillFromManager(quiet = false) } })
+                        if (onCancel != null) add(UiAction("Cancel", onClick = onCancel))
+                        add(
+                            UiAction(
+                                label = when {
+                                    updateChecking -> "Checking…"
+                                    updateAvailableUrl != null -> "Update available"
+                                    else -> "Check for updates"
+                                },
+                                icon = if (updateAvailableUrl != null) Icons.AutoMirrored.Filled.OpenInNew else Icons.Filled.SystemUpdate,
+                                enabled = !updateChecking,
+                                pending = updateChecking,
+                                quiet = true,
+                            ) {
                                 val url = updateAvailableUrl
                                 if (url != null) openUrl(context, url) else onCheckForUpdates()
                             },
-                            icon = if (updateAvailableUrl != null) Icons.AutoMirrored.Filled.OpenInNew else Icons.Filled.SystemUpdate,
-                            enabled = !updateChecking,
-                            pending = updateChecking,
-                            contentColor = scheme.onSurfaceVariant,
                         )
-                    }
+                    })
                 }
                 if (wide) {
                     // A large display: the app on the left, the sign-in on the right, side by side and centred.
