@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Box
 import dev.chrisbanes.haze.HazePerformanceMode
@@ -229,6 +230,25 @@ private val GlassSheen = Brush.linearGradient(
 
 internal fun glassSheenBrush(): Brush = GlassSheen
 
+/**
+ * The sheen laid over [veil] as one gradient: white at the sheen's alpha composited over the veil at each of its stops ("over":
+ * a = as + av(1 - as)), so one fill draws what the veil then the sheen drew.
+ */
+internal fun veilWithSheen(veil: Color): Brush {
+    fun over(sheenAlpha: Float): Color {
+        val av = veil.alpha
+        val a = sheenAlpha + av * (1f - sheenAlpha)
+        if (a <= 0f) return Color.Transparent
+        fun ch(v: Float) = (sheenAlpha * 1f + v * av * (1f - sheenAlpha)) / a
+        return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a)
+    }
+    return Brush.linearGradient(
+        0f to over(com.bloo.uicommon.BlooGlass.SheenStart),
+        0.45f to over(com.bloo.uicommon.BlooGlass.SheenMiddle),
+        1f to over(com.bloo.uicommon.BlooGlass.SheenEnd),
+    )
+}
+
 /** The shared glass sheen; see [glassSheenBrush]. */
 internal fun Modifier.glassSheen(): Modifier = this.background(glassSheenBrush())
 
@@ -245,12 +265,9 @@ internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
     if (haze != null && blurCapable()) {
         // No backdrop blur under a card: the aurora behind is already smooth, so a 20dp blur looks identical at full cost.
         // The veil over it is the frosted look; veil and sheen are plain draws and stay on while moving.
-        Box(
-            Modifier
-                .matchParentSize()
-                .then(if (ultra) Modifier else Modifier.background(tint.copy(alpha = GlassCardTintAlpha)))
-                .glassSheen(),
-        )
+        // Veil and sheen as ONE fill (the sheen blended over the veil at each stop): a card painted its whole area twice every frame.
+        val veilAndSheen = remember(tint, ultra) { if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = GlassCardTintAlpha)) }
+        Box(Modifier.matchParentSize().background(veilAndSheen))
     } else {
         Box(
             Modifier.matchParentSize()

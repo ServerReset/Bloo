@@ -126,12 +126,9 @@ internal fun GlassSurface(
                     ),
             )
         }
-        // The tint and sheen, on top of the blur.
-        Box(
-            Modifier.matchParentSize().clip(shape)
-                .background(tint)
-                .glassSheen(),
-        )
+        // The tint and sheen, on top of the blur, as one fill (see veilWithSheen).
+        val tintAndSheen = remember(tint) { veilWithSheen(tint) }
+        Box(Modifier.matchParentSize().clip(shape).background(tintAndSheen))
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
         }
