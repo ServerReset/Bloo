@@ -41,7 +41,8 @@ fun blooFontFamily(choice: FontChoice): FontFamily = when (choice) {
  */
 /**
  * The app's typography for a choice of font, shared by the phone and the watch so both set text the same way. With [classicHeadings],
- * headings and titles take the classical serif; body text keeps the chosen font.
+ * the classical serif is a centerpiece, not a texture: only the two largest display steps take it (the hero's charge figure, the
+ * wordmark), bold and big. Everything else, numbers in panels, headlines and titles included, keeps the chosen font.
  */
 fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typography {
     val family = blooFontFamily(choice)
@@ -64,11 +65,12 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
     return base.copy(
         displayLarge = base.displayLarge.heading(FontWeight.Black),
         displayMedium = base.displayMedium.heading(FontWeight.Black),
-        displaySmall = base.displaySmall.heading(FontWeight.ExtraBold),
-        headlineLarge = base.headlineLarge.heading(FontWeight.ExtraBold),
-        headlineMedium = base.headlineMedium.heading(FontWeight.Bold),
-        headlineSmall = base.headlineSmall.heading(FontWeight.Bold),
-        titleLarge = base.titleLarge.bigger(1.0f, FontWeight.SemiBold).heading(),
+        // The serif was everywhere a heading was (climate temperatures, card titles, readouts) and lost its weight as a showcase.
+        displaySmall = base.displaySmall.bigger(1.0f, FontWeight.ExtraBold),
+        headlineLarge = base.headlineLarge.bigger(1.0f, FontWeight.ExtraBold),
+        headlineMedium = base.headlineMedium.bigger(1.0f, FontWeight.Bold),
+        headlineSmall = base.headlineSmall.bigger(1.0f, FontWeight.Bold),
+        titleLarge = base.titleLarge.bigger(1.0f, FontWeight.SemiBold),
         titleMedium = base.titleMedium.bigger(1.06f, FontWeight.SemiBold),
         titleSmall = base.titleSmall.bigger(1.08f, FontWeight.SemiBold),
         bodyLarge = base.bodyLarge.bigger(1.06f, FontWeight.Medium),
