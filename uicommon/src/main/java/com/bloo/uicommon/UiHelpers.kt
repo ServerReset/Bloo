@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 @Composable
 fun <T> lowPowerAwareSpring(dampingRatio: Float, stiffness: Float) =
     if (!LocalPowerPolicy.current.bouncySprings) {
-        tween<T>(durationMillis = 140, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+        tween<T>(durationMillis = MotionFast, easing = androidx.compose.animation.core.FastOutSlowInEasing)
     } else {
         spring<T>(dampingRatio = dampingRatio, stiffness = stiffness)
     }

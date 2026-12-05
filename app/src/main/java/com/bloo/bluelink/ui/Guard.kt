@@ -120,7 +120,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
         LaunchedEffect(Unit) {
             if (!reduce) enter.forEachIndexed { i, a ->
                 launch {
-                    kotlinx.coroutines.delay(i * LOCK_STAGGER_MS)
+                    kotlinx.coroutines.delay(i * com.bloo.uicommon.MotionLockStagger)
                     a.animateTo(1f, com.bloo.uicommon.bounceSpring())
                 }
             }
@@ -148,7 +148,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             // The button breathes a ring of its own colour while it waits to be pressed.
             val pulse = if (reduce) null else androidx.compose.animation.core.rememberInfiniteTransition(label = "unlockPulse").animateFloat(
                 initialValue = 0f, targetValue = 1f,
-                animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1800)),
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(com.bloo.uicommon.MotionUnlockPulse)),
                 label = "unlockPulseT",
             )
             val ring = MaterialTheme.colorScheme.primary
@@ -190,6 +190,3 @@ internal fun AppViewModel.promptBiometricUnlock(context: android.content.Context
         )
     }
 }
-
-/** The lock screen's parts arrive this far apart (ms): the logo, the line under it, the button. */
-private const val LOCK_STAGGER_MS = 110L

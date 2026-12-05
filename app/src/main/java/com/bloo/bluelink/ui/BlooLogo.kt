@@ -44,7 +44,7 @@ internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, alive: Bo
     val breath = if (still) null else rememberInfiniteTransition(label = "logoBreath").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(LOGO_BREATH_MS, easing = LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(com.bloo.uicommon.MotionLogoBreath, easing = LinearEasing), RepeatMode.Reverse),
         label = "logoBreathT",
     )
     Box(
@@ -81,6 +81,3 @@ internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, alive: Bo
         }
     }
 }
-
-/** One slow breath in and out of the logo, in ms (each way). */
-private const val LOGO_BREATH_MS = 2600

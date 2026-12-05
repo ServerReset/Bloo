@@ -57,7 +57,7 @@ fun WiggleText(text: String, style: TextStyle, reduceMotion: Boolean, modifier: 
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(620, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(MotionWiggle, easing = LinearEasing), RepeatMode.Restart),
         label = "wigglePhase",
     )
     // Peak bounce in px, proportional to the font size.

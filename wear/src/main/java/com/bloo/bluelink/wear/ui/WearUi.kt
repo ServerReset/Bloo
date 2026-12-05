@@ -140,7 +140,7 @@ fun WearPebble(title: String, icon: ImageVector, modifier: Modifier = Modifier, 
 @Composable
 internal fun WearCascade(content: @Composable () -> Unit) {
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { progress.animateTo(1f, tween(durationMillis = 520, easing = LinearEasing)) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(durationMillis = com.bloo.uicommon.MotionWatchProgress, easing = LinearEasing)) }
     val cascade = remember { newCascade(progress = { progress.value }, closing = { false }) }
     CompositionLocalProvider(LocalCascade provides cascade) { content() }
 }

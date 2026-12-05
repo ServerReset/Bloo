@@ -39,11 +39,11 @@ internal fun StaggeredRevealColumn(
             if (targetState == EnterExitState.Visible) {
                 // Content enters AFTER the container: a short delay so the card opens first and the
                 // rows cascade into the space it just made, rather than racing it open.
-                tween(durationMillis = 360, delayMillis = 150, easing = LinearEasing)
+                tween(durationMillis = com.bloo.uicommon.MotionRevealIn, delayMillis = com.bloo.uicommon.MotionRevealDelay, easing = LinearEasing)
             } else {
                 // Content exits BEFORE the container: a shorter burst with no delay, so every row is
                 // gone a beat before the card finishes shrinking rather than leaving with it.
-                tween(durationMillis = 220, easing = LinearEasing)
+                tween(durationMillis = com.bloo.uicommon.MotionRevealOut, easing = LinearEasing)
             }
         },
     ) { state -> if (state == EnterExitState.Visible) 1f else 0f }

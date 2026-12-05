@@ -144,7 +144,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
     var swipeFinish by remember { mutableStateOf(false) }
     val exit by androidx.compose.animation.core.animateFloatAsState(
         if (leaving) 1f else 0f,
-        androidx.compose.animation.core.tween(650, delayMillis = 350),
+        androidx.compose.animation.core.tween(com.bloo.uicommon.MotionOnboardIn, delayMillis = com.bloo.uicommon.MotionOnboardDelay),
         label = "deckExit",
     )
     // The finish runs off a plain delay rather than the animation's end callback, so it fires even

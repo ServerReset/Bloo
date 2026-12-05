@@ -91,13 +91,13 @@ fun rememberSpinAngle(spinning: Boolean): Animatable<Float, AnimationVector1D> {
     val angle = androidx.compose.runtime.remember { Animatable(0f) }
     LaunchedEffect(spinning) {
         if (spinning) {
-            angle.animateTo(angle.value + 360f, androidx.compose.animation.core.tween(850, easing = FastOutLinearInEasing))
+            angle.animateTo(angle.value + 360f, androidx.compose.animation.core.tween(MotionSpinStart, easing = FastOutLinearInEasing))
             while (true) {
-                angle.animateTo(angle.value + 360f, androidx.compose.animation.core.tween(600, easing = LinearEasing))
+                angle.animateTo(angle.value + 360f, androidx.compose.animation.core.tween(MotionSpin, easing = LinearEasing))
             }
         } else if (angle.value != 0f) {
             val target = kotlin.math.ceil(angle.value / 360f) * 360f
-            angle.animateTo(target, androidx.compose.animation.core.tween(700, easing = LinearOutSlowInEasing))
+            angle.animateTo(target, androidx.compose.animation.core.tween(MotionSpinSettle, easing = LinearOutSlowInEasing))
             angle.snapTo(0f)
         }
     }

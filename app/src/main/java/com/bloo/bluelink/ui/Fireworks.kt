@@ -52,7 +52,7 @@ internal fun FireworksOverlay(modifier: Modifier = Modifier, bursts: Int = 7) {
         }
     }
     val t = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { t.animateTo(1f, tween(2600)) }
+    LaunchedEffect(Unit) { t.animateTo(1f, tween(com.bloo.uicommon.MotionFireworks)) }
     Canvas(modifier) {
         burstList.forEach { b ->
             val local = ((t.value - b.start) / b.life)

@@ -189,7 +189,7 @@ val plainRise = LocalReduceMotion.current || LocalPowerLean.current
 val searchRiseSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (plainRise) {
     androidx.compose.animation.core.tween(com.bloo.uicommon.MotionPlain)
 } else {
-    androidx.compose.animation.core.tween(durationMillis = 480, easing = androidx.compose.animation.core.CubicBezierEasing(0.32f, 0f, 0.2f, 1f))
+    androidx.compose.animation.core.tween(durationMillis = com.bloo.uicommon.MotionScreenSwitch, easing = androidx.compose.animation.core.CubicBezierEasing(0.32f, 0f, 0.2f, 1f))
 }
 LaunchedEffect(searchHidden) {
     // A lock hides the bar at once, under the blur. Everything else animates it.

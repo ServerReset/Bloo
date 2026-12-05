@@ -155,7 +155,7 @@ internal fun AuroraBackground(
                             launch { follow.animateTo(p, bounceSpring(stiffness = Spring.StiffnessLow)) }
                         }
                     } else {
-                        energy.animateTo(0f, tween(1100))
+                        energy.animateTo(0f, tween(com.bloo.uicommon.MotionGlowFade))
                     }
                 }
             }

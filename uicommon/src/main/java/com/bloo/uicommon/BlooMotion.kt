@@ -98,3 +98,23 @@ const val MotionValueIn = 200  // a changed value arriving
 const val MotionIntro = 260    // a list row's first entrance
 const val MotionMedium = 320   // panels, cards, colour sweeps
 const val MotionLong = 400     // large or emphasised moves
+
+// ---- Effects: each one-off animation's own timing, named here so every motion in the app is set in this file (ms) ----
+const val MotionScreenSwitch = 480   // one whole screen giving way to another
+const val MotionRevealIn = 360       // a card's content arriving as it opens, after MotionRevealDelay
+const val MotionRevealDelay = 150
+const val MotionRevealOut = 220      // and leaving as it closes
+const val MotionAmbientFade = 500    // the ambient backdrop fading in or out
+const val MotionOnboardIn = 650      // an onboarding page arriving, after MotionOnboardDelay
+const val MotionOnboardDelay = 350
+const val MotionLogoBreath = 2600    // one slow breath of the logo (each way)
+const val MotionUnlockPulse = 1800   // one ring of the lock screen's unlock button
+const val MotionBloom = 900          // the update hero's bloom
+const val MotionGlowFade = 1100      // the aurora's touch glow fading after the finger lifts
+const val MotionFireworks = 2600     // the celebration
+const val MotionSpinStart = 850      // a refresh glyph's first turn, winding up
+const val MotionSpin = 600           // each turn while it keeps going
+const val MotionSpinSettle = 700     // the last turn, coming to rest
+const val MotionWiggle = 620         // one wiggle of a waiting label
+const val MotionWatchProgress = 520  // the watch's progress ring filling
+const val MotionLockStagger = 110L   // the lock screen's parts arriving one after another

@@ -26,7 +26,7 @@ internal fun LoadingScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { visible = true }
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(500, easing = FastOutSlowInEasing),
+        animationSpec = tween(com.bloo.uicommon.MotionAmbientFade, easing = FastOutSlowInEasing),
         label = "loadingWordmarkFade",
     )
     Box(modifier.fillMaxSize()) {
