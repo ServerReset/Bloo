@@ -68,8 +68,8 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     // Read in the layer, not here: the pick's bounce then redraws the card without recomposing it every frame.
     val lift = animateFloatAsState(if (selected) 1f else 0.94f, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
     Column(
-        Modifier.width(150.dp).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(22.dp))
-            .border(BorderStroke(2.dp, ring), RoundedCornerShape(22.dp))
+        Modifier.width(150.dp).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
+            .border(BorderStroke(2.dp, ring), RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
             .background(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {

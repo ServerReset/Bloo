@@ -56,7 +56,7 @@ import dev.chrisbanes.haze.HazeState
  */
 
 /** The pill every search result is drawn in: rounded enough to read as a pill, with room for a control inside. */
-internal val SearchPillShape = RoundedCornerShape(30.dp)
+internal val SearchPillShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchPill)
 
 /** One glass pill. The page behind search is already frosted, so a pill is a near-solid glass with an edge and a shadow, not a second refraction. */
 @Composable
@@ -238,7 +238,7 @@ internal fun LiftedPiece(
     val tilt = ((key.hashCode() and 7) - 3) * 0.4f
     val blurred = hazeState != null && canBlurBackdrops()
     GlassSurface(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchResult),
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {

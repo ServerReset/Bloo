@@ -98,8 +98,8 @@ fun MorphSegmented(
     val currentOnSelect by rememberUpdatedState(onSelect)
     val currentOnTick by rememberUpdatedState(onTick)
     val currentOptions by rememberUpdatedState(options)
-    val trackShape = RoundedCornerShape(16.dp)
-    val segmentShape = RoundedCornerShape(12.dp)
+    val trackShape = RoundedCornerShape(BlooShape.SegmentTrack)
+    val segmentShape = RoundedCornerShape(BlooShape.Segment)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     // The segment the finger is over mid-drag, or the committed one; -1 when none should light up.

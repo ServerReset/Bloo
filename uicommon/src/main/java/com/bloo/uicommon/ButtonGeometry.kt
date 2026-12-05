@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
  */
 
 /** The standard text-field corner, shared by every input in both apps. */
-val FieldShape: RoundedCornerShape = RoundedCornerShape(18.dp)
+val FieldShape: RoundedCornerShape = RoundedCornerShape(BlooShape.Field)
 
 /** The shared inner (seam) corner: a soft nub at rest that opens toward the morphed radius as
  *  the segment is pressed. Stated in Dp, so it is the same physical corner at any row height. */

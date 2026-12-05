@@ -148,7 +148,7 @@ internal fun MapBarCard(
                                 model = rememberPhotoModel(item.photo),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(width = 48.dp, height = 36.dp).clip(RoundedCornerShape(10.dp)),
+                                modifier = Modifier.size(width = 48.dp, height = 36.dp).clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.Thumbnail)),
                             )
                         } else {
                             com.bloo.uicommon.BlooIcon(AppIcons.DirectionsCar, size = com.bloo.uicommon.IconSize.Feature)
@@ -167,7 +167,7 @@ internal fun MapBarCard(
                     Box(
                         Modifier
                             .size(width = 24.dp, height = 4.dp)
-                            .background(LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Handle), RoundedCornerShape(2.dp)),
+                            .background(LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Handle), RoundedCornerShape(com.bloo.uicommon.BlooShape.Handle)),
                     )
                 }
                 // The charge and the range at the end: they fade and slide in from the end, as the car's side does from the start.

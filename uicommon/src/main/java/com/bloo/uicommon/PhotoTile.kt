@@ -39,7 +39,7 @@ fun PhotoTile(
     glyphSize: Dp = 18.dp,
     photo: @Composable (Modifier) -> Unit,
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(BlooShape.Photo)
     Box(
         modifier
             .size(size)
