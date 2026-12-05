@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.brand
 import android.content.Context
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +41,9 @@ private const val NEARBY_RADIUS_KM = 25
 
 /** How often a charge in progress is read, while the list is open. */
 private const val STATUS_EVERY_MS = 30_000L
+
+/** The longest wait between status checks after repeated failures. */
+private const val STATUS_MAX_WAIT_MS = 300_000L
 
 /** A paid charge started from the app, kept so it can still be stopped after the list closes. */
 internal data class ActiveCharge(val paymentId: String, val poiId: String, val stationName: String)
@@ -198,12 +202,18 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
     var note by remember(charge.paymentId) { mutableStateOf<String?>(null) }
     var stopping by remember(charge.paymentId) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(charge.paymentId) {
-        while (true) {
-            suspendRunCatching { vm.canadaRepo(v.brand).chargeStatus(v, charge.paymentId) }
-                .onSuccess { status = it }
-                .onFailure { note = it.message }
-            delay(STATUS_EVERY_MS)
+    // Only while on screen: a backgrounded app keeps its composition, and the poll would keep asking the network. Each failure in a row
+    // doubles the wait (to at most STATUS_MAX_WAIT_MS), and a success goes back to the normal pace.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(charge.paymentId, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            var wait = STATUS_EVERY_MS
+            while (true) {
+                suspendRunCatching { vm.canadaRepo(v.brand).chargeStatus(v, charge.paymentId) }
+                    .onSuccess { status = it; wait = STATUS_EVERY_MS }
+                    .onFailure { note = it.message; wait = (wait * 2).coerceAtMost(STATUS_MAX_WAIT_MS) }
+                delay(wait)
+            }
         }
     }
     Column(
