@@ -85,7 +85,7 @@ fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
 }
 
 /** The small blur an inert control wears: enough to read as "off", not enough to be unreadable. */
-private val InertBlurRadius = 1.2.dp
+private val InertBlurRadius = BlooGlass.InertBlur
 
 /** A uniform blur of [radiusPx] that fades to nothing at the layer's edge, shared by every focus/frost effect. */
 fun softBlur(radiusPx: Float): androidx.compose.ui.graphics.RenderEffect =

@@ -62,7 +62,7 @@ internal fun LockBlurLayer(locked: Boolean, content: @Composable () -> Unit) {
     }
 }
 
-private const val LOCK_BLUR_DP = 22f
+private const val LOCK_BLUR_DP = com.bloo.uicommon.BlooGlass.LockBlurDp
 
 @Composable
 internal fun LockAlphaOverlay(locked: Boolean, vm: AppViewModel, opaqueBackdrop: Boolean = false) {

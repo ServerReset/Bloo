@@ -53,7 +53,7 @@ fun secondaryTextShadow(): Shadow {
 }
 
 /** A decently strong halo, in device px (text shadows are not density-scaled). */
-internal const val SecondaryHaloBlurPx = 9f
+internal const val SecondaryHaloBlurPx = BlooGlass.TextHaloBlurPx
 
 /** The PRIMARY role as text: what a line says, in the full text colour. */
 @Composable

@@ -26,7 +26,7 @@ import dev.chrisbanes.haze.blur.hazeBlur
  */
 
 /** How soft the watch's floating glass is: a small kernel, since the round display is small. */
-private val WearBlurRadius = 10.dp
+private val WearBlurRadius = com.bloo.uicommon.BlooGlass.WatchBlur
 
 /** Blurs whatever [backdrop] has drawn under this element. */
 internal fun Modifier.wearBlur(backdrop: HazeState): Modifier = this.hazeBlur(

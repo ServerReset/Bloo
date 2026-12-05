@@ -77,8 +77,8 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
     // The real widget's photo is sharper than it was (see WidgetPhoto), so the preview blurs only a little.
     val blurRadius = when (choice.blur) {
         WidgetPhoto.BLUR_LIGHT -> 0.dp
-        WidgetPhoto.BLUR_STRONG -> 8.dp
-        else -> 2.dp
+        WidgetPhoto.BLUR_STRONG -> com.bloo.uicommon.BlooGlass.WidgetPhotoBlurStrong
+        else -> com.bloo.uicommon.BlooGlass.WidgetPhotoBlurSoft
     }
     val levelColor = if (choice.levelTint) {
         Color(BlooColors.levelColor(car?.percent ?: 80, car?.charging == true, 0xFF888888.toInt()))

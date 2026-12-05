@@ -94,6 +94,26 @@ object BlooGlass {
     val BlurRadius = androidx.compose.ui.unit.Dp(20f)
     val CardBlurRadius = androidx.compose.ui.unit.Dp(22f)
 
+    /** The soft blur on content scrolling out under the screen's edge: a horizontal strip's, and a page's rows near top or bottom. */
+    val EdgeBlurStrip = androidx.compose.ui.unit.Dp(3f)
+    val EdgeBlurRows = androidx.compose.ui.unit.Dp(4f)
+    /** How far before the edge a row starts to fade and soften. */
+    val EdgeFadeRows = androidx.compose.ui.unit.Dp(48f)
+
+    /** The app behind the lock screen, blurred (dp). */
+    const val LockBlurDp = 22f
+
+    /** The faint frost over a control that cannot be pressed yet, and the watch backdrop's blur. */
+    val InertBlur = androidx.compose.ui.unit.Dp(1.2f)
+    val WatchBlur = androidx.compose.ui.unit.Dp(10f)
+
+    /** The halo behind secondary text on glass, in px. */
+    const val TextHaloBlurPx = 9f
+
+    /** The widget preview's photo blur for the "soft" and "strong" choices (the light choice is sharp). */
+    val WidgetPhotoBlurSoft = androidx.compose.ui.unit.Dp(2f)
+    val WidgetPhotoBlurStrong = androidx.compose.ui.unit.Dp(8f)
+
     /** The tint a glass card keeps over the page: enough to read text on, little enough to look frosted. */
     const val CardVeil = 0.34f
 

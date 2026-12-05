@@ -36,7 +36,7 @@ internal fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.c
     var w by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val fadePx = with(density) { ScrollEdgeFade.toPx() }
-    val maxBlurPx = with(density) { 3.dp.toPx() }
+    val maxBlurPx = with(density) { com.bloo.uicommon.BlooGlass.EdgeBlurStrip.toPx() }
     return this
         .onPlaced { x = it.positionInParent().x; w = it.size.width.toFloat() }
         .graphicsLayer {
@@ -88,8 +88,8 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
     var y by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var h by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val fadePx = with(density) { 48.dp.toPx() }
-    val maxBlurPx = with(density) { 4.dp.toPx() }
+    val fadePx = with(density) { com.bloo.uicommon.BlooGlass.EdgeFadeRows.toPx() }
+    val maxBlurPx = with(density) { com.bloo.uicommon.BlooGlass.EdgeBlurRows.toPx() }
     val screenH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
     // The device's capability here; the pause while the garage moves is read in the layer, so a swipe does not recompose every row.
     val blurOk = blurCapable() && !com.bloo.uicommon.PerfOverrides.noEdgeBlur
