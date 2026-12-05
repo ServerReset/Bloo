@@ -53,7 +53,8 @@ internal object LogRedactor {
     private val COORD_FIELD = Regex("(?i)\\b(lat|lon|lng|latitude|longitude)(\\s*[=:]\\s*)-?\\d{1,3}\\.\\d+")
     private val BEARER = Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+")
     private val JWT = Regex("\\beyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)?")
-    private val LONG_SECRET = Regex("\\b[A-Za-z0-9_-]{40,}\\b")
+    // Not an R8 map id ("r8-map-id-…"): that is the build's own identifier, and hiding it hid which class a stall was in.
+    private val LONG_SECRET = Regex("(?<!r8-map-id-)\\b[A-Za-z0-9_-]{40,}\\b")
 
     /** [text] with [terms] replaced by their labels and every VIN, email, place, token and long secret masked. */
     fun redact(text: String, terms: Map<String, String> = emptyMap()): String {

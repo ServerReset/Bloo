@@ -49,10 +49,9 @@ internal fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f): Modif
         compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         // No fade: every column shares the offset, so a fade would dim the whole screen mid-swipe.
         // No 3D tilt: a perspective rotation re-walks the page subtree each frame and knocks shadows off their fast path.
+        // No scale either: a page whose scale changes every frame has every glyph and every blurred layer on it re-rasterised at the
+        // new size on every frame of the swipe, instead of reused. The drop alone reads as the page giving way.
         translationY = away * 12.dp.toPx() * strength
-        val scale = 1f - 0.09f * strength * away
-        scaleX = scale
-        scaleY = scale
     }
 }
 
