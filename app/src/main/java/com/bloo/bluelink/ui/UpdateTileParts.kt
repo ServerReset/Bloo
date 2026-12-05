@@ -204,9 +204,9 @@ internal fun UpdateStatusLine(
             when (kind) {
                 "installing" -> RevealText("Installing silently via Shizuku…", style = textStyle)
                 "downloading" -> RevealText("Downloading", style = textStyle)
-                "ready_seamless" -> RevealText("Downloaded · installs silently via Shizuku", style = textStyle)
+                "ready_seamless" -> RevealText("Downloaded · installs via Shizuku", style = textStyle)
                 "ready" -> RevealText("Downloaded · tap Install", style = textStyle)
-                "seamless" -> RevealText("Installs silently via Shizuku, no prompts", style = textStyle)
+                "seamless" -> RevealText("Installs via Shizuku, no prompts", style = textStyle)
                 // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
                 else -> RevealText(if (showDelta) deltaLabel else "Ready to download", style = textStyle)
             }

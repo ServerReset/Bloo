@@ -190,7 +190,7 @@ private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
             if (available) {
                 ToggleRow("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
             } else {
-                BodySmallText("Update without Android's installer. No root.")
+                BodySmallText("Skips Android's installer. No root.")
                 MorphTextButton(
                     "Get Shizuku",
                     onClick = { openUrl(context, "https://shizuku.rikka.app/") },
@@ -212,7 +212,7 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
         icon = if (available) Icons.Filled.SystemUpdate else AppIcons.CheckCircle,
         tint = if (available) scheme.primary else scheme.onSurfaceVariant,
         title = if (available) "Ready in Google Play" else "Up to date on Google Play",
-        subtitle = "Google Play installs updates for this copy.",
+        subtitle = "Google Play handles updates.",
         hazeState = hazeState,
     )
     PopVisible(visible = available && primaryInBody, sizeAnimated = true) {
