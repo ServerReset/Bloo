@@ -18,14 +18,14 @@ internal fun AiCardContent(state: UiState, vm: AppViewModel) {
         ToggleRow(
             "On-device AI (Gemini Nano)",
             state.aiEnabled,
-            description = "adds the AI summary pebble and lets you ask the search box plain questions. It all runs privately on your device.",
+            description = "adds an AI summary and plain-language search. Runs privately on your device.",
         ) { vm.setAiEnabled(it) }
         // Only once the AI is on: the automatic run is an option OF it, and off until chosen.
         PopVisible(visible = state.aiEnabled) {
             ToggleRow(
                 "Summarize when I open the app",
                 state.aiAutoSummarize,
-                description = "writes a fresh status summary for each car whenever the app opens or refreshes.",
+                description = "writes a fresh summary for each car when the app opens or refreshes.",
             ) { vm.setAiAutoSummarize(it) }
         }
     }
