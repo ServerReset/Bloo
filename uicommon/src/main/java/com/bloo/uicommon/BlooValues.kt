@@ -493,6 +493,68 @@ enum class BadgeSize(val disc: Dp, val glyph: Dp) {
 }
 
 // ======================================================================================================================
+// Sizes: controls (every button, field and icon button builds from these)
+// ======================================================================================================================
+
+/** The gap between a button's glyph and its label. */
+val ButtonIconGap = 8.dp
+
+/** Every button in the app is this tall, so a row of them lines up whatever it contains. */
+val ButtonTargetHeight = 56.dp
+
+/** The glyph beside a label. One size for push buttons, chips and icon buttons alike. */
+val ButtonIconSize = 18.dp
+
+/** The glyph in a label-less button (the expand chevron); larger because the icon IS the button. */
+val ButtonIconOnlySize = 24.dp
+
+/**
+ * A lone button never grows wider than this, even pressed to fill its row: wider reads as a slab.
+ */
+val MaxSingleButtonWidth = 480.dp
+
+/**
+ * The smallest standalone glyph control, in both axes, so it reads as a circle. A clustered button's
+ * floor is the cluster's height instead (see ButtonCluster).
+ */
+val IconButtonMinWidth = 48.dp
+
+/** The standard text-field corner, shared by every input in both apps. */
+val FieldShape: RoundedCornerShape = RoundedCornerShape(BlooShape.Field)
+
+/** The seam between the halves of a split pill: a soft nub at rest, opening to the morphed corner as it is pressed. */
+val SeamCornerIdle = 10.dp
+val SeamCornerMorphed = 16.dp
+
+/** The app's shared control and bar sizes (the phone's tokens read these). */
+object BlooSize {
+    /** A collapsed pebble and the lock button: one height, so they line up. */
+    val Control = 84.dp
+    /** The bottom chrome: the search element, every toast that grows out of it, and the settings tab. */
+    val ChromeBar = 62.dp
+    /** The charge bar, and the gap either side of each of its segments. */
+    val ChargeBar = 18.dp
+    val ChargeSegmentGap = 5.dp
+    /** The gap under the hero's collapsed readout, the inset a pebble's content sits at, and a page's side gutter. */
+    val HeroReadoutBottom = 14.dp
+    val PebbleInset = 12.dp
+    val ScreenGutter = 12.dp
+    /** The seam between the two halves of a split button. */
+    val SplitSeam = 3.dp
+    /** The corner steps every other shape uses: inline targets, chips, buttons and most cards, modal dialogs. */
+    val CornerTiny = 8.dp
+    val CornerSmall = 12.dp
+    val CornerStandard = 16.dp
+    val CornerDialog = 28.dp
+    /** Material's own shape slots (extra small is a cut corner, for the intentional contrast of mixed geometry). */
+    val MaterialExtraSmallCut = 6.dp
+    val MaterialSmall = 16.dp
+    val MaterialMedium = 24.dp
+    val MaterialLarge = 32.dp
+    val MaterialExtraLarge = 40.dp
+}
+
+// ======================================================================================================================
 // Colour: the theme palettes (the base colours shared with the widget and notifications are BlooColors, in :shared)
 // ======================================================================================================================
 

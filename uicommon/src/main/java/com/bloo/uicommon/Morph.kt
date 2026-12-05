@@ -269,20 +269,11 @@ fun MorphActionButton(
 
 /** Every button in the app is this tall, so a row of them lines up whatever it contains. */
 
-/**
- * A lone button never grows wider than this, even pressed to fill its row: wider reads as a slab.
- */
-val MaxSingleButtonWidth = 480.dp
 
 /** The glyph beside a label. One size for push buttons, chips and icon buttons alike. */
 
 /** The glyph in a label-less button (the expand chevron); larger because the icon IS the button. */
 
-/**
- * The smallest standalone glyph control, in both axes, so it reads as a circle. A clustered button's
- * floor is the cluster's height instead (see ButtonCluster).
- */
-val IconButtonMinWidth = 48.dp
 
 /** The standard horizontal padding inside a labelled button, and inside a chip or list button. */
 

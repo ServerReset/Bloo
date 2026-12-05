@@ -122,8 +122,6 @@ private fun MorphButtonGlyph(icon: ImageVector, pending: Boolean, iconSize: Dp, 
     }
 }
 
-/** The gap between a button's glyph and its label. */
-val ButtonIconGap = 8.dp
 
 /**
  * A button's glyph and label as one layout that drops the label when it lacks room. maxIntrinsicWidth
@@ -224,14 +222,8 @@ fun MorphButtonLabel(
 
 // --- Pebble (expandable, reorderable section) -----------------------------
 
-/** Every button in the app is this tall, so a row of them lines up whatever it contains. */
-val ButtonTargetHeight = 56.dp
 
-/** The glyph beside a label. One size for push buttons, chips and icon buttons alike. */
-val ButtonIconSize = 18.dp
 
-/** The glyph in a label-less button (the expand chevron); larger because the icon IS the button. */
-val ButtonIconOnlySize = 24.dp
 
 /** The one label style every button uses. */
 val ButtonLabelStyle: TextStyle
