@@ -85,7 +85,7 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
         val outline = shape.createOutline(size, layoutDirection, this)
         val line = com.bloo.uicommon.BlooGlass.LiquidLineDp.dp.toPx()
         val stops = if (dark) com.bloo.uicommon.BlooGlass.LiquidRimDark else com.bloo.uicommon.BlooGlass.LiquidRimLight
-        val rim = Brush.linearGradient(
+        val rim: Brush = if (!dark) androidx.compose.ui.graphics.SolidColor(edge.copy(alpha = com.bloo.uicommon.BlooGlass.LiquidRimLightEven)) else Brush.linearGradient(
             0f to highlight.copy(alpha = stops[0]),
             0.38f to edge.copy(alpha = stops[1]),
             0.62f to edge.copy(alpha = stops[2]),

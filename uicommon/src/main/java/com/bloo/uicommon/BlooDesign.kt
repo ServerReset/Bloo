@@ -111,6 +111,12 @@ object BlooGlass {
     val LiquidRimDark = floatArrayOf(0.62f, 0.22f, 0.14f, 0.28f)
     val LiquidRimLight = floatArrayOf(0.9f, 0.20f, 0.16f, 0.55f)
 
+    /**
+     * The light theme's rim, one even hairline: the gradient's white ends vanish on pale glass and left only its middle, which read as a
+     * stray line floating on each long edge.
+     */
+    const val LiquidRimLightEven = 0.16f
+
     /** The glow along a card's top lip, and how far down it reaches (dp). */
     const val LipDark = 0.14f
     const val LipLight = 0.35f
