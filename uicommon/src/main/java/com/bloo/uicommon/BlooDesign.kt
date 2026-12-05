@@ -202,3 +202,12 @@ object BlooRefraction {
     const val ChromaMultiplier = 1.1f
     const val Contrast = 0.04f
 }
+
+/**
+ * Corners, nested concentric: an open card's corner, and one step less for every surface inside it (a panel, a tile, a notice), so an
+ * inner corner never bulges against the card around it.
+ */
+object BlooShape {
+    val CardCorner = androidx.compose.ui.unit.Dp(20f)
+    val InnerCorner = androidx.compose.ui.unit.Dp(14f)
+}

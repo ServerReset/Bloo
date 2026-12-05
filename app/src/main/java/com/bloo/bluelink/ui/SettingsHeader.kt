@@ -154,7 +154,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
     Surface(
         modifier = Modifier.fillMaxWidth().semantics { heading() },
         // The garage hero's own corner, so Settings' hero matches the car's.
-        shape = PanelShape,
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         // The same inset as the cards below it, so their icons and buttons line up down the page.

@@ -34,7 +34,7 @@ fun StatTiles(tiles: List<StatTile>, modifier: Modifier = Modifier) {
                 line.forEach { tile ->
                     Column(
                         Modifier.weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(BlooShape.InnerCorner))
                             .background(
                                 if (tile.alert) scheme.errorContainer.copy(alpha = BlooAlpha.Panel)
                                 else scheme.surfaceContainerHighest.copy(alpha = BlooAlpha.Wash),

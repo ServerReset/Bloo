@@ -52,7 +52,7 @@ internal val PebbleHeaderHeight = ControlHeight
 
 /** A collapsed pebble's corner: half its height, so it is a true pill. */
 internal val PebbleCornerCollapsed = ControlHeight / 2
-internal val PebbleCornerExpanded = 20.dp
+internal val PebbleCornerExpanded = com.bloo.uicommon.BlooShape.CardCorner
 
 /** The charge bar's height, shared by every surface that draws it. */
 internal val ChargeBarHeight = 18.dp
@@ -100,7 +100,8 @@ internal val SplitSeam = 3.dp
 internal val TinyShape = RoundedCornerShape(8.dp)    // Inline tap targets, swatches
 internal val SmallShape = RoundedCornerShape(12.dp)   // Smaller components, chips
 internal val StandardShape = RoundedCornerShape(16.dp) // Buttons, most cards
-internal val PanelShape = RoundedCornerShape(PebbleCornerExpanded) // A tinted panel inside a card: the open card's own corner
+internal val CardShape = RoundedCornerShape(PebbleCornerExpanded)   // An open card itself
+internal val PanelShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.InnerCorner) // Anything inside a card: concentric with it
 internal val ExtraLargeShape = RoundedCornerShape(28.dp) // Modal dialogs
 
 // ---- Icons ----------------------------------------------------------------------

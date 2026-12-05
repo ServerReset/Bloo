@@ -54,7 +54,7 @@ internal fun Modifier.outlinedPanel(padding: Dp = 12.dp): Modifier =
 @Composable
 internal fun Modifier.tintedPanel(
     color: androidx.compose.ui.graphics.Color,
-    shape: androidx.compose.ui.graphics.Shape = StandardShape,
+    shape: androidx.compose.ui.graphics.Shape = PanelShape,
     padding: PaddingValues = PaddingValues(GapSection),
 ): Modifier = this.fillMaxWidth().clip(shape).background(color).padding(padding)
 
@@ -89,7 +89,7 @@ internal fun panelColor(tone: PanelTone): androidx.compose.ui.graphics.Color {
 @Composable
 internal fun Modifier.tonePanel(
     tone: PanelTone,
-    shape: androidx.compose.ui.graphics.Shape = StandardShape,
+    shape: androidx.compose.ui.graphics.Shape = PanelShape,
     padding: PaddingValues = PaddingValues(GapSection),
 ): Modifier = this.tintedPanel(panelColor(tone), shape, padding)
 
@@ -138,9 +138,9 @@ internal fun Notice(
  */
 @Composable
 internal fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
-    this.clip(StandardShape)
-        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), StandardShape)
-        .liquidRim(StandardShape)
+    this.clip(PanelShape)
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), PanelShape)
+        .liquidRim(PanelShape)
         .padding(padding)
 
 /**
