@@ -426,7 +426,7 @@ const val AuroraRenderScale = 0.5f
  * Whether each card is drawn into its own kept layer, so a card that only moves (scrolling, swiping) is not redrawn piece by piece.
  * Costs one texture per card on screen.
  */
-const val CardLayers = false
+const val CardLayers = true
 const val AuroraPausedCheckMs = 120L  // how often a paused aurora (background, not resumed) looks again
 const val AuroraGlowTickMs = 90L      // the touch glow following the finger
 
