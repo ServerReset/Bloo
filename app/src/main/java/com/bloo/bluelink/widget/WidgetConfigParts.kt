@@ -80,7 +80,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Hero).align(Alignment.Center, tint = scheme.onPrimary.copy(alpha = com.bloo.uicommon.BlooAlpha.IconOnFill))
+                com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, modifier = Modifier.align(Alignment.Center), size = com.bloo.uicommon.IconSize.Hero, tint = scheme.onPrimary.copy(alpha = com.bloo.uicommon.BlooAlpha.IconOnFill))
             }
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
