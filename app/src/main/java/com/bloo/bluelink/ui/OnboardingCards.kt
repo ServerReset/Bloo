@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ActionButtons
+import com.bloo.uicommon.UiAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -180,13 +182,10 @@ internal fun OnboardingBottomBar(
                     )
                 }
             }
-            ActionRow(spacing = GapGroup) {
-                onBack?.let { back -> MorphTextButton(text = "Back", onClick = back) }
-                MorphActionButton(
-                    label = nextLabel, icon = nextIcon, onClick = onNext, enabled = nextEnabled,
-                    emphasis = ButtonEmphasis.Confirm,
-                )
-            }
+            ActionButtons(buildList {
+                onBack?.let { back -> add(UiAction("Back", onClick = back)) }
+                add(UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext))
+            })
             hint?.let { BodySmallText(it) }
         }
     }

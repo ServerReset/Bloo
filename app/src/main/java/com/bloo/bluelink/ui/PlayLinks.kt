@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ActionButtons
+import com.bloo.uicommon.UiAction
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -19,17 +21,11 @@ import com.bloo.uicommon.MorphTextButton
 @Composable
 internal fun PlayStoreLinks(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    ActionRow(modifier.fillMaxWidth()) {
-        MorphTextButton(
-            "Join testing",
-            onClick = { openUrl(context, UpdateRuntime.JOIN_TESTING_URL) },
-            icon = Icons.Filled.GroupAdd,
-        )
-        MorphTextButton(
-            "Play Store",
-            onClick = { openUrl(context, UpdateRuntime.PLAY_LISTING_URL) },
-            icon = Icons.AutoMirrored.Filled.OpenInNew,
-            emphasis = ButtonEmphasis.Confirm,
-        )
-    }
+    ActionButtons(
+        listOf(
+            UiAction("Join testing", Icons.Filled.GroupAdd) { openUrl(context, UpdateRuntime.JOIN_TESTING_URL) },
+            UiAction("Play Store", Icons.AutoMirrored.Filled.OpenInNew, ButtonEmphasis.Confirm) { openUrl(context, UpdateRuntime.PLAY_LISTING_URL) },
+        ),
+        modifier,
+    )
 }

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ActionButtons
+import com.bloo.uicommon.UiAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -38,13 +40,12 @@ internal fun UpdateInstallGuideDialog(onDismiss: () -> Unit, onContinue: () -> U
             }
         },
         buttons = {
-            ActionRow(spacing = GapGroup) {
-                MorphTextButton(text = "Cancel", onClick = onDismiss)
-                MorphActionButton(
-                    label = "Continue", icon = AppIcons.Check, onClick = onContinue,
-                    emphasis = ButtonEmphasis.Confirm,
-                )
-            }
+            ActionButtons(
+                listOf(
+                    UiAction("Cancel", onClick = onDismiss),
+                    UiAction("Continue", AppIcons.Check, ButtonEmphasis.Confirm, onClick = onContinue),
+                ),
+            )
         },
     )
 }

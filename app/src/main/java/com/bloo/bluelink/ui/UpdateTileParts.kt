@@ -5,6 +5,8 @@ package com.bloo.bluelink.ui
  * [UpdateStatusLine], the shared live-status row used by the tile and [SettingsHeroCard]'s expanded body.
  */
 
+import com.bloo.uicommon.ActionButtons
+import com.bloo.uicommon.UiAction
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.fadeIn
@@ -126,15 +128,13 @@ private fun NotesBlock(flat: Boolean, hazeState: dev.chrisbanes.haze.HazeState?,
 @Composable
 internal fun UpdateDismissRow(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier) {
     val busy = state.updateDownloading || state.updateInstalling
-    ActionRow(modifier) {
-        MorphTextButton(
-            "Remind me",
-            onClick = { vm.snoozeUpdate() },
-            enabled = !busy,
-            emphasis = ButtonEmphasis.Confirm,
-        )
-        MorphTextButton("Not now", onClick = vm::dismissUpdate, enabled = !busy, emphasis = ButtonEmphasis.Deny)
-    }
+    ActionButtons(
+        listOf(
+            UiAction("Remind me", emphasis = ButtonEmphasis.Confirm, enabled = !busy) { vm.snoozeUpdate() },
+            UiAction("Not now", emphasis = ButtonEmphasis.Deny, enabled = !busy, onClick = vm::dismissUpdate),
+        ),
+        modifier,
+    )
 }
 
 /** The update surfaces' one status card, the same on both tracks: the shared [StatusCard] on the app's glass panel. */
