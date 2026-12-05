@@ -35,6 +35,7 @@ import com.bloo.bluelink.data.setDefaultClimatePreset
 import com.bloo.bluelink.data.setLastServiceMiles
 import com.bloo.bluelink.data.setLicensePlate
 import com.bloo.bluelink.data.setPowertrain
+import com.bloo.bluelink.data.platformOverridable
 import com.bloo.bluelink.data.setSeatFlag
 import com.bloo.bluelink.data.setServiceIntervalMiles
 import com.bloo.bluelink.data.settingsMode
@@ -97,8 +98,19 @@ internal fun CarSettingsCard(
         SettingsGroup("Car") {
             SecondaryText("Powertrain")
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
-            // The head unit is detected from the car's own generation; there is nothing to set, so it is one fact on one row.
-            StatusRow("Head unit", if (state.isGen5WEffective(v)) "Gen5W · detected" else "ccNC · detected")
+            if (v.platformOverridable) {
+                // Hyundai and Genesis US report the car's own generation, so it is one fact on one row.
+                StatusRow("Head unit", if (state.isGen5WEffective(v)) "Gen5W · detected" else "ccNC · detected")
+            } else {
+                // Kia, Europe and Canada cannot tell us, and an older car (a 2023 EV6, say) has the earlier Gen5W unit: the person says.
+                SecondaryText("Head unit")
+                BodySmallText("Your car's account doesn't report it. Pick yours.")
+                ChoicePicker(
+                    options = listOf(SegmentOption("CCNC", "ccNC", null), SegmentOption("GEN5W", "Gen5W", null)),
+                    selectedKey = state.platformOf(v).name,
+                    onSelect = { key -> vm.setHeadUnit(v, com.bloo.bluelink.data.VehiclePlatform.valueOf(key)) },
+                )
+            }
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
             if (v.brand.capabilities.surroundView) {
                 SecondaryText("Surround view")

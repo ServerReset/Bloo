@@ -285,6 +285,20 @@ suspend fun SettingsStore.setTextClearPhoto(vin: String, value: Boolean) {
     editTracked { it[stringPreferencesKey("text_clear_$vin")] = value.toString() }
 }
 
+/**
+ * The head unit a person says their car has, for the brands whose account cannot tell us (Kia, Europe, Canada: see
+ * [platformOverridable]). Null until they choose, which reads as the newer ccNC.
+ */
+fun SettingsStore.headUnit(vin: String, p: Preferences): VehiclePlatform? =
+    p[stringPreferencesKey("head_unit_$vin")]?.let { name -> VehiclePlatform.entries.firstOrNull { it.name == name } }
+
+suspend fun SettingsStore.setHeadUnit(vin: String, value: VehiclePlatform?) {
+    editTracked {
+        val key = stringPreferencesKey("head_unit_$vin")
+        if (value == null) it.remove(key) else it[key] = value.name
+    }
+}
+
 /** What smart climate has learned for a car, kept with the synced settings. Null until it has learned anything. */
 fun SettingsStore.climateModel(vin: String, p: Preferences): ClimateModel? =
     p[stringPreferencesKey("climate_model_$vin")]?.let { decodeClimateModel(it) }

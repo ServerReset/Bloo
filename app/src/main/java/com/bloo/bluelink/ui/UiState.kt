@@ -85,6 +85,8 @@ data class UiState(
     val imageUrls: Map<String, String> = emptyMap(),
     /** Per car: whether its name and charge sit clear of its photo. Absent until the user chooses (see [textClearPhoto]). */
     val textClearPhotos: Map<String, Boolean> = emptyMap(),
+    /** Per car: the head unit the person chose where the account cannot tell (see [com.bloo.bluelink.data.headUnit]). */
+    val headUnitChoices: Map<String, VehiclePlatform> = emptyMap(),
     /** Per car: what smart climate has learned from the person's feel answers (see ClimateModel). */
     val climateModels: Map<String, com.bloo.bluelink.data.ClimateModel> = emptyMap(),
     /** Per car: what smart comfort has learned from the person's own seat, wheel and defrost settings. */
@@ -304,7 +306,9 @@ data class UiState(
      * [com.bloo.bluelink.data.platformOverridable] is false.
      */
     fun platformOf(v: Vehicle): VehiclePlatform =
-        if (v.isGen5W) VehiclePlatform.GEN5W else VehiclePlatform.CCNC
+        // Only where the account cannot tell: a car that reports its own generation is never second-guessed.
+        headUnitChoices[v.vin]?.takeIf { !v.platformOverridable }
+            ?: if (v.isGen5W) VehiclePlatform.GEN5W else VehiclePlatform.CCNC
 
     /** The person's surround-view choice for [v]. */
     fun surroundAccessOf(v: Vehicle): SurroundViewAccess =

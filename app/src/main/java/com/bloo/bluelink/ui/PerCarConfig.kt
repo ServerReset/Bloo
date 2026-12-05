@@ -24,6 +24,7 @@ import com.bloo.bluelink.data.sectionOrder
 import com.bloo.bluelink.data.serviceIntervalMiles
 import com.bloo.bluelink.data.snapshot
 import com.bloo.bluelink.data.textClearPhoto
+import com.bloo.bluelink.data.headUnit
 import com.bloo.bluelink.data.climateModel
 import com.bloo.bluelink.data.comfortModel
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,7 @@ internal suspend fun AppViewModel.perCarConfig(
     val auto = autoPictures(vehicles.filter { it.vin !in stored }, prefs)
     val images = stored + auto
     val textClear = vehicles.perCar { settingsStore.textClearPhoto(it, prefs) }
+    val headUnits = vehicles.perCar { settingsStore.headUnit(it, prefs) }
     val climateModels = vehicles.perCar { settingsStore.climateModel(it, prefs) }
     val comfortModels = vehicles.perCar { settingsStore.comfortModel(it, prefs) }
     val plates = vehicles.perCarAll { settingsStore.licensePlate(it, prefs) }.filterValues { it.isNotBlank() }
@@ -84,6 +86,7 @@ internal suspend fun AppViewModel.perCarConfig(
                 sectionOrders = sectionOrders,
                 imageUrls = images,
                 textClearPhotos = textClear,
+                headUnitChoices = headUnits,
                 climateModels = climateModels,
                 comfortModels = comfortModels,
                 licensePlates = plates,

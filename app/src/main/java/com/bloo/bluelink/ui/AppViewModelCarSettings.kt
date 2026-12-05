@@ -6,6 +6,7 @@ import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.lastServiceMiles
 import com.bloo.bluelink.data.serviceIntervalMiles
+import com.bloo.bluelink.data.setHeadUnit
 import com.bloo.bluelink.data.setHotspots
 import com.bloo.bluelink.data.setImageUrl
 import com.bloo.bluelink.data.setLastServiceMiles
@@ -130,6 +131,12 @@ fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
         val next = settingsStore.learnClimate(v.vin, ambientF, deltaF)
         _state.update { it.copy(climateModels = it.climateModels + (v.vin to next)) }
     }
+}
+
+/** The head unit a person says this car has, where its account cannot tell (Kia, Europe, Canada). */
+fun AppViewModel.setHeadUnit(v: Vehicle, value: com.bloo.bluelink.data.VehiclePlatform) {
+    _state.update { it.copy(headUnitChoices = it.headUnitChoices.withCar(v.vin, value)) }
+    persist { setHeadUnit(v.vin, value) }
 }
 
 /** Whether this car's name and charge sit clear of its photo, rather than over it. */
