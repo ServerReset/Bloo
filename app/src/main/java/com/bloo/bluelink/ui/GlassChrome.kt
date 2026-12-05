@@ -113,7 +113,8 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
                 val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
                 // White on a dark pebble; on a pale one white would vanish, so the light is the theme's own colour there.
                 val light = if (dark) Color.White else scheme.primary
-                val soften = if (dark) 1f else 0.8f
+                // On pale glass the coloured band read as a stray blue line on each edge, even held still: there it is only a hint.
+                val soften = if (dark) 1f else com.bloo.uicommon.BlooGlass.SheenLightSoften
                 drawOutline(outline, sheenBrush(centre, SheenGlowHalfWidth, SheenGlowPeak * soften * strength, light), style = Stroke(line * 3f))
                 drawOutline(outline, sheenBrush(centre, SheenCoreHalfWidth, SheenCorePeak * soften * strength, light), style = Stroke(line * 1.5f))
             }

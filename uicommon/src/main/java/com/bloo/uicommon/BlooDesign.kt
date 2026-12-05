@@ -117,6 +117,9 @@ object BlooGlass {
      */
     const val LiquidRimLightEven = 0.16f
 
+    /** How much of the edge sheen the light theme shows (the dark theme shows all of it). */
+    const val SheenLightSoften = 0.3f
+
     /** The glow along a card's top lip, and how far down it reaches (dp). */
     const val LipDark = 0.14f
     const val LipLight = 0.35f
