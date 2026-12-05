@@ -85,7 +85,7 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
         val outline = shape.createOutline(size, layoutDirection, this)
         val line = com.bloo.uicommon.BlooGlass.LiquidLineDp.dp.toPx()
         val stops = if (dark) com.bloo.uicommon.BlooGlass.LiquidRimDark else com.bloo.uicommon.BlooGlass.LiquidRimLight
-        val rim: Brush = if (!dark) androidx.compose.ui.graphics.SolidColor(edge.copy(alpha = com.bloo.uicommon.BlooGlass.LiquidRimLightEven)) else Brush.linearGradient(
+        val rim = Brush.linearGradient(
             0f to highlight.copy(alpha = stops[0]),
             0.38f to edge.copy(alpha = stops[1]),
             0.62f to edge.copy(alpha = stops[2]),
@@ -113,7 +113,6 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
                 val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
                 // White on a dark pebble; on a pale one white would vanish, so the light is the theme's own colour there.
                 val light = if (dark) Color.White else scheme.primary
-                // On pale glass the coloured band read as a stray blue line on each edge, even held still: there it is only a hint.
                 val soften = if (dark) 1f else com.bloo.uicommon.BlooGlass.SheenLightSoften
                 drawOutline(outline, sheenBrush(centre, SheenGlowHalfWidth, SheenGlowPeak * soften * strength, light), style = Stroke(line * 3f))
                 drawOutline(outline, sheenBrush(centre, SheenCoreHalfWidth, SheenCorePeak * soften * strength, light), style = Stroke(line * 1.5f))
