@@ -117,7 +117,7 @@ internal fun DebugCardContent(
             SettingsGroup("Send a report") {
                 BodySmallText(
                     if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
-                    else "One file with everything needed. VINs, car names, email addresses, places and sign-in tokens are taken out.",
+                    else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
                 )
                 ActionButtons(buildList {
                     add(UiAction("Save to Downloads", emphasis = ButtonEmphasis.Confirm, onClick = {
@@ -153,8 +153,8 @@ internal fun DebugCardContent(
             }
             SettingsGroup("How to send a log on GitHub") {
                 LogGuideStep(1, "Turn logging on above: Simple for a problem, Advanced for slowness.")
-                LogGuideStep(2, "Make it happen again: do what went wrong. For slowness, use the app for a minute, or run the effects benchmark under More tools.")
-                LogGuideStep(3, "Tap Open issue with log: the issue opens filled in with your build, phone and the newest part of the log, private details taken out. The whole report is copied too, to paste in if it is long.")
+                LogGuideStep(2, "Make it happen again. For slowness, use the app for a minute or run the benchmark under More tools.")
+                LogGuideStep(3, "Tap Open issue with log: it opens filled in with your build, phone and the newest log lines, private details removed. The whole report is copied too, to paste if needed.")
                 LogGuideStep(4, "Say what you did and what happened, and submit. Or Save to Downloads above and attach the file.")
                 ActionButtons(
                     listOf(
@@ -207,7 +207,7 @@ internal fun DebugCardContent(
                         StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
                         MorphTextButton("Check again", onClick = { vm.reprobeAi() })
                     }
-                    SettingsGroup("Recent activity", description = "The newest lines, as the app wrote them. The report has every line, with private details taken out.") {
+                    SettingsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
                         if (logs.isEmpty()) {
                             BodySmallText("No activity yet.")
                         } else {
@@ -243,7 +243,7 @@ internal fun DebugCardContent(
             onDismissRequest = { privateStep = 0 },
             title = "Are you sure?",
             icon = AppIcons.Warning,
-            text = { BodySmallText("Anyone who sees the report, on GitHub that is everyone, can read these details. They are included in the next report only.") },
+            text = { BodySmallText("Anyone who sees the report can read these details (on GitHub, everyone). Next report only.") },
             buttons = {
                 ConfirmCancelButtons(
                     "Include them",
