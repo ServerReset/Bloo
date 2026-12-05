@@ -227,8 +227,14 @@ fun RevealText(
         ).let { if (it.color.isUnspecified) it.copy(color = LocalContentColor.current) else it }
         rolledNumbers(text, from, resolved, textMeasurer, density)
     }
-    // On the layer, so a fade frame is a re-composite, not a recomposition, across every text at once.
-    val motion = Modifier.graphicsLayer { alpha = changeFade.value }
+    // On the layer, so a fade frame is a re-composite, not a recomposition, across every text at once. Only a text that has CHANGED ever
+    // fades, so only then does it get the layer: every text used to carry one, a render node apiece that the renderer walks on every
+    // frame, whether or not the text ever moved. Decided in composition, in the same pass as the change, so the first fade frame is
+    // unchanged; once added it stays, so a fade begun and cut off by a change back is not dropped mid-way.
+    val firstText = remember { text }
+    val everChanged = remember { booleanArrayOf(false) }
+    if (text != firstText) everChanged[0] = true
+    val motion = if (everChanged[0]) Modifier.graphicsLayer { alpha = changeFade.value } else Modifier
     val settled by remember { derivedStateOf { progress.value >= 1f } }
     // One Path reused for the whole reveal, rather than a native allocation per text per frame.
     val revealPath = remember { Path() }
