@@ -197,7 +197,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
             backdropCovered = true
         }
     }
-    AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState, covered = { backdropCovered })
+    AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState, covered = backdropCovered)
     ScreenScaffold(target, tilt, vm, stateHolder, appearance, loading, accounts.isNotEmpty(), refreshing, locked, unlockedThisSession,
         backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
     }

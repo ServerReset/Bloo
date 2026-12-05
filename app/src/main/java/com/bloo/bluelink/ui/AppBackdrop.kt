@@ -22,18 +22,19 @@ internal fun AppBackdrop(
     /** A second state this backdrop also feeds, so edge glass and the status bar frost the backdrop where no card is. */
     alsoInto: HazeState? = null,
     /**
-     * Something opaque is drawn over the whole backdrop (the garage's aurora, which starts with a solid surface fill): its gradient and
-     * glows would be painted and then fully covered, three full-screen fills a frame for nothing, so only the empty source is kept.
+     * Something opaque is drawn over the whole backdrop (the garage's aurora, which starts with a solid surface fill). Then the
+     * backdrop draws nothing and is not a blur source either: painted and covered, it cost three full-screen fills a frame, and as a
+     * source every glass blur still recorded and composited its empty layers.
      */
-    covered: () -> Boolean = { false },
+    covered: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier
-            .hazeSource(hazeState)
-            .then(if (alsoInto != null) Modifier.hazeSource(alsoInto, zIndex = -2f) else Modifier)
+            .then(if (covered) Modifier else Modifier.hazeSource(hazeState))
+            .then(if (alsoInto != null && !covered) Modifier.hazeSource(alsoInto, zIndex = -2f) else Modifier)
             .drawBehind {
-                if (covered()) return@drawBehind
+                if (covered) return@drawBehind
                 drawRect(
                 Brush.verticalGradient(
                     listOf(
