@@ -412,6 +412,9 @@ const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) b
  * redraws the backdrop and every glass blur over it, so this is also how often the idle garage repaints.
  */
 const val AuroraTickMs = 110L
+
+/** The resolution the aurora's soft blobs are drawn at, each way (0.5: a quarter of the pixels), before being drawn scaled up. */
+const val AuroraRenderScale = 0.5f
 const val AuroraPausedCheckMs = 120L  // how often a paused aurora (background, not resumed) looks again
 const val AuroraGlowTickMs = 90L      // the touch glow following the finger
 

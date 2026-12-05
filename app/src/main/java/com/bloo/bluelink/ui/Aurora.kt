@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.draw.drawWithCache
 import com.bloo.uicommon.bounceSpring
 import kotlin.math.sin
 import kotlinx.coroutines.flow.collectLatest
@@ -209,55 +212,69 @@ internal fun AuroraBackground(
             // The static base tone is a background node drawn once, not a fill re-rasterized every tick.
             .background(scheme.surface)
             // No Modifier.blur: a full-screen blur per tick was the costliest draw; soft radial gradients look the same.
-            .drawBehind {
-                if (com.bloo.uicommon.PerfOverrides.noAurora) return@drawBehind
-                val t = clock
-                // The tilt is taken as the drift ticks (read without observing it): a tilt sample on its own no longer repaints the whole
-                // backdrop and, through it, every glass blur; the drift's ~9 ticks a second carry the parallax along.
-                val tiltX = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { tilt?.x ?: 0f }
-                val tiltY = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { tilt?.y ?: 0f }
-                val minDim = size.minDimension
-                val a = appear.value
-                val e = glow.floatValue
-                val finger = glowAt.value
-                // Navigation lean (-1..1) and action pulse (0..1), read in the draw phase; zero under battery saver.
-                val leanX = if (saver) 0f else (reactions?.leanX?.floatValue ?: 0f)
-                val leanY = if (saver) 0f else (reactions?.leanY?.floatValue ?: 0f)
-                val k = if (saver) 0f else kickStep.floatValue
-                // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
-                fun blob(brush: Brush, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
-                    // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
-                    var cx = size.width * ((bx + ax * sin(t * f1 + ph) + tiltX * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.width * leanX * 0.11f
-                    var cy = size.height * ((by + ay * sin(t * f2 + ph * 1.3f) + tiltY * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - size.height * leanY * 0.11f
-                    if (e > 0.001f) {
-                        val dx = finger.x - cx
-                        val dy = finger.y - cy
-                        val pull = e * 0.22f * kotlin.math.exp(-kotlin.math.sqrt(dx * dx + dy * dy) / (minDim * 0.9f))
-                        cx += dx * pull
-                        cy += dy * pull
+            // The blobs are drawn at a quarter of the pixels (half each way) into their own layer, then drawn once, scaled up: soft
+            // gradients look the same, and a frame that redraws the aurora (every scroll frame: it leans with the page) fills one
+            // screen of texture instead of blending three near-full-screen circles at full resolution under everything else.
+            .drawWithCache {
+                val layer = obtainGraphicsLayer().apply { compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
+                onDrawBehind {
+                    if (com.bloo.uicommon.PerfOverrides.noAurora) return@onDrawBehind
+                    val full = size
+                    val k = com.bloo.uicommon.AuroraRenderScale
+                    val small = androidx.compose.ui.unit.IntSize((full.width * k).toInt().coerceAtLeast(1), (full.height * k).toInt().coerceAtLeast(1))
+                    layer.record(size = small) {
+                        scale(k, k, pivot = Offset.Zero) {
+                                                    val t = clock
+                                    // The tilt is taken as the drift ticks (read without observing it): a tilt sample on its own no longer repaints the whole
+                                    // backdrop and, through it, every glass blur; the drift's ~9 ticks a second carry the parallax along.
+                                    val tiltX = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { tilt?.x ?: 0f }
+                                    val tiltY = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { tilt?.y ?: 0f }
+                                    val minDim = full.minDimension
+                                    val a = appear.value
+                                    val e = glow.floatValue
+                                    val finger = glowAt.value
+                                    // Navigation lean (-1..1) and action pulse (0..1), read in the draw phase; zero under battery saver.
+                                    val leanX = if (saver) 0f else (reactions?.leanX?.floatValue ?: 0f)
+                                    val leanY = if (saver) 0f else (reactions?.leanY?.floatValue ?: 0f)
+                                    val k = if (saver) 0f else kickStep.floatValue
+                                    // Five blobs on slow, uneven sine loops, each breathing in size and pulled a little toward a finger.
+                                    fun blob(brush: Brush, bx: Float, by: Float, ax: Float, ay: Float, f1: Float, f2: Float, ph: Float, r: Float, alpha: Float) {
+                                        // The lean is opposite the gesture so the aurora answers it, added to the tilt parallax.
+                                        var cx = full.width * ((bx + ax * sin(t * f1 + ph) + tiltX * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - full.width * leanX * 0.11f
+                                        var cy = full.height * ((by + ay * sin(t * f2 + ph * 1.3f) + tiltY * (if (ph > 2f) -1f else 1f)) * explodeSpread()) - full.height * leanY * 0.11f
+                                        if (e > 0.001f) {
+                                            val dx = finger.x - cx
+                                            val dy = finger.y - cy
+                                            val pull = e * 0.22f * kotlin.math.exp(-kotlin.math.sqrt(dx * dx + dy * dy) / (minDim * 0.9f))
+                                            cx += dx * pull
+                                            cy += dy * pull
+                                        }
+                                        val radius = minDim * r * (1f + 0.09f * sin(t * 0.55f + ph * 2f)) * explodeSize() * (1f + 0.18f * e) * (1f + 0.22f * k)
+                                        val shown = (alpha * (1f + 0.5f * e) * explodeAlpha() * a * (1f + 0.35f * k)).coerceIn(0f, 1f)
+                                        if (radius <= 0f || shown <= 0f) return
+                                        // The unit gradient, moved to the blob and scaled to its radius.
+                                        withTransform({ translate(cx, cy); scale(radius, radius, pivot = Offset.Zero) }) {
+                                            drawCircle(brush = brush, radius = 1f, center = Offset.Zero, alpha = shown)
+                                        }
+                                    }
+                                    blob(blobBrushes[0], 0.50f, 0.42f, 0.30f, 0.20f, 0.34f, 0.27f, 0.0f, 0.56f, 0.66f)
+                                    blob(blobBrushes[1], 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
+                                    blob(blobBrushes[2], 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
+                                    if (e > 0.001f) {
+                                        // A soft colour-shifting glow with a hot core under the finger, fading back into the drift on lift.
+                                        val mixT = 0.5f + 0.5f * sin(t * 1.3f)
+                                        val glow = lerp(basePrimary, baseTertiary, mixT)
+                                        drawCircle(
+                                            brush = Brush.radialGradient(
+                                                listOf(lerp(glow, auroraWhite, 0.3f).copy(alpha = com.bloo.uicommon.BlooGlass.AuroraTouchCore * e), glow.copy(alpha = com.bloo.uicommon.BlooGlass.AuroraTouchHalo * e), Color.Transparent),
+                                                center = finger, radius = minDim * 0.34f,
+                                            ),
+                                            radius = minDim * 0.34f, center = finger,
+                                        )
+                                    }
+                        }
                     }
-                    val radius = minDim * r * (1f + 0.09f * sin(t * 0.55f + ph * 2f)) * explodeSize() * (1f + 0.18f * e) * (1f + 0.22f * k)
-                    val shown = (alpha * (1f + 0.5f * e) * explodeAlpha() * a * (1f + 0.35f * k)).coerceIn(0f, 1f)
-                    if (radius <= 0f || shown <= 0f) return
-                    // The unit gradient, moved to the blob and scaled to its radius.
-                    withTransform({ translate(cx, cy); scale(radius, radius, pivot = Offset.Zero) }) {
-                        drawCircle(brush = brush, radius = 1f, center = Offset.Zero, alpha = shown)
-                    }
-                }
-                blob(blobBrushes[0], 0.50f, 0.42f, 0.30f, 0.20f, 0.34f, 0.27f, 0.0f, 0.56f, 0.66f)
-                blob(blobBrushes[1], 0.50f, 0.52f, 0.28f, 0.22f, 0.29f, 0.41f, 1.7f, 0.48f, 0.58f)
-                blob(blobBrushes[2], 0.50f, 0.46f, 0.30f, 0.24f, 0.38f, 0.31f, 3.1f, 0.46f, 0.52f)
-                if (e > 0.001f) {
-                    // A soft colour-shifting glow with a hot core under the finger, fading back into the drift on lift.
-                    val mixT = 0.5f + 0.5f * sin(t * 1.3f)
-                    val glow = lerp(basePrimary, baseTertiary, mixT)
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            listOf(lerp(glow, auroraWhite, 0.3f).copy(alpha = com.bloo.uicommon.BlooGlass.AuroraTouchCore * e), glow.copy(alpha = com.bloo.uicommon.BlooGlass.AuroraTouchHalo * e), Color.Transparent),
-                            center = finger, radius = minDim * 0.34f,
-                        ),
-                        radius = minDim * 0.34f, center = finger,
-                    )
+                    scale(1f / k, 1f / k, pivot = Offset.Zero) { drawLayer(layer) }
                 }
             },
     )
