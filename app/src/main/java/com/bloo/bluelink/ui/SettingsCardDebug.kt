@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.BuildConfig
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import com.bloo.bluelink.data.LogRedactor
@@ -153,12 +154,22 @@ internal fun DebugCardContent(
             SettingsGroup("How to send a log on GitHub") {
                 LogGuideStep(1, "Turn logging on above: Simple for a problem, Advanced for slowness.")
                 LogGuideStep(2, "Make it happen again: do what went wrong. For slowness, use the app for a minute, or run the effects benchmark under More tools.")
-                LogGuideStep(3, "Tap Save to Downloads. The file is in your Downloads folder, private details taken out.")
-                LogGuideStep(4, "Open a GitHub issue, say what you did and what happened, and attach the file (or paste it, from Copy).")
-                MorphTextButton(
-                    "Open a GitHub issue",
-                    onClick = { openUrl(context, "https://github.com/ServerReset/Bloo/issues/new") },
-                    emphasis = ButtonEmphasis.Confirm,
+                LogGuideStep(3, "Tap Open issue with log: the issue opens filled in with your build, phone and the newest part of the log, private details taken out. The whole report is copied too, to paste in if it is long.")
+                LogGuideStep(4, "Say what you did and what happened, and submit. Or Save to Downloads above and attach the file.")
+                ActionButtons(
+                    listOf(
+                        UiAction("Open issue with log", Icons.Filled.BugReport, ButtonEmphasis.Confirm) {
+                            val keep = keepPrivateNext
+                            keepPrivateNext = false
+                            scope.launch {
+                                val report = LogReport.build(context, keepPrivate = keep)
+                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bloo report", report)))
+                                openUrl(context, GitHubIssue.url(withLog = report))
+                                vm.reportInfo("The whole report is copied too: paste it into the issue if more is needed")
+                            }
+                        },
+                        UiAction("Open a GitHub issue") { openUrl(context, GitHubIssue.url(withLog = null)) },
+                    ),
                 )
             }
             var toolsOpen by remember { mutableStateOf(false) }
@@ -371,3 +382,43 @@ private fun CreditRow(entry: CreditEntry) {
 
 /** A stamp for a saved file's name: sortable, and different each time. */
 private fun fileStamp(): String = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
+
+/** A new GitHub issue, filled in from this app: the build, the phone and, if given, the newest part of the (redacted) report. */
+internal object GitHubIssue {
+    private const val NEW_ISSUE = "https://github.com/ServerReset/Bloo/issues/new"
+
+    /** GitHub turns away links much past 8 000 characters, encoding included: the log is cut to keep the whole link under this. */
+    private const val MAX_URL = 7_500
+
+    fun url(withLog: String?): String {
+        // The newest part of the log that fits: halved until the encoded link is short enough.
+        var take = withLog?.length ?: 0
+        while (true) {
+            val link = "$NEW_ISSUE?body=" + android.net.Uri.encode(body(withLog?.takeLast(take)))
+            if (link.length <= MAX_URL || take == 0) return link
+            take /= 2
+        }
+    }
+
+    private fun body(withLog: String?): String {
+        return buildString {
+            appendLine("**What happened**")
+            appendLine()
+            appendLine("**What I expected**")
+            appendLine()
+            appendLine("---")
+            appendLine("Build ${BuildConfig.BUILD_RUN_NUMBER} (${BuildConfig.VERSION_NAME})")
+            appendLine("${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
+            appendLine("Logging: ${DiagSettings.level}")
+            if (withLog != null) {
+                appendLine()
+                appendLine("<details><summary>Log (newest part, private details taken out)</summary>")
+                appendLine()
+                appendLine("```")
+                appendLine(withLog)
+                appendLine("```")
+                appendLine("</details>")
+            }
+        }
+    }
+}
