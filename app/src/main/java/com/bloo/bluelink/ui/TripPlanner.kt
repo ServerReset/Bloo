@@ -93,7 +93,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
         BlooTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("Destination") },
+            label = { com.bloo.uicommon.RevealText("Destination") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { search() }),
