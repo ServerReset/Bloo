@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,10 @@ internal fun AppBackdrop(
         modifier
             .then(if (covered) Modifier else Modifier.hazeSource(hazeState))
             .then(if (alsoInto != null && !covered) Modifier.hazeSource(alsoInto, zIndex = -2f) else Modifier)
+            // Its own offscreen layer, so its pixels are kept and painted once: the backdrop never changes, yet without a layer the
+            // GPU blended its gradient and both full-screen glows again on every frame of every scroll and swipe, under everything.
+            // (The aurora is off by default, so this is what nearly everyone draws.)
+            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
             .drawBehind {
                 if (covered) return@drawBehind
                 drawRect(
