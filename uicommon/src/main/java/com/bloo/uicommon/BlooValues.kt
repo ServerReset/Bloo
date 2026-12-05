@@ -146,6 +146,12 @@ object BlooGlass {
     /** The tint a glass card keeps over the page: enough to read text on, little enough to look frosted. */
     const val CardVeil = 0.34f
 
+    /**
+     * The tint over a dialog's blurred backdrop. Dense enough that the page behind it (only lightly frosted, see [InertBlur]) cannot show
+     * through a dialog's text and fight it, still translucent so it reads as glass.
+     */
+    const val DialogVeil = 0.86f
+
     /** A card's fill where there is no blur: solid enough to read, and see-through while a card is picked up. */
     const val CardFillNoBlur = 0.82f
     const val CardFillLifted = 0.30f

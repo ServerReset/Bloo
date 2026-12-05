@@ -118,7 +118,7 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                 shape = ExtraLargeShape,
                 hazeState = host.hazeState,
                 // Frosted so text reads over anything behind; denser where blur is unavailable.
-                tint = scheme.surfaceContainerHigh.copy(alpha = if (blurCapable()) 0.58f else 0.97f),
+                tint = scheme.surfaceContainerHigh.copy(alpha = if (blurCapable()) com.bloo.uicommon.BlooGlass.DialogVeil else 0.97f),
                 modifier = Modifier.padding(horizontal = GapBlock).widthIn(max = 560.dp).fillMaxWidth()
                     .focusRequester(cardFocus)
                     .focusable()
