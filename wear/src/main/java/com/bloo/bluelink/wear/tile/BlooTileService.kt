@@ -94,7 +94,7 @@ class BlooTileService : TileService() {
         val inset = RING_INSET * scale
         val nameBand = NAME_BAND * scale
         val gap = TILE_GAP * scale
-        val grid = side - 2 * inset - nameBand
+        val grid = side - 2 * inset - nameBand - BOTTOM_ROOM * scale
         val q = (grid - gap) / 2f
         val gridColumn = tileColumn(
             tileRow(
@@ -167,8 +167,13 @@ class BlooTileService : TileService() {
             }
             add(tileText(action.label, 11f, ink, bold = true))
         }
+        // The content sits in the middle of the square, but a top quarter's label then runs up against the hub and a bottom quarter's
+        // hugs the ring. Extra space on the hub's side of the content moves it (by half that space) away from the hub: a lot for the top
+        // quarters, a little for the bottom ones, which have the curve of the display to keep clear of.
+        val column = if (index < 2) tileColumn(*content.toTypedArray(), tileSpace(height = 12f * scale))
+        else tileColumn(tileSpace(height = 6f * scale), *content.toTypedArray())
         return tileBox(
-            tileColumn(*content.toTypedArray()),
+            column,
             width = dp(size),
             height = dp(size),
             modifiers = tileModifiers(
@@ -265,6 +270,8 @@ class BlooTileService : TileService() {
         const val TILE_GAP = 6f
         /** The band at the bottom the car's name sits in, in dp at 227dp; the quarters keep clear of it. */
         const val NAME_BAND = 16f
+        /** Extra room kept below the grid: it sits lower than the ring's centre (the name takes the top), so without this its bottom quarters touch the ring. */
+        const val BOTTOM_ROOM = 6f
         /** The size the tile was drawn for (dp); every size scales by the display's real one over this. */
         val REFERENCE_SIDE = ReferenceFace.value
         /** The hub's share of the display: larger than the face's, so the value reads at a glance. */
