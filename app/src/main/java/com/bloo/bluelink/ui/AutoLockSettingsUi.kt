@@ -129,12 +129,12 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
                 ToggleRow(
                     "AutoLock for ${v.name}",
                     true,
-                    description = "On, but not fully set up. Turn it off and AutoLock never locks ${v.name} by itself.",
+                    description = "On, but not fully set up. Turn it off and it never locks ${v.name} by itself.",
                     onChange = { update(current.copy(enabled = it)) },
                 )
             } else {
                 StatusRow("AutoLock for ${v.name}", "Off")
-                BodySmallText("Off until you set it up below; it never locks ${v.name} by itself while off.")
+                BodySmallText("Off until you set it up below.")
             }
         }
         AutoLockSetup(

@@ -106,7 +106,7 @@ internal fun DebugCardContent(
     }
     SettingsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("Logging", description = "Simple keeps a log of what the app does. Advanced also times every frame, for slowness; it costs a little speed while on. Off keeps nothing.") {
+            SettingsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
                 EnumSegmented(
                     entries = LogLevel.entries,
                     selected = level,
@@ -176,7 +176,7 @@ internal fun DebugCardContent(
             MorphTextButton(if (toolsOpen) "Hide tools" else "More tools", onClick = { toolsOpen = !toolsOpen })
             ExpandVisibility(toolsOpen) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                    SettingsGroup("Performance", description = "The effects benchmark scrolls a car's page and swipes between cars by itself, with each effect on and off, about two minutes; don't touch the phone. Its report saves itself to Downloads. A trace records every thread for ten seconds, for a profiler.") {
+                    SettingsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
                         ActionButtons(buildList {
                             add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
@@ -191,7 +191,7 @@ internal fun DebugCardContent(
                         ToggleRow(
                             "Pause glass blur during swipes",
                             checked = pause,
-                            description = "A trial: glass shows its tint without the blur while you swipe between cars. Off again when the app restarts.",
+                            description = "A trial: glass drops its blur while you swipe between cars. Off again on restart.",
                             onChange = {
                                 pause = it
                                 com.bloo.bluelink.perf.PerfBench.userPause = it
