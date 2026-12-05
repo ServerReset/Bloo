@@ -201,7 +201,7 @@ internal fun ScreenScaffold(
         }
         // Toasts pop up from BEHIND the search element, so they are drawn before it (and after the page).
         ToastLayer(toasts, searchHazeState) { text ->
-            scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("bloo", text))) }
+            scope.launch { clipboard.copyText("bloo", text) }
         }
         // Search lives above the AnimatedContent so one element survives the transition (corner
         // bubble morphing into the settings pill). Only the garage is searchable.

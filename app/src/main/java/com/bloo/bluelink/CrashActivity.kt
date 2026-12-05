@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import com.bloo.bluelink.ui.copyText
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -257,7 +258,7 @@ class CrashActivity : ComponentActivity() {
                 "Copy",
                 icon = Icons.Filled.ContentCopy,
                 onClick = {
-                    clipboardScope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("bloo crash log", report))) }
+                    clipboardScope.launch { clipboard.copyText("bloo crash log", report) }
                 },
             )
             SelectionContainer {

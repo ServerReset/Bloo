@@ -130,8 +130,8 @@ internal fun DebugCardContent(
                         }))
                     add(UiAction("Copy", onClick = {
                         withReport { text ->
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bloo report", text)))
-                            vm.reportInfo("Report copied")
+                            val whole = clipboard.copyText("Bloo report", text)
+                            vm.reportInfo(if (whole) "Report copied" else "Report copied, shortened: Save to Downloads has all of it")
                         }
                     }))
                     add(UiAction("Share", onClick = {
@@ -163,7 +163,7 @@ internal fun DebugCardContent(
                             keepPrivateNext = false
                             scope.launch {
                                 val report = LogReport.build(context, keepPrivate = keep)
-                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bloo report", report)))
+                                clipboard.copyText("Bloo report", report)
                                 openUrl(context, GitHubIssue.url(withLog = report))
                                 vm.reportInfo("The whole report is copied too: paste it into the issue if more is needed")
                             }
@@ -202,7 +202,7 @@ internal fun DebugCardContent(
                     }
                     SettingsGroup("This device") {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
-                            clipboardScope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("bloo debug", LogRedactor.redact(text)))) }
+                            clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text)) }
                         })
                         StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
                         MorphTextButton("Check again", onClick = { vm.reprobeAi() })
