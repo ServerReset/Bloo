@@ -15,20 +15,24 @@ import com.bloo.uicommon.dropShadow
  */
 fun Modifier.frostedRim(shape: Shape, onSurface: Color): Modifier =
     // A 1dp border with a vertical gradient (see BlooGlass.Rim*): the top-lit asymmetry
-    // reads as a physical highlight.
-    this.border(
-        BorderStroke(
-            1.dp,
-            Brush.verticalGradient(
-                listOf(
-                    onSurface.copy(alpha = BlooGlass.RimTop),
-                    onSurface.copy(alpha = BlooGlass.RimMiddle),
-                    onSurface.copy(alpha = BlooGlass.RimBottom),
-                ),
+    // reads as a physical highlight. The stroke is made once per colour, not on every recomposition of every rim.
+    this.border(rimStroke(onSurface), shape)
+
+/** One rim stroke per content colour (a theme has one or two), kept: every glass surface recomposing built its own. */
+private val rimStrokes = java.util.concurrent.ConcurrentHashMap<Color, BorderStroke>()
+
+private fun rimStroke(onSurface: Color): BorderStroke = rimStrokes.getOrPut(onSurface) {
+    BorderStroke(
+        1.dp,
+        Brush.verticalGradient(
+            listOf(
+                onSurface.copy(alpha = BlooGlass.RimTop),
+                onSurface.copy(alpha = BlooGlass.RimMiddle),
+                onSurface.copy(alpha = BlooGlass.RimBottom),
             ),
         ),
-        shape,
     )
+}
 
 /**
  * Meant to be chained before dropShadow/ frostedRim on anything that floats over an unpredictable

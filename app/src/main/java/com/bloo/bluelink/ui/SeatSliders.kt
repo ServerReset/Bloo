@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -109,13 +110,17 @@ private fun SeatSliderRow(seat: SeatSlider) {
             fillFrom = if (low < 0 && high > 0) 0f else null,
             // Tints over the solid track, clear in the middle: the gradient alone left the track see-through at its ends.
             trackBrush = if (low < 0 && high > 0) {
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
-                    listOf(
-                        seatTint(SeatLevel.HIGH_COOL).copy(alpha = com.bloo.uicommon.BlooAlpha.TrackTint),
-                        androidx.compose.ui.graphics.Color.Transparent,
-                        seatTint(SeatLevel.HIGH_HEAT).copy(alpha = com.bloo.uicommon.BlooAlpha.TrackTint),
-                    ),
-                )
+                val cool = seatTint(SeatLevel.HIGH_COOL)
+                val heat = seatTint(SeatLevel.HIGH_HEAT)
+                remember(cool, heat) {
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                        listOf(
+                            cool.copy(alpha = com.bloo.uicommon.BlooAlpha.TrackTint),
+                            androidx.compose.ui.graphics.Color.Transparent,
+                            heat.copy(alpha = com.bloo.uicommon.BlooAlpha.TrackTint),
+                        ),
+                    )
+                }
             } else {
                 null
             },

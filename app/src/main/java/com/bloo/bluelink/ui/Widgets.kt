@@ -109,17 +109,16 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
             }
             if (evenShown) Box(Modifier.matchParentSize().graphicsLayer { alpha = mapAmount.value }.appHazeEffect(haze))
         }
-        Box(
-            Modifier.matchParentSize().background(
-                // Eased in steps, so the tint leaves as smoothly as the blur does rather than as a straight ramp.
-                Brush.verticalGradient(
-                    0f to tint.copy(alpha = topAlpha),
-                    0.45f to tint.copy(alpha = topAlpha * 0.55f),
-                    0.8f to tint.copy(alpha = topAlpha * 0.12f),
-                    1f to Color.Transparent,
-                ),
-            ),
-        )
+        // Eased in steps, so the tint leaves as smoothly as the blur does rather than as a straight ramp. Made once per tint.
+        val stripTint = remember(tint, topAlpha) {
+            Brush.verticalGradient(
+                0f to tint.copy(alpha = topAlpha),
+                0.45f to tint.copy(alpha = topAlpha * 0.55f),
+                0.8f to tint.copy(alpha = topAlpha * 0.12f),
+                1f to Color.Transparent,
+            )
+        }
+        Box(Modifier.matchParentSize().background(stripTint))
     }
 }
 
