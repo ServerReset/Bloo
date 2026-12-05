@@ -306,8 +306,8 @@ data class UiState(
      * [com.bloo.bluelink.data.platformOverridable] is false.
      */
     fun platformOf(v: Vehicle): VehiclePlatform =
-        // Only where the account cannot tell: a car that reports its own generation is never second-guessed.
-        headUnitChoices[v.vin]?.takeIf { !v.platformOverridable }
+        // The person's choice wins on every brand: a Kia's account cannot tell, and a Hyundai or Genesis one can be wrong.
+        headUnitChoices[v.vin]
             ?: if (v.isGen5W) VehiclePlatform.GEN5W else VehiclePlatform.CCNC
 
     /** The person's surround-view choice for [v]. */

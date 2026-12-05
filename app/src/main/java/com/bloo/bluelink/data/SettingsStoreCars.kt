@@ -286,8 +286,8 @@ suspend fun SettingsStore.setTextClearPhoto(vin: String, value: Boolean) {
 }
 
 /**
- * The head unit a person says their car has, for the brands whose account cannot tell us (Kia, Europe, Canada: see
- * [platformOverridable]). Null until they choose, which reads as the newer ccNC.
+ * The head unit a person says their car has. Null until they choose, which reads as what the account says (the newer ccNC where it
+ * says nothing: Kia, Europe, Canada).
  */
 fun SettingsStore.headUnit(vin: String, p: Preferences): VehiclePlatform? =
     p[stringPreferencesKey("head_unit_$vin")]?.let { name -> VehiclePlatform.entries.firstOrNull { it.name == name } }
