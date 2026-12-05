@@ -1,5 +1,6 @@
 package com.bloo.uicommon
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.Spring
