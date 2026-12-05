@@ -28,6 +28,7 @@ import com.bloo.bluelink.data.SyncMerge
 import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.ButtonIconSize
+import androidx.compose.foundation.layout.Arrangement
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
@@ -88,17 +89,19 @@ internal fun SyncDeviceRow(
         com.bloo.uicommon.BlooIcon(Icons.Filled.Smartphone, size = com.bloo.uicommon.IconSize.Feature, tint = if (isPrimary) scheme.primary else scheme.onSurfaceVariant)
         Spacer(Modifier.width(GapGroup))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RevealText(
-                    device.name.ifBlank { "Unnamed device" },
-                    style = PrimaryTextStyle(),
-                    fontWeight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (isSelf) DeviceTag("This device", scheme.primary)
-                if (isPrimary) DeviceTag("Primary", scheme.tertiary)
+            // The name takes the full width; the tags sit on their own line under it, so a narrow screen never pushes them off the edge.
+            RevealText(
+                device.name.ifBlank { "Unnamed device" },
+                style = PrimaryTextStyle(),
+                fontWeight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (isSelf || isPrimary) {
+                Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+                    if (isSelf) DeviceTag("This device", scheme.primary)
+                    if (isPrimary) DeviceTag("Primary", scheme.tertiary)
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val dot = when (health) {
