@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.layout.onSizeChanged
 import com.bloo.uicommon.GapHairline
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -99,11 +100,15 @@ fun ChoicePicker(
     containerColor: Color? = null,
     trackHeight: Dp? = null,
 ) {
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+    // The room is read from the picker's own laid-out width, starting from the window's width less a card's insets, so the first frame
+    // is nearly always right; BoxWithConstraints composed every picker's contents in a second, separate pass.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val windowWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    var measuredRoom by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val room = if (measuredRoom > 0) measuredRoom else (windowWidth - with(density) { PickerGuessInset.roundToPx() }).coerceAtLeast(1)
+    androidx.compose.foundation.layout.Box(modifier.fillMaxWidth().onSizeChanged { if (it.width > 0) measuredRoom = it.width }) {
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-        val density = androidx.compose.ui.platform.LocalDensity.current
         val style = ButtonLabelStyle
-        val room = constraints.maxWidth
         val fits = remember(options, room, style, density) {
             if (options.size > PICKER_MAX_SEGMENTS) return@remember false
             with(density) {
@@ -128,6 +133,9 @@ fun ChoicePicker(
         }
     }
 }
+
+/** A first guess at the insets around a picker inside a settings card (page gutters, card and group padding), before it is measured. */
+private val PickerGuessInset = 72.dp
 
 /** More options than this never go side by side: past five, even short labels make a slider hard to hit. */
 private const val PICKER_MAX_SEGMENTS = 5
