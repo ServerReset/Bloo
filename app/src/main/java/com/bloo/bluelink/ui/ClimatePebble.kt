@@ -62,7 +62,7 @@ internal fun ClimatePebble(
 
     // Restore the car's last-used climate settings the first time the pebble shows.
     LaunchedEffect(v.vin) {
-        vm.loadSavedClimate(v)?.let(applyRequest)
+        vm.climate.loadSavedClimate(v)?.let(applyRequest)
         settingsLoaded = true
     }
 
@@ -115,7 +115,7 @@ internal fun ClimatePebble(
     LaunchedEffect(v.vin) {
         snapshotFlow { form.toRequest() to activePresetId }
             .distinctUntilChanged()
-            .collect { (req, activeId) -> if (settingsLoaded) vm.saveClimateDebounced(v, req, activeId) }
+            .collect { (req, activeId) -> if (settingsLoaded) vm.climate.saveClimateDebounced(v, req, activeId) }
     }
 
     val climateOn = status?.airCtrlOn == true
@@ -161,7 +161,7 @@ internal fun ClimatePebble(
     // Collapsing discards unsent edits: reopening shows the car's settings while running, else the last started climate.
     LaunchedEffect(expanded) {
         if (!expanded && settingsLoaded) {
-            if (climateOn) syncFromCar() else vm.loadSavedClimate(v)?.let(applyRequest)
+            if (climateOn) syncFromCar() else vm.climate.loadSavedClimate(v)?.let(applyRequest)
         }
     }
 
@@ -270,10 +270,10 @@ internal fun ClimatePebble(
                 onStartPreset = startPreset,
                 onDeletePreset = { id ->
                     if (activePresetId == id) activePresetId = null
-                    vm.deleteClimatePreset(v, id)
+                    vm.climate.deleteClimatePreset(v, id)
                 },
-                onReorderPresets = { vm.reorderClimatePresets(v, it) },
-                onUpdatePreset = { id, name, request -> vm.updateClimatePreset(v, id, name, request) },
+                onReorderPresets = { vm.climate.reorderClimatePresets(v, it) },
+                onUpdatePreset = { id, name, request -> vm.climate.updateClimatePreset(v, id, name, request) },
                 onSaveAsPreset = { showAddPreset = true },
                 onAddSeatCooling = {
                     vm.setSeatFlag(v, "dc", true)
@@ -284,7 +284,7 @@ internal fun ClimatePebble(
 
         ExpandVisibility(showAddPreset && !climateOn) {
             SavePresetForm(
-                onSave = { name -> vm.saveClimatePreset(v, name, form.toRequest()); showAddPreset = false },
+                onSave = { name -> vm.climate.saveClimatePreset(v, name, form.toRequest()); showAddPreset = false },
                 onCancel = { showAddPreset = false },
             )
         }
