@@ -137,12 +137,21 @@ const val DEFAULT_AC_CHARGE_LIMIT_PCT = 80
 
 const val DEFAULT_DC_CHARGE_LIMIT_PCT = 90
 
-/** Charger-plug type label for [EvStatus.batteryPlugin]. */
-fun chargerLabel(plugin: Int?): String? = when (plugin) {
-    1 -> "DC fast"
-    2 -> "AC (level 2)"
+/**
+ * The plug kind the car reports in [EvStatus.batteryPlugin]: 1 = DC fast, 2 = AC. This field says DC or AC only.
+ * It carries no Level 1 (120 V) vs Level 2 (240 V) distinction, so an AC plug is never labelled with a level number.
+ * Anything else (unplugged, unreported) is null, so no label is shown rather than a wrong one.
+ */
+enum class PlugKind(val short: String, val long: String) { DC("DC", "DC fast"), AC("AC", "AC") }
+
+fun plugKind(plugin: Int?): PlugKind? = when (plugin) {
+    1 -> PlugKind.DC
+    2 -> PlugKind.AC
     else -> null
 }
+
+/** Charger-plug label for [EvStatus.batteryPlugin], the one wording the phone's status rows share. */
+fun chargerLabel(plugin: Int?): String? = plugKind(plugin)?.long
 
 // Per-thread (SimpleDateFormat is costly and not thread-safe); not java.time, whose strict parsing rejects the feed's shapes.
 private val tripOutWithWeekday = ThreadLocal.withInitial {

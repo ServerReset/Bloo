@@ -43,6 +43,7 @@ import com.bloo.bluelink.data.displayChargeLimit
 import com.bloo.bluelink.data.fmtMinutes
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.isPluggedOrCharging
+import com.bloo.bluelink.data.plugKind
 import com.bloo.bluelink.data.percentFor
 import com.bloo.bluelink.data.rangeMiFor
 import com.bloo.uicommon.lowPowerBounce
@@ -105,11 +106,7 @@ internal fun chargeReadoutOf(
     val limitPct = status?.evStatus?.displayChargeLimit()?.takeIf { it in 1..99 }
     // Charging time + type go in the badge slot (parked/driving is hidden while charging).
     val chargeMinutes = status?.evStatus?.minutesToFull
-    val chargeType = when (status?.evStatus?.batteryPlugin) {
-        1 -> "DC"
-        2 -> "AC"
-        else -> null
-    }
+    val chargeType = plugKind(status?.evStatus?.batteryPlugin)?.short
     return ChargeReadout(
         pctText = pct?.let { "$it%" } ?: "--",
         rangeText = range?.let { formatDistance(it, metric) },
