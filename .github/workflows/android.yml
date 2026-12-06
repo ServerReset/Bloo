@@ -46,6 +46,30 @@ jobs:
   # "Publish build" step below), tagged by run number. There is no separate marketing-version release
   # any more: the version IS the build number, so the newest push is always the Latest release and the
   # in-app updater always has one comparable number to check.
+  # The unit tests run in their own job, in parallel with the release build; the publish and Play steps wait for both.
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Run unit tests
+        run: ./gradlew :shared:testDebugUnitTest :uicommon:testDebugUnitTest testSideloadDebugUnitTest testPlayDebugUnitTest :wear:testSideloadDebugUnitTest :wear:testPlayDebugUnitTest --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { echo "--- test errors:"; grep -E "FAILED$|Test.*FAILED|AssertionError|expected:<" "$RUNNER_TEMP/gradle.log" | head -60; exit 1; }
+
   build:
     runs-on: ubuntu-latest
     outputs:
@@ -150,7 +174,7 @@ jobs:
             echo "BLOO_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
           fi
 
-      - name: Run unit tests and build the release APK + the Play bundle (runs R8 -- the only check on proguard-rules.pro)
+      - name: Build the release APK + the Play bundle (runs R8 -- the only check on proguard-rules.pro)
         env:
           BLOO_MAJOR: ${{ steps.major.outputs.major }}
           BLOO_UPLOAD_STORE_PASSWORD: ${{ secrets.BLOO_UPLOAD_STORE_PASSWORD }}
@@ -160,7 +184,7 @@ jobs:
         # "e: file:line" lines that say what broke are hundreds of lines above it.
         run: |
           set -o pipefail
-          ./gradlew :shared:testDebugUnitTest :uicommon:testDebugUnitTest testSideloadDebugUnitTest testPlayDebugUnitTest :wear:testSideloadDebugUnitTest :wear:testPlayDebugUnitTest assembleSideloadRelease bundlePlayRelease :wear:assembleSideloadRelease :wear:bundlePlayRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { echo "--- compiler and test errors:"; grep -E "^e: |FAILED$|Test.*FAILED|AssertionError|expected:<" "$RUNNER_TEMP/gradle.log" | head -60; exit 1; }
+          ./gradlew assembleSideloadRelease bundlePlayRelease :wear:assembleSideloadRelease :wear:bundlePlayRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { echo "--- compiler and test errors:"; grep -E "^e: |FAILED$|Test.*FAILED|AssertionError|expected:<" "$RUNNER_TEMP/gradle.log" | head -60; exit 1; }
 
       # The Play artifact must never carry the restricted installer permissions. It does not today --
       # verified against the merged manifest, which is also what this checks on every run. Two things
@@ -389,11 +413,11 @@ jobs:
 
 
   play:
-    needs: [build]
+    needs: [build, tests]
     # NOT on every branch push for now: Google's daily save quota was exhausted by the volume of pushes. It
     # uploads for a `major-N` tag (closed track) or a manual run with a play_track; an ordinary push builds and
     # publishes the GitHub release only. Put `github.event_name == 'push' ||` back to upload every push again.
-    if: always() && needs.build.result == 'success' && (inputs.play_track != '' || startsWith(github.ref, 'refs/tags/major-'))
+    if: always() && needs.build.result == 'success' && needs.tests.result == 'success' && (inputs.play_track != '' || startsWith(github.ref, 'refs/tags/major-'))
     concurrency:
       group: play-upload
       cancel-in-progress: false
@@ -529,8 +553,8 @@ jobs:
   # Until then the release is a draft, which the updater cannot see.
   publish:
     # Only the build: a build that compiled, passed its unit tests and R8 is worth shipping.
-    needs: [build]
-    if: always() && github.event_name == 'push' && github.ref_type == 'branch' && needs.build.result == 'success'
+    needs: [build, tests]
+    if: always() && github.event_name == 'push' && github.ref_type == 'branch' && needs.build.result == 'success' && needs.tests.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Publish the release
