@@ -163,7 +163,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
 
     when (plan.arrangement) {
         WidgetArrangement.MINIMAL -> Column(root) {
-            Header(car, showUpdated = false, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp)
+            Header(car, showUpdated = false, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
             Spacer(GlanceModifier.defaultWeight())
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(car.bigValue(), maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = valueStyle)
@@ -172,7 +172,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
         }
         WidgetArrangement.SIDE -> Row(root, verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
-                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp)
+                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
                 Spacer(GlanceModifier.defaultWeight())
                 Text(car.bigValue(), maxLines = 1, style = valueStyle)
                 if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
@@ -182,7 +182,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
         }
         WidgetArrangement.STACK -> Box(root) {
             Column(GlanceModifier.fillMaxSize()) {
-                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp)
+                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
                 // What the plan left over is one fixed gap above the value.
                 Spacer(GlanceModifier.height((plan.spareDp / 2f).dp))
                 Text(car.bigValue(), maxLines = 1, style = valueStyle)

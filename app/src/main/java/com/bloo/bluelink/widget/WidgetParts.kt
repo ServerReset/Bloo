@@ -125,7 +125,7 @@ internal fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, wit
 // --- Header and controls -----------------------------------------------------------------------
 
 @Composable
-internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean, pending: String?, nameSp: TextUnit = 15.sp) {
+internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean, pending: String?, nameSp: TextUnit = 15.sp, updatedSp: TextUnit = 11.sp) {
     val stale = car.isStale()
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Image(
@@ -143,7 +143,7 @@ internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean
                 widgetUpdatedLabel(androidx.glance.LocalContext.current, car.fetchedAt)?.let { updated ->
                     Text(
                         updated, maxLines = 1,
-                        style = TextStyle(color = if (stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
+                        style = TextStyle(color = if (stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = updatedSp),
                     )
                 }
             }
