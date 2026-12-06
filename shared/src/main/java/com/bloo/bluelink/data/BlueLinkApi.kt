@@ -365,14 +365,15 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
     }
 }
 
-/** Flattens [VehicleDetails] into a [Vehicle]; missing generation defaults to "2", isEv means evStatus "E". */
+/** Flattens [VehicleDetails] into a [Vehicle]; missing generation defaults to "3" (modern, see isGen5W), isEv means evStatus "E". */
 private fun VehicleDetails.toVehicle(brand: Brand): Vehicle = Vehicle(
     vin = vin,
     modelYear = modelYear,
     regId = regid,
     name = vehicleDisplayName(nickName, modelName, vin),
     model = listOfNotNull(modelYear, modelName).joinToString(" ").ifBlank { brand.label },
-    generation = vehicleGeneration ?: "2",
+    // A missing generation is the modern head unit (see Vehicle.isGen5W): "2" here made every car with no generation read as Gen5W.
+    generation = vehicleGeneration ?: "3",
     brandIndicator = brandIndicator ?: "",
     isEv = evStatus.equals("E", ignoreCase = true),
     odometer = odometer,
