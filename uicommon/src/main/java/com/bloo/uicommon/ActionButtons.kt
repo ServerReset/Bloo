@@ -22,6 +22,11 @@ data class UiAction(
     val active: Boolean = false,
     /** A quiet action, a step back from the others (muted text): "Check for updates" beside sign-in's own actions. */
     val quiet: Boolean = false,
+    /**
+     * Why this action is greyed out, one short line under the group (e.g. "Needs a Kia Connect subscription"). Only read while
+     * [enabled] is false: a disabled action stays visible with its reason rather than being hidden.
+     */
+    val unavailableReason: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -48,6 +53,10 @@ fun ActionButtons(actions: List<UiAction>, modifier: Modifier = Modifier, title:
                     contentColor = if (a.quiet) quietInk else androidx.compose.ui.graphics.Color.Unspecified,
                 )
             }
+        }
+        // The reasons for greyed actions, one line each, under the buttons they explain.
+        actions.forEach { a ->
+            if (!a.enabled && a.unavailableReason != null) SecondaryText("${a.label}: ${a.unavailableReason}")
         }
     }
 }

@@ -217,7 +217,12 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
             add(UiAction("Precondition battery", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, true) })
             add(UiAction("Stop preconditioning", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, false) })
         }
-        if (state.surroundOn(v, caps.surroundView)) add(UiAction("Surround view", AppIcons.Bolt) { showSurround = true })
+        if (state.surroundOn(v, caps.surroundView)) {
+            add(UiAction("Surround view", AppIcons.Bolt) { showSurround = true })
+        } else if (caps.surroundView && state.surroundRefused[v.vin] == true) {
+            // Bluelink refused this account's photo request: greyed with the reason, not hidden.
+            add(UiAction("Surround view", AppIcons.Bolt, enabled = false, unavailableReason = "Bluelink refused this car's photos on this account") {})
+        }
         // The 3D surroundings are built from the newest surround-view set, so they are offered where that set can be had.
         if (state.surroundOn(v, caps.surround3D)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
     }
