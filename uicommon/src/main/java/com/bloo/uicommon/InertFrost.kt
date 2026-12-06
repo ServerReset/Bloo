@@ -27,16 +27,16 @@ fun blurCapable(): Boolean =
 /** Switches for measuring what parts of drawing cost: set by the debug fixtures receiver, and by the Debug card's effects benchmark. */
 object PerfOverrides {
     /** Draws every glass surface with its flat fill instead of a blur, to measure what the blur costs. */
-    var noBlur by androidx.compose.runtime.mutableStateOf(true)
+    var noBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Skips every drop shadow, to measure what the shadows cost. */
-    var noShadows by androidx.compose.runtime.mutableStateOf(true)
+    var noShadows by androidx.compose.runtime.mutableStateOf(false)
 
     /** Draws the aurora's plain base tone only, to measure what its moving blobs cost. */
-    var noAurora by androidx.compose.runtime.mutableStateOf(true)
+    var noAurora by androidx.compose.runtime.mutableStateOf(false)
 
     /** Drops the blurred halo behind secondary text, to measure what the halos cost. */
-    var noTextHalo by androidx.compose.runtime.mutableStateOf(true)
+    var noTextHalo by androidx.compose.runtime.mutableStateOf(false)
 
     /** Drops the soft blur on rows sliding under the page's top and bottom edges (the fade and bend stay). */
     var noEdgeBlur by androidx.compose.runtime.mutableStateOf(false)
@@ -45,7 +45,7 @@ object PerfOverrides {
     var noChromeBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
-    var noRims by androidx.compose.runtime.mutableStateOf(true)
+    var noRims by androidx.compose.runtime.mutableStateOf(false)
 
     /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
     var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
