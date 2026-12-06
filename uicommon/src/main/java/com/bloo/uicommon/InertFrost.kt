@@ -33,10 +33,10 @@ object PerfOverrides {
     var noShadows by androidx.compose.runtime.mutableStateOf(true)
 
     /** Draws the aurora's plain base tone only, to measure what its moving blobs cost. */
-    var noAurora by androidx.compose.runtime.mutableStateOf(false)
+    var noAurora by androidx.compose.runtime.mutableStateOf(true)
 
     /** Drops the blurred halo behind secondary text, to measure what the halos cost. */
-    var noTextHalo by androidx.compose.runtime.mutableStateOf(false)
+    var noTextHalo by androidx.compose.runtime.mutableStateOf(true)
 
     /** Drops the soft blur on rows sliding under the page's top and bottom edges (the fade and bend stay). */
     var noEdgeBlur by androidx.compose.runtime.mutableStateOf(false)
@@ -45,7 +45,7 @@ object PerfOverrides {
     var noChromeBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
-    var noRims by androidx.compose.runtime.mutableStateOf(false)
+    var noRims by androidx.compose.runtime.mutableStateOf(true)
 
     /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
     var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
