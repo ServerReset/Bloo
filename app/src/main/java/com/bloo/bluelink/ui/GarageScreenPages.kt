@@ -198,7 +198,7 @@ internal fun CollapsedGaragePager(
                 pageSize = columnPageSize,
                 // Never a flat 1: if perPage + 2*beyond exceeds `total`, two virtual pages resolve to the same real item (Settings
                 // mounted twice) and crash.
-                beyondViewportPageCount = if (neighboursReady) ((total - maxPerPage) / 2).coerceIn(0, 1) else 0,
+                beyondViewportPageCount = 0, // Experiment: no neighbour page kept composed (measure the frame cost; swipes show pages as they arrive)
                 // Raw page index as key, never the modulo item: duplicate keys crash ("Key already used").
                 key = { page -> page },
             ) { page ->
