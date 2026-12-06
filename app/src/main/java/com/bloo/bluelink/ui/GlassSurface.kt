@@ -119,7 +119,7 @@ internal fun GlassSurface(
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {
-                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, backdrop = true)
+                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear)
                             cheap -> Modifier.appHazeEffect(hazeState, cheap = true)
                             else -> Modifier.appHazeEffect(hazeState)
                         },
