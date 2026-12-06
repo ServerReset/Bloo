@@ -30,7 +30,7 @@ object PerfOverrides {
     var noBlur by androidx.compose.runtime.mutableStateOf(true)
 
     /** Skips every drop shadow, to measure what the shadows cost. */
-    var noShadows by androidx.compose.runtime.mutableStateOf(false)
+    var noShadows by androidx.compose.runtime.mutableStateOf(true)
 
     /** Draws the aurora's plain base tone only, to measure what its moving blobs cost. */
     var noAurora by androidx.compose.runtime.mutableStateOf(false)
