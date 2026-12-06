@@ -94,7 +94,8 @@ internal fun SyncDeviceRow(
                 device.name.ifBlank { "Unnamed device" },
                 style = PrimaryTextStyle(),
                 fontWeight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
+                // A long device name wraps to a second line rather than being cut off with an ellipsis.
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (isSelf || isPrimary) {
@@ -125,6 +126,7 @@ internal fun SyncDeviceRow(
                         status,
                         style = SecondaryTextStyle(),
                         fontWeight = FontWeight.Medium,
+                        maxLines = 2,
                         color = if (health == DeviceHealth.STALE) scheme.error else scheme.onSurfaceVariant,
                     )
                 }

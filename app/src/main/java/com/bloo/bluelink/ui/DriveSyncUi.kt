@@ -52,10 +52,6 @@ internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
 }
 
 /**
- * The inside of the "Synced devices" box: a hint, every phone (drag the top one to make it primary)
- * with its watch tucked underneath, and a warning when a device has gone quiet.
- */
-/**
  * The watch entry when Drive sync is off: the device list (which carries "Set up watch") only exists with sync on, so without
  * this a phone that skipped sync had no way back to the watch setup after onboarding (issue #11).
  */
@@ -77,6 +73,10 @@ internal fun WatchSetupEntry() {
     if (showSetupWatch) SetupWatchDialog(phoneName = "this phone", onDismiss = { showSetupWatch = false })
 }
 
+/**
+ * The inside of the "Synced devices" box: a hint, every phone (drag the top one to make it primary)
+ * with its watch tucked underneath, and a warning when a device has gone quiet.
+ */
 @Composable
 private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val devices = state.syncDevices
