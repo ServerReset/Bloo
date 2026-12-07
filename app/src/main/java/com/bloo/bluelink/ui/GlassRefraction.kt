@@ -48,7 +48,7 @@ internal fun Modifier.appGlassEffect(
     val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
     // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
     val input = if (backdrop) HazeInput.Backdrop(state) else HazeInput.Sources(state)
-    return this.hazeGlass(input = input, style = style, performanceMode = HazePerformanceMode.Balanced)
+    return this.hazeGlass(input = input, style = style, performanceMode = HazePerformanceMode.Performance)
 }
 
 @OptIn(ExperimentalHazeApi::class)

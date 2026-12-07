@@ -203,7 +203,7 @@ internal fun Modifier.appHazeEffect(
         },
         // Pinned, not Adaptive: adaptive re-picks sample resolution as the card moves (re-allocation, visible re-sample).
         // Half resolution looks the same on a soft 20dp blur.
-        performanceMode = if (cheap) HazePerformanceMode.Performance else HazePerformanceMode.Balanced,
+        performanceMode = HazePerformanceMode.Performance,
     )
 
 /** The blurred-background source every card sits on: the app's gradient and aurora, marked as a Haze source in Screens. */
