@@ -11,6 +11,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
@@ -97,6 +100,34 @@ internal fun BoxScope.HeroBackground(
             ) { with(heroPhotoDensity) { -HeroPhotoSlideDistance.roundToPx() } } +
             scaleOut(targetScale = 0.9f, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())) {
         HeroPhotoBackdrop(v, imageUrl, height, aspectRatio = 16f / 9f, clearT = clearT, contained = !clearOfText)
+    }
+    // A soft, contrast-aware scrim behind the title and readout, only as strong as the photo needs: none on a calm photo, up to half
+    // opacity where the text would otherwise sit on the same brightness. Drawn in the draw phase from animated values.
+    if (photoExpanded && !clearOfText) {
+        val scrimTone = LocalHeroTone.current
+        val topA = animateFloatAsState(scrimTone.top?.scrimStrength() ?: 0f, tween(300), label = "heroScrimTop")
+        val bottomA = animateFloatAsState(scrimTone.bottom?.scrimStrength() ?: 0f, tween(300), label = "heroScrimBottom")
+        val topC = if (scrimTone.top?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
+        val bottomC = if (scrimTone.bottom?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
+        Spacer(
+            Modifier.matchParentSize().drawBehind {
+                val a = topA.value
+                val b = bottomA.value
+                if (a > 0.01f) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(topC.copy(alpha = a), Color.Transparent), startY = 0f, endY = size.height * 0.38f,
+                    ),
+                    size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.38f),
+                )
+                if (b > 0.01f) drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Color.Transparent, bottomC.copy(alpha = b)), startY = size.height * 0.5f, endY = size.height,
+                    ),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height * 0.5f),
+                    size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.5f),
+                )
+            },
+        )
     }
     // A sibling of the photo, not a child, so it does not inherit the photo's scale settle.
     Box(

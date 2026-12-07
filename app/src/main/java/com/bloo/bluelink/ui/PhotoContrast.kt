@@ -25,7 +25,7 @@ import com.bloo.bluelink.suspendRunCatching
 /*
  * The hero's text colour follows the photo. The photo is sampled once where the text sits -- the title band at the top and the
  * readout band at the bottom -- and each band takes whichever of dark or light text contrasts more with what is behind it. The
- * photo is never washed or scrimmed to make the text work.
+ * photo is not washed: only where the best text colour still falls short of AA contrast does a soft edge scrim (see scrimStrength) help.
  */
 
 /** Relative luminance (WCAG) of one sRGB colour, 0 (black) to 1 (white). */
@@ -72,6 +72,16 @@ internal data class BandOverlay(val darkText: Boolean, val behind: BandLuma) {
 /** The hero's two text colours, matching the dark and light tones the card has always used. */
 internal val HeroDarkText = Color(com.bloo.bluelink.data.BlooColors.heroDarkText)
 internal val HeroLightText = Color(com.bloo.bluelink.data.BlooColors.heroLightText)
+/**
+ * How much of a soft scrim (0..0.5) this band needs to keep its text readable: none when the text already has WCAG-AA contrast with
+ * the worst part of the photo behind it, rising as contrast drops. The scrim is the opposite tone of the text.
+ */
+internal fun BandOverlay.scrimStrength(): Float {
+    val textLuma = if (darkText) DarkTextLuma else LightTextLuma
+    val worst = if (darkText) behind.low else behind.high
+    return ((4.5f - contrastRatio(textLuma, worst)) / 3f).coerceIn(0f, 1f) * 0.5f
+}
+
 private val DarkTextLuma = relativeLuminance(0x1A, 0x1B, 0x20)
 private val LightTextLuma = relativeLuminance(0xF7, 0xF7, 0xFA)
 
