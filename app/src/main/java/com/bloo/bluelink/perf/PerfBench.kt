@@ -46,6 +46,18 @@ internal object PerfBench {
     /** Asked for by the Debug card; the next car page centred on screen runs it (see [run]). */
     var pending by androidx.compose.runtime.mutableStateOf(false)
 
+    /**
+     * Sweeps asked for by the shell (see PerfSwitchReceiver): the centred car page scrolls down and up this many times by itself,
+     * so a measurement needs no touch (the screen can be blacked out, and gfxinfo is read around it). Counts down to 0 as it runs.
+     */
+    var autoSweeps by androidx.compose.runtime.mutableIntStateOf(0)
+
+    /** One automatic sweep (down, then up), on [scroll]. Returns when it ends. */
+    suspend fun sweep(scroll: ScrollState) {
+        scroll.animateScrollTo(scroll.maxValue, tween(SWEEP_MS, easing = LinearEasing))
+        scroll.animateScrollTo(0, tween(SWEEP_MS, easing = LinearEasing))
+    }
+
     @Volatile var running = false
         private set
 

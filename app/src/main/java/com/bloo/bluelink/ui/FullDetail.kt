@@ -92,6 +92,18 @@ internal fun ExpandedCar(
     val centred = remember { mutableStateOf(false) }
     val benchContext = androidx.compose.ui.platform.LocalContext.current
     val benchToasts = LocalToasts.current
+    // A shell-requested automatic scroll (no touch needed): the centred page sweeps down and up while gfxinfo is read around it.
+    LaunchedEffect(pebblesScroll) {
+        snapshotFlow { com.bloo.bluelink.perf.PerfBench.autoSweeps > 0 && centred.value }.collect { go ->
+            if (!go) return@collect
+            pebblesScroll.scrollTo(0)
+            kotlinx.coroutines.delay(800)
+            while (com.bloo.bluelink.perf.PerfBench.autoSweeps > 0) {
+                com.bloo.bluelink.perf.PerfBench.sweep(pebblesScroll)
+                com.bloo.bluelink.perf.PerfBench.autoSweeps -= 1
+            }
+        }
+    }
     LaunchedEffect(pebblesScroll) {
         snapshotFlow { com.bloo.bluelink.perf.PerfBench.pending && centred.value }.collect { go ->
             if (!go) return@collect

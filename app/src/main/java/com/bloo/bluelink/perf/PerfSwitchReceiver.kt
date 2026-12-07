@@ -20,7 +20,10 @@ class PerfSwitchReceiver : BroadcastReceiver() {
                 PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
                 PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
             }
+            // `--ei sweeps 3`: the centred car page scrolls down and up three times by itself.
+            if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
             for (key in extras.keySet()) {
+                if (key == "sweeps") continue
                 val on = extras.getBoolean(key, false)
                 when (key) {
                     "noBlur" -> PerfOverrides.noBlur = on
@@ -37,7 +40,7 @@ class PerfSwitchReceiver : BroadcastReceiver() {
                     "autoTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = null; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
                 }
             }
-            AppLog.log("Perf switch: ${extras.keySet().joinToString { "$it=${extras.getBoolean(it, false)}" }}")
+            AppLog.log("Perf switch: ${extras.keySet().joinToString { "$it=${extras.get(it)}" }}")
         }
     }
 }
