@@ -214,7 +214,7 @@ internal fun CollapsedGaragePager(
                 ) {
                     if (real == slots) {
                         // The folded-in Settings item, always last: a page, not a route, one car-column wide.
-                        SettingsScreen(vm)
+                        com.bloo.uicommon.Traced("Bloo:SettingsScreen") { SettingsScreen(vm) }
                     } else if (count == 0) {
                         // No cars: the status card takes the one other slot (Guard.kt).
                         GarageStatusCard(state, vm, hazeState = hazeState)
@@ -235,7 +235,7 @@ internal fun CollapsedGaragePager(
                                 null
                             }
                         }
-                        ExpandedCar(
+                        com.bloo.uicommon.Traced("Bloo:ExpandedCar") { ExpandedCar(
                             vehicles[real], state, vm,
                             // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
                             // column off screen.
@@ -243,7 +243,7 @@ internal fun CollapsedGaragePager(
                             expandedT = expandedT,
                             hazeState = hazeState,
                             heroAction = heroAction,
-                        )
+                        ) }
                     }
                 }
             }

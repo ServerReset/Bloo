@@ -205,19 +205,19 @@ internal fun ExpandedCar(
                     lead = {
                         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
-                            CarHeaderRow(v, state, hazeState = hazeState)
-                            Box(Modifier.glassEdgeFocus()) { CriticalContent(v, state, vm, heroAction = heroAction) }
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState) }
+                            Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
                             if (hotSeatPresent) {
                                 Box(Modifier.hotSeatReveal { expandedT.value }) {
-                                    HotspotSlot(v, hotspots, state, vm, expanded)
+                                    com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm, expanded) }
                                 }
                             }
                         }
                     },
                     trail = {
                         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                            PebbleList(v, state, vm, exclude = setOf("summary"), pinHotspot = expanded)
+                            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, exclude = setOf("summary"), pinHotspot = expanded) }
                         }
                     },
                 )

@@ -199,7 +199,7 @@ internal fun PebbleList(
                     // Open but unseen while its pebble is still flying home; shown the frame it lands.
                     Box(Modifier.graphicsLayer { alpha = if (hotDrag?.returning == section) 0f else 1f }) {
                         CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
-                            SinglePebble(section, v, state, vm, itemDragHandle)
+                            com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
                         }
                     }
                 } else {
