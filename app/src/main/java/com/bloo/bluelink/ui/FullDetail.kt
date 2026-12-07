@@ -97,10 +97,18 @@ internal fun ExpandedCar(
         snapshotFlow { com.bloo.bluelink.perf.PerfBench.autoSweeps > 0 && centred.value }.collect { go ->
             if (!go) return@collect
             pebblesScroll.scrollTo(0)
+            // A finger on the glass makes the system run the screen at its top rate; a scroll with no finger does not, so the sweep asks
+            // for it itself, and a measurement runs at the rate a real scroll gets.
+            val activity = com.bloo.bluelink.MainActivity.current
+            activity?.let { com.bloo.bluelink.perf.AdaptiveFrameRate.vote(it, 120f) }
             kotlinx.coroutines.delay(800)
-            while (com.bloo.bluelink.perf.PerfBench.autoSweeps > 0) {
-                com.bloo.bluelink.perf.PerfBench.sweep(pebblesScroll)
-                com.bloo.bluelink.perf.PerfBench.autoSweeps -= 1
+            try {
+                while (com.bloo.bluelink.perf.PerfBench.autoSweeps > 0) {
+                    com.bloo.bluelink.perf.PerfBench.sweep(pebblesScroll)
+                    com.bloo.bluelink.perf.PerfBench.autoSweeps -= 1
+                }
+            } finally {
+                activity?.let { com.bloo.bluelink.perf.AdaptiveFrameRate.vote(it, 0f) }
             }
         }
     }

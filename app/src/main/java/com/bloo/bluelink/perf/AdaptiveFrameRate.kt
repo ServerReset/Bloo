@@ -185,7 +185,7 @@ internal object AdaptiveFrameRate {
     }
 
     /** Asks the window for [hz] (0 = no preference, the screen's own rate). */
-    private fun vote(activity: Activity, hz: Float) {
+    internal fun vote(activity: Activity, hz: Float) {
         if (activity.isFinishing || activity.isDestroyed) return
         val window = activity.window
         val attributes = window.attributes
