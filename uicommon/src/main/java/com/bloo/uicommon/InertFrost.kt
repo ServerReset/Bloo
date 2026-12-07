@@ -54,6 +54,12 @@ object PerfOverrides {
     var noStatusBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Glass skips drawing its blur (its tint stays) while the car pager is moving: a trial, off unless the Debug card turns it on. */
+    /** Draws every pebble card straight into the page instead of through its own offscreen layer (see [CardLayers]). */
+    var noCardLayers by androidx.compose.runtime.mutableStateOf(false)
+
+    /** The aurora no longer leans with the page scroll, so a scroll does not redraw the backdrop under every glass surface. */
+    var noAuroraLean by androidx.compose.runtime.mutableStateOf(false)
+
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(false)
 }
 
