@@ -122,5 +122,5 @@ internal object PerfBench {
     }
 
     /** The Debug card's trial switch, kept across the benchmark (which sets and resets the overrides). */
-    @Volatile var userPause = false
+    @Volatile var userPause = true
 }

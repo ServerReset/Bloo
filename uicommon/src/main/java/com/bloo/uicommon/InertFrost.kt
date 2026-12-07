@@ -76,7 +76,12 @@ object PerfOverrides {
     /** The aurora no longer leans with the page scroll, so a scroll does not redraw the backdrop under every glass surface. */
     var noAuroraLean by androidx.compose.runtime.mutableStateOf(false)
 
-    var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(false)
+    /**
+     * While the garage pager moves, glass surfaces skip their blur and keep their tint (the search pill always keeps its blur). A swipe
+     * brings a second screen of glass into view and a blur under a moving layer smears anyway: measured on the owner's Pixel, switching the
+     * blur off for a swipe took its missed-deadline rate from 24% to 15.6%. The blur returns when the pager stops.
+     */
+    var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
 }
 
 /**
