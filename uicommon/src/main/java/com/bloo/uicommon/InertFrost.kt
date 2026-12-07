@@ -77,11 +77,11 @@ object PerfOverrides {
     var noAuroraLean by androidx.compose.runtime.mutableStateOf(false)
 
     /**
-     * While the garage pager moves, glass surfaces skip their blur and keep their tint (the search pill always keeps its blur). A swipe
+     * While the garage pager moves, glass surfaces skip their blur and keep their tint (the search pill always keeps its blur) when on. A swipe
      * brings a second screen of glass into view and a blur under a moving layer smears anyway: measured on the owner's Pixel, switching the
-     * blur off for a swipe took its missed-deadline rate from 24% to 15.6%. The blur returns when the pager stops.
+     * blur off for a swipe took its missed-deadline rate from 24% to 15.6%; pausing the glass surfaces's blur alone took it from 26-27% to 21-23%. Off by default (it softens glass mid-swipe); the Debug card switches it on. The blur returns when the pager stops.
      */
-    var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
+    var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**
