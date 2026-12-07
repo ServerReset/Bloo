@@ -16,6 +16,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -109,8 +112,21 @@ internal fun GlassSurface(
         // Kept attached while the garage moves and only not drawn (a draw-phase read), so it returns on settle without a rebuild.
         if (canBlur && inView) {
             val pagerIdle = LocalPagerIdle.current
+            // A glass surface that arrives while the garage is moving (the next car's page) starts its blur once the garage stops, and
+            // fades it in: preparing the blur effects of a whole page's glass was a large part of the frame a swipe lands on. A surface
+            // that is already there when the garage moves keeps its blur throughout, so the page you are on never loses it.
+            val arrivedAtRest = remember { androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { pagerIdle == null || pagerIdle.value } }
+            val blurFade = remember { androidx.compose.animation.core.Animatable(if (arrivedAtRest) 1f else 0f) }
+            if (!arrivedAtRest) {
+                LaunchedEffect(Unit) {
+                    androidx.compose.runtime.snapshotFlow { pagerIdle!!.value }.first { it }
+                    blurFade.animateTo(1f, androidx.compose.animation.core.tween(160))
+                }
+            }
             Box(
                 Modifier.matchParentSize().clip(shape)
+                    // A layer only while it fades in; a surface at rest has no extra node.
+                    .then(if (blurFade.value < 1f) Modifier.graphicsLayer { alpha = blurFade.value } else Modifier)
                     // The trial swipe pause (Debug card): skipping the draw skips the blur's work, with nothing torn down or rebuilt.
                     // The pager is read only while the trial is on, so a swipe invalidates nothing otherwise.
                     .drawWithContent {

@@ -99,11 +99,17 @@ internal fun PebbleList(
     val pagerIdle = LocalPagerIdle.current
     val eagerCount = com.bloo.uicommon.PerfOverrides.eagerPebbles
     LaunchedEffect(v.vin, sections.size) {
-        // The rest fill two per frame in list order, and only once the pager has stopped (placeholders until then).
+        // The rest fill two per frame in list order, and only once the pager has stopped (placeholders until then). The time from the pager
+        // stopping to the last one filled is logged ("page-fill"), so how long a page takes to complete is read off a report, not felt.
+        var startedAt = 0L
         sections.drop(eagerCount).chunked(2).forEach { pair ->
             if (pagerIdle != null && !pagerIdle.value) snapshotFlow { pagerIdle.value }.first { it }
+            if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
             withFrameNanos { }
             filledSections.addAll(pair)
+        }
+        if (startedAt != 0L) {
+            com.bloo.bluelink.perf.PerfMonitor.event("page-fill", "${(sections.size - eagerCount).coerceAtLeast(0)} pebbles filled ${android.os.SystemClock.uptimeMillis() - startedAt} ms after the pager stopped")
         }
     }
     val eager = remember(sections) { sections.take(eagerCount).toSet() }
@@ -196,8 +202,13 @@ internal fun PebbleList(
                     derivedStateOf { section in eager || section in filledSections }
                 }
                 if (ready) {
+                    // A pebble filled in after the swipe fades up instead of popping: a quarter-visible start, so the row never reads as a hole.
+                    // One of the first (eager) ones is already there when its page arrives and does not fade. Read in the layer, so it
+                    // recomposes nothing.
+                    val reveal = remember(section) { androidx.compose.animation.core.Animatable(if (section in eager) 1f else 0.25f) }
+                    LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, tween(140)) }
                     // Open but unseen while its pebble is still flying home; shown the frame it lands.
-                    Box(Modifier.graphicsLayer { alpha = if (hotDrag?.returning == section) 0f else 1f }) {
+                    Box(Modifier.graphicsLayer { alpha = (if (hotDrag?.returning == section) 0f else 1f) * reveal.value }) {
                         CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
                             com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
                         }

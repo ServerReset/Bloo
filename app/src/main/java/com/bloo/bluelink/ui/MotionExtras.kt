@@ -35,23 +35,36 @@ internal fun Modifier.entrance(key: String): Modifier {
         }
 }
 
+/** How far a page pulls back at the middle of a swipe (the share it shrinks by), and how much it dims by. */
+private const val PullBackShrink = 0.08f
+private const val PullBackDim = 0.35f
+
 /**
- * The app's page-turn: a page shrinks, drops and dims as it leaves the centre of a pager. [offset] is the
- * page's FRACTIONAL distance from its own slot (-0.5..0.5), read in draw only, so every page (grid neighbours
- * included) is flat at rest. [strength] scales the effect.
+ * The app's page-turn: a page drops and, with [pullBack], shrinks and dims a little as it leaves the centre of a pager. [offset] is the
+ * page's FRACTIONAL distance from its own slot (-0.5..0.5), read in draw only, so every page (grid neighbours included) is flat at rest.
+ * [strength] scales the effect.
+ *
+ * The pull-back is made cheap by drawing the page once into a texture of its own and scaling and dimming that texture, one textured quad
+ * a frame, rather than redrawing every glyph and glass surface on the page at a new size each frame (which is why scale was left out
+ * before). It exists only while the page is turned: at rest the page draws flat, with no texture. Off in the restricted modes (see the
+ * caller), where the flat drop alone is used.
  */
-internal fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f): Modifier = graphicsLayer {
+internal fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f, pullBack: Boolean = false): Modifier = graphicsLayer {
     val o = offset().coerceIn(-0.5f, 0.5f)
     val away = (kotlin.math.abs(o) * 2f).coerceIn(0f, 1f)
     // Layer properties are set only while turned, so a page at rest draws flat with no offscreen buffer.
     if (away > 0f) {
-        // Never an offscreen page buffer while it turns: scaled and tilted, drawn straight to the frame.
-        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-        // No fade: every column shares the offset, so a fade would dim the whole screen mid-swipe.
         // No 3D tilt: a perspective rotation re-walks the page subtree each frame and knocks shadows off their fast path.
-        // No scale either: a page whose scale changes every frame has every glyph and every blurred layer on it re-rasterised at the
-        // new size on every frame of the swipe, instead of reused. The drop alone reads as the page giving way.
         translationY = away * 12.dp.toPx() * strength
+        if (pullBack) {
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+            val s = 1f - PullBackShrink * away * strength
+            scaleX = s
+            scaleY = s
+            alpha = 1f - PullBackDim * away * strength
+        } else {
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        }
     }
 }
 

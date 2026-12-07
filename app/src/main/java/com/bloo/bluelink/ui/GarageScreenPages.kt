@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PerfOverrides
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.collectLatest
 import com.bloo.uicommon.wrapPageToward
@@ -203,13 +204,19 @@ internal fun CollapsedGaragePager(
                 key = { page -> page },
             ) { page ->
                 val real = realItem(page)
+                // The pull-back (see pageTurn) on a single column only (in the grid every column shares the offset, so it would shrink and
+                // dim the whole screen), and not in a restricted mode: Battery Saver, a hot phone, the mid-range tier, reduce motion.
+                val policy = com.bloo.uicommon.LocalPowerPolicy.current
+                val pullBack = PerfOverrides.pageTurnFx && perPage <= 1 && !com.bloo.uicommon.LocalReduceMotion.current &&
+                    !policy.lean && !policy.lowTier && !policy.struggling
                 Box(
                     Modifier.fillMaxSize()
-                        // A car leans away and fades as it leaves the centre; read in draw, so a drag never recomposes the page.
+                        // A car pulls back and dims as it leaves the centre; read in draw, so a drag never recomposes the page.
                         .pageTurn(
                             offset = { pageOffsetFraction(pager.currentPage, page, pager.currentPageOffsetFraction) },
                             // The offset is the fractional distance, so a fully visible neighbour rests flat.
                             strength = 0.75f,
+                            pullBack = pullBack,
                         ),
                 ) {
                     if (real == slots) {

@@ -64,6 +64,9 @@ object PerfOverrides {
     val textHaloOff: Boolean get() = noTextHalo || light
     val auroraLeanOff: Boolean get() = noAuroraLean || light
 
+    /** The page-turn pull-back (see pageTurn); off from the shell to compare. */
+    var pageTurnFx by androidx.compose.runtime.mutableStateOf(true)
+
     /** How many pebbles a car page composes the moment it arrives (the rest fill in after the swipe); compared from the shell. */
     var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(3)
 

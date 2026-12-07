@@ -56,10 +56,11 @@ internal object AdaptiveFrameRate {
     private val judge = FrameBudgetJudge()
 
     /**
-     * Whether step 2 actually sets the effects aside, or only logs when it would. On: a phone that cannot hold 90 Hz with the glass
-     * drawn gets the flat glass, which is better than a stutter. A phone that can hold it never sees the change.
+     * Whether step 2 actually sets the effects aside, or only logs when it would. Off: on a phone that is not in a restricted mode the blur
+     * stays, always. (On, a busy swipe could trip it and take the blur away for the rest of the run.) The light tier (mid-range phones,
+     * Battery Saver, a hot phone) is decided from the hardware and the power state, not from how a scroll went.
      */
-    private const val STEP_ASIDE = true
+    private const val STEP_ASIDE = false
 
     /** How often a step-aside checks whether it can end. */
     private const val RECOVER_CHECK_MS = 5_000L
