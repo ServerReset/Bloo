@@ -34,7 +34,7 @@ internal object AdaptiveFrameRate {
     /** How long without a heavy frame before the screen is given its full rate back. */
     private const val CALM_MS = 3_000L
 
-    private const val CAPPED_HZ = 60f
+    private const val CAPPED_HZ = 120f
 
     /** Step 2: whether frames keep 60 Hz, and when to set blur and ambient motion aside (see [FrameBudgetJudge]). */
     private val judge = FrameBudgetJudge()
