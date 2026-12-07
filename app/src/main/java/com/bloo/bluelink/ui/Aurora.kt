@@ -218,7 +218,7 @@ internal fun AuroraBackground(
             .drawWithCache {
                 val layer = obtainGraphicsLayer().apply { compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
                 onDrawBehind {
-                    if (com.bloo.uicommon.PerfOverrides.auroraOff) return@onDrawBehind
+                    if (com.bloo.uicommon.PerfOverrides.noAurora) return@onDrawBehind
                     val full = size
                     val k = com.bloo.uicommon.AuroraRenderScale
                     val small = androidx.compose.ui.unit.IntSize((full.width * k).toInt().coerceAtLeast(1), (full.height * k).toInt().coerceAtLeast(1))

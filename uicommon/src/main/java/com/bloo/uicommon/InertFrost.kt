@@ -63,8 +63,6 @@ object PerfOverrides {
     val rimsOff: Boolean get() = noRims || light
     val textHaloOff: Boolean get() = noTextHalo || light
     val auroraLeanOff: Boolean get() = noAuroraLean || light
-    /** Light mode draws the plain base tone: no aurora blobs (measured: about a point less jank, nothing else lost). */
-    val auroraOff: Boolean get() = noAurora || light
 
     /** How many pebbles a car page composes the moment it arrives (the rest fill in after the swipe); compared from the shell. */
     var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(3)
