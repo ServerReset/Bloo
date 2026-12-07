@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -121,14 +120,10 @@ internal fun GlassSurface(
             val follow = com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe
             val startsAtRest = remember { androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { pagerIdle == null || pagerIdle.value } }
             val blurFade = remember { androidx.compose.animation.core.Animatable(if (startsAtRest) 1f else 0f) }
-            // Each surface waits a little, up to about 100 ms, before its blur comes back: preparing the blur effect of every glass surface on a
-            // page in the one frame the garage stops landed as a lump of up to 10 ms in a trace, and this spreads it over a handful of frames.
-            val stagger = remember { kotlin.random.Random.nextInt(8) * 14L }
             if (pagerIdle != null) {
                 LaunchedEffect(follow) {
-                    androidx.compose.runtime.snapshotFlow { pagerIdle.value }.collectLatest { idle ->
+                    androidx.compose.runtime.snapshotFlow { pagerIdle.value }.collect { idle ->
                         val target = if (idle || !follow) 1f else 0f
-                        if (target == 1f && blurFade.value < 1f) kotlinx.coroutines.delay(stagger)
                         blurFade.animateTo(target, androidx.compose.animation.core.tween(if (target == 1f) 160 else 70))
                     }
                 }
