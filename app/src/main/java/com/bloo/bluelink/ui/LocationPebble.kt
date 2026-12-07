@@ -28,6 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -225,8 +228,24 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                         else MapTileCache.prefetch(cardSlot, mapContext, loc.latitude, loc.longitude, zoomNow,
                             androidx.compose.ui.unit.IntSize(bounds.width.toInt(), bounds.height.toInt()))
                     }
-                    // The card's own copy of the map, only while its card is on screen.
-                    if (onScreen) host?.CardContent(
+                    // The map is built once the garage has stopped moving, not inside the swipe that brings its card on screen: a system trace of
+                    // a car-to-car swipe showed this card costing about 9.6 ms of the roughly 17 ms the arriving page took to compose, nearly all of
+                    // it the map. The flat colour above stands in meanwhile, as it does for a card whose map is not built yet. A map already
+                    // showing stays (the page you are on does not lose it when a swipe starts); it is dropped only when its card leaves the screen.
+                    val cardPagerIdle = LocalPagerIdle.current
+                    var mapReady by remember(cardSlot) {
+                        mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { cardPagerIdle == null || cardPagerIdle.value })
+                    }
+                    LaunchedEffect(onScreen) {
+                        if (!onScreen) {
+                            mapReady = false
+                        } else if (!mapReady) {
+                            if (cardPagerIdle != null) androidx.compose.runtime.snapshotFlow { cardPagerIdle.value }.first { it }
+                            mapReady = true
+                        }
+                    }
+                    // The card's own copy of the map, only while its card is on screen and the garage is at rest.
+                    if (onScreen && mapReady) host?.CardContent(
                         Modifier.fillMaxSize(),
                         MapInputs(loc, state.deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f }),
                     )
