@@ -95,11 +95,37 @@ internal class GpuWorkHints private constructor(private val session: Performance
             val manager = context.getSystemService(PerformanceHintManager::class.java) ?: return null
             val renderThread = renderThreadTid() ?: return null
             val tids = intArrayOf(Process.myTid(), renderThread)
-            val session = runCatching { manager.createHintSession(tids, budgetNs) }.getOrNull() ?: return null
+            // Android 16 lets an app say a session IS its graphics pipeline, which is what makes the system raise the GPU clock for it;
+            // reached by reflection, so a release without it (or with other names) simply falls back to the plain session.
+            val graphics = graphicsSession(manager, tids, budgetNs)
+            val session = graphics ?: runCatching { manager.createHintSession(tids, budgetNs) }.getOrNull() ?: return null
+            PerfMonitor.event("gpu-hints", if (graphics != null) "graphics-pipeline session" else "plain session")
             AppLog.log("GPU hints: reporting frame GPU time to the performance hint service; load-up hint ${if (SEND_HINT != null && GPU_LOAD_UP != null) "available" else "not available"}")
             PerfMonitor.event("gpu-hints", if (SEND_HINT != null && GPU_LOAD_UP != null) "durations + load-up" else "durations only")
             return GpuWorkHints(session).also { it.targetNs = budgetNs }
         }
+
+        /** A hint session flagged as the app's graphics pipeline (API 36), or null where the platform has no such thing. */
+        private fun graphicsSession(manager: PerformanceHintManager, tids: IntArray, budgetNs: Long): PerformanceHintManager.Session? = runCatching {
+            if (Build.VERSION.SDK_INT < 36) return@runCatching null
+            val builderCls = Class.forName("android.os.PerformanceHintManager\$SessionCreationConfig\$Builder")
+            val builder = builderCls.getConstructor().newInstance()
+            val names = builderCls.methods.joinToString { it.name }
+            PerfMonitor.event("gpu-hints", "session config builder: $names")
+            fun call(match: String, vararg args: Any): Boolean {
+                val m = builderCls.methods.firstOrNull { it.name.contains(match, ignoreCase = true) && it.parameterTypes.size == args.size } ?: return false
+                m.invoke(builder, *args)
+                return true
+            }
+            if (!call("Tid", tids) && !call("Thread", tids)) { for (t in tids) call("Tid", t) }
+            call("Target", budgetNs)
+            val graphicsSet = call("Graphics", true)
+            val config = builderCls.getMethod("build").invoke(builder)
+            val create = manager.javaClass.methods.firstOrNull { it.name == "createHintSessionWithConfig" } ?: return@runCatching null
+            PerfMonitor.event("gpu-hints", "createHintSessionWithConfig params: ${create.parameterTypes.joinToString { it.simpleName }}, graphics flag set: $graphicsSet")
+            val session = if (create.parameterTypes.size == 2) create.invoke(manager, "bloo-frames", config) else create.invoke(manager, config)
+            session as? PerformanceHintManager.Session
+        }.onFailure { PerfMonitor.event("gpu-hints", "graphics session failed: ${it.javaClass.simpleName} ${it.message}") }.getOrNull()
 
         /** The render thread's id, found by name among this process's threads. */
         private fun renderThreadTid(): Int? = runCatching {
