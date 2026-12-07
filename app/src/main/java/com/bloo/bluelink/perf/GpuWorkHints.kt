@@ -108,10 +108,17 @@ internal class GpuWorkHints private constructor(private val session: Performance
         /** A hint session flagged as the app's graphics pipeline (API 36), or null where the platform has no such thing. */
         private fun graphicsSession(manager: PerformanceHintManager, tids: IntArray, budgetNs: Long): PerformanceHintManager.Session? = runCatching {
             if (Build.VERSION.SDK_INT < 36) return@runCatching null
-            val builderCls = Class.forName("android.os.PerformanceHintManager\$SessionCreationConfig\$Builder")
+            // The config class is found from the manager's own method, not by name: the platform's names are not ones to rely on.
+            val create = manager.javaClass.methods.firstOrNull { it.name == "createHintSessionWithConfig" }
+            if (create == null) {
+                PerfMonitor.event("gpu-hints", "no createHintSessionWithConfig; manager methods: ${manager.javaClass.methods.joinToString { it.name }.take(400)}")
+                return@runCatching null
+            }
+            val configCls = create.parameterTypes.last()
+            val builderCls = configCls.declaredClasses.firstOrNull { it.simpleName == "Builder" }
+                ?: Class.forName(configCls.name + "\$Builder")
             val builder = builderCls.getConstructor().newInstance()
-            val names = builderCls.methods.joinToString { it.name }
-            PerfMonitor.event("gpu-hints", "session config builder: $names")
+            PerfMonitor.event("gpu-hints", "config class ${configCls.name}; builder methods: ${builderCls.methods.joinToString { it.name + "(" + it.parameterTypes.joinToString { p -> p.simpleName } + ")" }.take(500)}")
             fun call(match: String, vararg args: Any): Boolean {
                 val m = builderCls.methods.firstOrNull { it.name.contains(match, ignoreCase = true) && it.parameterTypes.size == args.size } ?: return false
                 m.invoke(builder, *args)
@@ -121,7 +128,6 @@ internal class GpuWorkHints private constructor(private val session: Performance
             call("Target", budgetNs)
             val graphicsSet = call("Graphics", true)
             val config = builderCls.getMethod("build").invoke(builder)
-            val create = manager.javaClass.methods.firstOrNull { it.name == "createHintSessionWithConfig" } ?: return@runCatching null
             PerfMonitor.event("gpu-hints", "createHintSessionWithConfig params: ${create.parameterTypes.joinToString { it.simpleName }}, graphics flag set: $graphicsSet")
             val session = if (create.parameterTypes.size == 2) create.invoke(manager, "bloo-frames", config) else create.invoke(manager, config)
             session as? PerformanceHintManager.Session
