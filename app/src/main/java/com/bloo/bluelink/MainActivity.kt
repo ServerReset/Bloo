@@ -165,6 +165,12 @@ class MainActivity : FragmentActivity() {
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_VIEW_MODEL_CONSTRUCTED)
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_SET_CONTENT_BEGIN)
         holdFirstFrameForAppearance()
+        // The system's content-capture scan (for suggestions) walks the whole accessibility tree on the main thread about five times a
+        // second, 2 to 5 ms a time, and lands on a frame: a system trace of a scroll showed it as a periodic frame spike. Nothing here
+        // needs it; screen readers and autofill are separate and keep working.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.decorView.importantForContentCapture = android.view.View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        }
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             // The next launch screen follows the theme chosen here, not the phone's (see syncSystemNightMode).
