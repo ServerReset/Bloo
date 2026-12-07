@@ -80,7 +80,7 @@ internal object Hooks {
             PerfOverrides.noBlur = false; PerfOverrides.noShadows = false; PerfOverrides.noAurora = false
             PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
-            PerfOverrides.noCardLayers = false; PerfOverrides.noAuroraLean = false
+            PerfOverrides.cardLayers = false; PerfOverrides.noAuroraLean = false
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
         }
         if (extras.containsKey("headroom")) com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = extras.getFloat("headroom", 1f)
@@ -97,7 +97,7 @@ internal object Hooks {
                 "noRims" -> PerfOverrides.noRims = on
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
-                "noCardLayers" -> PerfOverrides.noCardLayers = on
+                "cardLayers" -> PerfOverrides.cardLayers = on
                 "noAuroraLean" -> PerfOverrides.noAuroraLean = on
                 "lowTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = on; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
                 "autoTier" -> if (on) { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = null; com.bloo.bluelink.data.DeviceStatus.refresh(context) }

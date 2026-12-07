@@ -64,8 +64,8 @@ object PerfOverrides {
     val textHaloOff: Boolean get() = noTextHalo || light
     val auroraLeanOff: Boolean get() = noAuroraLean || light
 
-    /** Draws every pebble card straight into the page instead of through its own offscreen layer (see [CardLayers]). */
-    var noCardLayers by androidx.compose.runtime.mutableStateOf(false)
+    /** Draws every pebble card into its own kept layer (see [CardLayers]); off by default, switched on from the shell to compare. */
+    var cardLayers by androidx.compose.runtime.mutableStateOf(false)
 
     /** The aurora no longer leans with the page scroll, so a scroll does not redraw the backdrop under every glass surface. */
     var noAuroraLean by androidx.compose.runtime.mutableStateOf(false)
