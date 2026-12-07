@@ -97,7 +97,7 @@ internal fun PebbleList(
     // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
     val pagerIdle = LocalPagerIdle.current
-    val eagerCount = EAGER_PEBBLES
+    val eagerCount = com.bloo.uicommon.PerfOverrides.eagerPebbles
     LaunchedEffect(v.vin, sections.size) {
         // The rest fill two per frame in list order, and only once the pager has stopped (placeholders until then).
         sections.drop(eagerCount).chunked(2).forEach { pair ->

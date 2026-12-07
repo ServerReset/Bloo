@@ -64,6 +64,9 @@ object PerfOverrides {
     val textHaloOff: Boolean get() = noTextHalo || light
     val auroraLeanOff: Boolean get() = noAuroraLean || light
 
+    /** How many pebbles a car page composes the moment it arrives (the rest fill in after the swipe); compared from the shell. */
+    var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(3)
+
     /** How many neighbour pages the garage pager keeps composed beside the current one (0 = none: a swipe composes the page as it arrives). */
     var pagerBeyond by androidx.compose.runtime.mutableIntStateOf(0)
 
