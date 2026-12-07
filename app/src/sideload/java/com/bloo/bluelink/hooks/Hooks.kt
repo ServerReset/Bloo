@@ -82,11 +82,10 @@ internal object Hooks {
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
             PerfOverrides.cardLayers = false; PerfOverrides.noAuroraLean = false
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
-            PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3; PerfOverrides.prefetchAtRest = true
+            PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3
         }
         if (extras.containsKey("headroom")) com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = extras.getFloat("headroom", 1f)
         if (extras.containsKey("pagerBeyond")) PerfOverrides.pagerBeyond = extras.getInt("pagerBeyond", 0)
-        if (extras.containsKey("prefetchAtRest")) PerfOverrides.prefetchAtRest = extras.getBoolean("prefetchAtRest", true)
         if (extras.containsKey("eager")) PerfOverrides.eagerPebbles = extras.getInt("eager", 3)
         if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
         for (key in extras.keySet()) {
