@@ -84,6 +84,7 @@ internal object Hooks {
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
         }
         if (extras.containsKey("headroom")) com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = extras.getFloat("headroom", 1f)
+        if (extras.containsKey("pagerBeyond")) PerfOverrides.pagerBeyond = extras.getInt("pagerBeyond", 0)
         if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
         for (key in extras.keySet()) {
             val on = extras.get(key) as? Boolean ?: continue

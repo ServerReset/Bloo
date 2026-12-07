@@ -198,7 +198,7 @@ internal fun CollapsedGaragePager(
                 pageSize = columnPageSize,
                 // Never a flat 1: if perPage + 2*beyond exceeds `total`, two virtual pages resolve to the same real item (Settings
                 // mounted twice) and crash.
-                beyondViewportPageCount = 0, // Experiment: no neighbour page kept composed (measure the frame cost; swipes show pages as they arrive)
+                beyondViewportPageCount = com.bloo.uicommon.PerfOverrides.pagerBeyond.coerceIn(0, ((total - perPage.coerceAtLeast(1)) / 2).coerceAtLeast(0)), // Neighbour pages kept composed, never more than the page count allows; compared from the shell (see Hooks)
                 // Raw page index as key, never the modulo item: duplicate keys crash ("Key already used").
                 key = { page -> page },
             ) { page ->

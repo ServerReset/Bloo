@@ -64,6 +64,9 @@ object PerfOverrides {
     val textHaloOff: Boolean get() = noTextHalo || light
     val auroraLeanOff: Boolean get() = noAuroraLean || light
 
+    /** How many neighbour pages the garage pager keeps composed beside the current one (0 = none: a swipe composes the page as it arrives). */
+    var pagerBeyond by androidx.compose.runtime.mutableIntStateOf(0)
+
     /** Draws every pebble card into its own kept layer (see [CardLayers]); off by default, switched on from the shell to compare. */
     var cardLayers by androidx.compose.runtime.mutableStateOf(false)
 
