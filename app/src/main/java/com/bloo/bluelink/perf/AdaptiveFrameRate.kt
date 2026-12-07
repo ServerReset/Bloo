@@ -12,13 +12,13 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.DeviceStatus
 
 /**
- * Keeps frames on time on whatever phone this is, in two steps:
- *  1. a high-refresh screen steps down to a steady 60 Hz while the app's frames cannot keep up with it, and back up once they can;
- *  2. if frames still miss 60 Hz, the costliest drawing (backdrop blur, ambient motion) steps aside until they recover
+ * Keeps frames on time on whatever phone this is, in two steps, and never settles below 90 Hz:
+ *  1. a 120 Hz screen steps down to a steady 90 Hz while the app's frames cannot keep up with 120, and back up once they can;
+ *  2. if frames still miss 90 Hz, the costliest drawing (backdrop blur, ambient motion) steps aside until they recover
  *     ([DeviceStatus.setStruggling]), and for the rest of the run if it has to step aside twice.
  *
- * Moving glass costs the GPU ~8-12 ms a frame: fine at 60 Hz, a stutter at 120 Hz. Light content keeps
- * the full rate: the request drops a few seconds after the last heavy frame.
+ * A steady 90 Hz beats an uneven 120, so the app asks for the rate it can hold rather than the one the panel offers. Light content
+ * keeps the full rate: the request drops a few seconds after the last heavy frame.
  *
  * It only votes for a rate ([android.view.WindowManager.LayoutParams.preferredRefreshRate]); the system decides, and on screens that
  * cannot switch it changes nothing.
@@ -34,16 +34,16 @@ internal object AdaptiveFrameRate {
     /** How long without a heavy frame before the screen is given its full rate back. */
     private const val CALM_MS = 3_000L
 
-    private const val CAPPED_HZ = 120f
+    private const val CAPPED_HZ = 90f
 
     /** Step 2: whether frames keep 60 Hz, and when to set blur and ambient motion aside (see [FrameBudgetJudge]). */
     private val judge = FrameBudgetJudge()
 
     /**
-     * Whether step 2 actually sets the effects aside, or only logs when it would. Off while the owner measures this build on their
-     * phone: the glass must look as designed, and the log shows when and why the governor would have stepped in.
+     * Whether step 2 actually sets the effects aside, or only logs when it would. On: a phone that cannot hold 90 Hz with the glass
+     * drawn gets the flat glass, which is better than a stutter. A phone that can hold it never sees the change.
      */
-    private const val STEP_ASIDE = false
+    private const val STEP_ASIDE = true
 
     /** How often a step-aside checks whether it can end. */
     private const val RECOVER_CHECK_MS = 5_000L
@@ -66,6 +66,8 @@ internal object AdaptiveFrameRate {
         val refresh = refreshRate(activity)
         val highRefresh = refresh >= HIGH_REFRESH_HZ
         val budgetMs = 1000f / refresh
+        // The rate to hold: 90 Hz at best on a faster screen, the screen's own rate on a slower one.
+        judge.budgetMs = 1000f / minOf(refresh, CAPPED_HZ)
         judge.restart(SystemClock.uptimeMillis())
         val t = HandlerThread("bloo-frame-rate").also { it.start() }
         thread = t
@@ -106,11 +108,11 @@ internal object AdaptiveFrameRate {
         if (!judge.onFrame(frameMs, SystemClock.uptimeMillis())) return
         if (!STEP_ASIDE) {
             // Watching only: the log says when the effects would have stepped aside, and the look never changes.
-            AppLog.log("Frame budget: would set blur and ambient motion aside (${judge.overInWindow} of 48 frames over 16.7 ms); watching only")
+            AppLog.log("Frame budget: would set blur and ambient motion aside (${judge.overInWindow} of 48 frames over ${"%.1f".format(judge.budgetMs)} ms); watching only")
             return
         }
         DeviceStatus.setStruggling(true)
-        AppLog.log("Frame budget: blur and ambient motion off (${judge.overInWindow} of 48 frames over 16.7 ms)")
+        AppLog.log("Frame budget: blur and ambient motion off (${judge.overInWindow} of 48 frames over ${"%.1f".format(judge.budgetMs)} ms)")
         if (judge.canRecover) scheduleRecoverCheck(handler)
     }
 

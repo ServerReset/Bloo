@@ -6,7 +6,8 @@ package com.bloo.bluelink.perf
  * (nothing over budget for [recoverMs]). A second step-aside is for the rest of the run, so the effects never flicker on and off.
  */
 internal class FrameBudgetJudge(
-    private val budgetMs: Float = 1000f / 60f,
+    /** One frame at the rate to hold; set per screen at install (a 60 Hz panel holds 60, a faster one 90). */
+    var budgetMs: Float = 1000f / 60f,
     private val window: Int = 48,
     private val overToTrip: Int = 24,
     /** Frames in the first moments after start are slow on every phone (first compositions, shader warm-up): not judged. */
