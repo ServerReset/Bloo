@@ -81,7 +81,9 @@ internal object Hooks {
             PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
             PerfOverrides.noCardLayers = false; PerfOverrides.noAuroraLean = false
+            com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
         }
+        if (extras.containsKey("headroom")) com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = extras.getFloat("headroom", 1f)
         if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
         for (key in extras.keySet()) {
             val on = extras.get(key) as? Boolean ?: continue

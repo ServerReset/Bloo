@@ -54,6 +54,12 @@ internal object AdaptiveFrameRate {
     private var cursor = 0
     private var heavyCount = 0
 
+    /**
+     * The share of a frame's period the hint session is told to finish in (1.0 = the whole period). Below 1, the platform's governors
+     * aim to finish early and raise the CPU and GPU clocks sooner, so frames run shorter and miss fewer deadlines, for more power.
+     */
+    @Volatile internal var headroom = 1.0f
+
     @Volatile private var capped = false
 
     @Volatile private var lastHeavyAt = 0L
@@ -137,7 +143,7 @@ internal object AdaptiveFrameRate {
     private fun reportGpuHint(context: android.content.Context, metrics: FrameMetrics, refresh: Float) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return
-        val budgetNs = (1_000_000_000.0 / (if (capped) CAPPED_HZ else refresh)).toLong()
+        val budgetNs = (1_000_000_000.0 / (if (capped) CAPPED_HZ else refresh) * headroom).toLong()
         if (!hintsTried) {
             hintsTried = true
             hints = GpuWorkHints.create(context, budgetNs)
