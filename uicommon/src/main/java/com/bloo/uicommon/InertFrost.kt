@@ -54,6 +54,16 @@ object PerfOverrides {
     var noStatusBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Glass skips drawing its blur (its tint stays) while the car pager is moving: a trial, off unless the Debug card turns it on. */
+    /**
+     * Light mode: the app's own call, from the power policy (Battery Saver, a hot phone, or a mid-range phone). The costliest extras
+     * go off together: shadows, rim lines, text halos, the aurora's scroll lean, and the gradient on a card's fill.
+     */
+    var light by androidx.compose.runtime.mutableStateOf(false)
+    val shadowsOff: Boolean get() = noShadows || light
+    val rimsOff: Boolean get() = noRims || light
+    val textHaloOff: Boolean get() = noTextHalo || light
+    val auroraLeanOff: Boolean get() = noAuroraLean || light
+
     /** Draws every pebble card straight into the page instead of through its own offscreen layer (see [CardLayers]). */
     var noCardLayers by androidx.compose.runtime.mutableStateOf(false)
 

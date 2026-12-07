@@ -144,6 +144,10 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     ShortcutEffect(vm, goBack, showShortcuts) { showShortcuts = it }
     // The accessibility suite, resolved once here; everything below reads LocalAccessibility, not the stored switches.
     val a11y = rememberAccessibility(appearance, powerPolicy)
+    // Light mode (Battery Saver, a hot phone or a mid-range phone) drops the costliest extras together; see PerfOverrides.light.
+    androidx.compose.runtime.LaunchedEffect(powerPolicy.lean, powerPolicy.lowTier) {
+        com.bloo.uicommon.PerfOverrides.light = powerPolicy.lean || powerPolicy.lowTier
+    }
     CompositionLocalProvider(
         // Removes the default ripple app-wide (see NoTapHighlight). Material 3 components ignore
         // LocalIndication, so LocalRippleConfiguration = null turns off theirs.

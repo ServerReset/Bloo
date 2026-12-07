@@ -99,7 +99,7 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
             1f to Color.Transparent,
             endY = minOf(size.height, com.bloo.uicommon.BlooGlass.LipReachDp.dp.toPx()),
         )
-        val noRims = com.bloo.uicommon.PerfOverrides.noRims
+        val noRims = com.bloo.uicommon.PerfOverrides.rimsOff
         onDrawWithContent {
             drawContent()
             if (noRims) return@onDrawWithContent
@@ -266,7 +266,12 @@ internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
         // No backdrop blur under a card: the aurora behind is already smooth, so a 20dp blur looks identical at full cost.
         // The veil over it is the frosted look; veil and sheen are plain draws and stay on while moving.
         // Veil and sheen as ONE fill (the sheen blended over the veil at each stop): a card painted its whole area twice every frame.
-        val veilAndSheen = remember(tint, ultra) { if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = GlassCardTintAlpha)) }
+        // Light mode: one flat colour; the gradient is a shader run over every pixel of every card on screen, on every frame.
+        val light = com.bloo.uicommon.PerfOverrides.light
+        val veilAndSheen = remember(tint, ultra, light) {
+            if (light) androidx.compose.ui.graphics.SolidColor(tint.copy(alpha = GlassCardTintAlpha))
+            else if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = GlassCardTintAlpha))
+        }
         Box(Modifier.matchParentSize().background(veilAndSheen))
     } else {
         // 0.30 while lifted, not 0.6: a picked-up pebble has to stay clearly see-through. Fill and sheen as ONE fill, as on the blur path

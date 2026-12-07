@@ -140,7 +140,7 @@ internal fun ExpandedCar(
         var last = 0f
         snapshotFlow { pebblesScroll.value to pebblesScroll.maxValue }.collect { (v, m) ->
             val lean = if (m > 0) (v.toFloat() / m) * 2f - 1f else 0f
-            if (kotlin.math.abs(lean - last) >= AuroraLeanStep && !com.bloo.uicommon.PerfOverrides.noAuroraLean) {
+            if (kotlin.math.abs(lean - last) >= AuroraLeanStep && !com.bloo.uicommon.PerfOverrides.auroraLeanOff) {
                 last = lean
                 aurora.leanY.floatValue = lean
             }
