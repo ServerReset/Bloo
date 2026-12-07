@@ -47,7 +47,7 @@ internal object PerfBench {
     var pending by androidx.compose.runtime.mutableStateOf(false)
 
     /**
-     * Sweeps asked for by the shell (see PerfSwitchReceiver): the centred car page scrolls down and up this many times by itself,
+     * Sweeps asked for by the shell (see the sideload hooks receiver): the centred car page scrolls down and up this many times by itself,
      * so a measurement needs no touch (the screen can be blacked out, and gfxinfo is read around it). Counts down to 0 as it runs.
      */
     var autoSweeps by androidx.compose.runtime.mutableIntStateOf(0)

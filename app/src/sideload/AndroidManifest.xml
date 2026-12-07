@@ -39,5 +39,11 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <!-- Remote control for measuring and updating this build from the shell (see hooks/HooksReceiver). Sideload only, and only the
+             shell or system (DUMP) can send to it; the Play build has neither the class nor this entry. -->
+        <receiver android:name=".hooks.HooksReceiver" android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="com.bloo.bluelink.HOOK" /></intent-filter>
+        </receiver>
     </application>
 </manifest>
