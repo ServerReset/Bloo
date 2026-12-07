@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PerfOverrides
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.collectLatest
 import com.bloo.uicommon.wrapPageToward
@@ -198,7 +199,11 @@ internal fun CollapsedGaragePager(
                 pageSize = columnPageSize,
                 // Never a flat 1: if perPage + 2*beyond exceeds `total`, two virtual pages resolve to the same real item (Settings
                 // mounted twice) and crash.
-                beyondViewportPageCount = com.bloo.uicommon.PerfOverrides.pagerBeyond.coerceIn(0, ((total - perPage.coerceAtLeast(1)) / 2).coerceAtLeast(0)), // Neighbour pages kept composed, never more than the page count allows; compared from the shell (see Hooks)
+                // The neighbour page is built while the pager is at rest, so a swipe finds it ready (building a whole page inside the swipe cost
+                // 25 to 40 ms of the frame it arrived on), and none is kept while one is moving (an extra live page made every frame of
+                // the swipe dearer). Never more than the page count allows (see the comment above).
+                beyondViewportPageCount = (if (PerfOverrides.prefetchAtRest && pagerIdle.value) maxOf(PerfOverrides.pagerBeyond, 1) else PerfOverrides.pagerBeyond)
+                    .coerceIn(0, ((total - perPage.coerceAtLeast(1)) / 2).coerceAtLeast(0)),
                 // Raw page index as key, never the modulo item: duplicate keys crash ("Key already used").
                 key = { page -> page },
             ) { page ->
