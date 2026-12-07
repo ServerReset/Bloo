@@ -64,6 +64,12 @@ object PerfOverrides {
     val textHaloOff: Boolean get() = noTextHalo || light
     val auroraLeanOff: Boolean get() = noAuroraLean || light
 
+    /**
+     * The per-card layers (see [CardLayers]) exist only while the garage pager is at rest: a swipe brings a whole page of cards on screen,
+     * and building a layer for each (a texture and a draw per card) landed on the frames of the swipe. Off from the shell to compare.
+     */
+    var layersOnlyAtRest by androidx.compose.runtime.mutableStateOf(true)
+
     /** How many pebbles a car page composes the moment it arrives (the rest fill in after the swipe); compared from the shell. */
     var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(3)
 
