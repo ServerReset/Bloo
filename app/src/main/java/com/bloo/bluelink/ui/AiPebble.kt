@@ -41,7 +41,7 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
         summary = when {
             busy -> "Summarizing…"
             summary != null -> "Summary ready"
-            else -> "Not summarized yet"
+            else -> "On demand"
         },
         containerColor = aiTone(scheme.tertiaryContainer, dark, 0.45f),
         // The one pebble whose subject is not part of the car: a gradient marks "generated" rather than measured.
