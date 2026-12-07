@@ -120,8 +120,8 @@ object BlooShadow {
 /** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
 object BlooGlass {
     /** How far a glass surface blurs what is behind it, and a card's slightly softer blur. */
-    val BlurRadius = androidx.compose.ui.unit.Dp(20f)
-    val CardBlurRadius = androidx.compose.ui.unit.Dp(22f)
+    val BlurRadius = androidx.compose.ui.unit.Dp(14f)
+    val CardBlurRadius = androidx.compose.ui.unit.Dp(16f)
 
     /** The soft blur on content scrolling out under the screen's edge: a horizontal strip's, and a page's rows near top or bottom. */
     val EdgeBlurStrip = androidx.compose.ui.unit.Dp(3f)
@@ -243,7 +243,7 @@ object BlooChargeBar {
 object BlooRefraction {
     /** The milky backing at the frostiest clarity (none at the clearest), and the blur from frosty to clear (dp). */
     const val BackingMax = 0.9f
-    const val BlurFrosty = 18f
+    const val BlurFrosty = 14f
     const val BlurClear = 1.5f
 
     const val Strength = 0.85f
