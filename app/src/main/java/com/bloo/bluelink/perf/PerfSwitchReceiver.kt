@@ -32,6 +32,9 @@ class PerfSwitchReceiver : BroadcastReceiver() {
                     "noRims" -> PerfOverrides.noRims = on
                     "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                     "noStatusBlur" -> PerfOverrides.noStatusBlur = on
+                    // The mid-range path (flat glass, no ambient motion) on any phone; "autoTier" gives the decision back.
+                    "lowTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = on; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
+                    "autoTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = null; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
                 }
             }
             AppLog.log("Perf switch: ${extras.keySet().joinToString { "$it=${extras.getBoolean(it, false)}" }}")

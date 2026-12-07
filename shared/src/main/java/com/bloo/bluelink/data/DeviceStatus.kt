@@ -26,6 +26,11 @@ data class DeviceState(
      * (backdrop blur, ambient motion) is cut, until frames recover. Unlike [manualLean], nothing else changes.
      */
     val struggling: Boolean = false,
+    /**
+     * Mid-range or older hardware (see [DeviceStatus.isLowTier]): the costliest drawing (backdrop blur and refraction, ambient
+     * motion) is off from the start, so these phones hold 120 Hz too. Fixed for the life of the process.
+     */
+    val lowTier: Boolean = false,
 )
 
 /** Everything that changes when short on power or heat; nothing else reads Battery Saver or thermal state directly. */
@@ -36,15 +41,17 @@ data class PowerPolicy(
     val lean: Boolean,
     /** Frames are missing their deadline (see [DeviceState.struggling]): blur and ambient motion step aside, nothing else does. */
     val struggling: Boolean = false,
+    /** Mid-range hardware (see [DeviceState.lowTier]): glass drawn flat and ambient motion off, nothing else changes. */
+    val lowTier: Boolean = false,
 ) {
-    /** Real backdrop blur on glass surfaces (solid tinted fills when lean or struggling). */
-    val blurBackdrops: Boolean get() = !lean && !struggling
+    /** Real backdrop blur on glass surfaces (solid tinted fills when lean, struggling or on mid-range hardware). */
+    val blurBackdrops: Boolean get() = !lean && !struggling && !lowTier
 
     /** Springs and bounces (short plain fades when lean). */
     val bouncySprings: Boolean get() = !lean
 
     /** Anything that moves on its own: the aurora drift, the tilt sensor, charge shimmer. */
-    val ambientMotion: Boolean get() = !lean && !struggling
+    val ambientMotion: Boolean get() = !lean && !struggling && !lowTier
 
     /** Warm the next map tiles before they are needed. */
     val prefetchMapTiles: Boolean get() = !lean
@@ -63,6 +70,7 @@ data class PowerPolicy(
             batterySaver = state.batterySaver,
             lean = state.batterySaver || state.thermalThrottled || state.manualLean,
             struggling = state.struggling,
+            lowTier = state.lowTier,
         )
     }
 }
@@ -139,7 +147,7 @@ object DeviceStatus {
         _policy.value = PowerPolicy.of(s)
         // Logged on change, so the log shows why the app went lean.
         if (changed) {
-            AppLog.log("power: battery saver=${s.batterySaver} thermalThrottled=${s.thermalThrottled} manual=${s.manualLean} struggling=${s.struggling} -> lean=${_policy.value.lean}")
+            AppLog.log("power: battery saver=${s.batterySaver} thermalThrottled=${s.thermalThrottled} manual=${s.manualLean} struggling=${s.struggling} lowTier=${s.lowTier} -> lean=${_policy.value.lean}")
         }
     }
 
@@ -154,6 +162,32 @@ object DeviceStatus {
             deviceLocked = km?.isDeviceLocked == true,
             manualLean = manualLean,
             struggling = struggling,
+            lowTier = lowTierOverride ?: lowTier(context),
         )
     }
+
+    /** Set from the shell to measure the mid-range path on any phone (null = the hardware decides). */
+    @Volatile var lowTierOverride: Boolean? = null
+
+    @Volatile private var lowTierCached: Boolean? = null
+
+    private fun lowTier(context: Context): Boolean = lowTierCached ?: isLowTier(context).also { lowTierCached = it }
+
+    /**
+     * Whether this phone is mid-range or older, decided once from the hardware: below Android 12 there is no blur at all; a phone that
+     * declares a media performance class of 12 or better (current flagships do) is high tier; otherwise it needs 8 GB of memory and
+     * 8 cores. Under 6 GB is always mid-range.
+     */
+    fun isLowTier(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return false
+        val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        val gb = info.totalMem / (1024.0 * 1024 * 1024)
+        if (am.isLowRamDevice || gb < 5.5) return true
+        if (Build.VERSION.MEDIA_PERFORMANCE_CLASS >= Build.VERSION_CODES.S) return false
+        return gb < 7.5 || Runtime.getRuntime().availableProcessors() < 8
+    }
+
+    /** Re-reads the device state, after [lowTierOverride] changes. */
+    fun refresh(context: Context) { publish(read(context.applicationContext)) }
 }
