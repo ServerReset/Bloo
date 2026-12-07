@@ -94,11 +94,14 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
     // The device's capability here; the pause while the garage moves is read in the layer, so a swipe does not recompose every row.
     val blurOk = blurCapable() && !com.bloo.uicommon.PerfOverrides.noEdgeBlur
 
-    /** How far into an edge the row is, 0..1, and which edge (true for the top). */
-    fun edgeT(): Pair<Float, Boolean> {
+    /**
+     * How far into an edge the row is, 0..1, signed: positive (or zero) for the top edge, negative for the bottom. One float rather than
+     * a pair, because this runs for every row on every scroll frame, and a pair and a boxed float per call were garbage on that path.
+     */
+    fun edgeSigned(): Float {
         val vp = edge.viewportPx.value.toFloat()
         val scroll = edge.scroll
-        if (vp <= 0f || h <= 0f) return 0f to true
+        if (vp <= 0f || h <= 0f) return 0f
         val top = y - edge.windowTop.value
         val bottom = top + h
         val topGate = (scroll.value / fadePx).coerceIn(0f, 1f)
@@ -107,7 +110,7 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
         // bottom, so a tall block stays crisp until it is almost gone, not for its whole length.
         val intoTop = ((fadePx - bottom) / fadePx).coerceIn(0f, 1f) * topGate
         val intoBottom = ((top - (vp - fadePx)) / fadePx).coerceIn(0f, 1f) * bottomGate
-        return maxOf(intoTop, intoBottom) to (intoTop >= intoBottom)
+        return if (intoTop >= intoBottom) intoTop else -intoBottom
     }
 
     /** The blur radius at [t], rounded to quarter pixels so a slow scroll does not build a new effect each frame. */
@@ -122,7 +125,7 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
     // the edges is not redrawn as the page scrolls.
     val band = remember {
         androidx.compose.runtime.derivedStateOf {
-            val r = blurAt(edgeT().first)
+            val r = blurAt(kotlin.math.abs(edgeSigned()))
             if (r <= 0f || !reachesOffScreen()) {
                 null
             } else {
@@ -145,7 +148,9 @@ internal fun Modifier.glassEdgeFocus(): Modifier {
             if (pagerIdle?.value != false) { y = it.positionInWindow().y; h = it.size.height.toFloat() }
         }
         .graphicsLayer {
-            val (t, fromTop) = edgeT()
+            val signed = edgeSigned()
+            val t = kotlin.math.abs(signed)
+            val fromTop = signed >= 0f
             alpha = 1f - 0.55f * t
             // The fade modulates each draw rather than going through an offscreen copy of the row: a tall card spends a scroll crossing
             // an edge, and as an alpha layer it was redrawn offscreen at full size every frame (the owner's Pixel trace, and the
