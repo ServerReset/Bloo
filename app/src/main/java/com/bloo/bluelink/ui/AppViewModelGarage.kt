@@ -204,6 +204,7 @@ suspend fun AppViewModel.loadGarageInner() {
         viewModelScope.launch {
             vehicles.forEachIndexed { i, v -> if (i != index) ensureStatus(v) }
         }
+        prefetchCardWeather(vehicles)
     } else {
         // Locked session: defer status fetching until after unlock animation completes.
         logStartup("loadGarageInner: locked, deferring status fetch until unlock")

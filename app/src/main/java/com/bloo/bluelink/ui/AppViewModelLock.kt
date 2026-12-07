@@ -56,6 +56,7 @@ fun AppViewModel.unlocked() {
             launch {
                 vehicles.forEachIndexed { i, v -> if (i != index) ensureStatus(v) }
             }
+            prefetchCardWeather(vehicles)
         }
     }
 }

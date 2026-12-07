@@ -19,6 +19,23 @@ import com.bloo.bluelink.suspendRunCatching
 
 // --- Per-car status loading and the live-charge bar --
 
+/**
+ * Loads, once and in the background, the weather the cards would otherwise fetch the moment they first appear (the Location and Climate
+ * cards ask for the car's weather when composed). Done a little after the status loads and one car at a time, so a swipe lands on a page
+ * that already has it, rather than showing it a second or so after the page stops: that wait was the network, not drawing.
+ */
+internal fun AppViewModel.prefetchCardWeather(vehicles: List<Vehicle>) {
+    viewModelScope.launch {
+        kotlinx.coroutines.delay(2_000)
+        for (v in vehicles) {
+            val s = _state.value
+            if (s.carWeather[v.vin] == null && !s.isPending(v.vin, "carWeather")) loadCarWeather(v)
+            kotlinx.coroutines.delay(500)
+        }
+        if (_state.value.homeWeather == null) loadHomeWeather()
+    }
+}
+
 /** Fetches fresh status once per session; cached data shows instantly, but a live pull keeps a warm cache from going stale. */
 internal fun AppViewModel.ensureStatus(
     v: Vehicle,
