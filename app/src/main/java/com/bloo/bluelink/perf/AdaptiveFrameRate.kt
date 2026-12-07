@@ -36,6 +36,22 @@ internal object AdaptiveFrameRate {
 
     private const val CAPPED_HZ = 90f
 
+    /**
+     * The rate to step down to: the highest rate this panel really has in the same size that is at least [CAPPED_HZ] and below the
+     * full rate, or null when there is none. A request for a rate the panel lacks is rounded down to what it has: on a panel with only
+     * 60 and 120 Hz, asking for 90 gave 60. With none to step down to, the rate holds and the effects step aside instead.
+     */
+    private fun stepDownHz(activity: Activity, full: Float): Float? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
+        val display = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display else activity.windowManager.defaultDisplay) ?: return null
+        val current = display.mode
+        return display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .map { it.refreshRate }
+            .filter { it >= CAPPED_HZ - 0.5f && it < full - 1f }
+            .maxOrNull()
+    }
+
     /** Step 2: whether frames keep 60 Hz, and when to set blur and ambient motion aside (see [FrameBudgetJudge]). */
     private val judge = FrameBudgetJudge()
 
@@ -62,6 +78,9 @@ internal object AdaptiveFrameRate {
 
     @Volatile private var capped = false
 
+    /** The rate step 1 asks for when frames cannot keep the full rate (see [stepDownHz]); null where the panel has no such rate. */
+    @Volatile private var stepHz: Float? = null
+
     @Volatile private var lastHeavyAt = 0L
 
     /** Starts watching [activity]'s frames. Safe to call again; on a 60 Hz class screen only step 2 runs. */
@@ -72,8 +91,9 @@ internal object AdaptiveFrameRate {
         val refresh = refreshRate(activity)
         val highRefresh = refresh >= HIGH_REFRESH_HZ
         val budgetMs = 1000f / refresh
-        // The rate to hold: 90 Hz at best on a faster screen, the screen's own rate on a slower one.
-        judge.budgetMs = 1000f / minOf(refresh, CAPPED_HZ)
+        stepHz = if (highRefresh) stepDownHz(activity, refresh) else null
+        // The rate to hold: the step-down rate where the panel has one, else the screen's own rate.
+        judge.budgetMs = 1000f / (stepHz ?: refresh)
         judge.restart(SystemClock.uptimeMillis())
         val t = HandlerThread("bloo-frame-rate").also { it.start() }
         thread = t
@@ -84,14 +104,17 @@ internal object AdaptiveFrameRate {
         val appContext = activity.applicationContext
         val l = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
             reportGpuHint(appContext, metrics, refresh)
-            val totalMs = metrics.getMetric(FrameMetrics.TOTAL_DURATION) / 1_000_000f
-            val gpuMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) metrics.getMetric(FrameMetrics.GPU_DURATION) / 1_000_000f else 0f
-            val frameMs = maxOf(totalMs, gpuMs)
+            val totalNs = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
+            // Late means what the system itself calls late: the frame was not ready by its deadline. A frame's total time is not that
+            // (a frame can take 9 ms start to finish and still be on time when frames overlap), and judging by it stepped the rate down
+            // for a scroll that missed almost nothing.
+            val deadlineNs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) metrics.getMetric(FrameMetrics.DEADLINE) else 0L
+            val late = if (deadlineNs > 0L) totalNs > deadlineNs else totalNs / 1_000_000f > budgetMs * 1.05f
             // A window's first frame is all set-up, on every phone.
-            if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 0L) judgeSixty(frameMs, handler)
-            if (!highRefresh) return@OnFrameMetricsAvailableListener
-            // Heavy: the frame would miss the high-refresh deadline.
-            val heavy = frameMs > budgetMs * 1.05f
+            if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 0L) judgeSixty(if (late) judge.budgetMs * 2f else 0f, handler)
+            val step = stepHz
+            if (!highRefresh || step == null) return@OnFrameMetricsAvailableListener
+            val heavy = late
             if (recent[cursor]) heavyCount--
             recent[cursor] = heavy
             if (heavy) heavyCount++
@@ -99,9 +122,9 @@ internal object AdaptiveFrameRate {
             if (heavy) lastHeavyAt = SystemClock.uptimeMillis()
             if (!capped && heavyCount >= HEAVY_TO_CAP) {
                 capped = true
-                main.post { vote(activity, CAPPED_HZ) }
-                AppLog.log("Frame rate: stepping down to ${CAPPED_HZ.toInt()} Hz ($heavyCount of $WINDOW frames over ${"%.1f".format(budgetMs)} ms)")
-                PerfMonitor.event("frame-rate", "asking for ${CAPPED_HZ.toInt()} Hz ($heavyCount of $WINDOW frames over ${"%.1f".format(budgetMs)} ms)")
+                main.post { vote(activity, step) }
+                AppLog.log("Frame rate: stepping down to ${step.toInt()} Hz ($heavyCount of $WINDOW frames late)")
+                PerfMonitor.event("frame-rate", "asking for ${step.toInt()} Hz ($heavyCount of $WINDOW frames late)")
                 scheduleCalmCheck(activity, handler, main)
             }
         }
@@ -143,7 +166,7 @@ internal object AdaptiveFrameRate {
     private fun reportGpuHint(context: android.content.Context, metrics: FrameMetrics, refresh: Float) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) return
-        val budgetNs = (1_000_000_000.0 / (if (capped) CAPPED_HZ else refresh) * headroom).toLong()
+        val budgetNs = (1_000_000_000.0 / (if (capped) (stepHz ?: refresh) else refresh) * headroom).toLong()
         if (!hintsTried) {
             hintsTried = true
             hints = GpuWorkHints.create(context, budgetNs)
