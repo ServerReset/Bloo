@@ -22,8 +22,14 @@ import kotlinx.coroutines.launch
 class HooksReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val extras: Bundle = intent.extras ?: return
-        val pending = goAsync()
         val app = context.applicationContext
+        // A download (update) or a report (perf) outlasts the ten seconds a broadcast may take, and holding it open made Android put up
+        // "Bloo isn't responding". They return at once and finish on their own; the sender reads the reply file when it is written.
+        if (extras.getString("cmd") in LONG_RUNNING) {
+            scope.launch { Hooks.handle(app, extras) }
+            return
+        }
+        val pending = goAsync()
         scope.launch {
             try {
                 Hooks.handle(app, extras)
@@ -34,6 +40,7 @@ class HooksReceiver : BroadcastReceiver() {
     }
 
     private companion object {
+        val LONG_RUNNING = setOf("update", "perf")
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
 }
