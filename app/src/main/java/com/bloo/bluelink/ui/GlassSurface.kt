@@ -112,26 +112,27 @@ internal fun GlassSurface(
         // Kept attached while the garage moves and only not drawn (a draw-phase read), so it returns on settle without a rebuild.
         if (canBlur && inView) {
             val pagerIdle = LocalPagerIdle.current
-            // A glass surface that arrives while the garage is moving (the next car's page) starts its blur once the garage stops, and
-            // fades it in: preparing the blur effects of a whole page's glass was a large part of the frame a swipe lands on. A surface
-            // that is already there when the garage moves keeps its blur throughout, so the page you are on never loses it.
-            val arrivedAtRest = remember { androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { pagerIdle == null || pagerIdle.value } }
-            val blurFade = remember { androidx.compose.animation.core.Animatable(if (arrivedAtRest) 1f else 0f) }
-            if (!arrivedAtRest) {
-                LaunchedEffect(Unit) {
-                    androidx.compose.runtime.snapshotFlow { pagerIdle!!.value }.first { it }
-                    blurFade.animateTo(1f, androidx.compose.animation.core.tween(160))
+            // The blur follows the garage. Full at rest; it fades out in a moment when a swipe begins and is not drawn while the garage
+            // moves (a blur under a moving layer smears anyway, and recomputing every glass surface's blur on each frame of a swipe was the
+            // main cost of one); it fades back in when the garage stops. A surface that arrives mid-swipe (the next car's page) starts with no
+            // blur and gets it at the stop. The tint is drawn throughout, so the glass keeps its look. Read in the layer and draw phases, so
+            // a swipe recomposes nothing. The Debug card's switch turns the following off (blur always drawn).
+            val follow = com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe
+            val startsAtRest = remember { androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { pagerIdle == null || pagerIdle.value } }
+            val blurFade = remember { androidx.compose.animation.core.Animatable(if (startsAtRest) 1f else 0f) }
+            if (pagerIdle != null) {
+                LaunchedEffect(follow) {
+                    androidx.compose.runtime.snapshotFlow { pagerIdle.value }.collect { idle ->
+                        val target = if (idle || !follow) 1f else 0f
+                        blurFade.animateTo(target, androidx.compose.animation.core.tween(if (target == 1f) 160 else 70))
+                    }
                 }
             }
             Box(
                 Modifier.matchParentSize().clip(shape)
-                    // A layer only while it fades in; a surface at rest has no extra node.
-                    .then(if (blurFade.value < 1f) Modifier.graphicsLayer { alpha = blurFade.value } else Modifier)
-                    // The trial swipe pause (Debug card): skipping the draw skips the blur's work, with nothing torn down or rebuilt.
-                    // The pager is read only while the trial is on, so a swipe invalidates nothing otherwise.
-                    .drawWithContent {
-                        if (!com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe || pagerIdle?.value != false) drawContent()
-                    }
+                    .graphicsLayer { alpha = blurFade.value }
+                    // Not drawn at all once faded out: skipping the draw skips the blur's work, with nothing torn down or rebuilt.
+                    .drawWithContent { if (blurFade.value > 0f) drawContent() }
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {
