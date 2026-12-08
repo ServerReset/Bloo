@@ -2,11 +2,11 @@ package com.bloo.bluelink.ui
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.awaitPointerEventScope
-import androidx.compose.ui.input.pointer.awaitPointerEvent
 
 /**
  * When the user last touched anything (uptime millis). The tilt stops reacting after [AmbientIdleMs] untouched, to stop idle redraws
