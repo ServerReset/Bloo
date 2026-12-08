@@ -38,6 +38,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.draw.drawWithContent
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.calmSpring
 import com.bloo.uicommon.ReorderableRows
@@ -178,7 +180,7 @@ internal fun PebbleList(
                 Modifier.onGloballyPositioned { coords -> hotDrag.stackSlot[section] = coords.localToWindow(Offset.Zero) }
             } else {
                 Modifier
-            }).glassEdgeFocus(),
+            }).glassEdgeFocus().cullOffscreenDraw(),
         ) {
             val rowVisible = section in sections && (section !in pinned || hotDrag?.returning == section)
             val rowState = remember(section) { MutableTransitionState(!columnSettled && rowVisible) }
@@ -385,4 +387,24 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         }
         else -> Spacer(Modifier.fillMaxWidth())
     }
+}
+
+
+/**
+ * Skips this element's draw while it is wholly off the window (with a margin): a long car page composes every pebble, but only the ones
+ * on screen are drawn, so the glass of the rest costs no draw operations. Layout and composition are unchanged, and the flag is read in
+ * draw, so a scroll never recomposes the row.
+ */
+@Composable
+internal fun Modifier.cullOffscreenDraw(): Modifier {
+    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    var onScreen by remember { mutableStateOf(true) }
+    return this
+        .onGloballyPositioned { c ->
+            val y = c.positionInWindow().y
+            val now = y < windowH + marginPx && y + c.size.height > -marginPx
+            if (now != onScreen) onScreen = now
+        }
+        .drawWithContent { if (onScreen) drawContent() }
 }
