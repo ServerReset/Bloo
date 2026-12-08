@@ -81,10 +81,6 @@ object PerfOverrides {
      * swipe took its missed-deadline rate from 24% to 15.6%. On by default; the Debug card's switch draws the blur always.
      */
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
-    /** Test switch: skip each glass surface's window-position check (its ancestor walk on every layout pass). Off = as shipped. */
-    var noGlassCull by androidx.compose.runtime.mutableStateOf(false)
-    /** The app backdrop draws without its own full-screen offscreen layer (Auto): measured 0.3 ms less GPU time per frame. Switch off to compare. */
-    var noBackdropLayer by androidx.compose.runtime.mutableStateOf(true)
 }
 
 /**
