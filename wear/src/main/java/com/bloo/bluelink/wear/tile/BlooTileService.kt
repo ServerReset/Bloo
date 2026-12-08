@@ -92,7 +92,6 @@ class BlooTileService : TileService() {
         // Sized from the display's side: ring inset at the edge, name band on top, quarters square in what is left.
         val scale = side / REFERENCE_SIDE
         val inset = RING_INSET * scale
-        val nameBand = NAME_BAND * scale
         val gap = TILE_GAP * scale
         // No name row any more: the name curves along the bottom of the ring, so the grid takes the height the row used to.
         val grid = side - 2 * inset - BOTTOM_ROOM * scale
@@ -293,7 +292,6 @@ class BlooTileService : TileService() {
         const val RING_TRACK = 0x29E6E1E5
         const val TILE_GAP = 6f
         /** The band at the bottom the car's name sits in, in dp at 227dp; the quarters keep clear of it. */
-        const val NAME_BAND = 16f
         /** Extra room kept below the grid: it sits lower than the ring's centre (the name takes the top), so without this its bottom quarters touch the ring. */
         const val BOTTOM_ROOM = 6f
         /** The size the tile was drawn for (dp); every size scales by the display's real one over this. */
