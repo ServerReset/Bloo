@@ -77,6 +77,7 @@ internal fun GlassSurface(
     var inView by remember { mutableStateOf(true) }
     Box(
         modifier = modifier
+            .cullOffscreenDraw()
             .glassEdge(shape, shadow = shadow)
             .then(
                 if (com.bloo.uicommon.PerfOverrides.noGlassCull) Modifier else Modifier.onGloballyPositioned { c ->
