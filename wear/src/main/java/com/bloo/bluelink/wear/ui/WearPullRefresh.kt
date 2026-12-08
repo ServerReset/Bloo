@@ -55,9 +55,26 @@ internal class WearPullRefresh(
     /** True while the face is the page on screen and at rest: the only place a pull refreshes and shows the refresh indicator. */
     fun onFace(): Boolean = canPull()
 
+    /** Springs any stretch back to rest; a new drag or refresh cancels it. */
+    private fun settleBack() {
+        if (pulledPx <= 0f) return
+        release?.cancel()
+        release = scope.launch {
+            animate(pulledPx, 0f, initialVelocity = 0f, animationSpec = spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMedium)) { value, _ ->
+                pulledPx = value
+            }
+        }
+    }
+
     val connection = object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            if (source != NestedScrollSource.UserInput || !canPull()) return Offset.Zero
+            if (source != NestedScrollSource.UserInput) return Offset.Zero
+            // Off the face at rest (a section, or a page mid-swipe) no pull can happen: a stretch left from before springs back, so a
+            // page never sits stretched, and the drag goes to the pager and the list as it would anyway.
+            if (!canPull()) {
+                settleBack()
+                return Offset.Zero
+            }
             // On the face at rest: nothing pulled and not pulling down is the pager's own scroll (upward).
             if (pulledPx <= 0f && available.y <= 0f) return Offset.Zero
             val next = (pulledPx + available.y).coerceAtLeast(0f)
@@ -68,7 +85,9 @@ internal class WearPullRefresh(
         }
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-            if (source != NestedScrollSource.UserInput) return Offset.Zero
+            // Only the face at rest stretches: a drag the list or pager could not take on a section, or on a page mid-swipe, is theirs
+            // alone, so it never builds a stretch that the page then drags along.
+            if (source != NestedScrollSource.UserInput || !canPull()) return Offset.Zero
             // Whatever a page's content can't take becomes the stretch, so the pager never goes back a page; an upward
             // drag takes a stretch back first. [available] is already what is left after the pager: subtracting what it
             // consumed as well turned every swipe up into a pull, which stretched the face and left the pager stuck part-way.
@@ -91,11 +110,7 @@ internal class WearPullRefresh(
             // A downward fling is never the pager's: it is the stretch's, or nothing.
             val pulling = pulledPx > 0f
             if (pulling && onFace() && pulledPx >= thresholdPx) onRefresh()
-            release = scope.launch {
-                animate(pulledPx, 0f, initialVelocity = 0f, animationSpec = spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMedium)) { value, _ ->
-                    pulledPx = value
-                }
-            }
+            settleBack()
             return if (pulling || available.y > 0f) Velocity(available.x, 0f) else Velocity.Zero
         }
     }
