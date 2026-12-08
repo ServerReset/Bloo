@@ -204,7 +204,7 @@ internal fun MapTileCanvas(
             MapTileCache.want(owner, wanted)
         }
     }
-    Canvas(modifier.onSizeChanged { size = it }) {
+    Canvas(modifier.onSizeChanged { size = it }.cullOffscreenDraw()) {
         // Read so a tile's arrival redraws (draw phase only: nothing recomposes).
         MapTileCache.version
         drawTiles(currentView(), colorFilter, placeholder)
