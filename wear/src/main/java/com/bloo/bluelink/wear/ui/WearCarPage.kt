@@ -63,7 +63,10 @@ internal fun WearCarPage(
     }
     val refreshing by repo.refreshing.collectAsStateWithLifecycle(initialValue = false)
     val slotKeys by WearFacePrefs.flow(context).collectAsStateWithLifecycle()
-    val ui = WearCarUi(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy)
+    // Remembered on what it reads, so the pages and their children skip when none of it changed.
+    val ui = remember(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy) {
+        WearCarUi(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy)
+    }
 
     // The command waiting on an "are you sure" (anything that opens the car), the quarter being chosen, and the editor.
     var confirmAction by remember { mutableStateOf<String?>(null) }
@@ -200,6 +203,9 @@ internal fun WearCarPage(
         animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
         label = "faceEdit",
     )
+    // The face unit is measured once for the whole screen, not per page: every page and the name share it.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val faceUnit = minOf(maxWidth, maxHeight) / ReferenceFace
     Box(Modifier.fillMaxSize()) {
         if (editT > 0.001f) {
             Box(Modifier.fillMaxSize().graphicsLayer {
@@ -227,21 +233,19 @@ internal fun WearCarPage(
                         // The face never moves under a pull: the refresh disc alone shows the pull (see WearPullRefresh).
                         .hazeSource(backdrop),
                 ) {
-                    VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { virtual ->
-                        val real = wrap.wrap.real(virtual)
-                        // Each page carries the car's name at the bottom, so the name travels with the pages as they swipe.
-                        BoxWithConstraints(Modifier.fillMaxSize()) {
-                            CompositionLocalProvider(LocalFaceUnit provides minOf(maxWidth, maxHeight) / ReferenceFace) {
-                                if (real == 0) {
-                                    WearFacePage(
-                                        ui, slotKeys, faceStatus,
-                                        onConfirm = { confirmAction = it },
-                                        onChooseClimate = { climateAsk = ClimateAsk(it, run = true) },
-                                        onEditFace = { editingFace = true },
-                                    )
-                                } else {
-                                    WearCarSection(ui, update, CarSection.entries[real - 1])
-                                }
+                    CompositionLocalProvider(LocalFaceUnit provides faceUnit) {
+                        VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { virtual ->
+                            val real = wrap.wrap.real(virtual)
+                            // Each page carries the car's name at the bottom, so the name travels with the pages as they swipe.
+                            if (real == 0) {
+                                WearFacePage(
+                                    ui, slotKeys, faceStatus,
+                                    onConfirm = { confirmAction = it },
+                                    onChooseClimate = { climateAsk = ClimateAsk(it, run = true) },
+                                    onEditFace = { editingFace = true },
+                                )
+                            } else {
+                                WearCarSection(ui, update, CarSection.entries[real - 1])
                             }
                         }
                     }
@@ -251,14 +255,16 @@ internal fun WearCarPage(
                     // The car's name floats over every page as one element. Name only: "My Car · 72%" ran past the round
                     // display's curve.
                     WearNameOverlay(
-                    name = car.name,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    backdrop = backdrop,
-                )
+                        name = car.name,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        backdrop = backdrop,
+                        unit = faceUnit,
+                    )
                 }
                 toast?.let { WearToast(it, backdrop) }
             }
         }
+    }
     }
 }
 
