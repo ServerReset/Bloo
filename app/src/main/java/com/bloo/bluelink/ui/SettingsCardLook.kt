@@ -26,7 +26,6 @@ import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.deleteCustomPalette
 import com.bloo.bluelink.data.saveCustomPalette
 import com.bloo.bluelink.data.setActiveCustomPaletteId
-import com.bloo.bluelink.data.setAuroraBackground
 import com.bloo.bluelink.data.setColorPalette
 import com.bloo.bluelink.data.setDynamicColor
 import com.bloo.bluelink.data.setFontChoice
@@ -80,7 +79,6 @@ private fun displayStatus(appearance: SettingsStore.Appearance): String = listOf
         ThemeMode.LIGHT -> "Light"
         ThemeMode.DARK -> "Dark"
     },
-    if (appearance.auroraBackground) "Aurora" else null,
     if (appearance.unitSystem == "metric") "Metric" else "Imperial",
 ).joinToString(" · ")
 
@@ -124,13 +122,6 @@ private fun ThemeGroups(appearance: SettingsStore.Appearance, advanced: Boolean,
             }
             PopVisible(visible = advanced) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                    SettingsGroup {
-                        ToggleRow(
-                            "Aurora background",
-                            appearance.auroraBackground,
-                            description = "A gradient aurora behind the content.",
-                        ) { vm.persist { setAuroraBackground(it) } }
-                    }
                     SettingsGroup {
                         ToggleRow(
                             "Dynamic colour (Material You)",

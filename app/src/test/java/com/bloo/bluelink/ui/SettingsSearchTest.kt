@@ -175,15 +175,6 @@ class SettingsSearchTest {
     }
 
     @Test
-    fun toggleSettings_checkedReflectsAppearance() {
-        val spec = ToggleSettings.first { it.title == "Aurora background" }
-        val on = SettingsStore.Appearance(auroraBackground = true)
-        val off = SettingsStore.Appearance(auroraBackground = false)
-        assertTrue(spec.checked(on, SettingsStore.NotificationPrefs(), UiState()))
-        assertFalse(spec.checked(off, SettingsStore.NotificationPrefs(), UiState()))
-    }
-
-    @Test
     fun toggleSettings_gatedEntriesRespectVisibility() {
         val aiSpec = ToggleSettings.first { it.title == "On-device AI" }
         assertFalse(aiSpec.visible(UiState(aiSupported = false)))

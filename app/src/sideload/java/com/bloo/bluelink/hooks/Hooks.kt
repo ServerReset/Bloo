@@ -77,10 +77,10 @@ internal object Hooks {
 
     private suspend fun applySwitches(context: Context, extras: Bundle) = withContext(Dispatchers.Main) {
         if (extras.getBoolean("reset", false)) {
-            PerfOverrides.noBlur = false; PerfOverrides.noShadows = false; PerfOverrides.noAurora = false
+            PerfOverrides.noBlur = false; PerfOverrides.noShadows = false
             PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
-            PerfOverrides.cardLayers = false; PerfOverrides.noAuroraLean = false
+            PerfOverrides.cardLayers = false
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
             PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3; PerfOverrides.pageTurnFx = true; PerfOverrides.pauseBlurOnSwipe = true
         }
@@ -95,7 +95,6 @@ internal object Hooks {
             when (key) {
                 "noBlur" -> PerfOverrides.noBlur = on
                 "noShadows" -> PerfOverrides.noShadows = on
-                "noAurora" -> PerfOverrides.noAurora = on
                 "noTextHalo" -> PerfOverrides.noTextHalo = on
                 "noEdgeBlur" -> PerfOverrides.noEdgeBlur = on
                 "noChromeBlur" -> PerfOverrides.noChromeBlur = on
@@ -105,7 +104,6 @@ internal object Hooks {
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
                 "cardLayers" -> PerfOverrides.cardLayers = on
-                "noAuroraLean" -> PerfOverrides.noAuroraLean = on
                 "lowTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = on; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
                 "autoTier" -> if (on) { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = null; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
             }

@@ -32,8 +32,6 @@ object PerfOverrides {
     /** Skips every drop shadow, to measure what the shadows cost. */
     var noShadows by androidx.compose.runtime.mutableStateOf(false)
 
-    /** Draws the aurora's plain base tone only, to measure what its moving blobs cost. */
-    var noAurora by androidx.compose.runtime.mutableStateOf(false)
 
     /** Drops the blurred halo behind secondary text, to measure what the halos cost. */
     var noTextHalo by androidx.compose.runtime.mutableStateOf(false)
@@ -62,7 +60,6 @@ object PerfOverrides {
     val shadowsOff: Boolean get() = noShadows || light
     val rimsOff: Boolean get() = noRims || light
     val textHaloOff: Boolean get() = noTextHalo || light
-    val auroraLeanOff: Boolean get() = noAuroraLean || light
 
     /** The page-turn pull-back (see pageTurn); off from the shell to compare. */
     var pageTurnFx by androidx.compose.runtime.mutableStateOf(true)
@@ -76,8 +73,6 @@ object PerfOverrides {
     /** Draws every pebble card into its own kept layer (see [CardLayers]); off by default, switched on from the shell to compare. */
     var cardLayers by androidx.compose.runtime.mutableStateOf(false)
 
-    /** The aurora no longer leans with the page scroll, so a scroll does not redraw the backdrop under every glass surface. */
-    var noAuroraLean by androidx.compose.runtime.mutableStateOf(false)
 
     /**
      * The glass blur follows the garage pager: it fades out in a moment when a swipe begins, is not drawn while the pager moves, and fades

@@ -30,8 +30,6 @@ internal fun LoadingScreen(modifier: Modifier = Modifier) {
         label = "loadingWordmarkFade",
     )
     Box(modifier.fillMaxSize()) {
-        // Gated on the user's setting, as the garage gates it.
-        if (LocalAppearance.current.auroraBackground) AuroraBackground(Modifier.matchParentSize())
         RevealText(
             "Bloo",
             style = MaterialTheme.typography.displayLarge,
