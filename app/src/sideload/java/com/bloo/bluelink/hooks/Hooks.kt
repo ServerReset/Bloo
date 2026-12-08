@@ -101,6 +101,7 @@ internal object Hooks {
                 "noChromeBlur" -> PerfOverrides.noChromeBlur = on
                 "noRims" -> PerfOverrides.noRims = on
                 "noGlassCull" -> PerfOverrides.noGlassCull = on
+                "noBackdropLayer" -> PerfOverrides.noBackdropLayer = on
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
                 "cardLayers" -> PerfOverrides.cardLayers = on
