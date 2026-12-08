@@ -94,7 +94,8 @@ class BlooTileService : TileService() {
         val inset = RING_INSET * scale
         val nameBand = NAME_BAND * scale
         val gap = TILE_GAP * scale
-        val grid = side - 2 * inset - nameBand - BOTTOM_ROOM * scale
+        // No name row any more: the name curves along the bottom of the ring, so the grid takes the height the row used to.
+        val grid = side - 2 * inset - BOTTOM_ROOM * scale
         val q = (grid - gap) / 2f
         val gridColumn = tileColumn(
             tileRow(
@@ -113,15 +114,14 @@ class BlooTileService : TileService() {
         val hubSize = side * (2f * HubRadius / REFERENCE_SIDE)
         // The hub's place: down to the middle of the grid, and across the middle of the display.
         val hubPlace = tileColumn(
-            tileSpace(height = inset + nameBand + grid / 2f - hubSize / 2f),
+            tileSpace(height = inset + grid / 2f - hubSize / 2f),
             tileRow(tileSpace(width = side / 2f - hubSize / 2f), hub(car, hubSize), width = expand(), height = wrap()),
             width = expand(),
             height = expand(),
         )
-        // The name header across the top inside the ring, then the grid of quarters, and the hub where they meet.
+        // The grid of quarters, with the hub where they meet; the name is drawn along the bottom of the ring instead.
         val face = tileColumn(
             tileSpace(height = inset),
-            tileBox(tileText(car.name, 12f, NAME, bold = true), width = expand(), height = dp(nameBand)),
             tileBox(gridColumn, width = expand(), height = dp(grid)),
             width = expand(),
             height = expand(),
@@ -131,6 +131,7 @@ class BlooTileService : TileService() {
                 if (car.percent != null) edgeRing(car, side, scale) else null,
                 face,
                 hubPlace,
+                arcName(car.name),
             ).toTypedArray(),
             modifiers = open,
         )
@@ -228,6 +229,29 @@ class BlooTileService : TileService() {
             height = dp(side - stroke),
         )
     }
+
+    /**
+     * The car's name curved along the bottom of the ring, reading left to right, just inside the charge edge. It is drawn over the whole face,
+     * so it takes no room of its own.
+     */
+    private fun arcName(name: String): LayoutElement =
+        LayoutElementBuilders.Arc.Builder()
+            .setAnchorAngle(degrees(180f))
+            .setAnchorType(LayoutElementBuilders.ARC_ANCHOR_CENTER)
+            .setArcDirection(LayoutElementBuilders.ARC_DIRECTION_COUNTER_CLOCKWISE)
+            .addContent(
+                LayoutElementBuilders.ArcText.Builder()
+                    .setText(name)
+                    .setFontStyle(
+                        LayoutElementBuilders.FontStyle.Builder()
+                            .setSize(sp(12f))
+                            .setColor(argb(NAME))
+                            .setWeight(LayoutElementBuilders.FONT_WEIGHT_BOLD)
+                            .build(),
+                    )
+                    .build(),
+            )
+            .build()
 
     /** One arc of the ring, from [startDeg] (0 at the top, clockwise) over [sweepDeg]. */
     private fun ringArc(startDeg: Float, sweepDeg: Float, color: Int, thickness: Float, round: Boolean): LayoutElementBuilders.Arc =
