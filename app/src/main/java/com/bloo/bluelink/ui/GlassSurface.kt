@@ -78,13 +78,15 @@ internal fun GlassSurface(
     Box(
         modifier = modifier
             .glassEdge(shape, shadow = shadow)
-            .onGloballyPositioned { c ->
-                // Plain comparisons, not Rect objects: this runs on every layout pass of every glass surface during a swipe.
-                val p = c.positionInWindow()
-                val now = p.x < windowW + marginPx && p.x + c.size.width > -marginPx &&
-                    p.y < windowH + marginPx && p.y + c.size.height > -marginPx
-                if (now != inView) inView = now
-            }
+            .then(
+                if (com.bloo.uicommon.PerfOverrides.noGlassCull) Modifier else Modifier.onGloballyPositioned { c ->
+                    // Plain comparisons, not Rect objects: this runs on every layout pass of every glass surface during a swipe.
+                    val p = c.positionInWindow()
+                    val now = p.x < windowW + marginPx && p.x + c.size.width > -marginPx &&
+                        p.y < windowH + marginPx && p.y + c.size.height > -marginPx
+                    if (now != inView) inView = now
+                },
+            )
             .then(
                 if (onClick != null) {
                     Modifier.clip(shape).clickable(
