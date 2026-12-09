@@ -136,7 +136,7 @@ internal suspend fun AppViewModel.seedDefaultClimatePresets() {
     val presets = vehicles.associate { v ->
         v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart")
     }
-    _state.update { it.copy(defaultClimatePresets = presets) }
+    _defaultClimatePresets.value = presets
 }
 
 /** The bundled picture for each of [vehicles] that has not been given one before and whose model and colour match one; saved as it is chosen. */

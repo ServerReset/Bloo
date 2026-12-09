@@ -110,14 +110,10 @@ fun AppViewModel.setOnSettingsPageSlot(value: Boolean) {
 fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelScope.launch {
     settingsStore.setDefaultClimatePreset(vin, id)
     // The state write too: UiState.defaultClimatePresets is otherwise populated only once per process in bootstrapDriveSync.
-    _state.update {
-        it.copy(
-            defaultClimatePresets = if (id == null) {
-                it.defaultClimatePresets - vin
-            } else {
-                it.defaultClimatePresets + (vin to id)
-            },
-        )
+    _defaultClimatePresets.value = if (id == null) {
+        _defaultClimatePresets.value - vin
+    } else {
+        _defaultClimatePresets.value + (vin to id)
     }
 }
 

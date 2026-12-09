@@ -56,6 +56,7 @@ internal fun ClimatePebble(
     val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
     val learnedNow by vm.learned.collectAsStateWithLifecycle()
     val presetsNow: Map<String, List<ClimatePreset>> by vm.climatePresets.collectAsStateWithLifecycle()
+    val defaultPresetsNow by vm.defaultClimatePresets.collectAsStateWithLifecycle()
     val pending = pendingNow.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
     // Seats show only where the car has them, and not on a Gen 5 EV that never reports them. Shared by the controls and the preset editor.
@@ -215,7 +216,7 @@ internal fun ClimatePebble(
                 } else if (simpleMode && weather != null) {
                     startAtTarget(smartPlan?.targetF ?: smartClimateTargetF(ambientFahrenheit(weather.tempC)), form.toRequest())
                 } else {
-                    val defaultId = state.defaultClimatePresets[v.vin]
+                    val defaultId = defaultPresetsNow[v.vin]
                     val matchingPreset = defaultId?.let { id -> presets.firstOrNull { it.id == id } }
                     if (matchingPreset != null) {
                         applyRequest(matchingPreset.request)

@@ -252,6 +252,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _climatePresets = MutableStateFlow<Map<String, List<ClimatePreset>>>(emptyMap())
     val climatePresets: StateFlow<Map<String, List<ClimatePreset>>> = _climatePresets.asStateFlow()
 
+    /** The preset the one-tap Start button uses, per VIN; its own flow. */
+    internal val _defaultClimatePresets = MutableStateFlow<Map<String, String>>(emptyMap())
+    val defaultClimatePresets: StateFlow<Map<String, String>> = _defaultClimatePresets.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
@@ -264,12 +268,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         },
         _learned,
         _climatePresets,
-    ) { agg, ex, learned, presets ->
+        _defaultClimatePresets,
+    ) { agg, ex, learned, presets, defaultPresets ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = learned.climate, comfortModels = learned.comfort,
-            climatePresets = presets,
+            climatePresets = presets, defaultClimatePresets = defaultPresets,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -280,7 +285,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             updateAvailable = _updateAvailable.value, collapsedPebbles = _collapsedPebbles.value,
             remoteActionHistory = _remoteActionHistory.value,
             climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
-            climatePresets = _climatePresets.value,
+            climatePresets = _climatePresets.value, defaultClimatePresets = _defaultClimatePresets.value,
         ),
     )
 

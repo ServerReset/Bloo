@@ -93,10 +93,10 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _climatePresets.value = cfg.climatePresets
     _vehicles.value = cachedVehicles
     _state.update {
+        _defaultClimatePresets.value = defaultPresets
         cfg.apply(it).copy(
             screen = Screen.Garage,
             garageLoadError = null,
-            defaultClimatePresets = defaultPresets,
         )
     }
     _currentIndex.value = index
@@ -192,13 +192,13 @@ suspend fun AppViewModel.loadGarageInner() {
     _learned.value = cfg.learned
     _climatePresets.value = cfg.climatePresets
     _vehicles.value = vehicles
+    _defaultClimatePresets.value = defaultPresets
     _state.update {
         // Shared config first, then the fields only the full garage load owns.
         cfg.apply(it).copy(
             screen = screen,
             // A brand that failed while others answered still says so (its cars are kept above), not silently.
             garageLoadError = lastError,
-            defaultClimatePresets = defaultPresets,
         )
     }
     // Startup breadcrumb: CrashActivity's report includes the AppLog tail, so this shows whether the garage was reached.

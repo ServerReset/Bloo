@@ -144,7 +144,8 @@ internal fun CarSettingsCard(
                         add(SegmentOption("smart", "Smart", null))
                         carPresetsOfVin.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
                     }
-                    val startKey = state.defaultClimatePresets[v.vin] ?: "smart"
+                    val defaultPresetsNow by vm.defaultClimatePresets.collectAsStateWithLifecycle()
+                    val startKey = defaultPresetsNow[v.vin] ?: "smart"
                     val pickStart: (String) -> Unit = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }
                     // Side by side while every name fits, a list once they would not (#18): the picker decides.
                     ChoicePicker(options = startOptions, selectedKey = startKey, onSelect = pickStart)

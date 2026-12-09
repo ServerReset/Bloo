@@ -327,7 +327,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
                     s.statuses[v.vin],
                     s.locations[v.vin], s.carWeather[v.vin],
                     s.homeWeather, s.settingsMode, s.isPebbleExpanded(v.vin, "climate"),
-                    s.defaultClimatePresets[v.vin],
+
                 )
             }
             ClimatePebble(v, status, seats, climateState, vm, modifier)
