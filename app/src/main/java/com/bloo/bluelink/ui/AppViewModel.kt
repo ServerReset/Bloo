@@ -24,6 +24,7 @@ import com.bloo.bluelink.data.ClimateModel
 import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.ClimateSync
 import com.bloo.bluelink.data.ComfortModel
+import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
@@ -256,25 +257,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _defaultClimatePresets = MutableStateFlow<Map<String, String>>(emptyMap())
     val defaultClimatePresets: StateFlow<Map<String, String>> = _defaultClimatePresets.asStateFlow()
 
+    /** User-confirmed powertrain per VIN; its own flow. */
+    internal val _powertrains = MutableStateFlow<Map<String, Powertrain>>(emptyMap())
+    val powertrains: StateFlow<Map<String, Powertrain>> = _powertrains.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
-        combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
-            base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
-        },
-        // The rest in a holder, so the outer combine stays a two-flow one: the typed combine
-        // overloads stop at five flows.
-        combine(_placeNames, _weather, _updateAvailable, _collapsedPebbles, _remoteActionHistory) { names, wx, up, collapsed, history ->
-            UiExtras(names, wx, up, collapsed, history)
-        },
+        // Two holders because the typed combine overloads stop at five flows: the base slices,
+        // then the extras, paired; then the remaining five flows.
+        combine(
+            combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
+                base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
+            },
+            combine(_placeNames, _weather, _updateAvailable, _collapsedPebbles, _remoteActionHistory) { names, wx, up, collapsed, history ->
+                UiExtras(names, wx, up, collapsed, history)
+            },
+        ) { agg, ex -> agg to ex },
         _learned,
         _climatePresets,
         _defaultClimatePresets,
-    ) { agg, ex, learned, presets, defaultPresets ->
+        _powertrains,
+    ) { (agg, ex), learned, presets, defaultPresets, power ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = learned.climate, comfortModels = learned.comfort,
-            climatePresets = presets, defaultClimatePresets = defaultPresets,
+            climatePresets = presets, defaultClimatePresets = defaultPresets, powertrains = power,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -286,6 +294,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             remoteActionHistory = _remoteActionHistory.value,
             climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
             climatePresets = _climatePresets.value, defaultClimatePresets = _defaultClimatePresets.value,
+            powertrains = _powertrains.value,
         ),
     )
 

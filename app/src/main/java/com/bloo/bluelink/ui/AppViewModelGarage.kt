@@ -43,6 +43,8 @@ internal class PerCarConfig(
     val learned: LearnedModels,
     /** Saved climate presets per VIN, same arrangement again. */
     val climatePresets: Map<String, List<com.bloo.bluelink.data.ClimatePreset>>,
+    /** Powertrain per VIN, same arrangement again. */
+    val powertrains: Map<String, com.bloo.bluelink.data.Powertrain>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -91,6 +93,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _seatConfigs.value = cfg.seatConfigs
     _learned.value = cfg.learned
     _climatePresets.value = cfg.climatePresets
+    _powertrains.value = cfg.powertrains
     _vehicles.value = cachedVehicles
     _state.update {
         _defaultClimatePresets.value = defaultPresets
@@ -191,6 +194,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _seatConfigs.value = cfg.seatConfigs
     _learned.value = cfg.learned
     _climatePresets.value = cfg.climatePresets
+    _powertrains.value = cfg.powertrains
     _vehicles.value = vehicles
     _defaultClimatePresets.value = defaultPresets
     _state.update {

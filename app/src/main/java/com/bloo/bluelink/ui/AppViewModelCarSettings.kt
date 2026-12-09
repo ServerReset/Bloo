@@ -86,7 +86,7 @@ fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
 }
 
 fun AppViewModel.setPowertrain(v: Vehicle, value: Powertrain) {
-    _state.update { it.copy(powertrains = it.powertrains.withCar(v.vin, value)) }
+    _powertrains.value = _powertrains.value.withCar(v.vin, value)
     viewModelScope.launch { settingsStore.setPowertrain(v.vin, value); persistSnapshots() }
 }
 
