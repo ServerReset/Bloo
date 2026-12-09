@@ -326,8 +326,10 @@ data class UiState(
      * signal; otherwise fall back to the ignition state. Null when we genuinely can't tell (e.g. an
      * EV that's never been located).
      */
-    fun drivingLabel(v: Vehicle): String? {
-        val status = statusFor(v)
+    fun drivingLabel(v: Vehicle): String? = drivingLabel(v, statusFor(v))
+
+    /** The same label for a caller that holds the status from its own flow, not the aggregate. */
+    fun drivingLabel(v: Vehicle, status: VehicleStatus?): String? {
         // Charging means parked; never show a driving badge.
         if (status?.evStatus?.batteryCharge == true) return null
         val engine = status?.engine

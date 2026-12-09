@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.bloo.bluelink.data.Vehicle
+import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.uicommon.calmSpring
 import com.bloo.uicommon.bounceSpring
 import kotlin.math.roundToInt
@@ -202,8 +203,11 @@ internal fun HeroForeground(
 
 /** The hero as it will look with [imageUrl], for the settings preview: photo, name and readout in the hero's colours. */
 @Composable
-internal fun HeroPhotoPreview(state: UiState, v: Vehicle, imageUrl: String?, metric: Boolean, clearOfText: Boolean = false) {
-    val readout = chargeReadoutOf(state.statusFor(v), state.hasBattery(v), state.hasFuel(v), state.drivingLabel(v), metric, state.placeNames[v.vin])
+internal fun HeroPhotoPreview(
+    state: UiState, v: Vehicle, imageUrl: String?, metric: Boolean,
+    status: VehicleStatus?, clearOfText: Boolean = false,
+) {
+    val readout = chargeReadoutOf(status, state.hasBattery(v), state.hasFuel(v), state.drivingLabel(v, status), metric, state.placeNames[v.vin])
     val tone by rememberHeroPhotoTone(imageUrl, MaterialTheme.colorScheme.background)
     val cardCoords = remember { mutableStateOf<LayoutCoordinates?>(null) }
     // Clear of the photo, the text sits on the page, so it takes the page's own colour rather than the photo's.
