@@ -41,6 +41,16 @@ private fun select(a: DoubleArray, k: Int) {
 
 internal fun median(v: DoubleArray) = percentile(v, 50.0)
 
+/**
+ * Runs [block] for every row in [rows] on the common pool. The block must touch only its own row
+ * (or write disjoint indices), so the result is the sequential one.
+ */
+internal fun parallelRows(rows: Int, block: (Int) -> Unit) {
+    if (rows <= 0) return
+    if (rows == 1) { block(0); return }
+    java.util.stream.IntStream.range(0, rows).parallel().forEach { block(it) }
+}
+
 /** Least squares by normal equations (small problems only). */
 internal fun leastSquares(rows: List<DoubleArray>, rhs: DoubleArray): DoubleArray {
     val m = rows[0].size

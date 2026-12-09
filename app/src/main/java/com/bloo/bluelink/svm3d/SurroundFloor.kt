@@ -118,13 +118,16 @@ object SurroundFloor {
         val fill = pushPullFill(outR, outG, outB, have, n)
         val alpha = blurMask(have, n, 3)
         val out = IntArray(total)
-        for (k in 0 until total) {
-            val a = alpha[k]
-            val r = (k / n); val cc = k % n
-            val gx = -GROUND_EXT + (cc + 0.5) * res; val gy = GROUND_EXT - (r + 0.5) * res
-            val fade = edgeFade(hypot(gx, gy))
-            fun ch(v: Float, f: Float) = ((v * a + f * 0.82f * (1 - a)) * fade).toInt().coerceIn(0, 255)
-            out[k] = (ch(outR[k], fill[0][k]) shl 16) or (ch(outG[k], fill[1][k]) shl 8) or ch(outB[k], fill[2][k])
+        // Each pixel reads only shared inputs and writes its own slot.
+        parallelRows(n) { r ->
+            for (cc in 0 until n) {
+                val k = r * n + cc
+                val a = alpha[k]
+                val gx = -GROUND_EXT + (cc + 0.5) * res; val gy = GROUND_EXT - (r + 0.5) * res
+                val fade = edgeFade(hypot(gx, gy))
+                fun ch(v: Float, f: Float) = ((v * a + f * 0.82f * (1 - a)) * fade).toInt().coerceIn(0, 255)
+                out[k] = (ch(outR[k], fill[0][k]) shl 16) or (ch(outG[k], fill[1][k]) shl 8) or ch(outB[k], fill[2][k])
+            }
         }
         return out
     }
@@ -137,7 +140,8 @@ object SurroundFloor {
         if (n <= 1) return arrayOf(r.copyOf(), g.copyOf(), b.copyOf())
         val h = (n + 1) / 2
         val r2 = FloatArray(h * h); val g2 = FloatArray(h * h); val b2 = FloatArray(h * h); val have2 = BooleanArray(h * h)
-        for (y in 0 until h) for (x in 0 until h) {
+        // Rows are independent: each writes its own row of the smaller image.
+        parallelRows(h) { y -> for (x in 0 until h) {
             var s = 0f; var rr = 0f; var gg = 0f; var bb = 0f
             for (dy in 0..1) for (dx in 0..1) {
                 val yy = 2 * y + dy; val xx = 2 * x + dx
@@ -146,11 +150,12 @@ object SurroundFloor {
                 if (have[k]) { s++; rr += r[k]; gg += g[k]; bb += b[k] }
             }
             if (s > 0) { val k = y * h + x; r2[k] = rr / s; g2[k] = gg / s; b2[k] = bb / s; have2[k] = true }
-        }
+        } }
         val any = have2.any { it }
         val coarse = if (!any) arrayOf(r2, g2, b2) else if (have2.all { it }) arrayOf(r2, g2, b2) else pushPullFill(r2, g2, b2, have2, h)
         val out = arrayOf(r.copyOf(), g.copyOf(), b.copyOf())
-        for (y in 0 until n) for (x in 0 until n) {
+        // Rows write only their own row of `out`.
+        parallelRows(n) { y -> for (x in 0 until n) {
             val k = y * n + x
             if (have[k]) continue
             // Bilinear from the coarser level, so the fill is smooth rather than blocky.
@@ -164,7 +169,7 @@ object SurroundFloor {
                 val bot = c[y1 * h + x0] * (1 - wx) + c[y1 * h + x1] * wx
                 out[ch][k] = top * (1 - wy) + bot * wy
             }
-        }
+        } }
         return out
     }
 
@@ -172,17 +177,17 @@ object SurroundFloor {
         var a = FloatArray(m.size) { if (m[it]) 1f else 0f }
         repeat(2) {
             val t = FloatArray(a.size)
-            for (y in 0 until n) for (x in 0 until n) {
+            parallelRows(n) { y -> for (x in 0 until n) {
                 var s = 0f; var c = 0
                 for (d in -radius..radius) { val xx = x + d; if (xx in 0 until n) { s += a[y * n + xx]; c++ } }
                 t[y * n + x] = s / c
-            }
+            } }
             val u = FloatArray(a.size)
-            for (y in 0 until n) for (x in 0 until n) {
+            parallelRows(n) { y -> for (x in 0 until n) {
                 var s = 0f; var c = 0
                 for (d in -radius..radius) { val yy = y + d; if (yy in 0 until n) { s += t[yy * n + x]; c++ } }
                 u[y * n + x] = s / c
-            }
+            } }
             a = u
         }
         // Keep seen spots fully photo; only soften the edge into the fill.
