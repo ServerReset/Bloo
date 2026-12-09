@@ -10,8 +10,8 @@ private const val DAY_MIN = 24 * 60
 fun parseClockMinute(text: String): Int? {
     val q = text.lowercase()
         .replace("a.m.", "am").replace("p.m.", "pm").replace("o'clock", " ")
-    if (Regex("\\bnoon\\b").containsMatchIn(q)) return 12 * 60
-    if (Regex("\\bmidnight\\b").containsMatchIn(q)) return 0
+    if (RxNoon.containsMatchIn(q)) return 12 * 60
+    if (RxMidnight.containsMatchIn(q)) return 0
     // The first number that reads as a time; a stray number ("lock 2 cars at 9") is passed over.
     for (m in RxClockPhrase.findAll(q)) {
         val prefix = m.groups[1]?.value
@@ -39,6 +39,10 @@ fun parseClockMinute(text: String): Int? {
 }
 
 private val RxClockPhrase = Regex("""\b(at|for|by|until|till)?\s*\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b""")
+
+// Compiled once: parseClockMinute runs on every command parse and every search query.
+private val RxNoon = Regex("\\bnoon\\b")
+private val RxMidnight = Regex("\\bmidnight\\b")
 
 /** Minutes from [nowMinute] until the next [targetMinute], 0 to 1439: a time already past today means tomorrow. */
 fun minutesUntil(nowMinute: Int, targetMinute: Int): Int = ((targetMinute - nowMinute) % DAY_MIN + DAY_MIN) % DAY_MIN
