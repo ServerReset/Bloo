@@ -230,11 +230,14 @@ fun RevealText(
     // On the layer, so a fade frame is a re-composite, not a recomposition, across every text at once.
     val motion = Modifier.graphicsLayer { alpha = changeFade.value }
     val settled by remember { derivedStateOf { progress.value >= 1f } }
+    // A single line is drawn whole from the first frame, so its reveal animation is invisible work:
+    // this marks it done without launching one coroutine per label (most text in the app is one line).
+    var revealDone by remember { mutableStateOf(false) }
     // One Path reused for the whole reveal, rather than a native allocation per text per frame.
     val revealPath = remember { Path() }
     // A rare caller-supplied onTextLayout still runs; the reveal's own capture is chained on top.
     val callerOnTextLayout by rememberUpdatedState(onTextLayout)
-    val textModifier = (if (settled) {
+    val textModifier = (if (settled || revealDone) {
         // Done: the plain modifier, so nothing of the reveal is a node any more.
         modifier
     } else {
@@ -261,14 +264,20 @@ fun RevealText(
         if (progress.value < 1f) layoutState.value = result
         // Start the reveal here, in layout, where the line count becomes known.
         if (progress.value == 0f && result.lineCount > 0) {
-            scope.launch {
-                progress.animateTo(
-                    1f,
-                    tween(
-                        durationMillis = (result.lineCount * MsPerLine).coerceIn(MinRevealMs, MaxRevealMs),
-                        easing = LinearEasing,
-                    ),
-                )
+            if (result.lineCount == 1) {
+                // One line: the clip has a single band, which is already fully shown at p > 0.
+                revealDone = true
+                layoutState.value = null
+            } else {
+                scope.launch {
+                    progress.animateTo(
+                        1f,
+                        tween(
+                            durationMillis = (result.lineCount * MsPerLine).coerceIn(MinRevealMs, MaxRevealMs),
+                            easing = LinearEasing,
+                        ),
+                    )
+                }
             }
         }
         callerOnTextLayout?.invoke(result)

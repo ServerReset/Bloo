@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -37,6 +38,10 @@ internal fun SegmentTrack(
     modifier: Modifier,
     segment: @Composable (Int) -> Unit,
 ) {
+    // Reused by every draw: the indicator animates frame by frame, and two fresh FloatArrays per frame
+    // were pure garbage on the watch and the phone alike.
+    val lefts = remember(n) { FloatArray(n) }
+    val rights = remember(n) { FloatArray(n) }
     Layout(
         content = { for (i in 0 until n) Box(Modifier.layoutId(i)) { segment(i) } },
         modifier = modifier
@@ -46,8 +51,6 @@ internal fun SegmentTrack(
                 if (vis <= 0.01f) return@drawBehind
                 val g = gap.toPx()
                 // Left and right edge of every segment, from the widths the last layout settled on.
-                val lefts = FloatArray(n)
-                val rights = FloatArray(n)
                 var x = 0f
                 for (i in 0 until n) {
                     lefts[i] = x
