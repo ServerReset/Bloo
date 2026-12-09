@@ -35,6 +35,8 @@ class NaturalWidths {
     var member: BooleanArray? = null
     var press: FloatArray? = null
     var weight: FloatArray? = null
+    var natLine: IntArray? = null
+    var base: DoubleArray? = null
 }
 
 /**

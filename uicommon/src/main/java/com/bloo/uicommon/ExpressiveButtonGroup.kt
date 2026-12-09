@@ -196,11 +196,14 @@ fun ExpressiveButtonGroup(
                 for (i in memberIdx) if (collapsed[i]) weight[i] = 0f
                 // Resting width for the winning basis (named apart from the later `reserve` local).
                 val memberReserve = seamPressReserve(memberIdx, basis)
-                val natLine = IntArray(n) { if (member[it]) basis[it] + memberReserve[it] else full[it] }
+                // Reused across lines and frames: the measure policy runs on every press frame.
+                val natLine = naturals.natLine?.takeIf { it.size == n } ?: IntArray(n).also { naturals.natLine = it }
+                for (i in 0 until n) natLine[i] = if (member[i]) basis[i] + memberReserve[i] else full[i]
                 val naturalTotal = memberIdx.sumOf { natLine[it] }
 
                 // Equal shares need two or more members; symbol-only members keep their compact width.
-                val base = DoubleArray(n)
+                // Reused too: every read and write below is for a member index.
+                val base = naturals.base?.takeIf { it.size == n } ?: DoubleArray(n).also { naturals.base = it }
                 val total: Int
                 if (equalWidths && constraints.hasBoundedWidth && memberIdx.size > 1) {
                     val iconIdx = memberIdx.filter { collapsed[it] }
