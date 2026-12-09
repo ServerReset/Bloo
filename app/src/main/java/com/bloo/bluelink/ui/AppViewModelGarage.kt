@@ -97,6 +97,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _shortcutSet.value = cfg.shortcutSet
     _vehicles.value = cachedVehicles
     _state.update {
         _defaultClimatePresets.value = defaultPresets
@@ -199,6 +200,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _shortcutSet.value = cfg.shortcutSet
     _vehicles.value = vehicles
     _defaultClimatePresets.value = defaultPresets
     _state.update {

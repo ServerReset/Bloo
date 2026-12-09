@@ -173,14 +173,15 @@ class UiStateLogicTest {
 
     @Test
     fun shortcutSettings_absentSetMeansAllEnabled() {
-        // No shortcutSet at all (fresh install, no wipe ever saved): every
+        // No shortcut set at all (fresh install, no wipe ever saved): every
         // shortcut is on -- this is the DEFAULT denial-behavior direction.
-        assertTrue(UiState().isShortcutEnabled("V1", "horn"))
+        val none: Set<String>? = null
+        assertTrue(none.isShortcutEnabled("V1", "horn"))
         // A saved set gates only its own entries.
-        val s = UiState(shortcutSet = setOf("horn_V1"))
-        assertTrue(s.isShortcutEnabled("V1", "horn"))
-        assertFalse(s.isShortcutEnabled("V2", "horn"))
-        assertFalse(s.isShortcutEnabled("V1", "lights"))
+        val saved = setOf("horn_V1")
+        assertTrue(saved.isShortcutEnabled("V1", "horn"))
+        assertFalse(saved.isShortcutEnabled("V2", "horn"))
+        assertFalse(saved.isShortcutEnabled("V1", "lights"))
     }
     // --- isSectionAvailable: the per-section gate everything renders through ----
 

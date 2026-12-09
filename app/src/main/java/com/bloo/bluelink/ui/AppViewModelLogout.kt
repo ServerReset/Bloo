@@ -74,6 +74,7 @@ fun AppViewModel.logout(brand: Brand) {
             _remoteActionHistory.value = emptyMap()
             _learned.value = LearnedModels()
             _climatePresets.value = emptyMap()
+            _shortcutSet.value = null
             _defaultClimatePresets.value = emptyMap()
             _powertrains.value = emptyMap()
             _message.value = null

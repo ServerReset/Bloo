@@ -76,9 +76,9 @@ fun AppViewModel.setShortcutEnabled(vin: String, cmd: String, enabled: Boolean) 
     val universe = _vehicles.value.flatMap { v ->
         Shortcuts.ACTIONS.map { "${it}_${v.vin}" }
     }.toSet()
-    val current = _state.value.shortcutSet ?: universe
+    val current = _shortcutSet.value ?: universe
     val updated = if (enabled) current + "${cmd}_$vin" else current - "${cmd}_$vin"
-    _state.update { it.copy(shortcutSet = updated) }
+    _shortcutSet.value = updated
     viewModelScope.launch {
         settingsStore.setEnabledShortcuts(updated)
         Shortcuts.refresh(getApplication(), _vehicles.value, updated)

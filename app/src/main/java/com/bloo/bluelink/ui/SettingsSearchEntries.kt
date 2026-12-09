@@ -141,7 +141,8 @@ internal fun buildSettingsSearchEntries(
         Shortcuts.ACTIONS.forEach { cmd ->
             val action = Shortcuts.actionLabel(cmd)
             add("Shortcut: $action · ${v.name}", "app shortcut launcher icon long press quick action $action ${v.name}") {
-                ToggleRow(action, state.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
+                val sc by vm.shortcutSet.collectAsStateWithLifecycle()
+                ToggleRow(action, sc.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
             }
         }
         add("AutoLock dry run · ${v.name}", "autolock dry run test simulate safety ${v.name}") {

@@ -118,7 +118,6 @@ data class UiState(
      */
     val hotspotSections: Map<String, String?> = emptyMap(),
     /** Enabled app-icon shortcut ids ("cmd_vin"); null = show all. */
-    val shortcutSet: Set<String>? = null,
     /** Shizuku installed + running, so the "seamless install" toggle is worth showing. */
     val shizukuAvailable: Boolean = false,
     /** On-device Gemini Nano availability + opt-in, and produced summaries. */
@@ -253,8 +252,6 @@ data class UiState(
         return if (secondary.isNullOrEmpty()) listOf("controls") else listOf("controls", secondary)
     }
 
-    fun isShortcutEnabled(vin: String, cmd: String): Boolean =
-        shortcutSet?.contains("${cmd}_$vin") ?: true
 
     /** The learned comfort of the driver who is driving [vin] now. */
     fun comfortModelOf(vin: String): ComfortModel? =

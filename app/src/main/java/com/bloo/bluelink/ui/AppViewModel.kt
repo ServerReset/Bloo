@@ -223,6 +223,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _accounts = MutableStateFlow<List<com.bloo.bluelink.data.Credentials>>(emptyList())
     val accounts: StateFlow<List<com.bloo.bluelink.data.Credentials>> = _accounts.asStateFlow()
 
+    /** Which launcher shortcuts are enabled (null = never customised); its own flow. */
+    internal val _shortcutSet = MutableStateFlow<Set<String>?>(null)
+    val shortcutSet: StateFlow<Set<String>?> = _shortcutSet.asStateFlow()
+
     /** The transient toast line; its own flow, so a toast does not re-emit every UI slice. */
     internal val _message = MutableStateFlow<UiMessage?>(null)
     val message: StateFlow<UiMessage?> = _message.asStateFlow()
