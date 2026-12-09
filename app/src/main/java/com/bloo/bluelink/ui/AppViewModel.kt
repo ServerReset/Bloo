@@ -209,6 +209,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _weather = MutableStateFlow(WeatherSlices())
     internal val weatherSlices: StateFlow<WeatherSlices> = _weather.asStateFlow()
 
+    /** The newer build on offer, if any; its own flow. */
+    internal val _updateAvailable = MutableStateFlow<com.bloo.bluelink.update.UpdateInfo?>(null)
+    val updateAvailable: StateFlow<com.bloo.bluelink.update.UpdateInfo?> = _updateAvailable.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         // Six flows is past the typed combine overloads, so the first five are combined and the
@@ -216,16 +220,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
             base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
         },
-        _placeNames,
-        _weather,
-    ) { agg, names, wx ->
-        agg.copy(placeNames = names, homeWeather = wx.home, carWeather = wx.car, phoneWeather = wx.phone)
+        combine(
+            combine(_placeNames, _weather) { names, wx -> names to wx },
+            _updateAvailable,
+        ) { (names, wx), up ->
+            Triple(names, wx, up)
+        },
+    ) { agg, (names, wx, up) ->
+        agg.copy(
+            placeNames = names, homeWeather = wx.home, carWeather = wx.car, phoneWeather = wx.phone,
+            updateAvailable = up,
+        )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
         _state.value.copy(
             statuses = _statuses.value, locations = _locations.value,
             imageUrls = _imageUrls.value, vehicles = _vehicles.value, placeNames = _placeNames.value,
             homeWeather = _weather.value.home, carWeather = _weather.value.car, phoneWeather = _weather.value.phone,
+            updateAvailable = _updateAvailable.value,
         ),
     )
 

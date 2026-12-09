@@ -68,6 +68,10 @@ fun AppViewModel.logout(brand: Brand) {
             _pending.value = emptySet()
             _awaitingCar.value = emptySet()
             _lastFetched.value = emptyMap()
+            _placeNames.value = emptyMap()
+            _placeZips.value = emptyMap()
+            _weather.value = WeatherSlices()
+            _updateAvailable.value = null
             _message.value = null
             _refreshing.value = false
             _deviceLocation.value = null

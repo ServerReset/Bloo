@@ -84,7 +84,8 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                     DebugProbe.mark("command: offer a made-up update")
                     DebugAccountTest.offerPinned = true
                     val run = com.bloo.bluelink.data.WorkflowRun(runNumber = 99_999, htmlUrl = "https://example.invalid/", displayTitle = "Build #99999")
-                    vm._state.update { it.copy(updateAvailable = com.bloo.bluelink.update.UpdateInfo(run), updateTileDismissed = false) }
+                    vm._updateAvailable.value = com.bloo.bluelink.update.UpdateInfo(run)
+                    vm._state.update { it.copy(updateTileDismissed = false) }
                 }
                 DebugAccountCommand.LockCar -> {
                     val car = state.value.vehicles.firstOrNull()

@@ -37,10 +37,10 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
             val result = com.bloo.bluelink.update.UpdateChecker.checkPhone(getApplication(), force = force)
             when (result) {
                 is UpdateCheckResult.Available -> {
+                    val sameBuild = _updateAvailable.value?.run?.runNumber == result.info.run.runNumber
+                    _updateAvailable.value = result.info
                     _state.update {
-                        val sameBuild = it.updateAvailable?.run?.runNumber == result.info.run.runNumber
                         it.copy(
-                            updateAvailable = result.info,
                             updateApkReady = it.updateApkReady && sameBuild,
                             // ("Remind me" sets a snooze, so checkPhone returns UpToDate while snoozed and never reaches here.)
                             updateTileDismissed = false,
@@ -58,12 +58,14 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
                     // No network call happened (debounce or snooze), so this must not touch updateAvailable.
                 }
                 is UpdateCheckResult.UpToDate -> {
-                    _state.update {
-                        // Never yank the tile from under in-flight work or a ready-to-install APK.
-                        if (it.updateDownloading || it.updateInstalling || it.updateApkReady) it
-                        // (Debug builds: the screenshot run's made-up offer stays put.)
-                        else if (com.bloo.bluelink.BuildConfig.DEBUG && DebugAccountTest.offerPinned) it
-                        else it.copy(updateAvailable = null, updateApkReady = false, updateTileDismissed = false)
+                    val s = _state.value
+                    // Never yank the tile from under in-flight work or a ready-to-install APK, and in
+                    // debug builds the screenshot run's made-up offer stays put.
+                    val keep = s.updateDownloading || s.updateInstalling || s.updateApkReady ||
+                        (com.bloo.bluelink.BuildConfig.DEBUG && DebugAccountTest.offerPinned)
+                    if (!keep) {
+                        _updateAvailable.value = null
+                        _state.update { it.copy(updateApkReady = false, updateTileDismissed = false) }
                     }
                     if (surfaceResult) reportInfo("You're on the latest build.")
                 }

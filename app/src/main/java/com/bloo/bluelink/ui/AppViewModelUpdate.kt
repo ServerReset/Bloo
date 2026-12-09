@@ -31,7 +31,7 @@ fun AppViewModel.snoozeUpdate() {
 
 /** The update tile's first tap: downloads the APK in the background with no other UI change. */
 fun AppViewModel.downloadUpdateInBackground() {
-    val url = _state.value.updateAvailable?.run?.phoneApkUrl
+    val url = _updateAvailable.value?.run?.phoneApkUrl
     if (url == null) {
         postMessage("Use the browser link to update.")
         return
