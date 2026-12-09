@@ -53,8 +53,7 @@ fun AppViewModel.logout(brand: Brand) {
             _state.value = UiState(
                 screen = Screen.Login, aiSupported = keep.aiSupported, aiEnabled = keep.aiEnabled,
                 aiAutoSummarize = keep.aiAutoSummarize, aiAvailability = keep.aiAvailability,
-                shizukuAvailable = keep.shizukuAvailable, settingsMode = keep.settingsMode, syncUri = keep.syncUri,
-                lastSyncMs = keep.lastSyncMs, syncWifiOnly = keep.syncWifiOnly, syncError = keep.syncError,
+                shizukuAvailable = keep.shizukuAvailable, settingsMode = keep.settingsMode,
             )
             // The slices that live outside UiState are account state too: clearing only the
             // aggregate would leave the last account's cars, statuses and photos readable.

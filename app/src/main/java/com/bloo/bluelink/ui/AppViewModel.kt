@@ -95,8 +95,20 @@ data class SyncIdentity(
     val deviceName: String = "",
 )
 
-/** The sync registry and this device's identity, kept together for the aggregate. */
-private data class SyncUi(val devices: List<SyncMerge.SyncDevice>, val identity: SyncIdentity)
+/** The Drive-sync status the UI shows. */
+data class SyncStatus(
+    val uri: String? = null,
+    val lastSyncMs: Long = 0L,
+    val error: String? = null,
+    val wifiOnly: Boolean = true,
+)
+
+/** The sync registry, this device's identity and the sync status, kept together for the aggregate. */
+private data class SyncUi(
+    val devices: List<SyncMerge.SyncDevice>,
+    val identity: SyncIdentity,
+    val status: SyncStatus,
+)
 
 /** The aggregate's slower-moving config slices, grouped so one combine can carry them all. */
 private data class UiConfig(
@@ -299,6 +311,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _syncIdentity = MutableStateFlow(SyncIdentity())
     val syncIdentity: StateFlow<SyncIdentity> = _syncIdentity.asStateFlow()
 
+    /** Where the sync file is and how the last pass went; its own flow. */
+    internal val _syncStatus = MutableStateFlow(SyncStatus())
+    val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         // Two holders because the typed combine overloads stop at five flows: the base slices,
@@ -313,7 +329,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ) { agg, ex -> agg to ex },
         // The config slices in one holder: five flows is the typed combine's limit, and keeping
         // them together keeps the outer combine a two-flow one.
-        combine(_learned, _climatePresets, _defaultClimatePresets, _powertrains, combine(_syncDevices, _syncIdentity) { d, i -> SyncUi(d, i) }) { learned, presets, defaultPresets, power, sync ->
+        combine(_learned, _climatePresets, _defaultClimatePresets, _powertrains, combine(_syncDevices, _syncIdentity, _syncStatus) { d, i, st -> SyncUi(d, i, st) }) { learned, presets, defaultPresets, power, sync ->
             UiConfig(learned, presets, defaultPresets, power, sync)
         },
     ) { (agg, ex), cfg ->
@@ -325,6 +341,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             powertrains = cfg.powertrains, syncDevices = cfg.sync.devices,
             syncPrimaryId = cfg.sync.identity.primaryId, thisDeviceId = cfg.sync.identity.deviceId,
             syncDeviceName = cfg.sync.identity.deviceName,
+            syncUri = cfg.sync.status.uri, lastSyncMs = cfg.sync.status.lastSyncMs,
+            syncError = cfg.sync.status.error, syncWifiOnly = cfg.sync.status.wifiOnly,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -339,6 +357,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             powertrains = _powertrains.value, syncDevices = _syncDevices.value,
             syncPrimaryId = _syncIdentity.value.primaryId, thisDeviceId = _syncIdentity.value.deviceId,
             syncDeviceName = _syncIdentity.value.deviceName,
+            syncUri = _syncStatus.value.uri, lastSyncMs = _syncStatus.value.lastSyncMs,
+            syncError = _syncStatus.value.error, syncWifiOnly = _syncStatus.value.wifiOnly,
         ),
     )
 

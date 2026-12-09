@@ -107,7 +107,7 @@ fun AppViewModel.setSyncUri(uri: android.net.Uri) = viewModelScope.launch {
     // Reset per-file sync gate state first: stale hash/synced-ever/lastSync/dirty would block adoption. Re-arms join-adopt.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _state.update { it.copy(syncUri = uri.toString()) }
+    _syncStatus.value = _syncStatus.value.copy(uri = uri.toString())
     // Push right away rather than waiting for the next refresh; see runDriveSyncNow.
     runDriveSyncNow()
 }
@@ -117,7 +117,7 @@ fun AppViewModel.clearSyncUri() = viewModelScope.launch {
     settingsStore.setSyncUri(null)
     // Also drop any stale error (in-memory and persisted) so re-enabling doesn't flash it.
     settingsStore.setLastSyncError(null)
-    _state.update { it.copy(syncUri = null, syncError = null) }
+    _syncStatus.value = _syncStatus.value.copy(uri = null, error = null)
     AppLog.log("Drive auto-sync disabled")
 }
 
@@ -140,10 +140,10 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
     // Reset per-file gate state (synced_ever cleared) so join-adopt arms, then point sync at it.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _state.update { it.copy(syncUri = uri.toString()) }
+    _syncStatus.value = _syncStatus.value.copy(uri = uri.toString())
     postMessage("Auto-sync enabled.", ToastKind.SUCCESS)
     runDriveSyncNow()
-    if (_state.value.syncError == null) refreshLocalCarConfig()
+    if (_syncStatus.value.error == null) refreshLocalCarConfig()
     return true
 }
 
@@ -151,15 +151,15 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
 fun AppViewModel.setSyncWifiOnly(wifiOnly: Boolean) = viewModelScope.launch {
     AppLog.log("Drive sync: ${if (wifiOnly) "Wi-Fi only" else "any network"}")
     settingsStore.setSyncWifiOnly(wifiOnly)
-    _state.update { it.copy(syncWifiOnly = wifiOnly) }
+    _syncStatus.value = _syncStatus.value.copy(wifiOnly = wifiOnly)
 }
 
 /** Surfaces the outcome as a snackbar. */
 fun AppViewModel.syncNow() {
-    if (_state.value.syncUri == null) return
+    if (_syncStatus.value.uri == null) return
     viewModelScope.launch {
         runDriveSyncNow()
-        val err = _state.value.syncError
+        val err = _syncStatus.value.error
         if (err == null) reportInfo("Synced with Drive") else reportError("Sync failed: $err")
     }
 }
@@ -176,11 +176,11 @@ fun AppViewModel.setPrimaryDevice(id: String) {
 }
 
 fun AppViewModel.pullFromPrimary() {
-    if (_state.value.syncUri == null) return
+    if (_syncStatus.value.uri == null) return
     viewModelScope.launch {
         settingsStore.requestPullFromPrimary()
         runDriveSyncNow()
-        val err = _state.value.syncError
+        val err = _syncStatus.value.error
         if (err == null) reportInfo("Pulled the latest settings") else reportError("Couldn't pull: $err")
     }
 }
@@ -238,8 +238,6 @@ internal suspend fun AppViewModel.runDriveSyncNow() {
         )
         _state.update {
             it.copy(
-                lastSyncMs = outcome.syncedAtMs,
-                syncError = outcome.error,
                 syncFileFingerprint = fingerprint,
             )
         }

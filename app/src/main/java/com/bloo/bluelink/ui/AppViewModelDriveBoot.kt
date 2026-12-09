@@ -65,10 +65,10 @@ internal fun AppViewModel.bootstrapDriveSync() {
         seedDefaultClimatePresets()
         StartupTrace.markIfStarting(StartupLabels.SEED_CLIMATE_PRESETS_DONE)
         _syncDevices.value = cachedDevices
+        _syncStatus.value = SyncStatus(uri, lastSync, lastError, wifiOnly)
         _syncIdentity.value = SyncIdentity(cachedPrimary, myDeviceId, myDeviceName)
         _state.update {
             it.copy(
-                syncUri = uri, lastSyncMs = lastSync, syncError = lastError, syncWifiOnly = wifiOnly,
                 // defaultClimatePresets is set per garage load (see seedDefaultClimatePresets); this block runs once per process.
                 settingsMode = settingsMode,
                 syncFileFingerprint = fileFingerprint,
@@ -99,7 +99,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         settingsStore.dirtyKeysFlow
             .collect { dirty ->
                 // Empty = nothing pending: cancel any scheduled push and wait for the next change.
-                if (dirty.isEmpty() || _state.value.syncUri == null) {
+                if (dirty.isEmpty() || _syncStatus.value.uri == null) {
                     pushJob?.cancel()
                     return@collect
                 }
@@ -117,7 +117,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         appForeground.collectLatest { foreground ->
             if (!foreground) return@collectLatest
             while (true) {
-                if (_state.value.syncUri != null && !refreshing.value &&
+                if (_syncStatus.value.uri != null && !refreshing.value &&
                     runCatching { settingsStore.syncFileChangedRemotely() }.getOrDefault(false)
                 ) {
                     runDriveSyncNow()
