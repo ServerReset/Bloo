@@ -18,13 +18,23 @@ object SurroundFloor {
     const val GROUND_EXT = 12.0
 
     /** The floor from all four cameras, each spot taken from whichever camera sees it best. */
-    fun stitchFloor(frames: List<Fisheye>, crops: List<Crop>, seenOut: BooleanArray? = null, photoOut: IntArray? = null): IntArray {
-        val n = GROUND_N; val res = 2 * GROUND_EXT / n
+    fun stitchFloor(
+        frames: List<Fisheye>,
+        crops: List<Crop>,
+        seenOut: BooleanArray? = null,
+        photoOut: IntArray? = null,
+        /** Ground grid size; the app always passes the default. Tests pass a small one. */
+        n: Int = GROUND_N,
+    ): IntArray {
+        val res = 2 * GROUND_EXT / n
         val total = n * n
         val camIdx = frames.indices
-        val colR = Array(frames.size) { FloatArray(total) }; val colG = Array(frames.size) { FloatArray(total) }; val colB = Array(frames.size) { FloatArray(total) }
+        // Colour as the three bytes the source actually has (the FloatArrays held exact 0..255 values):
+        // all four cameras' colour is 3 bytes a pixel instead of 12. The weight doubles as the "seen"
+        // flag: it is written exactly where a camera saw a pixel and is always > 0 there, so a whole
+        // BooleanArray per camera disappears too.
+        val col = Array(frames.size) { ByteArray(total * 3) }
         val wt = Array(frames.size) { FloatArray(total) }
-        val seen = Array(frames.size) { BooleanArray(total) }
         val uv = DoubleArray(2); val pix = DoubleArray(2)
         for (fi in camIdx) {
             val fe = frames[fi]; val cam = fe.camera
@@ -55,17 +65,23 @@ object SurroundFloor {
                 if (!decided || !visible) continue
                 val k = r * n + cc
                 val p = fe.sample(uv[0], uv[1])
-                colR[fi][k] = ((p shr 16) and 0xFF).toFloat(); colG[fi][k] = ((p shr 8) and 0xFF).toFloat(); colB[fi][k] = (p and 0xFF).toFloat()
+                val o = col[fi]
+                o[3 * k] = ((p shr 16) and 0xFF).toByte()
+                o[3 * k + 1] = ((p shr 8) and 0xFF).toByte()
+                o[3 * k + 2] = (p and 0xFF).toByte()
                 wt[fi][k] = exp(-dist / 1.2).toFloat()
-                seen[fi][k] = true
             }
         }
         // Exposure: one gain per camera so overlapping floor matches (log-brightness least squares).
+        fun luma(fi: Int, k: Int): Double {
+            val c = col[fi]
+            return ((c[3 * k].toInt() and 0xFF) + (c[3 * k + 1].toInt() and 0xFF) + (c[3 * k + 2].toInt() and 0xFF)) / 3.0
+        }
         val rows = ArrayList<DoubleArray>(); val rhs = ArrayList<Double>()
         for (a in camIdx) for (b in camIdx) if (b > a) {
             var la = 0.0; var lb = 0.0; var cnt = 0
-            for (k in 0 until total) if (seen[a][k] && seen[b][k]) {
-                la += ln((colR[a][k] + colG[a][k] + colB[a][k]) / 3.0 + 5); lb += ln((colR[b][k] + colG[b][k] + colB[b][k]) / 3.0 + 5); cnt++
+            for (k in 0 until total) if (wt[a][k] > 0f && wt[b][k] > 0f) {
+                la += ln(luma(a, k) + 5); lb += ln(luma(b, k) + 5); cnt++
             }
             if (cnt < 200) continue
             val row = DoubleArray(frames.size); row[a] = 1.0; row[b] = -1.0
@@ -79,9 +95,13 @@ object SurroundFloor {
         val have = BooleanArray(total)
         for (k in 0 until total) {
             var s = 0.0; var r = 0.0; var gg = 0.0; var b = 0.0
-            for (fi in camIdx) if (seen[fi][k]) {
+            for (fi in camIdx) if (wt[fi][k] > 0f) {
                 val w = wt[fi][k] * gain[fi]
-                r += colR[fi][k] * w; gg += colG[fi][k] * w; b += colB[fi][k] * w; s += wt[fi][k]
+                val c = col[fi]
+                r += (c[3 * k].toInt() and 0xFF) * w
+                gg += (c[3 * k + 1].toInt() and 0xFF) * w
+                b += (c[3 * k + 2].toInt() and 0xFF) * w
+                s += wt[fi][k]
             }
             if (s > 1e-4) { outR[k] = (r / s).toFloat(); outG[k] = (gg / s).toFloat(); outB[k] = (b / s).toFloat(); have[k] = true }
         }
