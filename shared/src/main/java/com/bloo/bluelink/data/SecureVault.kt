@@ -73,6 +73,9 @@ class SecureVault(
             persist()
             true
         } catch (e: Exception) {
+            // Not silent: a vault that cannot persist looks exactly like a saved secret that vanished
+            // later, which is the worst failure this class can have. The edit still reports false.
+            AppLog.log("⚠ SecureVault: write failed (${e.javaClass.simpleName}: ${e.message}); nothing was saved")
             values = before
             false
         }
