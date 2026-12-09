@@ -103,24 +103,35 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
             endY = lipEnd,
         )
         val noRims = com.bloo.uicommon.PerfOverrides.rimsOff
+        val rimStroke = Stroke(line)
+        // The shimmer's two brushes are built here, not on every draw: the tilt is read in this block, so a change of tilt (published
+        // at most ten times a second) or of size rebuilds them, and every frame in between draws the same two brushes again. A shimmer
+        // on the edge only (a broad glow with a brighter core) sliding over the pebble; the face is untouched.
+        var sheenGlow: Brush? = null
+        var sheenCore: Brush? = null
+        if (tilt != null && !noRims) {
+            val centre = sheenCentre(tilt.holdX, tilt.holdY)
+            val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
+            // White on a dark pebble; on a pale one white would vanish, so the light is the theme's own colour there.
+            val light = if (dark) Color.White else scheme.primary
+            val soften = if (dark) 1f else com.bloo.uicommon.BlooGlass.SheenLightSoften
+            sheenGlow = sheenBrush(size, centre, SheenGlowHalfWidth, SheenGlowPeak * soften * strength, light)
+            sheenCore = sheenBrush(size, centre, SheenCoreHalfWidth, SheenCorePeak * soften * strength, light)
+        }
+        val glowStroke = Stroke(line * 3f)
+        val coreStroke = Stroke(line * 1.5f)
         onDrawWithContent {
             drawContent()
             if (noRims) return@onDrawWithContent
             // The lip is clipped to the shape's outline by drawing it as the outline's own fill, and to its own band: the gradient is
             // transparent below it, so filling the whole card was shading every pixel of every card for nothing.
             clipRect(0f, 0f, size.width, lipEnd) { drawOutline(outline, lip) }
-            drawOutline(outline, rim, style = Stroke(line))
-            // Not while the garage moves: the sheen is lost in a swipe, and drawing it redrew every card edge and dirtied the blur
-            // sources on every tilt sample.
-            if (tilt != null) {
-                // A shimmer on the edge only (a broad glow with a brighter core) sliding over the pebble; the face is untouched.
-                val centre = sheenCentre(tilt.holdX, tilt.holdY)
-                val strength = sheenStrength(glintStrength(tilt.x, tilt.y))
-                // White on a dark pebble; on a pale one white would vanish, so the light is the theme's own colour there.
-                val light = if (dark) Color.White else scheme.primary
-                val soften = if (dark) 1f else com.bloo.uicommon.BlooGlass.SheenLightSoften
-                drawOutline(outline, sheenBrush(centre, SheenGlowHalfWidth, SheenGlowPeak * soften * strength, light), style = Stroke(line * 3f))
-                drawOutline(outline, sheenBrush(centre, SheenCoreHalfWidth, SheenCorePeak * soften * strength, light), style = Stroke(line * 1.5f))
+            drawOutline(outline, rim, style = rimStroke)
+            val glow = sheenGlow
+            val core = sheenCore
+            if (glow != null && core != null) {
+                drawOutline(outline, glow, style = glowStroke)
+                drawOutline(outline, core, style = coreStroke)
             }
         }
     }
@@ -151,7 +162,7 @@ internal fun sheenCentre(holdX: Float, holdY: Float): Float =
 internal fun sheenStrength(motion: Float): Float = 0.55f + 0.45f * motion.coerceIn(0f, 1f)
 
 /** A soft slanted band of light, [halfWidth] either side of [centre] along the sweep, for filling or stroking the pebble's outline. */
-private fun DrawScope.sheenBrush(centre: Float, halfWidth: Float, peak: Float, light: Color): Brush {
+private fun sheenBrush(size: androidx.compose.ui.geometry.Size, centre: Float, halfWidth: Float, peak: Float, light: Color): Brush {
     val clear = light.copy(alpha = 0f)
     // The sweep runs along a direction leaning SheenSlant, so the band's stripes slant; 0..1 spans the pebble corner to corner along it.
     val norm = kotlin.math.sqrt(1f + SheenSlant * SheenSlant)
