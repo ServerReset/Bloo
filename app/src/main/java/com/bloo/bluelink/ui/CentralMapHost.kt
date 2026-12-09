@@ -33,10 +33,11 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     // the app state are read here: a whole-state read recomposed the map on every poll and tick.
     // From the location flow, not the aggregate: a car moving no longer re-reads all of UiState here.
     val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
     val pins by remember {
         derivedStateOf(structuralEqualityPolicy()) {
             val s = state.value
-            s.vehicles.mapNotNull { v -> locationsNow[v.vin]?.let { CarPin(v.vin, it, v.name, s.imageUrls[v.vin]) } }
+            s.vehicles.mapNotNull { v -> locationsNow[v.vin]?.let { CarPin(v.vin, it, v.name, imageUrlsNow[v.vin]) } }
         }
     }
     // Handed to the map only when the pins really change.
@@ -118,7 +119,7 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
                 BarItem(
                     vin = v.vin,
                     name = v.name,
-                    photo = s.imageUrls[v.vin],
+                    photo = imageUrlsNow[v.vin],
                     charge = pct,
                     range = range,
                     details = buildList {

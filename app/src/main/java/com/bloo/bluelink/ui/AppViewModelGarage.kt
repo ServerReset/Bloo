@@ -30,7 +30,12 @@ import com.bloo.bluelink.suspendRunCatching
  * Result of [perCarConfig]: a UiState transform folding in the config fields, plus the shortcut set
  * the caller needs for [Shortcuts.refresh].
  */
-internal class PerCarConfig(val apply: (UiState) -> UiState, val shortcutSet: Set<String>?)
+internal class PerCarConfig(
+    val apply: (UiState) -> UiState,
+    val shortcutSet: Set<String>?,
+    /** The photo map, published to its own flow by the callers rather than copied into UiState. */
+    val imageUrls: Map<String, String>,
+)
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
 fun AppViewModel.loadGarage() = launchBusy { loadGarageInternal() }
@@ -73,6 +78,8 @@ private suspend fun AppViewModel.publishCachedGarage() {
     val defaultPresets = cachedVehicles.associate { v ->
         v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart")
     }
+    _imageUrls.value = cfg.imageUrls
+    _imageUrls.value = cfg.imageUrls
     _state.update {
         cfg.apply(it).copy(
             vehicles = cachedVehicles,

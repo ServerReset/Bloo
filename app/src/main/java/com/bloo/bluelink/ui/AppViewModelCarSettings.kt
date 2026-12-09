@@ -34,9 +34,7 @@ private fun <V> Map<String, V>.withEntry(vin: String, value: V?): Map<String, V>
 
 /** Set (or, with a blank string, clear) a custom car photo URL. */
 fun AppViewModel.setVehicleImage(vin: String, url: String) {
-    _state.update {
-        it.copy(imageUrls = it.imageUrls.withEntry(vin, url.trim().ifBlank { null }))
-    }
+    _imageUrls.value = _imageUrls.value.withEntry(vin, url.trim().ifBlank { null })
     persist { setImageUrl(vin, url) }
 }
 

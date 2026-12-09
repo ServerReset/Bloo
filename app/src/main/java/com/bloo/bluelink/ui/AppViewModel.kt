@@ -184,12 +184,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _locations = MutableStateFlow<Map<String, com.bloo.bluelink.data.GeoLocation>>(emptyMap())
     val locations: StateFlow<Map<String, com.bloo.bluelink.data.GeoLocation>> = _locations.asStateFlow()
 
+    /** Car photo URL per VIN; its own flow for the same reason. */
+    internal val _imageUrls = MutableStateFlow<Map<String, String>>(emptyMap())
+    val imageUrls: StateFlow<Map<String, String>> = _imageUrls.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
-    val state: StateFlow<UiState> = combine(_state, _statuses, _locations) { base, st, loc ->
-        base.copy(statuses = st, locations = loc)
+    val state: StateFlow<UiState> = combine(_state, _statuses, _locations, _imageUrls) { base, st, loc, img ->
+        base.copy(statuses = st, locations = loc, imageUrls = img)
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
-        _state.value.copy(statuses = _statuses.value, locations = _locations.value),
+        _state.value.copy(statuses = _statuses.value, locations = _locations.value, imageUrls = _imageUrls.value),
     )
 
     /** Serializes all vehicleStatus calls account-wide; Blue Link rejects overlapping requests with a 502. */

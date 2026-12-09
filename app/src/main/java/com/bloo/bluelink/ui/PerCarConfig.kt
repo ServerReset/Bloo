@@ -85,7 +85,6 @@ internal suspend fun AppViewModel.perCarConfig(
                 surroundViews = surroundViews,
                 surroundRefused = surroundRefused,
                 sectionOrders = sectionOrders,
-                imageUrls = images,
                 textClearPhotos = textClear,
                 headUnitChoices = headUnits,
                 climateModels = climateModels,
@@ -100,6 +99,7 @@ internal suspend fun AppViewModel.perCarConfig(
             )
         },
         shortcutSet = shortcutSet,
+        imageUrls = images,
     )
 }
 
@@ -115,6 +115,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PREFS_APPLIED)
     val cfg = perCarConfig(vehicles, prefs)
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PER_CAR_CONFIG_DONE)
+    _imageUrls.value = cfg.imageUrls
     _state.update { cfg.apply(it) }
     // Also re-push launcher shortcuts, as loadGarageInner does, so imported changes reach the app-icon menu.
     Shortcuts.refresh(getApplication(), vehicles, cfg.shortcutSet)
