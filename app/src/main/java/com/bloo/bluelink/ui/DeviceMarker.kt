@@ -47,17 +47,16 @@ internal fun BoxScope.DeviceMarker(
     Box(Modifier.matchParentSize().onSizeChanged { viewport = it })
     Box(
         Modifier.align(Alignment.Center)
-            .offset {
-                val at = mapScreenOffset(place.x, place.y, state.panX, state.panY, panWeight(), state.scale)
-                val pin = edge.pin(at.x, at.y, viewport)
-                // Centre-aligned already: the offset is the centre's place from the map's centre.
-                IntOffset(pin.x.roundToInt(), pin.y.roundToInt())
-            }
+            // One graphicsLayer instead of offset + graphicsLayer: the screen offset and the edge pin
+            // were computed twice per frame, and translation is draw-phase (no layout pass).
+            // Centre-aligned already: the translation is the centre's place from the map's centre.
             .graphicsLayer {
                 val at = mapScreenOffset(place.x, place.y, state.panX, state.panY, panWeight(), state.scale)
-                val s = edge.pin(at.x, at.y, viewport).scale
-                scaleX = s
-                scaleY = s
+                val pin = edge.pin(at.x, at.y, viewport)
+                translationX = pin.x
+                translationY = pin.y
+                scaleX = pin.scale
+                scaleY = pin.scale
             }
             .size(DotSize)
             .semantics { contentDescription = "Your location" },
