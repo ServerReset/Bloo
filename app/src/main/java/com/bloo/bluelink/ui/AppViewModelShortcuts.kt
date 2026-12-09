@@ -32,7 +32,7 @@ fun AppViewModel.handleShortcut(vin: String, cmd: String, backgroundedAtMs: Long
 internal fun AppViewModel.tryRunPendingShortcut() {
     val (vin, cmd) = pendingShortcut ?: return
     // Locked: it waits (unlocked() runs it); the app lock must come before any car command.
-    if (_state.value.locked) return
+    if (_locked.value) return
     val v = _vehicles.value.firstOrNull { it.vin == vin } ?: return
     pendingShortcut = null
     val idx = _vehicles.value.indexOf(v)

@@ -69,7 +69,8 @@ internal fun AppViewModel.coldStartAutoLogin(
         _statuses.value = sample.statuses
         _locations.value = sample.locations
         _vehicles.value = sample.vehicles
-        _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap(), vehicles = emptyList())
+        _locked.value = sample.locked
+        _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap(), vehicles = emptyList(), locked = false)
         return
     }
     if (com.bloo.bluelink.data.BootGate.isLocked(getApplication())) {
@@ -97,7 +98,7 @@ internal fun AppViewModel.coldStartAutoLogin(
             val justBooted = android.os.SystemClock.elapsedRealtime() < JUST_BOOTED_MS
             if (BootReauthPolicy.coldStartLocks(lockMechanisms, justBooted, keyguard.isDeviceLocked, justConfirmed)) {
                 logStartup("Cold start: lock screen required, deferring garage load until unlock")
-                _state.update { it.copy(locked = true) }
+                _locked.value = true
             }
             // The two independent blocking pieces, started together: each brand's OkHttp client and the encrypted credential load.
             val parallelIoStartedAt = System.currentTimeMillis()

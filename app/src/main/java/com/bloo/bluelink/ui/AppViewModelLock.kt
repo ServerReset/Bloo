@@ -39,7 +39,8 @@ fun AppViewModel.updatePin(brand: Brand, pin: String) {
 /** The phone's lock (or the lock screen's own credential) has been passed: the app opens. */
 fun AppViewModel.unlocked() {
     // Passing the lock from the sign-in screen must also leave it: Screens shows Login while addingAccount is set.
-    _state.update { it.copy(locked = false, lockedToLogin = false, addingAccount = if (it.lockedToLogin) false else it.addingAccount) }
+    _locked.value = false
+    _state.update { it.copy(lockedToLogin = false, addingAccount = if (it.lockedToLogin) false else it.addingAccount) }
     // A launcher shortcut that arrived while the lock was up waits for this moment (see tryRunPendingShortcut).
     tryRunPendingShortcut()
     if (_vehicles.value.isEmpty() && !loadingGarage) loadGarage()
@@ -63,7 +64,7 @@ fun AppViewModel.unlocked() {
 }
 
 /** From the lock overlay, back out to login; lockedToLogin makes Cancel there re-lock instead of bypassing auth. */
-fun AppViewModel.lockToLogin() = _state.update { it.copy(locked = false, addingAccount = true, lockedToLogin = true) }
+fun AppViewModel.lockToLogin() { _locked.value = false; _state.update { it.copy(addingAccount = true, lockedToLogin = true) } }
 
 /** Persists how long after backgrounding the app re-locks (read back by [maybeRelock]). */
 fun AppViewModel.setLockTiming(value: LockTiming) {
@@ -75,18 +76,18 @@ fun AppViewModel.setLockTiming(value: LockTiming) {
  * that must act AFTER the decision (a launcher shortcut) can wait for it.
  */
 internal suspend fun AppViewModel.relockIfDue(backgroundedAtMs: Long, screenTurnedOff: Boolean) {
-    if (_state.value.locked) return
+    if (_locked.value) return
     val a = settingsStore.appearance.first()
     // Re-arms when the lock is on and the device has a lock to unlock with (there is no app PIN).
     val armed = withContext(Dispatchers.IO) { a.biometricLock && canUseBiometrics() }
     if (!armed) return
     val elapsed = System.currentTimeMillis() - backgroundedAtMs
     // See LockTiming.wireKey (exhaustive) and shouldRelockAfter for the legacy wire keys it honours.
-    if (shouldRelockAfter(elapsed, a.lockTiming.wireKey, screenTurnedOff)) _state.update { it.copy(locked = true) }
+    if (shouldRelockAfter(elapsed, a.lockTiming.wireKey, screenTurnedOff)) _locked.value = true
 }
 
 fun AppViewModel.maybeRelock(backgroundedAtMs: Long, screenTurnedOff: Boolean = false) {
-    if (_state.value.locked) return
+    if (_locked.value) return
     viewModelScope.launch { relockIfDue(backgroundedAtMs, screenTurnedOff) }
     // Prompt to refresh if data is stale after returning from background.
     if (backgroundedAtMs > 0 && System.currentTimeMillis() - backgroundedAtMs > STALE_STATUS_MS) {

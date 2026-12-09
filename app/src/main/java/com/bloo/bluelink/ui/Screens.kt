@@ -73,7 +73,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val screen by remember { derivedStateOf { state.screen } }
     // Frames are filed under the screen that is showing, so a log says "Garage" or "Settings", not just "slow".
     LaunchedEffect(screen) { PerfMonitor.screen(screen::class.simpleName ?: screen.toString()) }
-    val locked by remember { derivedStateOf { state.locked } }
+    val locked by vm.locked.collectAsStateWithLifecycle()
     // Latches once the app has been unlocked; only the cold-start lock defers composing the garage.
     var unlockedThisSession by remember { mutableStateOf(false) }
     // SideEffect, not a body write: state mutated during composition can be discarded. Latching here lets the

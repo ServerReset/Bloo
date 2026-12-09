@@ -314,6 +314,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
 
+    /** The app-lock gate; its own flow. */
+    internal val _locked = MutableStateFlow(false)
+    val locked: StateFlow<Boolean> = _locked.asStateFlow()
+
     /** Collapsed pebble keys ("vin:section"); its own flow. */
     internal val _collapsedPebbles = MutableStateFlow<Set<String>>(emptySet())
     val collapsedPebbles: StateFlow<Set<String>> = _collapsedPebbles.asStateFlow()
@@ -387,7 +391,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         },
         _updateProgress,
         _loading,
-    ) { (agg, ex), cfg, up, load ->
+        _locked,
+    ) { (agg, ex), cfg, up, load, lockedNow ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
@@ -401,7 +406,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             syncError = cfg.sync.status.error, syncWifiOnly = cfg.sync.status.wifiOnly,
             updateTileDismissed = up.tileDismissed, updateChecking = up.checking,
             updateDownloading = up.downloading, updateInstalling = up.installing, updateApkReady = up.apkReady,
-            loading = load,
+            loading = load, locked = lockedNow,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,

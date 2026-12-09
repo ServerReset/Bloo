@@ -238,7 +238,7 @@ suspend fun AppViewModel.loadGarageInner() {
     }
     tryRunPendingShortcut()
     // Defer status fetching while locked, so it does not jank the lock-away blur.
-    val currentLocked = _state.value.locked
+    val currentLocked = _locked.value
     if (!currentLocked) {
         logStartup("loadGarageInner: fetching status for ${vehicles[index].name} (current car)")
         ensureStatus(vehicles[index], logStartupTiming = true)
