@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -46,9 +47,25 @@ internal fun SegmentTrack(
         content = { for (i in 0 until n) Box(Modifier.layoutId(i)) { segment(i) } },
         modifier = modifier
             .height(height)
-            .drawBehind {
+            // Brushes are cached by size and the per-frame fade is the draw alpha: the sheen and rim
+            // used to be rebuilt (with their colour lists) on every frame of the selection spring.
+            .drawWithCache {
+                val sheen = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to Color.White.copy(alpha = BlooGlass.PillSheen),
+                    0.55f to Color.Transparent,
+                    1f to Color.Black.copy(alpha = BlooGlass.PillShade),
+                    startY = 0f,
+                    endY = size.height,
+                )
+                val rim = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to Color.White.copy(alpha = BlooGlass.PillRimTop),
+                    1f to Color.White.copy(alpha = BlooGlass.PillRimBottom),
+                    startY = 0f,
+                    endY = size.height,
+                )
+                onDrawBehind {
                 val vis = shown()
-                if (vis <= 0.01f) return@drawBehind
+                if (vis <= 0.01f) return@onDrawBehind
                 val g = gap.toPx()
                 // Left and right edge of every segment, from the widths the last layout settled on.
                 var x = 0f
@@ -69,27 +86,16 @@ internal fun SegmentTrack(
                 val topLeft = Offset(l, 0f)
                 val sz = Size((r - l).coerceAtLeast(0f), size.height)
                 val corner = CornerRadius(12.dp.toPx())
-                drawRoundRect(indicatorColor.copy(alpha = indicatorColor.alpha * 0.78f * vis), topLeft, sz, corner)
+                // Same look as before: the per-frame fade is now the draw alpha, not a repainted colour.
+                drawRoundRect(indicatorColor, topLeft, sz, corner, alpha = 0.78f * vis)
+                drawRoundRect(sheen, topLeft, sz, corner, alpha = vis)
                 drawRoundRect(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = BlooGlass.PillSheen * vis),
-                        0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = BlooGlass.PillShade * vis),
-                        startY = 0f,
-                        endY = size.height,
-                    ),
-                    topLeft, sz, corner,
-                )
-                drawRoundRect(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = BlooGlass.PillRimTop * vis),
-                        1f to Color.White.copy(alpha = BlooGlass.PillRimBottom * vis),
-                        startY = 0f,
-                        endY = size.height,
-                    ),
+                    rim,
                     topLeft, sz, corner,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+                    alpha = vis,
                 )
+                }
             },
     ) { measurables, constraints ->
         val g = gap.roundToPx()
