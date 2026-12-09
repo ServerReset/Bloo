@@ -378,9 +378,9 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         "info" -> {
             val infoState = stateSlice(state, v) { s ->
                 listOf(
-                    s.statuses[v.vin], s.locations[v.vin], s.licensePlates[v.vin], s.lastServiceMiles[v.vin],
+                    s.licensePlates[v.vin], s.lastServiceMiles[v.vin],
                     s.serviceIntervalMiles[v.vin], s.hasBattery(v),
-                    s.placeNames[v.vin], s.isPebbleExpanded(v.vin, "info"),
+                    s.isPebbleExpanded(v.vin, "info"),
                 )
             }
             InfoPebble(v, status, infoState, vm, modifier)
