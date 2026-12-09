@@ -56,12 +56,7 @@ data class UiState(
     val lastFetched: Map<String, Long> = emptyMap(),
     val locations: Map<String, GeoLocation> = emptyMap(),
     /**
-     * The DEVICE's own last-known position (one value, not per-VIN). Refreshed on cold start,
-     * pull-to-refresh and [AppViewModel.locate]; never polled on its own.
-     */
-    val deviceLocation: GeoLocation? = null,
-    /**
-     * A short human-readable name for [deviceLocation] (reverse-geocoded on refresh), shown as the
+     * A short human-readable name for [AppViewModel.deviceLocation] (reverse-geocoded on refresh), shown as the
      * phone-side location label in the Location pebble. Null until a fix has been
      * geocoded -- geocoding fails routinely and is never treated as an error.
      */

@@ -133,6 +133,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     internal val _state = MutableStateFlow(UiState())
 
+    /**
+     * The phone's own live position, split out of [UiState]: it changes every few seconds while
+     * moving, and each change used to re-emit the whole 82-field state (invalidating every
+     * derivedStateOf that reads it). Readers collect this flow directly.
+     */
+    internal val _deviceLocation = MutableStateFlow<com.bloo.bluelink.data.GeoLocation?>(null)
+    val deviceLocation: StateFlow<com.bloo.bluelink.data.GeoLocation?> = _deviceLocation.asStateFlow()
+
     /** True while the Activity is on screen; the live Drive-sync poll only runs then. Set from MainActivity. */
     internal val appForeground = MutableStateFlow(false)
 
@@ -321,7 +329,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // field and `appearance` mirrors it (none touch _state).
 
     // --- Weather ---------------------------------------------------------
-    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope)
+    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope, _deviceLocation)
 
     fun clearWeatherLocation() = weather.clearWeatherLocation()
 

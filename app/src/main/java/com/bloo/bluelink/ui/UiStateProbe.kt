@@ -31,7 +31,6 @@ internal object UiStateProbe {
         hit("message", prev.message == next.message && prev.messageType == next.messageType)
         hit("refreshing", prev.refreshing == next.refreshing)
         hit("loading", prev.loading == next.loading)
-        hit("deviceLocation", prev.deviceLocation == next.deviceLocation)
         hit("collapsedPebbles", prev.collapsedPebbles == next.collapsedPebbles)
         hit("carWeather", prev.carWeather == next.carWeather)
         hit("climatePresets", prev.climatePresets == next.climatePresets)

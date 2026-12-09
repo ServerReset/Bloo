@@ -56,7 +56,7 @@ fun AppViewModel.beginLiveDeviceLocation(restart: Boolean = false) {
                 if (!moved || tooSoon) return@collect
                 lastPublished = loc
                 lastPublishedAtMs = now
-                _state.update { it.copy(deviceLocation = loc.toDeviceGeoLocation()) }
+                _deviceLocation.value = loc.toDeviceGeoLocation()
                 // Weather follows the phone at most once a minute (each pass can geocode, write and fetch).
                 val pollScale = DeviceStatus.policy(getApplication()).pollIntervalMultiplier
                 if (lastWeatherAtMs == 0L || now - lastWeatherAtMs >= DEVICE_GEOCODE_INTERVAL_MS * pollScale) {

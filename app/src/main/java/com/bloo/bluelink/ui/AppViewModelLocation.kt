@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 internal fun AppViewModel.refreshDeviceLocation() {
     viewModelScope.launch {
         val loc = LocationHelper.currentLocation(getApplication()) ?: return@launch
-        _state.update { it.copy(deviceLocation = loc.toDeviceGeoLocation()) }
+        _deviceLocation.value = loc.toDeviceGeoLocation()
         // Best-effort place name for the "your location" block; a failure keeps the prior name and is never an error.
         reverseGeocode(loc.toDeviceGeoLocation())?.let { place ->
             _state.update { it.copy(devicePlace = place.full) }

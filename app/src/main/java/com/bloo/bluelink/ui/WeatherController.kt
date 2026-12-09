@@ -28,6 +28,8 @@ internal class WeatherController(
     private val settingsStore: SettingsStore,
     private val state: MutableStateFlow<UiState>,
     private val scope: CoroutineScope,
+    /** The phone's live position, split out of UiState (see AppViewModel.deviceLocation). */
+    private val deviceLocation: kotlinx.coroutines.flow.StateFlow<com.bloo.bluelink.data.GeoLocation?>,
 ) {
     /**
      * Clears the "home" weather location (lat/lon/label) and any fetched reading so the pebble
@@ -115,7 +117,7 @@ internal class WeatherController(
      * reading) on no fix.
      */
     fun loadPhoneWeather(force: Boolean = false) = scope.launch {
-        val loc = state.value.deviceLocation ?: return@launch
+        val loc = deviceLocation.value ?: return@launch
         val cached = state.value.phoneWeather
         if (isFresh(cached?.fetchedAt, force)) return@launch
         WeatherApi.fetch(loc.latitude, loc.longitude)?.let { w ->

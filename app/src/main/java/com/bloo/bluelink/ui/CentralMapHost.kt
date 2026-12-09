@@ -69,7 +69,7 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
         centralMap.currentVin = vin
         if (centralMap.vin == null && centralMap.closingTo == null) centralMap.rest(vin)
     }
-    val deviceLocation by remember { derivedStateOf { state.value.deviceLocation } }
+    val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current
     // Open: anchored on the car it was opened for; closed: on its home car.
     val openVin = centralMap.vin

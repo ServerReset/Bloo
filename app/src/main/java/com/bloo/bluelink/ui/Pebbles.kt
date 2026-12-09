@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.material3.MaterialTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import kotlinx.coroutines.flow.first
@@ -352,10 +353,12 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
             val locationState = stateSlice(state, v) { s ->
                 listOf(
                     s.locations[v.vin], s.placeNames[v.vin], s.isPending(v.vin, CarCommandIds.LOCATE),
-                    s.carWeather[v.vin], s.deviceLocation, s.isPebbleExpanded(v.vin, "location"),
+                    s.carWeather[v.vin], s.isPebbleExpanded(v.vin, "location"),
                 )
             }
-            LocationPebble(v, locationState, vm, modifier)
+            // Its own flow now, like currentIndex: a GPS fix no longer re-emits the whole UiState.
+            val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()
+            LocationPebble(v, locationState, vm, modifier, deviceLocation = deviceLocation)
         }
         // Trip history rides on the EV trip-details endpoint, so EVs only.
         "trips" -> {

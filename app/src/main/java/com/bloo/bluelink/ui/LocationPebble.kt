@@ -130,7 +130,7 @@ internal fun rememberLocateAction(vm: AppViewModel, v: Vehicle): () -> Unit {
 }
 
 @Composable
-internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier) {
+internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier, deviceLocation: com.bloo.bluelink.data.GeoLocation? = null) {
     TrackRecompositions("LocationPebble")
     val context = LocalContext.current
     val appearance = LocalAppearance.current
@@ -247,7 +247,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                     // The card's own copy of the map, only while its card is on screen and the garage is at rest.
                     if (onScreen && mapReady) host?.CardContent(
                         Modifier.fillMaxSize(),
-                        MapInputs(loc, state.deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f }),
+                        MapInputs(loc, deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f }),
                     )
                 }
                 MapFeatureRow(
@@ -260,7 +260,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 if (!glance && place == null) StatusRow("Location", loc.coordString())
                 // Phone-to-car distance; absent (not zero) until a device fix exists.
                 if (!glance) {
-                    state.deviceLocation?.let { device ->
+                    deviceLocation?.let { device ->
                         StatusRow("Distance", formatDistance(device.distanceMilesTo(loc), appearance.metricDistance))
                     }
                 }
@@ -274,8 +274,8 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 // The phone's own weather; nudged here in case a fix landed without triggering a
                 // refresh.
                 val phoneWeather = state.phoneWeather
-                LaunchedEffect(state.deviceLocation?.latitude, state.deviceLocation?.longitude) {
-                    if (state.deviceLocation != null && phoneWeather == null) vm.loadPhoneWeather()
+                LaunchedEffect(deviceLocation?.latitude, deviceLocation?.longitude) {
+                    if (deviceLocation != null && phoneWeather == null) vm.loadPhoneWeather()
                 }
                 // Own PopVisible: weather is a separate fetch and can arrive after this pebble is already open.
                 PopVisible(visible = carWeather != null) {
@@ -290,7 +290,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                                 phone = phoneWeather,
                                 place = place,
                                 devicePlace = state.devicePlace,
-                                milesApart = state.deviceLocation?.let { it.distanceMilesTo(loc) },
+                                milesApart = deviceLocation?.let { it.distanceMilesTo(loc) },
                                 fahrenheit = fahrenheit,
                                 metric = appearance.metricDistance,
                             )
