@@ -64,6 +64,9 @@ data class CanadaOtpUi(
     val brand: Brand,
 )
 
+/** A transient line for the toast layer, with how it should read. */
+data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
+
 /**
  * Skippability is ALL-or-nothing per call site: one unstable parameter makes the whole composable
  * non-skippable, no matter how stable the rest are.
@@ -144,6 +147,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A status fetch that surfaces errors is in flight (drives the spinner); its own flow for the same reason. */
     internal val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    /** The transient toast line; its own flow, so a toast does not re-emit every UI slice. */
+    internal val _message = MutableStateFlow<UiMessage?>(null)
+    val message: StateFlow<UiMessage?> = _message.asStateFlow()
+
+    internal fun postMessage(text: String, kind: ToastKind = ToastKind.ERROR) {
+        _message.value = UiMessage(text, kind)
+    }
 
     /** True while the Activity is on screen; the live Drive-sync poll only runs then. Set from MainActivity. */
     internal val appForeground = MutableStateFlow(false)
@@ -333,7 +344,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // field and `appearance` mirrors it (none touch _state).
 
     // --- Weather ---------------------------------------------------------
-    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope, _deviceLocation)
+    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope, _deviceLocation, _message)
 
     fun clearWeatherLocation() = weather.clearWeatherLocation()
 
@@ -347,7 +358,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun clearLogs() = AppLog.clear()
 
     /** Dismiss the current snackbar. */
-    fun clearMessage() = _state.update { it.copy(message = null, messageType = ToastKind.ERROR) }
+    fun clearMessage() { _message.value = null }
 
     /** Logs [msg] and shows it as an error toast. */
     fun reportError(msg: String) {
@@ -356,10 +367,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Shows [msg] as an error toast, without logging it (for callers that log their own, more detailed line). */
-    fun showError(msg: String) = _state.update { it.copy(message = msg, messageType = ToastKind.ERROR) }
+    fun showError(msg: String) = postMessage(msg, ToastKind.ERROR)
 
     /** A neutral, non-error snackbar message (e.g. a setup nudge). */
-    fun reportInfo(msg: String) = _state.update { it.copy(message = msg, messageType = ToastKind.INFO) }
+    fun reportInfo(msg: String) = postMessage(msg, ToastKind.INFO)
 
     /** Switch between simple and advanced settings view. */
     fun setSettingsMode(mode: String) {

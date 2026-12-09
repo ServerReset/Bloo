@@ -44,7 +44,7 @@ fun AppViewModel.exportSettings(context: android.content.Context) = viewModelSco
         }.getOrNull()
     }
     if (uri == null) {
-        _state.update { it.copy(message = "Couldn't prepare the backup file.") }
+        postMessage("Couldn't prepare the backup file.")
         return@launch
     }
     runCatching {
@@ -60,7 +60,7 @@ fun AppViewModel.exportSettings(context: android.content.Context) = viewModelSco
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         AppLog.log("Settings exported")
-    }.onFailure { _state.update { s -> s.copy(message = "Couldn't open the share sheet.") } }
+    }.onFailure { postMessage("Couldn't open the share sheet.") }
 }
 
 /** Restore a full settings backup from a user-picked JSON file. */
@@ -69,13 +69,13 @@ fun AppViewModel.importSettings(context: android.content.Context, uri: android.n
         context.readUriText(uri)
     }
     if (json == null) {
-        _state.update { it.copy(message = "Couldn't read that file.") }
+        postMessage("Couldn't read that file.")
         AppLog.log("⚠ Settings import: could not read file")
         return@launch
     }
     val error = settingsStore.importSettingsJson(json)
     AppLog.log(if (error == null) "Settings imported from backup" else "⚠ Settings import: $error")
-    _state.update { it.copy(message = error ?: "Settings restored", messageType = if (error == null) ToastKind.SUCCESS else ToastKind.ERROR) }
+    postMessage(error ?: "Settings restored", if (error == null) ToastKind.SUCCESS else ToastKind.ERROR)
     if (error == null) {
         // Refresh loaded cars' local config so the restore shows immediately.
         refreshLocalCarConfig()
@@ -140,7 +140,8 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
     // Reset per-file gate state (synced_ever cleared) so join-adopt arms, then point sync at it.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _state.update { it.copy(syncUri = uri.toString(), message = "Auto-sync enabled.", messageType = ToastKind.SUCCESS) }
+    _state.update { it.copy(syncUri = uri.toString()) }
+    postMessage("Auto-sync enabled.", ToastKind.SUCCESS)
     runDriveSyncNow()
     if (_state.value.syncError == null) refreshLocalCarConfig()
     return true

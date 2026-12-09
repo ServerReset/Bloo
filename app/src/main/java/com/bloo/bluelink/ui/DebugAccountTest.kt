@@ -97,7 +97,7 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
     LaunchedEffect(Unit) {
         snapshotFlow {
             val s = state.value
-            var message = s.message.orEmpty()
+            var message = vm.message.value?.text.orEmpty()
             for (v in s.vehicles) {
                 if (v.name.isNotBlank()) message = message.replace(v.name, "<car>")
                 message = message.replace(v.vin, "<vin>")

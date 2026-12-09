@@ -81,8 +81,9 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     SideEffect { if (!locked) unlockedThisSession = true }
     val loading by remember { derivedStateOf { state.loading } }
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
-    val message by remember { derivedStateOf { state.message } }
-    val messageType by remember { derivedStateOf { state.messageType } }
+    val messageState by vm.message.collectAsStateWithLifecycle()
+    val message = messageState?.text
+    val messageType = messageState?.kind ?: ToastKind.ERROR
     val addingAccount by remember { derivedStateOf { state.addingAccount } }
     // Adding an account shows the login form even while signed in. Above the Scaffold so the map overlay, drawn outside it, can read it too.
     val target = if (addingAccount) Screen.Login else screen

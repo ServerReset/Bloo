@@ -30,6 +30,8 @@ internal class WeatherController(
     private val scope: CoroutineScope,
     /** The phone's live position, split out of UiState (see AppViewModel.deviceLocation). */
     private val deviceLocation: kotlinx.coroutines.flow.StateFlow<com.bloo.bluelink.data.GeoLocation?>,
+    /** The toast line, split out of UiState (see AppViewModel.message). */
+    private val message: MutableStateFlow<UiMessage?>,
 ) {
     /**
      * Clears the "home" weather location (lat/lon/label) and any fetched reading so the pebble
@@ -54,7 +56,7 @@ internal class WeatherController(
             }.getOrNull()
         }
         if (hit == null) {
-            state.update { it.copy(message = "No matches for \"$q\".") }
+            message.value = UiMessage("No matches for \"$q\".")
             return@launch
         }
         val label = listOfNotNull(hit.locality ?: hit.subAdminArea, hit.adminArea)
@@ -67,7 +69,7 @@ internal class WeatherController(
     fun useDeviceLocationForWeather() = scope.launch {
         val ok = withContext(Dispatchers.IO) { settingsStore.setWeatherFromDeviceLocation() }
         if (!ok) {
-            state.update { it.copy(message = "No device location. Set a place instead.") }
+            message.value = UiMessage("No device location. Set a place instead.")
             return@launch
         }
         loadHomeWeather(force = true)

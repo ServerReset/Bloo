@@ -104,16 +104,17 @@ fun AppViewModel.summarizeCar(v: Vehicle) {
         // Build the prompt for THIS car only, so the result reflects just it.
         val prompt = summaryPrompt(v, status, _state.value)
         val result = runCatching { ai.summarize(prompt) }
+        result.exceptionOrNull()?.let { e ->
+            // The exception text is AICore detail: log it, show the user a sentence.
+            AppLog.log("⚠ AI summary: ${e.message}")
+            postMessage(aiFailureMessage(e, v.name))
+        }
         _state.update { st ->
             result.fold(
                 onSuccess = { s ->
                     st.copy(aiBusy = st.aiBusy - v.vin, aiSummaries = st.aiSummaries + (v.vin to s))
                 },
-                onFailure = { e ->
-                    // The exception text is AICore detail: log it, show the user a sentence.
-                    AppLog.log("⚠ AI summary: ${e.message}")
-                    st.copy(aiBusy = st.aiBusy - v.vin, message = aiFailureMessage(e, v.name))
-                },
+                onFailure = { st.copy(aiBusy = st.aiBusy - v.vin) },
             )
         }
     }
@@ -131,13 +132,8 @@ fun AppViewModel.askAi(query: String) {
             ai.summarize("Answer this question using only the data below.\nQuestion: $query\n\nData:\n$data")
         }.onFailure { AppLog.log("⚠ AI search: ${it.message}") }.getOrNull()
         // On failure the card would silently vanish (it renders on `thinking || reply != null`), so say something.
-        _state.update {
-            it.copy(
-                aiBusy = it.aiBusy - "search",
-                aiSearchReply = reply,
-                message = if (reply == null) "Couldn't answer that. Try again." else it.message,
-            )
-        }
+        if (reply == null) postMessage("Couldn't answer that. Try again.")
+        _state.update { it.copy(aiBusy = it.aiBusy - "search", aiSearchReply = reply) }
     }
 }
 

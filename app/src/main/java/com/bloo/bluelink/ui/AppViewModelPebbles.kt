@@ -131,7 +131,8 @@ fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelSc
 internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
     viewModelScope.launch {
         busyCount.incrementAndGet()
-        _state.update { it.copy(loading = true, message = null) }
+        _state.update { it.copy(loading = true) }
+        _message.value = null
         try {
             block()
         } catch (e: Exception) {

@@ -33,7 +33,7 @@ fun AppViewModel.snoozeUpdate() {
 fun AppViewModel.downloadUpdateInBackground() {
     val url = _state.value.updateAvailable?.run?.phoneApkUrl
     if (url == null) {
-        _state.update { it.copy(message = "Use the browser link to update.") }
+        postMessage("Use the browser link to update.")
         return
     }
     if (_state.value.updateDownloading || _state.value.updateApkReady) return
@@ -54,7 +54,7 @@ fun AppViewModel.downloadUpdateInBackground() {
         _updateDownloadProgress.value = null
         _state.update { it.copy(updateDownloading = false, updateApkReady = ok) }
         if (!ok) {
-            _state.update { it.copy(message = UpdateMessages.DOWNLOAD_FAILED) }
+            postMessage(UpdateMessages.DOWNLOAD_FAILED)
         }
     }
 }
@@ -69,7 +69,8 @@ fun AppViewModel.installDownloadedUpdate() {
     if (_state.value.updateInstalling) return
     val dest = UpdateCleanup.stagedApkFile(getApplication())
     if (!dest.exists()) {
-        _state.update { it.copy(updateApkReady = false, message = "Update file missing. Tap Update to fetch it again.") }
+        _state.update { it.copy(updateApkReady = false) }
+        postMessage("Update file missing. Tap Update to fetch it again.")
         return
     }
     val installer = shizukuInstall()
@@ -93,7 +94,8 @@ private fun AppViewModel.seamlessInstall(dest: java.io.File) {
     if (_state.value.updateInstalling) return
     val ctx = getApplication<Application>()
     // messageType is required: it defaults to error, and the snackbar's colour falls through to red for anything else.
-    _state.update { it.copy(updateInstalling = true, message = "Installing update…", messageType = ToastKind.INFO) }
+    _state.update { it.copy(updateInstalling = true) }
+    postMessage("Installing update…", ToastKind.INFO)
     viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         val result = shizukuInstall().installApk(dest, ctx.packageName)
         if (result.isFailure) {
@@ -105,14 +107,8 @@ private fun AppViewModel.seamlessInstall(dest: java.io.File) {
         } else {
             // Success. Usually the OS kills us during the swap, but some OEMs defer the kill after a staged commit.
             launch(kotlinx.coroutines.Dispatchers.Main) {
-                _state.update {
-                    it.copy(
-                        updateInstalling = false,
-                        updateApkReady = false,
-                        message = UpdateMessages.INSTALLED_REOPEN,
-                        messageType = ToastKind.INFO,
-                    )
-                }
+                _state.update { it.copy(updateInstalling = false, updateApkReady = false) }
+                postMessage(UpdateMessages.INSTALLED_REOPEN, ToastKind.INFO)
             }
         }
     }
@@ -123,9 +119,7 @@ private fun AppViewModel.fallbackInstall(dest: java.io.File) {
     if (!installDownloadedApk(getApplication<Application>(), dest)) {
         // False also means "sent to the unknown-sources page": then it is that permission, not the installer.
         val needsPermission = !getApplication<Application>().packageManager.canRequestPackageInstalls()
-        _state.update {
-            it.copy(message = if (needsPermission) "Allow installs for Bloo, then tap Install again." else "Couldn't open the installer. Find Bloo.apk in Downloads.")
-        }
+        postMessage(if (needsPermission) "Allow installs for Bloo, then tap Install again." else "Couldn't open the installer. Find Bloo.apk in Downloads.")
     }
 }
 

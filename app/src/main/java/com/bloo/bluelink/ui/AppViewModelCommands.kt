@@ -260,7 +260,8 @@ internal fun AppViewModel.runCommand(
         // Refused too while a background path (an alert, the widget or the watch) is already sending this command.
         if (!CarCommandGate.begin(key)) return@launch
         val startedAt = System.currentTimeMillis()
-        _state.update { it.copy(pending = it.pending + key, message = null) }
+        _state.update { it.copy(pending = it.pending + key) }
+        _message.value = null
         // Snapshot the pre-command status so a failure can revert locally (no network).
         val prior = _state.value.statuses[vin]
         // Apply and persist the optimistic state before the network round-trip.
@@ -380,7 +381,7 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
                     AppLog.log("$success: confirmed by the car")
                     recordRemoteAction(vin, success, status = "Success")
                     noteDoorCommand(vin, key, done = true)
-                    _state.update { it.copy(message = "$success, confirmed by the car", messageType = ToastKind.SUCCESS) }
+                    postMessage("$success, confirmed by the car", ToastKind.SUCCESS)
                     return@launch
                 }
             }

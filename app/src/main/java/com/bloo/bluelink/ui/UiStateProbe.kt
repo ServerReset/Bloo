@@ -28,7 +28,6 @@ internal object UiStateProbe {
         hit("vehicles", prev.vehicles == next.vehicles)
         hit("pending", prev.pending == next.pending)
         hit("awaitingCar", prev.awaitingCar == next.awaitingCar)
-        hit("message", prev.message == next.message && prev.messageType == next.messageType)
         hit("loading", prev.loading == next.loading)
         hit("collapsedPebbles", prev.collapsedPebbles == next.collapsedPebbles)
         hit("carWeather", prev.carWeather == next.carWeather)

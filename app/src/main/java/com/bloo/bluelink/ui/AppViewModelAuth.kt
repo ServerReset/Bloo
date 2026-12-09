@@ -15,12 +15,7 @@ import kotlinx.coroutines.flow.update
 /** Sign in (or add another account). Multiple brands can be active at once. */
 fun AppViewModel.login(username: String, password: String, pin: String, brand: Brand) {
     if (username.isBlank() || password.isBlank() || (pin.isBlank() && brand.pinRequiredToSignIn)) {
-        _state.update {
-            it.copy(
-                message = if (brand.pinRequiredToSignIn) "Email, password and PIN are all required" else "Email and password are required",
-                messageType = ToastKind.ERROR,
-            )
-        }
+        postMessage(if (brand.pinRequiredToSignIn) "Email, password and PIN are all required" else "Email and password are required")
         return
     }
     if (brand == Brand.KIA) {

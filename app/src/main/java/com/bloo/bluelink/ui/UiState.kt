@@ -177,9 +177,6 @@ data class UiState(
     val kiaOtp: KiaOtpUi? = null,
     /** Canada sign-in only (Hyundai/Genesis/Kia): a pending one-time-code challenge. */
     val canadaOtp: CanadaOtpUi? = null,
-    val message: String? = null,
-    /** Controls the snackbar's colour, icon and dwell time. */
-    val messageType: ToastKind = ToastKind.ERROR,
     /** A newer CI build than installed, if found. Drives the update tile; null means no tile. */
     val updateAvailable: UpdateInfo? = null,
     /** "Remind me" also sets this, plus a snooze and a 1-day reminder worker. */
