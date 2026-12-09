@@ -198,10 +198,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile
     private var lastCacheSignature = 0
 
+    /** Counts which UiState slices change, for the performance report. Only while advanced logging is on. */
+    private var stateProbeJob: kotlinx.coroutines.Job? = null
+
+    internal fun startStateProbe() {
+        if (stateProbeJob?.isActive == true) return
+        stateProbeJob = viewModelScope.launch { _state.collect { UiStateProbe.onEmit(it) } }
+    }
+
     /** The logging choice: Off, Simple (the activity log) or Advanced (plus the performance and watch detail). */
     fun setLogLevel(level: LogLevel) {
         com.bloo.bluelink.data.DiagSettings.setLevel(getApplication(), level)
         PerfMonitor.setAdvanced(com.bloo.bluelink.data.DiagSettings.advanced)
+        if (com.bloo.bluelink.data.DiagSettings.advanced) startStateProbe() else stateProbeJob?.cancel()
         PhoneWatchSyncService.pushNow(getApplication())
     }
 
@@ -229,6 +238,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         logStartup("AppViewModel constructed")
+        if (com.bloo.bluelink.data.DiagSettings.advanced) startStateProbe()
         // The advanced logging switch is read by the monitor itself (see DiagSettings); nothing here watches the UI state for it.
         mirrorPlayUpdates()
         // Something learned on the watch changed the stored settings: the screen reads them again.
