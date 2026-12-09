@@ -85,7 +85,8 @@ internal fun CriticalContent(
     // recompose it.
     val statusesNow by vm.statuses.collectAsStateWithLifecycle()
     val status = statusesNow[v.vin]
-    val imageUrl by remember(v.vin) { derivedStateOf { stateSource.value.imageUrls[v.vin] } }
+    val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
+    val imageUrl = imageUrlsNow[v.vin]
     val hasBattery by remember(v.vin) { derivedStateOf { stateSource.value.hasBattery(v) } }
     val hasFuel by remember(v.vin) { derivedStateOf { stateSource.value.hasFuel(v) } }
     val photoExpanded by remember(v.vin) {

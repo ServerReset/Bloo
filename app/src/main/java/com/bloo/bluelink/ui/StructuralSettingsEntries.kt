@@ -160,11 +160,12 @@ private fun CollapsedPebblesControl(v: Vehicle, state: UiState, vm: AppViewModel
 
 @Composable
 private fun CarPhotoControl(v: Vehicle, state: UiState, vm: AppViewModel) {
-    val hasPhoto = !state.imageUrls[v.vin].isNullOrBlank()
+    val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
+    val hasPhoto = !imageUrlsNow[v.vin].isNullOrBlank()
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         StatusRow("Photo", if (hasPhoto) "Custom photo set" else "Using the default")
         CarPhotoButtons(hasPhoto, onPick = { vm.requestPhotoPick(v.vin) }, onClear = { vm.setVehicleImage(v.vin, "") })
-        CarPictureButton(v, state.imageUrls[v.vin], vm)
+        CarPictureButton(v, imageUrlsNow[v.vin], vm)
     }
 }
 

@@ -82,7 +82,8 @@ internal fun CarSettingsCard(
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         // In setup order: looks, identity, capabilities, automation, and (advanced only) paperwork.
         SettingsGroup("Photo") {
-            val storedImage = state.imageUrls[v.vin]
+            val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
+            val storedImage = imageUrlsNow[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
             // Clear of the photo by default for a cut-out, where text would cover the car; switchable for anything else.
             val textClear = state.textClearPhotos[v.vin] ?: (storedImage != null && isCutoutPhoto(storedImage))
