@@ -134,8 +134,31 @@ class SettingsStore(internal val context: Context) {
         .distinctUntilChanged()
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
 
+    /**
+     * Every key [appearance] reads. Kept beside it: a field added to Appearance without its key here
+     * would stop updating live, so the signature must list all of them.
+     */
+    private fun appearanceSignature(p: Preferences): Int {
+        var h = 1
+        fun mix(v: Any?) { h = 31 * h + (v?.hashCode() ?: 0) }
+        mix(p[Keys.THEME]); mix(p[Keys.FONT]); mix(p[Keys.DYNAMIC]); mix(p[Keys.PALETTE])
+        mix(p[Keys.CUSTOM_PALETTES]); mix(p[Keys.ACTIVE_CUSTOM_PALETTE_ID])
+        mix(p[Keys.WEATHER_LAT]); mix(p[Keys.WEATHER_LON]); mix(p[Keys.WEATHER_LABEL]); mix(p[Keys.WEATHER_FOLLOWS_DEVICE])
+        mix(p[Keys.BIOMETRIC]); mix(p[Keys.LOCK_TIMING]); mix(p[Keys.FLIPPED]); mix(p[Keys.SHOW_SMART_CLIMATE])
+        mix(p[Keys.UI_SCALE]); mix(p[Keys.VIBRANCY]); mix(p[Keys.GLASS_CLARITY]); mix(p[Keys.ULTRA_GLASS])
+        mix(p[Keys.HAPTICS]); mix(p[Keys.UNIT_SYSTEM]); mix(p[Keys.TEMP_UNIT]); mix(p[Keys.DISTANCE_UNIT])
+        mix(p[Keys.SEAMLESS_INSTALL_SHIZUKU]); mix(p[Keys.CLASSIC_HEADINGS]); mix(p[Keys.REDUCE_MOTION])
+        mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE])
+        return h
+    }
+
     // Each field falls back to its default on a missing or bad key: collected at launch, must never crash.
-    val appearance: Flow<Appearance> = context.settingsDataStore.data.map { prefs ->
+    // The signature gate skips the 25-field decode (and the palette JSON) for writes that cannot change
+    // Appearance: this flow is collected for the app's whole life and every alert timestamp dirties the store.
+    val appearance: Flow<Appearance> = context.settingsDataStore.data
+        .map { prefs -> appearanceSignature(prefs) to prefs }
+        .distinctUntilChanged { a, b -> a.first == b.first }
+        .map { (_, prefs) ->
         Appearance(
             // Legacy "AMOLED"/"SYSTEM_AMOLED" map to the nearest current mode so AMOLED users stay dark.
             themeMode = when (val raw = prefs[Keys.THEME]) {

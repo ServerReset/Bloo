@@ -212,9 +212,12 @@ internal fun HeroNumbers(
     verticalAlign: Alignment.Vertical = Alignment.Bottom,
 ) {
     val type = MaterialTheme.typography
-    val pctStyle = lerp(type.titleMedium, type.displayMedium, t)
+    // Quantised: a TextStyle lerp allocates, and this runs every frame of the hero morph. Sixteen
+    // steps over the animation is not visible; an allocation per frame is measurable.
+    val styleT = (t * 16f).roundToInt() / 16f
+    val pctStyle = remember(type, styleT) { lerp(type.titleMedium, type.displayMedium, styleT) }
     // Expanded, the range is a headline: it is the figure the driver acts on.
-    val rangeStyle = lerp(type.titleMedium, type.headlineMedium, t)
+    val rangeStyle = remember(type, styleT) { lerp(type.titleMedium, type.headlineMedium, styleT) }
     Row(
         modifier = when {
             width != null -> Modifier.width(width)
@@ -238,7 +241,8 @@ internal fun HeroNumbers(
             // LocalContentColor so the range picks up the on-photo colour like the percentage.
             RollingNumber(data.rangeText ?: "--", rangeStyle, FontWeight.Bold, color = LocalContentColor.current)
             // The status line ("Parked", "Charging - 25 min - DC") travels under the range, right-aligned.
-            val statusSlot = with(LocalDensity.current) { type.labelLarge.lineHeight.toDp() }
+            val density = LocalDensity.current
+            val statusSlot = remember(type, density) { with(density) { type.labelLarge.lineHeight.toDp() } }
             Box(Modifier.height(lerp(0.dp, statusSlot, t)).clipToBounds()) {
                 if (t > 0.01f) {
                     val statusColor by androidx.compose.animation.animateColorAsState(
