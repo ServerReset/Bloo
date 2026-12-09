@@ -121,19 +121,29 @@ internal object MapTileCache {
      * opened none of its tiles arrived until it settled.
      */
     fun want(owner: Any, wanted: Set<Long>) {
+        wantedBy[owner]?.forEach(::unwant)
         wantedBy[owner] = wanted
+        wanted.forEach { k -> wantedCounts[k] = (wantedCounts[k] ?: 0) + 1 }
         cancelUnwanted()
     }
 
     /** [owner] has left the screen: its fetches stop unless another map wants them. */
     fun release(owner: Any) {
-        wantedBy.remove(owner)
+        val old = wantedBy.remove(owner) ?: return
+        old.forEach(::unwant)
         cancelUnwanted()
     }
 
+    /** How many maps want each tile: a fetch stops at zero, without rebuilding a set of every want. */
+    private val wantedCounts = HashMap<Long, Int>()
+
+    private fun unwant(k: Long) {
+        val n = (wantedCounts[k] ?: 1) - 1
+        if (n <= 0) wantedCounts.remove(k) else wantedCounts[k] = n
+    }
+
     private fun cancelUnwanted() {
-        val all = wantedBy.values.flatten().toHashSet()
-        inFlight.keys.filter { it !in all }.forEach { inFlight.remove(it)?.cancel() }
+        inFlight.keys.filter { it !in wantedCounts }.forEach { inFlight.remove(it)?.cancel() }
     }
 }
 

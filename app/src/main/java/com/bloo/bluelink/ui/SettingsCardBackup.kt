@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +52,7 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Context, advanced: Boolean) {
+    val syncDevicesNow by vm.syncDevices.collectAsStateWithLifecycle()
     val configured = state.syncUri != null
     val failed = configured && state.syncError != null
     val status = when {
@@ -72,7 +74,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
             onOpenFromDrive = { showDriveDialog = false; openLauncher.launch(arrayOf("application/json")) },
             // Already syncing, or aware of another device: a new file here would split the fleet
             // across two, so the dialog warns and steers to joining the existing one.
-            hasExistingSync = configured || vm.syncDevices.value.size > 1,
+            hasExistingSync = configured || syncDevicesNow.size > 1,
         )
     }
 
@@ -138,6 +140,7 @@ private fun SyncErrorBanner(message: String) {
  */
 @Composable
 private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
+    val syncIdentityNow by vm.syncIdentity.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
     MorphTextButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
     ExpandVisibility(open, from = Alignment.Bottom) {
@@ -153,7 +156,7 @@ private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
                 add(UiAction("Test sync", onClick = { vm.testSync() }))
                 // Adopt the primary's full settings -- only when a primary exists and it isn't this
                 // device (pulling from yourself is a no-op).
-                if (vm.syncIdentity.value.primaryId != null && vm.syncIdentity.value.primaryId != vm.syncIdentity.value.deviceId) add(UiAction("Pull from primary", onClick = { vm.pullFromPrimary() }))
+                if (syncIdentityNow.primaryId != null && syncIdentityNow.primaryId != syncIdentityNow.deviceId) add(UiAction("Pull from primary", onClick = { vm.pullFromPrimary() }))
             })
         }
     }
