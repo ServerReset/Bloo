@@ -119,7 +119,7 @@ fun AppViewModel.setHotspot(v: Vehicle, section: String) {
 
 /** Persist a new pebble order for a car (drag-and-drop on the card). */
 fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
-    _state.update { it.copy(sectionOrders = it.sectionOrders.withCar(v.vin, order)) }
+    _sectionOrders.value = _sectionOrders.value.withCar(v.vin, order)
     persist { setSectionOrder(v.vin, order) }
 }
 

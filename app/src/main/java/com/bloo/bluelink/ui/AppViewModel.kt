@@ -103,6 +103,12 @@ data class SyncStatus(
     val wifiOnly: Boolean = true,
 )
 
+/** Saved climate presets and the default one, kept together for the aggregate. */
+private data class ClimateUi(
+    val presets: Map<String, List<ClimatePreset>>,
+    val defaultPresets: Map<String, String>,
+)
+
 /** The sync registry, this device's identity and the sync status, kept together for the aggregate. */
 private data class SyncUi(
     val devices: List<SyncMerge.SyncDevice>,
@@ -113,10 +119,10 @@ private data class SyncUi(
 /** The aggregate's slower-moving config slices, grouped so one combine can carry them all. */
 private data class UiConfig(
     val learned: LearnedModels,
-    val presets: Map<String, List<ClimatePreset>>,
-    val defaultPresets: Map<String, String>,
+    val climate: ClimateUi,
     val powertrains: Map<String, Powertrain>,
     val sync: SyncUi,
+    val sectionOrders: Map<String, List<String>>,
 )
 
 /** The aggregate's non-base slices, grouped so one combine can carry them all. */
@@ -299,6 +305,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _defaultClimatePresets = MutableStateFlow<Map<String, String>>(emptyMap())
     val defaultClimatePresets: StateFlow<Map<String, String>> = _defaultClimatePresets.asStateFlow()
 
+    /** Pebble order per VIN; its own flow. */
+    internal val _sectionOrders = MutableStateFlow<Map<String, List<String>>>(emptyMap())
+    val sectionOrders: StateFlow<Map<String, List<String>>> = _sectionOrders.asStateFlow()
+
     /** User-confirmed powertrain per VIN; its own flow. */
     internal val _powertrains = MutableStateFlow<Map<String, Powertrain>>(emptyMap())
     val powertrains: StateFlow<Map<String, Powertrain>> = _powertrains.asStateFlow()
@@ -329,16 +339,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ) { agg, ex -> agg to ex },
         // The config slices in one holder: five flows is the typed combine's limit, and keeping
         // them together keeps the outer combine a two-flow one.
-        combine(_learned, _climatePresets, _defaultClimatePresets, _powertrains, combine(_syncDevices, _syncIdentity, _syncStatus) { d, i, st -> SyncUi(d, i, st) }) { learned, presets, defaultPresets, power, sync ->
-            UiConfig(learned, presets, defaultPresets, power, sync)
+        combine(
+            _learned,
+            combine(_climatePresets, _defaultClimatePresets) { p, d -> ClimateUi(p, d) },
+            _powertrains,
+            combine(_syncDevices, _syncIdentity, _syncStatus) { d, i, st -> SyncUi(d, i, st) },
+            _sectionOrders,
+        ) { learned, climate, power, sync, orders ->
+            UiConfig(learned, climate, power, sync, orders)
         },
     ) { (agg, ex), cfg ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = cfg.learned.climate, comfortModels = cfg.learned.comfort,
-            climatePresets = cfg.presets, defaultClimatePresets = cfg.defaultPresets,
-            powertrains = cfg.powertrains, syncDevices = cfg.sync.devices,
+            climatePresets = cfg.climate.presets, defaultClimatePresets = cfg.climate.defaultPresets,
+            powertrains = cfg.powertrains, syncDevices = cfg.sync.devices, sectionOrders = cfg.sectionOrders,
             syncPrimaryId = cfg.sync.identity.primaryId, thisDeviceId = cfg.sync.identity.deviceId,
             syncDeviceName = cfg.sync.identity.deviceName,
             syncUri = cfg.sync.status.uri, lastSyncMs = cfg.sync.status.lastSyncMs,
@@ -354,7 +370,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             remoteActionHistory = _remoteActionHistory.value,
             climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
             climatePresets = _climatePresets.value, defaultClimatePresets = _defaultClimatePresets.value,
-            powertrains = _powertrains.value, syncDevices = _syncDevices.value,
+            powertrains = _powertrains.value, syncDevices = _syncDevices.value, sectionOrders = _sectionOrders.value,
             syncPrimaryId = _syncIdentity.value.primaryId, thisDeviceId = _syncIdentity.value.deviceId,
             syncDeviceName = _syncIdentity.value.deviceName,
             syncUri = _syncStatus.value.uri, lastSyncMs = _syncStatus.value.lastSyncMs,

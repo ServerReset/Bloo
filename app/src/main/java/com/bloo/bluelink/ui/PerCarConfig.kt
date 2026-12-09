@@ -82,7 +82,6 @@ internal suspend fun AppViewModel.perCarConfig(
             it.copy(
                 surroundViews = surroundViews,
                 surroundRefused = surroundRefused,
-                sectionOrders = sectionOrders,
                 textClearPhotos = textClear,
                 headUnitChoices = headUnits,
                 licensePlates = plates,
@@ -99,6 +98,7 @@ internal suspend fun AppViewModel.perCarConfig(
         learned = LearnedModels(climateModels, comfortModels),
         climatePresets = climatePresets,
         powertrains = powertrains,
+        sectionOrders = sectionOrders,
     )
 }
 
@@ -120,6 +120,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
     _learned.value = cfg.learned
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
+    _sectionOrders.value = cfg.sectionOrders
     _state.update { cfg.apply(it) }
     // Also re-push launcher shortcuts, as loadGarageInner does, so imported changes reach the app-icon menu.
     Shortcuts.refresh(getApplication(), vehicles, cfg.shortcutSet)
