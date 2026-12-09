@@ -274,6 +274,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _statuses = MutableStateFlow<Map<String, VehicleStatus>>(emptyMap())
     val statuses: StateFlow<Map<String, VehicleStatus>> = _statuses.asStateFlow()
 
+    /** Simple/advanced settings mode, read straight from the store; every pebble asks for it. */
+    val settingsMode: StateFlow<String> =
+        settingsStore.settingsModeFlow.stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.settingsMode)
+
     /** The car's last-known position per VIN; its own flow for the same reason. */
     internal val _locations = MutableStateFlow<Map<String, com.bloo.bluelink.data.GeoLocation>>(emptyMap())
     val locations: StateFlow<Map<String, com.bloo.bluelink.data.GeoLocation>> = _locations.asStateFlow()

@@ -84,7 +84,8 @@ internal fun Pebble(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val forceExpanded = LocalForceExpanded.current
-    val simpleMode = state.settingsMode != "advanced"
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val simpleMode = settingsModeNow != "advanced"
     val inlineSimple = inlineSettingInSimpleMode != null && simpleMode
     // Body only ever opens via the user's own stored toggle unless simple mode is inlining the one
     // setting on the title row (which has nothing left to disclose).

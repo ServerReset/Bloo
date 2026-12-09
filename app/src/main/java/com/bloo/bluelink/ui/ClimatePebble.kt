@@ -143,7 +143,8 @@ internal fun ClimatePebble(
             )
         }
     }
-    val simpleMode = state.settingsMode != "advanced"
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val simpleMode = settingsModeNow != "advanced"
     // Mirrors Pebble()'s own expanded computation so this and the header Start button agree.
     val expanded = LocalForceExpanded.current || state.isPebbleExpanded(v.vin, "climate")
 

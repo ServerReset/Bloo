@@ -244,6 +244,12 @@ class SettingsStore(internal val context: Context) {
      * Reactive equivalent of [notificationPrefs] for UI that needs to update live when the user
      * changes a toggle in Settings while the screen is open.
      */
+    /** The simple/advanced switch, reactive from the store (UiState also mirrors it for the aggregate). */
+    val settingsModeFlow: Flow<String> = context.settingsDataStore.data
+        .map { settingsMode(it) }
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
+
     val notifications: Flow<NotificationPrefs> = context.settingsDataStore.data
         // Same gate as appearance: skip the decode for writes that cannot change it (the store is
         // written by alert timestamps and sync stamps all day).

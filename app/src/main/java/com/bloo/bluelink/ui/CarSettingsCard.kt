@@ -78,7 +78,8 @@ internal fun CarSettingsCard(
         containerColor = cardBg,
         forceExpanded = !collapsible,
     ) {
-        val advanced = state.settingsMode == "advanced"
+        val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+        val advanced = settingsModeNow == "advanced"
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         // In setup order: looks, identity, capabilities, automation, and (advanced only) paperwork.
         SettingsGroup("Photo") {
