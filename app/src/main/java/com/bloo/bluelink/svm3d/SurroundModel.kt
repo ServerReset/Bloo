@@ -59,19 +59,43 @@ class Fisheye(val camera: SvmCamera, val width: Int, val height: Int, val rgb: I
     companion object {
         fun maxChannel(p: Int) = max(max((p shr 16) and 0xFF, (p shr 8) and 0xFF), p and 0xFF)
 
-        /** Shrinks the true area of a mask by [r] pixels (square neighbourhood). */
+        /**
+         * Shrinks the true area of a mask by [r] pixels (square neighbourhood).
+         *
+         * Separable and O(w*h): each pass slides a count of true pixels over the window instead of
+         * re-reading all 2r+1 neighbours per pixel. At the 960x720 camera size with r=8 that is
+         * ~1.4M operations instead of ~23M -- and this runs on every frame set, for the mask
+         * alone, before the floor and backdrop erodes.
+         */
         fun erode(m: BooleanArray, w: Int, h: Int, r: Int): BooleanArray {
+            if (r <= 0) return m.copyOf()
+            val span = 2 * r + 1
+            // Horizontal: a pixel survives when its whole window is in bounds and true.
             val tmp = BooleanArray(m.size)
-            for (y in 0 until h) for (x in 0 until w) {
-                var ok = true
-                for (k in -r..r) { val xx = x + k; if (xx < 0 || xx >= w || !m[y * w + xx]) { ok = false; break } }
-                tmp[y * w + x] = ok
+            for (y in 0 until h) {
+                val row = y * w
+                var count = 0
+                for (k in -r..r) if (k in 0 until w && m[row + k]) count++
+                for (x in 0 until w) {
+                    tmp[row + x] = count == span
+                    val add = x + r + 1
+                    if (add < w && m[row + add]) count++
+                    val rem = x - r
+                    if (rem >= 0 && m[row + rem]) count--
+                }
             }
+            // Vertical, over the horizontal result.
             val out = BooleanArray(m.size)
-            for (y in 0 until h) for (x in 0 until w) {
-                var ok = true
-                for (k in -r..r) { val yy = y + k; if (yy < 0 || yy >= h || !tmp[yy * w + x]) { ok = false; break } }
-                out[y * w + x] = ok
+            for (x in 0 until w) {
+                var count = 0
+                for (k in -r..r) if (k in 0 until h && tmp[k * w + x]) count++
+                for (y in 0 until h) {
+                    out[y * w + x] = count == span
+                    val add = y + r + 1
+                    if (add < h && tmp[add * w + x]) count++
+                    val rem = y - r
+                    if (rem >= 0 && tmp[rem * w + x]) count--
+                }
             }
             return out
         }

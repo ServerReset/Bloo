@@ -49,12 +49,16 @@ class Backdrop(val width: Int, val height: Int, val rgb: IntArray) {
             val w = WIDTH; val h = HEIGHT
             val out = IntArray(w * h)
             val look = Looker(frames)
+            // Azimuth depends only on the column and elevation only on the row: two million
+            // sin/cos calls per panorama become 2*w + 2*h.
+            val sinAz = DoubleArray(w) { sin(Math.toRadians((it + 0.5) / w * 360.0)) }
+            val cosAz = DoubleArray(w) { cos(Math.toRadians((it + 0.5) / w * 360.0)) }
             for (y in 0 until h) {
                 val e = Math.toRadians(elevationOfRow(y.toDouble()))
+                val cosE = cos(e); val sinE = sin(e)
                 for (x in 0 until w) {
-                    val az = Math.toRadians((x + 0.5) / w * 360.0)
                     val k = y * w + x
-                    val p = look.at(sin(az) * cos(e), cos(az) * cos(e), sin(e), blocked?.get(k)?.toInt() ?: 0)
+                    val p = look.at(sinAz[x] * cosE, cosAz[x] * cosE, sinE, blocked?.get(k)?.toInt() ?: 0)
                     if (p >= 0) { out[k] = p; seen[k] = true }
                 }
             }
@@ -74,7 +78,10 @@ class Backdrop(val width: Int, val height: Int, val rgb: IntArray) {
                 val t = lookupDistance(dz)
                 val px = dx * t; val py = dy * t; val pz = EYE_Z + dz * t
                 var sw = 0.0; var r = 0.0; var g = 0.0; var b = 0.0
-                for ((fi, fe) in frames.withIndex()) {
+                // indices, not withIndex(): the IndexedValue it creates per element was four
+                // throwaway objects for every one of the million pixels.
+                for (fi in frames.indices) {
+                    val fe = frames[fi]
                     val cam = fe.camera
                     if ((skip shr fi) and 1 != 0) continue
                     if (!cam.project(px, py, pz, uv)) continue
@@ -113,15 +120,18 @@ class Backdrop(val width: Int, val height: Int, val rgb: IntArray) {
             val out = ByteArray(w * h)
             val pix = DoubleArray(2)
             val mine = frames.map { fe -> crops.filter { it.camera === fe.camera && it.depthOk } }
+            val sinAz = DoubleArray(w) { sin(Math.toRadians((it + 0.5) / w * 360.0)) }
+            val cosAz = DoubleArray(w) { cos(Math.toRadians((it + 0.5) / w * 360.0)) }
             for (y in 0 until h) {
                 val e = Math.toRadians(elevationOfRow(y.toDouble()))
+                val cosE = cos(e); val sinE = sin(e)
                 for (x in 0 until w) {
-                    val az = Math.toRadians((x + 0.5) / w * 360.0)
-                    val dx = sin(az) * cos(e); val dy = cos(az) * cos(e); val dz = sin(e)
+                    val dx = sinAz[x] * cosE; val dy = cosAz[x] * cosE; val dz = sinE
                     val t = lookupDistance(dz)
                     val px = dx * t; val py = dy * t; val pz = EYE_Z + dz * t
                     var bits = 0
-                    for ((fi, fe) in frames.withIndex()) {
+                    for (fi in frames.indices) {
+                        val fe = frames[fi]
                         val cam = fe.camera
                         val vx = px - cam.x; val vy = py - cam.y; val vz = pz - cam.z
                         val len = sqrt(vx * vx + vy * vy + vz * vz)

@@ -150,7 +150,9 @@ object SurroundBuilder {
         }
         if (idx.size < 500) { c.depthOk = false; return }
         val rnd = java.util.Random(7)
-        val sample = if (idx.size > 20000) List(20000) { idx[rnd.nextInt(idx.size)] } else idx
+        // IntArray, not List<Int>: the sample is indexed millions of times in the RANSAC loop,
+        // and a List<Int> boxes every element.
+        val sample = if (idx.size > 20000) IntArray(20000) { idx[rnd.nextInt(idx.size)] } else idx.toIntArray()
         val inv = DoubleArray(sample.size) { 1.0 / (c.floorT[sample[it]] * cosAx[sample[it]]) }
         val dv = DoubleArray(sample.size) { disp[sample[it]].toDouble() }
         val ii = DoubleArray(sample.size) { (sample[it] / n).toDouble() / n - 0.5 }
