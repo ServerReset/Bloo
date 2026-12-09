@@ -244,9 +244,13 @@ class SettingsStore(internal val context: Context) {
      * Reactive equivalent of [notificationPrefs] for UI that needs to update live when the user
      * changes a toggle in Settings while the screen is open.
      */
-    val notifications: Flow<NotificationPrefs> = context.settingsDataStore.data.map { p ->
-        decodeNotificationPrefs(p)
-    }.flowOn(Dispatchers.Default)
+    val notifications: Flow<NotificationPrefs> = context.settingsDataStore.data
+        // Same gate as appearance: skip the decode for writes that cannot change it (the store is
+        // written by alert timestamps and sync stamps all day).
+        .map { p -> notificationSignature(p) to p }
+        .distinctUntilChanged { a, b -> a.first == b.first }
+        .map { (_, p) -> decodeNotificationPrefs(p) }
+        .flowOn(Dispatchers.Default)
 
     // --- Device sync identity + registry (all device-local: see SyncMerge.DEVICE_LOCAL_KEYS) ---
     // Written with the raw DataStore, not editTracked, so they never dirty the sync set or the content hash.

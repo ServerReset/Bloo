@@ -33,6 +33,24 @@ internal fun SettingsStore.decodeNotificationPrefs(p: Preferences): SettingsStor
 suspend fun SettingsStore.notificationPrefs(): SettingsStore.NotificationPrefs =
     decodeNotificationPrefs(SettingsSnapshot.read(context))
 
+/** Exactly the keys [decodeNotificationPrefs] reads, as key objects built once. */
+private val notificationKeys: List<androidx.datastore.preferences.core.Preferences.Key<*>> = listOf(
+    booleanPreferencesKey(AlertKeys.SERVICE), booleanPreferencesKey(AlertKeys.DOOR),
+    booleanPreferencesKey(AlertKeys.RUNNING), booleanPreferencesKey(AlertKeys.UNLOCKED),
+    booleanPreferencesKey(AlertKeys.CHARGING), booleanPreferencesKey(AlertKeys.AUTOLOCK),
+    booleanPreferencesKey(AlertKeys.CAR_STARTED), booleanPreferencesKey(AlertKeys.CHARGE_COMPLETE),
+    booleanPreferencesKey(AlertKeys.WATCH_LOW_BATTERY), booleanPreferencesKey(AlertKeys.LOW_12V),
+    booleanPreferencesKey(AlertKeys.TIRE_PRESSURE), stringPreferencesKey(AlertKeys.DOOR_MINUTES),
+    stringPreferencesKey(AlertKeys.RUNNING_MINUTES), stringPreferencesKey(AlertKeys.UNLOCKED_MINUTES),
+)
+
+/** Changes only when something [decodeNotificationPrefs] reads changed; see the notifications flow. */
+internal fun notificationSignature(p: Preferences): Int {
+    var h = 1
+    for (key in notificationKeys) h = 31 * h + (p[key]?.hashCode() ?: 0)
+    return h
+}
+
 // One setter per SettingsStore.NotificationPrefs field: the switches are stored as booleans, the minute thresholds as text.
 private suspend fun SettingsStore.putSwitch(key: String, v: Boolean) { editTracked { it[booleanPreferencesKey(key)] = v } }
 
