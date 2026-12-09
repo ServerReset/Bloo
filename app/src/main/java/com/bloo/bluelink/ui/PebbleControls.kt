@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -182,6 +183,7 @@ internal fun PrimaryActions(
     val locked = status?.doorLock
     val pending = state.isPending(v.vin, "doors")
     val hlPending = state.isPending(v.vin, "hornLights")
+    val awaitingCar by vm.awaitingCar.collectAsStateWithLifecycle()
     val haptics = LocalHaptics.current
     val scheme = MaterialTheme.colorScheme
     // The lock button highlights while UNLOCKED, so the "Lock" action draws the eye; the state line
@@ -264,7 +266,7 @@ internal fun PrimaryActions(
                         onClick = { haptics?.heavy(); if (locked == true) vm.unlock(v) else vm.lock(v) },
                         onClickHaptic = { haptics?.heavy() },
                         // Frosted, like every disabled control, until the car confirms the lock or unlock, not just until the request left the phone.
-                        enabled = !noRemoteLock && !pending && !state.isAwaitingCar(v.vin, "doors"),
+                        enabled = !noRemoteLock && !pending && "${v.vin}:doors" !in awaitingCar,
                         active = highlighted,
                         activeContainerColor = scheme.primary,
                         activeContentColor = scheme.onPrimary,

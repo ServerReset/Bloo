@@ -160,6 +160,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _lastFetched = MutableStateFlow<Map<String, Long>>(emptyMap())
     val lastFetched: StateFlow<Map<String, Long>> = _lastFetched.asStateFlow()
 
+    /** Command keys the car is being polled for; its own flow, like the rest. */
+    internal val _awaitingCar = MutableStateFlow<Set<String>>(emptySet())
+    val awaitingCar: StateFlow<Set<String>> = _awaitingCar.asStateFlow()
+
     /** True while the Activity is on screen; the live Drive-sync poll only runs then. Set from MainActivity. */
     internal val appForeground = MutableStateFlow(false)
 

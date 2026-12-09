@@ -291,7 +291,7 @@ internal fun AppViewModel.runCommand(
             }
             persistSnapshots(changedNow = setOf(vin))
             if (confirm != null) {
-                _state.update { it.copy(awaitingCar = it.awaitingCar + key) }
+                _awaitingCar.value = _awaitingCar.value + key
                 confirmWithCar(vin, key, success, confirm, notDone)
             }
             // Auto-AI: a command changed the car's state, refresh the summary.
@@ -398,7 +398,7 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
             }
         } finally {
             // Only the newest confirmation clears the mark: one it replaced is cancelled and must not unblur a command it no longer owns.
-            if (commandConfirmJobs[key] === me) _state.update { it.copy(awaitingCar = it.awaitingCar - key) }
+            if (commandConfirmJobs[key] === me) _awaitingCar.value = _awaitingCar.value - key
         }
     }
 }

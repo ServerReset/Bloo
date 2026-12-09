@@ -104,7 +104,6 @@ data class UiState(
     /** In-flight commands, keyed "vin:action", so each control can show its own spinner. */
     val pending: Set<String> = emptySet(),
     /** Commands the car has accepted but not yet confirmed, as "vin:action". Their controls stay blurred until it confirms. */
-    val awaitingCar: Set<String> = emptySet(),
     /**
      * Cars whose account cannot lock or unlock them remotely, as learned (see [RemoteAbility]): a shared-key driver without the paid
      * remote package has the server take the command and the car never do it. Their door controls are greyed with a note.
@@ -250,8 +249,6 @@ data class UiState(
     fun statusFor(v: Vehicle): VehicleStatus? = statuses[v.vin]
 
     fun isPending(vin: String, action: String): Boolean = "$vin:$action" in pending
-    fun isAwaitingCar(vin: String, action: String): Boolean = "$vin:$action" in awaitingCar
-
     fun isPebbleExpanded(vin: String, section: String): Boolean = "$vin:$section" !in collapsedPebbles
 
     /**
