@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +50,8 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
             vm.clearAiReply()
         }
     }
-    val thinking = "search" in state.aiBusy
+    val aiNow by vm.aiSlices.collectAsStateWithLifecycle()
+    val thinking = "search" in aiNow.busy
     val reply = state.aiSearchReply
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {

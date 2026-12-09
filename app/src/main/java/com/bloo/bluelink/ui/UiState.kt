@@ -136,9 +136,7 @@ data class UiState(
     val sharedSettingsUri: String? = null,
     /** Summarize each car on open/refresh without being asked. Off by default; only meaningful when [aiActive]. */
     val aiAutoSummarize: Boolean = false,
-    val aiSummaries: Map<String, String> = emptyMap(),
     /** In-flight AI work: VINs being summarized, plus "search" for the query box. */
-    val aiBusy: Set<String> = emptySet(),
     val aiSearchReply: String? = null,
     /**
      * A car's full-screen map overlay is expanded. Hides the floating search bubble, which shares a

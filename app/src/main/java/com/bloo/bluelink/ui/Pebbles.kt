@@ -387,7 +387,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         }
         "ai" -> {
             val aiState = stateSlice(state, v) { s ->
-                listOf(v.vin in s.aiBusy, s.aiSummaries[v.vin], s.isPebbleExpanded(v.vin, "ai"))
+                listOf(s.isPebbleExpanded(v.vin, "ai"))
             }
             AiPebble(v, aiState, vm, modifier)
         }

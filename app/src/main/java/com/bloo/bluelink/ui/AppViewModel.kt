@@ -76,6 +76,12 @@ data class CanadaOtpUi(
 /** A transient line for the toast layer, with how it should read. */
 data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
 
+/** On-device AI state: what is running and the summaries it wrote, per VIN ("search" is a pseudo-VIN). */
+data class AiSlices(
+    val summaries: Map<String, String> = emptyMap(),
+    val busy: Set<String> = emptySet(),
+)
+
 /** What the app has learned per car: climate temperature bias and seat/wheel comfort. */
 data class LearnedModels(
     val climate: Map<String, ClimateModel> = emptyMap(),
@@ -190,6 +196,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A status fetch that surfaces errors is in flight (drives the spinner); its own flow for the same reason. */
     internal val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    /** On-device AI state; its own flow. */
+    internal val _ai = MutableStateFlow(AiSlices())
+    val aiSlices: StateFlow<AiSlices> = _ai.asStateFlow()
 
     /** The transient toast line; its own flow, so a toast does not re-emit every UI slice. */
     internal val _message = MutableStateFlow<UiMessage?>(null)

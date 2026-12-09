@@ -32,6 +32,5 @@ internal object UiStateProbe {
         hit("trips", prev.trips == next.trips)
         hit("updateAvailable", prev.updateAvailable == next.updateAvailable)
         hit("syncDevices", prev.syncDevices == next.syncDevices)
-        hit("aiBusy", prev.aiBusy == next.aiBusy)
     }
 }
