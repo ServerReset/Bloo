@@ -85,7 +85,7 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                     DebugAccountTest.offerPinned = true
                     val run = com.bloo.bluelink.data.WorkflowRun(runNumber = 99_999, htmlUrl = "https://example.invalid/", displayTitle = "Build #99999")
                     vm._updateAvailable.value = com.bloo.bluelink.update.UpdateInfo(run)
-                    vm._state.update { it.copy(updateTileDismissed = false) }
+                    vm._updateProgress.update { it.copy(tileDismissed = false) }
                 }
                 DebugAccountCommand.LockCar -> {
                     val car = state.value.vehicles.firstOrNull()

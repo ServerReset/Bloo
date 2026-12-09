@@ -131,6 +131,15 @@ private data class UiConfig(
     val sectionOrders: Map<String, List<String>>,
 )
 
+/** The in-app update surface's booleans, kept together now that they own a flow. */
+data class UpdateProgress(
+    val tileDismissed: Boolean = false,
+    val checking: Boolean = false,
+    val downloading: Boolean = false,
+    val installing: Boolean = false,
+    val apkReady: Boolean = false,
+)
+
 /** The aggregate's non-base slices, grouped so one combine can carry them all. */
 private data class UiExtras(
     val names: Map<String, String>,
@@ -295,6 +304,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _updateAvailable = MutableStateFlow<com.bloo.bluelink.update.UpdateInfo?>(null)
     val updateAvailable: StateFlow<com.bloo.bluelink.update.UpdateInfo?> = _updateAvailable.asStateFlow()
 
+    /** The update flow's booleans (checking, downloading, installing, APK ready, tile dismissed). */
+    internal val _updateProgress = MutableStateFlow(UpdateProgress())
+    val updateProgress: StateFlow<UpdateProgress> = _updateProgress.asStateFlow()
+
     /** Collapsed pebble keys ("vin:section"); its own flow. */
     internal val _collapsedPebbles = MutableStateFlow<Set<String>>(emptySet())
     val collapsedPebbles: StateFlow<Set<String>> = _collapsedPebbles.asStateFlow()
@@ -366,7 +379,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ) { misc, climate, power, sync, orders ->
             UiConfig(misc, climate, power, sync, orders)
         },
-    ) { (agg, ex), cfg ->
+        _updateProgress,
+    ) { (agg, ex), cfg, up ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
@@ -378,6 +392,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             syncDeviceName = cfg.sync.identity.deviceName,
             syncUri = cfg.sync.status.uri, lastSyncMs = cfg.sync.status.lastSyncMs,
             syncError = cfg.sync.status.error, syncWifiOnly = cfg.sync.status.wifiOnly,
+            updateTileDismissed = up.tileDismissed, updateChecking = up.checking,
+            updateDownloading = up.downloading, updateInstalling = up.installing, updateApkReady = up.apkReady,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -392,6 +408,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             powertrains = _powertrains.value, syncDevices = _syncDevices.value, sectionOrders = _sectionOrders.value,
             syncPrimaryId = _syncIdentity.value.primaryId, thisDeviceId = _syncIdentity.value.deviceId,
             syncDeviceName = _syncIdentity.value.deviceName,
+            updateTileDismissed = _updateProgress.value.tileDismissed, updateChecking = _updateProgress.value.checking,
+            updateDownloading = _updateProgress.value.downloading, updateInstalling = _updateProgress.value.installing,
+            updateApkReady = _updateProgress.value.apkReady,
             syncUri = _syncStatus.value.uri, lastSyncMs = _syncStatus.value.lastSyncMs,
             syncError = _syncStatus.value.error, syncWifiOnly = _syncStatus.value.wifiOnly,
         ),

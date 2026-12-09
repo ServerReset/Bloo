@@ -32,20 +32,15 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
             if (surfaceResult) reportInfo("Checked with Google Play.")
             return@launch
         }
-        if (surfaceResult) _state.update { it.copy(updateChecking = true) }
+        if (surfaceResult) _updateProgress.update { it.copy(checking = true) }
         try {
             val result = com.bloo.bluelink.update.UpdateChecker.checkPhone(getApplication(), force = force)
             when (result) {
                 is UpdateCheckResult.Available -> {
                     val sameBuild = _updateAvailable.value?.run?.runNumber == result.info.run.runNumber
                     _updateAvailable.value = result.info
-                    _state.update {
-                        it.copy(
-                            updateApkReady = it.updateApkReady && sameBuild,
-                            // ("Remind me" sets a snooze, so checkPhone returns UpToDate while snoozed and never reaches here.)
-                            updateTileDismissed = false,
-                        )
-                    }
+                    // ("Remind me" sets a snooze, so checkPhone returns UpToDate while snoozed and never reaches here.)
+                    _updateProgress.update { it.copy(apkReady = it.apkReady && sameBuild, tileDismissed = false) }
                     // Tell a paired watch about a newer watch build (it has no network of its own); only when a watch is paired.
                     WatchPresence.pushWatchUpdateAdvice(getApplication(), result.info.run)
                     // A manual check also confirms via snackbar, since the tile is not visible from Settings.
@@ -65,13 +60,13 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
                         (com.bloo.bluelink.BuildConfig.DEBUG && DebugAccountTest.offerPinned)
                     if (!keep) {
                         _updateAvailable.value = null
-                        _state.update { it.copy(updateApkReady = false, updateTileDismissed = false) }
+                        _updateProgress.update { it.copy(apkReady = false, tileDismissed = false) }
                     }
                     if (surfaceResult) reportInfo("You're on the latest build.")
                 }
             }
         } finally {
-            if (surfaceResult) _state.update { it.copy(updateChecking = false) }
+            _updateProgress.update { it.copy(checking = false) }
         }
     }
 }

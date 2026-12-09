@@ -17,11 +17,11 @@ import com.bloo.uicommon.content
 // The download-progress flow stays on the ViewModel because it must survive the calls.
 
 fun AppViewModel.dismissUpdate() {
-    _state.update { it.copy(updateTileDismissed = true) }
+    _updateProgress.update { it.copy(tileDismissed = true) }
 }
 
 fun AppViewModel.snoozeUpdate() {
-    _state.update { it.copy(updateTileDismissed = true) }
+    _updateProgress.update { it.copy(tileDismissed = true) }
     viewModelScope.launch {
         // Snooze 1 day to match the reminder worker, so a Doze-delayed worker does not hide the tile longer.
         UpdateChecker.snooze(getApplication(), UPDATE_REMINDER_DELAY_MS)
@@ -39,7 +39,7 @@ fun AppViewModel.downloadUpdateInBackground() {
     if (_state.value.updateDownloading || _state.value.updateApkReady) return
     // Starting a download means "keep this update": abort any pending dismiss so it cannot hide the finished APK.
     _updateDownloadProgress.value = 0f
-    _state.update { it.copy(updateDownloading = true, updateTileDismissed = false) }
+    _updateProgress.update { it.copy(downloading = true, tileDismissed = false) }
     viewModelScope.launch {
         val dest = UpdateCleanup.stagedApkFile(getApplication())
         // Throttled to whole percents: UpdateApi calls back per 64KB, which would recompose the tile hundreds of times a second.
@@ -52,7 +52,7 @@ fun AppViewModel.downloadUpdateInBackground() {
             }
         }
         _updateDownloadProgress.value = null
-        _state.update { it.copy(updateDownloading = false, updateApkReady = ok) }
+        _updateProgress.update { it.copy(downloading = false, apkReady = ok) }
         if (!ok) {
             postMessage(UpdateMessages.DOWNLOAD_FAILED)
         }
@@ -69,7 +69,7 @@ fun AppViewModel.installDownloadedUpdate() {
     if (_state.value.updateInstalling) return
     val dest = UpdateCleanup.stagedApkFile(getApplication())
     if (!dest.exists()) {
-        _state.update { it.copy(updateApkReady = false) }
+        _updateProgress.update { it.copy(apkReady = false) }
         postMessage("Update file missing. Tap Update to fetch it again.")
         return
     }
@@ -94,20 +94,20 @@ private fun AppViewModel.seamlessInstall(dest: java.io.File) {
     if (_state.value.updateInstalling) return
     val ctx = getApplication<Application>()
     // messageType is required: it defaults to error, and the snackbar's colour falls through to red for anything else.
-    _state.update { it.copy(updateInstalling = true) }
+    _updateProgress.update { it.copy(installing = true) }
     postMessage("Installing update…", ToastKind.INFO)
     viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         val result = shizukuInstall().installApk(dest, ctx.packageName)
         if (result.isFailure) {
             // Silent path failed: clear the in-flight flag and fall back to the system installer.
             launch(kotlinx.coroutines.Dispatchers.Main) {
-                _state.update { it.copy(updateInstalling = false) }
+                _updateProgress.update { it.copy(installing = false) }
                 fallbackInstall(dest)
             }
         } else {
             // Success. Usually the OS kills us during the swap, but some OEMs defer the kill after a staged commit.
             launch(kotlinx.coroutines.Dispatchers.Main) {
-                _state.update { it.copy(updateInstalling = false, updateApkReady = false) }
+                _updateProgress.update { it.copy(installing = false, apkReady = false) }
                 postMessage(UpdateMessages.INSTALLED_REOPEN, ToastKind.INFO)
             }
         }
