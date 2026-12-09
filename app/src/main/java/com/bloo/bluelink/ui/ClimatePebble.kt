@@ -54,6 +54,7 @@ internal fun ClimatePebble(
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
     // Weather from its own flow: this pebble reads it in three places and re-read the aggregate each time.
     val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
+    val learnedNow by vm.learned.collectAsStateWithLifecycle()
     val pending = pendingNow.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
     // Seats show only where the car has them, and not on a Gen 5 EV that never reports them. Shared by the controls and the preset editor.
@@ -91,7 +92,7 @@ internal fun ClimatePebble(
         form.tempF = target; form.defrost = false; activePresetId = null
         // The seats, wheel and defrost follow the weather where the car is, for what this car has and what the person has taught it.
         val w = weatherNow.car[v.vin] ?: weatherNow.home
-        val comfort = w?.let { smartComfort(it, comfortCapsOf(seats), state.comfortModelOf(v.vin)) }
+        val comfort = w?.let { smartComfort(it, comfortCapsOf(seats), learnedNow.comfort[v.vin]) }
         if (w != null && comfort != null) {
             SmartComfortLearning.noteSmart(v.vin, comfort, smartClimateMode(cToF(w.feelsLikeC).roundToInt()))
         }
@@ -131,7 +132,7 @@ internal fun ClimatePebble(
     val climateContext = LocalContext.current
     // What smart climate would set now (weather plus this person's past choices), remembered on its inputs: computed in
     // the body it read disk and re-planned on every slider tick.
-    val learnedModel = state.climateModels[v.vin]
+    val learnedModel = learnedNow.climate[v.vin]
     val smartPlan = remember(v.vin, weather, fahrenheit, learnedModel, lastSent) {
         weather?.let {
             smartClimatePlan(

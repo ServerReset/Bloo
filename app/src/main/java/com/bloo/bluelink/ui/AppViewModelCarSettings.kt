@@ -127,7 +127,7 @@ fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
 fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
     viewModelScope.launch {
         val next = settingsStore.learnClimate(v.vin, ambientF, deltaF)
-        _state.update { it.copy(climateModels = it.climateModels + (v.vin to next)) }
+        _learned.value = _learned.value.copy(climate = _learned.value.climate + (v.vin to next))
     }
 }
 
@@ -150,7 +150,7 @@ fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
 fun AppViewModel.learnComfort(v: Vehicle, mode: SmartClimateMode, req: ClimateRequest) {
     viewModelScope.launch {
         val next = settingsStore.learnComfort(v.vin, mode, comfortLevelsOf(req, mode))
-        _state.update { it.copy(comfortModels = it.comfortModels + (v.vin to next)) }
+        _learned.value = _learned.value.copy(comfort = _learned.value.comfort + (v.vin to next))
     }
 }
 

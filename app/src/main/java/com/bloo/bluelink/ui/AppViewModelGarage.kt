@@ -39,6 +39,8 @@ internal class PerCarConfig(
     val collapsedPebbles: Set<String>,
     /** Seat heat/cool config per VIN, same arrangement again. */
     val seatConfigs: Map<String, com.bloo.bluelink.data.SeatConfig>,
+    /** Learned climate/comfort models, same arrangement again. */
+    val learned: LearnedModels,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -85,6 +87,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _imageUrls.value = cfg.imageUrls
     _collapsedPebbles.value = cfg.collapsedPebbles
     _seatConfigs.value = cfg.seatConfigs
+    _learned.value = cfg.learned
     _vehicles.value = cachedVehicles
     _state.update {
         cfg.apply(it).copy(
@@ -183,6 +186,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _imageUrls.value = cfg.imageUrls
     _collapsedPebbles.value = cfg.collapsedPebbles
     _seatConfigs.value = cfg.seatConfigs
+    _learned.value = cfg.learned
     _vehicles.value = vehicles
     _state.update {
         // Shared config first, then the fields only the full garage load owns.
@@ -202,7 +206,10 @@ suspend fun AppViewModel.loadGarageInner() {
     _currentIndex.value = index
     // Disk write for the whole garage.
     snapshotStore.saveVehiclesKeepingStatus(vehicles.map {
-        snapshotOf(it, null, _state.value, location = _locations.value[it.vin], seatConfig = _seatConfigs.value[it.vin])
+        snapshotOf(
+            it, null, _state.value, location = _locations.value[it.vin],
+            seatConfig = _seatConfigs.value[it.vin], comfortModel = _learned.value.comfort[it.vin],
+        )
     })
     // One-time: start the Drive auto-sync bootstrap and collector (seedDefaultClimatePresets is folded into the update).
     bootstrapDriveSync()

@@ -20,7 +20,9 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleRepository
+import com.bloo.bluelink.data.ClimateModel
 import com.bloo.bluelink.data.ClimateSync
+import com.bloo.bluelink.data.ComfortModel
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
@@ -70,6 +72,12 @@ data class CanadaOtpUi(
 
 /** A transient line for the toast layer, with how it should read. */
 data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
+
+/** What the app has learned per car: climate temperature bias and seat/wheel comfort. */
+data class LearnedModels(
+    val climate: Map<String, ClimateModel> = emptyMap(),
+    val comfort: Map<String, ComfortModel> = emptyMap(),
+)
 
 /** The aggregate's non-base slices, grouped so one combine can carry them all. */
 private data class UiExtras(
@@ -235,6 +243,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _remoteActionHistory = MutableStateFlow<Map<String, List<RemoteAction>>>(emptyMap())
     val remoteActionHistory: StateFlow<Map<String, List<RemoteAction>>> = _remoteActionHistory.asStateFlow()
 
+    /** Learned climate and comfort models; its own flow, written whenever the app learns. */
+    internal val _learned = MutableStateFlow(LearnedModels())
+    val learned: StateFlow<LearnedModels> = _learned.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
@@ -245,11 +257,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         combine(_placeNames, _weather, _updateAvailable, _collapsedPebbles, _remoteActionHistory) { names, wx, up, collapsed, history ->
             UiExtras(names, wx, up, collapsed, history)
         },
-    ) { agg, ex ->
+        _learned,
+    ) { agg, ex, learned ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
-            remoteActionHistory = ex.history,
+            remoteActionHistory = ex.history, climateModels = learned.climate, comfortModels = learned.comfort,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -259,6 +272,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             homeWeather = _weather.value.home, carWeather = _weather.value.car, phoneWeather = _weather.value.phone,
             updateAvailable = _updateAvailable.value, collapsedPebbles = _collapsedPebbles.value,
             remoteActionHistory = _remoteActionHistory.value,
+            climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
         ),
     )
 
@@ -402,6 +416,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             snapshotOf(
                 v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin], _locations.value[v.vin],
                 seatConfig = _seatConfigs.value[v.vin],
+                comfortModel = _learned.value.comfort[v.vin],
             )
                 .let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }
