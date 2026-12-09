@@ -162,7 +162,7 @@ internal class VehicleToggleSpec(
     val keywords: (Vehicle) -> String,
     val label: String,
     val visible: (Vehicle, UiState) -> Boolean = { _, _ -> true },
-    val checked: (Vehicle, UiState) -> Boolean,
+    val checked: (Vehicle, UiState, Map<String, SeatConfig>) -> Boolean,
     val onToggle: (AppViewModel, Vehicle, Boolean) -> Unit,
 )
 
@@ -177,7 +177,7 @@ internal val VehicleToggleSettings: List<VehicleToggleSpec> = buildList {
                 title = { v -> "${pos.label} seat heat · ${v.name}" },
                 keywords = { v -> "seat heat warm climate ${v.name}" },
                 label = "${pos.label} seat heat",
-                checked = { v, s -> pos.heat(s.seatConfigs[v.vin] ?: SeatConfig()) },
+                checked = { v, _, seats -> pos.heat(seats[v.vin] ?: SeatConfig()) },
                 onToggle = { vm, v, value -> vm.setSeatFlag(v, pos.heatKey, value) },
             ),
         )
@@ -186,7 +186,7 @@ internal val VehicleToggleSettings: List<VehicleToggleSpec> = buildList {
                 title = { v -> "${pos.label} seat cool · ${v.name}" },
                 keywords = { v -> "seat cool ventilated climate ${v.name}" },
                 label = "${pos.label} seat cool",
-                checked = { v, s -> pos.cool(s.seatConfigs[v.vin] ?: SeatConfig()) },
+                checked = { v, _, seats -> pos.cool(seats[v.vin] ?: SeatConfig()) },
                 onToggle = { vm, v, value -> vm.setSeatFlag(v, pos.coolKey, value) },
             ),
         )
@@ -196,7 +196,7 @@ internal val VehicleToggleSettings: List<VehicleToggleSpec> = buildList {
             title = { v -> "Heated steering wheel · ${v.name}" },
             keywords = { v -> "steering wheel heat climate ${v.name}" },
             label = "Heated steering wheel",
-            checked = { v, s -> (s.seatConfigs[v.vin] ?: SeatConfig()).steeringWheel },
+            checked = { v, _, seats -> (seats[v.vin] ?: SeatConfig()).steeringWheel },
             onToggle = { vm, v, value -> vm.setSeatFlag(v, "sw", value) },
         ),
     )

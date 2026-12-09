@@ -3,6 +3,8 @@ package com.bloo.bluelink.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.Vehicle
@@ -39,7 +41,8 @@ internal fun OnboardingSurroundPage(vehicle: Vehicle, state: UiState, vm: AppVie
  */
 @Composable
 internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
-    val sc = state.seatConfigs[vehicle.vin] ?: SeatConfig()
+    val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
+    val sc = seatMap[vehicle.vin] ?: SeatConfig()
     // innerGlassPanel(GapSection) and a 0.5 divider, matching the alerts list and SettingsGroup.
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection)) {
         SeatPositions.forEachIndexed { i: Int, pos: SeatPosition ->

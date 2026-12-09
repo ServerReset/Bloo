@@ -18,7 +18,10 @@ import com.bloo.bluelink.data.ComfortCaps
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.toGeoLocation
 
-    internal fun snapshotOf(v: Vehicle, status: VehicleStatus?, state: UiState, fetchedAt: Long? = null, location: GeoLocation? = null): VehicleSnapshot {
+    internal fun snapshotOf(
+        v: Vehicle, status: VehicleStatus?, state: UiState,
+        fetchedAt: Long? = null, location: GeoLocation? = null, seatConfig: SeatConfig? = null,
+    ): VehicleSnapshot {
         // Use the effective powertrain (a PHEV reads battery %, not fuel %).
         val hasBattery = state.hasBattery(v)
         // Write the EFFECTIVE (override-applied) generation, so snapshot-only consumers agree with the user's
@@ -39,7 +42,7 @@ import com.bloo.bluelink.data.toGeoLocation
         // Canada's repo has no GPS on its status at all, so that fallback is its ONLY source.
         val fix = status.toGeoLocation() ?: location
         return VehicleSnapshot(
-            comfortCaps = comfortCapsOf(state.seatConfigFor(v)).encode(),
+            comfortCaps = comfortCapsOf(seatConfig ?: SeatConfig()).encode(),
             comfortModel = state.comfortModelOf(v.vin)?.encode(),
             vin = v.vin,
             name = v.name,

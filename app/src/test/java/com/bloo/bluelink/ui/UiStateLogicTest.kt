@@ -153,18 +153,6 @@ class UiStateLogicTest {
         assertFalse(UiState().isGen5WEffective(usHyundai))
     }
 
-    // --- seat fallback -------------------------------------------------------
-
-    @Test
-    fun seatConfigFor_fallsBackToDefaults() {
-        val s = UiState()
-        val cfg = s.seatConfigFor(usHyundai)
-        assertEquals(SeatConfig(), cfg)
-        assertEquals(cfg, s.seatConfigFor(usKia))
-        // An explicit empty-ish config (all defaults) is stored, not absent.
-        assertTrue(UiState(seatConfigs = mapOf("V1" to SeatConfig(driverHeat = true))).seatConfigFor(usHyundai).driverHeat)
-    }
-
     @Test
     fun hotspotFor_matchesStringByVin() {
         // hotspotFor returns ["controls"] as primary slot plus optional user-selected secondary.

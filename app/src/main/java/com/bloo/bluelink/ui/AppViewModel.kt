@@ -21,6 +21,7 @@ import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleRepository
 import com.bloo.bluelink.data.ClimateSync
+import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.setSettingsMode
@@ -225,6 +226,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _collapsedPebbles = MutableStateFlow<Set<String>>(emptySet())
     val collapsedPebbles: StateFlow<Set<String>> = _collapsedPebbles.asStateFlow()
 
+    /** Per-VIN seat heat/cool configuration; its own flow. */
+    internal val _seatConfigs = MutableStateFlow<Map<String, SeatConfig>>(emptyMap())
+    val seatConfigs: StateFlow<Map<String, SeatConfig>> = _seatConfigs.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
@@ -387,7 +392,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _vehicles.value, changedNow: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val snapshots = vehicles.map { v ->
-            snapshotOf(v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin], _locations.value[v.vin])
+            snapshotOf(
+                v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin], _locations.value[v.vin],
+                seatConfig = _seatConfigs.value[v.vin],
+            )
                 .let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }
         // File I/O: off the main thread, so a swipe is not held up by a save.

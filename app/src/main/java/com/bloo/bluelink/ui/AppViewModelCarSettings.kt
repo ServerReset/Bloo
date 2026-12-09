@@ -68,7 +68,7 @@ fun AppViewModel.setServiceIntervalMiles(vin: String, miles: Int?) {
  * "rlh"/"rlc"/"rrh"/"rrc" rear, "sw" wheel); an unknown code is a no-op.
  */
 fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
-    val current = _state.value.seatConfigs[v.vin] ?: SeatConfig()
+    val current = _seatConfigs.value[v.vin] ?: SeatConfig()
     val updated = when (field) {
         "dh" -> current.copy(driverHeat = value)
         "dc" -> current.copy(driverCool = value)
@@ -81,7 +81,7 @@ fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
         "sw" -> current.copy(steeringWheel = value)
         else -> current
     }
-    _state.update { it.copy(seatConfigs = it.seatConfigs.withCar(v.vin, updated)) }
+    _seatConfigs.value = _seatConfigs.value.withCar(v.vin, updated)
     persist { setSeatFlag(v.vin, field, value) }
 }
 

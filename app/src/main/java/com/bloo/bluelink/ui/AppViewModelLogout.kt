@@ -73,6 +73,7 @@ fun AppViewModel.logout(brand: Brand) {
             _weather.value = WeatherSlices()
             _updateAvailable.value = null
             _collapsedPebbles.value = emptySet()
+            _seatConfigs.value = emptyMap()
             _message.value = null
             _refreshing.value = false
             _deviceLocation.value = null

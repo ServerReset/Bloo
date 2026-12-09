@@ -66,7 +66,6 @@ data class UiState(
      * Live climate draft by VIN, shared between simultaneous compositions of one car's climate
      * pebble.
      */
-    val seatConfigs: Map<String, SeatConfig> = emptyMap(),
     val powertrains: Map<String, Powertrain> = emptyMap(),
     /** Per car: the surround-view choice. Absent means the default, [SurroundViewAccess.AUTO]. */
     val surroundViews: Map<String, SurroundViewAccess> = emptyMap(),
@@ -259,8 +258,6 @@ data class UiState(
 
     fun isShortcutEnabled(vin: String, cmd: String): Boolean =
         shortcutSet?.contains("${cmd}_$vin") ?: true
-
-    fun seatConfigFor(v: Vehicle): SeatConfig = seatConfigs[v.vin] ?: SeatConfig()
 
     /** The learned comfort of the driver who is driving [vin] now. */
     fun comfortModelOf(vin: String): ComfortModel? =

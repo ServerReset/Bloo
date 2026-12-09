@@ -37,6 +37,8 @@ internal class PerCarConfig(
     val imageUrls: Map<String, String>,
     /** Collapsed pebble keys, same arrangement as [imageUrls]. */
     val collapsedPebbles: Set<String>,
+    /** Seat heat/cool config per VIN, same arrangement again. */
+    val seatConfigs: Map<String, com.bloo.bluelink.data.SeatConfig>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -82,6 +84,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     }
     _imageUrls.value = cfg.imageUrls
     _collapsedPebbles.value = cfg.collapsedPebbles
+    _seatConfigs.value = cfg.seatConfigs
     _vehicles.value = cachedVehicles
     _state.update {
         cfg.apply(it).copy(
@@ -179,6 +182,7 @@ suspend fun AppViewModel.loadGarageInner() {
     val defaultPresets = vehicles.associate { v -> v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart") }
     _imageUrls.value = cfg.imageUrls
     _collapsedPebbles.value = cfg.collapsedPebbles
+    _seatConfigs.value = cfg.seatConfigs
     _vehicles.value = vehicles
     _state.update {
         // Shared config first, then the fields only the full garage load owns.
@@ -197,7 +201,9 @@ suspend fun AppViewModel.loadGarageInner() {
     // Restores the last-selected car (currentIndex is its own flow).
     _currentIndex.value = index
     // Disk write for the whole garage.
-    snapshotStore.saveVehiclesKeepingStatus(vehicles.map { snapshotOf(it, null, _state.value, location = _locations.value[it.vin]) })
+    snapshotStore.saveVehiclesKeepingStatus(vehicles.map {
+        snapshotOf(it, null, _state.value, location = _locations.value[it.vin], seatConfig = _seatConfigs.value[it.vin])
+    })
     // One-time: start the Drive auto-sync bootstrap and collector (seedDefaultClimatePresets is folded into the update).
     bootstrapDriveSync()
     // Off the main thread: ShortcutManagerCompat does a synchronous binder round trip per call.

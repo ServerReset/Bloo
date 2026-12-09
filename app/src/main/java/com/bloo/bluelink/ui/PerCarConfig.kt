@@ -80,7 +80,6 @@ internal suspend fun AppViewModel.perCarConfig(
     PerCarConfig(
         apply = {
             it.copy(
-                seatConfigs = seatConfigs,
                 powertrains = powertrains,
                 surroundViews = surroundViews,
                 surroundRefused = surroundRefused,
@@ -100,6 +99,7 @@ internal suspend fun AppViewModel.perCarConfig(
         shortcutSet = shortcutSet,
         imageUrls = images,
         collapsedPebbles = collapsed,
+        seatConfigs = seatConfigs,
     )
 }
 
@@ -117,6 +117,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PER_CAR_CONFIG_DONE)
     _imageUrls.value = cfg.imageUrls
     _collapsedPebbles.value = cfg.collapsedPebbles
+    _seatConfigs.value = cfg.seatConfigs
     _state.update { cfg.apply(it) }
     // Also re-push launcher shortcuts, as loadGarageInner does, so imported changes reach the app-icon menu.
     Shortcuts.refresh(getApplication(), vehicles, cfg.shortcutSet)

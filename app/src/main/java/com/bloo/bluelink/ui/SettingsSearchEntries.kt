@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -122,7 +123,8 @@ internal fun buildSettingsSearchEntries(
         VehicleToggleSettings.forEach { spec ->
             if (!spec.visible(v, state)) return@forEach
             add(spec.title(v), spec.keywords(v)) {
-                ToggleRow(spec.label, spec.checked(v, state)) { spec.onToggle(vm, v, it) }
+                val seatsNow by vm.seatConfigs.collectAsStateWithLifecycle()
+                ToggleRow(spec.label, spec.checked(v, state, seatsNow)) { spec.onToggle(vm, v, it) }
             }
         }
         // AutoLock's own toggles, one entry each. Not via VehicleToggleSpec: AutoLockConfig lives in SettingsStore's

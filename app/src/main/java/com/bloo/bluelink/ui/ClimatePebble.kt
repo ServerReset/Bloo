@@ -91,7 +91,7 @@ internal fun ClimatePebble(
         form.tempF = target; form.defrost = false; activePresetId = null
         // The seats, wheel and defrost follow the weather where the car is, for what this car has and what the person has taught it.
         val w = weatherNow.car[v.vin] ?: weatherNow.home
-        val comfort = w?.let { smartComfort(it, comfortCapsOf(state.seatConfigFor(v)), state.comfortModelOf(v.vin)) }
+        val comfort = w?.let { smartComfort(it, comfortCapsOf(seats), state.comfortModelOf(v.vin)) }
         if (w != null && comfort != null) {
             SmartComfortLearning.noteSmart(v.vin, comfort, smartClimateMode(cToF(w.feelsLikeC).roundToInt()))
         }

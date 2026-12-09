@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
@@ -59,7 +60,8 @@ internal fun CarSettingsCard(
     onPickPhoto: () -> Unit,
     collapsible: Boolean = true,
 ) {
-    val seats = state.seatConfigs[v.vin] ?: SeatConfig()
+    val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
+    val seats = seatMap[v.vin] ?: SeatConfig()
     val cardBg by androidx.compose.animation.animateColorAsState(
         if (dragging) MaterialTheme.colorScheme.secondaryContainer
         else MaterialTheme.colorScheme.surfaceVariant,
