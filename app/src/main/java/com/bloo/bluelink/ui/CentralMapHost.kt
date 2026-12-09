@@ -107,11 +107,12 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     val barLocation = locations[barVehicle.vin] ?: hostLocation
     val metric = appearance.metricDistance
     // Value-compared, so the bar rebuilds only when a car's name, photo, charge or range changes.
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
     val barItems by remember(metric) {
         derivedStateOf(structuralEqualityPolicy()) {
             val s = state.value
             s.vehicles.map { v ->
-                val (pct, range) = mapChargeStats(s, v, metric)
+                val (pct, range) = mapChargeStats(s, statusesNow[v.vin], v, metric)
                 BarItem(
                     vin = v.vin,
                     name = v.name,

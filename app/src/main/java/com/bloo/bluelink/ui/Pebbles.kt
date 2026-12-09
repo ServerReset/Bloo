@@ -282,9 +282,10 @@ internal fun stateSlice(state: State<UiState>, contextKey: Any?, keys: (UiState)
 /** Renders one pebble by section name (used by the list and the hot spot). */
 @Composable
 internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm: AppViewModel, modifier: Modifier) {
-    // Narrow derived read of this car's status; `state.value` here would subscribe every pebble to
-    // every UiState emission.
-    val status by remember(v.vin) { derivedStateOf { state.value.statuses[v.vin] } }
+    // From the status flow, not the aggregate: a status change no longer re-reads the whole UiState
+    // here, and this one place feeds every pebble's status parameter.
+    val statuses by vm.statuses.collectAsStateWithLifecycle()
+    val status = statuses[v.vin]
     val metric = LocalAppearance.current.metricDistance
     when (section) {
         "summary" -> {
