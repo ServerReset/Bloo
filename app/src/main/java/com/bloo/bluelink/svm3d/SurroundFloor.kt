@@ -35,11 +35,14 @@ object SurroundFloor {
         // BooleanArray per camera disappears too.
         val col = Array(frames.size) { ByteArray(total * 3) }
         val wt = Array(frames.size) { FloatArray(total) }
-        val uv = DoubleArray(2); val pix = DoubleArray(2)
-        for (fi in camIdx) {
+        // The four cameras are independent -- each writes only its own colour/weight slice -- so the
+        // projection pass, the expensive part of the stitch, runs them on all cores. The exposure
+        // solve and the blend stay sequential: they read across cameras.
+        java.util.stream.IntStream.range(0, frames.size).parallel().forEach { fi ->
             val fe = frames[fi]; val cam = fe.camera
             val mask = fe.mask
             val mine = crops.filter { it.camera === cam }
+            val uv = DoubleArray(2); val pix = DoubleArray(2)
             for (r in 0 until n) for (cc in 0 until n) {
                 val gx = -GROUND_EXT + (cc + 0.5) * res; val gy = GROUND_EXT - (r + 0.5) * res
                 if (abs(gx) < W / 2 + 0.05 && abs(gy) < L / 2 + 0.05) continue
