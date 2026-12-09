@@ -64,9 +64,15 @@ internal fun PebbleList(
     exclude: Set<String> = emptySet(),
     pinHotspot: Boolean = true,
 ) {
-    // Derived, so the stack invalidates only when the resulting LIST differs, not on every UiState emission.
-    val allSections by remember(v.vin) { derivedStateOf { state.value.sectionsFor(v) } }
-    val sections by remember(v.vin, exclude) {
+    // These three come from their own flows now: the pebble stack is the hottest aggregate reader,
+    // and a status or settings change must not re-read UiState for the order, the pin or the folds.
+    val sectionOrdersNow by vm.sectionOrders.collectAsStateWithLifecycle()
+    val hotspotNow by vm.hotspotSections.collectAsStateWithLifecycle()
+    // Derived, so the stack invalidates only when the resulting LIST differs, not on every emission.
+    val allSections by remember(v.vin, sectionOrdersNow) {
+        derivedStateOf { sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS }
+    }
+    val sections by remember(v.vin, exclude, allSections) {
         derivedStateOf {
             val sel = state.value
             allSections.filter { it !in exclude && sel.isSectionAvailable(v, it) }
@@ -75,8 +81,11 @@ internal fun PebbleList(
     // Pinned pebbles stay in the list but are collapsed to zero height here (the list's own layout
     // adds no gap around a zero-height row); the hot seat renders them. Keeping them in the list is
     // what lets the RELEASE fly the dragged node into the slot before the pin commits.
-    val pinned by remember(v.vin, pinHotspot) {
-        derivedStateOf { if (pinHotspot) state.value.hotspotFor(v.vin).toSet() else emptySet() }
+    val pinned by remember(v.vin, pinHotspot, hotspotNow) {
+        derivedStateOf {
+            if (!pinHotspot) emptySet()
+            else hotspotNow[v.vin]?.let { setOf("controls", it) } ?: setOf("controls")
+        }
     }
     val hotDrag = if (pinHotspot) LocalHotSeatDrag.current else null
     val haptics = LocalHaptics.current
