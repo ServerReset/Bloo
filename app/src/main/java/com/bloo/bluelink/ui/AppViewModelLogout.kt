@@ -80,7 +80,7 @@ fun AppViewModel.logout(brand: Brand) {
             _refreshing.value = false
             _deviceLocation.value = null
         } else {
-            _state.update { it.copy(accounts = remaining) }
+            _accounts.value = remaining
             loadGarage()
         }
     }

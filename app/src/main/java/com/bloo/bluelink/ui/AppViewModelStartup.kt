@@ -113,7 +113,7 @@ internal fun AppViewModel.coldStartAutoLogin(
                 "Cold start: repos + credentials loaded in " +
                     "${System.currentTimeMillis() - parallelIoStartedAt}ms: ${accounts.size} account(s)",
             )
-            _state.update { it.copy(accounts = accounts) }
+            _accounts.value = accounts
             logStartup("Cold start: calling loadGarage()")
             loadGarage()
         } catch (e: Exception) {

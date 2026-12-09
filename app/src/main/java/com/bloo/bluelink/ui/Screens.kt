@@ -87,7 +87,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val addingAccount by remember { derivedStateOf { state.addingAccount } }
     // Adding an account shows the login form even while signed in. Above the Scaffold so the map overlay, drawn outside it, can read it too.
     val target = if (addingAccount) Screen.Login else screen
-    val accounts by remember { derivedStateOf { state.accounts } }
+    val accounts by vm.accounts.collectAsStateWithLifecycle()
     val onSettingsPageSlot by vm.onSettingsPageSlot.collectAsStateWithLifecycle()
     val mapExpanded by remember { derivedStateOf { state.mapExpanded } }
     // The search bar rises from below the edge whenever nothing hides it and drops out when the lock or full-screen

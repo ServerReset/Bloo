@@ -166,7 +166,8 @@ fun AppViewModel.cancelAddAccount() = _state.update { s ->
  */
 internal fun AppViewModel.finishSignIn() {
     val accounts = credentialStore.loadAll()
-    _state.update { it.copy(accounts = accounts, addingAccount = false, locked = it.locked || it.lockedToLogin, lockedToLogin = false) }
+    _accounts.value = accounts
+    _state.update { it.copy(addingAccount = false, locked = it.locked || it.lockedToLogin, lockedToLogin = false) }
 }
 
 /** The one-time code as typed, or null (after saying so) when it is blank. */

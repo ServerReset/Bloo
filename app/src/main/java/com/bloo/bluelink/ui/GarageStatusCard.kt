@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -58,7 +59,7 @@ import com.bloo.uicommon.MorphTextButton
 @Composable
 internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState: HazeState? = null) {
     // Derived reads of the fields it draws, so other UiState emissions do not recompose this page.
-    val accounts by remember { derivedStateOf { state.value.accounts } }
+    val accounts by vm.accounts.collectAsStateWithLifecycle()
     val garageLoadError by remember { derivedStateOf { state.value.garageLoadError } }
     val garageLoadOffline by remember { derivedStateOf { state.value.garageLoadOffline } }
     val loading by remember { derivedStateOf { state.value.loading } }

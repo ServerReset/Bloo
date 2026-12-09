@@ -151,7 +151,6 @@ data class UiState(
     /** The welcome cards, summoned again from Settings (see [showWelcomeCards]). */
     val welcomeCardsOpen: Boolean = false,
     /** All signed-in accounts (one per brand). */
-    val accounts: List<Credentials> = emptyList(),
     /** Showing the login form to add another account while already signed in. */
     val addingAccount: Boolean = false,
     /**

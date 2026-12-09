@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,7 +30,7 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun AccountsCardContent(state: UiState, vm: AppViewModel) {
-    val accounts = state.accounts
+    val accounts by vm.accounts.collectAsStateWithLifecycle()
     val status = when (accounts.size) {
         0 -> "No accounts"
         1 -> "1 account"

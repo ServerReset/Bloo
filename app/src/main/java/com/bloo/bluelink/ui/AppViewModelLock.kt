@@ -30,7 +30,7 @@ fun AppViewModel.updatePin(brand: Brand, pin: String) {
     viewModelScope.launch {
         store.updatePin(brand, pin.trim())
         credentialStore.updatePin(brand, pin.trim())
-        _state.update { it.copy(accounts = credentialStore.loadAll()) }
+        _accounts.value = credentialStore.loadAll()
         postMessage("PIN updated for ${brand.label}.", ToastKind.SUCCESS)
         AppLog.log("Updated PIN for ${brand.label}")
     }
