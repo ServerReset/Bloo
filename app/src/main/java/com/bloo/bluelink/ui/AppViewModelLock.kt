@@ -42,10 +42,10 @@ fun AppViewModel.unlocked() {
     _state.update { it.copy(locked = false, lockedToLogin = false, addingAccount = if (it.lockedToLogin) false else it.addingAccount) }
     // A launcher shortcut that arrived while the lock was up waits for this moment (see tryRunPendingShortcut).
     tryRunPendingShortcut()
-    if (_state.value.vehicles.isEmpty() && !loadingGarage) loadGarage()
+    if (_vehicles.value.isEmpty() && !loadingGarage) loadGarage()
     if (deferredStatusLoad) {
         deferredStatusLoad = false
-        val vehicles = _state.value.vehicles
+        val vehicles = _vehicles.value
         val index = _currentIndex.value
         logStartup("unlocked(): deferred status fetch starting")
         viewModelScope.launch {

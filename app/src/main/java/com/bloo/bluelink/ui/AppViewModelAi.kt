@@ -76,7 +76,7 @@ internal fun AppViewModel.autoSummarize(v: Vehicle) {
 
 /** Writes the automatic summary for every car that has none yet, once the app is on screen. */
 internal fun AppViewModel.summarizeMissingOnForeground() {
-    _state.value.vehicles.filter { it.vin !in _state.value.aiSummaries }.forEach { autoSummarize(it) }
+    _vehicles.value.filter { it.vin !in _state.value.aiSummaries }.forEach { autoSummarize(it) }
 }
 
 /**
@@ -125,7 +125,7 @@ fun AppViewModel.askAi(query: String) {
     if (!_state.value.aiActive || query.isBlank()) return
     _state.update { it.copy(aiBusy = it.aiBusy + "search") }
     viewModelScope.launch {
-        val data = _state.value.vehicles.joinToString("\n\n") { v ->
+        val data = _vehicles.value.joinToString("\n\n") { v ->
             carText(v, _statuses.value[v.vin], _state.value)
         }
         val reply = runCatching {
@@ -144,7 +144,7 @@ fun AppViewModel.askAi(query: String) {
 private suspend fun AppViewModel.readIntent(query: String): NaturalIntent? {
     if (!_state.value.aiActive || query.isBlank()) return null
     val now = LocalDateTime.now().let { String.format(java.util.Locale.US, "%02d:%02d", it.hour, it.minute) }
-    return suspendRunCatching { intents.intentFor(query, now, _state.value.vehicles.map { it.name }) }
+    return suspendRunCatching { intents.intentFor(query, now, _vehicles.value.map { it.name }) }
         .onFailure { AppLog.log("⚠ AI intent: ${it.message}") }
         .getOrNull()
 }
@@ -176,7 +176,7 @@ internal fun NaturalIntent.toParsedCommand(): ParsedVehicleCommand? {
  * never runs at once by mistake; only [AI_COMMANDS] actions and listed cars survive.
  */
 suspend fun AppViewModel.aiResolveCommand(query: String): Pair<String, String>? {
-    val cars = _state.value.vehicles
+    val cars = _vehicles.value
     if (cars.isEmpty()) return null
     val intent = readIntent(query) ?: return null
     if (intent.time != null) return null

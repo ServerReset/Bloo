@@ -110,7 +110,7 @@ internal suspend fun AppViewModel.perCarConfig(
 internal suspend fun AppViewModel.refreshLocalCarConfig() {
     // One Preferences read for every per-car setting; see SettingsStore.snapshot().
     val prefs = settingsStore.snapshot()
-    val vehicles = _state.value.vehicles
+    val vehicles = _vehicles.value
     if (vehicles.isEmpty()) return
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PREFS_APPLIED)
     val cfg = perCarConfig(vehicles, prefs)
@@ -126,7 +126,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
  * inside the once-per-process [bootstrapDriveSync], which can run before any vehicle exists.
  */
 internal suspend fun AppViewModel.seedDefaultClimatePresets() {
-    val vehicles = _state.value.vehicles
+    val vehicles = _vehicles.value
     if (vehicles.isEmpty()) return
     // One Preferences read, not one per car: this is on the cold-start critical path.
     val prefs = settingsStore.snapshot()

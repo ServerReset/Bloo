@@ -286,7 +286,7 @@ internal fun AppViewModel.runCommand(
                 confirmWithCar(vin, key, success, confirm, notDone)
             }
             // Auto-AI: a command changed the car's state, refresh the summary.
-            _state.value.vehicles.firstOrNull { it.vin == vin }?.let { autoSummarize(it) }
+            _vehicles.value.firstOrNull { it.vin == vin }?.let { autoSummarize(it) }
         } catch (e: Exception) {
             rethrowIfCancellation(e)
             val msg = e.message ?: "Command failed"
@@ -300,7 +300,7 @@ internal fun AppViewModel.runCommand(
             }
             // Still schedule a refresh to reconcile; `prior` may be slightly stale.
             viewModelScope.launch {
-                _state.value.vehicles.firstOrNull { it.vin == vin }?.let { refreshStatus(it) }
+                _vehicles.value.firstOrNull { it.vin == vin }?.let { refreshStatus(it) }
             }
         } finally {
             // Hold the lock at least MIN_COMMAND_LOCK_MS so a double-tap cannot overlap. NonCancellable so the release always runs;
@@ -351,7 +351,7 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
     commandConfirmJobs[key] = viewModelScope.launch {
         val me = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
         try {
-            val v = _state.value.vehicles.firstOrNull { it.vin == vin } ?: return@launch
+            val v = _vehicles.value.firstOrNull { it.vin == vin } ?: return@launch
             var lastSeen: VehicleStatus? = null
             repeat(CONFIRM_ATTEMPTS) {
                 kotlinx.coroutines.delay(CONFIRM_INTERVAL_MS)

@@ -27,7 +27,7 @@ fun AppViewModel.setNotifyCharging(v: Boolean) = viewModelScope.launch {
     settingsStore.setNotifyCharging(v)
     PhoneWatchSyncService.pushNow(getApplication())
     if (!v) {
-        LiveCharge.cancelAll(getApplication(), _state.value.vehicles.map { it.vin })
+        LiveCharge.cancelAll(getApplication(), _vehicles.value.map { it.vin })
         LiveChargePollWorker.cancel(getApplication())
     }
 }

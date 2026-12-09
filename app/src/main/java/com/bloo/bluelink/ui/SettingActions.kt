@@ -228,7 +228,7 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
                 state.vehicles.map { Option(it.vin, it.name) },
                 { c -> c.state.vehicles.firstOrNull()?.vin.orEmpty() },
                 { vm, vin ->
-                    val cars = vm._state.value.vehicles
+                    val cars = vm._vehicles.value
                     cars.firstOrNull { it.vin == vin }?.let { first -> vm.reorderVehicles(listOf(first) + cars.filter { it.vin != vin }) }
                 },
             ),

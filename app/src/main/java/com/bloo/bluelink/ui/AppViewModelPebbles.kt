@@ -33,7 +33,7 @@ internal suspend fun AppViewModel.checkAlerts(v: Vehicle, status: VehicleStatus)
 
 /** Switches the visible car, loading its status only if missing, so a car that failed at startup retries when viewed. */
 fun AppViewModel.selectIndex(index: Int) {
-    val v = _state.value.vehicles.getOrNull(index) ?: return
+    val v = _vehicles.value.getOrNull(index) ?: return
     // A no-op selection must not emit: an emission recomposes every composed page, and settledPage re-fires on re-settles.
     if (_currentIndex.value == index) {
         ensureStatus(v)
@@ -53,13 +53,11 @@ private const val SettleFetchDelayMs = 600L
 
 /** Persist a new car display order (drag-and-drop in Settings). */
 fun AppViewModel.reorderVehicles(order: List<Vehicle>) {
-    _state.update { s ->
-        // Keep the same car selected across a reorder, not the same position.
-        val selectedVin = s.vehicles.getOrNull(_currentIndex.value)?.vin
-        val newIndex = order.indexOfFirst { it.vin == selectedVin }
-        if (newIndex >= 0) _currentIndex.value = newIndex
-        s.copy(vehicles = order)
-    }
+    // Keep the same car selected across a reorder, not the same position.
+    val selectedVin = _vehicles.value.getOrNull(_currentIndex.value)?.vin
+    val newIndex = order.indexOfFirst { it.vin == selectedVin }
+    if (newIndex >= 0) _currentIndex.value = newIndex
+    _vehicles.value = order
     viewModelScope.launch {
         settingsStore.setVehicleOrder(order.map { it.vin })
         persistSnapshots(order)

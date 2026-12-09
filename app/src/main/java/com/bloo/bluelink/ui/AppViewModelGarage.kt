@@ -79,10 +79,9 @@ private suspend fun AppViewModel.publishCachedGarage() {
         v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart")
     }
     _imageUrls.value = cfg.imageUrls
-    _imageUrls.value = cfg.imageUrls
+    _vehicles.value = cachedVehicles
     _state.update {
         cfg.apply(it).copy(
-            vehicles = cachedVehicles,
             screen = Screen.Garage,
             garageLoadError = null,
             defaultClimatePresets = defaultPresets,
@@ -138,7 +137,7 @@ suspend fun AppViewModel.loadGarageInner() {
     // When some brand answered, a failed brand keeps its on-screen cars, so one timeout does not drop them from the saved
     // list widgets and workers read. When none answered, the empty path below keeps everything.
     val fetched = if (answered.isEmpty()) answered
-    else answered + failedBrands.flatMap { b -> _state.value.vehicles.filter { it.brand == b } }
+    else answered + failedBrands.flatMap { b -> _vehicles.value.filter { it.brand == b } }
     logStartup(
         "loadGarageInner: vehicle list fetched in " +
             "${System.currentTimeMillis() - vehiclesFetchStartedAt}ms: ${fetched.size} vehicle(s)",
@@ -149,8 +148,6 @@ suspend fun AppViewModel.loadGarageInner() {
         StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PUBLISHING_EMPTY)
         _state.update {
             it.copy(
-                // Keep the cached cars so the error banner shows beside them.
-                vehicles = it.vehicles,
                 // GarageScreen folds the status card in as a pager page.
                 screen = Screen.Garage,
                 garageLoadError = lastError,
@@ -177,10 +174,11 @@ suspend fun AppViewModel.loadGarageInner() {
     val screen = resolveScreen(vehicles, prefs)
     // Folded into this update to avoid an extra recomposition at the Loading-to-Garage flip.
     val defaultPresets = vehicles.associate { v -> v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart") }
+    _imageUrls.value = cfg.imageUrls
+    _vehicles.value = vehicles
     _state.update {
         // Shared config first, then the fields only the full garage load owns.
         cfg.apply(it).copy(
-            vehicles = vehicles,
             screen = screen,
             // A brand that failed while others answered still says so (its cars are kept above), not silently.
             garageLoadError = lastError,

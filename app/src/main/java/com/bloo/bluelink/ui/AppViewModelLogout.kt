@@ -58,6 +58,19 @@ fun AppViewModel.logout(brand: Brand) {
                 syncDevices = keep.syncDevices, syncPrimaryId = keep.syncPrimaryId, thisDeviceId = keep.thisDeviceId,
                 syncDeviceName = keep.syncDeviceName,
             )
+            // The slices that live outside UiState are account state too: clearing only the
+            // aggregate would leave the last account's cars, statuses and photos readable.
+            _vehicles.value = emptyList()
+            _statuses.value = emptyMap()
+            _locations.value = emptyMap()
+            _imageUrls.value = emptyMap()
+            _climateSync.value = emptyMap()
+            _pending.value = emptySet()
+            _awaitingCar.value = emptySet()
+            _lastFetched.value = emptyMap()
+            _message.value = null
+            _refreshing.value = false
+            _deviceLocation.value = null
         } else {
             _state.update { it.copy(accounts = remaining) }
             loadGarage()

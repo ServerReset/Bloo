@@ -68,7 +68,8 @@ internal fun AppViewModel.coldStartAutoLogin(
         val sample = DebugSampleGarage.apply(_state.value, sampleLocked, DebugSampleGarage.full(getApplication()))
         _statuses.value = sample.statuses
         _locations.value = sample.locations
-        _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap())
+        _vehicles.value = sample.vehicles
+        _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap(), vehicles = emptyList())
         return
     }
     if (com.bloo.bluelink.data.BootGate.isLocked(getApplication())) {

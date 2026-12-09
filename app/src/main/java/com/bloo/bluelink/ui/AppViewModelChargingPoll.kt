@@ -14,7 +14,7 @@ internal const val CHARGING_POLL_MS = 30_000L
 
 /** The car the garage is on, or null when there is none. */
 private fun AppViewModel.selectedVehicleOrNull(): Vehicle? =
-    _state.value.vehicles.getOrNull(_currentIndex.value)
+    _vehicles.value.getOrNull(_currentIndex.value)
 
 /** Whether [v] is charging, by the status the app holds for it. */
 internal fun AppViewModel.isChargingNow(v: Vehicle?): Boolean =

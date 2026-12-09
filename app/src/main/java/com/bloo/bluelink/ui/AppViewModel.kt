@@ -193,12 +193,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _climateSync = MutableStateFlow<Map<String, ClimateSync>>(emptyMap())
     val climateSync: StateFlow<Map<String, ClimateSync>> = _climateSync.asStateFlow()
 
+    /** The garage's car list; its own flow. */
+    internal val _vehicles = MutableStateFlow<List<Vehicle>>(emptyList())
+    val vehicles: StateFlow<List<Vehicle>> = _vehicles.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
-    val state: StateFlow<UiState> = combine(_state, _statuses, _locations, _imageUrls) { base, st, loc, img ->
-        base.copy(statuses = st, locations = loc, imageUrls = img)
+    val state: StateFlow<UiState> = combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
+        base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
-        _state.value.copy(statuses = _statuses.value, locations = _locations.value, imageUrls = _imageUrls.value),
+        _state.value.copy(
+            statuses = _statuses.value, locations = _locations.value,
+            imageUrls = _imageUrls.value, vehicles = _vehicles.value,
+        ),
     )
 
     /** Serializes all vehicleStatus calls account-wide; Blue Link rejects overlapping requests with a 502. */
@@ -335,7 +342,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Saves every car for the widget and watch. [changedNow] cars (the app just changed their status) are stamped now;
      * others keep the stored status if newer (see SnapshotStore.saveVehiclesNewerStatusWins).
      */
-    internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _state.value.vehicles, changedNow: Set<String> = emptySet()) {
+    internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _vehicles.value, changedNow: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val snapshots = vehicles.map { v ->
             snapshotOf(v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin], _locations.value[v.vin])

@@ -33,9 +33,9 @@ internal fun AppViewModel.tryRunPendingShortcut() {
     val (vin, cmd) = pendingShortcut ?: return
     // Locked: it waits (unlocked() runs it); the app lock must come before any car command.
     if (_state.value.locked) return
-    val v = _state.value.vehicles.firstOrNull { it.vin == vin } ?: return
+    val v = _vehicles.value.firstOrNull { it.vin == vin } ?: return
     pendingShortcut = null
-    val idx = _state.value.vehicles.indexOf(v)
+    val idx = _vehicles.value.indexOf(v)
     if (idx >= 0) selectIndex(idx)
     // A shortcut tap always means "look at this car," so force back to the garage.
     _state.update { it.copy(screen = Screen.Garage) }
@@ -73,7 +73,7 @@ private fun AppViewModel.openOemApp(v: Vehicle) {
 
 /** Toggle whether a given car+action app-icon shortcut is shown. */
 fun AppViewModel.setShortcutEnabled(vin: String, cmd: String, enabled: Boolean) {
-    val universe = _state.value.vehicles.flatMap { v ->
+    val universe = _vehicles.value.flatMap { v ->
         Shortcuts.ACTIONS.map { "${it}_${v.vin}" }
     }.toSet()
     val current = _state.value.shortcutSet ?: universe
@@ -81,6 +81,6 @@ fun AppViewModel.setShortcutEnabled(vin: String, cmd: String, enabled: Boolean) 
     _state.update { it.copy(shortcutSet = updated) }
     viewModelScope.launch {
         settingsStore.setEnabledShortcuts(updated)
-        Shortcuts.refresh(getApplication(), _state.value.vehicles, updated)
+        Shortcuts.refresh(getApplication(), _vehicles.value, updated)
     }
 }
