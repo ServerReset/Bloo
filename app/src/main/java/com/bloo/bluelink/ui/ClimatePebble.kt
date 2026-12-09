@@ -107,7 +107,8 @@ internal fun ClimatePebble(
 
     // --- Cross-composition climate sync ---------------------------------------
     // Reflect another live composition of this car's pebble: sliders + active preset.
-    val remoteClimate = state.climateSync[v.vin]
+    val climateSyncNow by vm.climateSync.collectAsStateWithLifecycle()
+    val remoteClimate = climateSyncNow[v.vin]
     LaunchedEffect(remoteClimate) {
         val r = remoteClimate ?: return@LaunchedEffect
         form.loadSync(r)

@@ -20,6 +20,7 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleRepository
+import com.bloo.bluelink.data.ClimateSync
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.setSettingsMode
@@ -187,6 +188,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Car photo URL per VIN; its own flow for the same reason. */
     internal val _imageUrls = MutableStateFlow<Map<String, String>>(emptyMap())
     val imageUrls: StateFlow<Map<String, String>> = _imageUrls.asStateFlow()
+
+    /** What each car's climate controls currently show, per VIN; its own flow too. */
+    internal val _climateSync = MutableStateFlow<Map<String, ClimateSync>>(emptyMap())
+    val climateSync: StateFlow<Map<String, ClimateSync>> = _climateSync.asStateFlow()
 
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(_state, _statuses, _locations, _imageUrls) { base, st, loc, img ->
@@ -368,7 +373,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Per-VIN pending debounced climate save (see saveClimateDebounced). */
     internal val climateSaveJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
     /** The climate slice: its presets, draft mirror and saves, over this view model's state. */
-    internal val climate = ClimateController(getApplication(), settingsStore, _state, viewModelScope, climateSaveJobs)
+    internal val climate = ClimateController(getApplication(), settingsStore, _state, _climateSync, viewModelScope, climateSaveJobs)
     /** The watch-the-car-until-it-agrees job for each command key; a newer command for the same action replaces it. */
     internal val commandConfirmJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
     /** Door commands in a row the server took and the car never did, by VIN (see [noteDoorCommand]). */

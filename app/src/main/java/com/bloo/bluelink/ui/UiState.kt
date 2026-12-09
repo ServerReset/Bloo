@@ -66,7 +66,6 @@ data class UiState(
      * Live climate draft by VIN, shared between simultaneous compositions of one car's climate
      * pebble.
      */
-    val climateSync: Map<String, ClimateSync> = emptyMap(),
     val seatConfigs: Map<String, SeatConfig> = emptyMap(),
     val powertrains: Map<String, Powertrain> = emptyMap(),
     /** Per car: the surround-view choice. Absent means the default, [SurroundViewAccess.AUTO]. */

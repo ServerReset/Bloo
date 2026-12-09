@@ -29,7 +29,6 @@ internal object UiStateProbe {
         hit("collapsedPebbles", prev.collapsedPebbles == next.collapsedPebbles)
         hit("carWeather", prev.carWeather == next.carWeather)
         hit("climatePresets", prev.climatePresets == next.climatePresets)
-        hit("climateSync", prev.climateSync == next.climateSync)
         hit("trips", prev.trips == next.trips)
         hit("updateAvailable", prev.updateAvailable == next.updateAvailable)
         hit("syncDevices", prev.syncDevices == next.syncDevices)

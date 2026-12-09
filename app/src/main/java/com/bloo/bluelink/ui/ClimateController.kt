@@ -9,6 +9,7 @@ import com.bloo.bluelink.data.deleteClimatePreset
 import com.bloo.bluelink.data.saveClimatePreset
 import com.bloo.bluelink.data.savedClimate
 import com.bloo.bluelink.data.setClimatePresets
+import com.bloo.bluelink.data.ClimateSync
 import com.bloo.bluelink.data.toClimateSync
 import com.bloo.bluelink.wear.PhoneWatchSyncService
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,8 @@ internal class ClimateController(
     private val app: Application,
     private val settingsStore: SettingsStore,
     private val state: MutableStateFlow<UiState>,
+    /** Climate mirror per VIN, split out of UiState (see AppViewModel.climateSync). */
+    private val climateSync: MutableStateFlow<Map<String, ClimateSync>>,
     private val scope: CoroutineScope,
     private val saveJobs: MutableMap<String, Job>,
 ) {
@@ -97,8 +100,7 @@ internal class ClimateController(
     /** Mirrors this car's climate draft and preset to cross-composition state; skips unchanged writes so it cannot echo-loop. */
     fun publishClimateState(vin: String, presetId: String?, req: ClimateRequest) {
         val cs = req.toClimateSync(presetId)
-        if (state.value.climateSync[vin] == cs) return
-        val merged = state.value.climateSync + (vin to cs)
-        state.update { it.copy(climateSync = merged) }
+        if (climateSync.value[vin] == cs) return
+        climateSync.value = climateSync.value + (vin to cs)
     }
 }
