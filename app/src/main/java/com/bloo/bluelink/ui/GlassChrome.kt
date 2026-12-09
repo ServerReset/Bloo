@@ -206,8 +206,8 @@ internal fun Modifier.appHazeEffect(
         input = HazeInput.Sources(state),
         style = HazeBlurStyle {
             // [cheap] for surfaces there are many of: a smaller kernel and no grain pass.
-            blurRadius((if (cheap) CardBlurRadius else StandardBlurRadius) * com.bloo.uicommon.PerfOverrides.blurScale)
-            if (cheap || com.bloo.uicommon.PerfOverrides.noGrain) noiseFactor(0f)
+            blurRadius(if (cheap) CardBlurRadius else StandardBlurRadius)
+            if (cheap) noiseFactor(0f)
             if (fadeMask != null) mask(fadeMask)
             if (progressive) {
                 this.progressive(
