@@ -73,6 +73,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val context = LocalContext.current
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
+    val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current
     val metric = appearance.metricDistance
     val location = state.locations[v.vin]
@@ -144,7 +145,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
             }
             // Phone keeps the long form, which has the room for it.
             val place = location?.let {
-                (if (glance) placeZipsNow[v.vin] ?: state.placeNames[v.vin] else state.placeNames[v.vin]) ?: it.coordString()
+                (if (glance) placeZipsNow[v.vin] ?: placeNamesNow[v.vin] else placeNamesNow[v.vin]) ?: it.coordString()
             }
             val fetchedAt by vm.lastFetched.collectAsStateWithLifecycle()
             val refreshed = rememberRelativeTime(fetchedAt[v.vin])

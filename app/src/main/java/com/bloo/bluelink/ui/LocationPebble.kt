@@ -141,12 +141,13 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val locateWithPermission = rememberLocateAction(vm, v)
     val deviceRequest = rememberDeviceLocationRequest(vm)
     val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
+    val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
     // In a pinned/glance context this is the identity pill's headline; the compact street + ZIP form
     // has no space to wrap on.
     val place = if (LocalForceExpanded.current) {
-        placeZipsNow[v.vin] ?: state.placeNames[v.vin]
+        placeZipsNow[v.vin] ?: placeNamesNow[v.vin]
     } else {
-        state.placeNames[v.vin]
+        placeNamesNow[v.vin]
     }
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
     val locating = pendingNow.isPending(v.vin, CarCommandIds.LOCATE)
