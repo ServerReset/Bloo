@@ -121,8 +121,7 @@ fun AppViewModel.askAi(query: String) {
         }.onFailure { AppLog.log("⚠ AI search: ${it.message}") }.getOrNull()
         // On failure the card would silently vanish (it renders on `thinking || reply != null`), so say something.
         if (reply == null) postMessage("Couldn't answer that. Try again.")
-        _ai.update { it.copy(busy = it.busy - "search") }
-        _state.update { it.copy(aiSearchReply = reply) }
+        _ai.update { it.copy(busy = it.busy - "search", reply = reply) }
     }
 }
 
@@ -199,4 +198,4 @@ internal suspend fun AppViewModel.aiResolveSetting(
 }
 
 /** Dismiss the AI search-answer card. */
-fun AppViewModel.clearAiReply() = _state.update { it.copy(aiSearchReply = null) }
+fun AppViewModel.clearAiReply() = _ai.update { it.copy(reply = null) }

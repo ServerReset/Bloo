@@ -136,7 +136,6 @@ data class UiState(
     /** Summarize each car on open/refresh without being asked. Off by default; only meaningful when [aiActive]. */
     val aiAutoSummarize: Boolean = false,
     /** In-flight AI work: VINs being summarized, plus "search" for the query box. */
-    val aiSearchReply: String? = null,
     /**
      * A car's full-screen map overlay is expanded. Hides the floating search bubble, which shares a
      * corner with the map's bottom action row.

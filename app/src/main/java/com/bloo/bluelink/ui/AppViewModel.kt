@@ -80,6 +80,8 @@ data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
 data class AiSlices(
     val summaries: Map<String, String> = emptyMap(),
     val busy: Set<String> = emptySet(),
+    /** The answer to the last free-form question, shown in the search card. */
+    val reply: String? = null,
 )
 
 /** What the app has learned per car: climate temperature bias and seat/wheel comfort. */

@@ -52,7 +52,7 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
     }
     val aiNow by vm.aiSlices.collectAsStateWithLifecycle()
     val thinking = "search" in aiNow.busy
-    val reply = state.aiSearchReply
+    val reply = aiNow.reply
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
             ResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
