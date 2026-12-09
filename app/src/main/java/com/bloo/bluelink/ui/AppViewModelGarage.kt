@@ -41,6 +41,8 @@ internal class PerCarConfig(
     val seatConfigs: Map<String, com.bloo.bluelink.data.SeatConfig>,
     /** Learned climate/comfort models, same arrangement again. */
     val learned: LearnedModels,
+    /** Saved climate presets per VIN, same arrangement again. */
+    val climatePresets: Map<String, List<com.bloo.bluelink.data.ClimatePreset>>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -88,6 +90,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _collapsedPebbles.value = cfg.collapsedPebbles
     _seatConfigs.value = cfg.seatConfigs
     _learned.value = cfg.learned
+    _climatePresets.value = cfg.climatePresets
     _vehicles.value = cachedVehicles
     _state.update {
         cfg.apply(it).copy(
@@ -187,6 +190,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _collapsedPebbles.value = cfg.collapsedPebbles
     _seatConfigs.value = cfg.seatConfigs
     _learned.value = cfg.learned
+    _climatePresets.value = cfg.climatePresets
     _vehicles.value = vehicles
     _state.update {
         // Shared config first, then the fields only the full garage load owns.

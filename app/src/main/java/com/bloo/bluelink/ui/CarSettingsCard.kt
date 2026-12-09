@@ -138,10 +138,11 @@ internal fun CarSettingsCard(
                     SectionDivider()
                     Spacer(Modifier.height(GapRow))
                     SecondaryText("Start runs")
-                    val carPresets = state.climatePresets[v.vin].orEmpty()
+                    val carPresets by vm.climatePresets.collectAsStateWithLifecycle()
+                    val carPresetsOfVin = carPresets[v.vin].orEmpty()
                     val startOptions = buildList {
                         add(SegmentOption("smart", "Smart", null))
-                        carPresets.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
+                        carPresetsOfVin.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
                     }
                     val startKey = state.defaultClimatePresets[v.vin] ?: "smart"
                     val pickStart: (String) -> Unit = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }

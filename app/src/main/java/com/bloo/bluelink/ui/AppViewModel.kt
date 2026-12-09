@@ -21,6 +21,7 @@ import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleRepository
 import com.bloo.bluelink.data.ClimateModel
+import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.ClimateSync
 import com.bloo.bluelink.data.ComfortModel
 import com.bloo.bluelink.data.SeatConfig
@@ -247,6 +248,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _learned = MutableStateFlow(LearnedModels())
     val learned: StateFlow<LearnedModels> = _learned.asStateFlow()
 
+    /** Saved climate presets per VIN; its own flow. */
+    internal val _climatePresets = MutableStateFlow<Map<String, List<ClimatePreset>>>(emptyMap())
+    val climatePresets: StateFlow<Map<String, List<ClimatePreset>>> = _climatePresets.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
@@ -258,11 +263,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             UiExtras(names, wx, up, collapsed, history)
         },
         _learned,
-    ) { agg, ex, learned ->
+        _climatePresets,
+    ) { agg, ex, learned, presets ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = learned.climate, comfortModels = learned.comfort,
+            climatePresets = presets,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -273,6 +280,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             updateAvailable = _updateAvailable.value, collapsedPebbles = _collapsedPebbles.value,
             remoteActionHistory = _remoteActionHistory.value,
             climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
+            climatePresets = _climatePresets.value,
         ),
     )
 
@@ -452,7 +460,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Per-VIN pending debounced climate save (see saveClimateDebounced). */
     internal val climateSaveJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
     /** The climate slice: its presets, draft mirror and saves, over this view model's state. */
-    internal val climate = ClimateController(getApplication(), settingsStore, _state, _climateSync, viewModelScope, climateSaveJobs)
+    internal val climate = ClimateController(getApplication(), settingsStore, _state, _climateSync, _climatePresets, viewModelScope, climateSaveJobs)
     /** The watch-the-car-until-it-agrees job for each command key; a newer command for the same action replaces it. */
     internal val commandConfirmJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
     /** Door commands in a row the server took and the car never did, by VIN (see [noteDoorCommand]). */

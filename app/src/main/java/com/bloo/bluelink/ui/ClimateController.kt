@@ -29,6 +29,8 @@ internal class ClimateController(
     private val state: MutableStateFlow<UiState>,
     /** Climate mirror per VIN, split out of UiState (see AppViewModel.climateSync). */
     private val climateSync: MutableStateFlow<Map<String, ClimateSync>>,
+    /** Saved presets per VIN, split out of UiState (see AppViewModel.climatePresets). */
+    private val climatePresets: MutableStateFlow<Map<String, List<ClimatePreset>>>,
     private val scope: CoroutineScope,
     private val saveJobs: MutableMap<String, Job>,
 ) {
@@ -53,9 +55,7 @@ internal class ClimateController(
             name = name.trim().ifBlank { "Preset" },
             request = req,
         )
-        state.update {
-            it.copy(climatePresets = it.climatePresets + (v.vin to (it.climatePresets[v.vin].orEmpty() + preset)))
-        }
+        climatePresets.value = climatePresets.value + (v.vin to (climatePresets.value[v.vin].orEmpty() + preset))
         scope.launch {
             settingsStore.saveClimatePreset(v.vin, preset)
             // The watch offers the same presets.
@@ -65,11 +65,9 @@ internal class ClimateController(
 
     /** Save one preset's name and what it sets (the same save, under its own id). */
     fun updateClimatePreset(v: Vehicle, id: String, name: String, req: ClimateRequest) {
-        val current = state.value.climatePresets[v.vin].orEmpty().firstOrNull { it.id == id } ?: return
+        val current = climatePresets.value[v.vin].orEmpty().firstOrNull { it.id == id } ?: return
         val updated = current.copy(name = name.trim().ifBlank { current.name }, request = req)
-        state.update {
-            it.copy(climatePresets = it.climatePresets + (v.vin to it.climatePresets[v.vin].orEmpty().map { p -> if (p.id == id) updated else p }))
-        }
+        climatePresets.value = climatePresets.value + (v.vin to climatePresets.value[v.vin].orEmpty().map { p -> if (p.id == id) updated else p })
         scope.launch {
             settingsStore.saveClimatePreset(v.vin, updated)
             PhoneWatchSyncService.pushNow(app)
@@ -78,10 +76,7 @@ internal class ClimateController(
 
     /** Remove one saved preset by id. */
     fun deleteClimatePreset(v: Vehicle, id: String) {
-        state.update {
-            val updated = it.climatePresets[v.vin].orEmpty().filter { p -> p.id != id }
-            it.copy(climatePresets = it.climatePresets.withCar(v.vin, updated))
-        }
+        climatePresets.value = climatePresets.value.withCar(v.vin, climatePresets.value[v.vin].orEmpty().filter { p -> p.id != id })
         scope.launch {
             settingsStore.deleteClimatePreset(v.vin, id)
             PhoneWatchSyncService.pushNow(app)
@@ -90,7 +85,7 @@ internal class ClimateController(
 
     /** Persist a new drag-and-drop order for a car's saved presets. */
     fun reorderClimatePresets(v: Vehicle, ordered: List<ClimatePreset>) {
-        state.update { it.copy(climatePresets = it.climatePresets.withCar(v.vin, ordered)) }
+        climatePresets.value = climatePresets.value.withCar(v.vin, ordered)
         scope.launch {
             settingsStore.setClimatePresets(v.vin, ordered)
             PhoneWatchSyncService.pushNow(app)
