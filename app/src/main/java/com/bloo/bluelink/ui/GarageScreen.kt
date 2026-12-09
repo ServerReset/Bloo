@@ -37,7 +37,7 @@ internal fun GarageScreen(
 ) {
     TrackRecompositions("GarageScreen")
     // DERIVED reads, not body reads of `state.value`.
-    val vehicles by remember { derivedStateOf { state.value.vehicles } }
+    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val lastFetchedState by vm.lastFetched.collectAsStateWithLifecycle()
     val showSettingsHint by remember { derivedStateOf { state.value.showSettingsHint } }

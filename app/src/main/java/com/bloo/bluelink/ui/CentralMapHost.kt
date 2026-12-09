@@ -64,7 +64,7 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     }
     val windowSize = LocalWindowInfo.current.containerSize
     SideEffect { centralMap.screen = Size(windowSize.width.toFloat(), windowSize.height.toFloat()) }
-    val vehicles by remember { derivedStateOf { state.value.vehicles } }
+    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     // Closed, the map rests in the current car's card, so a garage swipe brings it along.
     val currentIndex by vm.currentIndex.collectAsStateWithLifecycle()
     LaunchedEffect(currentIndex, vehicles) {
