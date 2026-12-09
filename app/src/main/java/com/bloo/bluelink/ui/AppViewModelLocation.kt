@@ -38,10 +38,10 @@ internal suspend fun AppViewModel.reverseGeocode(loc: GeoLocation): GeocodedPlac
  */
 internal suspend fun AppViewModel.applyPlace(v: Vehicle, loc: GeoLocation): Boolean {
     val place = reverseGeocode(loc) ?: return false
-    _state.update {
-        _placeNames.value = _placeNames.value.withCar(v.vin, place.full)
-        it.copy(placeZips = it.placeZips.withCar(v.vin, place.compact))
-    }
+    // Set outside any update lambda: MutableStateFlow.update may retry its block, so a side
+    // effect in there can run twice.
+    _placeNames.value = _placeNames.value.withCar(v.vin, place.full)
+    _placeZips.value = _placeZips.value.withCar(v.vin, place.compact)
     // The watch shows the same short name, so the car's snapshot keeps it and the watch is sent the change.
     val app = getApplication<android.app.Application>()
     val store = SnapshotStore(app)

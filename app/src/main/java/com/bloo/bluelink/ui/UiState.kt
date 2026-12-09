@@ -87,7 +87,6 @@ data class UiState(
      * Compact form of [placeNames] (street + ZIP) for space-constrained glance layouts. In-memory
      * only; not persisted to statusCache.
      */
-    val placeZips: Map<String, String> = emptyMap(),
     /** Current weather at the user's configured "home" location, if loaded. */
     val homeWeather: Weather? = null,
     /** Current weather at each car's last-known location, keyed by VIN. */

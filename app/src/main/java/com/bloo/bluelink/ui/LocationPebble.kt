@@ -140,10 +140,11 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     // ACCESS_FINE_LOCATION is otherwise only requested from AutoLock settings; this lets any user grant it.
     val locateWithPermission = rememberLocateAction(vm, v)
     val deviceRequest = rememberDeviceLocationRequest(vm)
+    val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
     // In a pinned/glance context this is the identity pill's headline; the compact street + ZIP form
     // has no space to wrap on.
     val place = if (LocalForceExpanded.current) {
-        state.placeZips[v.vin] ?: state.placeNames[v.vin]
+        placeZipsNow[v.vin] ?: state.placeNames[v.vin]
     } else {
         state.placeNames[v.vin]
     }

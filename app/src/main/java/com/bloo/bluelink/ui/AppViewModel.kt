@@ -201,6 +201,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _placeNames = MutableStateFlow<Map<String, String>>(emptyMap())
     val placeNames: StateFlow<Map<String, String>> = _placeNames.asStateFlow()
 
+    /** The compact form of the same place (street + ZIP), per VIN; its own flow. */
+    internal val _placeZips = MutableStateFlow<Map<String, String>>(emptyMap())
+    val placeZips: StateFlow<Map<String, String>> = _placeZips.asStateFlow()
+
     /** Home, per-car and phone weather; declared before [state] because its initial value reads them. */
     internal val _weather = MutableStateFlow(WeatherSlices())
     internal val weatherSlices: StateFlow<WeatherSlices> = _weather.asStateFlow()
