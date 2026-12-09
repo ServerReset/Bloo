@@ -121,7 +121,7 @@ fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelSc
 internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
     viewModelScope.launch {
         busyCount.incrementAndGet()
-        _state.update { it.copy(loading = true) }
+        _loading.value = true
         _message.value = null
         try {
             block()
@@ -131,7 +131,7 @@ internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
             reportError(msg)
         } finally {
             // Only the last of overlapping operations lowers the spinner.
-            if (busyCount.decrementAndGet() <= 0) _state.update { it.copy(loading = false) }
+            if (busyCount.decrementAndGet() <= 0) _loading.value = false
         }
     }
 }

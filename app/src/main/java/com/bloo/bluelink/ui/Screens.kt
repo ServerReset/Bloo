@@ -79,7 +79,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // SideEffect, not a body write: state mutated during composition can be discarded. Latching here lets the
     // garage start building on the first unlocked frame.
     SideEffect { if (!locked) unlockedThisSession = true }
-    val loading by remember { derivedStateOf { state.loading } }
+    val loading by vm.loading.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val messageState by vm.message.collectAsStateWithLifecycle()
     val message = messageState?.text
@@ -127,7 +127,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // Loops a soft sweep while work is in flight; gated on STARTED so a backgrounded app stays
     // quiet.
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
-    val busy by remember { derivedStateOf { state.loading || pendingNow.isNotEmpty() } }
+    val busy by remember { derivedStateOf { loading || pendingNow.isNotEmpty() } }
     // The compose-ui LocalLifecycleOwner is deprecated.
     LoadingSweepEffect(busy, haptics)
 

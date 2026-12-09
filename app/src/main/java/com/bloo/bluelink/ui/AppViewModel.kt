@@ -308,6 +308,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _updateProgress = MutableStateFlow(UpdateProgress())
     val updateProgress: StateFlow<UpdateProgress> = _updateProgress.asStateFlow()
 
+    /** A busy operation is in flight (the launch-busy counter is above zero); its own flow. */
+    internal val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading.asStateFlow()
+
     /** Collapsed pebble keys ("vin:section"); its own flow. */
     internal val _collapsedPebbles = MutableStateFlow<Set<String>>(emptySet())
     val collapsedPebbles: StateFlow<Set<String>> = _collapsedPebbles.asStateFlow()
@@ -380,7 +384,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             UiConfig(misc, climate, power, sync, orders)
         },
         _updateProgress,
-    ) { (agg, ex), cfg, up ->
+        _loading,
+    ) { (agg, ex), cfg, up, load ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
@@ -394,6 +399,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             syncError = cfg.sync.status.error, syncWifiOnly = cfg.sync.status.wifiOnly,
             updateTileDismissed = up.tileDismissed, updateChecking = up.checking,
             updateDownloading = up.downloading, updateInstalling = up.installing, updateApkReady = up.apkReady,
+            loading = load,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -411,6 +417,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             updateTileDismissed = _updateProgress.value.tileDismissed, updateChecking = _updateProgress.value.checking,
             updateDownloading = _updateProgress.value.downloading, updateInstalling = _updateProgress.value.installing,
             updateApkReady = _updateProgress.value.apkReady,
+            loading = _loading.value,
             syncUri = _syncStatus.value.uri, lastSyncMs = _syncStatus.value.lastSyncMs,
             syncError = _syncStatus.value.error, syncWifiOnly = _syncStatus.value.wifiOnly,
         ),

@@ -344,10 +344,11 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         "charge" -> {
             val hasBattery by remember(v.vin) { derivedStateOf { state.value.hasBattery(v) } }
             if (hasBattery) {
-                val enabled by remember { derivedStateOf { !state.value.loading } }
+                val loadingNow by vm.loading.collectAsStateWithLifecycle()
+                val enabled = !loadingNow
                 val chargeState = stateSlice(state, v) { s ->
                     listOf(
-                        s.statuses[v.vin], !s.loading,
+                        s.statuses[v.vin],
                         s.hasBattery(v), s.hasFuel(v), s.locations[v.vin],
                         s.isPebbleExpanded(v.vin, "charge"),
                     )
