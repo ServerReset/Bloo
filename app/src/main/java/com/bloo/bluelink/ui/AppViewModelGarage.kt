@@ -188,7 +188,7 @@ suspend fun AppViewModel.loadGarageInner() {
     // Restores the last-selected car (currentIndex is its own flow).
     _currentIndex.value = index
     // Disk write for the whole garage.
-    snapshotStore.saveVehiclesKeepingStatus(vehicles.map { snapshotOf(it, null, _state.value) })
+    snapshotStore.saveVehiclesKeepingStatus(vehicles.map { snapshotOf(it, null, _state.value, location = _locations.value[it.vin]) })
     // One-time: start the Drive auto-sync bootstrap and collector (seedDefaultClimatePresets is folded into the update).
     bootstrapDriveSync()
     // Off the main thread: ShortcutManagerCompat does a synchronous binder round trip per call.

@@ -180,9 +180,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _statuses = MutableStateFlow<Map<String, VehicleStatus>>(emptyMap())
     val statuses: StateFlow<Map<String, VehicleStatus>> = _statuses.asStateFlow()
 
+    /** The car's last-known position per VIN; its own flow for the same reason. */
+    internal val _locations = MutableStateFlow<Map<String, com.bloo.bluelink.data.GeoLocation>>(emptyMap())
+    val locations: StateFlow<Map<String, com.bloo.bluelink.data.GeoLocation>> = _locations.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
-    val state: StateFlow<UiState> = combine(_state, _statuses) { base, st -> base.copy(statuses = st) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.copy(statuses = _statuses.value))
+    val state: StateFlow<UiState> = combine(_state, _statuses, _locations) { base, st, loc ->
+        base.copy(statuses = st, locations = loc)
+    }.stateIn(
+        viewModelScope, SharingStarted.Eagerly,
+        _state.value.copy(statuses = _statuses.value, locations = _locations.value),
+    )
 
     /** Serializes all vehicleStatus calls account-wide; Blue Link rejects overlapping requests with a 502. */
     internal val statusMutex = BlueLinkGate.statusMutex
@@ -267,7 +275,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal fun persistCache() {
         // A cheap map hash first: loadStatus persists after the fetch and again after geocoding the place,
         // and each persist used to re-encode every status to JSON and rewrite the whole DataStore entry.
-        val signature = java.util.Objects.hash(_statuses.value, _state.value.locations, _state.value.placeNames, _lastFetched.value)
+        val signature = java.util.Objects.hash(_statuses.value, _locations.value, _state.value.placeNames, _lastFetched.value)
         if (signature == lastCacheSignature) return
         viewModelScope.launch {
             cacheWrite.withLock {
@@ -321,7 +329,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _state.value.vehicles, changedNow: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val snapshots = vehicles.map { v ->
-            snapshotOf(v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin])
+            snapshotOf(v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin], _locations.value[v.vin])
                 .let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }
         // File I/O: off the main thread, so a swipe is not held up by a save.
@@ -368,7 +376,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // field and `appearance` mirrors it (none touch _state).
 
     // --- Weather ---------------------------------------------------------
-    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope, _deviceLocation, _message)
+    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope, _deviceLocation, _message, _locations)
 
     fun clearWeatherLocation() = weather.clearWeatherLocation()
 

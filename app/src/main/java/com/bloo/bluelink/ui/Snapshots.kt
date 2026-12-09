@@ -5,6 +5,7 @@ package com.bloo.bluelink.ui
  * [VehicleSnapshot] form, kept out of AppViewModel so the mapping is pinnable on the JVM.
  */
 
+import com.bloo.bluelink.data.GeoLocation
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehiclePlatform
 import com.bloo.bluelink.data.VehicleSnapshot
@@ -17,7 +18,7 @@ import com.bloo.bluelink.data.ComfortCaps
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.toGeoLocation
 
-    internal fun snapshotOf(v: Vehicle, status: VehicleStatus?, state: UiState, fetchedAt: Long? = null): VehicleSnapshot {
+    internal fun snapshotOf(v: Vehicle, status: VehicleStatus?, state: UiState, fetchedAt: Long? = null, location: GeoLocation? = null): VehicleSnapshot {
         // Use the effective powertrain (a PHEV reads battery %, not fuel %).
         val hasBattery = state.hasBattery(v)
         // Write the EFFECTIVE (override-applied) generation, so snapshot-only consumers agree with the user's
@@ -36,7 +37,7 @@ import com.bloo.bluelink.data.toGeoLocation
         // `locate()` prefers the GPS carried by a status refresh, but falls back to
         // `repoFor(v).location(v)` (findMyCar) and stores that in `_state.locations` only -- and
         // Canada's repo has no GPS on its status at all, so that fallback is its ONLY source.
-        val fix = status.toGeoLocation() ?: state.locations[v.vin]
+        val fix = status.toGeoLocation() ?: location
         return VehicleSnapshot(
             comfortCaps = comfortCapsOf(state.seatConfigFor(v)).encode(),
             comfortModel = state.comfortModelOf(v.vin)?.encode(),

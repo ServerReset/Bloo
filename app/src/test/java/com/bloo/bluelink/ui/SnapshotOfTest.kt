@@ -31,7 +31,8 @@ class SnapshotOfTest {
     }
 
     private fun snapshot(state: UiState = UiState(), status: VehicleStatus? = null) =
-        snapshotOf(vehicle(), status, state)
+        // The position is a separate flow in the app now; this keeps the test feeding it from the state.
+        snapshotOf(vehicle(), status, state, location = state.locations[vehicle().vin])
 
     // --- effective generation honours the user override ----------------------
 

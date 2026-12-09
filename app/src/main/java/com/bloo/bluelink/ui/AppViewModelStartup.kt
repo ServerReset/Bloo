@@ -41,9 +41,9 @@ internal fun AppViewModel.bootstrapColdStart() {
         if (cached.statuses.isNotEmpty() || cached.locations.isNotEmpty()) {
             _lastFetched.value = cached.fetched + _lastFetched.value
             _statuses.value = cached.statuses + _statuses.value
+            _locations.value = cached.locations + _locations.value
             _state.update {
                 it.copy(
-                    locations = cached.locations + it.locations,
                     placeNames = cached.placeNames + it.placeNames,
                 )
             }
@@ -67,7 +67,8 @@ internal fun AppViewModel.coldStartAutoLogin(
         logStartup("Cold start: DEBUG SAMPLE GARAGE (locked=$sampleLocked), not a real account")
         val sample = DebugSampleGarage.apply(_state.value, sampleLocked, DebugSampleGarage.full(getApplication()))
         _statuses.value = sample.statuses
-        _state.value = sample.copy(statuses = emptyMap())
+        _locations.value = sample.locations
+        _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap())
         return
     }
     if (com.bloo.bluelink.data.BootGate.isLocked(getApplication())) {

@@ -104,7 +104,7 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
     }
     val statusLoc = s.toGeoLocation()
     // findMyCar (rate-limited) only if status carried no GPS; if it then fails but a fix is cached, keep showing that.
-    val hadCached = _state.value.locations[v.vin] != null
+    val hadCached = _locations.value[v.vin] != null
     val loc = statusLoc ?: try {
         repoFor(v).location(v)
     } catch (e: BlueLinkException) {
@@ -112,7 +112,7 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
     }
     when {
         loc != null -> {
-            _state.update { it.copy(locations = it.locations.withCar(v.vin, loc)) }
+            _locations.value = _locations.value.withCar(v.vin, loc)
             applyPlace(v, loc)
             loadCarWeather(v, force = true)
             persistCache()

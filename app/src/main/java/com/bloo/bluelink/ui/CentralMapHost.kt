@@ -31,15 +31,17 @@ import dev.chrisbanes.haze.HazeState
 internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap: CentralMap, frostHaze: HazeState) {
     // Every car with a location is an icon; the open car's place is the centre. Only value-compared derived slices of
     // the app state are read here: a whole-state read recomposed the map on every poll and tick.
+    // From the location flow, not the aggregate: a car moving no longer re-reads all of UiState here.
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
     val pins by remember {
         derivedStateOf(structuralEqualityPolicy()) {
             val s = state.value
-            s.vehicles.mapNotNull { v -> s.locations[v.vin]?.let { CarPin(v.vin, it, v.name, s.imageUrls[v.vin]) } }
+            s.vehicles.mapNotNull { v -> locationsNow[v.vin]?.let { CarPin(v.vin, it, v.name, s.imageUrls[v.vin]) } }
         }
     }
     // Handed to the map only when the pins really change.
     LaunchedEffect(Unit) { snapshotFlow { pins }.collect { centralMap.cars = it } }
-    val locations by remember { derivedStateOf(structuralEqualityPolicy()) { state.value.locations } }
+    val locations = locationsNow
     LaunchedEffect(centralMap.vin) { vm.setMapExpanded(centralMap.vin != null) }
     // A car switched to while open: its page scrolls behind the map so the close lands on the same spot.
     LaunchedEffect(centralMap.vin, centralMap.currentVin) {

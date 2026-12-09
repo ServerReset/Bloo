@@ -17,6 +17,8 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import com.bloo.bluelink.data.GeoLocation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,6 +34,8 @@ internal class WeatherController(
     private val deviceLocation: kotlinx.coroutines.flow.StateFlow<com.bloo.bluelink.data.GeoLocation?>,
     /** The toast line, split out of UiState (see AppViewModel.message). */
     private val message: MutableStateFlow<UiMessage?>,
+    /** Per-VIN car positions, split out of UiState (see AppViewModel.locations). */
+    private val locations: StateFlow<Map<String, GeoLocation>>,
 ) {
     /**
      * Clears the "home" weather location (lat/lon/label) and any fetched reading so the pebble
@@ -104,7 +108,7 @@ internal class WeatherController(
 
     /** Fetch weather at a car's last-known location, if any. */
     fun loadCarWeather(v: Vehicle, force: Boolean = false) = scope.launch {
-        val loc = state.value.locations[v.vin] ?: return@launch
+        val loc = locations.value[v.vin] ?: return@launch
         val cached = state.value.carWeather[v.vin]
         // Same guard as loadHomeWeather above.
         if (isFresh(cached?.fetchedAt, force)) return@launch
