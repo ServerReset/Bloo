@@ -16,7 +16,7 @@ private val REDUCE_EFFECTS = booleanPreferencesKey(PrefKeys.WATCH_REDUCE_EFFECTS
 private val AUTOLOCK = booleanPreferencesKey(PrefKeys.WATCH_AUTOLOCK)
 
 /** The watch's stored settings, or null while nothing has ever been stored (the watch then offers its own). */
-suspend fun SettingsStore.watchLook(): WatchLookPrefs? = watchLook(context.settingsDataStore.data.first())
+suspend fun SettingsStore.watchLook(): WatchLookPrefs? = watchLook(SettingsSnapshot.read(context))
 
 /** [watchLook] against a snapshot the caller already read, so a bulk push reads DataStore once. */
 fun SettingsStore.watchLook(p: Preferences): WatchLookPrefs? {

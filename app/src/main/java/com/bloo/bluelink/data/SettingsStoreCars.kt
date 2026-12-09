@@ -9,7 +9,7 @@ import com.bloo.bluelink.suspendRunCatching
 
 // --- Per-car identity, layout, AutoLock, climate, palettes, chargers and weather --
 
-suspend fun SettingsStore.licensePlate(vin: String): String = licensePlate(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.licensePlate(vin: String): String = licensePlate(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.licensePlate(vin: String, p: Preferences): String =
 
@@ -22,7 +22,7 @@ suspend fun SettingsStore.setLicensePlate(vin: String, value: String) {
     }
 }
 
-suspend fun SettingsStore.lastServiceMiles(vin: String): Int? = lastServiceMiles(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.lastServiceMiles(vin: String): Int? = lastServiceMiles(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.lastServiceMiles(vin: String, p: Preferences): Int? = p[stringPreferencesKey("svc_last_$vin")]?.toIntOrNull()
 
@@ -30,7 +30,7 @@ suspend fun SettingsStore.setLastServiceMiles(vin: String, value: Int?) {
     editTracked { it.putOrRemove(stringPreferencesKey("svc_last_$vin"), value) }
 }
 
-suspend fun SettingsStore.serviceIntervalMiles(vin: String): Int? = serviceIntervalMiles(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.serviceIntervalMiles(vin: String): Int? = serviceIntervalMiles(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.serviceIntervalMiles(vin: String, p: Preferences): Int? = p[stringPreferencesKey("svc_interval_$vin")]?.toIntOrNull()
 
@@ -38,7 +38,7 @@ suspend fun SettingsStore.setServiceIntervalMiles(vin: String, value: Int?) {
     editTracked { it.putOrRemove(stringPreferencesKey("svc_interval_$vin"), value) }
 }
 
-suspend fun SettingsStore.lastVehicleVin(): String? = lastVehicleVin(context.settingsDataStore.data.first())
+suspend fun SettingsStore.lastVehicleVin(): String? = lastVehicleVin(SettingsSnapshot.read(context))
 
 fun SettingsStore.lastVehicleVin(p: Preferences): String? = p[SettingsStore.Keys.LAST_VIN]
 
@@ -47,7 +47,7 @@ suspend fun SettingsStore.setLastVehicleVin(vin: String) {
 }
 
 /** User-defined display order of vehicles (by VIN). */
-suspend fun SettingsStore.vehicleOrder(): List<String> = vehicleOrder(context.settingsDataStore.data.first())
+suspend fun SettingsStore.vehicleOrder(): List<String> = vehicleOrder(SettingsSnapshot.read(context))
 
 fun SettingsStore.vehicleOrder(p: Preferences): List<String> =
 
@@ -62,7 +62,7 @@ suspend fun SettingsStore.setVehicleOrder(order: List<String>) {
  * file and would otherwise sit on the cold-start path; later reads come from memory.
  */
 suspend fun SettingsStore.warmUp() {
-    suspendRunCatching { context.settingsDataStore.data.first() }
+    suspendRunCatching { SettingsSnapshot.read(context) }
 }
 
 /**
@@ -71,13 +71,13 @@ suspend fun SettingsStore.warmUp() {
  */
 suspend fun SettingsStore.snapshot(): Preferences {
     StartupTrace.markIfStarting(StartupLabels.SETTINGS_SNAPSHOT_BEGIN)
-    val prefs = context.settingsDataStore.data.first()
+    val prefs = SettingsSnapshot.read(context)
     StartupTrace.markIfStarting(StartupLabels.SETTINGS_SNAPSHOT_DONE)
     return prefs
 }
 
 /** Optional user-set photo URL per vehicle (empty = use the default gradient). */
-suspend fun SettingsStore.imageUrl(vin: String): String? = imageUrl(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.imageUrl(vin: String): String? = imageUrl(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.imageUrl(vin: String, p: Preferences): String? =
 
@@ -115,7 +115,7 @@ suspend fun SettingsStore.setAutoPictureDone(vin: String) {
  */
 suspend fun SettingsStore.seatConfig(vin: String): SeatConfig =
 
-    seatConfig(vin, context.settingsDataStore.data.first())
+    seatConfig(vin, SettingsSnapshot.read(context))
 
 /** Takes a Preferences: thirteen keys per car would otherwise be thirteen DataStore round trips. */
 fun SettingsStore.seatConfig(vin: String, p: Preferences): SeatConfig {
@@ -166,7 +166,7 @@ suspend fun SettingsStore.setCarsConfigured(vins: List<String>) {
  */
 suspend fun SettingsStore.sectionOrder(vin: String): List<String> =
 
-    sectionOrder(vin, context.settingsDataStore.data.first())
+    sectionOrder(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.sectionOrder(vin: String, p: Preferences): List<String> {
     val saved = p[stringPreferencesKey("sections_$vin")]
@@ -197,7 +197,7 @@ private fun SettingsStore.csv(p: androidx.datastore.preferences.core.Preferences
 
     p[stringPreferencesKey(key)]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
-suspend fun SettingsStore.collapsedSections(vin: String): Set<String> = collapsedSections(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.collapsedSections(vin: String): Set<String> = collapsedSections(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.collapsedSections(vin: String, p: Preferences): Set<String> =
 
@@ -218,7 +218,7 @@ suspend fun SettingsStore.setSectionCollapsed(vin: String, section: String, coll
  * here or on another device, has a stored value that wins.
  */
 suspend fun SettingsStore.aiEnabled(): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey(PrefKeys.AI_ENABLED)] ?: true
+    SettingsSnapshot.read(context)[booleanPreferencesKey(PrefKeys.AI_ENABLED)] ?: true
 
 suspend fun SettingsStore.setAiEnabled(value: Boolean) {
     editTracked { it[booleanPreferencesKey(PrefKeys.AI_ENABLED)] = value }
@@ -226,7 +226,7 @@ suspend fun SettingsStore.setAiEnabled(value: Boolean) {
 
 /** Whether to summarize each car automatically when the app opens or refreshes. Off until chosen. */
 suspend fun SettingsStore.aiAutoSummarize(): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey(PrefKeys.AI_AUTO_SUMMARIZE)] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey(PrefKeys.AI_AUTO_SUMMARIZE)] ?: false
 
 suspend fun SettingsStore.setAiAutoSummarize(value: Boolean) {
     editTracked { it[booleanPreferencesKey(PrefKeys.AI_AUTO_SUMMARIZE)] = value }
@@ -234,7 +234,7 @@ suspend fun SettingsStore.setAiAutoSummarize(value: Boolean) {
 
 /** The single pebble pinned to the hotspot's secondary slot for [vin], or null if none
  *  selected. The primary slot ("controls") is hardcoded and never persisted here. */
-suspend fun SettingsStore.hotspots(vin: String): String? = hotspots(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.hotspots(vin: String): String? = hotspots(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.hotspots(vin: String, p: Preferences): String? {
     return p[stringPreferencesKey("hotspots_$vin")]?.takeIf { it.isNotBlank() }
@@ -248,7 +248,7 @@ suspend fun SettingsStore.setHotspots(vin: String, section: String?) {
 }
 
 /** The user's hybrid/PHEV answer (the API only knows EV vs. gas); null = not confirmed, use the API guess. */
-suspend fun SettingsStore.powertrain(vin: String): Powertrain? = powertrain(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.powertrain(vin: String): Powertrain? = powertrain(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.powertrain(vin: String, p: Preferences): Powertrain? =
 
@@ -317,7 +317,7 @@ fun SettingsStore.climateModel(vin: String, p: Preferences): ClimateModel? =
 
 /** What smart climate has learned for a car, as stored right now. */
 suspend fun SettingsStore.climateModelNow(vin: String): ClimateModel? =
-    climateModel(vin, context.settingsDataStore.data.first())
+    climateModel(vin, SettingsSnapshot.read(context))
 
 /** What smart comfort has learned for a car, kept with the synced settings. Null until it has learned anything. */
 fun SettingsStore.comfortModel(key: String, p: Preferences): ComfortModel? =
@@ -327,7 +327,7 @@ fun SettingsStore.comfortModel(key: String, p: Preferences): ComfortModel? =
 
 /** What smart comfort has learned for a car, as stored right now. */
 suspend fun SettingsStore.comfortModelNow(key: String): ComfortModel? =
-    comfortModel(key, context.settingsDataStore.data.first())
+    comfortModel(key, SettingsSnapshot.read(context))
 
 /** Learns the person's own comfort settings for a car on a kind of day, writes the result, and returns it. */
 suspend fun SettingsStore.learnComfort(key: String, mode: SmartClimateMode, levels: IntArray): ComfortModel {

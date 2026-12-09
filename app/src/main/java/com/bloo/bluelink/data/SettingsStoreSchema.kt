@@ -11,7 +11,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
  */
 suspend fun SettingsStore.migrateSchema() {
     val versionKey = intPreferencesKey(PrefKeys.SETTINGS_SCHEMA)
-    context.settingsDataStore.edit { prefs ->
+    editRaw { prefs ->
         prefs.asMap().keys.filter { SyncSchema.isDeprecated(it.name) }.forEach { prefs.remove(it) }
         if (prefs[versionKey] != SyncSchema.VERSION) prefs[versionKey] = SyncSchema.VERSION
     }

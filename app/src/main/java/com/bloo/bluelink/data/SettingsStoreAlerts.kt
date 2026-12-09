@@ -31,7 +31,7 @@ internal fun SettingsStore.decodeNotificationPrefs(p: Preferences): SettingsStor
  * to schedule a check at all.
  */
 suspend fun SettingsStore.notificationPrefs(): SettingsStore.NotificationPrefs =
-    decodeNotificationPrefs(context.settingsDataStore.data.first())
+    decodeNotificationPrefs(SettingsSnapshot.read(context))
 
 // One setter per SettingsStore.NotificationPrefs field: the switches are stored as booleans, the minute thresholds as text.
 private suspend fun SettingsStore.putSwitch(key: String, v: Boolean) { editTracked { it[booleanPreferencesKey(key)] = v } }
@@ -57,7 +57,7 @@ suspend fun SettingsStore.setNotifyTirePressure(v: Boolean) = putSwitch(AlertKey
 // running), it stamps "door_since_$vin"/"engine_since_$vin" with the current time via the setters
 // below.
 suspend fun SettingsStore.doorOpenSince(vin: String): Long? =
-    context.settingsDataStore.data.first()[stringPreferencesKey("door_since_$vin")]?.toLongOrNull()
+    SettingsSnapshot.read(context)[stringPreferencesKey("door_since_$vin")]?.toLongOrNull()
 
 suspend fun SettingsStore.setDoorOpenSince(vin: String, value: Long?) {
     val k = stringPreferencesKey("door_since_$vin")
@@ -69,7 +69,7 @@ suspend fun SettingsStore.setDoorOpenSince(vin: String, value: Long?) {
  * range -- null until it has been dragged at least once.
  */
 suspend fun SettingsStore.searchBubblePosition(): Pair<Float, Float>? {
-    val prefs = context.settingsDataStore.data.first()
+    val prefs = SettingsSnapshot.read(context)
     val x = prefs[SettingsStore.Keys.SEARCH_BUBBLE_X]?.toFloatOrNull() ?: return null
     val y = prefs[SettingsStore.Keys.SEARCH_BUBBLE_Y]?.toFloatOrNull() ?: return null
     return x to y
@@ -87,7 +87,7 @@ suspend fun SettingsStore.setSearchBubblePosition(xFrac: Float, yFrac: Float) {
 }
 
 suspend fun SettingsStore.engineOnSince(vin: String): Long? =
-    context.settingsDataStore.data.first()[stringPreferencesKey("engine_since_$vin")]?.toLongOrNull()
+    SettingsSnapshot.read(context)[stringPreferencesKey("engine_since_$vin")]?.toLongOrNull()
 
 suspend fun SettingsStore.setEngineOnSince(vin: String, value: Long?) {
     val k = stringPreferencesKey("engine_since_$vin")
@@ -95,7 +95,7 @@ suspend fun SettingsStore.setEngineOnSince(vin: String, value: Long?) {
 }
 
 suspend fun SettingsStore.unlockedSince(vin: String): Long? =
-    context.settingsDataStore.data.first()[stringPreferencesKey("unlocked_since_$vin")]?.toLongOrNull()
+    SettingsSnapshot.read(context)[stringPreferencesKey("unlocked_since_$vin")]?.toLongOrNull()
 
 suspend fun SettingsStore.setUnlockedSince(vin: String, value: Long?) {
     val k = stringPreferencesKey("unlocked_since_$vin")
@@ -109,7 +109,7 @@ suspend fun SettingsStore.setUnlockedSince(vin: String, value: Long?) {
  * don't notify twice for the same continuous door-open/engine-running spell.
  */
 suspend fun SettingsStore.alertFired(key: String): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey("alert_$key")] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey("alert_$key")] ?: false
 
 suspend fun SettingsStore.setAlertFired(key: String, value: Boolean) {
     val k = booleanPreferencesKey("alert_$key")
@@ -118,7 +118,7 @@ suspend fun SettingsStore.setAlertFired(key: String, value: Boolean) {
 
 /** Whether [vin]'s live charging bar was swiped away this session; a dismissed Live Update must not be reposted. */
 suspend fun SettingsStore.liveChargeDismissed(vin: String): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey("live_dismissed_$vin")] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey("live_dismissed_$vin")] ?: false
 
 suspend fun SettingsStore.setLiveChargeDismissed(vin: String, value: Boolean) {
     val k = booleanPreferencesKey("live_dismissed_$vin")
@@ -127,7 +127,7 @@ suspend fun SettingsStore.setLiveChargeDismissed(vin: String, value: Boolean) {
 
 /** Track the previous engine state per VIN to detect "started" transitions. */
 suspend fun SettingsStore.engineStartNotificationSent(vin: String): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey("notif_start_sent_$vin")] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey("notif_start_sent_$vin")] ?: false
 
 suspend fun SettingsStore.setEngineStartNotificationSent(vin: String, value: Boolean) {
     val k = booleanPreferencesKey("notif_start_sent_$vin")
@@ -136,7 +136,7 @@ suspend fun SettingsStore.setEngineStartNotificationSent(vin: String, value: Boo
 
 /** Track the previous charging state per VIN to detect "complete" transitions. */
 suspend fun SettingsStore.chargeCompleteNotificationSent(vin: String): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey("notif_complete_sent_$vin")] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey("notif_complete_sent_$vin")] ?: false
 
 suspend fun SettingsStore.setChargeCompleteNotificationSent(vin: String, value: Boolean) {
     val k = booleanPreferencesKey("notif_complete_sent_$vin")
@@ -178,27 +178,27 @@ suspend fun SettingsStore.setDistanceUnit(value: String) {
  * elsewhere.
  */
 suspend fun SettingsStore.metricDistance(): Boolean {
-    val p = context.settingsDataStore.data.first()
+    val p = SettingsSnapshot.read(context)
     // Overrides only count in Advanced mode (see the Appearance decode).
     val override = p[SettingsStore.Keys.DISTANCE_UNIT].takeIf { p[SettingsStore.Keys.SETTINGS_MODE] == "advanced" }
     return resolveMetricDistance(p[SettingsStore.Keys.UNIT_SYSTEM], override)
 }
 
 /** Settings view mode: "simple" or "advanced". */
-suspend fun SettingsStore.settingsMode(): String = settingsMode(context.settingsDataStore.data.first())
+suspend fun SettingsStore.settingsMode(): String = settingsMode(SettingsSnapshot.read(context))
 
 fun SettingsStore.settingsMode(p: Preferences): String = p[SettingsStore.Keys.SETTINGS_MODE] ?: "simple"
 
 /** The unit system ("imperial" default, or "metric"), as a one-shot read for non-Compose callers. */
 suspend fun SettingsStore.unitSystem(): String =
-    context.settingsDataStore.data.first()[SettingsStore.Keys.UNIT_SYSTEM] ?: "imperial"
+    SettingsSnapshot.read(context)[SettingsStore.Keys.UNIT_SYSTEM] ?: "imperial"
 
 suspend fun SettingsStore.setSettingsMode(value: String) {
     editTracked { it[SettingsStore.Keys.SETTINGS_MODE] = value }
 }
 
 /** Per-VIN default climate preset ID for the one-tap Start button. */
-suspend fun SettingsStore.defaultClimatePreset(vin: String): String? = defaultClimatePreset(vin, context.settingsDataStore.data.first())
+suspend fun SettingsStore.defaultClimatePreset(vin: String): String? = defaultClimatePreset(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.defaultClimatePreset(vin: String, p: Preferences): String? =
     p[stringPreferencesKey(SettingsStore.Keys.DEFAULT_CLIMATE_PRESET_PREFIX + vin)]?.takeIf { it.isNotBlank() }

@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.first
 
 suspend fun SettingsStore.autoLockConfig(vin: String): AutoLockConfig =
 
-    autoLockConfig(vin, context.settingsDataStore.data.first())
+    autoLockConfig(vin, SettingsSnapshot.read(context))
 
 /** [Preferences]-taking overload: the Bluetooth receiver checks every registered VIN per event, from one snapshot. */
 fun SettingsStore.autoLockConfig(vin: String, p: Preferences): AutoLockConfig {
@@ -68,7 +68,7 @@ suspend fun SettingsStore.setAutoLockConfig(vin: String, config: AutoLockConfig)
 /** Every VIN that has had AutoLock enabled, for [AutoLockBluetoothReceiver] to match a device against. */
 suspend fun SettingsStore.autoLockConfiguredVins(): List<String> =
 
-    autoLockConfiguredVins(context.settingsDataStore.data.first())
+    autoLockConfiguredVins(SettingsSnapshot.read(context))
 
 fun SettingsStore.autoLockConfiguredVins(p: Preferences): List<String> =
 
@@ -88,6 +88,6 @@ suspend fun SettingsStore.clearAllAutoLockConfigs() {
 
 /** One DataStore read for every registered car's [AutoLockConfig], as the Bluetooth receiver needs. */
 suspend fun SettingsStore.allAutoLockConfigs(): Map<String, AutoLockConfig> {
-    val p = context.settingsDataStore.data.first()
+    val p = SettingsSnapshot.read(context)
     return autoLockConfiguredVins(p).associateWith { autoLockConfig(it, p) }
 }

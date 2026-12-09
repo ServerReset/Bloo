@@ -25,7 +25,7 @@ internal suspend fun SettingsStore.editTracked(
     touchedKeys: Set<String>? = null,
     mutate: (androidx.datastore.preferences.core.MutablePreferences) -> Unit,
 ) {
-    context.settingsDataStore.edit { prefs ->
+    editRaw { prefs ->
         val touched: MutableSet<String>
         if (touchedKeys != null) {
             mutate(prefs)
@@ -65,7 +65,7 @@ internal fun Preferences.dirtyKeySet(): Set<String> =
     this[stringPreferencesKey(PrefKeys.SYNC_DIRTY_KEYS)]?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 
 internal suspend fun SettingsStore.dirtyKeys(): Set<String> =
-    context.settingsDataStore.data.first().dirtyKeySet()
+    SettingsSnapshot.read(context).dirtyKeySet()
 
 /**
  * Reactive view of the dirty set - emits whenever a tracked setting changes (every
@@ -83,7 +83,7 @@ val SettingsStore.dirtyKeysFlow: Flow<Set<String>> get() = context.settingsDataS
 
 /** Clears [keys] from the dirty set in one edit, leaving keys dirtied after the upload's snapshot. */
 internal suspend fun SettingsStore.clearDirtyKeys(keys: Set<String>) {
-    context.settingsDataStore.edit { prefs ->
+    editRaw { prefs ->
         val dirtyKey = stringPreferencesKey(PrefKeys.SYNC_DIRTY_KEYS)
         val remaining = prefs.dirtyKeySet() - keys
         if (remaining.isEmpty()) prefs.remove(dirtyKey) else prefs[dirtyKey] = remaining.joinToString(",")

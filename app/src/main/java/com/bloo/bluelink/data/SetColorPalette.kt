@@ -26,7 +26,7 @@ internal fun <T> SettingsStore.decodeJsonOr(json: Json, serializer: Deserializat
 
 /** Last-used climate settings for a car, restored when the pebble reopens. */
 suspend fun SettingsStore.savedClimate(vin: String): ClimateRequest? {
-    val raw = context.settingsDataStore.data.first()[stringPreferencesKey("climate_$vin")] ?: return null
+    val raw = SettingsSnapshot.read(context)[stringPreferencesKey("climate_$vin")] ?: return null
     return suspendRunCatching { climateJson.decodeFromString(ClimateRequest.serializer(), raw) }.getOrNull()
 }
 
@@ -39,7 +39,7 @@ suspend fun SettingsStore.saveClimate(vin: String, req: ClimateRequest) {
 /** User-named climate presets for a car. */
 suspend fun SettingsStore.climatePresets(vin: String): List<ClimatePreset> =
 
-    climatePresets(vin, context.settingsDataStore.data.first())
+    climatePresets(vin, SettingsSnapshot.read(context))
 
 fun SettingsStore.climatePresets(vin: String, p: Preferences): List<ClimatePreset> {
     val raw = p[stringPreferencesKey("climate_presets_$vin")] ?: return emptyList()
@@ -71,7 +71,7 @@ suspend fun SettingsStore.setClimatePresets(vin: String, presets: List<ClimatePr
 }
 
 private suspend fun SettingsStore.readCustomPalettes(): List<CustomPaletteData> {
-    val raw = context.settingsDataStore.data.first()[SettingsStore.Keys.CUSTOM_PALETTES] ?: return emptyList()
+    val raw = SettingsSnapshot.read(context)[SettingsStore.Keys.CUSTOM_PALETTES] ?: return emptyList()
     return decodeJsonOr(paletteJson, paletteListSerializer, raw, emptyList())
 }
 
