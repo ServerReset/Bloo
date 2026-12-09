@@ -80,7 +80,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // garage start building on the first unlocked frame.
     SideEffect { if (!locked) unlockedThisSession = true }
     val loading by remember { derivedStateOf { state.loading } }
-    val refreshing by remember { derivedStateOf { state.refreshing } }
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val message by remember { derivedStateOf { state.message } }
     val messageType by remember { derivedStateOf { state.messageType } }
     val addingAccount by remember { derivedStateOf { state.addingAccount } }

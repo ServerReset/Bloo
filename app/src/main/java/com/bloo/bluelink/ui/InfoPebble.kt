@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -70,6 +71,7 @@ import com.bloo.uicommon.rememberRelativeTime
 @Composable
 internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
     val context = LocalContext.current
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current
     val metric = appearance.metricDistance
     val location = state.locations[v.vin]
@@ -87,7 +89,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
     Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
-        PebbleStatusGate(status, state.refreshing) { status ->
+        PebbleStatusGate(status, refreshing) { status ->
             val hasBattery = state.hasBattery(v)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
             val attention = buildList {

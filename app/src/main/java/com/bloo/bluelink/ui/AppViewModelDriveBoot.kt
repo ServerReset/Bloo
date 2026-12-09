@@ -79,7 +79,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
     viewModelScope.launch {
         // True only for the launch-time bootstrap pass; a real refresh later still syncs immediately.
         var firstPass = true
-        _state.map { it.refreshing }.distinctUntilChanged().collect { wasRefreshing ->
+        refreshing.collect { wasRefreshing ->
             // The single sync path, so an imported remote is folded into UiState (refreshLocalCarConfig), as in setSyncUri/syncNow.
             if (!wasRefreshing) {
                 if (firstPass) {
@@ -117,7 +117,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         appForeground.collectLatest { foreground ->
             if (!foreground) return@collectLatest
             while (true) {
-                if (_state.value.syncUri != null && !_state.value.refreshing &&
+                if (_state.value.syncUri != null && !refreshing.value &&
                     runCatching { settingsStore.syncFileChangedRemotely() }.getOrDefault(false)
                 ) {
                     runDriveSyncNow()

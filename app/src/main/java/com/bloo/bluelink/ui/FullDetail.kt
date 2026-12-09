@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -83,7 +84,7 @@ internal fun ExpandedCar(
             }
         }
     }
-    val refreshing by remember { derivedStateOf { state.value.refreshing } }
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val hotDrag = remember { HotSeatDrag() }
     // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
     // is what the badge's tap-to-scroll-to-top needs.

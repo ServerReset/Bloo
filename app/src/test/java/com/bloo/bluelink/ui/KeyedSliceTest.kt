@@ -20,10 +20,10 @@ class KeyedSliceTest {
 
     @Test
     fun `equal keys compare equal even when the rest of the state differs`() {
-        val a = UiState(refreshing = false, loading = false)
-        val b = a.copy(refreshing = true, loading = true, aiBusy = setOf("OTHER"))
+        val a = UiState(loading = false)
+        val b = a.copy(loading = true, aiBusy = setOf("OTHER"))
         // Keyed on a field both share: the slices must compare equal even though the
-        // two states differ in refreshing/loading/aiBusy.
+        // two states differ in loading/aiBusy.
         val key = { s: UiState -> listOf(s.screen) }
 
         assertEquals(KeyedSlice(a, key(a)), KeyedSlice(b, key(b)))

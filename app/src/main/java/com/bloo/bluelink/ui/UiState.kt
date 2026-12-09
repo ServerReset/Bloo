@@ -48,7 +48,6 @@ data class UiState(
      */
     val locked: Boolean = false,
     val loading: Boolean = false,
-    val refreshing: Boolean = false,
     val vehicles: List<Vehicle> = emptyList(),
     // currentIndex is deliberately NOT here; see AppViewModel.currentIndex.
     val statuses: Map<String, VehicleStatus> = emptyMap(),

@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 /** Charge/fuel pebbles: ChargePebble, FuelPebble, chargerLabel, fmtMinutes, degLabel. */
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.LocalGasStation
@@ -127,6 +128,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
 /** The energy pebble for a gas/hybrid car: fuel and range, no charge UI. Uses the "charge" slot so order/collapse carry over. */
 @Composable
 internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val metric = LocalAppearance.current.metricDistance
     val fuelPct = status?.fuelLevel
     val range = status?.dte?.value?.toInt()
@@ -138,7 +140,7 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     }
     Pebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, vm, modifier, summary = summary) {
         // The two StatusRows carry the detail; no hero repeating the summary.
-        PebbleStatusGate(status, state.refreshing) { status ->
+        PebbleStatusGate(status, refreshing) { status ->
             fuelPct?.let { StatusRow("Fuel level", "$it%") }
             range?.let { StatusRow("Range (distance to empty)", formatDistance(it, metric)) }
             if (fuelPct == null && range == null) SecondaryText("No fuel data reported.")

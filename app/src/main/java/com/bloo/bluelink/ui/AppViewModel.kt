@@ -141,6 +141,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _deviceLocation = MutableStateFlow<com.bloo.bluelink.data.GeoLocation?>(null)
     val deviceLocation: StateFlow<com.bloo.bluelink.data.GeoLocation?> = _deviceLocation.asStateFlow()
 
+    /** A status fetch that surfaces errors is in flight (drives the spinner); its own flow for the same reason. */
+    internal val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
     /** True while the Activity is on screen; the live Drive-sync poll only runs then. Set from MainActivity. */
     internal val appForeground = MutableStateFlow(false)
 

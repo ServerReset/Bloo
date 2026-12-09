@@ -117,7 +117,6 @@ internal object DebugSampleGarage {
             lastFetched = mapOf(car.vin to System.currentTimeMillis()),
             locked = locked,
             loading = false,
-            refreshing = false,
             garageLoadError = null,
         )
     }
@@ -145,7 +144,6 @@ internal object DebugSampleGarage {
             lastFetched = mapOf(car.vin to now, second.vin to now),
             locked = locked,
             loading = false,
-            refreshing = false,
             garageLoadError = null,
         )
     }

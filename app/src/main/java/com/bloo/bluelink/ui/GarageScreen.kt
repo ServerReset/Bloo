@@ -38,7 +38,7 @@ internal fun GarageScreen(
     TrackRecompositions("GarageScreen")
     // DERIVED reads, not body reads of `state.value`.
     val vehicles by remember { derivedStateOf { state.value.vehicles } }
-    val refreshing by remember { derivedStateOf { state.value.refreshing } }
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val showSettingsHint by remember { derivedStateOf { state.value.showSettingsHint } }
 
     // Read here (above the pages) as a State, only through the derived vehicle, so a same-car settle does not recompose.
