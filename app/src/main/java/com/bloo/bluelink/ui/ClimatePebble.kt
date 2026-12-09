@@ -52,6 +52,8 @@ internal fun ClimatePebble(
     modifier: Modifier,
 ) {
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    // Weather from its own flow: this pebble reads it in three places and re-read the aggregate each time.
+    val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
     val pending = pendingNow.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
     // Seats show only where the car has them, and not on a Gen 5 EV that never reports them. Shared by the controls and the preset editor.
@@ -88,7 +90,7 @@ internal fun ClimatePebble(
         if (pending) return@start
         form.tempF = target; form.defrost = false; activePresetId = null
         // The seats, wheel and defrost follow the weather where the car is, for what this car has and what the person has taught it.
-        val w = state.carWeather[v.vin] ?: state.homeWeather
+        val w = weatherNow.car[v.vin] ?: weatherNow.home
         val comfort = w?.let { smartComfort(it, comfortCapsOf(state.seatConfigFor(v)), state.comfortModelOf(v.vin)) }
         if (w != null && comfort != null) {
             SmartComfortLearning.noteSmart(v.vin, comfort, smartClimateMode(cToF(w.feelsLikeC).roundToInt()))
@@ -125,7 +127,7 @@ internal fun ClimatePebble(
     // The car rejects remote climate while running (moving or engine on), so the control goes read-only, showing the car's
     // current settings if climate is on.
     val running = state.isRunning(v)
-    val weather = state.carWeather[v.vin] ?: state.homeWeather
+    val weather = weatherNow.car[v.vin] ?: weatherNow.home
     val climateContext = LocalContext.current
     // What smart climate would set now (weather plus this person's past choices), remembered on its inputs: computed in
     // the body it read disk and re-planned on every slider tick.
@@ -183,8 +185,8 @@ internal fun ClimatePebble(
     }
     // Smart climate needs the parked car's weather, so load it here (without it, the button fetches on press).
     LaunchedEffect(v.vin, state.locations[v.vin]) {
-        if (state.carWeather[v.vin] == null) vm.loadCarWeather(v)
-        if (state.homeWeather == null) vm.loadHomeWeather()
+        if (weatherNow.car[v.vin] == null) vm.loadCarWeather(v)
+        if (weatherNow.home == null) vm.loadHomeWeather()
     }
 
     Pebble(

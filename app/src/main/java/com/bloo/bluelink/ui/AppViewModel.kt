@@ -201,6 +201,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _placeNames = MutableStateFlow<Map<String, String>>(emptyMap())
     val placeNames: StateFlow<Map<String, String>> = _placeNames.asStateFlow()
 
+    /** Home, per-car and phone weather; declared before [state] because its initial value reads them. */
+    internal val _weather = MutableStateFlow(WeatherSlices())
+    internal val weatherSlices: StateFlow<WeatherSlices> = _weather.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         // Six flows is past the typed combine overloads, so the first five are combined and the
@@ -209,11 +213,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
         },
         _placeNames,
-    ) { agg, names -> agg.copy(placeNames = names) }.stateIn(
+        _weather,
+    ) { agg, names, wx ->
+        agg.copy(placeNames = names, homeWeather = wx.home, carWeather = wx.car, phoneWeather = wx.phone)
+    }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
         _state.value.copy(
             statuses = _statuses.value, locations = _locations.value,
             imageUrls = _imageUrls.value, vehicles = _vehicles.value, placeNames = _placeNames.value,
+            homeWeather = _weather.value.home, carWeather = _weather.value.car, phoneWeather = _weather.value.phone,
         ),
     )
 
@@ -401,7 +409,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // field and `appearance` mirrors it (none touch _state).
 
     // --- Weather ---------------------------------------------------------
-    internal val weather = WeatherController(getApplication(), settingsStore, _state, viewModelScope, _deviceLocation, _message, _locations)
+    internal val weather = WeatherController(getApplication(), settingsStore, _state, _weather, viewModelScope, _deviceLocation, _message, _locations)
 
     fun clearWeatherLocation() = weather.clearWeatherLocation()
 
