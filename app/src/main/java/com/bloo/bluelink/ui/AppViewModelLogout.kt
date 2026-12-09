@@ -55,7 +55,7 @@ fun AppViewModel.logout(brand: Brand) {
                 aiAutoSummarize = keep.aiAutoSummarize, aiAvailability = keep.aiAvailability,
                 shizukuAvailable = keep.shizukuAvailable, settingsMode = keep.settingsMode, syncUri = keep.syncUri,
                 lastSyncMs = keep.lastSyncMs, syncWifiOnly = keep.syncWifiOnly, syncError = keep.syncError,
-                syncDevices = keep.syncDevices, syncPrimaryId = keep.syncPrimaryId, thisDeviceId = keep.thisDeviceId,
+                syncPrimaryId = keep.syncPrimaryId, thisDeviceId = keep.thisDeviceId,
                 syncDeviceName = keep.syncDeviceName,
             )
             // The slices that live outside UiState are account state too: clearing only the

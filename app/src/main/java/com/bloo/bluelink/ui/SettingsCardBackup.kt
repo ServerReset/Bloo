@@ -72,7 +72,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
             onOpenFromDrive = { showDriveDialog = false; openLauncher.launch(arrayOf("application/json")) },
             // Already syncing, or aware of another device: a new file here would split the fleet
             // across two, so the dialog warns and steers to joining the existing one.
-            hasExistingSync = configured || state.syncDevices.size > 1,
+            hasExistingSync = configured || vm.syncDevices.value.size > 1,
         )
     }
 

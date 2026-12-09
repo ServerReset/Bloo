@@ -26,6 +26,7 @@ import com.bloo.bluelink.data.ClimateSync
 import com.bloo.bluelink.data.ComfortModel
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SeatConfig
+import com.bloo.bluelink.data.SyncMerge
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.setSettingsMode
@@ -79,6 +80,15 @@ data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
 data class LearnedModels(
     val climate: Map<String, ClimateModel> = emptyMap(),
     val comfort: Map<String, ComfortModel> = emptyMap(),
+)
+
+/** The aggregate's slower-moving config slices, grouped so one combine can carry them all. */
+private data class UiConfig(
+    val learned: LearnedModels,
+    val presets: Map<String, List<ClimatePreset>>,
+    val defaultPresets: Map<String, String>,
+    val powertrains: Map<String, Powertrain>,
+    val syncDevices: List<SyncMerge.SyncDevice>,
 )
 
 /** The aggregate's non-base slices, grouped so one combine can carry them all. */
@@ -261,6 +271,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _powertrains = MutableStateFlow<Map<String, Powertrain>>(emptyMap())
     val powertrains: StateFlow<Map<String, Powertrain>> = _powertrains.asStateFlow()
 
+    /** The Drive-sync device registry, as the UI shows it; its own flow. */
+    internal val _syncDevices = MutableStateFlow<List<SyncMerge.SyncDevice>>(emptyList())
+    val syncDevices: StateFlow<List<SyncMerge.SyncDevice>> = _syncDevices.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         // Two holders because the typed combine overloads stop at five flows: the base slices,
@@ -273,16 +287,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 UiExtras(names, wx, up, collapsed, history)
             },
         ) { agg, ex -> agg to ex },
-        _learned,
-        _climatePresets,
-        _defaultClimatePresets,
-        _powertrains,
-    ) { (agg, ex), learned, presets, defaultPresets, power ->
+        // The config slices in one holder: five flows is the typed combine's limit, and keeping
+        // them together keeps the outer combine a two-flow one.
+        combine(_learned, _climatePresets, _defaultClimatePresets, _powertrains, _syncDevices) { learned, presets, defaultPresets, power, devices ->
+            UiConfig(learned, presets, defaultPresets, power, devices)
+        },
+    ) { (agg, ex), cfg ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
-            remoteActionHistory = ex.history, climateModels = learned.climate, comfortModels = learned.comfort,
-            climatePresets = presets, defaultClimatePresets = defaultPresets, powertrains = power,
+            remoteActionHistory = ex.history, climateModels = cfg.learned.climate, comfortModels = cfg.learned.comfort,
+            climatePresets = cfg.presets, defaultClimatePresets = cfg.defaultPresets,
+            powertrains = cfg.powertrains, syncDevices = cfg.syncDevices,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -294,7 +310,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             remoteActionHistory = _remoteActionHistory.value,
             climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
             climatePresets = _climatePresets.value, defaultClimatePresets = _defaultClimatePresets.value,
-            powertrains = _powertrains.value,
+            powertrains = _powertrains.value, syncDevices = _syncDevices.value,
         ),
     )
 

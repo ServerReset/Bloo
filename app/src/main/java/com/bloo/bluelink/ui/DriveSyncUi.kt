@@ -47,7 +47,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  */
 @Composable
 internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
-    if (state.syncDevices.isEmpty()) return
+    val devices by vm.syncDevices.collectAsStateWithLifecycle()
+    if (devices.isEmpty()) return
     SettingsGroup("Synced devices") { SyncDevicesContent(state, vm) }
 }
 
@@ -79,7 +80,7 @@ internal fun WatchSetupEntry() {
  */
 @Composable
 private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
-    val devices = state.syncDevices
+    val devices by vm.syncDevices.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
 
     // The one order every device shows: primary on top, then the shared file's order (see SyncMerge.orderDevices), not
