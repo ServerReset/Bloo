@@ -362,10 +362,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         }
         "location" -> {
             val locationState = stateSlice(state, v) { s ->
-                listOf(
-                    s.locations[v.vin], s.placeNames[v.vin],
-                    s.carWeather[v.vin], s.isPebbleExpanded(v.vin, "location"),
-                )
+                listOf(s.isPebbleExpanded(v.vin, "location"))
             }
             // Its own flow now, like currentIndex: a GPS fix no longer re-emits the whole UiState.
             val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()

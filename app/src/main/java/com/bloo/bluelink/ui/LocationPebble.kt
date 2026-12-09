@@ -143,6 +143,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val deviceRequest = rememberDeviceLocationRequest(vm)
     val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
     val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
+    val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
     // In a pinned/glance context this is the identity pill's headline; the compact street + ZIP form
     // has no space to wrap on.
     val place = if (LocalForceExpanded.current) {
@@ -271,7 +272,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 }
                 // Weather where the car is parked, fetched lazily once there is a fix and not
                 // already loading.
-                val carWeather = state.carWeather[v.vin]
+                val carWeather = weatherNow.car[v.vin]
                 val weatherLoading = pendingNow.isPending(v.vin, "carWeather")
                 LaunchedEffect(loc.latitude, loc.longitude) {
                     if (carWeather == null && !weatherLoading) vm.loadCarWeather(v)
