@@ -30,6 +30,11 @@ class NaturalWidths {
     /** Balanced line breaks for [linesFor] width: the measure policy re-runs every press frame. */
     var lines: List<IntArray>? = null
     var linesFor: Int = Int.MIN_VALUE
+
+    // Scratch for the measure policy, reused across press-animation frames (single-threaded measure).
+    var member: BooleanArray? = null
+    var press: FloatArray? = null
+    var weight: FloatArray? = null
 }
 
 /**

@@ -81,13 +81,16 @@ fun ExpressiveButtonGroup(
 
             // Press fractions are read at layout time so a press invalidates layout only. Only children
             // carrying ExpressiveGroupData are members; others keep their natural width.
-            val member = BooleanArray(n) { measurables[it].parentData is ExpressiveGroupData }
-            val press = FloatArray(n) { i ->
-                (measurables[i].parentData as? ExpressiveGroupData)?.pressFraction?.invoke() ?: 0f
-            }
+            // Reused across frames (this runs on every frame of a press animation); fully overwritten each pass.
+            val member = naturals.member?.takeIf { it.size == n } ?: BooleanArray(n).also { naturals.member = it }
+            val press = naturals.press?.takeIf { it.size == n } ?: FloatArray(n).also { naturals.press = it }
             // Which members absorb the line's leftover space (parent data, free per frame).
-            val weight = FloatArray(n) { i ->
-                (measurables[i].parentData as? ExpressiveGroupData)?.weight ?: 0f
+            val weight = naturals.weight?.takeIf { it.size == n } ?: FloatArray(n).also { naturals.weight = it }
+            for (i in 0 until n) {
+                val data = measurables[i].parentData as? ExpressiveGroupData
+                member[i] = data != null
+                press[i] = data?.pressFraction?.invoke() ?: 0f
+                weight[i] = data?.weight ?: 0f
             }
             // Natural widths come from maxIntrinsicWidth, not a trial measure: a child may be measured
             // only once per pass, and it must then be placed at a different width.
