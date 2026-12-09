@@ -136,7 +136,8 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val context = LocalContext.current
     val appearance = LocalAppearance.current
     val fahrenheit = appearance.useFahrenheit
-    val location = state.locations[v.vin]
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val location = locationsNow[v.vin]
     // ACCESS_FINE_LOCATION is otherwise only requested from AutoLock settings; this lets any user grant it.
     val locateWithPermission = rememberLocateAction(vm, v)
     val deviceRequest = rememberDeviceLocationRequest(vm)

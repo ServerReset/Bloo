@@ -76,7 +76,8 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current
     val metric = appearance.metricDistance
-    val location = state.locations[v.vin]
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val location = locationsNow[v.vin]
     val odoInt = parseOdometerMiles(v.odometer)
     val plate = state.licensePlates[v.vin]
     val lastSvc = state.lastServiceMiles[v.vin]
@@ -201,7 +202,8 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
 
     val caps = v.brand.capabilities
     // Nearby chargers and trips need the car's position; they are offered once the car has reported one.
-    val at = state.locations[v.vin]
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val at = locationsNow[v.vin]
     val isGen5W = state.isGen5WEffective(v)
     // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
     val appAndAccount = buildList {
