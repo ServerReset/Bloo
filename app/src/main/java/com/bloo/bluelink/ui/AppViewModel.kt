@@ -20,6 +20,7 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleRepository
+import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.setSettingsMode
 import com.bloo.bluelink.data.snapshot
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -171,7 +173,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** True while the Activity is on screen; the live Drive-sync poll only runs then. Set from MainActivity. */
     internal val appForeground = MutableStateFlow(false)
 
-    val state: StateFlow<UiState> = _state.asStateFlow()
+    /**
+     * Live vehicle status, its own flow. [state] is the compatibility aggregate below, so an
+     * unmigrated reader still works; a migrated one skips re-reading the whole UiState.
+     */
+    internal val _statuses = MutableStateFlow<Map<String, VehicleStatus>>(emptyMap())
+    val statuses: StateFlow<Map<String, VehicleStatus>> = _statuses.asStateFlow()
+
+    /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
+    val state: StateFlow<UiState> = combine(_state, _statuses) { base, st -> base.copy(statuses = st) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, _state.value.copy(statuses = _statuses.value))
 
     /** Serializes all vehicleStatus calls account-wide; Blue Link rejects overlapping requests with a 502. */
     internal val statusMutex = BlueLinkGate.statusMutex
@@ -256,7 +267,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal fun persistCache() {
         // A cheap map hash first: loadStatus persists after the fetch and again after geocoding the place,
         // and each persist used to re-encode every status to JSON and rewrite the whole DataStore entry.
-        val signature = java.util.Objects.hash(_state.value.statuses, _state.value.locations, _state.value.placeNames, _lastFetched.value)
+        val signature = java.util.Objects.hash(_statuses.value, _state.value.locations, _state.value.placeNames, _lastFetched.value)
         if (signature == lastCacheSignature) return
         viewModelScope.launch {
             cacheWrite.withLock {
@@ -310,7 +321,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _state.value.vehicles, changedNow: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val snapshots = vehicles.map { v ->
-            snapshotOf(v, _state.value.statuses[v.vin], _state.value, _lastFetched.value[v.vin])
+            snapshotOf(v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin])
                 .let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }
         // File I/O: off the main thread, so a swipe is not held up by a save.

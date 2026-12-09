@@ -39,7 +39,7 @@ internal fun AppViewModel.tryRunPendingShortcut() {
     if (idx >= 0) selectIndex(idx)
     // A shortcut tap always means "look at this car," so force back to the garage.
     _state.update { it.copy(screen = Screen.Garage) }
-    val status = _state.value.statusFor(v)
+    val status = _statuses.value[v.vin]
     when (cmd) {
         // Toggles: do the opposite of the last-known state.
         "doors" -> if (status?.doorLock == true) unlock(v) else lock(v)

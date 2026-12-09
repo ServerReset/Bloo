@@ -95,7 +95,7 @@ internal fun aiFailureMessage(e: Throwable, carName: String): String {
 /** Manual "Summarize" tap. Needs a status already in [UiState.statuses], else asks the user to refresh. */
 fun AppViewModel.summarizeCar(v: Vehicle) {
     if (v.vin in _state.value.aiBusy) return
-    val status = _state.value.statusFor(v) ?: run {
+    val status = _statuses.value[v.vin] ?: run {
         reportInfo("Refresh ${v.name} first, then summarize.")
         return
     }
@@ -126,7 +126,7 @@ fun AppViewModel.askAi(query: String) {
     _state.update { it.copy(aiBusy = it.aiBusy + "search") }
     viewModelScope.launch {
         val data = _state.value.vehicles.joinToString("\n\n") { v ->
-            carText(v, _state.value.statusFor(v), _state.value)
+            carText(v, _statuses.value[v.vin], _state.value)
         }
         val reply = runCatching {
             ai.summarize("Answer this question using only the data below.\nQuestion: $query\n\nData:\n$data")

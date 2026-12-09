@@ -121,16 +121,16 @@ internal fun AppViewModel.loadStatus(
             }
             s?.let { fetched ->
                 // A plain fetch can answer with a server snapshot older than what is on screen (issue #13): keep the newer.
-                val held = _state.value.statuses[v.vin]
+                val held = _statuses.value[v.vin]
                 val status = newerStatus(held, fetched, refresh)
                 if (status !== fetched) {
                     AppLog.log("status: the server's snapshot is older than the one shown; keeping the newer one")
                 }
                 // The status payload carries last-known GPS for free, avoiding the rate-limited findMyCar (as the official app does).
                 val statusLoc = status.toGeoLocation()
+                _statuses.value = _statuses.value + (v.vin to status)
                 _state.update { st ->
                     st.copy(
-                        statuses = st.statuses + (v.vin to status),
                         locations = if (statusLoc != null) {
                             st.locations + (v.vin to statusLoc)
                         } else st.locations,
@@ -183,7 +183,7 @@ internal suspend fun AppViewModel.refreshLiveChargeBar(vehicles: List<Vehicle>) 
             }
         }
     }
-    val statuses = _state.value.statuses
+    val statuses = _statuses.value
     var anyCharging = false
     vehicles.forEach { v ->
         // Only cars we hold a status for: LiveCharge.update cancels on charging = false, and a missing status would delete a

@@ -99,7 +99,7 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
     // GPS rides along with a status refresh; prefer it over the rate-limited findMyCar.
     val s = repoFor(v).status(v, refresh = true)
     s?.let { st ->
-        _state.update { it.copy(statuses = it.statuses + (v.vin to st)) }
+        _statuses.value = _statuses.value + (v.vin to st)
         _lastFetched.value = _lastFetched.value + (v.vin to System.currentTimeMillis())
     }
     val statusLoc = s.toGeoLocation()
@@ -259,14 +259,10 @@ internal fun AppViewModel.runCommand(
         _pending.value = _pending.value + key
         _message.value = null
         // Snapshot the pre-command status so a failure can revert locally (no network).
-        val prior = _state.value.statuses[vin]
+        val prior = _statuses.value[vin]
         // Apply and persist the optimistic state before the network round-trip.
         if (optimistic != null) {
-            _state.update { st ->
-                if (st.statuses[vin] != null) {
-                    st.copy(statuses = st.statuses + (vin to optimistic(st.statuses.getValue(vin))))
-                } else st
-            }
+            _statuses.value[vin]?.let { held -> _statuses.value = _statuses.value + (vin to optimistic(held)) }
             persistSnapshots(changedNow = setOf(vin))
         }
         try {
@@ -281,13 +277,8 @@ internal fun AppViewModel.runCommand(
             // Watched commands are only "sent" until the car shows them; unwatched ones have nothing more to wait for.
             recordRemoteAction(vin, success, status = if (confirm != null) "Sent" else "Success")
             // Confirm the optimistic state (or reapply if it wasn't set above).
-            _state.update { st ->
-                val statuses = if (optimistic != null && st.statuses[vin] != null) {
-                    st.statuses + (vin to optimistic(st.statuses.getValue(vin)))
-                } else {
-                    st.statuses
-                }
-                st.copy(statuses = statuses)
+            if (optimistic != null) {
+                _statuses.value[vin]?.let { held -> _statuses.value = _statuses.value + (vin to optimistic(held)) }
             }
             persistSnapshots(changedNow = setOf(vin))
             if (confirm != null) {
@@ -304,7 +295,7 @@ internal fun AppViewModel.runCommand(
             if ((e as? com.bloo.bluelink.data.BlueLinkException)?.carRefused == true) noteDoorCommand(vin, key, done = false)
             reportError(msg)
             if (optimistic != null && prior != null) {
-                _state.update { st -> st.copy(statuses = st.statuses + (vin to prior)) }
+                _statuses.value = _statuses.value + (vin to prior)
                 persistSnapshots(changedNow = setOf(vin))
             }
             // Still schedule a refresh to reconcile; `prior` may be slightly stale.
@@ -386,7 +377,7 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
                 // The car answered every check and never showed it done: the command did nothing. Show its real state again and say
                 // so, rather than leaving the optimistic "Unlocked" standing (a key user without remote access saw exactly that).
                 AppLog.log("$success: NOT done, the car's status never changed")
-                _state.update { st -> st.copy(statuses = st.statuses + (vin to last)) }
+                _statuses.value = _statuses.value + (vin to last)
                 persistSnapshots(changedNow = setOf(vin))
                 recordRemoteAction(vin, success, status = "Failed", details = "The server took it, but the car never did it")
                 reportError("$notDone. The server took the request, but the car never did it.")

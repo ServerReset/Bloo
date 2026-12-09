@@ -18,7 +18,7 @@ private fun AppViewModel.selectedVehicleOrNull(): Vehicle? =
 
 /** Whether [v] is charging, by the status the app holds for it. */
 internal fun AppViewModel.isChargingNow(v: Vehicle?): Boolean =
-    v != null && _state.value.statusFor(v)?.evStatus?.batteryCharge == true
+    v != null && _statuses.value[v.vin]?.evStatus?.batteryCharge == true
 
 /**
  * Quietly fetches the selected car's status if it is charging. Called on foreground and page settle, so the bar is
