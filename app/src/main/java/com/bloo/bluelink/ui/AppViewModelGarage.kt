@@ -47,6 +47,8 @@ internal class PerCarConfig(
     val powertrains: Map<String, com.bloo.bluelink.data.Powertrain>,
     /** Pebble order per VIN, same arrangement again. */
     val sectionOrders: Map<String, List<String>>,
+    /** Pinned pebble per VIN, same arrangement again. */
+    val hotspotSections: Map<String, String?>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -98,6 +100,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
     _shortcutSet.value = cfg.shortcutSet
+    _hotspotSections.value = cfg.hotspotSections
     _vehicles.value = cachedVehicles
     _state.update {
         _defaultClimatePresets.value = defaultPresets
@@ -201,6 +204,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
     _shortcutSet.value = cfg.shortcutSet
+    _hotspotSections.value = cfg.hotspotSections
     _vehicles.value = vehicles
     _defaultClimatePresets.value = defaultPresets
     _state.update {

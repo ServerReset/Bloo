@@ -103,6 +103,12 @@ data class SyncStatus(
     val wifiOnly: Boolean = true,
 )
 
+/** Learned models and the pinned-pebble choice, kept together for the aggregate. */
+private data class MiscUi(
+    val learned: LearnedModels,
+    val hotspots: Map<String, String?>,
+)
+
 /** Saved climate presets and the default one, kept together for the aggregate. */
 private data class ClimateUi(
     val presets: Map<String, List<ClimatePreset>>,
@@ -118,7 +124,7 @@ private data class SyncUi(
 
 /** The aggregate's slower-moving config slices, grouped so one combine can carry them all. */
 private data class UiConfig(
-    val learned: LearnedModels,
+    val misc: MiscUi,
     val climate: ClimateUi,
     val powertrains: Map<String, Powertrain>,
     val sync: SyncUi,
@@ -317,6 +323,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _sectionOrders = MutableStateFlow<Map<String, List<String>>>(emptyMap())
     val sectionOrders: StateFlow<Map<String, List<String>>> = _sectionOrders.asStateFlow()
 
+    /** Pinned secondary pebble per VIN; its own flow. */
+    internal val _hotspotSections = MutableStateFlow<Map<String, String?>>(emptyMap())
+    val hotspotSections: StateFlow<Map<String, String?>> = _hotspotSections.asStateFlow()
+
     /** User-confirmed powertrain per VIN; its own flow. */
     internal val _powertrains = MutableStateFlow<Map<String, Powertrain>>(emptyMap())
     val powertrains: StateFlow<Map<String, Powertrain>> = _powertrains.asStateFlow()
@@ -348,19 +358,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // The config slices in one holder: five flows is the typed combine's limit, and keeping
         // them together keeps the outer combine a two-flow one.
         combine(
-            _learned,
+            combine(_learned, _hotspotSections) { l, h -> MiscUi(l, h) },
             combine(_climatePresets, _defaultClimatePresets) { p, d -> ClimateUi(p, d) },
             _powertrains,
             combine(_syncDevices, _syncIdentity, _syncStatus) { d, i, st -> SyncUi(d, i, st) },
             _sectionOrders,
-        ) { learned, climate, power, sync, orders ->
-            UiConfig(learned, climate, power, sync, orders)
+        ) { misc, climate, power, sync, orders ->
+            UiConfig(misc, climate, power, sync, orders)
         },
     ) { (agg, ex), cfg ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
-            remoteActionHistory = ex.history, climateModels = cfg.learned.climate, comfortModels = cfg.learned.comfort,
+            remoteActionHistory = ex.history, climateModels = cfg.misc.learned.climate, comfortModels = cfg.misc.learned.comfort,
+            hotspotSections = cfg.misc.hotspots,
             climatePresets = cfg.climate.presets, defaultClimatePresets = cfg.climate.defaultPresets,
             powertrains = cfg.powertrains, syncDevices = cfg.sync.devices, sectionOrders = cfg.sectionOrders,
             syncPrimaryId = cfg.sync.identity.primaryId, thisDeviceId = cfg.sync.identity.deviceId,

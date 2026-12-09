@@ -108,13 +108,11 @@ fun AppViewModel.setSurroundRefused(v: Vehicle, refused: Boolean) {
 
 /** Pin or unpin a pebble in the dual-column hot spot. */
 fun AppViewModel.setHotspot(v: Vehicle, section: String) {
-    _state.update {
-        val current = it.hotspotSections[v.vin]
-        // Toggle: if the section is already in the secondary slot, unpin it; otherwise pin it
-        val updated = if (current == section) null else section
-        it.copy(hotspotSections = it.hotspotSections.withEntry(v.vin, updated))
-    }
-    persist { setHotspots(v.vin, _state.value.hotspotSections[v.vin]) }
+    val current = _hotspotSections.value[v.vin]
+    // Toggle: if the section is already in the secondary slot, unpin it; otherwise pin it
+    val updated = if (current == section) null else section
+    _hotspotSections.value = _hotspotSections.value.withEntry(v.vin, updated)
+    persist { setHotspots(v.vin, _hotspotSections.value[v.vin]) }
 }
 
 /** Persist a new pebble order for a car (drag-and-drop on the card). */
