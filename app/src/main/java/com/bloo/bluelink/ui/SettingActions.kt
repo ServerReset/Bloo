@@ -215,7 +215,7 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
                 listOf(Option("none", "Nothing pinned")) + pinnable.map { Option(it, sectionLabel(it)) },
                 { c -> c.state.hotspotSections[v.vin] ?: "none" },
                 { vm, value ->
-                    val current = vm._state.value.hotspotSections[v.vin]
+                    val current = vm._hotspotSections.value[v.vin]
                     // setHotspot toggles: unpin by naming the current one, pin by naming a different one.
                     if (value == "none") current?.let { vm.setHotspot(v, it) } else if (current != value) vm.setHotspot(v, value)
                 },
