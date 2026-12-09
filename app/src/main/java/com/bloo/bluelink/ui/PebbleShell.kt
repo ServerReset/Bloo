@@ -6,6 +6,7 @@ package com.bloo.bluelink.ui
  */
 
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -87,7 +88,9 @@ internal fun Pebble(
     val inlineSimple = inlineSettingInSimpleMode != null && simpleMode
     // Body only ever opens via the user's own stored toggle unless simple mode is inlining the one
     // setting on the title row (which has nothing left to disclose).
-    val expanded = forceExpanded || (!inlineSimple && state.isPebbleExpanded(v.vin, section))
+    // From the collapse flow, not the aggregate: every pebble on every page reads this.
+    val collapsedNow by vm.collapsedPebbles.collectAsStateWithLifecycle()
+    val expanded = forceExpanded || (!inlineSimple && "${v.vin}:$section" !in collapsedNow)
     val canToggle = !inlineSimple
     PebbleShell(
         expanded = expanded,

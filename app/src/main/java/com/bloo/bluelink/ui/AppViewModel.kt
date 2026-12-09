@@ -70,6 +70,14 @@ data class CanadaOtpUi(
 /** A transient line for the toast layer, with how it should read. */
 data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
 
+/** The aggregate's non-base slices, grouped so one combine can carry them all. */
+private data class UiExtras(
+    val names: Map<String, String>,
+    val weather: WeatherSlices,
+    val update: com.bloo.bluelink.update.UpdateInfo?,
+    val collapsed: Set<String>,
+)
+
 /**
  * Skippability is ALL-or-nothing per call site: one unstable parameter makes the whole composable
  * non-skippable, no matter how stable the rest are.
@@ -213,23 +221,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _updateAvailable = MutableStateFlow<com.bloo.bluelink.update.UpdateInfo?>(null)
     val updateAvailable: StateFlow<com.bloo.bluelink.update.UpdateInfo?> = _updateAvailable.asStateFlow()
 
+    /** Collapsed pebble keys ("vin:section"); its own flow. */
+    internal val _collapsedPebbles = MutableStateFlow<Set<String>>(emptySet())
+    val collapsedPebbles: StateFlow<Set<String>> = _collapsedPebbles.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
-        // Six flows is past the typed combine overloads, so the first five are combined and the
-        // sixth is folded in one level up (still one aggregate, no casts).
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
             base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
         },
-        combine(
-            combine(_placeNames, _weather) { names, wx -> names to wx },
-            _updateAvailable,
-        ) { (names, wx), up ->
-            Triple(names, wx, up)
+        // The rest in a holder, so the outer combine stays a two-flow one: the typed combine
+        // overloads stop at five flows.
+        combine(_placeNames, _weather, _updateAvailable, _collapsedPebbles) { names, wx, up, collapsed ->
+            UiExtras(names, wx, up, collapsed)
         },
-    ) { agg, (names, wx, up) ->
+    ) { agg, ex ->
         agg.copy(
-            placeNames = names, homeWeather = wx.home, carWeather = wx.car, phoneWeather = wx.phone,
-            updateAvailable = up,
+            placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
+            phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -237,7 +246,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             statuses = _statuses.value, locations = _locations.value,
             imageUrls = _imageUrls.value, vehicles = _vehicles.value, placeNames = _placeNames.value,
             homeWeather = _weather.value.home, carWeather = _weather.value.car, phoneWeather = _weather.value.phone,
-            updateAvailable = _updateAvailable.value,
+            updateAvailable = _updateAvailable.value, collapsedPebbles = _collapsedPebbles.value,
         ),
     )
 

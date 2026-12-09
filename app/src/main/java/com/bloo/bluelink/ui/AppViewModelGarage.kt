@@ -35,6 +35,8 @@ internal class PerCarConfig(
     val shortcutSet: Set<String>?,
     /** The photo map, published to its own flow by the callers rather than copied into UiState. */
     val imageUrls: Map<String, String>,
+    /** Collapsed pebble keys, same arrangement as [imageUrls]. */
+    val collapsedPebbles: Set<String>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -79,6 +81,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
         v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart")
     }
     _imageUrls.value = cfg.imageUrls
+    _collapsedPebbles.value = cfg.collapsedPebbles
     _vehicles.value = cachedVehicles
     _state.update {
         cfg.apply(it).copy(
@@ -175,6 +178,7 @@ suspend fun AppViewModel.loadGarageInner() {
     // Folded into this update to avoid an extra recomposition at the Loading-to-Garage flip.
     val defaultPresets = vehicles.associate { v -> v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart") }
     _imageUrls.value = cfg.imageUrls
+    _collapsedPebbles.value = cfg.collapsedPebbles
     _vehicles.value = vehicles
     _state.update {
         // Shared config first, then the fields only the full garage load owns.
