@@ -109,6 +109,7 @@ data class SyncStatus(
 private data class MiscUi(
     val learned: LearnedModels,
     val hotspots: Map<String, String?>,
+    val textClear: Map<String, Boolean>,
 )
 
 /** Saved climate presets and the default one, kept together for the aggregate. */
@@ -350,6 +351,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _sectionOrders = MutableStateFlow<Map<String, List<String>>>(emptyMap())
     val sectionOrders: StateFlow<Map<String, List<String>>> = _sectionOrders.asStateFlow()
 
+    /** "Float the photo clear of the text" per VIN; its own flow. */
+    internal val _textClearPhotos = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    val textClearPhotos: StateFlow<Map<String, Boolean>> = _textClearPhotos.asStateFlow()
+
     /** Pinned secondary pebble per VIN; its own flow. */
     internal val _hotspotSections = MutableStateFlow<Map<String, String?>>(emptyMap())
     val hotspotSections: StateFlow<Map<String, String?>> = _hotspotSections.asStateFlow()
@@ -385,7 +390,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // The config slices in one holder: five flows is the typed combine's limit, and keeping
         // them together keeps the outer combine a two-flow one.
         combine(
-            combine(_learned, _hotspotSections) { l, h -> MiscUi(l, h) },
+            combine(_learned, _hotspotSections, _textClearPhotos) { l, h, t -> MiscUi(l, h, t) },
             combine(_climatePresets, _defaultClimatePresets) { p, d -> ClimateUi(p, d) },
             _powertrains,
             combine(_syncDevices, _syncIdentity, _syncStatus) { d, i, st -> SyncUi(d, i, st) },
@@ -401,7 +406,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = cfg.misc.learned.climate, comfortModels = cfg.misc.learned.comfort,
-            hotspotSections = cfg.misc.hotspots,
+            hotspotSections = cfg.misc.hotspots, textClearPhotos = cfg.misc.textClear,
             climatePresets = cfg.climate.presets, defaultClimatePresets = cfg.climate.defaultPresets,
             powertrains = cfg.powertrains, syncDevices = cfg.sync.devices, sectionOrders = cfg.sectionOrders,
             syncPrimaryId = cfg.sync.identity.primaryId, thisDeviceId = cfg.sync.identity.deviceId,

@@ -49,6 +49,8 @@ internal class PerCarConfig(
     val sectionOrders: Map<String, List<String>>,
     /** Pinned pebble per VIN, same arrangement again. */
     val hotspotSections: Map<String, String?>,
+    /** Photo text-clear flag per VIN, same arrangement again. */
+    val textClearPhotos: Map<String, Boolean>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -99,6 +101,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
     _vehicles.value = cachedVehicles
@@ -204,6 +207,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
     _vehicles.value = vehicles

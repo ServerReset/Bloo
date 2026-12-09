@@ -137,7 +137,7 @@ fun AppViewModel.setHeadUnit(v: Vehicle, value: com.bloo.bluelink.data.VehiclePl
 
 /** Whether this car's name and charge sit clear of its photo, rather than over it. */
 fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
-    _state.update { it.copy(textClearPhotos = it.textClearPhotos.withCar(v.vin, value)) }
+    _textClearPhotos.value = _textClearPhotos.value.withCar(v.vin, value)
     persist { setTextClearPhoto(v.vin, value) }
 }
 

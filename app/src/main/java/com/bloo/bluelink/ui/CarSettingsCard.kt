@@ -87,7 +87,8 @@ internal fun CarSettingsCard(
             val storedImage = imageUrlsNow[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
             // Clear of the photo by default for a cut-out, where text would cover the car; switchable for anything else.
-            val textClear = state.textClearPhotos[v.vin] ?: (storedImage != null && isCutoutPhoto(storedImage))
+            val textClearMap by vm.textClearPhotos.collectAsStateWithLifecycle()
+            val textClear = textClearMap[v.vin] ?: (storedImage != null && isCutoutPhoto(storedImage))
             // A live preview of the hero as the car will show it (gradient included).
             val statusesNow by vm.statuses.collectAsStateWithLifecycle()
             HeroPhotoPreview(state, v, storedImage, LocalAppearance.current.metricDistance, status = statusesNow[v.vin], clearOfText = textClear)
