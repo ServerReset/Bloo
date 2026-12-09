@@ -101,6 +101,7 @@ fun ExpressiveButtonGroup(
                     naturals.content = fresh
                     // Invalidated, not recomputed here.
                     naturals.compact = null
+                    naturals.lines = null
                 }
             }
             // What each child's content asked for: the only intrinsic width paid for by default.
@@ -124,8 +125,16 @@ fun ExpressiveButtonGroup(
             val handedItsWidth = constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth
             // A wrapping row keeps its labels and breaks onto balanced lines; only wrap = false (reads as
             // one object) stays on a single line.
-            val lines: List<IntArray> =
-                if (!wrap || maxW == Int.MAX_VALUE) listOf(IntArray(n) { it }) else balancedLineBreaks(full, gapPx, maxW)
+            // Cached: this measure policy runs on every frame of a press animation, and balancedLineBreaks
+            // runs a greedy pass plus a binary search over the button widths each time.
+            val lines: List<IntArray> = when {
+                !wrap || maxW == Int.MAX_VALUE -> listOf(IntArray(n) { it })
+                naturals.lines != null && naturals.linesFor == maxW -> naturals.lines!!
+                else -> balancedLineBreaks(full, gapPx, maxW).also {
+                    naturals.lines = it
+                    naturals.linesFor = maxW
+                }
+            }
             val multiLine = lines.size > 1
 
             val out = arrayOfNulls<Placeable>(n)

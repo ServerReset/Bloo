@@ -307,6 +307,20 @@ internal fun PebbleShell(
  * corner reshapes the clip without recomposing the card that wears it.
  */
 internal class AnimatedCornerShape(private val corner: State<Dp>) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        RoundedCornerShape(corner.value).createOutline(size, layoutDirection, density)
+    // One-entry cache: several consumers (the Card, its backdrop, its background) ask for the same
+    // outline in the same frame, and during the corner spring every frame has a new radius anyway.
+    private var atSize: Size? = null
+    private var atCorner: Dp? = null
+    private var cached: Outline? = null
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val c = corner.value
+        val hit = cached
+        if (hit != null && atSize == size && atCorner == c) return hit
+        val fresh = RoundedCornerShape(c).createOutline(size, layoutDirection, density)
+        atSize = size
+        atCorner = c
+        cached = fresh
+        return fresh
+    }
 }
