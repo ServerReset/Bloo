@@ -125,8 +125,12 @@ enum class Brand(
     /** True for the three Canada brands ([CanadaApi]/[CanadaRepository]). */
     val isCanada: Boolean get() = this == HYUNDAI_CA || this == GENESIS_CA || this == KIA_CA
 
-    /** The one place a brand decides a feature; screens ask by feature, not brand. On only once verified for that backend. */
-    val capabilities: BrandCapabilities get() = when (this) {
+    /**
+     * The one place a brand decides a feature; screens ask by feature, not brand. On only once verified for that backend.
+     * Lazy per enum entry: this is read from composition (pebbles, settings cards) and a fresh BrandCapabilities
+     * object per read was pure garbage.
+     */
+    val capabilities: BrandCapabilities by lazy { when (this) {
         HYUNDAI -> BrandCapabilities(surroundView = true, surround3D = true, chargeLimits = true)
         // Canada: charge limits are set-only (current targets are not read on Canadian cars).
         HYUNDAI_CA -> BrandCapabilities(
@@ -141,7 +145,7 @@ enum class Brand(
             inAppCharging = true, store = true, surroundView = true, surround3D = true,
             chargeLimitsSetOnly = true, chargePortAndPreconditioning = true,
         )
-    }
+    } }
 
     /** True for the Europe (CCAPI/CCS2) brands, served by [EuApi]/[EuRepository]. */
     val isEurope: Boolean get() = this == HYUNDAI_EU || this == KIA_EU || this == GENESIS_EU
@@ -210,8 +214,12 @@ data class BrandLinks(
     val playStoreUrl: String get() = "https://play.google.com/store/apps/details?id=$appPackage"
 }
 
+// One BrandLinks per brand: the getter used to build a new object (nine strings) on every read, and it is
+// read from composition.
+private val linksCache = java.util.concurrent.ConcurrentHashMap<Brand, BrandLinks>()
+
 val Brand.links: BrandLinks
-    get() = when (this) {
+    get() = linksCache.getOrPut(this) { when (this) {
         Brand.HYUNDAI -> BrandLinks(
             appPackage = "com.stationdm.bluelink",
             appName = "Bluelink",
@@ -314,7 +322,7 @@ val Brand.links: BrandLinks
             roadsidePhone = "",
             storeUrl = "https://www.genesis.com/eu/",
         )
-    }
+    } }
 
 /** Whether the head unit supports the connected-car store (Features on Demand). */
 val Vehicle.supportsConnectedStore: Boolean
