@@ -81,8 +81,6 @@ object PerfOverrides {
      * swipe took its missed-deadline rate from 24% to 15.6%. On by default; the Debug card's switch draws the blur always.
      */
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
-    /** Test switch: each pebble card's own layer is a plain render node (Auto), not an offscreen texture. */
-    var cardLayerAuto by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**

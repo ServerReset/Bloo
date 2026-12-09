@@ -170,16 +170,6 @@ class MainActivity : FragmentActivity() {
         // needs it; screen readers and autofill are separate and keep working.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.decorView.importantForContentCapture = android.view.View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
-            // The Compose view makes its own capture manager and does not look at the decor view's flag, so every view in the window is
-            // marked once the first frame has created them (the pre-draw listener runs after setContent, when they exist).
-            val decor = window.decorView
-            decor.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    markNoContentCapture(decor)
-                    if (decor.viewTreeObserver.isAlive) decor.viewTreeObserver.removeOnPreDrawListener(this)
-                    return true
-                }
-            })
         }
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
@@ -309,11 +299,4 @@ class MainActivity : FragmentActivity() {
         }
         runCatching { ShortcutManagerCompat.reportShortcutUsed(this, id) }
     }
-}
-
-/** Marks [view] and every view under it as not worth the system's content-capture scan (API 30+). */
-private fun markNoContentCapture(view: android.view.View) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-    view.importantForContentCapture = android.view.View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
-    if (view is android.view.ViewGroup) for (i in 0 until view.childCount) markNoContentCapture(view.getChildAt(i))
 }
