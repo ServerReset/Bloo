@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.drawable.toBitmap
 import coil.imageLoader
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.bloo.bluelink.data.MapTiles
@@ -35,6 +36,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Every map tile the app has drawn recently, as bitmaps, shared by every map on screen (the pebbles' small maps and the full-screen one
@@ -67,10 +69,17 @@ internal object MapTileCache {
                 var wait = RETRY_FIRST_MS
                 while (true) {
                     val result = context.imageLoader.execute(mapTileRequest(context, z, x, y))
-                    val bitmap = (result as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap()
+                    // The drawable -> bitmap conversion can allocate and draw: keep it off the main
+                    // thread, then publish the finished bitmap back on Main (the LruCache is not
+                    // thread-safe and the draw phase reads it).
+                    val bitmap = withContext(Dispatchers.IO) {
+                        (result as? SuccessResult)?.drawable?.toBitmap()?.asImageBitmap()
+                    }
                     if (bitmap != null) {
-                        bitmaps.put(k, bitmap)
-                        version++
+                        withContext(Dispatchers.Main.immediate) {
+                            bitmaps.put(k, bitmap)
+                            version++
+                        }
                         break
                     }
                     delay(wait)
@@ -94,8 +103,13 @@ internal object MapTileCache {
      */
     fun prefetch(owner: Any, context: Context, lat: Double, lon: Double, zoom: Int, size: IntSize) {
         val view = MapCamera(zoom, MapTiles.tileX(lon, zoom), MapTiles.tileY(lat, zoom), 0f, 0f, 1f)
-        val keys = view.tiles(size).map { (x, y) -> MapTiles.wrapX(x, zoom).let { wx -> request(context, zoom, wx, y); key(zoom, wx, y) } }
-        want(owner, keys.toSet())
+        val keys = HashSet<Long>()
+        view.forEachTile(size) { x, y ->
+            val wx = MapTiles.wrapX(x, zoom)
+            request(context, zoom, wx, y)
+            keys += key(zoom, wx, y)
+        }
+        want(owner, keys)
     }
 
     /** What each map on screen wants now, by map: a fetch is only dropped once no map wants it. */
@@ -128,6 +142,10 @@ internal fun mapTileRequest(context: Context, zoom: Int, x: Int, y: Int): ImageR
     ImageRequest.Builder(context.applicationContext)
         .data(MapTiles.tileUrl(zoom, x, y))
         .setHeader("User-Agent", MapTiles.userAgent("Android"))
+        // MapTileCache already owns every decoded tile. Left on, the same bitmap is also charged to Coil's
+        // 80 MB memory cache, evicting car photos and everything else for no benefit (the disk cache still
+        // serves a re-request after eviction).
+        .memoryCachePolicy(CachePolicy.DISABLED)
         .build()
 
 /**
@@ -137,8 +155,13 @@ internal fun mapTileRequest(context: Context, zoom: Int, x: Int, y: Int): ImageR
  */
 internal data class MapCamera(val zoom: Int, val anchorX: Double, val anchorY: Double, val panX: Float, val panY: Float, val scale: Float) {
     /** The tiles at [zoom] that cover a box of [size], plus [pad] all round: x unwrapped (it may run past either edge), y in range. */
-    fun tiles(size: IntSize, pad: Int = 0): List<Pair<Int, Int>> {
-        if (size.width <= 0 || size.height <= 0) return emptyList()
+    /**
+     * Visits every tile covering a box of [size], plus [pad] all round, without building a list.
+     * The draw path calls this every frame, so it must not allocate: the old List<Pair<Int, Int>>
+     * version boxed two ints and a Pair per tile, 50-80 tiles per frame while panning.
+     */
+    inline fun forEachTile(size: IntSize, pad: Int = 0, block: (x: Int, y: Int) -> Unit) {
+        if (size.width <= 0 || size.height <= 0) return
         val tile = MapTiles.TILE_PX.toDouble()
         val halfW = size.width / 2.0 / scale
         val halfH = size.height / 2.0 / scale
@@ -149,9 +172,7 @@ internal data class MapCamera(val zoom: Int, val anchorX: Double, val anchorY: D
         val span = MapTiles.span(zoom)
         val y0 = (floor((cy - halfH) / tile).toInt() - pad).coerceAtLeast(0)
         val y1 = (floor((cy + halfH) / tile).toInt() + pad).coerceAtMost(span - 1)
-        val out = ArrayList<Pair<Int, Int>>((x1 - x0 + 1) * (y1 - y0 + 1).coerceAtLeast(0))
-        for (y in y0..y1) for (x in x0..x1) out += x to y
-        return out
+        for (y in y0..y1) for (x in x0..x1) block(x, y)
     }
 
     /** Tile ([tx], [ty])'s left/top edge on screen, in px from the box's top left, for a box [w] by [h]. */
@@ -194,9 +215,9 @@ internal fun MapTileCanvas(
             val v = currentView()
             val wanted = HashSet<Long>()
             val reach = growTo?.let { IntSize(maxOf(it.width, size.width), maxOf(it.height, size.height)) }?.takeIf { size != IntSize.Zero } ?: size
-            // What is on screen first, then the rest: a card's own tiles must not queue behind the full screen's.
-            val visible = v.tiles(size)
-            for ((x, y) in visible + (v.tiles(reach, pad = if (prefetch) 1 else 0) - visible.toSet())) {
+            // The reach rectangle already contains the visible one (pad only grows it), so the old
+            // "visible + (reach - visible)" union was just reach, with two list allocations and a set on top.
+            v.forEachTile(reach, pad = if (prefetch) 1 else 0) { x, y ->
                 val wx = MapTiles.wrapX(x, v.zoom)
                 wanted += MapTileCache.key(v.zoom, wx, y)
                 MapTileCache.request(context, v.zoom, wx, y)
@@ -221,7 +242,7 @@ private val PlaceholderDark = androidx.compose.ui.graphics.Color(com.bloo.blueli
 private fun DrawScope.drawTiles(v: MapCamera, colorFilter: ColorFilter?, placeholder: androidx.compose.ui.graphics.Color) {
     val w = size.width.toInt()
     val h = size.height.toInt()
-    for ((tx, ty) in v.tiles(IntSize(w, h))) {
+    v.forEachTile(IntSize(w, h)) { tx, ty ->
         val left = v.tileLeft(tx, w)
         val top = v.tileTop(ty, h)
         val right = v.tileLeft(tx + 1, w)
@@ -233,9 +254,9 @@ private fun DrawScope.drawTiles(v: MapCamera, colorFilter: ColorFilter?, placeho
         val own = MapTileCache.get(v.zoom, wx, ty)
         if (own != null) {
             drawImage(own, dstOffset = dst, dstSize = dstSize, colorFilter = colorFilter)
-            continue
+            return@forEachTile
         }
-        if (drawFromAbove(v.zoom, wx, ty, dst, dstSize, colorFilter)) continue
+        if (drawFromAbove(v.zoom, wx, ty, dst, dstSize, colorFilter)) return@forEachTile
         if (!drawFromBelow(v.zoom, wx, ty, dst, dstSize, colorFilter)) {
             drawRect(placeholder, topLeft = androidx.compose.ui.geometry.Offset(dst.x.toFloat(), dst.y.toFloat()),
                 size = androidx.compose.ui.geometry.Size(dstSize.width.toFloat(), dstSize.height.toFloat()))

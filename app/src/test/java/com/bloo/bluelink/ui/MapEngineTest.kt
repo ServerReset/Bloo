@@ -66,7 +66,7 @@ class MapEngineTest {
     fun `the camera covers the box and no more than a tile beyond`() {
         // Anchor in the middle of tile (100, 200) at zoom 10, no pan, 1x: a 600x300 box spans 600/256 tiles across.
         val cam = MapCamera(10, 100.5, 200.5, 0f, 0f, 1f)
-        val tiles = cam.tiles(IntSize(600, 300))
+        val tiles = cam.tileList(IntSize(600, 300))
         val xs = tiles.map { it.first }.toSet()
         val ys = tiles.map { it.second }.toSet()
         assertEquals((99..101).toSet(), xs)
@@ -79,16 +79,16 @@ class MapEngineTest {
     @Test
     fun `a pinched-out camera asks for more tiles, a pinched-in one for fewer`() {
         val size = IntSize(800, 800)
-        val wide = MapCamera(12, 500.0, 500.0, 0f, 0f, 0.5f).tiles(size).size
-        val normal = MapCamera(12, 500.0, 500.0, 0f, 0f, 1f).tiles(size).size
-        val close = MapCamera(12, 500.0, 500.0, 0f, 0f, 2f).tiles(size).size
+        val wide = MapCamera(12, 500.0, 500.0, 0f, 0f, 0.5f).tileList(size).size
+        val normal = MapCamera(12, 500.0, 500.0, 0f, 0f, 1f).tileList(size).size
+        val close = MapCamera(12, 500.0, 500.0, 0f, 0f, 2f).tileList(size).size
         assertTrue(wide > normal && normal > close, "$wide $normal $close")
     }
 
     @Test
     fun `rows past the poles are never asked for, and columns may run past the date line`() {
         val cam = MapCamera(3, 0.2, 0.2, 0f, 0f, 1f) // the top-left corner of the world at zoom 3
-        val tiles = cam.tiles(IntSize(1024, 1024))
+        val tiles = cam.tileList(IntSize(1024, 1024))
         assertTrue(tiles.all { it.second in 0 until 8 })
         assertTrue(tiles.any { it.first < 0 }, "the window west of x=0 wraps to the far side")
     }
@@ -109,4 +109,9 @@ class MapEngineTest {
         s.fitBothLocations(43.6426, -79.3871, 34.0522, -118.2437, 1080f, 2000f)
         assertEquals(CarMapDefaultZoom, s.zoom)
     }
+}
+
+/** The tile list the production draw path no longer allocates; kept here so the engine tests stay readable. */
+private fun MapCamera.tileList(size: IntSize): List<Pair<Int, Int>> = buildList {
+    forEachTile(size) { x, y -> add(x to y) }
 }
