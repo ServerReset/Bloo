@@ -21,6 +21,9 @@ import java.io.File
  * GPU time can be reported from Android 15 (API 35); earlier only the CPU time, which the platform already sends. A no-op where hints
  * are unsupported.
  */
+// The whole class wraps API 31 types; create() already returns null below Android 15, where the
+// GPU-duration reporting is only meaningful.
+@androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.S)
 internal class GpuWorkHints private constructor(private val session: PerformanceHintManager.Session) {
 
     private var targetNs = 0L

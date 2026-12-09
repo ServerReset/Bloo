@@ -120,6 +120,9 @@ suspend fun SettingsStore.setWeatherLocation(lat: Double?, lon: Double?, label: 
  * Set the home weather location from this device's own last-known GPS fix, reverse-geocoded to a
  * place label -- the phone Settings screen's "My location" action.
  */
+// The grant is checked just below (through the app's hasPermission helper, which lint cannot see
+// through) and every location call is wrapped, so a mid-call revoke is handled too.
+@android.annotation.SuppressLint("MissingPermission")
 suspend fun SettingsStore.setWeatherFromDeviceLocation(preloaded: android.location.Location? = null): Boolean {
     val loc = preloaded ?: run {
         // Fail fast without a grant; the runCatching below still covers a mid-call revoke.

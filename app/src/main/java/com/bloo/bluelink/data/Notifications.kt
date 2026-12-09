@@ -174,6 +174,9 @@ object Notifications {
  * The one place a built notification is handed to the system: re-reads `POST_NOTIFICATIONS` (lint's
  * contract at the call site) and catches the revoke race in `notify()`. Returns whether it went out.
  */
+// The permission is checked on the next line (through the app's own hasPermission helper, which
+// lint cannot see through) and notify() is wrapped, so a mid-post revoke cannot crash either.
+@android.annotation.SuppressLint("MissingPermission")
 internal fun postBuilt(context: Context, id: Int, builder: androidx.core.app.NotificationCompat.Builder): Boolean {
     if (!context.hasPermission(android.Manifest.permission.POST_NOTIFICATIONS, 33)) return false
     return runCatching { NotificationManagerCompat.from(context).notify(id, builder.build()) }.isSuccess

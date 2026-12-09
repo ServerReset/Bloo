@@ -12,6 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,7 +80,8 @@ internal fun CollapsedGaragePager(
         // Photos are decoded (and text tone measured) before a page is reached, so it never shows a placeholder.
         PrefetchHeroPhotos(remember(state) { androidx.compose.runtime.derivedStateOf { state.value.imageUrls } })
         // Opens on the car (or status card) currentIndex is parked on, never on Settings.
-        val initialItem = currentIndex.value.coerceIn(0, slots - 1)
+        val currentIndexNow by currentIndex.collectAsStateWithLifecycle()
+        val initialItem = currentIndexNow.coerceIn(0, slots - 1)
         // One virtual page per real item; the real item for a page is wrap.real(page).
         val wrap = rememberWrapPager(total, initialItem)
         val pager = wrap.pager
