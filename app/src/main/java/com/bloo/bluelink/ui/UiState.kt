@@ -102,7 +102,6 @@ data class UiState(
     val lastServiceMiles: Map<String, Int> = emptyMap(),
     val serviceIntervalMiles: Map<String, Int> = emptyMap(),
     /** In-flight commands, keyed "vin:action", so each control can show its own spinner. */
-    val pending: Set<String> = emptySet(),
     /** Commands the car has accepted but not yet confirmed, as "vin:action". Their controls stay blurred until it confirms. */
     /**
      * Cars whose account cannot lock or unlock them remotely, as learned (see [RemoteAbility]): a shared-key driver without the paid
@@ -248,7 +247,6 @@ data class UiState(
 ) {
     fun statusFor(v: Vehicle): VehicleStatus? = statuses[v.vin]
 
-    fun isPending(vin: String, action: String): Boolean = "$vin:$action" in pending
     fun isPebbleExpanded(vin: String, section: String): Boolean = "$vin:$section" !in collapsedPebbles
 
     /**

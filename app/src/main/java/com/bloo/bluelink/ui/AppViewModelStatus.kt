@@ -29,7 +29,7 @@ internal fun AppViewModel.prefetchCardWeather(vehicles: List<Vehicle>) {
         kotlinx.coroutines.delay(2_000)
         for (v in vehicles) {
             val s = _state.value
-            if (s.carWeather[v.vin] == null && !s.isPending(v.vin, "carWeather")) loadCarWeather(v)
+            if (s.carWeather[v.vin] == null && !_pending.value.isPending(v.vin, "carWeather")) loadCarWeather(v)
             kotlinx.coroutines.delay(500)
         }
         if (_state.value.homeWeather == null) loadHomeWeather()

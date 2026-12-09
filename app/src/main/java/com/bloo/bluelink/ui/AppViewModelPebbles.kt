@@ -88,20 +88,18 @@ fun AppViewModel.togglePebble(v: Vehicle, section: String) {
 
 /** Fetch recent EV trips once per session (the Trips pebble calls this lazily). */
 fun AppViewModel.loadTrips(v: Vehicle) {
-    if (v.vin in _state.value.trips || _state.value.isPending(v.vin, "trips")) return
+    if (v.vin in _state.value.trips || _pending.value.isPending(v.vin, "trips")) return
     viewModelScope.launch {
-        _state.update { it.copy(pending = it.pending + "${v.vin}:trips") }
+        _pending.value = _pending.value + "${v.vin}:trips"
         // Cache only on success: a cached empty list on a blip would block any retry for the session.
         val fetched = runCatching { statusMutex.withLock { repoFor(v).trips(v) } }
             .onFailure { e -> AppLog.log("⚠ Trips for ${v.name}: ${e.message ?: "failed"}") }
             .getOrNull()
             ?.filter { (it.distance ?: 0.0) > 0 }
         _state.update {
-            it.copy(
-                trips = if (fetched != null) it.trips + (v.vin to fetched) else it.trips,
-                pending = it.pending - "${v.vin}:trips",
-            )
+            it.copy(trips = if (fetched != null) it.trips + (v.vin to fetched) else it.trips)
         }
+        _pending.value = _pending.value - "${v.vin}:trips"
     }
 }
 

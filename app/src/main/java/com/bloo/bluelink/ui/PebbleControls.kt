@@ -181,8 +181,9 @@ internal fun PrimaryActions(
 ) {
     val status = state.statusFor(v)
     val locked = status?.doorLock
-    val pending = state.isPending(v.vin, "doors")
-    val hlPending = state.isPending(v.vin, "hornLights")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val pending = pendingNow.isPending(v.vin, "doors")
+    val hlPending = pendingNow.isPending(v.vin, "hornLights")
     val awaitingCar by vm.awaitingCar.collectAsStateWithLifecycle()
     val haptics = LocalHaptics.current
     val scheme = MaterialTheme.colorScheme

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +51,8 @@ internal fun ClimatePebble(
     vm: AppViewModel,
     modifier: Modifier,
 ) {
-    val pending = state.isPending(v.vin, "climate")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val pending = pendingNow.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
     // Seats show only where the car has them, and not on a Gen 5 EV that never reports them. Shared by the controls and the preset editor.
     val showSeatControls = seats.any && !(state.isGen5WEffective(v) && state.powertrainOf(v) == Powertrain.EV)

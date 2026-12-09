@@ -36,8 +36,9 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
     val ev = status?.evStatus
     val charging = ev?.batteryCharge == true
     val plugged = ev.isPluggedOrCharging
-    val pending = state.isPending(v.vin, "charge")
-    val limitPending = state.isPending(v.vin, "chargeLimit")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val pending = pendingNow.isPending(v.vin, "charge")
+    val limitPending = pendingNow.isPending(v.vin, "chargeLimit")
     // The car rejects charge commands while it is running, so every charge control greys out.
     val running = state.isRunning(v)
     val summary = when {

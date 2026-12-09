@@ -252,11 +252,11 @@ internal fun AppViewModel.runCommand(
     val key = "$vin:$action"
     viewModelScope.launch {
         // One request per action at a time, covering every path besides the (disabled) controls.
-        if (key in _state.value.pending) return@launch
+        if (key in _pending.value) return@launch
         // Refused too while a background path (an alert, the widget or the watch) is already sending this command.
         if (!CarCommandGate.begin(key)) return@launch
         val startedAt = System.currentTimeMillis()
-        _state.update { it.copy(pending = it.pending + key) }
+        _pending.value = _pending.value + key
         _message.value = null
         // Snapshot the pre-command status so a failure can revert locally (no network).
         val prior = _state.value.statuses[vin]
@@ -317,7 +317,7 @@ internal fun AppViewModel.runCommand(
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 val elapsed = System.currentTimeMillis() - startedAt
                 if (elapsed < MIN_COMMAND_LOCK_MS) kotlinx.coroutines.delay(MIN_COMMAND_LOCK_MS - elapsed)
-                _state.update { it.copy(pending = it.pending - key) }
+                _pending.value = _pending.value - key
                 CarCommandGate.end(key)
             }
         }

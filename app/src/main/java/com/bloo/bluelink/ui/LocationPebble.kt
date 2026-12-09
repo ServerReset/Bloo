@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -146,7 +147,8 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     } else {
         state.placeNames[v.vin]
     }
-    val locating = state.isPending(v.vin, CarCommandIds.LOCATE)
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val locating = pendingNow.isPending(v.vin, CarCommandIds.LOCATE)
     // Show the place name (or a hint) in the header so it's visible even collapsed.
     val summary = place ?: if (location != null) "Located" else "Not located yet"
     Pebble(
@@ -267,7 +269,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 // Weather where the car is parked, fetched lazily once there is a fix and not
                 // already loading.
                 val carWeather = state.carWeather[v.vin]
-                val weatherLoading = state.isPending(v.vin, "carWeather")
+                val weatherLoading = pendingNow.isPending(v.vin, "carWeather")
                 LaunchedEffect(loc.latitude, loc.longitude) {
                     if (carWeather == null && !weatherLoading) vm.loadCarWeather(v)
                 }

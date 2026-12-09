@@ -87,11 +87,11 @@ class UiStateLogicTest {
 
     @Test
     fun pending_keyedByVinAndAction() {
-        assertFalse(UiState().isPending("V1", "lock"))
-        assertTrue(UiState(pending = setOf("V1:lock")).isPending("V1", "lock"))
+        assertFalse(emptySet<String>().isPending("V1", "lock"))
+        assertTrue(setOf("V1:lock").isPending("V1", "lock"))
         // The "V1:lock" key must not satisfy a different action or vin.
-        assertFalse(UiState(pending = setOf("V1:lock")).isPending("V1", "unlock"))
-        assertFalse(UiState(pending = setOf("V1:lock")).isPending("V2", "lock"))
+        assertFalse(setOf("V1:lock").isPending("V1", "unlock"))
+        assertFalse(setOf("V1:lock").isPending("V2", "lock"))
     }
 
     // --- powertrain ----------------------------------------------------------

@@ -126,7 +126,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
 
     // Loops a soft sweep while work is in flight; gated on STARTED so a backgrounded app stays
     // quiet.
-    val busy by remember { derivedStateOf { state.loading || state.pending.isNotEmpty() } }
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val busy by remember { derivedStateOf { state.loading || pendingNow.isNotEmpty() } }
     // The compose-ui LocalLifecycleOwner is deprecated.
     LoadingSweepEffect(busy, haptics)
 

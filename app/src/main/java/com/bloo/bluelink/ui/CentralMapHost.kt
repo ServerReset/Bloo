@@ -129,8 +129,9 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
             }
         }
     }
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
     val refreshing by remember(barVehicle.vin) {
-        derivedStateOf { state.value.isPending(barVehicle.vin, CarCommandIds.LOCATE) }
+        derivedStateOf { pendingNow.isPending(barVehicle.vin, CarCommandIds.LOCATE) }
     }
     val locateBarVehicle = rememberLocateAction(vm, barVehicle)
     ExpandableMapLayer(

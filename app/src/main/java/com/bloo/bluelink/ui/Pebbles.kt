@@ -314,7 +314,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         "controls" -> {
             val controlsState = stateSlice(state, v) { s ->
                 // The history too: ControlsPebble draws it, and a slice only sees what its key lists.
-                listOf(s.statuses[v.vin], s.isPending(v.vin, "doors"), s.isPending(v.vin, "hornLights"), s.remoteActionHistory[v.vin])
+                listOf(s.statuses[v.vin], s.remoteActionHistory[v.vin])
             }
             ControlsPebble(v, controlsState, vm, modifier)
         }
@@ -322,7 +322,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
             val seats by remember(v.vin) { derivedStateOf { state.value.seatConfigFor(v) } }
             val climateState = stateSlice(state, v) { s ->
                 listOf(
-                    s.statuses[v.vin], s.seatConfigFor(v), s.isPending(v.vin, "climate"), s.climatePresets[v.vin],
+                    s.statuses[v.vin], s.seatConfigFor(v), s.climatePresets[v.vin],
                     s.climateSync[v.vin], s.locations[v.vin], s.carWeather[v.vin],
                     s.homeWeather, s.settingsMode, s.isPebbleExpanded(v.vin, "climate"),
                     s.defaultClimatePresets[v.vin],
@@ -336,7 +336,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
                 val enabled by remember { derivedStateOf { !state.value.loading } }
                 val chargeState = stateSlice(state, v) { s ->
                     listOf(
-                        s.statuses[v.vin], !s.loading, s.isPending(v.vin, "charge"), s.isPending(v.vin, "chargeLimit"),
+                        s.statuses[v.vin], !s.loading,
                         s.hasBattery(v), s.hasFuel(v), s.locations[v.vin],
                         s.isPebbleExpanded(v.vin, "charge"),
                     )
@@ -352,7 +352,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         "location" -> {
             val locationState = stateSlice(state, v) { s ->
                 listOf(
-                    s.locations[v.vin], s.placeNames[v.vin], s.isPending(v.vin, CarCommandIds.LOCATE),
+                    s.locations[v.vin], s.placeNames[v.vin],
                     s.carWeather[v.vin], s.isPebbleExpanded(v.vin, "location"),
                 )
             }
@@ -363,7 +363,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         // Trip history rides on the EV trip-details endpoint, so EVs only.
         "trips" -> {
             val tripsState = stateSlice(state, v) { s ->
-                listOf(s.trips[v.vin], s.isPending(v.vin, "trips"), s.isPebbleExpanded(v.vin, "trips"))
+                listOf(s.trips[v.vin], s.isPebbleExpanded(v.vin, "trips"))
             }
             TripsPebble(v, tripsState, vm, modifier)
         }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
@@ -121,7 +123,8 @@ private fun ClimatePiece(v: Vehicle, status: VehicleStatus, state: UiState, vm: 
     val setpoint = status.airTemp?.value?.let { degLabel(it, appearance.useFahrenheit, status.airTemp?.unit) }
     StatusRow("Climate", if (on) "On" else "Off")
     setpoint?.let { StatusRow("Set to", it) }
-    val pending = state.isPending(v.vin, "climate")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val pending = pendingNow.isPending(v.vin, "climate")
     if (on) {
         MorphActionButton(CarLabels.STOP_CLIMATE, AppIcons.Climate, { vm.stopClimate(v) }, Modifier.fillMaxWidth(), pending = pending)
     } else {
