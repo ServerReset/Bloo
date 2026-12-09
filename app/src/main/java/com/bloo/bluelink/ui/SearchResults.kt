@@ -53,7 +53,8 @@ internal fun SettingsSearchResults(
     // Same source as the main Settings screen's Security card gate.
     val canBio = remember { vm.canUseBiometrics() }
     // Live read of the whole store, so a value changed here or by a sync from another device shows up.
-    val prefs by remember(vm) { vm.settingsStore.allPrefs }.collectAsState(initial = emptyMap())
+    // Lifecycle-aware: the all-prefs flow stops collecting when the search is not on screen.
+    val prefs by remember(vm) { vm.settingsStore.allPrefs }.collectAsStateWithLifecycle(initialValue = emptyMap())
     val entries = remember(state, appearance, notif, vm, canBio, state.settingsMode, prefs) {
         PerfMonitor.span("search.entries", thresholdMs = 4) {
             buildSettingsSearchEntries(state, appearance, notif, vm, canBio, prefs)
