@@ -191,17 +191,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     MapBlurLayer(centralMap) {
     Box(Modifier.fillMaxSize()) {
     // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
-    // Covered by the garage's aurora once the garage has settled (not mid-transition, where a fading screen would show through).
-    var backdropCovered by remember { mutableStateOf(false) }
-    val auroraOn = appearance.auroraBackground
-    LaunchedEffect(target, auroraOn) {
-        backdropCovered = false
-        if (target == Screen.Garage && auroraOn) {
-            kotlinx.coroutines.delay(com.bloo.uicommon.MotionLong * 2L)
-            backdropCovered = true
-        }
-    }
-    AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState, covered = backdropCovered)
+    AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
     ScreenScaffold(target, tilt, vm, stateHolder, appearance, loading, accounts.isNotEmpty(), refreshing, locked, unlockedThisSession,
         backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
     }
@@ -267,5 +257,3 @@ internal fun carColumnsFor(widthDp: Float): Int = when {
     else -> 1
 }
 
-/** How far (px) a finger must move before the aurora's glow follows it again. */
-internal const val AuroraTouchStepPx = 18f

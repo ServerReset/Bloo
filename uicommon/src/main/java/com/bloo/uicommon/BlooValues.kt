@@ -195,8 +195,6 @@ object BlooGlass {
 
     /** The aurora's blobs: each fades to this at mid-radius; the touch glow's hot core and its halo. */
     const val AuroraBlobMid = 0.55f
-    const val AuroraTouchCore = 0.6f
-    const val AuroraTouchHalo = 0.22f
 
     /** The tint of a glass chip (the search pills) and of the nearly solid settings tab. */
     const val ChipTint = 0.5f
@@ -420,7 +418,6 @@ const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) b
 const val AuroraTickMs = 110L
 
 /** The resolution the aurora's soft blobs are drawn at, each way (0.5: a quarter of the pixels), before being drawn scaled up. */
-const val AuroraRenderScale = 0.5f
 
 /**
  * Whether each card is drawn into its own kept layer, so a card that only moves (scrolling, swiping) is not redrawn piece by piece.

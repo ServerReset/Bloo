@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -243,16 +245,15 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
             .background(scheme.background)
             .pointerInput(Unit) {},
     ) {
-        // The glassy backdrop: the app's own aurora behind a wash of the colour of the step you are
-        // on, easing from one accent to the next. This whole layer is the Haze source the cards and
-        // the bottom bar blur.
+        // The glassy backdrop: a wash of the colour of the step you are on, easing from one accent to
+        // the next. This whole layer is the Haze source the cards and the bottom bar blur.
         val backdropHaze = remember { HazeState() }
         val accent by androidx.compose.animation.animateColorAsState(
             onboardingAccent(steps.getOrNull(pageIndex)?.kind ?: OnboardingStepKind.WELCOME),
             androidx.compose.animation.core.tween(MotionLong),
             label = "deckAccent",
         )
-        OnboardingAurora(backdropHaze, accent, Modifier.matchParentSize())
+        Spacer(Modifier.matchParentSize().drawBehind { drawRect(accent.copy(alpha = 0.12f)) })
         if (burst > 0 || leaving) androidx.compose.runtime.key(burst, leaving) { FireworksOverlay(Modifier.fillMaxSize(), bursts = if (burstBig || leaving) 16 else 7) }
 
         CompositionLocalProvider(LocalBackdropHaze provides backdropHaze) {

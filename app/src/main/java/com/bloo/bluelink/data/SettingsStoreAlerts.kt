@@ -160,10 +160,6 @@ suspend fun SettingsStore.setVibrancy(value: Float) {
     editTracked { it[SettingsStore.Keys.VIBRANCY] = value.toString() }
 }
 
-suspend fun SettingsStore.setAuroraBackground(value: Boolean) {
-    putFlag(SettingsStore.Keys.AURORA, value)
-}
-
 // These setters fall back to the default for any value outside the legal set.
 suspend fun SettingsStore.setUnitSystem(value: String) {
     editTracked { it[SettingsStore.Keys.UNIT_SYSTEM] = value.takeIf { it in setOf("imperial", "metric") } ?: "imperial" }
