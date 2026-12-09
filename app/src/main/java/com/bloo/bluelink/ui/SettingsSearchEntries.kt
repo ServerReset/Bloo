@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.bloo.bluelink.data.SettingsCatalog
@@ -92,9 +93,10 @@ internal fun buildSettingsSearchEntries(
             SelectionContainer { StatusRow("VIN", v.vin) }
         }
         // rememberRelativeTime must stay inside the entry's @Composable content: it ticks, so it can't be captured here.
-        if (state.fetchedAt(v) != null) {
+        if (vm.lastFetched.value[v.vin] != null) {
             add("Last refreshed · ${v.name}", "updated refreshed time ${v.name}") {
-                rememberRelativeTime(state.fetchedAt(v))?.let { rel -> StatusRow("Last refreshed", rel) }
+                val at = vm.lastFetched.collectAsStateWithLifecycle().value[v.vin]
+                rememberRelativeTime(at)?.let { rel -> StatusRow("Last refreshed", rel) }
             }
         }
         add("Powertrain · ${v.name}", "powertrain ev gas hybrid phev ${v.name}") {

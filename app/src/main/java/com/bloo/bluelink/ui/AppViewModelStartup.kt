@@ -39,12 +39,12 @@ internal fun AppViewModel.bootstrapColdStart() {
                 "${cached.statuses.size} status(es), ${cached.locations.size} location(s)",
         )
         if (cached.statuses.isNotEmpty() || cached.locations.isNotEmpty()) {
+            _lastFetched.value = cached.fetched + _lastFetched.value
             _state.update {
                 it.copy(
                     statuses = cached.statuses + it.statuses,
                     locations = cached.locations + it.locations,
                     placeNames = cached.placeNames + it.placeNames,
-                    lastFetched = cached.fetched + it.lastFetched,
                 )
             }
         }

@@ -192,7 +192,8 @@ internal fun ExpandedCar(
                     lead = {
                         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState) }
+                            val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin]) }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
                             if (hotSeatPresent) {
@@ -249,9 +250,9 @@ internal fun CarHeaderRow(
     /** State SOURCE, not a snapshot -- see ExpandedCar's own `state` doc. */
     state: State<UiState>,
     hazeState: HazeState? = null,
+    fetchedAt: Long? = null,
 ) {
     val meta by remember(v) { derivedStateOf { "${v.model} · ${state.value.powertrainLabel(v)}" } }
-    val fetchedAt by remember(v) { derivedStateOf { state.value.fetchedAt(v) } }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             FlowRow(

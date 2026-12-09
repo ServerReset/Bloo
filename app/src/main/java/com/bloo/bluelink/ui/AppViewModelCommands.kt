@@ -99,12 +99,8 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
     // GPS rides along with a status refresh; prefer it over the rate-limited findMyCar.
     val s = repoFor(v).status(v, refresh = true)
     s?.let { st ->
-        _state.update {
-            it.copy(
-                statuses = it.statuses + (v.vin to st),
-                lastFetched = it.lastFetched + (v.vin to System.currentTimeMillis()),
-            )
-        }
+        _state.update { it.copy(statuses = it.statuses + (v.vin to st)) }
+        _lastFetched.value = _lastFetched.value + (v.vin to System.currentTimeMillis())
     }
     val statusLoc = s.toGeoLocation()
     // findMyCar (rate-limited) only if status carried no GPS; if it then fails but a fix is cached, keep showing that.

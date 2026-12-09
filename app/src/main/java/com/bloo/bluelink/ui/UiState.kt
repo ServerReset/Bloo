@@ -51,8 +51,6 @@ data class UiState(
     val vehicles: List<Vehicle> = emptyList(),
     // currentIndex is deliberately NOT here; see AppViewModel.currentIndex.
     val statuses: Map<String, VehicleStatus> = emptyMap(),
-    /** Wall-clock millis the app last pulled status from the server, keyed by VIN. */
-    val lastFetched: Map<String, Long> = emptyMap(),
     val locations: Map<String, GeoLocation> = emptyMap(),
     /**
      * A short human-readable name for [AppViewModel.deviceLocation] (reverse-geocoded on refresh), shown as the
@@ -250,8 +248,6 @@ data class UiState(
     val garageLoadOffline: Boolean = false,
 ) {
     fun statusFor(v: Vehicle): VehicleStatus? = statuses[v.vin]
-
-    fun fetchedAt(v: Vehicle): Long? = lastFetched[v.vin]
 
     fun isPending(vin: String, action: String): Boolean = "$vin:$action" in pending
     fun isAwaitingCar(vin: String, action: String): Boolean = "$vin:$action" in awaitingCar

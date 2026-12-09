@@ -90,7 +90,7 @@ fun AppViewModel.maybeRelock(backgroundedAtMs: Long, screenTurnedOff: Boolean = 
     viewModelScope.launch { relockIfDue(backgroundedAtMs, screenTurnedOff) }
     // Prompt to refresh if data is stale after returning from background.
     if (backgroundedAtMs > 0 && System.currentTimeMillis() - backgroundedAtMs > STALE_STATUS_MS) {
-        val anyStale = _state.value.lastFetched.values.any { System.currentTimeMillis() - it > STALE_STATUS_MS }
+        val anyStale = _lastFetched.value.values.any { System.currentTimeMillis() - it > STALE_STATUS_MS }
         if (anyStale) reportInfo("Data may be stale, pull down to refresh")
     }
 }

@@ -17,7 +17,7 @@ import com.bloo.bluelink.data.ComfortCaps
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.toGeoLocation
 
-    internal fun snapshotOf(v: Vehicle, status: VehicleStatus?, state: UiState): VehicleSnapshot {
+    internal fun snapshotOf(v: Vehicle, status: VehicleStatus?, state: UiState, fetchedAt: Long? = null): VehicleSnapshot {
         // Use the effective powertrain (a PHEV reads battery %, not fuel %).
         val hasBattery = state.hasBattery(v)
         // Write the EFFECTIVE (override-applied) generation, so snapshot-only consumers agree with the user's
@@ -61,7 +61,7 @@ import com.bloo.bluelink.data.toGeoLocation
             updated = status?.dateTime,
             // When this status was really fetched, not "now", so a save never makes old data look fresh or outrank a newer
             // background status. 0 when there is no status yet.
-            fetchedAt = if (status != null) state.lastFetched[v.vin] ?: System.currentTimeMillis() else 0L,
+            fetchedAt = if (status != null) fetchedAt ?: System.currentTimeMillis() else 0L,
             odometer = v.odometer,
             licensePlate = state.licensePlates[v.vin],
             lastServiceMiles = state.lastServiceMiles[v.vin],

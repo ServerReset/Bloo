@@ -23,7 +23,6 @@ internal object UiStateProbe {
         }
         hit("statuses", prev.statuses == next.statuses)
         hit("locations", prev.locations == next.locations)
-        hit("lastFetched", prev.lastFetched == next.lastFetched)
         hit("placeNames", prev.placeNames == next.placeNames)
         hit("vehicles", prev.vehicles == next.vehicles)
         hit("pending", prev.pending == next.pending)

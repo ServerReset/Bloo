@@ -166,16 +166,14 @@ class UiStateLogicTest {
     }
 
     @Test
-    fun hotspotFor_andFetchedAt_matchStringByVin() {
+    fun hotspotFor_matchesStringByVin() {
         // hotspotFor returns ["controls"] as primary slot plus optional user-selected secondary.
         // Primary "controls" is always present. Secondary is from hotspotSections or null.
-        val s = UiState(hotspotSections = mapOf("V1" to "info"), lastFetched = mapOf("V1" to 1234L))
+        val s = UiState(hotspotSections = mapOf("V1" to "info"))
         // V1 has "info" selected in secondary slot, returns ["controls", "info"]
         assertEquals(listOf("controls", "info"), s.hotspotFor("V1"))
         // V2 has nothing selected, defaults to ["controls"] only
         assertEquals(listOf("controls"), s.hotspotFor("V2"))
-        assertEquals(1234L, s.fetchedAt(usHyundai))
-        assertNull(s.fetchedAt(usKia))
     }
 
     @Test

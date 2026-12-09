@@ -156,6 +156,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _message.value = UiMessage(text, kind)
     }
 
+    /** Per-VIN time of the last status read; its own flow so a fetch does not re-emit every UI slice. */
+    internal val _lastFetched = MutableStateFlow<Map<String, Long>>(emptyMap())
+    val lastFetched: StateFlow<Map<String, Long>> = _lastFetched.asStateFlow()
+
     /** True while the Activity is on screen; the live Drive-sync poll only runs then. Set from MainActivity. */
     internal val appForeground = MutableStateFlow(false)
 
@@ -244,7 +248,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal fun persistCache() {
         // A cheap map hash first: loadStatus persists after the fetch and again after geocoding the place,
         // and each persist used to re-encode every status to JSON and rewrite the whole DataStore entry.
-        val signature = java.util.Objects.hash(_state.value.statuses, _state.value.locations, _state.value.placeNames, _state.value.lastFetched)
+        val signature = java.util.Objects.hash(_state.value.statuses, _state.value.locations, _state.value.placeNames, _lastFetched.value)
         if (signature == lastCacheSignature) return
         viewModelScope.launch {
             cacheWrite.withLock {
@@ -252,7 +256,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val s = _state.value
                 // File I/O: off the main thread.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    statusCache.save(s.statuses, s.locations, s.placeNames, s.lastFetched)
+                    statusCache.save(s.statuses, s.locations, s.placeNames, _lastFetched.value)
                 }
                 lastCacheSignature = signature
             }
@@ -298,7 +302,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal suspend fun persistSnapshots(vehicles: List<Vehicle> = _state.value.vehicles, changedNow: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val snapshots = vehicles.map { v ->
-            snapshotOf(v, _state.value.statuses[v.vin], _state.value).let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
+            snapshotOf(v, _state.value.statuses[v.vin], _state.value, _lastFetched.value[v.vin])
+                .let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }
         // File I/O: off the main thread, so a swipe is not held up by a save.
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

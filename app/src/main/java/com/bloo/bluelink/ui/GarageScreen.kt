@@ -39,6 +39,7 @@ internal fun GarageScreen(
     // DERIVED reads, not body reads of `state.value`.
     val vehicles by remember { derivedStateOf { state.value.vehicles } }
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val lastFetchedState by vm.lastFetched.collectAsStateWithLifecycle()
     val showSettingsHint by remember { derivedStateOf { state.value.showSettingsHint } }
 
     // Read here (above the pages) as a State, only through the derived vehicle, so a same-car settle does not recompose.
@@ -48,7 +49,7 @@ internal fun GarageScreen(
         derivedStateOf { vehicles.getOrNull(currentIndexState.value.coerceIn(0, vehicles.lastIndex.coerceAtLeast(0))) }
     }
     val currentFetchedAt by remember(currentVehicle?.vin) {
-        derivedStateOf { currentVehicle?.let { state.value.fetchedAt(it) } }
+        derivedStateOf { currentVehicle?.let { lastFetchedState[it.vin] } }
     }
     val sessionStartMs = remember { System.currentTimeMillis() }
     LaunchedEffect(currentVehicle?.vin, currentFetchedAt) {

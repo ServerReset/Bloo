@@ -145,7 +145,8 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
             val place = location?.let {
                 (if (glance) state.placeZips[v.vin] ?: state.placeNames[v.vin] else state.placeNames[v.vin]) ?: it.coordString()
             }
-            val refreshed = rememberRelativeTime(state.fetchedAt(v))
+            val fetchedAt by vm.lastFetched.collectAsStateWithLifecycle()
+            val refreshed = rememberRelativeTime(fetchedAt[v.vin])
             if (place != null || refreshed != null) {
                 PebbleSection("Location", Icons.Filled.Place) {
                     // The address is long: it gets its own line under the label rather than the squeezed half of a row.

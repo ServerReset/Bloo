@@ -131,7 +131,6 @@ internal fun AppViewModel.loadStatus(
                 _state.update { st ->
                     st.copy(
                         statuses = st.statuses + (v.vin to status),
-                        lastFetched = st.lastFetched + (v.vin to System.currentTimeMillis()),
                         locations = if (statusLoc != null) {
                             st.locations + (v.vin to statusLoc)
                         } else st.locations,
