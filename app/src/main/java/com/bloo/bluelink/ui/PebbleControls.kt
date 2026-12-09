@@ -83,7 +83,8 @@ internal fun CriticalContent(
 ) {
     // Narrow derived reads, one per thing the hero draws, so unrelated UiState emissions don't
     // recompose it.
-    val status by remember(v.vin) { derivedStateOf { stateSource.value.statuses[v.vin] } }
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
+    val status = statusesNow[v.vin]
     val imageUrl by remember(v.vin) { derivedStateOf { stateSource.value.imageUrls[v.vin] } }
     val hasBattery by remember(v.vin) { derivedStateOf { stateSource.value.hasBattery(v) } }
     val hasFuel by remember(v.vin) { derivedStateOf { stateSource.value.hasFuel(v) } }
@@ -180,7 +181,7 @@ internal fun PrimaryActions(
     vm: AppViewModel,
     contentPadding: PaddingValues = PaddingValues(start = 26.dp, end = 8.dp),
 ) {
-    val status = state.statusFor(v)
+    val status = vm.statuses.collectAsStateWithLifecycle().value[v.vin]
     val locked = status?.doorLock
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
     val pending = pendingNow.isPending(v.vin, "doors")
