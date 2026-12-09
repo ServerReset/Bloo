@@ -141,6 +141,10 @@ internal fun WearQuadrantGrid(
     val namePaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD } }
     // Each quarter's name cross-fades when it changes, as the Compose text does.
     val nameFades = (0 until 4).map { q -> rememberCanvasTextFade(slots[q]?.label.orEmpty()) }
+    // Draw-phase buffers: one Path for all four quarters, and one set of Paint/Path/RectF/PathMeasure
+    // for the curved names. Allocating them per quarter per frame was pure garbage on a watch.
+    val quarterPathBuffer = remember { Path() }
+    val nameArc = remember { NameArcPainter() }
     Box(
         modifier
             .onSizeChanged { boxSize = it }
@@ -178,13 +182,13 @@ internal fun WearQuadrantGrid(
         Canvas(Modifier.fillMaxSize()) {
             val geometry = FaceGeometry(size.width, size.height, pxU, press)
             for (q in 0 until 4) {
-                val path = quarterPath(geometry, q)
+                val path = quarterPath(geometry, q, quarterPathBuffer)
                 val fill = if (geometry.pressed == q) lerp(fills[q].value, scheme.surfaceContainerHighest, 0.5f) else fills[q].value
                 // The polygon's corners are rounded by a round-joined stroke of the same colour.
                 drawPath(path, fill)
                 drawPath(path, fill, style = Stroke(width = 2 * CornerRadius * pxU, join = StrokeJoin.Round))
                 slots[q]?.label?.takeIf { it.isNotBlank() }?.let { name ->
-                    nameFades[q].draw(name) { shown, a -> drawNameOnEdge(shown, geometry, q, inks[q], namePaint, a) }
+                    nameFades[q].draw(name) { shown, a -> nameArc.draw(this, shown, geometry, q, inks[q], namePaint, a) }
                 }
             }
         }
@@ -245,7 +249,7 @@ private class FaceGeometry(width: Float, height: Float, val pxU: Float, press: Q
  * The rounded quarter [q] between the hub's gap and the face's edge: a polygon whose corners are rounded by a
  * round-joined stroke of the same colour.
  */
-private fun quarterPath(g: FaceGeometry, q: Int): Path {
+private fun quarterPath(g: FaceGeometry, q: Int, out: Path): Path {
     val sx = QuarterSignX[q]
     val sy = QuarterSignY[q]
     val round = CornerRadius * g.pxU
@@ -263,13 +267,13 @@ private fun quarterPath(g: FaceGeometry, q: Int): Path {
     // Where the hub's edge meets each line.
     val i1 = Offset(xL, c.y + sy * kotlin.math.sqrt(max(0f, ri * ri - (xL - c.x) * (xL - c.x))))
     val i2 = Offset(c.x + sx * kotlin.math.sqrt(max(0f, ri * ri - (yL - c.y) * (yL - c.y))), yL)
-    return Path().apply {
-        moveTo(l1.x, l1.y)
-        arcSamples(f, ro, l1, l2)
-        lineTo(i2.x, i2.y)
-        arcSamples(c, ri, i2, i1)
-        close()
-    }
+    out.reset()
+    out.moveTo(l1.x, l1.y)
+    out.arcSamples(f, ro, l1, l2)
+    out.lineTo(i2.x, i2.y)
+    out.arcSamples(c, ri, i2, i1)
+    out.close()
+    return out
 }
 
 private const val HalfTurn = 3.1415927f
@@ -291,36 +295,46 @@ private fun Path.arcSamples(centre: Offset, radius: Float, from: Offset, to: Off
 
 /** The hub's offset for the current press, in pixels: where [WearCarFace] draws the hub so it moves with the quarters. */
 internal fun quadrantHubOffset(press: QuadrantPress?, width: Float, height: Float, pxU: Float): Offset {
-    val g = FaceGeometry(width, height, pxU, press)
-    return Offset(g.hub.x - g.centre.x, g.hub.y - g.centre.y)
+    // The same offset FaceGeometry.hub computes, without building the geometry: this runs in the
+    // hub's offset lambda on every press frame.
+    val pressed = press?.pressed ?: QuadrantPress.NONE
+    if (pressed !in 0..3) return Offset.Zero
+    val push = (press?.grow?.value ?: 0f) * PushCentre * pxU / kotlin.math.sqrt(2f)
+    return Offset(-QuarterSignX[pressed] * push, -QuarterSignY[pressed] * push)
 }
 
 /**
  * The quarter's name along its outer edge, never upside down (tops outward on top, toward the middle on the bottom),
  * inside the edge and clear of the ring.
  */
-private fun DrawScope.drawNameOnEdge(name: String, g: FaceGeometry, q: Int, ink: Color, paint: Paint, alpha: Float) {
-    val top = q < 2
-    val inset = NameInset * g.pxU
-    val size = NameSize * g.pxU
-    paint.color = ink.toArgb()
-    paint.textSize = size
-    paint.alpha = (alpha.coerceIn(0f, 1f) * 255f).roundToInt()
-    // Top letters rise outward, so the baseline sits inside the edge by their height; bottom ones rise inward from the edge.
-    val baseline = if (top) g.outer - inset - size * 0.72f else g.outer - inset
-    val halfGapDeg = Math.toDegrees(((QuarterGap * g.pxU / 2f) / baseline).toDouble()).toFloat()
-    val centreAngle = QuarterStart[q]
-    val rect = RectF(g.centre.x - baseline, g.centre.y - baseline, g.centre.x + baseline, g.centre.y + baseline)
-    val path = android.graphics.Path().apply {
-        if (top) arcTo(rect, centreAngle + halfGapDeg, 90f - 2f * halfGapDeg, true)
-        else arcTo(rect, centreAngle + 90f - halfGapDeg, -(90f - 2f * halfGapDeg), true)
+private class NameArcPainter {
+    private val rect = RectF()
+    private val path = android.graphics.Path()
+    private val measure = PathMeasure()
+
+    fun draw(scope: DrawScope, name: String, g: FaceGeometry, q: Int, ink: Color, paint: Paint, alpha: Float) = with(scope) {
+        val top = q < 2
+        val inset = NameInset * g.pxU
+        val size = NameSize * g.pxU
+        paint.color = ink.toArgb()
+        paint.textSize = size
+        paint.alpha = (alpha.coerceIn(0f, 1f) * 255f).roundToInt()
+        // Top letters rise outward, so the baseline sits inside the edge by their height; bottom ones rise inward from the edge.
+        val baseline = if (top) g.outer - inset - size * 0.72f else g.outer - inset
+        val halfGapDeg = Math.toDegrees(((QuarterGap * g.pxU / 2f) / baseline).toDouble()).toFloat()
+        val centreAngle = QuarterStart[q]
+        rect.set(g.centre.x - baseline, g.centre.y - baseline, g.centre.x + baseline, g.centre.y + baseline)
+        path.reset()
+        if (top) path.arcTo(rect, centreAngle + halfGapDeg, 90f - 2f * halfGapDeg, true)
+        else path.arcTo(rect, centreAngle + 90f - halfGapDeg, -(90f - 2f * halfGapDeg), true)
+        measure.setPath(path, false)
+        val length = measure.length
+        val width = paint.measureText(name)
+        // A name too long for its quarter shrinks to fit, rather than running off the edge.
+        if (width > length * 0.9f) paint.textSize = size * (length * 0.9f / width)
+        val offset = (length - paint.measureText(name)) / 2f
+        drawIntoCanvas { it.nativeCanvas.drawTextOnPath(name, path, offset, 0f, paint) }
     }
-    val length = PathMeasure(path, false).length
-    val width = paint.measureText(name)
-    // A name too long for its quarter shrinks to fit, rather than running off the edge.
-    if (width > length * 0.9f) paint.textSize = size * (length * 0.9f / width)
-    val offset = (length - paint.measureText(name)) / 2f
-    drawIntoCanvas { it.nativeCanvas.drawTextOnPath(name, path, offset, 0f, paint) }
 }
 
 /** The glyph of one quarter, with the action's spoken name and tap. Its name is drawn on the edge by the grid, so this is glyph only. */
