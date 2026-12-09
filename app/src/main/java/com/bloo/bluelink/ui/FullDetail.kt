@@ -76,11 +76,16 @@ internal fun ExpandedCar(
     /** See [CarHeaderRow]'s own doc -- forwarded through so its chips can blur. */
     hazeState: HazeState? = null,
 ) {
-    // Derived, so this recomposes only when hotspots or refresh change, not on every UiState emission.
-    val hotspots by remember(v) {
+    // Derived from the split flows (pin + order), so this recomposes only when those or refresh
+    // change, not on every UiState emission.
+    val hotspotNow by vm.hotspotSections.collectAsStateWithLifecycle()
+    val sectionOrdersNow by vm.sectionOrders.collectAsStateWithLifecycle()
+    val hotspots by remember(v, hotspotNow, sectionOrdersNow) {
         derivedStateOf {
-            state.value.hotspotFor(v.vin).filter {
-                it in state.value.sectionsFor(v) && state.value.isSectionAvailable(v, it)
+            val sel = state.value
+            val pinned = hotspotNow[v.vin]?.let { listOf("controls", it) } ?: listOf("controls")
+            pinned.filter {
+                it in (sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS) && sel.isSectionAvailable(v, it)
             }
         }
     }
@@ -118,7 +123,7 @@ internal fun ExpandedCar(
             if (!go) return@collect
             val done = com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext) {
                 // To the next car and back, twice, as a swipe would: the garage animates to each.
-                val n = state.value.vehicles.size
+                val n = vm.vehicles.value.size
                 if (n > 1) {
                     val home = vm.currentIndex.value
                     repeat(2) {
