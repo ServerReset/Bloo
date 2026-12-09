@@ -203,22 +203,27 @@ object SyncMerge {
         val us = Char(31) // unit separator: between a key and its value
         val rs = Char(30) // record separator: between entries
         val gs = Char(29) // group separator: between sections
-        val sb = StringBuilder()
+        // Fed straight into the digest instead of a StringBuilder holding the whole export: the photo
+        // section alone is base64 of every car image (megabytes), copied again here on every upload
+        // just to hash it. The byte stream, and so the hash, is identical.
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        fun feed(s: String) = md.update(s.toByteArray(Charsets.UTF_8))
+        fun feed(c: Char) = md.update(c.code.toByte())
         prefs.entries
             .asSequence()
             .filterNot { isDeviceLocal(it.key) }
             .filterNot { it.key.startsWith("img_") && it.value is String && (it.value as String).startsWith("/") }
             .sortedBy { it.key }
-            .forEach { sb.append(it.key).append(us).append(it.value.toString()).append(rs) }
-        sb.append(gs)
+            .forEach { feed(it.key); feed(us); feed(it.value.toString()); feed(rs) }
+        feed(gs)
         // Same union+filter as buildRoot, so the hash and the body agree.
         (tombstones(prefs, dirtyKeys) + priorRemoved)
             .filterNot { it in prefs.keys || isDeviceLocal(it) }
             .sorted()
-            .forEach { sb.append(it).append(rs) }
-        sb.append(gs)
-        photos.entries.sortedBy { it.key }.forEach { sb.append(it.key).append(us).append(it.value).append(rs) }
-        return sha256Hex(sb.toString())
+            .forEach { feed(it); feed(rs) }
+        feed(gs)
+        photos.entries.sortedBy { it.key }.forEach { feed(it.key); feed(us); feed(it.value); feed(rs) }
+        return md.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
     }
 
     private fun sha256Hex(s: String): String {

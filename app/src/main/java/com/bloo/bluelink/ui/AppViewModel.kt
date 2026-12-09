@@ -194,6 +194,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val cacheWrite = Mutex()
 
+    /** Hash of the maps last handed to [statusCache]: one status fetch persists the same state twice. */
+    @Volatile
+    private var lastCacheSignature = 0
+
     /** The logging choice: Off, Simple (the activity log) or Advanced (plus the performance and watch detail). */
     fun setLogLevel(level: LogLevel) {
         com.bloo.bluelink.data.DiagSettings.setLevel(getApplication(), level)
@@ -206,13 +210,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * cannot overwrite a newer one.
      */
     internal fun persistCache() {
+        // A cheap map hash first: loadStatus persists after the fetch and again after geocoding the place,
+        // and each persist used to re-encode every status to JSON and rewrite the whole DataStore entry.
+        val signature = java.util.Objects.hash(_state.value.statuses, _state.value.locations, _state.value.placeNames, _state.value.lastFetched)
+        if (signature == lastCacheSignature) return
         viewModelScope.launch {
             cacheWrite.withLock {
+                if (signature == lastCacheSignature) return@withLock
                 val s = _state.value
                 // File I/O: off the main thread.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     statusCache.save(s.statuses, s.locations, s.placeNames, s.lastFetched)
                 }
+                lastCacheSignature = signature
             }
         }
     }
