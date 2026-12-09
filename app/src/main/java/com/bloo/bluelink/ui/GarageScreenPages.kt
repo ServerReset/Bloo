@@ -90,6 +90,19 @@ internal fun CollapsedGaragePager(
             // Not during the effects benchmark, which files its own swipes under its own names.
             snapshotFlow { pager.isScrollInProgress }.collect { if (it && !com.bloo.bluelink.perf.PerfBench.running) PerfMonitor.scope("garage-swipe", 1_200) }
         }
+        // The aurora leans with the page as it turns, and springs once each time a page settles.
+        val aurora = LocalAuroraReactions.current
+        LaunchedEffect(pager, aurora) {
+            if (aurora == null) return@LaunchedEffect
+            // Quantized (see AuroraLeanStep): the lean repaints the whole backdrop, so not every swipe frame.
+            var last = 0f
+            snapshotFlow { pager.currentPageOffsetFraction }.collect { frac ->
+                if (kotlin.math.abs(frac - last) >= AuroraLeanStep) {
+                    last = frac
+                    aurora.leanX.floatValue = frac
+                }
+            }
+        }
         fun realItem(virtualPage: Int) = wrap.real(virtualPage)
         // Settle haptic when a car page lands (not on the first settle, which is the screen opening).
         val haptics = LocalHaptics.current
@@ -110,6 +123,7 @@ internal fun CollapsedGaragePager(
                 // Settings counts as on screen in any visible column; the search bar expands whenever it shows.
                 vm.setOnSettingsPageSlot((0 until perPage.coerceAtLeast(1)).any { realItem(page + it) == slots })
                 wrap.recenterIfNearEdge()
+                aurora?.let { it.kick.intValue += 1; it.leanX.floatValue = 0f }
                 if (skipFirstSettle.value) skipFirstSettle.value = false else haptics?.pageTurn()
             }
         }

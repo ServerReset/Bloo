@@ -112,6 +112,8 @@ class SettingsStore(internal val context: Context) {
          * included. See GlassChrome.glassCardFill.
          */
         val ultraGlass: Boolean = false,
+        /** Show an aurora gradient as the app background instead of solid surface. */
+        val auroraBackground: Boolean = false,
         /** Unit system: "imperial" (miles, mph, F) or "metric" (km, km/h, C). */
         val unitSystem: String = "imperial",
         /** Haptic feedback across the UI. */
@@ -168,6 +170,7 @@ class SettingsStore(internal val context: Context) {
             glassClarity = (prefs.floatOr(Keys.GLASS_CLARITY, 0.8f)).coerceIn(0f, 1f),
             ultraGlass = prefs.flag(Keys.ULTRA_GLASS, false),
             hapticsEnabled = prefs.flag(Keys.HAPTICS, true),
+            auroraBackground = prefs.flag(Keys.AURORA, false),
             unitSystem = prefs[Keys.UNIT_SYSTEM] ?: "imperial",
             // Shared rule (FormatUtils.useFahrenheit); per-measurement overrides apply only in Advanced mode.
             useFahrenheit = resolveFahrenheit(prefs[Keys.UNIT_SYSTEM], prefs[Keys.TEMP_UNIT].takeIf { prefs[Keys.SETTINGS_MODE] == "advanced" }),

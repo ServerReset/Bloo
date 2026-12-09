@@ -91,8 +91,9 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=fullscreen")
                 return
             }
-            "noshadow", "allon" -> {
+            "noshadow", "noaurora", "allon" -> {
                 com.bloo.uicommon.PerfOverrides.noShadows = cmd == "noshadow"
+                com.bloo.uicommon.PerfOverrides.noAurora = cmd == "noaurora"
                 com.bloo.uicommon.PerfOverrides.noBlur = false
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
@@ -106,6 +107,7 @@ class DebugFixturesReceiver : BroadcastReceiver() {
             // Every costly kind of drawing off at once: the floor the others are measured against.
             "nofx" -> {
                 com.bloo.uicommon.PerfOverrides.noShadows = true
+                com.bloo.uicommon.PerfOverrides.noAurora = true
                 com.bloo.uicommon.PerfOverrides.noBlur = true
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return

@@ -132,6 +132,20 @@ internal fun ExpandedCar(
             done?.let { benchToasts?.show(it, ToastKind.SUCCESS) }
         }
     }
+    // The aurora leans as the page scrolls; see ExpandedCar.
+    val aurora = LocalAuroraReactions.current
+    LaunchedEffect(pebblesScroll, aurora) {
+        if (aurora == null) return@LaunchedEffect
+        // Quantized like the page lean (AuroraLeanStep): every write repaints the whole backdrop.
+        var last = 0f
+        snapshotFlow { pebblesScroll.value to pebblesScroll.maxValue }.collect { (v, m) ->
+            val lean = if (m > 0) (v.toFloat() / m) * 2f - 1f else 0f
+            if (kotlin.math.abs(lean - last) >= AuroraLeanStep && !com.bloo.uicommon.PerfOverrides.auroraLeanOff) {
+                last = lean
+                aurora.leanY.floatValue = lean
+            }
+        }
+    }
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it

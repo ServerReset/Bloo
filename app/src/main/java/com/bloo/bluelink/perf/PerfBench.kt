@@ -26,7 +26,7 @@ internal object PerfBench {
         "nochromeblur" to Switches(chromeBlur = false),
         "swipepause" to Switches(pauseOnSwipe = true),
         "noshadow" to Switches(shadows = false),
-        "nofx" to Switches(blur = false, shadows = false, halos = false, rims = false),
+        "nofx" to Switches(blur = false, shadows = false, halos = false, aurora = false, rims = false),
         "allon2" to Switches(),
     )
 
@@ -36,6 +36,7 @@ internal object PerfBench {
         val chromeBlur: Boolean = true,
         val shadows: Boolean = true,
         val halos: Boolean = true,
+        val aurora: Boolean = true,
         val rims: Boolean = true,
         val pauseOnSwipe: Boolean = false,
         val searchBlur: Boolean = true,
@@ -111,6 +112,7 @@ internal object PerfBench {
         PerfOverrides.noBlur = !s.blur
         PerfOverrides.noShadows = !s.shadows
         PerfOverrides.noTextHalo = !s.halos
+        PerfOverrides.noAurora = !s.aurora
         PerfOverrides.noEdgeBlur = !s.edgeBlur
         PerfOverrides.noChromeBlur = !s.chromeBlur
         PerfOverrides.noRims = !s.rims

@@ -36,7 +36,7 @@ import com.bloo.uicommon.Haptics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
-/** The garage behind the screen: the pager, moved out of the screen body as it was. */
+/** The garage behind the screen: its aurora and the pager, under the touch that drives the aurora. Moved out of the screen body as it was. */
 @Composable
 internal fun GarageLayer(
     appearance: SettingsStore.Appearance,
@@ -50,10 +50,41 @@ internal fun GarageLayer(
     searchHazeState: HazeState,
 ) {
         StartupTrace.once("screen-garage", StartupLabels.SCREEN_GARAGE_COMPOSED)
-        Box(Modifier.fillMaxSize()) {
+        // Reuses the outer `appearance`.
+        val auroraTouch = remember { AuroraTouch() }
+        val auroraReactions = remember { AuroraReactions() }
+        Box(
+            Modifier.fillMaxSize().pointerInput(auroraTouch) {
+                // Watches the finger for the aurora without taking it: the Initial pass sees every touch
+                // first and nothing is consumed, so scrolling, swiping and taps behave exactly as before.
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val pressed = event.changes.firstOrNull { it.pressed }
+                        if (pressed != null) {
+                            // Only a real move is published: every write restarts the glow's follow spring,
+                            // and a panel delivers 120-240 move events a second.
+                            val last = auroraTouch.pos.value
+                            if (last == null || (pressed.position - last).getDistance() >= AuroraTouchStepPx) {
+                                auroraTouch.pos.value = pressed.position
+                            }
+                        } else {
+                            auroraTouch.pos.value = null
+                        }
+                    }
+                }
+            },
+        ) {
+            // paused = searchOpen: the search panel sits above, and the drift would keep redrawing the blurred backdrop
+            // on the frames search is using. The aurora leans with the pager/scroll, read in its draw phase.
+            CompositionLocalProvider(LocalAuroraReactions provides auroraReactions) {
+            if (appearance.auroraBackground) CompositionLocalProvider(LocalAuroraTouch provides auroraTouch) {
+                AuroraBackground(Modifier.matchParentSize().hazeSource(backdropHaze).hazeSource(searchHazeState, zIndex = -1f), appearance, refreshing = refreshing, paused = searchOpen)
+            }
             // Cold-start lock: don't compose (and blur) the full garage behind a lock
             // the user hasn't passed; it composes once `locked` flips.
             if (!(locked && !unlockedThisSession)) GarageScreen(stateHolder, vm, hazeState = searchHazeState)
+            }
         }
 }
 

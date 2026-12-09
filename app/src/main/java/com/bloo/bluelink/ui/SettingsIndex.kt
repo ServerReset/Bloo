@@ -11,6 +11,7 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.aiEnabled
 import com.bloo.bluelink.data.ambientFahrenheit
 import com.bloo.bluelink.data.setAiEnabled
+import com.bloo.bluelink.data.setAuroraBackground
 import com.bloo.bluelink.data.setColumnsFlipped
 import com.bloo.bluelink.data.setDynamicColor
 import com.bloo.bluelink.data.setHapticsEnabled
@@ -111,6 +112,10 @@ internal val ToggleSettings = listOf(
         key = PrefKeys.SHOW_SMART_CLIMATE,
         phrases = "hide smart climate show the smart climate panel",
         checked = { a, _, _ -> a.showSmartClimate }, onToggle = { vm, v -> vm.setShowSmartClimate(v) },
+    ),
+    ToggleSpec(
+        key = PrefKeys.AURORA_BACKGROUND,
+        checked = { a, _, _ -> a.auroraBackground }, onToggle = { vm, v -> vm.persist { setAuroraBackground(v) } },
     ),
     ToggleSpec(
         key = PrefKeys.DYNAMIC_COLOR, label = "Dynamic colour (Material You)",

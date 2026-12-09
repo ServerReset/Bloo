@@ -184,6 +184,7 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
  * How far the lean must move before it is written: it is read in the draw phase, so each write repaints the backdrop.
  * This step is invisible but cuts ~120 repaints per swipe to ~20.
  */
+internal const val AuroraLeanStep = 0.05f
 
 /** How long with no touch before the ambient drift stops, sparing the idle phone the redraw. */
 internal const val AmbientIdleMs = 8_000L

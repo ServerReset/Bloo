@@ -112,7 +112,7 @@ internal fun SearchLayer(
     LaunchedEffect(vm) {
         vm.shortcutEvents.collect { if (it == Shortcut.Search) focused = true }
     }
-    // Report open-state so the ambient motion can pause.
+    // Report open-state so the aurora can pause (see AuroraBackground `paused`).
     SideEffect { onOpenChanged?.invoke(open) }
     // Leaving composition while open (lock engaged, map expanded) must not leave the toasts parked and the
     // aurora paused.

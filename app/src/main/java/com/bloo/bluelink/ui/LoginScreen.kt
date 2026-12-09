@@ -222,6 +222,8 @@ internal fun LoginScreen(
     // Real backdrop blur of the Aurora background for the StatusBarScrim below (see its doc for why Modifier.blur won't do).
     val hazeState = remember { HazeState() }
     Box(Modifier.fillMaxSize()) {
+        // Same gate as LoadingScreen.
+        if (LocalAppearance.current.auroraBackground) AuroraBackground(Modifier.matchParentSize().hazeSource(hazeState))
         AnimatedVisibility(
             visible = shown,
             modifier = Modifier.fillMaxSize(),
