@@ -334,8 +334,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
             val climateState = stateSlice(state, v) { s ->
                 listOf(
                     s.statuses[v.vin],
-                    s.locations[v.vin], s.carWeather[v.vin],
-                    s.homeWeather, s.settingsMode, s.isPebbleExpanded(v.vin, "climate"),
+                    s.settingsMode, s.isPebbleExpanded(v.vin, "climate"),
 
                 )
             }

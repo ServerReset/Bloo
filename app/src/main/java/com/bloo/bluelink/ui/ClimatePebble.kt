@@ -187,7 +187,8 @@ internal fun ClimatePebble(
         }
     }
     // Smart climate needs the parked car's weather, so load it here (without it, the button fetches on press).
-    LaunchedEffect(v.vin, state.locations[v.vin]) {
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    LaunchedEffect(v.vin, locationsNow[v.vin]) {
         if (weatherNow.car[v.vin] == null) vm.loadCarWeather(v)
         if (weatherNow.home == null) vm.loadHomeWeather()
     }
