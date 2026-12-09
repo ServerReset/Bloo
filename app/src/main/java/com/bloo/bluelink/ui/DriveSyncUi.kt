@@ -81,13 +81,14 @@ internal fun WatchSetupEntry() {
 @Composable
 private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val devices by vm.syncDevices.collectAsStateWithLifecycle()
+    val identity by vm.syncIdentity.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
 
     // The one order every device shows: primary on top, then the shared file's order (see SyncMerge.orderDevices), not
     // last seen, which differs per phone.
-    val ordered = remember(devices, state.syncPrimaryId) { SyncMerge.orderDevices(devices, state.syncPrimaryId) }
+    val ordered = remember(devices, identity.primaryId) { SyncMerge.orderDevices(devices, identity.primaryId) }
 
-    val primaryName = ordered.firstOrNull { it.id == state.syncPrimaryId }?.name?.ifBlank { null }
+    val primaryName = ordered.firstOrNull { it.id == identity.primaryId }?.name?.ifBlank { null }
     val phones = remember(ordered) { ordered.filter { !it.isWatch } }
     val registryWatches = remember(ordered) { ordered.filter { it.isWatch } }
     // Two lines: a status readout, then the instruction, so the status does not read as a command.
@@ -125,16 +126,16 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     ) { device, itemDragHandle, dragging ->
         // A Column: a reorderable row slot stacks its children on top of each other. spacedBy(GapRow), as every row stack.
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-            val isSelf = device.id == state.thisDeviceId
+            val isSelf = device.id == identity.deviceId
             // This phone's watches per the registry (a watch written before it had a phone sits under the primary). The live watch
             // is drawn from the connection below, not twice.
             val attached = registryWatches.filter { w ->
-                (w.hostId.ifBlank { state.syncPrimaryId }) == device.id && !(isSelf && isConnectedWatch(liveWatch, w))
+                (w.hostId.ifBlank { identity.primaryId }) == device.id && !(isSelf && isConnectedWatch(liveWatch, w))
             }
             SyncDeviceRow(
                 device = device,
                 isSelf = isSelf,
-                isPrimary = device.id == state.syncPrimaryId,
+                isPrimary = device.id == identity.primaryId,
                 dragging = dragging,
                 modifier = itemDragHandle,
                 onRename = { renaming = true },
@@ -207,13 +208,13 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     }
     if (showSetupWatch) {
         SetupWatchDialog(
-            phoneName = phones.firstOrNull { it.id == state.thisDeviceId }?.name?.ifBlank { null } ?: "this phone",
+            phoneName = phones.firstOrNull { it.id == identity.deviceId }?.name?.ifBlank { null } ?: "this phone",
             onDismiss = { showSetupWatch = false },
         )
     }
 
     if (renaming) {
-        var draft by remember { mutableStateOf(state.syncDeviceName) }
+        var draft by remember { mutableStateOf(identity.deviceName) }
         val scheme = MaterialTheme.colorScheme
         // Stacked full-width buttons.
         GlassAlertDialog(

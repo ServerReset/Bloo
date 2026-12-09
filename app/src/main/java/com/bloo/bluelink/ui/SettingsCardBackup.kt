@@ -153,7 +153,7 @@ private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
                 add(UiAction("Test sync", onClick = { vm.testSync() }))
                 // Adopt the primary's full settings -- only when a primary exists and it isn't this
                 // device (pulling from yourself is a no-op).
-                if (state.syncPrimaryId != null && state.syncPrimaryId != state.thisDeviceId) add(UiAction("Pull from primary", onClick = { vm.pullFromPrimary() }))
+                if (vm.syncIdentity.value.primaryId != null && vm.syncIdentity.value.primaryId != vm.syncIdentity.value.deviceId) add(UiAction("Pull from primary", onClick = { vm.pullFromPrimary() }))
             })
         }
     }

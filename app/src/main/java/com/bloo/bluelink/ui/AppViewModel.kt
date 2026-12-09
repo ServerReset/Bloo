@@ -82,13 +82,23 @@ data class LearnedModels(
     val comfort: Map<String, ComfortModel> = emptyMap(),
 )
 
+/** This device's place in the Drive-sync registry. */
+data class SyncIdentity(
+    val primaryId: String? = null,
+    val deviceId: String? = null,
+    val deviceName: String = "",
+)
+
+/** The sync registry and this device's identity, kept together for the aggregate. */
+private data class SyncUi(val devices: List<SyncMerge.SyncDevice>, val identity: SyncIdentity)
+
 /** The aggregate's slower-moving config slices, grouped so one combine can carry them all. */
 private data class UiConfig(
     val learned: LearnedModels,
     val presets: Map<String, List<ClimatePreset>>,
     val defaultPresets: Map<String, String>,
     val powertrains: Map<String, Powertrain>,
-    val syncDevices: List<SyncMerge.SyncDevice>,
+    val sync: SyncUi,
 )
 
 /** The aggregate's non-base slices, grouped so one combine can carry them all. */
@@ -275,6 +285,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _syncDevices = MutableStateFlow<List<SyncMerge.SyncDevice>>(emptyList())
     val syncDevices: StateFlow<List<SyncMerge.SyncDevice>> = _syncDevices.asStateFlow()
 
+    /** This device's id/name and the primary's id; its own flow. */
+    internal val _syncIdentity = MutableStateFlow(SyncIdentity())
+    val syncIdentity: StateFlow<SyncIdentity> = _syncIdentity.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         // Two holders because the typed combine overloads stop at five flows: the base slices,
@@ -289,8 +303,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ) { agg, ex -> agg to ex },
         // The config slices in one holder: five flows is the typed combine's limit, and keeping
         // them together keeps the outer combine a two-flow one.
-        combine(_learned, _climatePresets, _defaultClimatePresets, _powertrains, _syncDevices) { learned, presets, defaultPresets, power, devices ->
-            UiConfig(learned, presets, defaultPresets, power, devices)
+        combine(_learned, _climatePresets, _defaultClimatePresets, _powertrains, combine(_syncDevices, _syncIdentity) { d, i -> SyncUi(d, i) }) { learned, presets, defaultPresets, power, sync ->
+            UiConfig(learned, presets, defaultPresets, power, sync)
         },
     ) { (agg, ex), cfg ->
         agg.copy(
@@ -298,7 +312,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = cfg.learned.climate, comfortModels = cfg.learned.comfort,
             climatePresets = cfg.presets, defaultClimatePresets = cfg.defaultPresets,
-            powertrains = cfg.powertrains, syncDevices = cfg.syncDevices,
+            powertrains = cfg.powertrains, syncDevices = cfg.sync.devices,
+            syncPrimaryId = cfg.sync.identity.primaryId, thisDeviceId = cfg.sync.identity.deviceId,
+            syncDeviceName = cfg.sync.identity.deviceName,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -311,6 +327,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             climateModels = _learned.value.climate, comfortModels = _learned.value.comfort,
             climatePresets = _climatePresets.value, defaultClimatePresets = _defaultClimatePresets.value,
             powertrains = _powertrains.value, syncDevices = _syncDevices.value,
+            syncPrimaryId = _syncIdentity.value.primaryId, thisDeviceId = _syncIdentity.value.deviceId,
+            syncDeviceName = _syncIdentity.value.deviceName,
         ),
     )
 

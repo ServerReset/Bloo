@@ -65,13 +65,12 @@ internal fun AppViewModel.bootstrapDriveSync() {
         seedDefaultClimatePresets()
         StartupTrace.markIfStarting(StartupLabels.SEED_CLIMATE_PRESETS_DONE)
         _syncDevices.value = cachedDevices
+        _syncIdentity.value = SyncIdentity(cachedPrimary, myDeviceId, myDeviceName)
         _state.update {
             it.copy(
                 syncUri = uri, lastSyncMs = lastSync, syncError = lastError, syncWifiOnly = wifiOnly,
                 // defaultClimatePresets is set per garage load (see seedDefaultClimatePresets); this block runs once per process.
                 settingsMode = settingsMode,
-                syncPrimaryId = cachedPrimary,
-                thisDeviceId = myDeviceId, syncDeviceName = myDeviceName,
                 syncFileFingerprint = fileFingerprint,
             )
         }

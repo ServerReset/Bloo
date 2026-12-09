@@ -170,7 +170,7 @@ fun AppViewModel.setPrimaryDevice(id: String) {
         settingsStore.setPrimaryDevice(id)
         // Shown at once in the new order (the device on top, the old primary just under it); the next pass writes the same order.
         _syncDevices.value = SyncMerge.orderDevices(_syncDevices.value, id)
-        _state.update { it.copy(syncPrimaryId = id) }
+        _syncIdentity.value = _syncIdentity.value.copy(primaryId = id)
         runDriveSyncNow()
     }
 }
@@ -191,8 +191,8 @@ fun AppViewModel.renameThisDevice(name: String) {
     viewModelScope.launch {
         settingsStore.setSyncDeviceName(name)
         // Rows draw names from the device entries, so rename the entry too or the row lags until the next pass.
-        _syncDevices.value = _syncDevices.value.map { if (it.id == _state.value.thisDeviceId) it.copy(name = trimmed) else it }
-        _state.update { it.copy(syncDeviceName = trimmed) }
+        _syncDevices.value = _syncDevices.value.map { if (it.id == _syncIdentity.value.deviceId) it.copy(name = trimmed) else it }
+        _syncIdentity.value = _syncIdentity.value.copy(deviceName = trimmed)
         runDriveSyncNow()
     }
 }
@@ -232,12 +232,14 @@ internal suspend fun AppViewModel.runDriveSyncNow() {
         }
         // A transient download failure yields an empty list; keep the last shown one.
         if (outcome.devices.isNotEmpty()) _syncDevices.value = outcome.devices
+        _syncIdentity.value = _syncIdentity.value.copy(
+            primaryId = outcome.primaryDeviceId ?: _syncIdentity.value.primaryId,
+            deviceId = outcome.selfDeviceId ?: _syncIdentity.value.deviceId,
+        )
         _state.update {
             it.copy(
                 lastSyncMs = outcome.syncedAtMs,
                 syncError = outcome.error,
-                syncPrimaryId = outcome.primaryDeviceId ?: it.syncPrimaryId,
-                thisDeviceId = outcome.selfDeviceId ?: it.thisDeviceId,
                 syncFileFingerprint = fingerprint,
             )
         }
