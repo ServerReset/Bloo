@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,7 +63,8 @@ internal fun SettingsSearchResults(
     // picked rise to the top.
     val context = androidx.compose.ui.platform.LocalContext.current
     val usage = remember(context) { SearchUsage(context) }
-    val facts = remember(state, appearance) { carFacts(state, appearance) }
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
+    val facts = remember(state, appearance, statusesNow) { carFacts(state, appearance, statusesNow) }
     val pieces = remember(facts, tokens) { rankPieces(tokens, facts) { usage.count(it.usageKey()) } }
     val settings = remember(entries, tokens, limit) {
         val strict = entries.mapNotNull { e -> searchScore(tokens, e, fuzzy = false)?.let { e to it } }

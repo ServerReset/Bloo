@@ -32,7 +32,7 @@ class SearchFactsTest {
     )
 
     private val appearance = SettingsStore.Appearance()
-    private fun hits(query: String) = rankFacts(searchTokens(query), carFacts(state(), appearance))
+    private fun hits(query: String) = rankFacts(searchTokens(query), carFacts(state(), appearance, state().statuses))
 
     @Test fun batteryShowsTheBatteryOfEveryCarAndTheTwelveVoltOneToo() {
         // "battery" also matches a car's Charge pebble (battery means charge), which is a pebble result, not a battery fact.
@@ -66,7 +66,7 @@ class SearchFactsTest {
     @Test fun aCarWithNoReadingYetAnswersOnlyItsSavedClimate() {
         // Live readings need the car to have reported; its saved presets do not, so only those answer.
         val none = UiState(vehicles = listOf(daisy))
-        assertTrue(carFacts(none, appearance).all { it.topic == FactTopic.CLIMATE || it.topic == FactTopic.PEBBLE })
+        assertTrue(carFacts(none, appearance, none.statuses).all { it.topic == FactTopic.CLIMATE || it.topic == FactTopic.PEBBLE })
     }
 
     @Test fun aPebbleIsFoundByItsNameAsItsOwnPiece() {
@@ -77,10 +77,10 @@ class SearchFactsTest {
     }
 
     @Test fun anEmptyQueryAsksForNothing() {
-        assertTrue(rankFacts(emptyList(), carFacts(state(), appearance)).isEmpty())
+        assertTrue(rankFacts(emptyList(), carFacts(state(), appearance, state().statuses)).isEmpty())
     }
 
-    private fun pieces(query: String) = rankPieces(searchTokens(query), carFacts(state(), appearance))
+    private fun pieces(query: String) = rankPieces(searchTokens(query), carFacts(state(), appearance, state().statuses))
 
     @Test fun batteryLiftsTheChargePieceOfEveryCarAndTheTwelveVoltOne() {
         val p = pieces("battery").filter { it.topic != FactTopic.PEBBLE }

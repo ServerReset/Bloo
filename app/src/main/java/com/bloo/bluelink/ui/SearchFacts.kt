@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.bloo.bluelink.data.SettingsStore
+import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.degLabel
 import com.bloo.bluelink.data.displayChargeLimit
@@ -47,7 +48,7 @@ internal class CarFact(
 }
 
 /** Every fact the loaded cars can answer, from the status the garage already holds. Cars with no reading yet answer nothing. */
-internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance): List<CarFact> = buildList {
+internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance, statuses: Map<String, VehicleStatus>): List<CarFact> = buildList {
     // What the person SAVED for each car needs no live reading, so it is found even before the car has reported: its climate presets
     // (by name, with the temperature each sets).
     state.vehicles.forEach { v ->
@@ -60,7 +61,7 @@ internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance): Lis
         }
     }
     state.vehicles.forEach { v ->
-        val st = state.statusFor(v) ?: return@forEach
+        val st = statuses[v.vin] ?: return@forEach
         val name = v.name
         val hasBattery = state.hasBattery(v)
         val ev = st.evStatus
