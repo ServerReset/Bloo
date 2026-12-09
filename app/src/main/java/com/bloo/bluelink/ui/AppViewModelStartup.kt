@@ -42,9 +42,9 @@ internal fun AppViewModel.bootstrapColdStart() {
             _lastFetched.value = cached.fetched + _lastFetched.value
             _statuses.value = cached.statuses + _statuses.value
             _locations.value = cached.locations + _locations.value
+            _placeNames.value = cached.placeNames + _placeNames.value
             _state.update {
                 it.copy(
-                    placeNames = cached.placeNames + it.placeNames,
                 )
             }
         }

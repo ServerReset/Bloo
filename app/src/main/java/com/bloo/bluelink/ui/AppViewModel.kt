@@ -197,14 +197,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _vehicles = MutableStateFlow<List<Vehicle>>(emptyList())
     val vehicles: StateFlow<List<Vehicle>> = _vehicles.asStateFlow()
 
+    /** Reverse-geocoded place name per VIN; its own flow. */
+    internal val _placeNames = MutableStateFlow<Map<String, String>>(emptyMap())
+    val placeNames: StateFlow<Map<String, String>> = _placeNames.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
-    val state: StateFlow<UiState> = combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
-        base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
-    }.stateIn(
+    val state: StateFlow<UiState> = combine(
+        // Six flows is past the typed combine overloads, so the first five are combined and the
+        // sixth is folded in one level up (still one aggregate, no casts).
+        combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
+            base.copy(statuses = st, locations = loc, imageUrls = img, vehicles = cars)
+        },
+        _placeNames,
+    ) { agg, names -> agg.copy(placeNames = names) }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
         _state.value.copy(
             statuses = _statuses.value, locations = _locations.value,
-            imageUrls = _imageUrls.value, vehicles = _vehicles.value,
+            imageUrls = _imageUrls.value, vehicles = _vehicles.value, placeNames = _placeNames.value,
         ),
     )
 
@@ -291,7 +300,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal fun persistCache() {
         // A cheap map hash first: loadStatus persists after the fetch and again after geocoding the place,
         // and each persist used to re-encode every status to JSON and rewrite the whole DataStore entry.
-        val signature = java.util.Objects.hash(_statuses.value, _locations.value, _state.value.placeNames, _lastFetched.value)
+        val signature = java.util.Objects.hash(_statuses.value, _locations.value, _placeNames.value, _lastFetched.value)
         if (signature == lastCacheSignature) return
         viewModelScope.launch {
             cacheWrite.withLock {

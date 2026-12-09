@@ -39,7 +39,8 @@ internal suspend fun AppViewModel.reverseGeocode(loc: GeoLocation): GeocodedPlac
 internal suspend fun AppViewModel.applyPlace(v: Vehicle, loc: GeoLocation): Boolean {
     val place = reverseGeocode(loc) ?: return false
     _state.update {
-        it.copy(placeNames = it.placeNames.withCar(v.vin, place.full), placeZips = it.placeZips.withCar(v.vin, place.compact))
+        _placeNames.value = _placeNames.value.withCar(v.vin, place.full)
+        it.copy(placeZips = it.placeZips.withCar(v.vin, place.compact))
     }
     // The watch shows the same short name, so the car's snapshot keeps it and the watch is sent the change.
     val app = getApplication<android.app.Application>()
