@@ -102,8 +102,9 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
     _vehicles.value = cachedVehicles
+    // Outside the update: MutableStateFlow.update may retry its block on a CAS race.
+    _defaultClimatePresets.value = defaultPresets
     _state.update {
-        _defaultClimatePresets.value = defaultPresets
         cfg.apply(it).copy(
             screen = Screen.Garage,
             garageLoadError = null,
