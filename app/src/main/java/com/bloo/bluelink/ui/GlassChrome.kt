@@ -25,6 +25,7 @@ import com.bloo.uicommon.blurCapable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalReduceMotion
 import androidx.compose.ui.unit.Dp
@@ -94,17 +95,20 @@ internal fun Modifier.liquidRim(shape: Shape, dark: Boolean = appIsDarkTheme()):
             start = Offset.Zero,
             end = Offset(size.width, size.height),
         )
+        // The light fades to nothing within this many pixels of the top; below it the gradient is transparent.
+        val lipEnd = minOf(size.height, com.bloo.uicommon.BlooGlass.LipReachDp.dp.toPx())
         val lip = Brush.verticalGradient(
             0f to highlight.copy(alpha = if (dark) com.bloo.uicommon.BlooGlass.LipDark else com.bloo.uicommon.BlooGlass.LipLight),
             1f to Color.Transparent,
-            endY = minOf(size.height, com.bloo.uicommon.BlooGlass.LipReachDp.dp.toPx()),
+            endY = lipEnd,
         )
         val noRims = com.bloo.uicommon.PerfOverrides.rimsOff
         onDrawWithContent {
             drawContent()
             if (noRims) return@onDrawWithContent
-            // The lip is clipped to the shape's outline by drawing it as the outline's own fill.
-            drawOutline(outline, lip)
+            // The lip is clipped to the shape's outline by drawing it as the outline's own fill, and to its own band: the gradient is
+            // transparent below it, so filling the whole card was shading every pixel of every card for nothing.
+            clipRect(0f, 0f, size.width, lipEnd) { drawOutline(outline, lip) }
             drawOutline(outline, rim, style = Stroke(line))
             // Not while the garage moves: the sheen is lost in a swipe, and drawing it redrew every card edge and dirtied the blur
             // sources on every tilt sample.
