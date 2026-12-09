@@ -123,9 +123,10 @@ internal fun AiSettingProposal(
     vm: AppViewModel,
     hazeState: dev.chrisbanes.haze.HazeState?,
 ) {
-    val ctx = remember(appearance, notif, state) { SettingContext(appearance, notif, state) }
-    val actions = remember(state.aiSupported, state.aiEnabled, state.settingsMode, state.shizukuAvailable, state.vehicles, appearance.customPalettes) {
-        availableSettingActions(state, appearance)
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val ctx = remember(appearance, notif, state, settingsModeNow) { SettingContext(appearance, notif, state, settingsModeNow) }
+    val actions = remember(state.aiSupported, state.aiEnabled, settingsModeNow, state.shizukuAvailable, state.vehicles, appearance.customPalettes) {
+        availableSettingActions(state, appearance, settingsModeNow)
     }
     val candidates = remember(actions, ctx) { actions.map { it.candidate(ctx) } }
     var proposal by remember(submittedQuery) { mutableStateOf<AiSettingResolver.Resolution?>(null) }

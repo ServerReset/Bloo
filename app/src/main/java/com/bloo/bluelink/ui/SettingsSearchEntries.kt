@@ -41,13 +41,14 @@ internal fun buildSettingsSearchEntries(
     notif: SettingsStore.NotificationPrefs,
     vm: AppViewModel,
     canBio: Boolean,
+    settingsMode: String,
     /** Every stored preference, so settings with no control of their own can still be found and read. */
     prefs: Map<String, Any> = emptyMap(),
 ): List<SearchEntry> {
     val entries = ArrayList<SearchEntry>()
     fun add(title: String, keywords: String, content: @Composable () -> Unit) {
         // Filter by mode: don't add advanced-only settings when in simple mode
-        if (!isSettingAvailableInMode(title, state.settingsMode)) return
+        if (!isSettingAvailableInMode(title, settingsMode)) return
         entries.add(SearchEntry(title, "$title $keywords".lowercase(), content))
     }
 
@@ -56,7 +57,7 @@ internal fun buildSettingsSearchEntries(
     ToggleSettings.forEach { spec ->
         if (!spec.visible(state)) return@forEach
         // Additional mode filter for ToggleSettings
-        if (!isSettingAvailableInMode(spec.title, state.settingsMode)) return@forEach
+        if (!isSettingAvailableInMode(spec.title, settingsMode)) return@forEach
         add(spec.title, "${spec.keywords} ${spec.phrases}") {
             ToggleRow(spec.rowLabel, spec.checked(appearance, notif, state)) { spec.onToggle(vm, it) }
         }
@@ -154,8 +155,8 @@ internal fun buildSettingsSearchEntries(
     }
     // The rest of the store: every searchable setting the catalog knows that has no control above,
     // read straight from the same preferences Drive sync carries, so what syncs is what can be found.
-    addStructuralEntries(entries, state, appearance, vm)
-    addCatalogReadOnlyEntries(entries, state, prefs)
+    addStructuralEntries(entries, state, appearance, vm, settingsMode)
+    addCatalogReadOnlyEntries(entries, state, prefs, settingsMode)
     return entries
 }
 
@@ -164,10 +165,10 @@ internal fun buildSettingsSearchEntries(
  * palette, car order, weather place, pinned pebble, photo set or not...). Per-car families get one
  * entry per car. Anything that already has a control is skipped, so nothing appears twice.
  */
-private fun addCatalogReadOnlyEntries(entries: MutableList<SearchEntry>, state: UiState, prefs: Map<String, Any>) {
+private fun addCatalogReadOnlyEntries(entries: MutableList<SearchEntry>, state: UiState, prefs: Map<String, Any>, settingsMode: String) {
     SettingsCatalog.searchable.filter { !it.control }.forEach { family ->
         fun add(title: String, key: String, car: String?) {
-            if (!isSettingAvailableInMode(family.title, state.settingsMode)) return
+            if (!isSettingAvailableInMode(family.title, settingsMode)) return
             val value = SettingsCatalog.describe(family, prefs[key])
             entries.add(
                 SearchEntry(title, "$title ${family.keywords} ${car.orEmpty()}".lowercase()) { StatusRow(family.title, value) },

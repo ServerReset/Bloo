@@ -20,6 +20,7 @@ internal class SettingContext(
     val appearance: SettingsStore.Appearance,
     val notif: SettingsStore.NotificationPrefs,
     val state: UiState,
+    val settingsMode: String = "simple",
 )
 
 /**
@@ -151,7 +152,7 @@ internal val SettingActions: List<SettingAction> = buildList {
         choice(
             "c_mode", "settings_mode", "power user",
             listOf(Option("simple", "Simple"), Option("advanced", "Advanced")),
-            { it.state.settingsMode },
+            { it.settingsMode },
             { vm, v -> vm.setSettingsMode(v) },
         ),
     )
@@ -295,6 +296,6 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
 }
 
 /** The settings a request may change right now: visible in this mode and on this device. */
-internal fun availableSettingActions(state: UiState, appearance: SettingsStore.Appearance): List<SettingAction> =
+internal fun availableSettingActions(state: UiState, appearance: SettingsStore.Appearance, settingsMode: String = state.settingsMode): List<SettingAction> =
     (SettingActions + dynamicSettingActions(state, appearance))
-        .filter { it.visible(state) && isSettingAvailableInMode(it.title, state.settingsMode) }
+        .filter { it.visible(state) && isSettingAvailableInMode(it.title, settingsMode) }

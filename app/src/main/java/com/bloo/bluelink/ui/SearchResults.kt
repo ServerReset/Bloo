@@ -55,9 +55,10 @@ internal fun SettingsSearchResults(
     // Live read of the whole store, so a value changed here or by a sync from another device shows up.
     // Lifecycle-aware: the all-prefs flow stops collecting when the search is not on screen.
     val prefs by remember(vm) { vm.settingsStore.allPrefs }.collectAsStateWithLifecycle(initialValue = emptyMap())
-    val entries = remember(state, appearance, notif, vm, canBio, state.settingsMode, prefs) {
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val entries = remember(state, appearance, notif, vm, canBio, settingsModeNow, prefs) {
         PerfMonitor.span("search.entries", thresholdMs = 4) {
-            buildSettingsSearchEntries(state, appearance, notif, vm, canBio, prefs)
+            buildSettingsSearchEntries(state, appearance, notif, vm, canBio, settingsModeNow, prefs)
         }
     }
     // Per-result pick counts on this device (SearchUsage), across the whole list; among equal matches the most

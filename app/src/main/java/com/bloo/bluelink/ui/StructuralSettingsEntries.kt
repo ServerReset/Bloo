@@ -38,10 +38,11 @@ internal fun addStructuralEntries(
     state: UiState,
     appearance: SettingsStore.Appearance,
     vm: AppViewModel,
+    settingsMode: String,
 ) {
     fun words(key: String) = SettingsCatalog.families.firstOrNull { it.key == key }?.keywords.orEmpty()
     fun add(title: String, key: String, extra: String = "", content: @Composable () -> Unit) {
-        if (!isSettingAvailableInMode(title, state.settingsMode)) return
+        if (!isSettingAvailableInMode(title, settingsMode)) return
         entries.add(SearchEntry(title, "$title ${words(key)} $extra".lowercase(), content))
     }
 
