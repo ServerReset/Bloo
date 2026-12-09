@@ -80,11 +80,12 @@ internal object Hooks {
             PerfOverrides.noBlur = false; PerfOverrides.noShadows = false
             PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
-            PerfOverrides.cardLayers = false; PerfOverrides.pagerOffscreen = false
+            PerfOverrides.cardLayers = false; PerfOverrides.noGrain = false; PerfOverrides.blurScale = 1f
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
             PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3; PerfOverrides.pageTurnFx = true; PerfOverrides.pauseBlurOnSwipe = true
         }
         if (extras.containsKey("headroom")) com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = extras.getFloat("headroom", 1f)
+        if (extras.containsKey("blurScale")) PerfOverrides.blurScale = extras.getFloat("blurScale", 1f)
         if (extras.containsKey("pagerBeyond")) PerfOverrides.pagerBeyond = extras.getInt("pagerBeyond", 0)
         if (extras.containsKey("pauseBlurOnSwipe")) PerfOverrides.pauseBlurOnSwipe = extras.getBoolean("pauseBlurOnSwipe", true)
         if (extras.containsKey("pageTurnFx")) PerfOverrides.pageTurnFx = extras.getBoolean("pageTurnFx", true)
@@ -99,7 +100,7 @@ internal object Hooks {
                 "noEdgeBlur" -> PerfOverrides.noEdgeBlur = on
                 "noChromeBlur" -> PerfOverrides.noChromeBlur = on
                 "noRims" -> PerfOverrides.noRims = on
-                "pagerOffscreen" -> PerfOverrides.pagerOffscreen = on
+                "noGrain" -> PerfOverrides.noGrain = on
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
                 "cardLayers" -> PerfOverrides.cardLayers = on

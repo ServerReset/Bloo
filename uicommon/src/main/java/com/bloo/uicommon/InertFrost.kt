@@ -81,8 +81,9 @@ object PerfOverrides {
      * swipe took its missed-deadline rate from 24% to 15.6%. On by default; the Debug card's switch draws the blur always.
      */
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
-    /** The garage pager renders into one cached texture that the glass blurs sample, instead of each blur re-running the page's draw operations. */
-    var pagerOffscreen by androidx.compose.runtime.mutableStateOf(false)
+    /** Test knobs: the glass blur's radius is scaled by this, and the grain pass can be dropped, to measure what each costs. 1 / false = as shipped. */
+    var blurScale by androidx.compose.runtime.mutableFloatStateOf(1f)
+    var noGrain by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**
