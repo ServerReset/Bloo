@@ -12,6 +12,7 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.autoPictureDone
 import com.bloo.bluelink.data.imageUrl
 import com.bloo.bluelink.data.setAutoPictureDone
+import com.bloo.bluelink.data.setAutoPictures
 import com.bloo.bluelink.data.setImageUrl
 import com.bloo.bluelink.data.lastServiceMiles
 import com.bloo.bluelink.data.licensePlate
@@ -143,10 +144,10 @@ private suspend fun AppViewModel.autoPictures(
     if (todo.isEmpty()) return emptyMap()
     val pictures = CarPictures.all(getApplication())
     val found = todo.mapNotNull { v -> matchCarPicture(v.model, v.name, v.colour, pictures)?.let { v.vin to it.url } }.toMap()
-    found.forEach { (vin, url) ->
+    found.forEach { (_, url) ->
         AppLog.log("Picture chosen for a car from its model and colour: ${url.substringAfterLast('/')}")
-        settingsStore.setImageUrl(vin, url)
-        settingsStore.setAutoPictureDone(vin)
     }
+    // One write for all of them: this used to be two DataStore writes per car on the cold-start path.
+    settingsStore.setAutoPictures(found)
     return found
 }

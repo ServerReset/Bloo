@@ -93,6 +93,18 @@ suspend fun SettingsStore.setImageUrl(vin: String, url: String) {
 /** Whether this car has already been given a bundled picture automatically (so clearing it is not undone). */
 fun SettingsStore.autoPictureDone(vin: String, p: Preferences): Boolean = p[booleanPreferencesKey("auto_img_$vin")] == true
 
+/** Records every auto-chosen picture in ONE tracked write, instead of two DataStore writes per car. */
+internal suspend fun SettingsStore.setAutoPictures(found: Map<String, String>) {
+    if (found.isEmpty()) return
+    val touched = found.keys.flatMap { listOf("img_$it", "auto_img_$it") }.toSet()
+    editTracked(touched) {
+        found.forEach { (vin, url) ->
+            it[stringPreferencesKey("img_$vin")] = url
+            it[booleanPreferencesKey("auto_img_$vin")] = true
+        }
+    }
+}
+
 suspend fun SettingsStore.setAutoPictureDone(vin: String) {
     editTracked { it[booleanPreferencesKey("auto_img_$vin")] = true }
 }

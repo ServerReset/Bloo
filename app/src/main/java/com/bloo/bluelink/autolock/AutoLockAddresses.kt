@@ -23,7 +23,11 @@ object AutoLockAddresses {
      */
     fun write(context: Context, entries: Map<String, String>) {
         val upper = entries.entries.associate { (address, vin) -> address.uppercase() to vin }
-        prefs(context).edit {
+        val prefs = prefs(context)
+        // Called on every foreground; rewriting an unchanged mirror is a disk write and a
+        // listener wake-up for nothing.
+        if (prefs.all == upper) return
+        prefs.edit {
             clear()
             upper.forEach { (address, vin) -> putString(address, vin) }
         }
