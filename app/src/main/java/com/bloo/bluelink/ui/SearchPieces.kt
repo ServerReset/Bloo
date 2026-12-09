@@ -61,7 +61,8 @@ internal fun SearchPieceView(
     hazeState: HazeState?,
 ) {
     val v = state.vehicles.firstOrNull { it.vin == piece.vin } ?: return
-    val status = state.statusFor(v) ?: return
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
+    val status = statusesNow[v.vin] ?: return
     val (origin, icon) = piece.topic.origin()
     LiftedPiece("$origin · ${v.name}", icon, "${piece.vin}:${piece.topic}:${piece.label}", hazeState) {
         when (piece.topic) {

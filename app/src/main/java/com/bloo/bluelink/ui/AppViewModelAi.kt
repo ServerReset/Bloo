@@ -56,7 +56,7 @@ internal fun AppViewModel.autoSummarize(v: Vehicle) {
     // next foreground (see summarizeMissingOnForeground).
     if (!appForeground.value) return
     if (v.vin in _ai.value.busy) return
-    val status = s.statusFor(v) ?: return
+    val status = _statuses.value[v.vin] ?: return
     _ai.update { it.copy(busy = it.busy + v.vin) }
     viewModelScope.launch {
         val result = runCatching { ai.summarize(summaryPrompt(v, status, _state.value)) }
