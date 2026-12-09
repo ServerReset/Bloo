@@ -111,7 +111,8 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     // Recent remote commands, revealed by pressing the card's background. Deliberately has no
     // visible affordance; per-car and not saved, so reopening lands on the plain lock control.
     var showHistory by remember(v.vin) { mutableStateOf(false) }
-    val history = state.remoteActionHistory[v.vin].orEmpty()
+    val historyNow by vm.remoteActionHistory.collectAsStateWithLifecycle()
+    val history = historyNow[v.vin].orEmpty()
     // The corner follows only its own revealed history, never LocalForceExpanded: with no body to
     // disclose it would otherwise show expanded corners while collapsed.
     val expanded = showHistory

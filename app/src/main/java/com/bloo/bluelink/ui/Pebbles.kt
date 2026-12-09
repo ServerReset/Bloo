@@ -315,7 +315,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         "controls" -> {
             val controlsState = stateSlice(state, v) { s ->
                 // The history too: ControlsPebble draws it, and a slice only sees what its key lists.
-                listOf(s.statuses[v.vin], s.remoteActionHistory[v.vin])
+                listOf(s.statuses[v.vin])
             }
             ControlsPebble(v, controlsState, vm, modifier)
         }

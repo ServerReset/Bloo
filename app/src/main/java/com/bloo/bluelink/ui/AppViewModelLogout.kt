@@ -74,6 +74,7 @@ fun AppViewModel.logout(brand: Brand) {
             _updateAvailable.value = null
             _collapsedPebbles.value = emptySet()
             _seatConfigs.value = emptyMap()
+            _remoteActionHistory.value = emptyMap()
             _message.value = null
             _refreshing.value = false
             _deviceLocation.value = null

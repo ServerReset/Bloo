@@ -325,16 +325,14 @@ internal fun AppViewModel.recordRemoteAction(vin: String, action: String, status
     val cutoff = java.time.Instant.now().minus(
         java.time.Duration.ofDays(REMOTE_ACTION_HISTORY_DAYS),
     )
-    _state.update { st ->
-        val existing = st.remoteActionHistory[vin].orEmpty()
-        val kept = (listOf(entry) + existing)
-            .filter { a ->
-                runCatching { java.time.Instant.parse(a.timestamp).isAfter(cutoff) }
-                    .getOrDefault(true)
-            }
-            .take(REMOTE_ACTION_HISTORY_MAX)
-        st.copy(remoteActionHistory = st.remoteActionHistory + (vin to kept))
-    }
+    val existing = _remoteActionHistory.value[vin].orEmpty()
+    val kept = (listOf(entry) + existing)
+        .filter { a ->
+            runCatching { java.time.Instant.parse(a.timestamp).isAfter(cutoff) }
+                .getOrDefault(true)
+        }
+        .take(REMOTE_ACTION_HISTORY_MAX)
+    _remoteActionHistory.value = _remoteActionHistory.value + (vin to kept)
 }
 
 /** How often, and for how long, the app asks the car's cloud status whether a command has really happened. */

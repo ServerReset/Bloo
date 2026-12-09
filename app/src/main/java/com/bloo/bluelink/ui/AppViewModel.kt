@@ -77,6 +77,7 @@ private data class UiExtras(
     val weather: WeatherSlices,
     val update: com.bloo.bluelink.update.UpdateInfo?,
     val collapsed: Set<String>,
+    val history: Map<String, List<RemoteAction>>,
 )
 
 /**
@@ -230,6 +231,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _seatConfigs = MutableStateFlow<Map<String, SeatConfig>>(emptyMap())
     val seatConfigs: StateFlow<Map<String, SeatConfig>> = _seatConfigs.asStateFlow()
 
+    /** Recent remote commands per VIN; its own flow (it changes on every command). */
+    internal val _remoteActionHistory = MutableStateFlow<Map<String, List<RemoteAction>>>(emptyMap())
+    val remoteActionHistory: StateFlow<Map<String, List<RemoteAction>>> = _remoteActionHistory.asStateFlow()
+
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(
         combine(_state, _statuses, _locations, _imageUrls, _vehicles) { base, st, loc, img, cars ->
@@ -237,13 +242,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         },
         // The rest in a holder, so the outer combine stays a two-flow one: the typed combine
         // overloads stop at five flows.
-        combine(_placeNames, _weather, _updateAvailable, _collapsedPebbles) { names, wx, up, collapsed ->
-            UiExtras(names, wx, up, collapsed)
+        combine(_placeNames, _weather, _updateAvailable, _collapsedPebbles, _remoteActionHistory) { names, wx, up, collapsed, history ->
+            UiExtras(names, wx, up, collapsed, history)
         },
     ) { agg, ex ->
         agg.copy(
             placeNames = ex.names, homeWeather = ex.weather.home, carWeather = ex.weather.car,
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
+            remoteActionHistory = ex.history,
         )
     }.stateIn(
         viewModelScope, SharingStarted.Eagerly,
@@ -252,6 +258,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             imageUrls = _imageUrls.value, vehicles = _vehicles.value, placeNames = _placeNames.value,
             homeWeather = _weather.value.home, carWeather = _weather.value.car, phoneWeather = _weather.value.phone,
             updateAvailable = _updateAvailable.value, collapsedPebbles = _collapsedPebbles.value,
+            remoteActionHistory = _remoteActionHistory.value,
         ),
     )
 
