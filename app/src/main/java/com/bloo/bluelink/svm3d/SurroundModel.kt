@@ -15,7 +15,12 @@ class Fisheye(val camera: SvmCamera, val width: Int, val height: Int, val rgb: I
         val edge = ArrayList<Int>()
         for (x in 0 until width) { edge += rgb[x]; edge += rgb[(height - 1) * width + x] }
         for (y in 0 until height) { edge += rgb[y * width]; edge += rgb[y * width + width - 1] }
-        fun med(s: Int) = edge.map { (it shr s) and 0xFF }.sorted()[edge.size / 2]
+        // Primitive IntArray + sort, not map{}.sorted(): the old form boxed every edge pixel for each channel.
+        fun med(s: Int): Int {
+            val values = IntArray(edge.size) { (edge[it] shr s) and 0xFF }
+            values.sort()
+            return values[values.size / 2]
+        }
         val br = med(16); val bg = med(8); val bb = med(0)
         fun like(p: Int, tol: Int) = abs(((p shr 16) and 0xFF) - br) <= tol && abs(((p shr 8) and 0xFF) - bg) <= tol && abs((p and 0xFF) - bb) <= tol
         // Only if most of the edge really is a flat border (the picture itself touches the edge in places).

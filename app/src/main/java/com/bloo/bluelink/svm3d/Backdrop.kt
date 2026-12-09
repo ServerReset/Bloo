@@ -4,7 +4,6 @@ import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -90,7 +89,10 @@ class Backdrop(val width: Int, val height: Int, val rgb: IntArray) {
                     val cosTh = (cam.r[2] * d[0] + cam.r[5] * d[1] + cam.r[8] * d[2]) / len
                     // The lens's outer rim shows the camera housing, not the world: stop short of it.
                     if (cosTh < COS_LIMIT) continue
-                    val wgt = ((cosTh - COS_LIMIT) / (1 - COS_LIMIT)).pow(6)
+                    // x^6 by three multiplies: this runs for every camera hit of a million-pixel panorama.
+                    val rel = (cosTh - COS_LIMIT) / (1 - COS_LIMIT)
+                    val rel3 = rel * rel * rel
+                    val wgt = rel3 * rel3
                     if (wgt <= 1e-9) continue
                     val p = fe.sample(uv[0], uv[1])
                     r += wgt * ((p shr 16) and 0xFF); g += wgt * ((p shr 8) and 0xFF); b += wgt * (p and 0xFF); sw += wgt

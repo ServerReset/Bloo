@@ -6,10 +6,37 @@ import kotlin.math.abs
 
 internal fun percentile(v: DoubleArray, p: Double): Double {
     if (v.isEmpty()) return 0.0
-    val s = v.copyOf(); s.sort()
+    val s = v.copyOf()
     val pos = (p / 100.0) * (s.size - 1)
     val i = pos.toInt(); val f = pos - i
-    return if (i + 1 < s.size) s[i] * (1 - f) + s[i + 1] * f else s[i]
+    // Quickselect, not a full sort: only the two neighbouring order statistics are needed, and
+    // this runs inside per-bin / per-fit loops over thousands of samples.
+    select(s, i)
+    if (i + 1 < s.size) {
+        select(s, i + 1)
+        return s[i] * (1 - f) + s[i + 1] * f
+    }
+    return s[i]
+}
+
+/** Puts the [k]-th smallest value at [a][k] (all before it <= it, all after >= it). */
+private fun select(a: DoubleArray, k: Int) {
+    var lo = 0
+    var hi = a.size - 1
+    while (lo < hi) {
+        val pivot = a[(lo + hi) ushr 1]
+        var i = lo
+        var j = hi
+        while (i <= j) {
+            while (a[i] < pivot) i++
+            while (a[j] > pivot) j--
+            if (i <= j) {
+                val t = a[i]; a[i] = a[j]; a[j] = t
+                i++; j--
+            }
+        }
+        if (k <= j) hi = j else if (k >= i) lo = i else return
+    }
 }
 
 internal fun median(v: DoubleArray) = percentile(v, 50.0)
@@ -24,6 +51,16 @@ internal fun leastSquares(rows: List<DoubleArray>, rhs: DoubleArray): DoubleArra
             for (j in 0 until m) a[i][j] += row[i] * row[j]
         }
     }
+    return solveNormal(a, b)
+}
+
+/**
+ * Solves `A x = b` for a small symmetric positive semi-definite [a] (normal equations), with a
+ * whisper of ridge and partial pivoting. Lets a caller accumulate A^T A and A^T b itself instead
+ * of materialising one row array per sample.
+ */
+internal fun solveNormal(a: Array<DoubleArray>, b: DoubleArray): DoubleArray {
+    val m = b.size
     for (i in 0 until m) a[i][i] += 1e-9
     // Gaussian elimination with partial pivoting.
     for (col in 0 until m) {

@@ -175,16 +175,29 @@ object SurroundBuilder {
         // can't be told apart from scale: only allow a gentle curved (quadratic) drift.
         var coef = doubleArrayOf(bestA, bestB, 0.0, 0.0, 0.0)
         repeat(3) {
-            val rows = ArrayList<DoubleArray>(); val rhs = ArrayList<Double>()
+            // Normal equations accumulated straight from the inliers: the old form built one
+            // DoubleArray(5) per inlier (tens of thousands per crop) just to have leastSquares
+            // multiply them back into a 5x5 matrix.
+            val m = 5
+            val ata = Array(m) { DoubleArray(m) }
+            val atb = DoubleArray(m)
+            val row = DoubleArray(m)
+            var count = 0
             for (s in sample.indices) if (inl[s]) {
-                rows += doubleArrayOf(inv[s], 1.0, ii[s] * jj[s], ii[s] * ii[s], jj[s] * jj[s]); rhs += dv[s]
+                row[0] = inv[s]; row[1] = 1.0; row[2] = ii[s] * jj[s]; row[3] = ii[s] * ii[s]; row[4] = jj[s] * jj[s]
+                val y = dv[s]
+                for (i in 0 until m) {
+                    atb[i] += row[i] * y
+                    for (j in 0 until m) ata[i][j] += row[i] * row[j]
+                }
+                count++
             }
-            if (rows.size < 50) return@repeat
+            if (count < 50) return@repeat
             // Keep the drift small unless the floor clearly asks for it (it has to extrapolate to
-            // parts of the picture with no floor).
-            val ridge = 0.5 * sqrt(rows.size.toDouble())
-            for (q in 2..4) { rows += DoubleArray(5).also { it[q] = ridge }; rhs += 0.0 }
-            coef = leastSquares(rows, rhs.toDoubleArray())
+            // parts of the picture with no floor). A ridge row contributes ridge^2 on its diagonal.
+            val ridge = 0.5 * sqrt(count.toDouble())
+            for (q in 2..4) ata[q][q] += ridge * ridge
+            coef = solveNormal(ata, atb)
             inl = BooleanArray(sample.size) {
                 val pred = coef[0] * inv[it] + coef[1] + coef[2] * ii[it] * jj[it] + coef[3] * ii[it] * ii[it] + coef[4] * jj[it] * jj[it]
                 abs(pred - dv[it]) < 0.03 * spread
