@@ -126,22 +126,14 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
 /** Canvas colour picker (hue bar + saturation/value square), seeded once from [color]; drags report via [onColorChange]. */
 @Composable
 internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, modifier: Modifier = Modifier) {
-    // Internal HSV state initialised from the incoming colour once.
-    var hue by remember {
-        val hsv = FloatArray(3)
-        android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-        mutableFloatStateOf(hsv[0])
+    // Internal HSV state initialised from the incoming colour once: one conversion and one array,
+    // where the three separate remembers each ran colorToHSV with their own FloatArray.
+    val initialHsv = remember {
+        FloatArray(3).also { android.graphics.Color.colorToHSV(color.toArgb(), it) }
     }
-    var sat by remember {
-        val hsv = FloatArray(3)
-        android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-        mutableFloatStateOf(hsv[1].coerceAtLeast(0.05f))
-    }
-    var value by remember {
-        val hsv = FloatArray(3)
-        android.graphics.Color.colorToHSV(color.toArgb(), hsv)
-        mutableFloatStateOf(hsv[2].coerceAtLeast(0.3f))
-    }
+    var hue by remember { mutableFloatStateOf(initialHsv[0]) }
+    var sat by remember { mutableFloatStateOf(initialHsv[1].coerceAtLeast(0.05f)) }
+    var value by remember { mutableFloatStateOf(initialHsv[2].coerceAtLeast(0.3f)) }
 
     fun update() {
         onColorChange(Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))))

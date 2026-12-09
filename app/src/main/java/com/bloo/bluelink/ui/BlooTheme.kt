@@ -109,7 +109,9 @@ fun BlooTheme(
             LocalDensity provides scaledDensity,
             LocalReduceMotion provides reduceMotion,
             // Shared tones read this, not the system, so components agree with the app's own Light/Dark override.
-            LocalIsDarkTheme provides appIsDarkTheme(),
+            // The `dark` computed above, not appIsDarkTheme(): LocalAppearance is provided BELOW this theme,
+            // so reading it here always saw the default (SYSTEM) and ignored a forced Light/Dark choice.
+            LocalIsDarkTheme provides dark,
             // The gap scale follows the damped display scale (see spaceScaleFor).
             LocalSpaceScale provides spaceScaleFor(effectiveFontScale),
             LocalContentColor provides scheme.onBackground,

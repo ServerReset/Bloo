@@ -1,5 +1,6 @@
 package com.bloo.bluelink.data
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
@@ -15,8 +16,10 @@ private val REDUCE_EFFECTS = booleanPreferencesKey(PrefKeys.WATCH_REDUCE_EFFECTS
 private val AUTOLOCK = booleanPreferencesKey(PrefKeys.WATCH_AUTOLOCK)
 
 /** The watch's stored settings, or null while nothing has ever been stored (the watch then offers its own). */
-suspend fun SettingsStore.watchLook(): WatchLookPrefs? {
-    val p = context.settingsDataStore.data.first()
+suspend fun SettingsStore.watchLook(): WatchLookPrefs? = watchLook(context.settingsDataStore.data.first())
+
+/** [watchLook] against a snapshot the caller already read, so a bulk push reads DataStore once. */
+fun SettingsStore.watchLook(p: Preferences): WatchLookPrefs? {
     if (p[SLOTS] == null && p[REDUCE_EFFECTS] == null && p[AUTOLOCK] == null) return null
     return WatchLookPrefs(
         slots = p[SLOTS]?.split(",")?.filter { it.isNotBlank() }.orEmpty(),

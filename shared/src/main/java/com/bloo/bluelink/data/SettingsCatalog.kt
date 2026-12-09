@@ -120,7 +120,7 @@ object SettingsCatalog {
 
         // --- Device-local: never travel ------------------------------------------------------
         local("sync_uri"), local("sync_last_ms"), local("sync_last_error"), local("sync_wifi"),
-        local("sync_dirty_keys"), local("sync_device_id"), local("sync_device_name"),
+        local("sync_dirty_keys"), local("sync_dirty_rev"), local("sync_device_id"), local("sync_device_name"),
         local("sync_last_hash"), local("sync_synced_ever"), local("sync_devices_cache"),
         local("sync_pull_primary"), local("sync_primary_cache"), local("sync_file_id"),
         local("sync_primary_pending"), local("sync_pending_removed_device_ids"),

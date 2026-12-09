@@ -60,10 +60,8 @@ suspend fun SettingsStore.doorOpenSince(vin: String): Long? =
     context.settingsDataStore.data.first()[stringPreferencesKey("door_since_$vin")]?.toLongOrNull()
 
 suspend fun SettingsStore.setDoorOpenSince(vin: String, value: Long?) {
-    editTracked {
-        val k = stringPreferencesKey("door_since_$vin")
-        it.putOrRemove(k, value)
-    }
+    val k = stringPreferencesKey("door_since_$vin")
+    editTracked(setOf(k.name)) { it.putOrRemove(k, value) }
 }
 
 /**
@@ -92,20 +90,17 @@ suspend fun SettingsStore.engineOnSince(vin: String): Long? =
     context.settingsDataStore.data.first()[stringPreferencesKey("engine_since_$vin")]?.toLongOrNull()
 
 suspend fun SettingsStore.setEngineOnSince(vin: String, value: Long?) {
-    editTracked {
-        val k = stringPreferencesKey("engine_since_$vin")
-        it.putOrRemove(k, value)
-    }
+    val k = stringPreferencesKey("engine_since_$vin")
+    editTracked(setOf(k.name)) { it.putOrRemove(k, value) }
 }
 
 suspend fun SettingsStore.unlockedSince(vin: String): Long? =
     context.settingsDataStore.data.first()[stringPreferencesKey("unlocked_since_$vin")]?.toLongOrNull()
 
 suspend fun SettingsStore.setUnlockedSince(vin: String, value: Long?) {
-    editTracked {
-        val k = stringPreferencesKey("unlocked_since_$vin")
-        it.putOrRemove(k, value)
-    }
+    val k = stringPreferencesKey("unlocked_since_$vin")
+    // The exact key is known: skip editTracked's whole-store before/after diff.
+    editTracked(setOf(k.name)) { it.putOrRemove(k, value) }
 }
 
 /**
@@ -117,7 +112,8 @@ suspend fun SettingsStore.alertFired(key: String): Boolean =
     context.settingsDataStore.data.first()[booleanPreferencesKey("alert_$key")] ?: false
 
 suspend fun SettingsStore.setAlertFired(key: String, value: Boolean) {
-    editTracked { it[booleanPreferencesKey("alert_$key")] = value }
+    val k = booleanPreferencesKey("alert_$key")
+    editTracked(setOf(k.name)) { it[k] = value }
 }
 
 /** Whether [vin]'s live charging bar was swiped away this session; a dismissed Live Update must not be reposted. */
@@ -125,7 +121,8 @@ suspend fun SettingsStore.liveChargeDismissed(vin: String): Boolean =
     context.settingsDataStore.data.first()[booleanPreferencesKey("live_dismissed_$vin")] ?: false
 
 suspend fun SettingsStore.setLiveChargeDismissed(vin: String, value: Boolean) {
-    editTracked { it[booleanPreferencesKey("live_dismissed_$vin")] = value }
+    val k = booleanPreferencesKey("live_dismissed_$vin")
+    editTracked(setOf(k.name)) { it[k] = value }
 }
 
 /** Track the previous engine state per VIN to detect "started" transitions. */
@@ -133,7 +130,8 @@ suspend fun SettingsStore.engineStartNotificationSent(vin: String): Boolean =
     context.settingsDataStore.data.first()[booleanPreferencesKey("notif_start_sent_$vin")] ?: false
 
 suspend fun SettingsStore.setEngineStartNotificationSent(vin: String, value: Boolean) {
-    editTracked { it[booleanPreferencesKey("notif_start_sent_$vin")] = value }
+    val k = booleanPreferencesKey("notif_start_sent_$vin")
+    editTracked(setOf(k.name)) { it[k] = value }
 }
 
 /** Track the previous charging state per VIN to detect "complete" transitions. */
@@ -141,7 +139,8 @@ suspend fun SettingsStore.chargeCompleteNotificationSent(vin: String): Boolean =
     context.settingsDataStore.data.first()[booleanPreferencesKey("notif_complete_sent_$vin")] ?: false
 
 suspend fun SettingsStore.setChargeCompleteNotificationSent(vin: String, value: Boolean) {
-    editTracked { it[booleanPreferencesKey("notif_complete_sent_$vin")] = value }
+    val k = booleanPreferencesKey("notif_complete_sent_$vin")
+    editTracked(setOf(k.name)) { it[k] = value }
 }
 
 suspend fun SettingsStore.setUiScale(value: Float) {

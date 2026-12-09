@@ -1,5 +1,6 @@
 package com.bloo.bluelink.data
 
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -100,11 +101,13 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         val body = call(request)
         // Cold-start diagnostic: times decode + map separately from call()'s network timing.
         val decodeStartedAt = System.currentTimeMillis()
-        val parsed = json.decodeFromString(EnrollmentResponse.serializer(), body)
-        val paints = paintByVin(body)
+        // One parse for the typed decode, the paint map and the field-name log (it used to be four).
+        val root = json.parseToJsonElement(body)
+        val parsed = json.decodeFromJsonElement(EnrollmentResponse.serializer(), root)
+        val paints = paintByVin(root)
         val vehicles = parsed.enrolledVehicleDetails.map { it.vehicleDetails.toVehicle(brand) }
             .map { v -> paints[v.vin]?.let { v.copy(model = modelWithName(v.model, it.model), colour = it.colour, trim = it.trim) } ?: v }
-        logVehicleFieldNames(body)
+        logVehicleFieldNames(root)
         val decodeMs = System.currentTimeMillis() - decodeStartedAt
         if (decodeMs > 200) {
             AppLog.log("BlueLinkApi.vehicles(): decode + map took ${decodeMs}ms")
@@ -122,15 +125,17 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
                 .header("REFRESH", refresh.toString())
                 .build()
             val body = call(request)
+            // One parse for all three readers: the EV probe, the reported-facts map and the typed decode.
+            val root = json.parseToJsonElement(body)
+            val raw = (root as? JsonObject)?.get("vehicleStatus") as? JsonObject
             // Diagnostic (see ChargingPowerProbe): while the car reports it is charging, log its EV fields that look like power. Never fails the read.
             suspendRunCatching {
-                val ev = json.parseToJsonElement(body).jsonObject["vehicleStatus"]?.jsonObject?.get("evStatus")
+                val ev = raw?.get("evStatus")
                 if ((ev as? JsonObject)?.get("batteryCharge")?.jsonPrimitive?.booleanOrNull == true) {
                     logChargingPowerFieldsOnce("Blue Link US", ev)
                 }
             }
-            val raw = runCatching { json.parseToJsonElement(body).jsonObject["vehicleStatus"] as? JsonObject }.getOrNull()
-            json.decodeFromString(VehicleStatusResponse.serializer(), body).vehicleStatus?.copy(reported = ReportedFacts.flatten(raw))
+            json.decodeFromJsonElement(VehicleStatusResponse.serializer(), root).vehicleStatus?.copy(reported = ReportedFacts.flatten(raw))
         }
 
     /** Fetch the car's last-known GPS fix via the dedicated (rate-limited) findMyCar endpoint. */
@@ -380,9 +385,9 @@ private fun VehicleDetails.toVehicle(brand: Brand): Vehicle = Vehicle(
 )
 
 /** Logs which fields the account lists for its cars (names only, never values). Best effort. */
-private fun logVehicleFieldNames(body: String) {
+private fun logVehicleFieldNames(root: JsonElement) {
     val names = runCatching {
-        val cars = BlooJson.parseToJsonElement(body).jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return
+        val cars = root.jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return
         cars.mapNotNull { (it as? JsonObject)?.get("vehicleDetails") as? JsonObject }
             .flatMap { it.keys }
             .toSortedSet()
@@ -391,19 +396,19 @@ private fun logVehicleFieldNames(body: String) {
     // What the account may do with each car (subscription, package, enrolment, shared-key role), values only where they are a short
     // status word: a shared-key driver without the remote package had the server take commands the car never ran, and these say why.
     runCatching {
-        val cars = BlooJson.parseToJsonElement(body).jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return@runCatching
+        val cars = root.jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return@runCatching
         cars.mapNotNull { (it as? JsonObject)?.get("vehicleDetails") as? JsonObject }.forEachIndexed { i, o ->
             val access = accessFields(o)
             if (access.isNotEmpty()) AppLog.log("Account car ${i + 1} access: ${access.joinToString()}")
         }
     }
     // Colour and trim are not private (logged without the VIN).
-    paintByVin(body).values.forEach { AppLog.log("Account vehicle paint: colour=${it.colour ?: "none"}, code=${it.colourCode ?: "none"}, trim=${it.trim ?: "none"}, model=${it.model ?: "none"}") }
+    paintByVin(root).values.forEach { AppLog.log("Account vehicle paint: colour=${it.colour ?: "none"}, code=${it.colourCode ?: "none"}, trim=${it.trim ?: "none"}, model=${it.model ?: "none"}") }
 }
 
-/** Each enrolled car's paint colour and trim by VIN, read straight off the raw enrolment body (the typed model does not carry them). */
-private fun paintByVin(body: String): Map<String, VehiclePaint> = runCatching {
-    val cars = BlooJson.parseToJsonElement(body).jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return emptyMap()
+/** Each enrolled car's paint colour and trim by VIN, read straight off the already-parsed enrolment tree (the typed model does not carry them). */
+private fun paintByVin(root: JsonElement): Map<String, VehiclePaint> = runCatching {
+    val cars = root.jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return emptyMap()
     cars.mapNotNull { (it as? JsonObject)?.get("vehicleDetails") as? JsonObject }
         .mapNotNull { o -> o["vin"]?.let { (it as? JsonPrimitive)?.content }?.let { it to paintOf(o) } }
         .toMap()

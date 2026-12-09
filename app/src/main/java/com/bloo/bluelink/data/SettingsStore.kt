@@ -290,7 +290,8 @@ internal fun Preferences.floatOr(key: Preferences.Key<String>, default: Float): 
 
 /** Saves a true/false setting as its text, the form [flag] reads back. */
 internal suspend fun SettingsStore.putFlag(key: Preferences.Key<String>, value: Boolean) =
-    editTracked { it[key] = value.toString() }
+    // The exact key is known, so skip editTracked's whole-store before/after diff.
+    editTracked(setOf(key.name)) { it[key] = value.toString() }
 
 /** A stored true/false preference, or [default] when it has never been written or is not a boolean. */
 internal fun Preferences.flag(key: Preferences.Key<String>, default: Boolean): Boolean =
