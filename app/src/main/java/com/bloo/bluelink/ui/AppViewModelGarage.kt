@@ -51,6 +51,8 @@ internal class PerCarConfig(
     val hotspotSections: Map<String, String?>,
     /** Photo text-clear flag per VIN, same arrangement again. */
     val textClearPhotos: Map<String, Boolean>,
+    /** Surround access/refusal, same arrangement again. */
+    val surround: SurroundUi,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -104,6 +106,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
+    _surround.value = cfg.surround
     _vehicles.value = cachedVehicles
     // Outside the update: MutableStateFlow.update may retry its block on a CAS race.
     _defaultClimatePresets.value = defaultPresets
@@ -210,6 +213,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
+    _surround.value = cfg.surround
     _vehicles.value = vehicles
     _defaultClimatePresets.value = defaultPresets
     _state.update {

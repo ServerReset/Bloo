@@ -92,7 +92,7 @@ fun AppViewModel.setPowertrain(v: Vehicle, value: Powertrain) {
 
 
 fun AppViewModel.setSurroundView(v: Vehicle, value: SurroundViewAccess) {
-    _state.update { it.copy(surroundViews = it.surroundViews.withCar(v.vin, value), surroundRefused = it.surroundRefused - v.vin) }
+    _surround.value = _surround.value.copy(access = _surround.value.access.withCar(v.vin, value), refused = _surround.value.refused - v.vin)
     // Choosing again is a fresh try: the refusal from before no longer hides the feature.
     viewModelScope.launch {
         settingsStore.setSurroundView(v.vin, value)
@@ -102,7 +102,7 @@ fun AppViewModel.setSurroundView(v: Vehicle, value: SurroundViewAccess) {
 
 /** Records that Bluelink refused this car's surround-view request (or clears it), so the feature is hidden for that car. */
 fun AppViewModel.setSurroundRefused(v: Vehicle, refused: Boolean) {
-    _state.update { it.copy(surroundRefused = if (refused) it.surroundRefused + (v.vin to true) else it.surroundRefused - v.vin) }
+    _surround.value = _surround.value.copy(refused = if (refused) _surround.value.refused + (v.vin to true) else _surround.value.refused - v.vin)
     viewModelScope.launch { settingsStore.setSurroundRefused(v.vin, refused) }
 }
 

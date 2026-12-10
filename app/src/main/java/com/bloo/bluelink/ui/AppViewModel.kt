@@ -110,6 +110,7 @@ private data class MiscUi(
     val learned: LearnedModels,
     val hotspots: Map<String, String?>,
     val textClear: Map<String, Boolean>,
+    val surround: SurroundUi,
 )
 
 /** Saved climate presets and the default one, kept together for the aggregate. */
@@ -123,6 +124,12 @@ private data class SyncUi(
     val devices: List<SyncMerge.SyncDevice>,
     val identity: SyncIdentity,
     val status: SyncStatus,
+)
+
+/** Surround-view access and refusal, per VIN. */
+data class SurroundUi(
+    val access: Map<String, com.bloo.bluelink.data.SurroundViewAccess> = emptyMap(),
+    val refused: Map<String, Boolean> = emptyMap(),
 )
 
 /** The aggregate's slower-moving config slices, grouped so one combine can carry them all. */
@@ -351,6 +358,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _sectionOrders = MutableStateFlow<Map<String, List<String>>>(emptyMap())
     val sectionOrders: StateFlow<Map<String, List<String>>> = _sectionOrders.asStateFlow()
 
+    /** Surround-view access choice and refusal per VIN; its own flow. */
+    internal val _surround = MutableStateFlow(SurroundUi())
+    val surroundUi: StateFlow<SurroundUi> = _surround.asStateFlow()
+
     /** "Float the photo clear of the text" per VIN; its own flow. */
     internal val _textClearPhotos = MutableStateFlow<Map<String, Boolean>>(emptyMap())
     val textClearPhotos: StateFlow<Map<String, Boolean>> = _textClearPhotos.asStateFlow()
@@ -390,7 +401,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // The config slices in one holder: five flows is the typed combine's limit, and keeping
         // them together keeps the outer combine a two-flow one.
         combine(
-            combine(_learned, _hotspotSections, _textClearPhotos) { l, h, t -> MiscUi(l, h, t) },
+            combine(_learned, _hotspotSections, _textClearPhotos, _surround) { l, h, t, sv -> MiscUi(l, h, t, sv) },
             combine(_climatePresets, _defaultClimatePresets) { p, d -> ClimateUi(p, d) },
             _powertrains,
             combine(_syncDevices, _syncIdentity, _syncStatus) { d, i, st -> SyncUi(d, i, st) },
@@ -407,6 +418,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             phoneWeather = ex.weather.phone, updateAvailable = ex.update, collapsedPebbles = ex.collapsed,
             remoteActionHistory = ex.history, climateModels = cfg.misc.learned.climate, comfortModels = cfg.misc.learned.comfort,
             hotspotSections = cfg.misc.hotspots, textClearPhotos = cfg.misc.textClear,
+            surroundViews = cfg.misc.surround.access, surroundRefused = cfg.misc.surround.refused,
             climatePresets = cfg.climate.presets, defaultClimatePresets = cfg.climate.defaultPresets,
             powertrains = cfg.powertrains, syncDevices = cfg.sync.devices, sectionOrders = cfg.sectionOrders,
             syncPrimaryId = cfg.sync.identity.primaryId, thisDeviceId = cfg.sync.identity.deviceId,

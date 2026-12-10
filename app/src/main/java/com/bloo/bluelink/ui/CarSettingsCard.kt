@@ -124,10 +124,11 @@ internal fun CarSettingsCard(
                 if (state.isGen5WEffective(v)) {
                     Notice("Needs a ccNC head unit. This car is Gen5W, so it stays hidden.", PanelTone.Subtle)
                 }
-                if (state.surroundRefused[v.vin] == true) {
+                val surroundNow by vm.surroundUi.collectAsStateWithLifecycle()
+                if (surroundNow.refused[v.vin] == true) {
                     Notice("Bluelink refused this car's photo request, so it is hidden. Choose a setting to try again.", PanelTone.Alert)
                 }
-                SurroundViewPicker(current = state.surroundAccessOf(v)) { a -> vm.setSurroundView(v, a) }
+                SurroundViewPicker(current = surroundNow.access[v.vin] ?: com.bloo.bluelink.data.SurroundViewAccess.AUTO) { a -> vm.setSurroundView(v, a) }
             }
         }
 

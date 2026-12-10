@@ -80,8 +80,6 @@ internal suspend fun AppViewModel.perCarConfig(
     PerCarConfig(
         apply = {
             it.copy(
-                surroundViews = surroundViews,
-                surroundRefused = surroundRefused,
                 headUnitChoices = headUnits,
                 licensePlates = plates,
                 lastServiceMiles = lastSvc,
@@ -97,6 +95,7 @@ internal suspend fun AppViewModel.perCarConfig(
         powertrains = powertrains,
         sectionOrders = sectionOrders,
         hotspotSections = hotspots,
+        surround = SurroundUi(surroundViews, surroundRefused),
         textClearPhotos = textClear,
     )
 }
@@ -123,6 +122,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
+    _surround.value = cfg.surround
     _state.update { cfg.apply(it) }
     // Also re-push launcher shortcuts, as loadGarageInner does, so imported changes reach the app-icon menu.
     Shortcuts.refresh(getApplication(), vehicles, cfg.shortcutSet)
