@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNote
+
 import com.bloo.uicommon.SheetNote
 
 import com.bloo.uicommon.PanelTone
@@ -93,7 +95,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
     }
 
     FullScreenDialog(title = "Surround view", onDismiss = onDismiss) {
-        SheetNote("Photos the car took of its surroundings. Asking takes a little while; Refresh reads what Bluelink has stored.")
+        DsNote("Photos the car took of its surroundings. Asking takes a little while; Refresh reads what Bluelink has stored.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             DsButton(
                 label = "Ask the car for photos",

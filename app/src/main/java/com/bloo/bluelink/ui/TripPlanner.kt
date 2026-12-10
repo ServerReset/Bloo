@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNote
+
 import com.bloo.uicommon.SheetLoading
 import com.bloo.uicommon.SheetNote
 import com.bloo.uicommon.SheetList
@@ -98,7 +100,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
     }
 
     FullScreenDialog(title = "Plan a trip", onDismiss = onDismiss) {
-        SheetNote("From the car's last position. The stops are where it charges on the way.")
+        DsNote("From the car's last position. The stops are where it charges on the way.")
         BlooTextField(
             value = query,
             onValueChange = { query = it },
@@ -117,7 +119,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
             icon = AppIcons.Search,
             emphasis = ButtonEmphasis.Confirm,
         )
-        note?.let { SheetNote(it) }
+        note?.let { DsNote(it) }
         SheetList {
             places.forEach { p -> SheetRow(p.name, emptyList(), onClick = if (planning) null else ({ planTo(p) })) }
             if (planning) SheetLoading()

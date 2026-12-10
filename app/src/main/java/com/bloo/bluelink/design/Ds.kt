@@ -43,6 +43,7 @@ import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.RevealText
+import com.bloo.uicommon.SheetNote
 
 /*
  * The app's standard component vocabulary.
@@ -152,6 +153,11 @@ fun DsSegmented(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) = MorphSegmented(options, selectedKey, onSelect, modifier)
+
+/** The standard sheet note. */
+@Composable
+fun DsNote(text: String, isError: Boolean = false, modifier: Modifier = Modifier) =
+    SheetNote(text, isError, modifier)
 
 /** A titled list of standard actions. */
 @Composable

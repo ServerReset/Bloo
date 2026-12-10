@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNote
+
 import com.bloo.uicommon.SheetLoad
 import com.bloo.uicommon.SheetNote
 import com.bloo.uicommon.SheetList
@@ -39,7 +41,7 @@ internal fun ChargeHistoryDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> 
             .onFailure { error = it.message ?: "Bluelink wouldn't give the charging history for this car." }
     }
     FullScreenDialog(title = "Charging history", onDismiss = onDismiss) {
-        SheetNote("Paid sessions this month (${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}).")
+        DsNote("Paid sessions this month (${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}).")
         SheetLoad(orders, error, empty = "No paid charging sessions this month.") { list ->
             val kwh = list.sumOf { it.kwh ?: 0.0 }
             val spent = list.sumOf { it.total ?: 0.0 }

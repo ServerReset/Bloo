@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNote
+
 import com.bloo.uicommon.SheetLoading
 import com.bloo.uicommon.SheetNote
 
@@ -118,7 +120,7 @@ internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
             !loaded -> SheetLoading()
             newest == null -> SurroundNote("Ask the car for surround-view photos first, then come back here.")
             needsDownload -> Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                SheetNote(
+                DsNote(
                     "The 3D view needs three models, about ${ModelStore.TOTAL_BYTES / 1_000_000} MB, downloaded once from their " +
                         "makers' GitHub pages. Best on Wi-Fi.",
                 )
@@ -130,7 +132,7 @@ internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
                 )
             }
             busy -> Column(verticalArrangement = Arrangement.spacedBy(GapRow), modifier = Modifier.padding(vertical = GapRow)) {
-                SheetNote(stage.ifBlank { "Building the 3D view" })
+                DsNote(stage.ifBlank { "Building the 3D view" })
                 ProgressBar(progress)
             }
             current != null -> {

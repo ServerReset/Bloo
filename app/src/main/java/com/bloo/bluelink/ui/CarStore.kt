@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNote
+
 import com.bloo.uicommon.SheetLoading
 import com.bloo.uicommon.SheetNote
 
@@ -49,11 +51,11 @@ internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit)
             .onFailure { error = it.message ?: "Bluelink wouldn't open the store for this car." }
     }
     FullScreenDialog(title = "Car store", onDismiss = onDismiss, edgeToEdge = true) {
-        SheetNote("Features on demand from Hyundai. What you can buy is up to Hyundai.", modifier = Modifier.padding(horizontal = GapSection))
+        DsNote("Features on demand from Hyundai. What you can buy is up to Hyundai.", modifier = Modifier.padding(horizontal = GapSection))
         val token = access
         val failure = error
         when {
-            failure != null -> SheetNote(failure, isError = true, modifier = Modifier.padding(horizontal = GapSection))
+            failure != null -> DsNote(failure, isError = true, modifier = Modifier.padding(horizontal = GapSection))
             token == null -> SheetLoading()
             else -> CarStoreWeb(
                 url = token.rerouteUrl ?: v.brand.links.storeUrl,

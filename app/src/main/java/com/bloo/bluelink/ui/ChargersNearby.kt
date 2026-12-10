@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNote
+
 import com.bloo.uicommon.SheetLoad
 import com.bloo.uicommon.SheetLoading
 import com.bloo.uicommon.SheetNote
@@ -102,7 +104,7 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
             .onFailure { error = it.message ?: "Bluelink wouldn't give the chargers near this car." }
     }
     FullScreenDialog(title = "Chargers nearby", onDismiss = onDismiss) {
-        SheetNote("Public chargers within $NEARBY_RADIUS_KM km of the car, nearest first. Tap one to start a paid charge.")
+        DsNote("Public chargers within $NEARBY_RADIUS_KM km of the car, nearest first. Tap one to start a paid charge.")
         // The map is Google Maps, centred on the car, searching for EV charging: the same hand-off the trip planner uses.
         DsButton(
             label = "Show on map",
@@ -177,7 +179,7 @@ private fun ConfirmChargeDialog(
             val o = offer
             val failure = error
             when {
-                failure != null -> SheetNote(failure, isError = true)
+                failure != null -> DsNote(failure, isError = true)
                 o == null -> SheetLoading()
                 else -> {
                     o.productName?.let { BodySmallText(it) }
