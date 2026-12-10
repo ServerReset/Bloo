@@ -1,5 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsActionList
+import com.bloo.bluelink.design.DsButton
+import com.bloo.bluelink.design.DsButtonTone
+import com.bloo.bluelink.design.DsCard
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import androidx.compose.foundation.layout.Arrangement
@@ -36,20 +43,15 @@ internal fun AccountsCardContent(state: UiState, vm: AppViewModel) {
         1 -> "1 account"
         else -> "${accounts.size} accounts"
     }
-    SettingsCard("Accounts", Icons.Filled.Person, vm, status = status) {
+    DsCard("Accounts", Icons.Filled.Person, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            if (accounts.isEmpty()) BodyMediumText("Not signed in", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (accounts.isEmpty()) DsText("Not signed in", color = MaterialTheme.colorScheme.onSurfaceVariant)
             // "Add another account" rides in the LAST account's button row, next to its Sign out.
             accounts.forEachIndexed { i, creds -> AccountPanel(creds, vm, addAnother = i == accounts.lastIndex) }
             if (accounts.isEmpty()) {
-                MorphTextButton(
-                    text = "Sign in",
-                    onClick = { vm.beginAddAccount() },
-                    icon = Icons.Filled.PersonAdd,
-                    emphasis = ButtonEmphasis.Confirm,
-                )
+                DsButton("Sign in", onClick = { vm.beginAddAccount() }, icon = Icons.Filled.PersonAdd, tone = DsButtonTone.Confirm)
             }
-            if (accounts.any { it.brand.requiresPin }) BodySmallText("Wrong-PIN attempts lock it for a few minutes.")
+            if (accounts.any { it.brand.requiresPin }) DsText("Wrong-PIN attempts lock it for a few minutes.", role = DsTextRole.Caption)
             // The promise about where the password lives, said here too, so it is found where the accounts are.
             CredentialsPrivacyNote(brandLabel = null)
         }
@@ -73,7 +75,7 @@ private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boole
         if (creds.brand.requiresPin) {
             PinField(pin, { pin = it }, label = "Service PIN", digitsOnly = false)
         }
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             if (creds.brand.requiresPin && pin.isNotBlank() && pin != creds.pin) add(UiAction("Update PIN", emphasis = ButtonEmphasis.Confirm, onClick = { vm.updatePin(creds.brand, pin) }))
             add(UiAction(if (signOut.armed) "Tap again to confirm" else "Sign out", emphasis = ButtonEmphasis.Deny, onClick = { if (signOut.armed) vm.logout(creds.brand) else signOut.arm() }))
             if (addAnother) add(UiAction("Add another account", icon = Icons.Filled.PersonAdd, onClick = { vm.beginAddAccount() }))
