@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.announcesChanges
 import com.bloo.bluelink.design.DsActionList
 
@@ -109,11 +113,11 @@ private fun NoteSectionBlock(section: NoteSection) {
     val shown = if (showAll) section.items else section.items.take(NotesShownPerSection)
     val hidden = section.items.size - shown.size
     Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(GapRow / 2)) {
-        RevealText(section.title, style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+        DsText(section.title, role = DsTextRole.Secondary, weight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
         shown.forEach { item ->
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                RevealText("•", style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RevealText(item, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                DsText("•", role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText(item, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             }
         }
         if (hidden > 0 || showAll && section.items.size > NotesShownPerSection) {
