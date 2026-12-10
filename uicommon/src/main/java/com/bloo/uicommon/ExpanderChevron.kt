@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -16,15 +16,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.lowPowerSoft
-import com.bloo.uicommon.ButtonIconOnlySize
 
 /** How long the chevron's one-shot easter-egg spin runs. */
 private const val ChevronSpinMs = 500
 
 /** The chevron's flip: 0 when collapsed, 180 when expanded, springing between. [label] shows in the animation inspector. */
 @Composable
-internal fun rememberChevronRotation(expanded: Boolean, label: String): State<Float> =
+fun rememberChevronRotation(expanded: Boolean, label: String): State<Float> =
     animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = lowPowerSoft(Spring.StiffnessLow),
@@ -32,7 +30,7 @@ internal fun rememberChevronRotation(expanded: Boolean, label: String): State<Fl
     )
 
 /** The chevron's 0/180 flip following `expanded`, plus a one-shot long-press spin; shared by both pebble header controls. */
-internal class ChevronSpin(
+class ChevronSpin(
     val rotation: State<Float>,
     val eggSpin: State<Float>,
     private val onSpin: () -> Unit,
@@ -43,7 +41,7 @@ internal class ChevronSpin(
 
 /** Remembers the flip plus the easter-egg spin: two full turns over half a second, eased in and out. */
 @Composable
-internal fun rememberChevronSpin(expanded: Boolean, label: String): ChevronSpin {
+fun rememberChevronSpin(expanded: Boolean, label: String): ChevronSpin {
     val rotation = rememberChevronRotation(expanded, label)
     val egg = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -60,7 +58,7 @@ internal fun rememberChevronSpin(expanded: Boolean, label: String): ChevronSpin 
 
 /** The chevron glyph itself: a down-arrow that reads as "expand", flipped 180 when open, with the easter-egg spin riding on top. */
 @Composable
-internal fun ExpandChevronIcon(expanded: Boolean, spin: ChevronSpin, tint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current) {
+fun ExpandChevronIcon(expanded: Boolean, spin: ChevronSpin, tint: androidx.compose.ui.graphics.Color = androidx.compose.material3.LocalContentColor.current) {
     com.bloo.uicommon.BlooIcon(Icons.Filled.KeyboardArrowDown, modifier = Modifier.size(ButtonIconOnlySize).graphicsLayer {
             rotationZ = spin.rotation.value + spin.eggSpin.value
         }, size = com.bloo.uicommon.IconSize.Standard, tint = tint, description = if (expanded) "Collapse" else "Expand")
