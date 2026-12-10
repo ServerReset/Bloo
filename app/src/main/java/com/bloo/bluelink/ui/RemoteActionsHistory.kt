@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SectionDivider
+
 import com.bloo.bluelink.design.DsTextRole
 import com.bloo.bluelink.design.DsText
 import com.bloo.uicommon.RevealMutedText
