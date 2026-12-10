@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PebbleCloseDamping
+import com.bloo.uicommon.pebbleOpenSizeSpec
+
 import com.bloo.uicommon.LocalForceExpanded
 
 /**

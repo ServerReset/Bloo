@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PopVisible
+import com.bloo.uicommon.ExpandVisibility
+
 import com.bloo.bluelink.design.DsPebble
 
 import com.bloo.uicommon.StatusRow

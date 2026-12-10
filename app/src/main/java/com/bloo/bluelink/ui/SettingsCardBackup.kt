@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ExpandVisibility
+
 import com.bloo.bluelink.design.DsButton
 import com.bloo.bluelink.design.DsButtonTone
 import com.bloo.bluelink.design.DsCard

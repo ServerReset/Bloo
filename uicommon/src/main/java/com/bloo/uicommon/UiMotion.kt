@@ -1,13 +1,8 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.LocalPowerLean
-import com.bloo.uicommon.cascadeOvershoot
-import com.bloo.uicommon.lowPowerCalm
-import com.bloo.uicommon.lowPowerFloating
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContent
 import kotlinx.coroutines.delay
-import com.bloo.uicommon.LocalReduceMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.State
@@ -42,8 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.Measured
 import androidx.compose.ui.layout.VerticalAlignmentLine
-import com.bloo.uicommon.MotionShort
-import com.bloo.uicommon.content
 
 /**
  * Shared animation tokens and helpers: springs, expand/collapse transitions and the per-row
@@ -63,36 +56,36 @@ import com.bloo.uicommon.content
 /** The springs the app settles things with, named so the same feel is one value everywhere. */
 
 // Slightly underdamped (0.95) for a smoother close that isn't stiff.
-internal val PebbleCloseDamping = 0.95f
+public val PebbleCloseDamping = 0.95f
 
 /**
  * Standard enter animation for expanding surfaces: a fade-in. Nothing slides: the surface grows
  * (see [expandEnterSized]) and its rows pop in as it uncovers them ([StaggeredRevealColumn]).
  */
-internal fun expandEnter(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition =
+public fun expandEnter(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition =
     fadeIn(tween(MotionShort))
 
 /**
  * Standard exit animation for expanding surfaces: mirrors [expandEnter] in reverse. [fade] false
  * suits nested content with its own per-row fades (e.g. StaggeredRevealColumn).
  */
-internal fun expandExit(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
+public fun expandExit(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
     if (fade) fadeOut(tween(MotionFast)) else ExitTransition.None
 
 /** [expandEnter] plus real container-height growth via [expandVertically]. */
-internal fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition =
+public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition =
     expandEnter(expandFrom) + expandVertically(expandFrom = expandFrom)
 
 /**
  * The spring a pebble's body opens with. [StaggeredRevealColumn] runs its own progress on the SAME
  * spring, so a row pops at the moment the growing body reaches it.
  */
-internal val PebbleOpenStiffness = Spring.StiffnessMediumLow
-internal fun pebbleOpenSizeSpec(): FiniteAnimationSpec<IntSize> =
+public val PebbleOpenStiffness = Spring.StiffnessMediumLow
+public fun pebbleOpenSizeSpec(): FiniteAnimationSpec<IntSize> =
     spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = PebbleOpenStiffness)
 
 /** Mirror of [expandEnterSized]. */
-internal fun expandExitSized(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
+public fun expandExitSized(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
     expandExit(shrinkTowards, fade) + shrinkVertically(shrinkTowards = shrinkTowards)
 
 /**
@@ -101,7 +94,7 @@ internal fun expandExitSized(shrinkTowards: Alignment.Vertical = Alignment.Top, 
  * ready. One helper, so every arriving card uses the same motion as [expandEnterSized].
  */
 @Composable
-internal fun EnterOnce(
+public fun EnterOnce(
     modifier: Modifier = Modifier,
     expandFrom: Alignment.Vertical = Alignment.Bottom,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
@@ -111,7 +104,7 @@ internal fun EnterOnce(
 }
 
 /** Transition spec for [AnimatedContent] pairing [expandEnter] and [expandExit]. */
-internal fun expandContentTransform(): ContentTransform =
+public fun expandContentTransform(): ContentTransform =
     expandEnter() togetherWith expandExit()
 
 /**
@@ -119,7 +112,7 @@ internal fun expandContentTransform(): ContentTransform =
  * motion. Every text or small value that changes under the user's eye uses this rather than spelling the AnimatedContent out.
  */
 @Composable
-internal fun <T> AnimatedSwap(
+public fun <T> AnimatedSwap(
     value: T,
     label: String,
     modifier: Modifier = Modifier,
@@ -136,7 +129,7 @@ internal fun <T> AnimatedSwap(
 
 /** Independent pop-in/pop-out for ONE row-level element that appears while its pebble is open. */
 @Composable
-internal fun PopVisible(
+public fun PopVisible(
     visible: Boolean,
     modifier: Modifier = Modifier,
     /** True also interpolates the container's height, not just fade+scale in place. */
@@ -185,7 +178,7 @@ fun pebbleRowOvershoot(t: Float): Float = cascadeOvershoot(t)
  * toward it as it goes. Every show/hide of a block of controls uses this rather than spelling out the enter/exit pair.
  */
 @Composable
-internal fun ExpandVisibility(
+public fun ExpandVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
     from: Alignment.Vertical = Alignment.Top,
@@ -199,7 +192,7 @@ internal fun ExpandVisibility(
  * (already 1 where motion is off). Hand it to [popIn] on each element; it is read in the draw phase, so it recomposes nothing.
  */
 @Composable
-internal fun rememberPopClock(delayMs: Int = 0, durationMs: Int = 900): State<Float> {
+public fun rememberPopClock(delayMs: Int = 0, durationMs: Int = 900): State<Float> {
     val allowed = !LocalReduceMotion.current && !LocalPowerLean.current
     val clock = remember { Animatable(if (allowed) 0f else 1f) }
     LaunchedEffect(Unit) {
@@ -215,7 +208,7 @@ internal fun rememberPopClock(delayMs: Int = 0, durationMs: Int = 900): State<Fl
 private const val PopSpread = 0.6f
 
 /** How far along its own pop (0 to 1) the element in [slot] of [slots] is when the group's clock reads [clock]: later slots start later and all finish with the clock. */
-internal fun popProgress(clock: Float, slot: Int, slots: Int): Float {
+public fun popProgress(clock: Float, slot: Int, slots: Int): Float {
     val start = if (slots <= 1) 0f else slot.toFloat() / slots * PopSpread
     return ((clock - start) / (1f - PopSpread)).coerceIn(0f, 1f)
 }
@@ -225,7 +218,7 @@ internal fun popProgress(clock: Float, slot: Int, slots: Int): Float {
  * [slots]) is its place in the order, so a group is a ripple, one element after the next. [pivot] is where it grows from: the middle
  * for a panel, the start edge for a line of text.
  */
-internal fun Modifier.popIn(
+public fun Modifier.popIn(
     clock: State<Float>,
     slot: Int,
     slots: Int,

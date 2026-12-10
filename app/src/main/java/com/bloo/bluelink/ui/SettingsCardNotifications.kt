@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PopVisible
+
 import com.bloo.uicommon.SettingsCaption
 
 import com.bloo.bluelink.design.DsCard

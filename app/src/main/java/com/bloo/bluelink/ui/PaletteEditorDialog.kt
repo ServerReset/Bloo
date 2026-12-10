@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ExpandVisibility
+
 import com.bloo.uicommon.ToggleRow
 
 import com.bloo.uicommon.ArmedDeleteButton

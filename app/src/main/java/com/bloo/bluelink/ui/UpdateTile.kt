@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.pebbleOpenSizeSpec
+import com.bloo.uicommon.expandExitSized
+
 /**
  * The update pebble, pinned below the hero whenever an update is waiting on either track. Its header carries the one primary action; the
  * body is the shared [UpdatePanel], the same one the Settings card shows.

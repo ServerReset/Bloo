@@ -1,5 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.AnimatedSwap
+
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.expandExitSized
+
 /**
  * Settings' screen-header cluster: the mode-stagger helpers, the StatusHeaderRow badge and the
  * SettingsHeaderRow title row.

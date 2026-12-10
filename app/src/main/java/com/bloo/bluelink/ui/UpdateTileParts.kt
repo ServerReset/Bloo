@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.AnimatedSwap
+
+import com.bloo.uicommon.PopVisible
+
 /**
  * Update surfaces: [UpdateAvailableTile], the standalone update tile pinned below the hero tile, and
  * [UpdateStatusLine], the shared live-status row used by the tile and [SettingsHeroCard]'s expanded body.

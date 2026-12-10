@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.expandExitSized
+
 import com.bloo.uicommon.ExpandChevronIcon
 import com.bloo.uicommon.rememberChevronSpin
 

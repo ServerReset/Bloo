@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PopVisible
+
 import com.bloo.bluelink.design.DsGroup
 import com.bloo.bluelink.design.DsText
 import com.bloo.bluelink.design.DsToggle
