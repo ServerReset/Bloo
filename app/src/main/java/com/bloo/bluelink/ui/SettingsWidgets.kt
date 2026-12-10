@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.RevealToggle
 
 import com.bloo.uicommon.RowLabel
@@ -311,9 +315,9 @@ internal fun SettingsCard(
             canToggle = !inline,
             titleTrailing = inlineSetting ?: status?.takeIf { it.isNotBlank() }?.let {
                 {
-                    RevealText(
+                    DsText(
                         it,
-                        style = SecondaryTextStyle(),
+                        role = DsTextRole.Secondary,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

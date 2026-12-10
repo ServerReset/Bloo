@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsButton
 
 import com.bloo.uicommon.GapGroup
@@ -138,9 +142,9 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
             LoginHero(Modifier.arrive(0), large = true)
-            RevealText(
+            DsText(
                 "Bloo is locked. Use your fingerprint, face or screen lock to open it.",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
                 color = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.SecondaryText),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.arrive(1),

@@ -145,7 +145,7 @@ internal fun StatusHeaderRow(icon: ImageVector, tint: Color, title: String, stat
         Column {
             TitleSmallText(title)
             AnimatedSwap(status, label = "statusHeaderText") { s ->
-                RevealText(s, style = SecondaryTextStyle(), color = animTint, fontWeight = FontWeight.Medium)
+                DsText(s, role = DsTextRole.Secondary, color = animTint, weight = FontWeight.Medium)
             }
         }
     }

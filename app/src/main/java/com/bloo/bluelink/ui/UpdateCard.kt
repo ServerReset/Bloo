@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +84,7 @@ internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?,
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(GapRow), modifier = Modifier.fillMaxWidth()) {
-        RevealText(status, style = SecondaryTextStyle())
+        DsText(status, role = DsTextRole.Secondary)
         // The wavy line: a share of the download while it runs, indeterminate while the install runs.
         when {
             state.updateDownloading -> ProgressBar(progress = downloadProgress)

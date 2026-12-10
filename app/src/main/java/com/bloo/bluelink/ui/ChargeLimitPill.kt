@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
@@ -100,7 +104,7 @@ internal fun ChargeLimitPill(
                     contentPadding = PaddingValues(horizontal = ButtonPaddingH),
                 ) {
                     if (pending) LoadingIndicator(Modifier.size(ButtonIconSize))
-                    else RevealText("Set", fontWeight = FontWeight.Bold, style = PrimaryTextStyle())
+                    else DsText("Set", weight = FontWeight.Bold, role = DsTextRole.Body)
                 }
             ),
             // The standard target height (the content padding alone fell a few dp short).

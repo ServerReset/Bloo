@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.panelColor
 
@@ -80,7 +84,7 @@ private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
     ) {
         com.bloo.uicommon.BlooIcon(tile.icon, size = com.bloo.uicommon.IconSize.Feature, tint = ink)
         Spacer(Modifier.height(GapHairline))
-        RevealText(tile.label, style = SecondaryTextStyle(), color = ink, textAlign = TextAlign.Center, maxLines = 2)
+        DsText(tile.label, role = DsTextRole.Secondary, color = ink, textAlign = TextAlign.Center, maxLines = 2)
         tile.detail?.let { BodySmallText(it, color = ink) }
     }
 }

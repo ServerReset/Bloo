@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.uicommon.bounceSpring
@@ -105,7 +109,7 @@ internal fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: ()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         SwatchDisc(palette.swatch, selected, palette.label, onClick)
         Spacer(Modifier.height(GapHairline))
-        RevealText(palette.label, style = SecondaryTextStyle(), color = swatchLabelColor(selected))
+        DsText(palette.label, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
     }
 }
 
@@ -116,7 +120,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
         SwatchDisc(Color(palette.primaryArgb.toLong() and 0xFFFFFFFFL), selected, palette.name, onClick)
         Spacer(Modifier.height(GapHairline))
         Row(horizontalArrangement = Arrangement.spacedBy(SplitSeam), verticalAlignment = Alignment.CenterVertically) {
-            RevealText(palette.name, style = SecondaryTextStyle(), color = swatchLabelColor(selected))
+            DsText(palette.name, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
             // 32dp: it sits in a caption row inside a tight 58dp swatch column.
             MorphIconButton(onClick = onEdit, description = "Edit palette", modifier = Modifier.size(32.dp)) {
                 com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Edit palette")

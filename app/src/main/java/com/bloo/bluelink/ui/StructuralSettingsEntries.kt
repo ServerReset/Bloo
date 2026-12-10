@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsButtonTone
 
 import com.bloo.bluelink.design.DsButton
@@ -93,7 +97,7 @@ private fun CarOrderControl(state: UiState, vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         state.vehicles.forEachIndexed { i, v ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RevealText("${i + 1}. ${v.name}", style = SecondaryTextStyle(), modifier = Modifier.weight(1f))
+                DsText("${i + 1}. ${v.name}", role = DsTextRole.Secondary, modifier = Modifier.weight(1f))
                 MorphIconButton(
                     onClick = { vm.reorderVehicles(state.vehicles.toMutableList().also { it.add(i - 1, it.removeAt(i)) }) },
                     enabled = i > 0,
@@ -141,7 +145,7 @@ private fun PinnedPebbleControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 private fun PebbleOrderControl(v: Vehicle, state: UiState, vm: AppViewModel) {
     val order = state.sectionsFor(v).filter { state.isSectionAvailable(v, it) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        RevealText(order.joinToString(" · ") { sectionLabel(it) }, style = SecondaryTextStyle())
+        DsText(order.joinToString(" · ") { sectionLabel(it) }, role = DsTextRole.Secondary)
         DsButton(
             "Reset to default order",
             enabled = state.sectionOrders[v.vin] != null && state.sectionOrders[v.vin] != DEFAULT_SECTIONS,

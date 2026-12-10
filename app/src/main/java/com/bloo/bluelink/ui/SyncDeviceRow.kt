@@ -101,10 +101,10 @@ internal fun SyncDeviceRow(
         Spacer(Modifier.width(GapGroup))
         Column(Modifier.weight(1f)) {
             // The name takes the full width; the tags sit on their own line under it, so a narrow screen never pushes them off the edge.
-            RevealText(
+            DsText(
                 device.name.ifBlank { "Unnamed device" },
-                style = PrimaryTextStyle(),
-                fontWeight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
+                role = DsTextRole.Body,
+                weight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
                 // A long device name wraps to a second line rather than being cut off with an ellipsis.
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

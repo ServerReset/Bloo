@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.expandEnter
 import com.bloo.uicommon.expandExit
 import com.bloo.uicommon.expandEnterSized
@@ -201,9 +205,9 @@ internal fun SettingsScreen(
           // Installed build (the update tile shows the available one); buildLabel is the shared
           // formatter.
           Spacer(Modifier.height(GapRow))
-          RevealText(
+          DsText(
               "Bloo · " + com.bloo.bluelink.data.buildLabel(vm.currentBuildNumber, BuildConfig.BUILD_BRANCH),
-              style = SecondaryTextStyle(),
+              role = DsTextRole.Secondary,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               textAlign = TextAlign.Center,
               modifier = Modifier.fillMaxWidth(),

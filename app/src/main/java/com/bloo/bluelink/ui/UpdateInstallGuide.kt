@@ -39,7 +39,7 @@ internal fun UpdateInstallGuideDialog(onDismiss: () -> Unit, onContinue: () -> U
         icon = Icons.Filled.SystemUpdate,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                RevealText("Android opens its installer.", style = SecondaryTextStyle())
+                DsText("Android opens its installer.", role = DsTextRole.Secondary)
                 DsText("1. Tap \"Install\" on the system sheet.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DsText("2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DsText("3. Confirm with your PIN, password or biometrics.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)

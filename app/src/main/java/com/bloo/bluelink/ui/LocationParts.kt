@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.outlinedPanel
 
 
@@ -76,7 +80,7 @@ internal fun WeatherStripe(weather: Weather, fahrenheit: Boolean, caption: Strin
     ) {
         WeatherGlyph(weather.condition, weather.isDay, 30.dp, describe = false)
         Column(Modifier.weight(1f)) {
-            RevealText(weather.condition.label, fontWeight = FontWeight.SemiBold, style = PrimaryTextStyle())
+            DsText(weather.condition.label, weight = FontWeight.SemiBold, role = DsTextRole.Body)
             caption?.let { MutedText(it) }
         }
         RollingNumber(text = weather.tempLabel(fahrenheit), style = PrimaryTextStyle(), fontWeight = FontWeight.Bold)
@@ -111,7 +115,7 @@ private fun WeatherLocationHeading(title: String, subtitle: String?, weather: We
         WeatherGlyph(weather.condition, weather.isDay, 16.dp, describe = false)
         com.bloo.uicommon.LabelText(title)
         if (!subtitle.isNullOrBlank()) {
-            RevealText(subtitle, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            DsText(subtitle, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -174,15 +178,15 @@ private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifi
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GapHairline),
     ) {
-        RevealText(label, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        DsText(label, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         WeatherGlyph(hour.condition, true, 22.dp)
         // Bare degrees on one line, as the week rows show them: "39°F" broke the unit onto its own line in the cell.
         com.bloo.uicommon.LabelText(weatherDegrees(hour.tempC, fahrenheit),
             maxLines = 1,
         )
-        RevealText(
+        DsText(
             hour.precipProbability?.takeIf { it > 0 }?.let { "$it%" } ?: " ",
-            style = SecondaryTextStyle(),
+            role = DsTextRole.Secondary,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
         )
@@ -221,23 +225,23 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(GapRow),
             ) {
-                RevealText(
+                DsText(
                     if (i == 0) "Today" else weekdayName(day.date),
-                    style = SecondaryTextStyle(),
-                    fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
+                    role = DsTextRole.Secondary,
+                    weight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
                     modifier = Modifier.width(58.dp),
                     maxLines = 1,
                 )
                 WeatherGlyph(day.condition, true, 20.dp)
                 DayRangeBar(low = lo, high = hi, weekLow = weekLow, weekHigh = weekHigh, modifier = Modifier.weight(1f))
-                RevealText(
+                DsText(
                     buildString {
                         if (hi != null) append("$hi°")
                         if (hi != null && lo != null) append(" / ")
                         if (lo != null) append("$lo°")
                     },
-                    style = SecondaryTextStyle(),
-                    fontWeight = FontWeight.Medium,
+                    role = DsTextRole.Secondary,
+                    weight = FontWeight.Medium,
                     maxLines = 1,
                 )
             }

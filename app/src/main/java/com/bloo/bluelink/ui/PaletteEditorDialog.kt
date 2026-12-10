@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsButton
 
 import com.bloo.uicommon.BlooTextField
@@ -157,7 +161,7 @@ internal fun UiScaleSlider(appearance: SettingsStore.Appearance, vm: AppViewMode
 @Composable
 private fun ColorPickerSection(label: String, color: Color, onColor: (Color) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        RevealText(label, style = PrimaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DsText(label, role = DsTextRole.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ColorPickerCanvas(color, onColor)
     }
 }

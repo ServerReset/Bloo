@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.SectionDivider
 
 import com.bloo.uicommon.SettingsGroup
@@ -118,9 +122,9 @@ internal fun BluetoothDevicePicker(vm: AppViewModel, onPick: (PairedDevice) -> U
         title = "Choose the car's Bluetooth device",
         text = {
             if (devices.isEmpty()) {
-                RevealText(
+                DsText(
                     "No paired Bluetooth devices. Pair your car first.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
             } else {
                 // The paired-device list is a handful of rows, not a feed.
@@ -206,16 +210,16 @@ internal fun AutoLockBesideCarRow(carName: String) {
             icon = AppIcons.Info,
             title = "Use your location for AutoLock?",
             text = {
-                RevealText(
+                DsText(
                     "Bloo collects your phone's location to hold AutoLock back while you're still beside $carName, even when " +
                         "Bloo is closed or not in use.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
                 Spacer(Modifier.height(GapGroup))
-                RevealText(
+                DsText(
                     "It reads it once, only after you've walked away from the car, compares it with where the car is, and keeps " +
                         "nothing. It is never shared or sent anywhere. Android will ask you to allow location \"all the time\".",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
             },
             buttons = {
