@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+import com.bloo.bluelink.design.DsText
 import com.bloo.uicommon.RevealMutedText
 
 import com.bloo.uicommon.Dot
@@ -77,7 +79,7 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
             Spacer(Modifier.weight(1f))
         }
         Spacer(Modifier.width(GapRow))
-        RevealMutedText(text = shortTime(action.timestamp, use24Hour), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DsText(text = shortTime(action.timestamp, use24Hour), role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

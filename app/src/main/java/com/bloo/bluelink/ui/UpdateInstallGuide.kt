@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.RevealMutedText
 
 import com.bloo.uicommon.ActionButtons
@@ -36,9 +40,9 @@ internal fun UpdateInstallGuideDialog(onDismiss: () -> Unit, onContinue: () -> U
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                 RevealText("Android opens its installer.", style = SecondaryTextStyle())
-                RevealMutedText("1. Tap \"Install\" on the system sheet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RevealMutedText("2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RevealMutedText("3. Confirm with your PIN, password or biometrics.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText("1. Tap \"Install\" on the system sheet.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText("2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText("3. Confirm with your PIN, password or biometrics.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         buttons = {

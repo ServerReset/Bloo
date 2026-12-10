@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.RevealMutedText
 
@@ -177,8 +181,9 @@ private fun InstallHelp(state: UiState, info: UpdateInfo) {
     run {
         Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
             if (!state.shizukuAvailable || !LocalAppearance.current.seamlessInstallShizuku) {
-                RevealMutedText(
+                DsText(
                     "Without Shizuku, tap \"More details\", then \"Install anyway\".",
+                    role = DsTextRole.Muted,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

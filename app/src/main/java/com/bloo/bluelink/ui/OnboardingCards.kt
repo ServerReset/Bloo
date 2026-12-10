@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.RevealMutedText
 
@@ -146,7 +150,7 @@ internal fun OnboardingStepCard(spec: OnboardingCardSpec, content: @Composable (
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentGap = GapGroup,
     ) {
-        RevealMutedText(spec.summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DsText(spec.summary, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
     }
 }

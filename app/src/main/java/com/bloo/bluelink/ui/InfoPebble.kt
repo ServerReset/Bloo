@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
 
@@ -190,7 +194,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                     StatusRow("Next service due", "${formatDistance(it, metric)}$note")
                 }
                 if (lastSvc == null || interval == null) {
-                    RevealMutedText("Set service mileage in Settings.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DsText("Set service mileage in Settings.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
