@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsActionList
+import com.bloo.bluelink.design.DsButton
+import com.bloo.bluelink.design.DsButtonTone
+
 import com.bloo.uicommon.ExpandVisibility
 
 import com.bloo.uicommon.copyText
@@ -270,8 +274,8 @@ internal fun LoginScreen(
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             onFingerprint?.let { unlock ->
-                                MorphTextButton(
-                                    text = "Unlock with fingerprint",
+                                DsButton(
+                                    label = "Unlock with fingerprint",
                                     onClick = unlock,
                                     modifier = Modifier.fillMaxWidth(),
                                     icon = Icons.Filled.Fingerprint,
@@ -332,13 +336,13 @@ internal fun LoginScreen(
                                 }
                             }
 
-                            MorphTextButton(
-                                text = "Sign in to ${brand.label}",
+                            DsButton(
+                                label = "Sign in to ${brand.label}",
                                 onClick = { submit() },
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !loading,
                                 pending = loading,
-                                emphasis = ButtonEmphasis.Confirm,
+                                tone = DsButtonTone.Confirm,
                             )
                         }
                     }
@@ -351,7 +355,7 @@ internal fun LoginScreen(
                 }
                 val quietActions: @Composable () -> Unit = {
                     // The quiet things last, on one row.
-                    ActionButtons(buildList {
+                    DsActionList(actions = buildList {
                         add(UiAction("Forgot password?") { openUrl(context, brand.forgotPasswordUrl) })
                         add(UiAction("Saved sign-in", Icons.Filled.VpnKey) { scope.launch { fillFromManager(quiet = false) } })
                         // Private details stay out (keepPrivate = false): this copy is for someone who cannot sign in to send a log.
