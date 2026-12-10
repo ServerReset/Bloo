@@ -135,8 +135,9 @@ fun DsCard(
     icon: ImageVector? = null,
     vm: AppViewModel,
     status: String? = null,
+    inlineSetting: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
-) = SettingsCard(title, icon, vm, status = status) { content() }
+) = SettingsCard(title, icon, vm, inlineSetting = inlineSetting, status = status) { content() }
 
 /** A titled group inside a card. */
 @Composable

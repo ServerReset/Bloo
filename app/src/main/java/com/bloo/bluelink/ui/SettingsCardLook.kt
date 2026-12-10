@@ -1,5 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsCard
+import com.bloo.bluelink.design.DsGroup
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsToggle
+
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.FontChoice
 import com.bloo.uicommon.MorphIconButton
@@ -42,7 +47,7 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: Boolean, vm: AppViewModel) {
-    SettingsCard("Visuals", Icons.Filled.Palette, vm, status = displayStatus(appearance)) {
+    DsCard("Visuals", Icons.Filled.Palette, vm, status = displayStatus(appearance)) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             ThemeGroups(appearance, advanced, vm)
             // SIMPLE, not advanced: Atkinson Hyperlegible is a low-vision typeface; those who need it shouldn't have to dig.
@@ -53,19 +58,19 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
                     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                         TempUnitRow(appearance, vm)
                         DistanceUnitRow(appearance, vm)
-                        BodySmallText("Auto follows the system default. Units mix freely.")
+                        DsText("Auto follows the system default. Units mix freely.")
                     }
                 }
             }
             // A knob you set once, so advanced only.
             PopVisible(visible = advanced) {
-                SettingsGroup("Size") { UiScaleSlider(appearance, vm) }
+                DsGroup("Size") { UiScaleSlider(appearance, vm) }
             }
-            SettingsGroup("Welcome cards") {
+            DsGroup("Welcome cards") {
                 MorphTextButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
             AccessibilityGroup(appearance, vm)
-            SettingsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
+            DsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
                 MorphTextButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
             }
         }
@@ -85,13 +90,13 @@ private fun displayStatus(appearance: SettingsStore.Appearance): String = listOf
 /** The "Font" group of the Visuals card: which typeface the app is set in. */
 @Composable
 private fun FontGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
-    SettingsGroup("Font") {
+    DsGroup("Font") {
         ChoicePicker(
             options = FontChoice.entries.map { SegmentOption(it.name, it.label, null) },
             selectedKey = appearance.fontChoice.name,
             onSelect = { key -> vm.persist { setFontChoice(FontChoice.valueOf(key)) } },
         )
-        ToggleRow(
+        DsToggle(
             "Classic headings",
             appearance.classicHeadings,
             description = "Serif titles and headings.",
@@ -102,7 +107,7 @@ private fun FontGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
 /** The "Sounds & vibration" card: one switch, so it sits on the title row. */
 @Composable
 internal fun SoundsVibrationCardContent(appearance: SettingsStore.Appearance, vm: AppViewModel) {
-    SettingsCard(
+    DsCard(
         "Sounds & vibration",
         Icons.Filled.Vibration,
         vm,
@@ -117,13 +122,13 @@ internal fun SoundsVibrationCardContent(appearance: SettingsStore.Appearance, vm
 @Composable
 private fun ThemeGroups(appearance: SettingsStore.Appearance, advanced: Boolean, vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("Mode") {
+            DsGroup("Mode") {
                 ThemeModeSegmentedRow(appearance) { vm.setThemeMode(it) }
             }
             PopVisible(visible = advanced) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                     SettingsGroup {
-                        ToggleRow(
+                        DsToggle(
                             "Dynamic colour (Material You)",
                             appearance.dynamicColor,
                             description = "Bloo uses your wallpaper's palette (Android 12+).",
@@ -131,7 +136,7 @@ private fun ThemeGroups(appearance: SettingsStore.Appearance, advanced: Boolean,
                         PopVisible(visible = !appearance.dynamicColor) { PaletteChooser(appearance, vm) }
                         VibrancySlider(appearance, vm)
                     }
-                    SettingsGroup("Style") {
+                    DsGroup("Style") {
                         GlassClaritySlider(appearance, vm)
                     }
                 }
@@ -169,7 +174,7 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
                 MorphIconButton(onClick = { editing = null; showEditor = true }, description = "New custom palette") {
                     com.bloo.uicommon.BlooIcon(Icons.Filled.Add, size = com.bloo.uicommon.IconSize.Standard, description = "New custom palette")
                 }
-                BodySmallText("New")
+                DsText("New")
             }
         }
     }
