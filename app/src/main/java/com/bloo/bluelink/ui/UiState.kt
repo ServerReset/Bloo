@@ -281,10 +281,7 @@ data class UiState(
     fun platformOf(v: Vehicle): VehiclePlatform = platformOf(v, headUnitChoices)
 
     /** [platformOf] for a caller holding the head-unit map from its own flow. */
-    fun platformOf(v: Vehicle, choices: Map<String, VehiclePlatform>): VehiclePlatform =
-        // The person's choice wins on every brand: a Kia's account cannot tell, and a Hyundai or Genesis one can be wrong.
-        choices[v.vin]
-            ?: if (v.isGen5W) VehiclePlatform.GEN5W else VehiclePlatform.CCNC
+    fun platformOf(v: Vehicle, choices: Map<String, VehiclePlatform>): VehiclePlatform = platformFor(v, choices)
 
     /** The person's surround-view choice for [v]. */
     fun surroundAccessOf(v: Vehicle): SurroundViewAccess =
@@ -300,8 +297,7 @@ data class UiState(
     fun isGen5WEffective(v: Vehicle): Boolean = isGen5WEffective(v, headUnitChoices)
 
     /** [isGen5WEffective] for a caller holding the head-unit map from its own flow. */
-    fun isGen5WEffective(v: Vehicle, choices: Map<String, VehiclePlatform>): Boolean =
-        platformOf(v, choices) == VehiclePlatform.GEN5W
+    fun isGen5WEffective(v: Vehicle, choices: Map<String, VehiclePlatform>): Boolean = isGen5WFor(v, choices)
 
     /** On-device AI is usable: the device has Gemini Nano AND the user has it switched on. */
     val aiActive: Boolean get() = aiSupported && aiEnabled
@@ -379,10 +375,5 @@ data class UiState(
         locations[v.vin]?.speed ?: statusFor(v)?.vehicleLocation?.speed?.value
 
     /** Powertrain label for the header. */
-    fun powertrainLabel(v: Vehicle): String = when (powertrainOf(v)) {
-        Powertrain.GAS -> "Gas"
-        Powertrain.HYBRID -> "Hybrid"
-        Powertrain.PHEV -> "PHEV"
-        Powertrain.EV -> "EV"
-    }
+    fun powertrainLabel(v: Vehicle): String = powertrainLabelFor(v, powertrains)
 }

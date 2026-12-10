@@ -63,6 +63,7 @@ internal fun CarSettingsCard(
     val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
     val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
     val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val seats = seatMap[v.vin] ?: SeatConfig()
     val cardBg by androidx.compose.animation.animateColorAsState(
         if (dragging) MaterialTheme.colorScheme.secondaryContainer
@@ -76,7 +77,7 @@ internal fun CarSettingsCard(
         icon = AppIcons.DirectionsCar,
         title = v.name,
         modifier = modifier,
-        summary = "${v.model} · ${state.powertrainLabel(v)}",
+        summary = "${v.model} · ${powertrainLabelFor(v, powerNow)}",
         containerColor = cardBg,
         forceExpanded = !collapsible,
     ) {

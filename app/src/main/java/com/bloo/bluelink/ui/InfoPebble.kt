@@ -207,6 +207,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     val locationsNow by vm.locations.collectAsStateWithLifecycle()
     val at = locationsNow[v.vin]
     val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val surroundNow by vm.surroundUi.collectAsStateWithLifecycle()
     val isGen5W = state.isGen5WEffective(v, headUnitsNow)
     // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
     val appAndAccount = buildList {
@@ -227,14 +228,14 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
             add(UiAction("Precondition battery", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, true) })
             add(UiAction("Stop preconditioning", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, false) })
         }
-        if (state.surroundOn(v, caps.surroundView)) {
+        if (surroundOnFor(v, caps.surroundView, headUnitsNow, surroundNow)) {
             add(UiAction("Surround view", AppIcons.Bolt) { showSurround = true })
-        } else if (caps.surroundView && state.surroundRefused[v.vin] == true) {
+        } else if (caps.surroundView && surroundNow.refused[v.vin] == true) {
             // Bluelink refused this account's photo request: greyed with the reason, not hidden.
             add(UiAction("Surround view", AppIcons.Bolt, enabled = false, unavailableReason = "Bluelink refused this car's photos on this account") {})
         }
         // The 3D surroundings are built from the newest surround-view set, so they are offered where that set can be had.
-        if (state.surroundOn(v, caps.surround3D)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
+        if (surroundOnFor(v, caps.surround3D, headUnitsNow, surroundNow)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
     }
     val service = listOf(
         UiAction("Schedule service", Icons.Filled.Build) { openUrl(context, links.serviceScheduleUrl) },

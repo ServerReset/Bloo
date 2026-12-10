@@ -300,6 +300,9 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
     val status = statuses[v.vin]
     val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val metric = LocalAppearance.current.metricDistance
+    // Registered pebbles first; the legacy branches below cover the rest while they move over.
+    PebbleRegistry.ensureDefaults()
+    if (PebbleRegistry.content(section, PebbleContext(v, state, vm, modifier, status))) return
     when (section) {
         "summary" -> {
             val heroState = stateSlice(state, v) { s ->
@@ -387,18 +390,6 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
                 )
             }
             InfoPebble(v, status, infoState, vm, modifier)
-        }
-        "diagnostics" -> {
-            val diagnosticsState = stateSlice(state, v) { s ->
-                listOf(s.statuses[v.vin], s.hasBattery(v), s.isPebbleExpanded(v.vin, "diagnostics"))
-            }
-            DiagnosticsPebble(v, status, diagnosticsState, vm, modifier)
-        }
-        "ai" -> {
-            val aiState = stateSlice(state, v) { s ->
-                listOf(s.isPebbleExpanded(v.vin, "ai"))
-            }
-            AiPebble(v, aiState, vm, modifier)
         }
         else -> Spacer(Modifier.fillMaxWidth())
     }
