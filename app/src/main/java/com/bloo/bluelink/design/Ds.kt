@@ -21,9 +21,11 @@ import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.ui.TitleSmallText
 import com.bloo.bluelink.ui.ToggleRow
+import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
+import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.RevealText
 
 /*
@@ -90,6 +92,11 @@ fun DsButton(
 }
 
 // --- Rows -------------------------------------------------------------------
+
+/** A titled list of standard actions. */
+@Composable
+fun DsActionList(title: String? = null, actions: List<UiAction>, modifier: Modifier = Modifier) =
+    ActionButtons(actions, modifier, title)
 
 @Composable
 fun DsToggle(

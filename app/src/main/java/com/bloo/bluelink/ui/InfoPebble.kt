@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsActionList
 import com.bloo.bluelink.design.DsPebble
 import com.bloo.uicommon.ActionButtons
 
@@ -263,9 +264,9 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        ActionButtons(appAndAccount, title = "App & account")
-        ActionButtons(service, title = "Service")
-        ActionButtons(digitalKey, title = "Digital Car Key")
+        DsActionList("App & account", appAndAccount)
+        DsActionList("Service", service)
+        DsActionList("Digital Car Key", digitalKey)
     }
     if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
     if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }
