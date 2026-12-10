@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.RevealMutedText
 import com.bloo.uicommon.mutedContentColor
 
@@ -303,7 +305,7 @@ internal fun PrimaryActions(
             Modifier.fillMaxWidth().padding(start = contentPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr), end = GapGroup, bottom = GapRow),
             verticalArrangement = Arrangement.spacedBy(GapHairline),
         ) {
-            RevealMutedText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.")
+            DsText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.", role = DsTextRole.Muted)
             com.bloo.uicommon.MorphTextButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
         }
     }
