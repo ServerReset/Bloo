@@ -18,6 +18,7 @@ import com.bloo.bluelink.ui.UiState
 import com.bloo.bluelink.ui.BodyMediumText
 import com.bloo.bluelink.ui.BodySmallText
 import com.bloo.bluelink.ui.RevealMutedText
+import com.bloo.bluelink.ui.MutedText
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.ui.TitleSmallText
@@ -46,7 +47,7 @@ import com.bloo.uicommon.RevealText
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary }
+enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle }
 
 @Composable
 fun DsText(
@@ -60,6 +61,7 @@ fun DsText(
 ) {
     // Deliberately the app's own style objects, not Material styles: the vocabulary must
     // reproduce today's look, including its muted ink, text halo and row cascade.
+    if (role == DsTextRole.Subtle) { MutedText(text, modifier); return }
     val style = when (role) {
         DsTextRole.Title, DsTextRole.Heading, DsTextRole.Body -> PrimaryTextStyle()
         DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()

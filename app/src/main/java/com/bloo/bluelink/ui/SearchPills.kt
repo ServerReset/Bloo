@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -103,8 +106,8 @@ private fun PillBody(
 internal fun ActionPill(icon: ImageVector, title: String, description: String?, tint: Color, hazeState: HazeState?, onClick: () -> Unit) {
     SearchGlassPill(hazeState, onClick = onClick, contentDescription = title) {
         PillBody(icon, tint, trailing = { ButtonIcon(AppIcons.ArrowForward) }) {
-            TitleSmallText(title)
-            description?.let { MutedText(it) }
+            DsText(title, role = DsTextRole.Title)
+            description?.let { DsText(it, role = DsTextRole.Subtle) }
         }
     }
 }
@@ -117,7 +120,7 @@ internal fun ControlPill(caption: String?, hazeState: HazeState?, content: @Comp
             Modifier.fillMaxWidth().padding(horizontal = GapSection, vertical = GapGroup),
             verticalArrangement = Arrangement.spacedBy(GapHairline),
         ) {
-            caption?.let { MutedText(it) }
+            caption?.let { DsText(it, role = DsTextRole.Subtle) }
             content()
         }
     }
@@ -128,7 +131,7 @@ internal fun ControlPill(caption: String?, hazeState: HazeState?, content: @Comp
 internal fun MessagePill(title: String, body: String?, hazeState: HazeState?) {
     SearchGlassPill(hazeState) {
         PillBody(null, Color.Unspecified) {
-            RevealText(title, style = PrimaryTextStyle())
+            DsText(title, role = DsTextRole.Body)
             body?.let { MutedText(it) }
         }
     }
@@ -143,10 +146,10 @@ internal fun SearchHeading(text: String, hazeState: HazeState?) {
         shadow = false,
         tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.ChipTint),
     ) {
-        RevealText(
+        DsText(
             text,
-            style = SecondaryTextStyle(),
-            fontWeight = FontWeight.SemiBold,
+            role = DsTextRole.Secondary,
+            weight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = GapSection, vertical = GapRow),
         )
@@ -258,7 +261,7 @@ internal fun LiftedPiece(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(icon, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Small)
                 Spacer(Modifier.width(GapRow))
-                MutedText(origin)
+                DsText(origin, role = DsTextRole.Subtle)
             }
             content()
         }
