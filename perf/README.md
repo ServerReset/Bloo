@@ -81,4 +81,18 @@ method (5 s windows around scripted swipes) is not reliable enough to attribute 
 a per-frame method (`dumpsys gfxinfo framestats` right after a controlled scroll) would be.
 What the numbers do support: the draw phase, not layout (0.1 ms), is where the time goes.
 
+### Tap capture (expand path)
+
+Tapping pebbles open/closed, after the animateContentSize gate and the resting-shape reuse:
+
+| frames | missed | p50 | anim | draw | main-post max |
+|---|---|---|---|---|---|
+| 33 | 36% | 14 ms | 33 ms | 23 ms | 1204 ms |
+| 21-22 | 36-47% | 29-30 ms | 2.5 ms | 9.3-9.6 ms | 51 ms |
+
+Before those changes the same capture read 40-56% missed at p50 18-45 ms. The direction is
+better but the >1 s main-thread stall survives; the stack samples name Compose-internal
+morph-layer updates and text layout, and debug-only source information inflates all of this.
+A profileable (non-debug) build is the next measurement improvement.
+
 The build time above is real regardless of device.
