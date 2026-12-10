@@ -80,7 +80,7 @@ internal object Hooks {
             PerfOverrides.noBlur = false; PerfOverrides.noShadows = false
             PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
-            PerfOverrides.cardLayers = false; PerfOverrides.pagerOffscreen = false
+            PerfOverrides.cardLayers = false
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
             PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3; PerfOverrides.pageTurnFx = true; PerfOverrides.pauseBlurOnSwipe = true
         }
@@ -99,7 +99,6 @@ internal object Hooks {
                 "noEdgeBlur" -> PerfOverrides.noEdgeBlur = on
                 "noChromeBlur" -> PerfOverrides.noChromeBlur = on
                 "noRims" -> PerfOverrides.noRims = on
-                "pagerOffscreen" -> PerfOverrides.pagerOffscreen = on
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
                 "cardLayers" -> PerfOverrides.cardLayers = on

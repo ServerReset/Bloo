@@ -181,11 +181,7 @@ internal fun CollapsedGaragePager(
                 // Its own layer always: Haze records the pager into a layer only while some glass reads it, and drawn straight into
                 // the screen instead it cost ~9 ms more draw commands every scroll frame on the owner's Pixel (seen with the search pill's
                 // glass off). The search pill now reads the screen behind it, so nothing may depend on Haze for this.
-                modifier = Modifier.fillMaxSize()
-                    // Rendered once into its own texture when asked, so the search and status blurs sample that texture instead of
-                    // each re-running every draw operation of the page (read in the layer phase: a switch change recomposes nothing).
-                    .graphicsLayer { if (PerfOverrides.pagerOffscreen) compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                    .hazeSource(hazeState)
+                modifier = Modifier.fillMaxSize().graphicsLayer().hazeSource(hazeState)
                     .onSizeChanged { boxWidthPx = it.width },
                 userScrollEnabled = true,
                 pageSize = columnPageSize,
