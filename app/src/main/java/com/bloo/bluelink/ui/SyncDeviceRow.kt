@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
+import com.bloo.uicommon.STALE_DEVICE_MS
 import com.bloo.bluelink.data.relativeLabel
 import com.bloo.uicommon.SecondaryTextStyle
 

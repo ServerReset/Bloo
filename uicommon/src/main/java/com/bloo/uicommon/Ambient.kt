@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -17,11 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
-import com.bloo.uicommon.RevealText
 
 /** The Screen.Loading bootstrapping placeholder (see that state's doc in AppViewModel.kt). */
 @Composable
-internal fun LoadingScreen(modifier: Modifier = Modifier) {
+fun LoadingScreen(modifier: Modifier = Modifier) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
     val alpha by animateFloatAsState(
@@ -40,4 +39,4 @@ internal fun LoadingScreen(modifier: Modifier = Modifier) {
     }
 }
 
-internal const val STALE_DEVICE_MS = 2L * 24 * 60 * 60 * 1000
+const val STALE_DEVICE_MS = 2L * 24 * 60 * 60 * 1000
