@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.uicommon.SettingsGroup
 import com.bloo.uicommon.outlinedPanel
 
@@ -381,9 +384,9 @@ private fun CreditRow(entry: CreditEntry) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(GapHairline),
             ) {
-                RevealText(
+                DsText(
                     entry.url.removePrefix("https://").removePrefix("http://"),
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
                 )

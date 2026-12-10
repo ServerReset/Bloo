@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.innerGlassPanel
 
 import com.bloo.uicommon.StandardShape
@@ -127,7 +131,7 @@ internal fun SyncDeviceRow(
                 val model = device.model.takeIf { it.isNotBlank() && !it.equals(device.name, ignoreCase = true) }
                 val status = listOfNotNull(seen, device.appVersion.takeIf { it.isNotBlank() }?.let { "v$it" }).joinToString(" · ")
                 Column {
-                    model?.let { RevealText(it, style = SecondaryTextStyle(), color = scheme.onSurfaceVariant) }
+                    model?.let { DsText(it, role = DsTextRole.Secondary, color = scheme.onSurfaceVariant) }
                     RollingNumber(
                         status,
                         style = SecondaryTextStyle(),
@@ -138,9 +142,9 @@ internal fun SyncDeviceRow(
                 }
             }
             if (health == DeviceHealth.STALE) {
-                RevealText(
+                DsText(
                     "Hasn't synced in a while.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = scheme.onSurfaceVariant,
                 )
             }
@@ -157,7 +161,7 @@ internal fun SyncDeviceRow(
 
 @Composable
 internal fun DeviceTag(text: String, color: Color) {
-    RevealText(text, style = SecondaryTextStyle(), color = color, maxLines = 1, modifier = Modifier.padding(start = GapRow))
+    DsText(text, modifier = Modifier.padding(start = GapRow), role = DsTextRole.Secondary, color = color, maxLines = 1)
 }
 
 /**
