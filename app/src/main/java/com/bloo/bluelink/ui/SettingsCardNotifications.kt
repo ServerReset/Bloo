@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsCard
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsToggle
+
 import com.bloo.bluelink.data.hasPermission
 import android.Manifest
 import android.content.Intent
@@ -73,12 +77,12 @@ internal fun NotificationsCardContent(
     val alertsOn = toggles.count { it }
     val status = if (alertsOn == 0) "All off" else "$alertsOn of ${toggles.size} on"
 
-    SettingsCard("Notifications", Icons.Filled.Notifications, vm, status = status) {
+    DsCard("Notifications", Icons.Filled.Notifications, vm, status = status) {
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         SettingsGroup("Charging") {
             // First: every other switch here is an alert the user hopes never fires, while this is
             // a live surface they watch on purpose while the car charges.
-            ToggleRow(
+            DsToggle(
                 "Live charging updates",
                 notif.charging,
                 description = "Progress, the charge limit and a Stop button.",
@@ -93,24 +97,24 @@ internal fun NotificationsCardContent(
                 )
                 if (showTroubleshoot) LiveUpdateTroubleshootDialog(onDismiss = { showTroubleshoot = false })
             }
-            ToggleRow(
+            DsToggle(
                 "Charge complete",
                 notif.chargeComplete,
                 description = "When a charge session finishes.",
             ) { vm.setNotifyChargeComplete(it) }
-            ToggleRow(
+            DsToggle(
                 "12V battery low",
                 notif.low12V,
                 description = "When the car's 12V battery drops under 30%.",
             ) { vm.setNotifyLow12V(it) }
-            ToggleRow(
+            DsToggle(
                 "Tyre pressure warning",
                 notif.tirePressure,
                 description = "When the car shows a tyre-pressure warning.",
             ) { vm.setNotifyTirePressure(it) }
             val hasWatchApp by WatchPresence.hasApp.collectAsStateWithLifecycle()
             PopVisible(visible = hasWatchApp) {
-                ToggleRow(
+                DsToggle(
                     "Low battery on watch",
                     notif.watchLowBattery,
                     description = "Your watch warns you under 20%, not charging.",
@@ -119,7 +123,7 @@ internal fun NotificationsCardContent(
         }
 
         SettingsGroup("Car alerts") {
-            ToggleRow(
+            DsToggle(
                 "Left unlocked",
                 notif.unlocked,
                 description = "Unlocked for over ${notif.unlockedMinutes} min.",
@@ -127,7 +131,7 @@ internal fun NotificationsCardContent(
             PopVisible(visible = notif.unlocked && advanced) {
                 MinutesField(notif.unlockedMinutes, "Minutes before alerting", { vm.persist { setUnlockedMinutes(it) } })
             }
-            ToggleRow(
+            DsToggle(
                 "Door left open",
                 notif.doorOpen,
                 description = "Open for over ${notif.doorOpenMinutes} min.",
@@ -135,14 +139,14 @@ internal fun NotificationsCardContent(
             PopVisible(visible = notif.doorOpen && advanced) {
                 MinutesField(notif.doorOpenMinutes, "Minutes before alerting", { vm.persist { setDoorOpenMinutes(it) } })
             }
-            ToggleRow(
+            DsToggle(
                 "Service due",
                 notif.service,
                 description = "When the odometer passes the service interval.",
             ) { vm.persist { setNotifyService(it) } }
             PopVisible(visible = advanced) {
                 Column {
-                    ToggleRow(
+                    DsToggle(
                         "Car left running",
                         notif.running,
                         description = "Running for over ${notif.runningMinutes} min.",
@@ -150,14 +154,14 @@ internal fun NotificationsCardContent(
                     PopVisible(visible = notif.running) {
                         MinutesField(notif.runningMinutes, "Minutes before alerting", { vm.persist { setRunningMinutes(it) } })
                     }
-                    ToggleRow(
+                    DsToggle(
                         "Car started",
                         notif.carStarted,
                         description = "Each time the engine starts.",
                     ) { vm.persist { setNotifyCarStarted(it) } }
                 }
             }
-            BodySmallText("About every 30 minutes, and never while a car is driving.")
+            DsText("About every 30 minutes, and never while a car is driving.")
         }
 
         // Only worth a line for someone using AutoLock; in advanced mode it is always listed so the
@@ -165,7 +169,7 @@ internal fun NotificationsCardContent(
         PopVisible(visible = autoLockOn || advanced) {
             Column {
                 SettingsGroup {
-                    ToggleRow(
+                    DsToggle(
                         "AutoLock alerts",
                         notif.autoLockAlerts,
                         description = "When AutoLock locks the car, or would have.",
