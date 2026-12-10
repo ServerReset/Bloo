@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+import com.bloo.bluelink.design.DsButtonTone
+import com.bloo.bluelink.design.DsCard
+
 import com.bloo.uicommon.StatusRow
 
 import com.bloo.uicommon.UiAction
@@ -80,7 +84,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
         )
     }
 
-    SettingsCard("Backup & sync", Icons.Filled.CloudSync, vm, status = status) {
+    DsCard("Backup & sync", Icons.Filled.CloudSync, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             StatusHeaderRow(
                 icon = when {
@@ -99,10 +103,10 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
 
             if (!configured) {
                 BodySmallText("One file in your Google Drive, shared by every device.")
-                MorphTextButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, emphasis = ButtonEmphasis.Confirm)
+                DsButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 WatchSetupEntry()
             } else {
-                MorphTextButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, emphasis = ButtonEmphasis.Confirm)
+                DsButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 state.syncError?.let { SyncErrorBanner(it) }
                 SyncDevicesSection(state = state, vm = vm)
                 SettingsGroup("Drive file") {
@@ -144,7 +148,7 @@ private fun SyncErrorBanner(message: String) {
 private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
     val syncIdentityNow by vm.syncIdentity.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
-    MorphTextButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
+    DsButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
     ExpandVisibility(open, from = Alignment.Bottom) {
         SettingsGroup("Diagnostics") {
             val lastSync = relativeLabel(state.lastSyncMs)
