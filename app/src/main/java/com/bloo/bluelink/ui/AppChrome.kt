@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GentleDamping
+
 import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.ButtonEmphasis

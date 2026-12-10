@@ -61,7 +61,6 @@ import com.bloo.uicommon.content
 // internal: PebbleShell's corner-radius morph shares these springs so height and corners move as
 // one.
 /** The springs the app settles things with, named so the same feel is one value everywhere. */
-internal const val GentleDamping = 0.9f
 
 // Slightly underdamped (0.95) for a smoother close that isn't stiff.
 internal val PebbleCloseDamping = 0.95f

@@ -302,6 +302,9 @@ const val BounceDamping = 0.6f
 /** A value landing with a small overshoot: a slider thumb settling, a toast arriving, a segment sliding over. */
 const val SettleDamping = 0.75f
 
+/** A calm, almost-critically damped spring: the default for settles that must not wobble. */
+const val GentleDamping = 0.9f
+
 /** A playful wobble: a dropped row landing, a stretched disc snapping back, a car marker crossing the map's edge. */
 const val WobbleDamping = 0.4f
 
