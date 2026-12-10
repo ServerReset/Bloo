@@ -22,6 +22,7 @@ import com.bloo.bluelink.ui.MutedText
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.ui.TitleSmallText
+import com.bloo.uicommon.secondaryTextColor
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
@@ -112,6 +113,11 @@ fun DsButton(
 }
 
 // --- Rows -------------------------------------------------------------------
+
+/** The standard caption line (exactly BodySmallText, so it is a drop-in). */
+@Composable
+fun DsCaption(text: String, modifier: Modifier = Modifier, color: Color = secondaryTextColor()) =
+    BodySmallText(text, modifier, color)
 
 /** A titled list of standard actions. */
 @Composable

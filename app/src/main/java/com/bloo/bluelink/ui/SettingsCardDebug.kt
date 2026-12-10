@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsCaption
+
 import com.bloo.uicommon.copyText
 
 import com.bloo.uicommon.StatusRow
@@ -120,7 +122,7 @@ internal fun DebugCardContent(
                 )
             }
             SettingsGroup("Send a report") {
-                BodySmallText(
+                DsCaption(
                     if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
                     else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
                 )
@@ -214,7 +216,7 @@ internal fun DebugCardContent(
                     }
                     SettingsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
                         if (logs.isEmpty()) {
-                            BodySmallText("No activity yet.")
+                            DsCaption("No activity yet.")
                         } else {
                             val logStyle = SecondaryTextStyle()
                             SelectionContainer {
@@ -240,7 +242,7 @@ internal fun DebugCardContent(
             onDismissRequest = { privateStep = 0 },
             title = "Include private details?",
             icon = AppIcons.Warning,
-            text = { BodySmallText("The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.") },
+            text = { DsCaption("The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.") },
             buttons = { ConfirmCancelButtons("Continue", onConfirm = { privateStep = 2 }, onCancel = { privateStep = 0 }, confirmEmphasis = ButtonEmphasis.Deny) },
         )
     } else if (privateStep == 2) {
@@ -248,7 +250,7 @@ internal fun DebugCardContent(
             onDismissRequest = { privateStep = 0 },
             title = "Are you sure?",
             icon = AppIcons.Warning,
-            text = { BodySmallText("Anyone who sees the report can read these details (on GitHub, everyone). Next report only.") },
+            text = { DsCaption("Anyone who sees the report can read these details (on GitHub, everyone). Next report only.") },
             buttons = {
                 ConfirmCancelButtons(
                     "Include them",
@@ -266,7 +268,7 @@ internal fun DebugCardContent(
 private fun LogGuideStep(n: Int, text: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
         com.bloo.uicommon.TitleText("$n.", color = MaterialTheme.colorScheme.primary)
-        BodySmallText(text, modifier = Modifier.weight(1f))
+        DsCaption(text, modifier = Modifier.weight(1f))
     }
 }
 
@@ -362,7 +364,7 @@ private fun CreditRow(entry: CreditEntry) {
         Column(Modifier.weight(1f)) {
             com.bloo.uicommon.TitleText(entry.name, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(2.dp))
-            BodySmallText(entry.description)
+            DsCaption(entry.description)
             Spacer(Modifier.height(GapHairline))
             // The link itself is the tap target (clip+clickable on this wrapContentWidth Row), so it doesn't stretch across
             // the card or make the icon and name look tappable.
