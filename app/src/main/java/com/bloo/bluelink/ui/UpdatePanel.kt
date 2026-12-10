@@ -187,11 +187,11 @@ private fun InstallHelp(state: UiState, info: UpdateInfo) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RevealText(
+            DsText(
                 if (info.run.phoneApkUrl != null) "1. Tap \"Update\", then \"Install\" once it downloads" else "1. Download the APK, then open it",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
             )
-            RevealText("2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"", style = SecondaryTextStyle())
+            DsText("2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"", role = DsTextRole.Secondary)
         }
     }
 }
