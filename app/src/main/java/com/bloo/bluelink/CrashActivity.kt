@@ -1,5 +1,7 @@
 package com.bloo.bluelink
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.SettingsGroup
 
 
@@ -130,7 +132,7 @@ class CrashActivity : ComponentActivity() {
             Text("Bloo crashed", style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(GapSection))
-        MorphTextButton("Restart Bloo", onClick = ::restartApp)
+        DsButton("Restart Bloo", onClick = ::restartApp)
     }
 
     @Composable
@@ -159,8 +161,8 @@ class CrashActivity : ComponentActivity() {
         SettingsGroup("Update") {
             MutedText("Grab a fresh build without leaving this screen.")
 
-            MorphTextButton(
-                text = if (checking) "Checking…" else "Check for updates",
+            DsButton(
+                label = if (checking) "Checking…" else "Check for updates",
                 enabled = !checking && !downloading && !installing,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -181,8 +183,8 @@ class CrashActivity : ComponentActivity() {
             )
 
             if (apkReady && !downloading) {
-                MorphTextButton(
-                    text = if (installing) "Installing…" else "Install now",
+                DsButton(
+                    label = if (installing) "Installing…" else "Install now",
                     enabled = !installing,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -213,15 +215,15 @@ class CrashActivity : ComponentActivity() {
             val info = (checkResult as? UpdateCheckResult.Available)?.info
             if (info != null) {
                 Text("Build ${info.run.runNumber} is available.", style = MaterialTheme.typography.bodySmall)
-                MorphTextButton(
-                    text = if (downloading) downloadLabel(downloadProgress) else "Download build ${info.run.runNumber}",
+                DsButton(
+                    label = if (downloading) downloadLabel(downloadProgress) else "Download build ${info.run.runNumber}",
                     enabled = !downloading,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         val url = info.run.phoneApkUrl
                         if (url == null) {
                             statusMessage = "No direct download for this build. Use GitHub instead."
-                            return@MorphTextButton
+                            return@DsButton
                         }
                         downloading = true
                         downloadProgress = 0f
@@ -242,7 +244,7 @@ class CrashActivity : ComponentActivity() {
 
             statusMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
-            MorphTextButton(
+            DsButton(
                 "Open GitHub instead",
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -258,7 +260,7 @@ class CrashActivity : ComponentActivity() {
         val clipboardScope = rememberCoroutineScope()
         SettingsGroup("Crash report") {
             MutedText("Copy this and send it back.")
-            MorphTextButton(
+            DsButton(
                 "Copy",
                 icon = Icons.Filled.ContentCopy,
                 onClick = {

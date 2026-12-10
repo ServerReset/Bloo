@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButtonTone
+
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.BodySmallText
@@ -132,7 +136,7 @@ internal fun isCutoutPhoto(url: String): Boolean =
 @Composable
 internal fun CarPictureButton(v: Vehicle, current: String?, vm: AppViewModel) {
     var open by remember { mutableStateOf(false) }
-    MorphTextButton("Pick a Bloo car picture", onClick = { open = true })
+    DsButton("Pick a Bloo car picture", onClick = { open = true })
     if (open) CarPictureDialog(v, current, onPick = { vm.setVehicleImage(v.vin, it); open = false }, onDismiss = { open = false })
 }
 
@@ -169,7 +173,7 @@ private fun CarPictureGrid(
         BodySmallText("Choose your model, then your paint colour.")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             groups.forEach { g ->
-                MorphTextButton(g, onClick = { onGroup(g) }, emphasis = if (g == group) ButtonEmphasis.Confirm else ButtonEmphasis.Tonal)
+                DsButton(g, onClick = { onGroup(g) }, tone = if (g == group) DsButtonTone.Confirm else DsButtonTone.Tonal)
             }
         }
         val shown = remember(pictures, group) { pictures.filter { it.group == group } }
