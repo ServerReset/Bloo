@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsSegmented
 import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.BlooTextField
@@ -261,7 +262,7 @@ internal fun LoginScreen(
                     // Where the account lives, and which brand: two rows of segments.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                            MorphSegmented(
+                            DsSegmented(
                                 options = segmentsOf("US" to "United States", "CA" to "Canada", "EU" to "Europe"),
                                 selectedKey = region,
                                 onSelect = { key ->
@@ -269,7 +270,7 @@ internal fun LoginScreen(
                                     brand = Brand.brandsForRegion(key).first()
                                 },
                             )
-                            MorphSegmented(
+                            DsSegmented(
                                 options = Brand.brandsForRegion(region).map { b -> SegmentOption(b.name, Brand.shortLabel(b), null) },
                                 selectedKey = brand.name,
                                 onSelect = { key -> brand = Brand.valueOf(key) },

@@ -35,6 +35,8 @@ import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
+import com.bloo.uicommon.SegmentOption
+import com.bloo.bluelink.ui.MorphSegmented
 import com.bloo.uicommon.ToggleRow
 import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.SecondaryTextStyle
@@ -141,6 +143,15 @@ fun DsButton(
 @Composable
 fun DsCaption(text: String, modifier: Modifier = Modifier, color: Color = secondaryTextColor()) =
     BodySmallText(text, modifier, color)
+
+/** The standard segmented control. */
+@Composable
+fun DsSegmented(
+    options: List<SegmentOption>,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = MorphSegmented(options, selectedKey, onSelect, modifier)
 
 /** A titled list of standard actions. */
 @Composable
