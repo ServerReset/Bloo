@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.sheenCentre
+import com.bloo.uicommon.sheenStrength
+import com.bloo.uicommon.glintStrength
+
 import com.bloo.uicommon.TiltMax
 
 import kotlin.test.Test

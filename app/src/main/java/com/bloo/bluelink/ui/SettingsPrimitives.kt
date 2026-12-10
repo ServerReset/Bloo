@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.liquidRim
+
 import com.bloo.uicommon.StandardShape
 import com.bloo.uicommon.PanelShape
 
