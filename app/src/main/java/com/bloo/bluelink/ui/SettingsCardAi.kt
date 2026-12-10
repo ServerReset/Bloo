@@ -22,15 +22,15 @@ import com.bloo.uicommon.GapGroup
 /** The "AI" card: one switch, and what it does. */
 @Composable
 internal fun AiCardContent(state: UiState, vm: AppViewModel) {
-    SettingsCard("AI", AppIcons.AutoAwesome, vm, status = if (state.aiEnabled) "On" else "Off") {
-        ToggleRow(
+    DsCard("AI", AppIcons.AutoAwesome, vm, status = if (state.aiEnabled) "On" else "Off") {
+        DsToggle(
             "On-device AI (Gemini Nano)",
             state.aiEnabled,
             description = "adds an AI summary and plain-language search. Runs privately on your device.",
         ) { vm.setAiEnabled(it) }
         // Only once the AI is on: the automatic run is an option OF it, and off until chosen.
         PopVisible(visible = state.aiEnabled) {
-            ToggleRow(
+            DsToggle(
                 "Summarize when I open the app",
                 state.aiAutoSummarize,
                 description = "writes a fresh summary for each car when the app opens or refreshes.",
