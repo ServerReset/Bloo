@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+import com.bloo.bluelink.design.DsButtonTone
+
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -97,8 +100,8 @@ internal fun AiCommandProposal(
                 if (ran == null && car != null) {
                     val scope = rememberCoroutineScope()
                     // MorphTextButton, not a bare Button, so it morphs and fires the click haptic like every other button.
-                    MorphTextButton(
-                        text = if (running) "Working…" else "Run it",
+                    DsButton(
+                        label = if (running) "Working…" else "Run it",
                         onClick = {
                             running = true
                             scope.launch {
@@ -111,7 +114,7 @@ internal fun AiCommandProposal(
                             }
                         },
                         enabled = !running,
-                        emphasis = ButtonEmphasis.Confirm,
+                        tone = DsButtonTone.Confirm,
                     )
                 }
             }
@@ -165,8 +168,8 @@ internal fun AiSettingProposal(
                 role = DsTextRole.Secondary,
             )
             if (!already) {
-                MorphTextButton(
-                    text = if (applied) "Done" else if (action.isAction) "Run" else "Apply",
+                DsButton(
+                    label = if (applied) "Done" else if (action.isAction) "Run" else "Apply",
                     onClick = {
                         if (action.needsLocationPermission) {
                             locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -176,7 +179,7 @@ internal fun AiSettingProposal(
                         }
                     },
                     enabled = !applied,
-                    emphasis = ButtonEmphasis.Confirm,
+                    tone = DsButtonTone.Confirm,
                 )
             }
         }

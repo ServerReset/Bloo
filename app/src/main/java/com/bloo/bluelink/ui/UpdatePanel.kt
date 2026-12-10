@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -139,7 +141,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
                 UpdateDismissRow(state, vm)
             }
             // Everything secondary sits behind this one disclosure: what is new, how to install, and Shizuku.
-            MorphTextButton(
+            DsButton(
                 if (showDetails) "Hide details" else "Details",
                 onClick = { showDetails = !showDetails },
                 modifier = Modifier.fillMaxWidth(),
@@ -207,7 +209,7 @@ private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
                 ToggleRow("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
             } else {
                 BodySmallText("Skips Android's installer. No root.")
-                MorphTextButton(
+                DsButton(
                     "Get Shizuku",
                     onClick = { openUrl(context, "https://shizuku.rikka.app/") },
                     icon = Icons.AutoMirrored.Filled.OpenInNew,
