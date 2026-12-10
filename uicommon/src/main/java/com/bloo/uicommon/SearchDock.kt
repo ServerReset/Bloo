@@ -1,11 +1,11 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 /**
  * Where the search bubble lives on the normal (phone) layout. Pick it up and fling it: a bottom
  * corner keeps it a bubble that only opens out into the search pill on the Settings page, the
  * bottom middle keeps it open as the pill everywhere.
  */
-internal enum class SearchDock {
+public enum class SearchDock {
     LEFT, CENTER, RIGHT;
 
     /** The persisted horizontal fraction: 0 = left corner, 0.5 = middle, 1 = right corner. */

@@ -1,9 +1,9 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.ui.geometry.Rect
 
 /** The newest toast's inset and the stack's lift, from where the search element is. */
-internal data class ToastClearance(val startInsetPx: Float, val endInsetPx: Float, val bottomLiftPx: Float)
+public data class ToastClearance(val startInsetPx: Float, val endInsetPx: Float, val bottomLiftPx: Float)
 
 /**
  * Where the toast stack goes around the search element. A search docked to a side lets the NEWEST
@@ -16,7 +16,7 @@ internal data class ToastClearance(val startInsetPx: Float, val endInsetPx: Floa
  * inset (`max(nav, ime)`) plus [baseEdgePx], so the newest toast's bottom lines up exactly with the
  * search bar's bottom when it slots beside it.
  */
-internal fun toastClearance(
+public fun toastClearance(
     searchRect: Rect?,
     windowWidthPx: Float,
     windowHeightPx: Float,
