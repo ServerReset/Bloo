@@ -151,8 +151,8 @@ private const val TripStaggerMs = 90
 private fun TripStat(label: String, value: String, captionColor: Color, clock: State<Float>, slot: Int, slots: Int) {
     val pivot = TransformOrigin(0f, 0.5f)
     Column {
-        RevealText(label, modifier = Modifier.popIn(clock, slot, slots, pivot = pivot), style = SecondaryTextStyle(), color = captionColor, maxLines = 1)
-        RevealText(value, modifier = Modifier.popIn(clock, slot + 1, slots, pivot = pivot), style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold, maxLines = 1)
+        DsText(label, modifier = Modifier.popIn(clock, slot, slots, pivot = pivot), role = DsTextRole.Secondary, color = captionColor, maxLines = 1)
+        DsText(value, modifier = Modifier.popIn(clock, slot + 1, slots, pivot = pivot), role = DsTextRole.Secondary, weight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

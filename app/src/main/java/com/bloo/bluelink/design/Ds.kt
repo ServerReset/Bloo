@@ -25,6 +25,10 @@ import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
+import com.bloo.bluelink.ui.mutedContentColor
+import com.bloo.uicommon.cascadeItem
+import com.bloo.uicommon.SecondaryTextStyle
+import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.RevealText
 
@@ -41,7 +45,7 @@ import com.bloo.uicommon.RevealText
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Muted }
+enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary }
 
 @Composable
 fun DsText(
@@ -49,16 +53,28 @@ fun DsText(
     modifier: Modifier = Modifier,
     role: DsTextRole = DsTextRole.Body,
     color: Color = Color.Unspecified,
+    weight: FontWeight? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
-    // Deliberately the app's own text helpers, not Material styles: the vocabulary must
-    // reproduce today's look, including its muted ink and text halo.
-    when (role) {
-        DsTextRole.Title -> TitleSmallText(text, modifier, color)
-        DsTextRole.Heading -> BodyMediumText(text, modifier, color)
-        DsTextRole.Body -> BodyMediumText(text, modifier, color)
-        DsTextRole.Caption -> BodySmallText(text, modifier, color = color)
-        DsTextRole.Muted -> RevealMutedText(text, modifier, color = color)
+    // Deliberately the app's own style objects, not Material styles: the vocabulary must
+    // reproduce today's look, including its muted ink, text halo and row cascade.
+    val style = when (role) {
+        DsTextRole.Title, DsTextRole.Heading, DsTextRole.Body -> PrimaryTextStyle()
+        DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()
     }
+    val resolved = when {
+        color != Color.Unspecified -> color
+        role == DsTextRole.Muted -> mutedContentColor()
+        else -> Color.Unspecified
+    }
+    val fontWeight = weight ?: when (role) {
+        DsTextRole.Title -> FontWeight.Bold
+        DsTextRole.Heading -> FontWeight.SemiBold
+        else -> null
+    }
+    // Only the caption role carries the reveal cascade, exactly as BodySmallText did.
+    val withCascade = if (role == DsTextRole.Caption) modifier.cascadeItem() else modifier
+    RevealText(text, withCascade, color = resolved, fontWeight = fontWeight, maxLines = maxLines, style = style)
 }
 
 // --- Buttons ----------------------------------------------------------------
