@@ -298,17 +298,18 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
     // here, and this one place feeds every pebble's status parameter.
     val statuses by vm.statuses.collectAsStateWithLifecycle()
     val status = statuses[v.vin]
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val metric = LocalAppearance.current.metricDistance
     when (section) {
         "summary" -> {
             val heroState = stateSlice(state, v) { s ->
                 listOf(
-                    s.statuses[v.vin], s.hasBattery(v), s.hasFuel(v),
+                    s.statuses[v.vin],
                     s.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
                 )
             }
             HeroHeader(
-                v, status, vm.imageUrls.collectAsStateWithLifecycle().value[v.vin], heroState.hasBattery(v), heroState.hasFuel(v), vm,
+                v, status, vm.imageUrls.collectAsStateWithLifecycle().value[v.vin], heroState.hasBattery(v, powerNow), heroState.hasFuel(v, powerNow), vm,
                 modifier = modifier,
                 drivingLabel = heroState.drivingLabel(v), metric = metric,
                 textClear = vm.textClearPhotos.collectAsStateWithLifecycle().value[v.vin],
@@ -344,7 +345,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
             ClimatePebble(v, status, seats, climateState, vm, modifier)
         }
         "charge" -> {
-            val hasBattery by remember(v.vin) { derivedStateOf { state.value.hasBattery(v) } }
+            val hasBattery = state.value.hasBattery(v, powerNow)
             if (hasBattery) {
                 val loadingNow by vm.loading.collectAsStateWithLifecycle()
                 val enabled = !loadingNow
