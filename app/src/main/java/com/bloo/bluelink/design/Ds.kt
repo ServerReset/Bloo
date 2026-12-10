@@ -9,8 +9,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import com.bloo.bluelink.ui.AppViewModel
+import com.bloo.bluelink.ui.BodyMediumText
+import com.bloo.bluelink.ui.BodySmallText
+import com.bloo.bluelink.ui.RevealMutedText
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.bluelink.ui.SettingsGroup
+import com.bloo.bluelink.ui.TitleSmallText
 import com.bloo.bluelink.ui.ToggleRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
@@ -30,7 +34,7 @@ import com.bloo.uicommon.RevealText
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Label }
+enum class DsTextRole { Title, Heading, Body, Caption, Muted }
 
 @Composable
 fun DsText(
@@ -38,17 +42,16 @@ fun DsText(
     modifier: Modifier = Modifier,
     role: DsTextRole = DsTextRole.Body,
     color: Color = Color.Unspecified,
-    weight: FontWeight? = null,
-    maxLines: Int = Int.MAX_VALUE,
 ) {
-    val style = when (role) {
-        DsTextRole.Title -> MaterialTheme.typography.headlineSmall
-        DsTextRole.Heading -> MaterialTheme.typography.titleMedium
-        DsTextRole.Body -> MaterialTheme.typography.bodyMedium
-        DsTextRole.Caption -> MaterialTheme.typography.bodySmall
-        DsTextRole.Label -> MaterialTheme.typography.labelLarge
+    // Deliberately the app's own text helpers, not Material styles: the vocabulary must
+    // reproduce today's look, including its muted ink and text halo.
+    when (role) {
+        DsTextRole.Title -> TitleSmallText(text, modifier, color)
+        DsTextRole.Heading -> BodyMediumText(text, modifier, color)
+        DsTextRole.Body -> BodyMediumText(text, modifier, color)
+        DsTextRole.Caption -> BodySmallText(text, modifier, color = color)
+        DsTextRole.Muted -> RevealMutedText(text, modifier, color = color)
     }
-    RevealText(text, modifier = modifier, color = color, fontWeight = weight, maxLines = maxLines, style = style)
 }
 
 // --- Buttons ----------------------------------------------------------------

@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.RevealText
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
@@ -77,15 +79,15 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
                 summary.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                     val bulleted = line.startsWith("* ") || line.startsWith("- ")
                     Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                        if (bulleted) RevealMutedText("•")
-                        RevealText(if (bulleted) line.substring(2) else line, style = SecondaryTextStyle())
+                        if (bulleted) DsText("•", role = DsTextRole.Muted)
+                        DsText(if (bulleted) line.substring(2) else line, role = DsTextRole.Body)
                     }
                 }
             }
         } else {
-            RevealMutedText("Summarizes this car's latest status, on your device.")
+            DsText("Summarizes this car's latest status, on your device.", role = DsTextRole.Muted)
         }
-        RevealMutedText("Reflects the last refresh. Tap Summarize to update.")
+        DsText("Reflects the last refresh. Tap Summarize to update.", role = DsTextRole.Muted)
     }
     }
 }
