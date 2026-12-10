@@ -651,3 +651,6 @@ val StandardShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooSiz
 
 /** Anything inside a card: concentric with it. */
 val PanelShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooShape.InnerCorner)
+
+/** Touches older than this do not wake the ambient effects (tilt, glow) again. */
+const val AmbientIdleMs = 8_000L

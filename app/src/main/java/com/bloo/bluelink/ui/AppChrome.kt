@@ -188,4 +188,3 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
  */
 
 /** How long with no touch before the ambient drift stops, sparing the idle phone the redraw. */
-internal const val AmbientIdleMs = 8_000L

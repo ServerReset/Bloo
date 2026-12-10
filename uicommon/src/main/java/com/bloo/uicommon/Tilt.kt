@@ -1,10 +1,7 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.LocalAmbientActivity
 
-import com.bloo.uicommon.observeUserActivity
 
-import com.bloo.uicommon.AmbientActivity
 
 import android.content.Context
 import android.hardware.Sensor
@@ -35,7 +32,7 @@ import kotlin.math.abs
 
 /** Tilt gain per m/s^2, the most the tilt may reach (fraction of the screen), and the easing between samples. */
 private const val TiltGain = 0.012f
-internal const val TiltMax = 0.06f
+const val TiltMax = 0.06f
 private const val TiltEase = 0.12f
 
 /**
@@ -59,7 +56,7 @@ private const val TiltPublishMs = 100L
 
 /** The eased, high-passed tilt on each axis, -[TiltMax]..[TiltMax], and whether sampling is frozen (the search panel's IME animation). */
 @Stable
-internal class TiltState {
+class TiltState {
     var x by mutableFloatStateOf(0f)
     var y by mutableFloatStateOf(0f)
 
@@ -72,7 +69,7 @@ internal class TiltState {
 }
 
 /** The app's tilt, or null where none is provided (previews, the watch-less widgets): readers then see a phone lying still. */
-internal val LocalTilt = compositionLocalOf<TiltState?> { null }
+val LocalTilt = compositionLocalOf<TiltState?> { null }
 
 /**
  * Listens to the accelerometer while the app is on screen and [active], feeding the returned [TiltState]. Never listens under
@@ -80,7 +77,7 @@ internal val LocalTilt = compositionLocalOf<TiltState?> { null }
  * the idle mark ([ambient]): a phone left on the garage then has nothing running, not even a wake-up to ask.
  */
 @Composable
-internal fun rememberTilt(active: Boolean, ambient: AmbientActivity?): TiltState {
+fun rememberTilt(active: Boolean, ambient: AmbientActivity?): TiltState {
     val tilt = remember { TiltState() }
     if (!active) {
         LaunchedEffect(Unit) { tilt.x = 0f; tilt.y = 0f; tilt.holdX = 0f; tilt.holdY = 0f }
@@ -115,7 +112,6 @@ internal fun rememberTilt(active: Boolean, ambient: AmbientActivity?): TiltState
                 rawY = rawY * (1 - fastAlpha) + y * fastAlpha
                 baseX = baseX * (1 - slowAlpha) + x * slowAlpha
                 baseY = baseY * (1 - slowAlpha) + y * slowAlpha
-                com.bloo.bluelink.perf.PerfMonitor.count("tilt.samples")
                 val now = android.os.SystemClock.uptimeMillis()
                 if (now - lastPublish < TiltPublishMs) return
                 lastPublish = now
@@ -134,7 +130,6 @@ internal fun rememberTilt(active: Boolean, ambient: AmbientActivity?): TiltState
                 val hy = tilt.holdY + (((rawY - baseY) / HoldRange).coerceIn(-1f, 1f) - tilt.holdY) * HoldEase
                 if (abs(hx - tilt.holdX) > HoldStep) { tilt.holdX = hx; wrote = true }
                 if (abs(hy - tilt.holdY) > HoldStep) { tilt.holdY = hy; wrote = true }
-                if (wrote) com.bloo.bluelink.perf.PerfMonitor.count("tilt.writes")
             }
             override fun onAccuracyChanged(s: Sensor, acc: Int) {}
         }
