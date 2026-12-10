@@ -48,7 +48,7 @@ private fun Modifier.glassDropShadow(shape: Shape): Modifier =
     if (appIsDarkTheme()) {
         this.dropShadow(shape)
     } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooShadow.LightContact.alpha), blurRadius = com.bloo.uicommon.BlooShadow.LightContact.blur, offsetY = com.bloo.uicommon.BlooShadow.LightContact.dropY)
+        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.LightContact.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.LightContact.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.LightContact.dropY)
     }
 
 /** The shared frosted rim in onSurface colour, called by [glassEdge]; separate for rim-only cases. */
@@ -62,7 +62,7 @@ fun Modifier.ambientRing(shape: Shape): Modifier =
     if (appIsDarkTheme()) {
         this.sharedAmbientRing(shape)
     } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooShadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooShadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooShadow.HaloLight.dropY, offsetX = 0.dp)
+        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.dropY, offsetX = 0.dp)
     }
 
 /** The standard opaque pebble/card edge: an outline always, plus a drop shadow in dark mode. */
@@ -198,9 +198,9 @@ private val CardBlurRadius = com.bloo.uicommon.BlooGlass.CardBlurRadius
 
 /** A drop shadow at the theme's weight: full in dark, a soft contact shadow in light (heavy black on pale smudges). */
 @Composable
-internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = com.bloo.uicommon.BlooShadow.DarkRaised.blur, offsetY: Dp = com.bloo.uicommon.BlooShadow.DarkRaised.dropY): Modifier = this.dropShadow(
+internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = com.bloo.uicommon.BlooGlass.Shadow.DarkRaised.blur, offsetY: Dp = com.bloo.uicommon.BlooGlass.Shadow.DarkRaised.dropY): Modifier = this.dropShadow(
     shape,
-    color = Color.Black.copy(alpha = if (appIsDarkTheme()) com.bloo.uicommon.BlooShadow.DarkRaised.alpha else com.bloo.uicommon.BlooShadow.LightContact.alpha),
+    color = Color.Black.copy(alpha = if (appIsDarkTheme()) com.bloo.uicommon.BlooGlass.Shadow.DarkRaised.alpha else com.bloo.uicommon.BlooGlass.Shadow.LightContact.alpha),
     blurRadius = blurRadius,
     offsetY = offsetY,
 )

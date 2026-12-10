@@ -102,21 +102,6 @@ object BlooAlpha {
 data class ShadowSpec(val alpha: Float, val blur: androidx.compose.ui.unit.Dp, val dropY: androidx.compose.ui.unit.Dp)
 
 /** Every shadow the app casts. Dark themes carry a real shadow; light ones a soft contact shadow, as heavy black smudges a pale page. */
-object BlooShadow {
-    /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
-    val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
-
-    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
-    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
-
-    /** The light theme's contact shadow under floating glass. */
-    val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
-
-    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
-    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
-    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
-}
-
 /** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
 
 object BlooGlass {
@@ -252,6 +237,22 @@ object BlooGlass {
     const val WhitePoint = 0.05f
     const val ChromaMultiplier = 1.1f
     const val Contrast = 0.04f
+    }
+
+    // Every shadow the app casts, under the same roof as the glass that casts them.
+    object Shadow {
+    /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
+    val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
+
+    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
+    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
+
+    /** The light theme's contact shadow under floating glass. */
+    val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
+
+    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
+    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
+    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
     }
 }
 

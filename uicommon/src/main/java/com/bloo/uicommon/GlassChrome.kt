@@ -47,7 +47,7 @@ private fun rimStroke(onSurface: Color): BorderStroke = rimStrokes.getOrPut(onSu
  * photo background.
  */
 fun Modifier.ambientRing(shape: Shape): Modifier =
-    this.dropShadow(shape, color = Color.Black.copy(alpha = BlooShadow.HaloDark.alpha), blurRadius = BlooShadow.HaloDark.blur, offsetY = BlooShadow.HaloDark.dropY, offsetX = 0.dp)
+    this.dropShadow(shape, color = Color.Black.copy(alpha = BlooGlass.Shadow.HaloDark.alpha), blurRadius = BlooGlass.Shadow.HaloDark.blur, offsetY = BlooGlass.Shadow.HaloDark.dropY, offsetX = 0.dp)
 
 /**
  * The liquid-glass edge: a thin line brightest at the top-left, fainter at the bottom-right, plus a soft inner glow
