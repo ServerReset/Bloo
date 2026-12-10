@@ -91,12 +91,13 @@ class SnapshotOfTest {
 
     @Test
     fun snapshot_mapsTextFieldsThrough() {
-        val state = UiState(
-            licensePlates = mapOf("V1" to "ABC-123"),
-            lastServiceMiles = mapOf("V1" to 91_000),
-            serviceIntervalMiles = mapOf("V1" to 10_000),
+        // Service data comes from its own flow now, so it is passed to snapshotOf directly.
+        val service = ServiceInfo(
+            plates = mapOf("V1" to "ABC-123"),
+            lastService = mapOf("V1" to 91_000),
+            interval = mapOf("V1" to 10_000),
         )
-        val s = snapshot(state)
+        val s = snapshotOf(vehicle(), null, UiState(), service = service)
         assertEquals("ABC-123", s.licensePlate)
         assertEquals(91_000, s.lastServiceMiles)
         assertEquals(10_000, s.serviceIntervalMiles)

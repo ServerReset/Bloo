@@ -42,6 +42,7 @@ internal fun buildSettingsSearchEntries(
     vm: AppViewModel,
     canBio: Boolean,
     settingsMode: String,
+    service: ServiceInfo,
     /** Every stored preference, so settings with no control of their own can still be found and read. */
     prefs: Map<String, Any> = emptyMap(),
 ): List<SearchEntry> {
@@ -81,7 +82,7 @@ internal fun buildSettingsSearchEntries(
     // What each car KNOWS (battery, range, odometer, lock, location...) is answered as live facts by [carFacts], above the
     // settings; only the settings and controls belong in this index.
     state.vehicles.forEach { v ->
-        val plate = state.licensePlates[v.vin] ?: ""
+        val plate = service.plates[v.vin] ?: ""
         add("Licence plate · ${v.name}", "plate licence registration ${v.name} $plate") {
             BlooTextField(
                 value = plate,
@@ -110,13 +111,13 @@ internal fun buildSettingsSearchEntries(
             }
         }
         add("Last service · ${v.name}", "service maintenance mileage ${v.name}") {
-            MilesField(state.lastServiceMiles[v.vin], "Last service (mi)", Modifier.fillMaxWidth()) {
+            MilesField(service.lastService[v.vin], "Last service (mi)", Modifier.fillMaxWidth()) {
                 vm.setLastServiceMiles(v.vin, it)
             }
         }
         // The service interval, searchable alongside "Last service" above.
         add("Service interval · ${v.name}", "service interval maintenance mileage due ${v.name}") {
-            MilesField(state.serviceIntervalMiles[v.vin], "Interval (mi)", Modifier.fillMaxWidth()) {
+            MilesField(service.interval[v.vin], "Interval (mi)", Modifier.fillMaxWidth()) {
                 vm.setServiceIntervalMiles(v.vin, it)
             }
         }

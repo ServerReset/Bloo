@@ -40,7 +40,8 @@ fun AppViewModel.setVehicleImage(vin: String, url: String) {
 
 fun AppViewModel.setLicensePlate(vin: String, plate: String) {
     _state.update {
-        it.copy(licensePlates = it.licensePlates.withEntry(vin, plate.trim().ifBlank { null }))
+        _serviceInfo.value = _serviceInfo.value.copy(plates = _serviceInfo.value.plates.withEntry(vin, plate.trim().ifBlank { null }))
+        it
     }
     // Store write immediate (durability), cross-surface publish debounced (see publishDebounced).
     persist { setLicensePlate(vin, plate) }
@@ -49,7 +50,8 @@ fun AppViewModel.setLicensePlate(vin: String, plate: String) {
 
 fun AppViewModel.setLastServiceMiles(vin: String, miles: Int?) {
     _state.update {
-        it.copy(lastServiceMiles = it.lastServiceMiles.withEntry(vin, miles))
+        _serviceInfo.value = _serviceInfo.value.copy(lastService = _serviceInfo.value.lastService.withEntry(vin, miles))
+        it
     }
     persist { setLastServiceMiles(vin, miles) }
     publishDebounced("lastService:$vin")
@@ -57,7 +59,8 @@ fun AppViewModel.setLastServiceMiles(vin: String, miles: Int?) {
 
 fun AppViewModel.setServiceIntervalMiles(vin: String, miles: Int?) {
     _state.update {
-        it.copy(serviceIntervalMiles = it.serviceIntervalMiles.withEntry(vin, miles))
+        _serviceInfo.value = _serviceInfo.value.copy(interval = _serviceInfo.value.interval.withEntry(vin, miles))
+        it
     }
     persist { setServiceIntervalMiles(vin, miles) }
     publishDebounced("serviceInterval:$vin")

@@ -62,6 +62,7 @@ internal fun CarSettingsCard(
 ) {
     val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
     val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
     val seats = seatMap[v.vin] ?: SeatConfig()
     val cardBg by androidx.compose.animation.animateColorAsState(
         if (dragging) MaterialTheme.colorScheme.secondaryContainer
@@ -166,17 +167,17 @@ internal fun CarSettingsCard(
         // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
         SettingsGroup(if (advanced) "Service & identity" else "Service") {
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                MilesField(state.lastServiceMiles[v.vin], "Last service (mi)", Modifier.weight(1f)) {
+                MilesField(serviceNow.lastService[v.vin], "Last service (mi)", Modifier.weight(1f)) {
                     vm.setLastServiceMiles(v.vin, it)
                 }
-                MilesField(state.serviceIntervalMiles[v.vin], "Interval (mi)", Modifier.weight(1f)) {
+                MilesField(serviceNow.interval[v.vin], "Interval (mi)", Modifier.weight(1f)) {
                     vm.setServiceIntervalMiles(v.vin, it)
                 }
             }
             if (advanced) {
                 SectionDivider()
                 SelectionContainer { StatusRow("VIN", v.vin) }
-                LabeledField(state.licensePlates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, "Licence plate")
+                LabeledField(serviceNow.plates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, "Licence plate")
             }
         }
       }

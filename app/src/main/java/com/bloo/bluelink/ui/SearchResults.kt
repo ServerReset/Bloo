@@ -56,9 +56,10 @@ internal fun SettingsSearchResults(
     // Lifecycle-aware: the all-prefs flow stops collecting when the search is not on screen.
     val prefs by remember(vm) { vm.settingsStore.allPrefs }.collectAsStateWithLifecycle(initialValue = emptyMap())
     val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
     val entries = remember(state, appearance, notif, vm, canBio, settingsModeNow, prefs) {
         PerfMonitor.span("search.entries", thresholdMs = 4) {
-            buildSettingsSearchEntries(state, appearance, notif, vm, canBio, settingsModeNow, prefs)
+            buildSettingsSearchEntries(state, appearance, notif, vm, canBio, settingsModeNow, serviceNow, prefs)
         }
     }
     // Per-result pick counts on this device (SearchUsage), across the whole list; among equal matches the most

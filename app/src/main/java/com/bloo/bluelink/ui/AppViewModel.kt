@@ -77,6 +77,13 @@ data class CanadaOtpUi(
 /** A transient line for the toast layer, with how it should read. */
 data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
 
+/** Per-car service data: plate, miles at the last service, and the service interval. */
+data class ServiceInfo(
+    val plates: Map<String, String> = emptyMap(),
+    val lastService: Map<String, Int> = emptyMap(),
+    val interval: Map<String, Int> = emptyMap(),
+)
+
 /** On-device AI state: what is running and the summaries it wrote, per VIN ("search" is a pseudo-VIN). */
 data class AiSlices(
     val summaries: Map<String, String> = emptyMap(),
@@ -241,6 +248,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** A status fetch that surfaces errors is in flight (drives the spinner); its own flow for the same reason. */
     internal val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    /** Service info per VIN; its own flow. */
+    internal val _serviceInfo = MutableStateFlow(ServiceInfo())
+    val serviceInfo: StateFlow<ServiceInfo> = _serviceInfo.asStateFlow()
 
     /** On-device AI state; its own flow. */
     internal val _ai = MutableStateFlow(AiSlices())
@@ -598,7 +609,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             snapshotOf(
                 v, _statuses.value[v.vin], _state.value, _lastFetched.value[v.vin], _locations.value[v.vin],
                 seatConfig = _seatConfigs.value[v.vin],
-                comfortModel = _learned.value.comfort[v.vin],
+                comfortModel = _learned.value.comfort[v.vin], service = _serviceInfo.value,
             )
                 .let { if (v.vin in changedNow && it.fetchedAt > 0L) it.copy(fetchedAt = now) else it }
         }

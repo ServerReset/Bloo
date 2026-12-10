@@ -55,6 +55,8 @@ internal class PerCarConfig(
     val surround: SurroundUi,
     /** Head-unit override per VIN, same arrangement again. */
     val headUnits: Map<String, com.bloo.bluelink.data.VehiclePlatform>,
+    /** Service data per VIN, same arrangement again. */
+    val service: ServiceInfo,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -106,6 +108,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
     _headUnitChoices.value = cfg.headUnits
+    _serviceInfo.value = cfg.service
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
@@ -214,6 +217,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
     _headUnitChoices.value = cfg.headUnits
+    _serviceInfo.value = cfg.service
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
@@ -240,6 +244,7 @@ suspend fun AppViewModel.loadGarageInner() {
         snapshotOf(
             it, null, _state.value, location = _locations.value[it.vin],
             seatConfig = _seatConfigs.value[it.vin], comfortModel = _learned.value.comfort[it.vin],
+            service = _serviceInfo.value,
         )
     })
     // One-time: start the Drive auto-sync bootstrap and collector (seedDefaultClimatePresets is folded into the update).

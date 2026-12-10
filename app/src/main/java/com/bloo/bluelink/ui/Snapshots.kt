@@ -22,7 +22,7 @@ import com.bloo.bluelink.data.toGeoLocation
     internal fun snapshotOf(
         v: Vehicle, status: VehicleStatus?, state: UiState,
         fetchedAt: Long? = null, location: GeoLocation? = null, seatConfig: SeatConfig? = null,
-        comfortModel: ComfortModel? = null,
+        comfortModel: ComfortModel? = null, service: ServiceInfo? = null,
     ): VehicleSnapshot {
         // Use the effective powertrain (a PHEV reads battery %, not fuel %).
         val hasBattery = state.hasBattery(v)
@@ -69,9 +69,9 @@ import com.bloo.bluelink.data.toGeoLocation
             // background status. 0 when there is no status yet.
             fetchedAt = if (status != null) fetchedAt ?: System.currentTimeMillis() else 0L,
             odometer = v.odometer,
-            licensePlate = state.licensePlates[v.vin],
-            lastServiceMiles = state.lastServiceMiles[v.vin],
-            serviceIntervalMiles = state.serviceIntervalMiles[v.vin],
+            licensePlate = service?.plates?.get(v.vin),
+            lastServiceMiles = service?.lastService?.get(v.vin),
+            serviceIntervalMiles = service?.interval?.get(v.vin),
             chargeLimitPct = status?.evStatus?.displayChargeLimit(),
             chargeMinutes = status?.evStatus?.takeIf { it.batteryCharge == true }?.minutesToFull?.takeIf { it > 0 },
         )

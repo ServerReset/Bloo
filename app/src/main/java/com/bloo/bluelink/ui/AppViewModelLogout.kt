@@ -73,6 +73,7 @@ fun AppViewModel.logout(brand: Brand) {
             _seatConfigs.value = emptyMap()
             _remoteActionHistory.value = emptyMap()
             _learned.value = LearnedModels()
+            _serviceInfo.value = ServiceInfo()
             _climatePresets.value = emptyMap()
             _shortcutSet.value = null
             _locked.value = false

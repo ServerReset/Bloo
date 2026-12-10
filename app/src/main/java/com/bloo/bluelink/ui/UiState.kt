@@ -95,9 +95,6 @@ data class UiState(
      * unlike [homeWeather].
      */
     val phoneWeather: Weather? = null,
-    val licensePlates: Map<String, String> = emptyMap(),
-    val lastServiceMiles: Map<String, Int> = emptyMap(),
-    val serviceIntervalMiles: Map<String, Int> = emptyMap(),
     /** In-flight commands, keyed "vin:action", so each control can show its own spinner. */
     /** Commands the car has accepted but not yet confirmed, as "vin:action". Their controls stay blurred until it confirms. */
     /**

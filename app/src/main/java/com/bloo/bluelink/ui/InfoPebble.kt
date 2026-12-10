@@ -79,9 +79,10 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val locationsNow by vm.locations.collectAsStateWithLifecycle()
     val location = locationsNow[v.vin]
     val odoInt = parseOdometerMiles(v.odometer)
-    val plate = state.licensePlates[v.vin]
-    val lastSvc = state.lastServiceMiles[v.vin]
-    val interval = state.serviceIntervalMiles[v.vin]
+    val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
+    val plate = serviceNow.plates[v.vin]
+    val lastSvc = serviceNow.lastService[v.vin]
+    val interval = serviceNow.interval[v.vin]
     val nextDue = if (lastSvc != null && interval != null) nextServiceMiles(lastSvc, interval) else null
     val remaining = serviceDue(odoInt, lastSvc, interval)
 
