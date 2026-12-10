@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.MutedText
 import com.bloo.uicommon.TitleSmallText
 
@@ -62,7 +66,7 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
             ResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
-                if (reply != null) RevealText(reply, style = SecondaryTextStyle()) else MutedText("Thinking…")
+                if (reply != null) DsText(reply, role = DsTextRole.Secondary) else MutedText("Thinking…")
             }
         }
     }
@@ -86,9 +90,9 @@ internal fun AiCommandProposal(
         val car = state.vehicles.firstOrNull { it.vin == p.second }
         ResultCard(hazeState) {
             ResultCardColumn(AppIcons.Bolt, "Did you mean?") {
-                RevealText(
+                DsText(
                     ran ?: "${aiCommandLabel(p.first)} ${car?.name ?: "your car"}",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
                 if (ran == null && car != null) {
                     val scope = rememberCoroutineScope()
@@ -151,14 +155,14 @@ internal fun AiSettingProposal(
     }
     ResultCard(hazeState) {
         ResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
-            RevealText(
+            DsText(
                 when {
                     action.isAction -> action.title
                     action.text -> "Set ${action.title} to \"${p.value}\""
                     action.options.isEmpty() && action.min == null -> "Turn ${action.title} $target"
                     else -> "Set ${action.title} to $target"
                 } + if (already && !action.isAction) " (already set)" else "",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
             )
             if (!already) {
                 MorphTextButton(
@@ -232,7 +236,7 @@ internal fun CommandActionResult(
     }
     ResultCard(hazeState) {
         ResultCardColumn(AppIcons.Bolt, "Action") {
-            RevealText(
+            DsText(
                 when {
                     targetVehicle == null -> {
                         val example = state.vehicles.firstOrNull()?.name ?: "car"
@@ -242,7 +246,7 @@ internal fun CommandActionResult(
                     actionResult != null -> actionResult ?: "${command.label} ${targetVehicle.name}"
                     else -> "${command.label} ${targetVehicle.name}"
                 },
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
             )
         }
     }
