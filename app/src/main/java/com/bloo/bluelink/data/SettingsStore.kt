@@ -1,5 +1,7 @@
 package com.bloo.bluelink.data
 
+import com.bloo.uicommon.GlassStops
+
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.datastore.preferences.core.Preferences
@@ -13,7 +15,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
-import com.bloo.bluelink.ui.GlassStops
 import kotlinx.serialization.builtins.serializer
 
 /**

@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassStops
+import com.bloo.uicommon.nearestGlassStop
+
 import com.bloo.uicommon.BodySmallText
 
 import androidx.compose.runtime.Composable
@@ -29,17 +32,6 @@ internal fun GlassClaritySlider(appearance: SettingsStore.Appearance, vm: AppVie
     BodySmallText("Ultra puts glass on every card. Heavy on older phones.")
 }
 
-internal class GlassStop(val name: String, val transparency: Float, val ultra: Boolean = false)
-
-internal val GlassStops = listOf(
-    GlassStop("Frosted", 0.25f),
-    GlassStop("Medium", 0.7f),
-    GlassStop("Soft clear", 0.8f),
-    GlassStop("Clear", 0.9f),
-    GlassStop("Crystal", 1f),
-    GlassStop("Ultra", 1f, ultra = true),
-)
 
 /** The stop closest to a stored [transparency] (older versions stored free values). */
-internal fun nearestGlassStop(transparency: Float): Int =
-    GlassStops.indices.filter { !GlassStops[it].ultra }.minByOrNull { kotlin.math.abs(GlassStops[it].transparency - transparency) } ?: 1
+
