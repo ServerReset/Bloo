@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.bluelink.design.DsText
 import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.RevealMutedText
@@ -306,7 +308,7 @@ internal fun PrimaryActions(
             verticalArrangement = Arrangement.spacedBy(GapHairline),
         ) {
             DsText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.", role = DsTextRole.Muted)
-            com.bloo.uicommon.MorphTextButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
+            DsButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
         }
     }
     }

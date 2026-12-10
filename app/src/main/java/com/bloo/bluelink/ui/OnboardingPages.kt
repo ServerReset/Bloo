@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButtonTone
+
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -301,7 +305,7 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
 internal fun OnboardingWatchPage() {
     var show by remember { mutableStateOf(false) }
     BodySmallText("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
-    MorphTextButton("Set up my watch", onClick = { show = true }, icon = Icons.Filled.Watch, emphasis = ButtonEmphasis.Confirm)
+    DsButton("Set up my watch", onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
     MutedText("No watch? Swipe on. Set one up later in Settings.")
     if (show) SetupWatchDialog(phoneName = "this phone", onDismiss = { show = false })
 }

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.MilesField
 
 import com.bloo.uicommon.BlooTextField
@@ -78,7 +80,7 @@ internal fun buildSettingsSearchEntries(
     }
     // SettingsCardLook draws this button by hand, so unlike registry-driven settings it needs its own entry.
     add("Show welcome cards", "welcome cards onboarding intro tour replay walkthrough tips tutorial bring back show visuals") {
-        MorphTextButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
+        DsButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
     }
     // Every range and every picker, straight from the registry: no per-setting code here.
     (RangeSettings + ChoiceSettings).forEach { spec ->
