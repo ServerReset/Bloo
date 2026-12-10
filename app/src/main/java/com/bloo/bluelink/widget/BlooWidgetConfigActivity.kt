@@ -57,7 +57,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
-import com.bloo.bluelink.ui.ActionRow
+import com.bloo.uicommon.ActionRow
 import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.bluelink.ui.ScreenGutter
 import com.bloo.bluelink.ui.SettingsCaption
