@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.fmtTimeToFull
+
+import com.bloo.uicommon.summaryPrompt
+
+import com.bloo.uicommon.carText
+
 import com.bloo.bluelink.data.EvStatus
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
@@ -42,15 +48,15 @@ class AiTextTest {
     fun carText_neverReportsUnreportedDoors() {
         // doorLock == null -> no door sentence at all. The old bug folded null
         // into "unlocked", and the summary told the user their car was open.
-        val text = carText(car, VehicleStatus(), UiState())
+        val text = carText(car, VehicleStatus(), hasBattery = car.isEv, hasFuel = true, drivingLabel = null, place = null)
         assertTrue("door" !in text, "unreported doors must not be described: $text")
-        val actual = carText(car, VehicleStatus(doorLock = true), UiState())
+        val actual = carText(car, VehicleStatus(doorLock = true), hasBattery = car.isEv, hasFuel = true, drivingLabel = null, place = null)
         assertTrue("locked" in actual, actual)
     }
 
     @Test
     fun carText_noStatusSaysSo() {
-        val text = carText(car, null, UiState())
+        val text = carText(car, null, hasBattery = car.isEv, hasFuel = true, drivingLabel = null, place = null)
         assertTrue("No live status" in text)
         assertTrue(text.startsWith("Vehicle:"), text)
     }
@@ -69,7 +75,7 @@ class AiTextTest {
                 ),
             ),
         )
-        val text = carText(car, status, UiState())
+        val text = carText(car, status, hasBattery = car.isEv, hasFuel = true, drivingLabel = null, place = null)
         assertTrue("1 hour 35 minutes" in text, text)
     }
 
@@ -84,19 +90,19 @@ class AiTextTest {
                 car.vin to com.bloo.bluelink.data.GeoLocation(1.0, 2.0, speed = 35.0),
             ),
         )
-        val text = carText(car, VehicleStatus(), driving)
+        val text = carText(car, VehicleStatus(), hasBattery = car.isEv, hasFuel = true, drivingLabel = driving.drivingLabel(car), place = null)
         assertTrue("driving" in text, text)
         // A PHEV read as gas still reports the battery because hasBattery
         // follows the EFFECTIVE powertrain (the same rule snapshotOf uses).
         val gasCar = car.copy(isEv = false)
         val phev = UiState(powertrains = mapOf(gasCar.vin to com.bloo.bluelink.data.Powertrain.PHEV))
-        val battText = carText(gasCar, VehicleStatus(), phev)
+        val battText = carText(gasCar, VehicleStatus(), hasBattery = true, hasFuel = true, drivingLabel = null, place = null)
         assertTrue("battery" in battText || "charging" in battText, battText)
     }
 
     @Test
     fun summaryPrompt_prependsTheVehicleLine() {
-        val text = summaryPrompt(car, null, UiState())
+        val text = summaryPrompt(car, null, hasBattery = car.isEv, hasFuel = true, drivingLabel = null, place = null)
         assertTrue(text.startsWith("Ioniq 6 vehicle status:"), text)
         assertTrue("No live status" in text)
     }

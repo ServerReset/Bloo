@@ -1,16 +1,19 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-/** Pure functions of (Vehicle, status, UiState). */
+/** Pure functions of (Vehicle, status, and the few resolved facts they read). */
 
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.rangeMiFor
 import java.util.Locale
 
-internal fun summaryPrompt(v: Vehicle, status: VehicleStatus?, state: UiState): String =
-    "${v.name} vehicle status:\n" + carText(v, status, state)
+fun summaryPrompt(
+    v: Vehicle, status: VehicleStatus?, hasBattery: Boolean, hasFuel: Boolean, drivingLabel: String?, place: String?,
+): String = "${v.name} vehicle status:\n" + carText(v, status, hasBattery, hasFuel, drivingLabel, place)
 
-    internal fun carText(v: Vehicle, status: VehicleStatus?, state: UiState): String {
+    fun carText(
+        v: Vehicle, status: VehicleStatus?, hasBattery: Boolean, hasFuel: Boolean, drivingLabel: String?, place: String?,
+    ): String {
         val parts = mutableListOf<String>()
         parts += "Vehicle: ${v.name} (${v.model})."
         if (status == null) {
@@ -20,7 +23,7 @@ internal fun summaryPrompt(v: Vehicle, status: VehicleStatus?, state: UiState): 
         // Priority 1 - doors.
         status.doorLock?.let { parts += "The doors are ${if (it) "locked" else "unlocked"}." }
         // Priority 2 - charging + time to full (EV/PHEV only).
-        if (state.hasBattery(v)) {
+        if (hasBattery) {
             if (status.evStatus?.batteryCharge == true) {
                 val mins = status.evStatus?.minutesToFull
                 parts += if (mins != null) {
@@ -33,16 +36,16 @@ internal fun summaryPrompt(v: Vehicle, status: VehicleStatus?, state: UiState): 
             }
         }
         // Priority 3 - driving / parked.
-        state.drivingLabel(v)?.let { parts += "The car is ${it.lowercase(Locale.US)}." }
+        drivingLabel?.let { parts += "The car is ${it.lowercase(Locale.US)}." }
         status.engine?.let { parts += "The engine is ${if (it) "on" else "off"}." }
         // Remaining status, most useful first.
-        if (state.hasBattery(v)) status.evStatus?.batteryStatus?.let { parts += "The drive battery is at $it%." }
-        if (state.hasFuel(v)) status.fuelLevel?.let { parts += "Fuel is at $it%." }
-        status.rangeMiFor(state.hasBattery(v))?.let { parts += "Estimated driving range is ${kotlin.math.round(it).toInt()} miles." }
+        if (hasBattery) status.evStatus?.batteryStatus?.let { parts += "The drive battery is at $it%." }
+        if (hasFuel) status.fuelLevel?.let { parts += "Fuel is at $it%." }
+        status.rangeMiFor(hasBattery)?.let { parts += "Estimated driving range is ${kotlin.math.round(it).toInt()} miles." }
         status.airCtrlOn?.let { parts += "Climate is ${if (it) "on" else "off"}." }
         status.battery?.level?.let { parts += "The 12V starter battery is at $it%." }
         v.odometer?.trim()?.takeIf { it.isNotBlank() }?.let { parts += "The odometer reads $it miles." }
-        state.placeNames[v.vin]?.let { parts += "Last known location: $it." }
+        place?.let { parts += "Last known location: $it." }
         // Warnings.
         if (status.tirePressureLamp?.hasWarning == true) parts += "There is a tire pressure warning."
         if (status.washerFluidStatus == true) parts += "The washer fluid is low."
@@ -51,7 +54,7 @@ internal fun summaryPrompt(v: Vehicle, status: VehicleStatus?, state: UiState): 
         return parts.joinToString(" ")
     }
 
-    internal fun fmtTimeToFull(minutes: Int): String {
+    fun fmtTimeToFull(minutes: Int): String {
         if (minutes < 60) return "$minutes minutes"
         val h = minutes / 60
         val m = minutes % 60

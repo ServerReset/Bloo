@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.summaryPrompt
+
+import com.bloo.uicommon.carText
+
 import com.bloo.bluelink.data.CarCommandIds
 import androidx.lifecycle.viewModelScope
 import com.bloo.bluelink.data.AppLog
@@ -59,7 +63,7 @@ internal fun AppViewModel.autoSummarize(v: Vehicle) {
     val status = _statuses.value[v.vin] ?: return
     _ai.update { it.copy(busy = it.busy + v.vin) }
     viewModelScope.launch {
-        val result = runCatching { ai.summarize(summaryPrompt(v, status, _state.value)) }
+        val result = runCatching { ai.summarize(summaryPrompt(v, status, batteryOf(v, _powertrains.value), fuelOf(v, _powertrains.value), _state.value.drivingLabel(v, status), _placeNames.value[v.vin])) }
         result.onSuccess { sum -> _ai.update { it.copy(busy = it.busy - v.vin, summaries = it.summaries + (v.vin to sum)) } }
         result.onFailure { e ->
             AppLog.log("⚠ Auto AI summary: ${e.message}")
@@ -96,7 +100,7 @@ fun AppViewModel.summarizeCar(v: Vehicle) {
     _ai.update { it.copy(busy = it.busy + v.vin) }
     viewModelScope.launch {
         // Build the prompt for THIS car only, so the result reflects just it.
-        val prompt = summaryPrompt(v, status, _state.value)
+        val prompt = summaryPrompt(v, status, batteryOf(v, _powertrains.value), fuelOf(v, _powertrains.value), _state.value.drivingLabel(v, status), _placeNames.value[v.vin])
         val result = runCatching { ai.summarize(prompt) }
         result.exceptionOrNull()?.let { e ->
             // The exception text is AICore detail: log it, show the user a sentence.
@@ -114,7 +118,7 @@ fun AppViewModel.askAi(query: String) {
     _ai.update { it.copy(busy = it.busy + "search") }
     viewModelScope.launch {
         val data = _vehicles.value.joinToString("\n\n") { v ->
-            carText(v, _statuses.value[v.vin], _state.value)
+            carText(v, _statuses.value[v.vin], batteryOf(v, _powertrains.value), fuelOf(v, _powertrains.value), _state.value.drivingLabel(v, _statuses.value[v.vin]), _placeNames.value[v.vin])
         }
         val reply = runCatching {
             ai.summarize("Answer this question using only the data below.\nQuestion: $query\n\nData:\n$data")
