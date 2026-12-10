@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.MorphIconButton
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
@@ -212,9 +216,9 @@ internal fun SearchPill(
                                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                                 decorationBox = { inner ->
                                     if (query.isEmpty()) {
-                                        RevealText(
+                                        DsText(
                                             "Search settings, commands & data",
-                                            style = PrimaryTextStyle(),
+                                            role = DsTextRole.Body,
                                             color = scheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -239,7 +243,7 @@ internal fun SearchPill(
                     ) {
                         com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
                         Spacer(Modifier.width(GapGroup))
-                        RevealText("Search", style = PrimaryTextStyle(), maxLines = 1)
+                        DsText("Search", role = DsTextRole.Body, maxLines = 1)
                     }
                     // Closed BUBBLE: the glyph alone; contentDescription is on the icon since there
                     // is no label.
