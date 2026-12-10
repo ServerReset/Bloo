@@ -1,14 +1,10 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
-import com.bloo.uicommon.VirtualPager
-import com.bloo.uicommon.WrapPositions
-import com.bloo.uicommon.startingVirtualPage
-import com.bloo.uicommon.virtualPageCount
 
 /** The phone's pager as a [VirtualPager]: the wrap rules live in :uicommon, and this only says how to move the pager. */
 private class PhonePager(private val pager: PagerState) : VirtualPager {
@@ -22,7 +18,7 @@ private class PhonePager(private val pager: PagerState) : VirtualPager {
  * The phone's wrapping pager: the [pager] the pager composable is given, and the wrap rules over it. The garage reads both.
  */
 @Stable
-internal class WrapPagerState(val pager: PagerState, realCount: Int) {
+class WrapPagerState(val pager: PagerState, realCount: Int) {
     private val positions = WrapPositions(PhonePager(pager), realCount)
 
     fun real(page: Int): Int = positions.real(page)
@@ -36,7 +32,7 @@ internal class WrapPagerState(val pager: PagerState, realCount: Int) {
  * can wrap in both directions. Falls back to a plain single page when [realCount] <= 1.
  */
 @Composable
-internal fun rememberWrapPager(realCount: Int, initialRealIndex: Int = 0): WrapPagerState {
+fun rememberWrapPager(realCount: Int, initialRealIndex: Int = 0): WrapPagerState {
     val pager = rememberPagerState(initialPage = startingVirtualPage(realCount, initialRealIndex)) { virtualPageCount(realCount) }
     return remember(pager, realCount) { WrapPagerState(pager, realCount) }
 }
