@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsCard
+import com.bloo.bluelink.design.DsGroup
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+import com.bloo.bluelink.design.DsToggle
+
 import com.bloo.uicommon.segmentsOf
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -32,19 +38,19 @@ internal fun SecurityCardContent(
         locked -> "Locked · ${appearance.lockTiming.label}"
         else -> "Not locked"
     }
-    SettingsCard("Security", AppIcons.Lock, vm, status = status) {
+    DsCard("Security", AppIcons.Lock, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("App lock") {
+            DsGroup("App lock") {
                 if (canBio) {
                     AppLockRow(appearance, vm, context)
                 } else {
                     // No screen lock on the phone: there is nothing for the app to unlock with, so say so plainly.
-                    BodySmallText("Bloo uses your phone's lock. Set one to turn this on.")
+                    DsText("Bloo uses your phone's lock. Set one to turn this on.", role = DsTextRole.Caption)
                 }
             }
             SettingsGroup {
                 var requireAuth by remember { mutableStateOf(BootGate.enabled(context)) }
-                ToggleRow(
+                DsToggle(
                     "Sign in after a restart",
                     requireAuth,
                     description = "After a restart, Bloo waits for sign-in. Alerts and AutoLock pause until then.",
