@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsActionList
+
 import com.bloo.uicommon.AnimatedSwap
 
 import com.bloo.uicommon.PopVisible
@@ -131,13 +133,14 @@ private fun NotesBlock(flat: Boolean, hazeState: dev.chrisbanes.haze.HazeState?,
 
 @Composable
 internal fun UpdateDismissRow(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier) {
-    val busy = state.updateDownloading || state.updateInstalling
-    ActionButtons(
-        listOf(
+    val updateNow by vm.updateProgress.collectAsStateWithLifecycle()
+    val busy = updateNow.downloading || updateNow.installing
+    DsActionList(
+        actions = listOf(
             UiAction("Remind me", emphasis = ButtonEmphasis.Confirm, enabled = !busy) { vm.snoozeUpdate() },
             UiAction("Not now", emphasis = ButtonEmphasis.Deny, enabled = !busy, onClick = vm::dismissUpdate),
         ),
-        modifier,
+        modifier = modifier,
     )
 }
 
