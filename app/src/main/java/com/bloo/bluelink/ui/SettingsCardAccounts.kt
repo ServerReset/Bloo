@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PinField
+
 import com.bloo.bluelink.design.DsActionList
 import com.bloo.bluelink.design.DsButton
 import com.bloo.bluelink.design.DsButtonTone

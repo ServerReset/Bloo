@@ -1,8 +1,10 @@
 package com.bloo.bluelink
 
+
 import com.bloo.uicommon.MutedText
 
 import com.bloo.uicommon.copyText
+import com.bloo.bluelink.ui.SettingsGroup
 
 import com.bloo.bluelink.data.hasPermission
 import com.bloo.bluelink.ui.openExternalUrl
@@ -53,7 +55,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.UpdateApi
 import com.bloo.bluelink.data.installDownloadedApk
-import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.update.shizukuInstall
 import com.bloo.bluelink.update.UpdateCheckResult
 import com.bloo.bluelink.update.UpdateChecker

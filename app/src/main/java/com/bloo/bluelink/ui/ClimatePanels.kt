@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LabeledField
+
 import com.bloo.uicommon.ExpandVisibility
 
 import com.bloo.uicommon.StatusRow

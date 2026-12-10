@@ -1,6 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.MorphIconButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
@@ -17,13 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.RevealText
 import com.bloo.bluelink.data.ServicePin
-import com.bloo.uicommon.FieldShape
 
 /** The app's one text field; a caller needing a different shape or colours can still pass them. */
 @Composable
-internal fun BlooTextField(
+fun BlooTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -50,7 +47,7 @@ internal fun BlooTextField(
 
 /** The app's one PIN field: masked, number keypad, and (for the app PIN) digits only, capped at [maxDigits]. */
 @Composable
-internal fun PinField(
+fun PinField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -89,7 +86,7 @@ internal fun PinField(
 
 /** The eye button that shows or hides a secret ([noun] is what it reveals, for TalkBack): password fields and secret rows. */
 @Composable
-internal fun RevealToggle(shown: Boolean, noun: String, onToggle: () -> Unit) {
+fun RevealToggle(shown: Boolean, noun: String, onToggle: () -> Unit) {
     MorphIconButton(onClick = onToggle, description = if (shown) "Hide $noun" else "Show $noun") {
         com.bloo.uicommon.BlooIcon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, size = com.bloo.uicommon.IconSize.Row, description = if (shown) "Hide $noun" else "Show $noun")
     }
@@ -97,7 +94,7 @@ internal fun RevealToggle(shown: Boolean, noun: String, onToggle: () -> Unit) {
 
 /** The common field: one line, full width, with a text label (a name, a plate, a code). */
 @Composable
-internal fun LabeledField(
+fun LabeledField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,

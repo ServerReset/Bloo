@@ -1,5 +1,8 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.bluelink.ui.SettingsGroup
+
+
 import com.bloo.uicommon.SettingsCaption
 
 import com.bloo.uicommon.AppIcons
@@ -48,7 +51,6 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import coil.compose.AsyncImage
-import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.uicommon.RevealText
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.bigValue

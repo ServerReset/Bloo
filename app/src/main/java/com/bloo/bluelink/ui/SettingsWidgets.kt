@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.RevealToggle
+
 import com.bloo.uicommon.RowLabel
 import com.bloo.uicommon.ToggleRow
 import com.bloo.uicommon.SettingsCaption

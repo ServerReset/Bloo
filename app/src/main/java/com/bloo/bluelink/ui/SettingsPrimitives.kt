@@ -1,15 +1,18 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.BodySmallText
-
+import com.bloo.uicommon.rememberChevronSpin
+import com.bloo.uicommon.GapSection
+import com.bloo.uicommon.GroupHeading
+import com.bloo.uicommon.ExpandChevronIcon
 import com.bloo.uicommon.expandEnterSized
 import com.bloo.uicommon.expandExitSized
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.RevealText
 
-import com.bloo.uicommon.ExpandChevronIcon
-import com.bloo.uicommon.rememberChevronSpin
+
+
 
 import androidx.compose.foundation.layout.width
-import com.bloo.uicommon.GapGroup
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
@@ -29,6 +32,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.hairlineColor
+import com.bloo.uicommon.GapRow
+import com.bloo.uicommon.RevealToggle
+import com.bloo.uicommon.BlooTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,19 +46,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.GroupHeading
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.hairlineColor
-import com.bloo.uicommon.content
 
 /**
  * A hairline-outlined box, for the few things that need a visible edge on a glass card (a log, an
  * onboarding item). No fill: cards are glass, and a solid dark box dropped on them read as a hole.
  */
 @Composable
-internal fun Modifier.outlinedPanel(padding: Dp = 12.dp): Modifier =
+fun Modifier.outlinedPanel(padding: Dp = 12.dp): Modifier =
     this.clip(StandardShape)
         .border(1.dp, hairlineColor(), StandardShape)
         .padding(padding)
@@ -60,14 +62,14 @@ internal fun Modifier.outlinedPanel(padding: Dp = 12.dp): Modifier =
  * by [padding]. One definition for the warning banner, the "update available" panel and the sections' inset panel.
  */
 @Composable
-internal fun Modifier.tintedPanel(
+fun Modifier.tintedPanel(
     color: androidx.compose.ui.graphics.Color,
     shape: androidx.compose.ui.graphics.Shape = PanelShape,
     padding: PaddingValues = PaddingValues(GapSection),
 ): Modifier = this.fillMaxWidth().clip(shape).background(color).padding(padding)
 
 /** What an inner panel is saying, which picks its colour: every tinted panel in a card is one of these. */
-internal enum class PanelTone {
+enum class PanelTone {
     /** A plain group of controls or facts. */
     Neutral,
 
@@ -83,7 +85,7 @@ internal enum class PanelTone {
 
 /** The fill a [tone]'s panel uses, for a panel drawn by hand (an animated fill, a slider's track) rather than by [tonePanel]. */
 @Composable
-internal fun panelColor(tone: PanelTone): androidx.compose.ui.graphics.Color {
+fun panelColor(tone: PanelTone): androidx.compose.ui.graphics.Color {
     val scheme = MaterialTheme.colorScheme
     return when (tone) {
         PanelTone.Neutral -> scheme.surfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)
@@ -95,7 +97,7 @@ internal fun panelColor(tone: PanelTone): androidx.compose.ui.graphics.Color {
 
 /** A full-width tinted panel in [tone]'s colour (see [tintedPanel]). */
 @Composable
-internal fun Modifier.tonePanel(
+fun Modifier.tonePanel(
     tone: PanelTone,
     shape: androidx.compose.ui.graphics.Shape = PanelShape,
     padding: PaddingValues = PaddingValues(GapSection),
@@ -103,7 +105,7 @@ internal fun Modifier.tonePanel(
 
 /** The text colour that reads on a [tone]'s panel. */
 @Composable
-internal fun panelInk(tone: PanelTone): androidx.compose.ui.graphics.Color {
+fun panelInk(tone: PanelTone): androidx.compose.ui.graphics.Color {
     val scheme = MaterialTheme.colorScheme
     return when (tone) {
         PanelTone.Neutral, PanelTone.Subtle -> scheme.onSurfaceVariant
@@ -117,7 +119,7 @@ internal fun panelInk(tone: PanelTone): androidx.compose.ui.graphics.Color {
  * an alert), and an optional [action] (a button) sits under the text, full width.
  */
 @Composable
-internal fun Notice(
+fun Notice(
     text: String,
     tone: PanelTone,
     modifier: Modifier = Modifier,
@@ -145,7 +147,7 @@ internal fun Notice(
  * sitting inside a glass card (settings groups, onboarding items, tips). One definition so they cannot drift.
  */
 @Composable
-internal fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
+fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
     this.clip(PanelShape)
         .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), PanelShape)
         .liquidRim(PanelShape)
@@ -156,7 +158,7 @@ internal fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
  * fill plus the frosted rim). A null/blank [title] draws no heading, for where it would only repeat the control.
  */
 @Composable
-internal fun SettingsGroup(
+fun SettingsGroup(
     title: String? = null,
     /** One line on what the group is for, under its heading (folds with it). */
     description: String? = null,
@@ -196,7 +198,7 @@ internal fun SettingsGroup(
  * out-of-range value is shown but never persisted.
  */
 @Composable
-internal fun MinutesField(initial: Int, label: String, onSet: (Int) -> Unit) {
+fun MinutesField(initial: Int, label: String, onSet: (Int) -> Unit) {
     var text by remember(initial) { mutableStateOf(initial.toString()) }
     BlooTextField(
         value = text,
@@ -213,7 +215,7 @@ internal fun MinutesField(initial: Int, label: String, onSet: (Int) -> Unit) {
 
 /** A digits-only mileage field. */
 @Composable
-internal fun MilesField(value: Int?, label: String, modifier: Modifier, onSet: (Int?) -> Unit) {
+fun MilesField(value: Int?, label: String, modifier: Modifier, onSet: (Int?) -> Unit) {
     BlooTextField(
         value = value?.toString() ?: "",
         onValueChange = { onSet(it.filter(Char::isDigit).toIntOrNull()) },
