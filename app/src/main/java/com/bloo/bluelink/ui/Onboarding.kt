@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.pageTurn
 import com.bloo.uicommon.pageOffsetFraction
 
@@ -303,9 +307,9 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                             }
                             // The swipe section's own cue, on its first page only.
                             if (idx == swipeStart) {
-                                RevealText(
+                                DsText(
                                     "Swipe to continue.",
-                                    style = SecondaryTextStyle(),
+                                    role = DsTextRole.Secondary,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(start = GapGroup, top = GapGroup),
                                 )

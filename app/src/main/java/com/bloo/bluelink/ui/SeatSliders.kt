@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.panelColor
 
@@ -99,7 +103,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             com.bloo.uicommon.LabelText(seat.label, maxLines = 1, modifier = Modifier.weight(1f))
-            RevealText(readout, style = SecondaryTextStyle(), fontWeight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 1)
+            DsText(readout, role = DsTextRole.Secondary, weight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 1)
         }
         Spacer(Modifier.height(GapHairline))
         BlooSlider(

@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.uicommon.BodySmallText
@@ -222,9 +226,9 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                 }
             }
             status?.let {
-                RevealText(
+                DsText(
                     it,
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
