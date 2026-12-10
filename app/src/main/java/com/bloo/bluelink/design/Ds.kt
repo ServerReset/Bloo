@@ -17,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,13 +68,20 @@ fun DsText(
     textAlign: TextAlign? = null,
     textDecoration: TextDecoration? = null,
     overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    fontSize: TextUnit = TextUnit.Unspecified,
 ) {
     // Deliberately the app's own style objects, not Material styles: the vocabulary must
     // reproduce today's look, including its muted ink, text halo and row cascade.
     if (role == DsTextRole.Subtle) { MutedText(text, modifier); return }
     if (role == DsTextRole.Plain) {
         // A bare RevealText: no style of its own, so it inherits the local one.
-        RevealText(text, modifier, color = color, fontWeight = weight, maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration, overflow = overflow)
+        RevealText(
+            text, modifier, color = color, fontSize = fontSize, fontWeight = weight,
+            maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration,
+            overflow = overflow, softWrap = softWrap, onTextLayout = onTextLayout,
+        )
         return
     }
     val style = when (role) {

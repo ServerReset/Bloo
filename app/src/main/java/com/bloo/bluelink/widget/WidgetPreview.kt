@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.ui.rememberPhotoModel
 import androidx.compose.foundation.background
@@ -251,7 +253,7 @@ private fun PreviewChips(car: VehicleSnapshot?, max: Int) {
             Box(
                 Modifier.height(30.dp).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { RevealText(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+            ) { DsText(text, fontSize = 12.sp, weight = FontWeight.Medium, maxLines = 1) }
         }
     }
 }
