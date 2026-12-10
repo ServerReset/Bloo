@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+import com.bloo.bluelink.design.DsButtonTone
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,8 +88,8 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
     FullScreenDialog(title = "Surround view", onDismiss = onDismiss) {
         SheetNote("Photos the car took of its surroundings. Asking takes a little while; Refresh reads what Bluelink has stored.")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-            MorphTextButton(
-                text = "Ask the car for photos",
+            DsButton(
+                label = "Ask the car for photos",
                 onClick = {
                     busy = true
                     scope.launch {
@@ -112,9 +115,9 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
                 },
                 modifier = Modifier.weight(1f),
                 enabled = !busy,
-                emphasis = ButtonEmphasis.Confirm,
+                tone = DsButtonTone.Confirm,
             )
-            MorphTextButton("Refresh", onClick = { refresh() }, enabled = !busy, pending = busy)
+            DsButton("Refresh", onClick = { refresh() }, enabled = !busy, pending = busy)
         }
         if (busy) ProgressBar(null, Modifier.padding(vertical = GapRow))
         note?.let { SurroundNote(it, emphasised = noteIsError) }
@@ -147,7 +150,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
 @Composable
 private fun SurroundCard(c: SurroundCapture, onSave: () -> Unit) {
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        com.bloo.uicommon.TitleRow(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall) { MorphTextButton("Save", onSave) }
+        com.bloo.uicommon.TitleRow(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall) { DsButton("Save", onSave) }
         AsyncImage(
             model = c.jpeg,
             contentDescription = "Surround-view photo",
