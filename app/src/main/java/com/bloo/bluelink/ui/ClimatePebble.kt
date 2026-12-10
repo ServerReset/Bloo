@@ -55,12 +55,13 @@ internal fun ClimatePebble(
     // Weather from its own flow: this pebble reads it in three places and re-read the aggregate each time.
     val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
     val learnedNow by vm.learned.collectAsStateWithLifecycle()
+    val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
     val presetsNow: Map<String, List<ClimatePreset>> by vm.climatePresets.collectAsStateWithLifecycle()
     val defaultPresetsNow by vm.defaultClimatePresets.collectAsStateWithLifecycle()
     val pending = pendingNow.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
     // Seats show only where the car has them, and not on a Gen 5 EV that never reports them. Shared by the controls and the preset editor.
-    val showSeatControls = seats.any && !(state.isGen5WEffective(v) && state.powertrainOf(v) == Powertrain.EV)
+    val showSeatControls = seats.any && !(state.isGen5WEffective(v, headUnitsNow) && state.powertrainOf(v) == Powertrain.EV)
     val form = rememberClimateForm(v.vin)
     var settingsLoaded by remember(v.vin) { mutableStateOf(false) }
 
@@ -74,7 +75,7 @@ internal fun ClimatePebble(
     }
 
     val presets = presetsNow[v.vin].orEmpty()
-    val steeringLevels = if (state.isGen5WEffective(v)) Gen5WSteeringLevels else WheelHeatLevel.entries
+    val steeringLevels = if (state.isGen5WEffective(v, headUnitsNow)) Gen5WSteeringLevels else WheelHeatLevel.entries
     var showAddPreset by remember { mutableStateOf(false) }
 
     // Warn if the engine is on before changing climate settings.

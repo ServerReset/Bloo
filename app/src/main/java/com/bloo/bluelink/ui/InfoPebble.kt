@@ -204,7 +204,8 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     // Nearby chargers and trips need the car's position; they are offered once the car has reported one.
     val locationsNow by vm.locations.collectAsStateWithLifecycle()
     val at = locationsNow[v.vin]
-    val isGen5W = state.isGen5WEffective(v)
+    val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val isGen5W = state.isGen5WEffective(v, headUnitsNow)
     // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
     val appAndAccount = buildList {
         add(UiAction("${links.appName} app", Icons.AutoMirrored.Filled.OpenInNew) { openApp(context, listOf(links.appPackage), links.playStoreUrl) })

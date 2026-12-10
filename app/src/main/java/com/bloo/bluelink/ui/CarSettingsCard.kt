@@ -61,6 +61,7 @@ internal fun CarSettingsCard(
     collapsible: Boolean = true,
 ) {
     val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
+    val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
     val seats = seatMap[v.vin] ?: SeatConfig()
     val cardBg by androidx.compose.animation.animateColorAsState(
         if (dragging) MaterialTheme.colorScheme.secondaryContainer
@@ -121,7 +122,7 @@ internal fun CarSettingsCard(
                 SecondaryText("Surround view")
                 BodySmallText("Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.")
                 // Only when it matters: a quiet panel, not a paragraph every car carries.
-                if (state.isGen5WEffective(v)) {
+                if (state.isGen5WEffective(v, headUnitsNow)) {
                     Notice("Needs a ccNC head unit. This car is Gen5W, so it stays hidden.", PanelTone.Subtle)
                 }
                 val surroundNow by vm.surroundUi.collectAsStateWithLifecycle()
@@ -160,7 +161,7 @@ internal fun CarSettingsCard(
             }
         }
 
-        AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v))
+        AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
 
         // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
         SettingsGroup(if (advanced) "Service & identity" else "Service") {
