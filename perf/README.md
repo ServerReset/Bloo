@@ -52,5 +52,16 @@ changes rarely enough that whole windows have no `state.*` events.
 - Main-thread answer latency: avg 27-35 ms, max 103-407 ms (the 407 was the ANR'd launcher
   stealing the first window).
 
-A phone would need to be plugged in for numbers that say anything about draw efficiency.
+## Pixel 9 (real device, 120 Hz)
+
+Captured with the same fixtures, after a vertical scroll:
+
+| frames | missed | p50 | p95 | layout | draw | anim | gpu | delay |
+|---|---|---|---|---|---|---|---|---|
+| 21 | 33% | 29 ms | 46 ms | 0.1 ms | 9.5 ms | 2.4 ms | 4.4 ms | 16 ms |
+
+The budget on this phone is 8.3 ms per frame, so a third of the scrolled frames miss it. The
+dominant costs are the draw phase and the delay before the frame starts (the main thread was
+busy), not layout. This is the baseline any further render work should be compared against.
+
 The build time above is real regardless of device.
