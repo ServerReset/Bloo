@@ -275,9 +275,12 @@ data class UiState(
      * Effective head-unit generation: user override, else API inference. Not overridable where
      * [com.bloo.bluelink.data.platformOverridable] is false.
      */
-    fun platformOf(v: Vehicle): VehiclePlatform =
+    fun platformOf(v: Vehicle): VehiclePlatform = platformOf(v, headUnitChoices)
+
+    /** [platformOf] for a caller holding the head-unit map from its own flow. */
+    fun platformOf(v: Vehicle, choices: Map<String, VehiclePlatform>): VehiclePlatform =
         // The person's choice wins on every brand: a Kia's account cannot tell, and a Hyundai or Genesis one can be wrong.
-        headUnitChoices[v.vin]
+        choices[v.vin]
             ?: if (v.isGen5W) VehiclePlatform.GEN5W else VehiclePlatform.CCNC
 
     /** The person's surround-view choice for [v]. */
@@ -291,7 +294,11 @@ data class UiState(
         )
 
     /** [com.bloo.bluelink.data.isGen5W] honouring the user override; all UI gates read this. */
-    fun isGen5WEffective(v: Vehicle): Boolean = platformOf(v) == VehiclePlatform.GEN5W
+    fun isGen5WEffective(v: Vehicle): Boolean = isGen5WEffective(v, headUnitChoices)
+
+    /** [isGen5WEffective] for a caller holding the head-unit map from its own flow. */
+    fun isGen5WEffective(v: Vehicle, choices: Map<String, VehiclePlatform>): Boolean =
+        platformOf(v, choices) == VehiclePlatform.GEN5W
 
     /** On-device AI is usable: the device has Gemini Nano AND the user has it switched on. */
     val aiActive: Boolean get() = aiSupported && aiEnabled

@@ -80,7 +80,6 @@ internal suspend fun AppViewModel.perCarConfig(
     PerCarConfig(
         apply = {
             it.copy(
-                headUnitChoices = headUnits,
                 licensePlates = plates,
                 lastServiceMiles = lastSvc,
                 serviceIntervalMiles = svcInterval,
@@ -94,6 +93,7 @@ internal suspend fun AppViewModel.perCarConfig(
         climatePresets = climatePresets,
         powertrains = powertrains,
         sectionOrders = sectionOrders,
+        headUnits = headUnits,
         hotspotSections = hotspots,
         surround = SurroundUi(surroundViews, surroundRefused),
         textClearPhotos = textClear,
@@ -119,6 +119,7 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _headUnitChoices.value = cfg.headUnits
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections

@@ -131,7 +131,7 @@ fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
 
 /** The head unit a person says this car has, where its account cannot tell (Kia, Europe, Canada). */
 fun AppViewModel.setHeadUnit(v: Vehicle, value: com.bloo.bluelink.data.VehiclePlatform) {
-    _state.update { it.copy(headUnitChoices = it.headUnitChoices.withCar(v.vin, value)) }
+    _headUnitChoices.value = _headUnitChoices.value.withCar(v.vin, value)
     persist { setHeadUnit(v.vin, value) }
 }
 

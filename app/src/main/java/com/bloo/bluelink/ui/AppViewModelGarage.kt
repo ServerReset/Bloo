@@ -53,6 +53,8 @@ internal class PerCarConfig(
     val textClearPhotos: Map<String, Boolean>,
     /** Surround access/refusal, same arrangement again. */
     val surround: SurroundUi,
+    /** Head-unit override per VIN, same arrangement again. */
+    val headUnits: Map<String, com.bloo.bluelink.data.VehiclePlatform>,
 )
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
@@ -103,6 +105,7 @@ private suspend fun AppViewModel.publishCachedGarage() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _headUnitChoices.value = cfg.headUnits
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
@@ -210,6 +213,7 @@ suspend fun AppViewModel.loadGarageInner() {
     _climatePresets.value = cfg.climatePresets
     _powertrains.value = cfg.powertrains
     _sectionOrders.value = cfg.sectionOrders
+    _headUnitChoices.value = cfg.headUnits
     _textClearPhotos.value = cfg.textClearPhotos
     _shortcutSet.value = cfg.shortcutSet
     _hotspotSections.value = cfg.hotspotSections
