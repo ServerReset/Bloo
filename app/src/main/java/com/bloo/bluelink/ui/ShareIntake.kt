@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodyMediumText
+
 import com.bloo.bluelink.data.readUriText
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility

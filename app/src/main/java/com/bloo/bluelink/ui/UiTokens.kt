@@ -32,9 +32,6 @@ internal val UpdateAvailableAmber = Color(com.bloo.bluelink.data.BlooColors.warn
  * The ambient content colour, muted: secondary text on any surface (tinted pebbles, glass, the map
  * pill).
  */
-@Composable
-internal fun mutedContentColor(): Color =
-    LocalContentColor.current.copy(alpha = MutedContentAlpha)
 
 /**
  * Text and icons drawn on the hero card, which is always the OPPOSITE tone of the theme (a dark card in

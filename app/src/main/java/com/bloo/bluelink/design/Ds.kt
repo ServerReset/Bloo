@@ -1,5 +1,12 @@
 package com.bloo.bluelink.design
 
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.MutedText
+import com.bloo.uicommon.RevealMutedText
+import com.bloo.uicommon.BodyMediumText
+import com.bloo.uicommon.TitleSmallText
+import com.bloo.uicommon.mutedContentColor
+
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,20 +22,14 @@ import com.bloo.bluelink.ui.AppViewModel
 import com.bloo.bluelink.ui.Pebble
 import com.bloo.bluelink.ui.PebbleHeaderAction
 import com.bloo.bluelink.ui.UiState
-import com.bloo.bluelink.ui.BodyMediumText
-import com.bloo.bluelink.ui.BodySmallText
-import com.bloo.bluelink.ui.RevealMutedText
-import com.bloo.bluelink.ui.MutedText
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.bluelink.ui.SettingsGroup
-import com.bloo.bluelink.ui.TitleSmallText
 import com.bloo.uicommon.secondaryTextColor
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.ToggleRow
-import com.bloo.bluelink.ui.mutedContentColor
 import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.PrimaryTextStyle

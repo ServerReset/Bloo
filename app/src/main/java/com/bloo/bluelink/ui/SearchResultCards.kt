@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.MutedText
+import com.bloo.uicommon.TitleSmallText
+
 import com.bloo.uicommon.EnterOnce
 import com.bloo.uicommon.ExpandVisibility
 

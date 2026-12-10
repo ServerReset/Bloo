@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.secondaryTextStyle
 import androidx.compose.foundation.clickable
@@ -49,44 +51,9 @@ internal fun <T : Any> PebbleStatusGate(status: T?, refreshing: Boolean, content
     }
 }
 
-/** The app's ONE muted secondary text: [secondaryTextStyle] (bodyMedium, semi-bold, with a soft halo) in the muted colour. */
-@Composable
-internal fun BodySmallText(text: String, modifier: Modifier = Modifier, color: Color = secondaryTextColor()) {
-    RevealText(text, style = SecondaryTextStyle(), modifier = modifier.cascadeItem(), color = color)
-}
-
-/** Secondary text in the muted on-surface-variant tone: the caption under a heading, a hint, a "nothing here" line. */
-@Composable
-internal fun MutedText(text: String, modifier: Modifier = Modifier) {
-    BodySmallText(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/** [MutedText] that reveals as it appears (the pebbles' captions and hints). */
-@Composable
-internal fun RevealMutedText(text: String, modifier: Modifier = Modifier, color: Color = mutedContentColor()) {
-    RevealText(text, modifier, style = SecondaryTextStyle(), color = color)
-}
-
 /** The SECONDARY role as text: what a line is about. Same as [BodySmallText]. */
 @Composable
-internal fun SecondaryText(text: String, modifier: Modifier = Modifier) = BodySmallText(text, modifier)
-
-/** The PRIMARY role as a line, in the full text colour. */
-@Composable
-internal fun BodyMediumText(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
-    RevealText(text, style = PrimaryTextStyle(), modifier = modifier, color = color)
-}
-
-/** The PRIMARY role as a heading line: bold, for a section or card title. */
-@Composable
-internal fun TitleSmallText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface,
-    fontWeight: FontWeight = FontWeight.Bold,
-) {
-    RevealText(text, style = PrimaryTextStyle(), modifier = modifier, color = color, fontWeight = fontWeight)
-}
+internal fun SecondaryText(text: String, modifier: Modifier = Modifier) = com.bloo.uicommon.BodySmallText(text, modifier)
 
 /**
  * An [IconBadge] leading a title + optional muted subtitle, text column filling the row. [trailing]

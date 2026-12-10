@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.mutedContentColor
+
 import com.bloo.uicommon.AnimatedSwap
 
 /** The pebble header row, split out of PebbleShell.kt. */

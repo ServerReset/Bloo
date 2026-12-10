@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.uicommon.StatusRow
 
 import com.bloo.uicommon.SegmentOption

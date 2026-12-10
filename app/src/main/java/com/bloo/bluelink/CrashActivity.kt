@@ -1,5 +1,7 @@
 package com.bloo.bluelink
 
+import com.bloo.uicommon.MutedText
+
 import com.bloo.uicommon.copyText
 
 import com.bloo.bluelink.data.hasPermission
@@ -62,7 +64,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.bloo.uicommon.GapSection
 import com.bloo.bluelink.data.AppLog
-import com.bloo.bluelink.ui.MutedText
 import com.bloo.bluelink.ui.PlayStoreLinks
 import com.bloo.bluelink.update.UpdateCleanup
 import com.bloo.bluelink.update.UpdateMessages

@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.RevealMutedText
+
 import com.bloo.uicommon.PopVisible
 
 import com.bloo.uicommon.ActionButtons

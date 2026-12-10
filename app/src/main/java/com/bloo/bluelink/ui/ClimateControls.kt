@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.mutedContentColor
+
 import com.bloo.uicommon.ExpandVisibility
 
 import com.bloo.uicommon.SectionLabel

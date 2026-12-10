@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import androidx.compose.material.icons.filled.Close
 import android.content.Context
 import android.webkit.WebView

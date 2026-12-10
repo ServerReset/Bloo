@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.RevealMutedText
+import com.bloo.uicommon.mutedContentColor
+
 import com.bloo.uicommon.AnimatedSwap
 
 import com.bloo.uicommon.PebbleCloseDamping

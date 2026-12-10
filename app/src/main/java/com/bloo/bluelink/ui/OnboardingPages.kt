@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.MutedText
+
 import com.bloo.uicommon.ToggleRow
 
 import com.bloo.uicommon.ExpandChevronIcon

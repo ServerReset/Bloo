@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodyMediumText
+
 import com.bloo.bluelink.design.DsButton
 import com.bloo.bluelink.design.DsText
 import com.bloo.bluelink.design.DsTextRole

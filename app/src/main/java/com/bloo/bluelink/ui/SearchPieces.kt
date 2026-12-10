@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.MutedText
+
 import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.StackedRow
 
