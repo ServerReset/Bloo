@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -117,10 +120,10 @@ internal fun ClimatePanels(
 @Composable
 internal fun ClimateWhileRunning(status: VehicleStatus?, fahrenheit: Boolean) {
     if (status == null) {
-        RevealMutedText("Climate can't be started while the car is running.")
+        DsText("Climate can't be started while the car is running.", role = DsTextRole.Muted)
         return
     }
-    RevealMutedText("On at the car. Read-only while the car is running.")
+    DsText("On at the car. Read-only while the car is running.", role = DsTextRole.Muted)
     status.airTemp?.let { t ->
         t.value?.let { StatusRow("Set to", degLabel(it, fahrenheit, t.unit)) }
     }
@@ -157,7 +160,7 @@ internal fun SmartClimateSection(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(CarLabels.SMART_CLIMATE)
             androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            if (ambientF != null) RevealMutedText("${degLabel(ambientF.toString(), fahrenheit)} outside")
+            if (ambientF != null) DsText("${degLabel(ambientF.toString(), fahrenheit)} outside", role = DsTextRole.Muted)
         }
         if (plan == null || ambientF == null) {
             // Not the section's name again (the heading says it). The button reads the weather and starts.
@@ -200,7 +203,7 @@ internal fun SmartClimateSection(
             )
             if (reasons != null) MorphTextButton(if (showWhy) "Hide why" else "Why?", onClick = { showWhy = !showWhy })
         }
-        if (reasons != null) ExpandVisibility(showWhy) { RevealMutedText(reasons) }
+        if (reasons != null) ExpandVisibility(showWhy) { DsText(reasons, role = DsTextRole.Muted) }
     }
 }
 
@@ -245,7 +248,7 @@ internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         setTo?.let {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RevealText("Set to", style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                DsText("Set to", role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 AnimatedValue(
                     it,
                     style = MaterialTheme.typography.headlineSmall.copy(
@@ -257,7 +260,7 @@ internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?
             }
         }
         highlights.forEach { (label, value) -> ClimateHighlight(label, value) }
-        if (highlights.isEmpty()) RevealMutedText("Nothing else is on.")
+        if (highlights.isEmpty()) DsText("Nothing else is on.", role = DsTextRole.Muted)
     }
 }
 
