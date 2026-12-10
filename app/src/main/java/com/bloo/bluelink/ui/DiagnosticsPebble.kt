@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.StatusRow
+
 /** Diagnostics pebble: DiagRow, DiagnosticsPebble, warn/yesNo/onOff. */
 
 import com.bloo.uicommon.GapRow

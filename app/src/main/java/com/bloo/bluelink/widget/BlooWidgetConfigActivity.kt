@@ -1,5 +1,9 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.SettingsCaption
+
+import com.bloo.uicommon.ToggleRow
+
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.AppIcons
@@ -60,10 +64,8 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.bloo.uicommon.ActionRow
 import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.bluelink.ui.ScreenGutter
-import com.bloo.bluelink.ui.SettingsCaption
 import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.ui.SettingsSegmentedRow
-import com.bloo.bluelink.ui.ToggleRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow

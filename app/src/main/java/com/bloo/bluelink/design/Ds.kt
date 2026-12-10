@@ -21,11 +21,11 @@ import com.bloo.bluelink.ui.RevealMutedText
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.ui.TitleSmallText
-import com.bloo.bluelink.ui.ToggleRow
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
+import com.bloo.uicommon.ToggleRow
 import com.bloo.bluelink.ui.mutedContentColor
 import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.SecondaryTextStyle

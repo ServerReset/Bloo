@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.StatusRow
+
 import com.bloo.bluelink.data.hasPermission
 import android.Manifest
 import android.content.pm.PackageManager

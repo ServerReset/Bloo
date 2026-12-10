@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.StatusRow
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonIcon

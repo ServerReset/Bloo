@@ -1,12 +1,8 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.MutedContentAlpha
 
-import com.bloo.uicommon.LocalForceExpanded
 
-import com.bloo.uicommon.MorphToggleTrack
 
-import com.bloo.uicommon.cascadeItem
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.width
@@ -36,16 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.GroupHeading
-import com.bloo.uicommon.LabelValueRow
-import com.bloo.uicommon.GapHairline
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.SettingRow
-import com.bloo.uicommon.secondaryTextColor
-import com.bloo.uicommon.secondaryTextStyle
 
 // --- Settings -------------------------------------------------------------
 // (The settings screen lives in SettingsScreen.kt's family.)
@@ -58,7 +44,7 @@ import com.bloo.uicommon.secondaryTextStyle
  * stays distinguishable -- on one line, so a long label clips instead of wrapping per character.
  */
 @Composable
-internal fun RowLabel(label: String, modifier: Modifier = Modifier) {
+fun RowLabel(label: String, modifier: Modifier = Modifier) {
     RevealText(
         label,
         modifier = modifier,
@@ -70,7 +56,7 @@ internal fun RowLabel(label: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun StatusRow(label: String, value: String, valueMono: Boolean = false) {
+fun StatusRow(label: String, value: String, valueMono: Boolean = false) {
     // The shared label-and-value row (:uicommon's LabelValueRow); the app only chooses the label's muted tone.
     LabelValueRow(
         label = label, value = value,
@@ -81,7 +67,7 @@ internal fun StatusRow(label: String, value: String, valueMono: Boolean = false)
 
 /** A fact whose value is long (an address): the label above it and the value below, full width, instead of a squeezed half row. */
 @Composable
-internal fun StackedRow(label: String, value: String) {
+fun StackedRow(label: String, value: String) {
     Column(Modifier.fillMaxWidth()) {
         RowLabel(label)
         RevealText(
@@ -95,7 +81,7 @@ internal fun StackedRow(label: String, value: String) {
 
 /** A small bold group heading used inside the Car-info pebble. */
 @Composable
-internal fun SectionLabel(text: String) {
+fun SectionLabel(text: String) {
     // The shared sub-heading (:uicommon's GroupHeading): a heading to screen readers, muted a little under its section's title.
     GroupHeading(text, modifier = Modifier.padding(top = 2.dp), color = LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Heading))
 }
@@ -138,7 +124,7 @@ fun ToggleRow(
  * padding: it belongs to the control it explains.
  */
 @Composable
-internal fun SettingsCaption(
+fun SettingsCaption(
     text: String,
     modifier: Modifier = Modifier,
     /**
@@ -198,7 +184,7 @@ private fun Modifier.hapticToggleable(checked: Boolean, enabled: Boolean, onChan
  * semantics as [ToggleRow].
  */
 @Composable
-internal fun InlineToggle(checked: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
+fun InlineToggle(checked: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
     Box(modifier.hapticToggleable(checked, enabled = true, onChange = onChange)) {
         MorphToggleTrack(checked)
     }
