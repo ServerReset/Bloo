@@ -303,81 +303,8 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
     // Registered pebbles first; the legacy branches below cover the rest while they move over.
     PebbleRegistry.ensureDefaults()
     if (PebbleRegistry.content(section, PebbleContext(v, state, vm, modifier, status))) return
-    when (section) {
-        "summary" -> {
-            val heroState = stateSlice(state, v) { s ->
-                listOf(
-                    s.statuses[v.vin],
-                    s.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
-                )
-            }
-            HeroHeader(
-                v, status, vm.imageUrls.collectAsStateWithLifecycle().value[v.vin], heroState.hasBattery(v, powerNow), heroState.hasFuel(v, powerNow), vm,
-                modifier = modifier,
-                drivingLabel = heroState.drivingLabel(v), metric = metric,
-                textClear = vm.textClearPhotos.collectAsStateWithLifecycle().value[v.vin],
-                photoExpanded = heroState.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
-            )
-        }
-        "controls" -> {
-            val controlsState = stateSlice(state, v) { s ->
-                // The history too: ControlsPebble draws it, and a slice only sees what its key lists.
-                listOf(s.statuses[v.vin])
-            }
-            ControlsPebble(v, controlsState, vm, modifier)
-        }
-        "climate" -> {
-            val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
-            val seats = seatMap[v.vin] ?: com.bloo.bluelink.data.SeatConfig()
-            val climateState = stateSlice(state, v) { s ->
-                listOf(
-                    s.statuses[v.vin],
-                    s.isPebbleExpanded(v.vin, "climate"),
-
-                )
-            }
-            ClimatePebble(v, status, seats, climateState, vm, modifier)
-        }
-        "charge" -> {
-            val hasBattery = state.value.hasBattery(v, powerNow)
-            if (hasBattery) {
-                val loadingNow by vm.loading.collectAsStateWithLifecycle()
-                val enabled = !loadingNow
-                val chargeState = stateSlice(state, v) { s ->
-                    listOf(
-                        s.statuses[v.vin],
-                        s.hasBattery(v), s.hasFuel(v), s.locations[v.vin],
-                        s.isPebbleExpanded(v.vin, "charge"),
-                    )
-                }
-                ChargePebble(v, status, enabled, chargeState, vm, modifier)
-            } else {
-                val fuelState = stateSlice(state, v) { s ->
-                    listOf(s.statuses[v.vin], s.isPebbleExpanded(v.vin, "charge"))
-                }
-                FuelPebble(v, status, fuelState, vm, modifier)
-            }
-        }
-        "location" -> {
-            val locationState = stateSlice(state, v) { s ->
-                listOf(s.isPebbleExpanded(v.vin, "location"))
-            }
-            // Its own flow now, like currentIndex: a GPS fix no longer re-emits the whole UiState.
-            val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()
-            LocationPebble(v, locationState, vm, modifier, deviceLocation = deviceLocation)
-        }
-        // Trip history rides on the EV trip-details endpoint, so EVs only.
-        "info" -> {
-            val infoState = stateSlice(state, v) { s ->
-                listOf(
-                    s.hasBattery(v),
-                    s.isPebbleExpanded(v.vin, "info"),
-                )
-            }
-            InfoPebble(v, status, infoState, vm, modifier)
-        }
-        else -> Spacer(Modifier.fillMaxWidth())
-    }
+    // Unknown section: the same empty spacer the legacy fallback drew.
+    Spacer(Modifier.fillMaxWidth())
 }
 
 
