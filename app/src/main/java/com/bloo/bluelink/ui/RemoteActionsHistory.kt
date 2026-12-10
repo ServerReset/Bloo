@@ -61,8 +61,8 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
         val failed = action.status == "Failed"
         Dot(statusColor(action.status), 6.dp)
         Spacer(Modifier.width(GapRow))
-        RevealText(
-            text = action.action, style = SecondaryTextStyle(),
+        DsText(
+            text = action.action, role = DsTextRole.Secondary,
             color = if (failed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             textDecoration = if (failed) TextDecoration.LineThrough else null,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
@@ -71,8 +71,8 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
         // is worth showing but never worth a row of its own here.
         if (action.details != null) {
             Spacer(Modifier.width(GapRow))
-            RevealText(
-                text = action.details, style = SecondaryTextStyle(),
+            DsText(
+                text = action.details, role = DsTextRole.Secondary,
                 color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -118,8 +118,8 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
         SectionDivider(alpha = 0.35f, modifier = Modifier.padding(bottom = GapRow))
         if (actions.isEmpty()) {
             // An empty state, not nothing: the press that reveals this has no chrome, so a blank looked like a dead gesture.
-            RevealText(
-                text = "No remote actions yet", style = SecondaryTextStyle(),
+            DsText(
+                text = "No remote actions yet", role = DsTextRole.Secondary,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = GapHairline),
             )
@@ -130,9 +130,9 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
         val use24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
         actions.take(max).forEach { RemoteActionItem(it, use24Hour) }
         if (actions.size > max) {
-            RevealText(
+            DsText(
                 text = "+${actions.size - max} more in the last $REMOTE_ACTION_HISTORY_DAYS days",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),
             )

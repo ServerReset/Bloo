@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.innerGlassPanel
 
 import com.bloo.uicommon.StandardShape
@@ -332,9 +336,9 @@ internal fun OnboardingPebbleDemo() {
                 trailing = { ExpandChevronIcon(open, rememberChevronSpin(open, "onboardingPreviewChevron"), tint = scheme.onSurfaceVariant) },
             )
             AnimatedVisibility(visible = open) {
-                RevealText(
+                DsText(
                     "Tap a pebble for details. Hold to reorder.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = scheme.onSurfaceVariant,
                 )
             }
