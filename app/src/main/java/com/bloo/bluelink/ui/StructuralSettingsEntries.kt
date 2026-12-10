@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButtonTone
+
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.StatusRow
@@ -138,7 +142,7 @@ private fun PebbleOrderControl(v: Vehicle, state: UiState, vm: AppViewModel) {
     val order = state.sectionsFor(v).filter { state.isSectionAvailable(v, it) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         RevealText(order.joinToString(" · ") { sectionLabel(it) }, style = SecondaryTextStyle())
-        MorphTextButton(
+        DsButton(
             "Reset to default order",
             enabled = state.sectionOrders[v.vin] != null && state.sectionOrders[v.vin] != DEFAULT_SECTIONS,
             onClick = { vm.setSectionOrder(v, DEFAULT_SECTIONS) },
@@ -153,10 +157,10 @@ private fun CollapsedPebblesControl(v: Vehicle, state: UiState, vm: AppViewModel
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         StatusRow("Open pebbles", "$open of ${sections.size}")
         ExpressiveButtonGroup(spacing = GapRow) {
-            MorphTextButton("Collapse all", onClick = {
+            DsButton("Collapse all", onClick = {
                 sections.filter { state.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             })
-            MorphTextButton("Expand all", onClick = {
+            DsButton("Expand all", onClick = {
                 sections.filter { !state.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             })
         }
@@ -179,7 +183,7 @@ private fun CarPhotoControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 internal fun CarPhotoButtons(hasPhoto: Boolean, onPick: () -> Unit, onClear: () -> Unit) {
     // A group, not a plain Row: the buttons share the row's width and press against each other.
     ExpressiveButtonGroup(spacing = GapRow) {
-        MorphTextButton(if (hasPhoto) "Change photo" else "Choose photo", onClick = onPick)
-        if (hasPhoto) MorphTextButton("Clear", onClick = onClear, emphasis = ButtonEmphasis.Deny)
+        DsButton(if (hasPhoto) "Change photo" else "Choose photo", onClick = onPick)
+        if (hasPhoto) DsButton("Clear", onClick = onClear, tone = DsButtonTone.Deny)
     }
 }
