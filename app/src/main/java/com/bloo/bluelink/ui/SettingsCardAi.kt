@@ -6,6 +6,12 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.bloo.bluelink.design.DsCard
+import com.bloo.bluelink.design.DsGap
+import com.bloo.bluelink.design.DsGroup
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+import com.bloo.bluelink.design.DsToggle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.aiEnabled
 import com.bloo.bluelink.data.setAiEnabled
@@ -39,13 +45,13 @@ internal fun AiCardContent(state: UiState, vm: AppViewModel) {
 @Composable
 internal fun AppShortcutsCardContent(state: UiState, vm: AppViewModel) {
     val shortcutsNow by vm.shortcutSet.collectAsStateWithLifecycle()
-    SettingsCard("App shortcuts", AppIcons.Bolt, vm) {
-        Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            BodySmallText("Quick actions on the launcher icon. Pick what each car offers.")
+    DsCard("App shortcuts", AppIcons.Bolt, vm) {
+        Column(verticalArrangement = Arrangement.spacedBy(DsGap)) {
+            DsText("Quick actions on the launcher icon. Pick what each car offers.", role = DsTextRole.Caption)
             state.vehicles.forEach { v ->
-                SettingsGroup(v.name) {
+                DsGroup(v.name) {
                     Shortcuts.ACTIONS.forEach { cmd ->
-                        ToggleRow(
+                        DsToggle(
                             Shortcuts.actionLabel(cmd),
                             shortcutsNow.isShortcutEnabled(v.vin, cmd),
                         ) { vm.setShortcutEnabled(v.vin, cmd, it) }
