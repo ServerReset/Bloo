@@ -76,7 +76,7 @@ internal fun WeatherPlaceControls(appearance: SettingsStore.Appearance, vm: AppV
         BlooTextField(
             value = query,
             onValueChange = { query = it },
-            label = { RevealText("City or place") },
+            label = { DsText("City or place") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

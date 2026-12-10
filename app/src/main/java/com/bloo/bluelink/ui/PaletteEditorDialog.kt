@@ -74,7 +74,7 @@ internal fun PaletteEditorDialog(
                 BlooTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { RevealText("Name") },
+                    label = { DsText("Name") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )

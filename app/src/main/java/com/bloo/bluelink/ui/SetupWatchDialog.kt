@@ -330,7 +330,7 @@ private fun SetupField(
     BlooTextField(
         value = value,
         onValueChange = onChange,
-        label = { RevealText(label) },
+        label = { DsText(label) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         modifier = modifier.fillMaxWidth(),

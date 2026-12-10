@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.LabeledField
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +35,7 @@ internal fun KiaOtpDialog(otp: KiaOtpUi, loading: Boolean, vm: AppViewModel) {
         title = if (otp.sentTo == null) "Verify it's you" else "Enter your code",
         text = {
             if (otp.sentTo == null) {
-                RevealText("Kia needs a one-time code. Where should it go?")
+                DsText("Kia needs a one-time code. Where should it go?")
                 if (otp.challenge.hasEmail) {
                     MorphTextButton(
                         text = "Email" + (otp.challenge.email?.let { " · $it" } ?: ""),
@@ -51,7 +53,7 @@ internal fun KiaOtpDialog(otp: KiaOtpUi, loading: Boolean, vm: AppViewModel) {
                     )
                 }
             } else {
-                RevealText(
+                DsText(
                     if (otp.sentTo == "SMS") "We texted you a one-time code."
                     else "We emailed you a one-time code.",
                 )
@@ -78,7 +80,7 @@ internal fun CanadaOtpDialog(otp: CanadaOtpUi, loading: Boolean, vm: AppViewMode
         icon = AppIcons.Lock,
         title = "Enter your code",
         text = {
-            RevealText(
+            DsText(
                 "We emailed a one-time code" +
                     (otp.challenge.email?.let { " to $it" } ?: "") + " to verify this sign-in.",
             )

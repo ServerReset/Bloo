@@ -53,7 +53,7 @@ import com.bloo.uicommon.RevealText
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle }
+enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain }
 
 @Composable
 fun DsText(
@@ -70,6 +70,11 @@ fun DsText(
     // Deliberately the app's own style objects, not Material styles: the vocabulary must
     // reproduce today's look, including its muted ink, text halo and row cascade.
     if (role == DsTextRole.Subtle) { MutedText(text, modifier); return }
+    if (role == DsTextRole.Plain) {
+        // A bare RevealText: no style of its own, so it inherits the local one.
+        RevealText(text, modifier, color = color, fontWeight = weight, maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration, overflow = overflow)
+        return
+    }
     val style = when (role) {
         DsTextRole.Title, DsTextRole.Heading, DsTextRole.Body -> PrimaryTextStyle()
         DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsButton
 
 import com.bloo.uicommon.MilesField
@@ -96,7 +98,7 @@ internal fun buildSettingsSearchEntries(
             BlooTextField(
                 value = plate,
                 onValueChange = { vm.setLicensePlate(v.vin, it) },
-                label = { RevealText("Licence plate") },
+                label = { DsText("Licence plate") },
                 singleLine = true, shape = FieldShape, modifier = Modifier.fillMaxWidth(),
             )
         }

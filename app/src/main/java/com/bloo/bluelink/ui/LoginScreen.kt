@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.BlooTextField
 import com.bloo.uicommon.PinField
 import com.bloo.uicommon.RevealToggle
@@ -294,7 +296,7 @@ internal fun LoginScreen(
                             BlooTextField(
                                 value = email,
                                 onValueChange = { email = it },
-                                label = { RevealText(emailLabel) },
+                                label = { DsText(emailLabel) },
                                 singleLine = true,
                                 leadingIcon = { com.bloo.uicommon.BlooIcon(Icons.Filled.MailOutline, size = com.bloo.uicommon.IconSize.Row) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -306,7 +308,7 @@ internal fun LoginScreen(
                             BlooTextField(
                                 value = password,
                                 onValueChange = { password = it },
-                                label = { RevealText("Password") },
+                                label = { DsText("Password") },
                                 singleLine = true,
                                 leadingIcon = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Row) },
                                 trailingIcon = { RevealToggle(showPassword, "password") { showPassword = !showPassword } },

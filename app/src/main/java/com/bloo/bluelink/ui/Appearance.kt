@@ -221,11 +221,11 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
         BlooTextField(
             value = hexInput,
             onValueChange = { hexInput = it; hexError = false },
-            label = { RevealText("Hex colour") },
+            label = { DsText("Hex colour") },
             singleLine = true,
             // FieldShape, like every other text field (including the dialog's "Name" field just below).
             isError = hexError,
-            supportingText = if (hexError) { { RevealText("Not a valid colour") } } else null,
+            supportingText = if (hexError) { { DsText("Not a valid colour") } } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commitHex() }),
             modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) commitHex() },

@@ -238,8 +238,8 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                 BlooTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { RevealText("Device name") },
-                    placeholder = { RevealText(Build.MODEL ?: "This device") },
+                    label = { DsText("Device name") },
+                    placeholder = { DsText(Build.MODEL ?: "This device") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),

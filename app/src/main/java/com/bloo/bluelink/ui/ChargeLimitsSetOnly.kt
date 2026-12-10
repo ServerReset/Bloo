@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -27,7 +29,7 @@ internal fun ChargeLimitsSetOnlyDialog(vm: AppViewModel, v: Vehicle, onDismiss: 
         icon = AppIcons.Bolt,
         title = "Charge limits",
         text = {
-            RevealText("The car's current limits are not shown for Canadian cars. Set the ones you want.")
+            DsText("The car's current limits are not shown for Canadian cars. Set the ones you want.")
             LimitStepper("DC fast charge", dc) { dc = it }
             LimitStepper("AC (home or work)", ac) { ac = it }
         },

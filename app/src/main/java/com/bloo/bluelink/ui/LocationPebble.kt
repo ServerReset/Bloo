@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.PopVisible
@@ -179,7 +181,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     ) {
         val glance = LocalForceExpanded.current
         ExpandVisibility(location == null, from = Alignment.Bottom) {
-            RevealText("Tap Locate to query the car's current position.")
+            DsText("Tap Locate to query the car's current position.")
         }
         // Mirror of the "not located yet" AnimatedVisibility above (same pebble, same boolean flip).
         ExpandVisibility(location != null, from = Alignment.Bottom) {

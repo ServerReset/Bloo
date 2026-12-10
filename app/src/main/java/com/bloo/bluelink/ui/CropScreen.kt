@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsButton
 
 import com.bloo.uicommon.StandardShape
@@ -126,7 +128,7 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                             drawIntoCanvas { it.nativeCanvas.drawBitmap(image, m, null) }
                         }
                     }
-                    failed -> RevealText("Couldn't load that image", color = Color.White)
+                    failed -> DsText("Couldn't load that image", color = Color.White)
                     else -> LoadingIndicator()
                 }
             }

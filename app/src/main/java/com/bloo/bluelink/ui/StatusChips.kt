@@ -83,7 +83,7 @@ internal fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVe
  */
 @Composable
 internal fun StatusChip(text: String, tint: Color, modifier: Modifier = Modifier, icon: ImageVector? = null) {
-    StatusChip(tint = tint, modifier = modifier, icon = icon) { RevealText(text) }
+    StatusChip(tint = tint, modifier = modifier, icon = icon) { DsText(text) }
 }
 
 /**

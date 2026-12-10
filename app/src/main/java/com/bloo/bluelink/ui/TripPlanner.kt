@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.bluelink.data.brand
@@ -95,7 +97,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
         BlooTextField(
             value = query,
             onValueChange = { query = it },
-            label = { com.bloo.uicommon.RevealText("Destination") },
+            label = { DsText("Destination") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { search() }),

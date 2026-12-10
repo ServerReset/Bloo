@@ -345,9 +345,9 @@ internal fun SecretRow(label: String, value: String) {
     ) {
         RowLabel(label, Modifier.weight(1f))
         Spacer(Modifier.width(GapGroup))
-        RevealText(
+        DsText(
             if (show) value else "•".repeat(value.length.coerceIn(4, 10)),
-            fontWeight = FontWeight.Medium,
+            weight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
