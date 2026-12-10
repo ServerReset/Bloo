@@ -38,24 +38,3 @@ internal fun tilePlace(lat: Double, lon: Double, zoom: Int, xTileF: Double, yTil
  * The map's chrome in window coordinates, measured by the layer, so markers' edge window follows the real top bar and
  * bottom buttons on any screen. Closed, the insets are zero.
  */
-internal class MapChromeInsets {
-    /** True while the map's top bar and bottom buttons are shown (open, and their own track has come in). */
-    var chromeOn by androidx.compose.runtime.mutableStateOf(false)
-    var mapBottom by androidx.compose.runtime.mutableFloatStateOf(0f)
-    var rowTop by androidx.compose.runtime.mutableFloatStateOf(0f)
-
-    /** The map's own layout coordinates: the bars are measured inside them, so the measurement is the map's own space, not the screen's. */
-    var mapCoords: androidx.compose.ui.layout.LayoutCoordinates? = null
-
-    /** The top bar's bottom edge, in pixels from the map's top, including its slide and the sheet's drag. */
-    var barBottomInMap by androidx.compose.runtime.mutableFloatStateOf(0f)
-
-    /** How far the top bar comes down into the map, in pixels from the map's top. */
-    fun topPx(): Float = if (chromeOn) barBottomInMap.coerceAtLeast(0f) else 0f
-
-    /** How far the bottom buttons come up into the map, in pixels from the map's bottom. */
-    fun bottomPx(): Float = if (chromeOn) (mapBottom - rowTop).coerceAtLeast(0f) else 0f
-}
-
-/** The map's [MapChromeInsets], provided by [CentralMap] around its map. Null where no map is drawn. */
-internal val LocalMapChrome = staticCompositionLocalOf<MapChromeInsets?> { null }
