@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
+
 
 import com.bloo.uicommon.BodySmallText
 

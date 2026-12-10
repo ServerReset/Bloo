@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.StandardShape
+
 import com.bloo.uicommon.lowPowerBounce
 import com.bloo.uicommon.segmentsOf
 import androidx.compose.animation.core.Spring

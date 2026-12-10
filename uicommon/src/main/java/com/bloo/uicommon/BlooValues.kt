@@ -645,3 +645,9 @@ val LocalForceExpanded = androidx.compose.runtime.staticCompositionLocalOf { fal
 
 /** The alpha a secondary/muted line is drawn at (the app's BlooAlpha.SecondaryText). */
 const val MutedContentAlpha = BlooAlpha.SecondaryText
+
+/** The standard component corner (buttons, most cards). */
+val StandardShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooSize.CornerStandard)
+
+/** Anything inside a card: concentric with it. */
+val PanelShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooShape.InnerCorner)

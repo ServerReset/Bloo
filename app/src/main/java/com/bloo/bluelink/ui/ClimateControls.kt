@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.StandardShape
+
 import com.bloo.uicommon.LabeledField
 
 import com.bloo.uicommon.BodySmallText

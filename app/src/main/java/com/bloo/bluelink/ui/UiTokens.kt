@@ -97,9 +97,7 @@ internal val SplitSeam = com.bloo.uicommon.BlooSize.SplitSeam
 // Common corner radii; change a shape here, not per file.
 internal val TinyShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerTiny)    // Inline tap targets, swatches
 internal val SmallShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerSmall)   // Smaller components, chips
-internal val StandardShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerStandard) // Buttons, most cards
 internal val CardShape = RoundedCornerShape(PebbleCornerExpanded)   // An open card itself
-internal val PanelShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.InnerCorner) // Anything inside a card: concentric with it
 internal val ExtraLargeShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerDialog) // Modal dialogs
 
 // ---- Icons ----------------------------------------------------------------------

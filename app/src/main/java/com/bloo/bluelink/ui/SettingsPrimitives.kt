@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.StandardShape
+import com.bloo.uicommon.PanelShape
+
 import com.bloo.uicommon.rememberChevronSpin
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.GroupHeading
