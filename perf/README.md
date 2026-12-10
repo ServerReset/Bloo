@@ -64,4 +64,21 @@ The budget on this phone is 8.3 ms per frame, so a third of the scrolled frames 
 dominant costs are the draw phase and the delay before the frame starts (the main thread was
 busy), not layout. This is the baseline any further render work should be compared against.
 
+### Effect attribution (attempted)
+
+The debug fixtures can switch effects off live, so the same scroll was run with
+blur/shadows/all-effects off. Results were noisy -- repeat passes sometimes captured no
+frames at all on the phone -- but the ones that landed:
+
+| mode | draw | p50 | frames |
+|---|---|---|---|
+| all effects on | 9.6 ms | 29 ms | 19 |
+| blur off | 9.1 ms | 25 ms | 23 |
+| all effects off | 0.9-8.7 ms (two runs disagreed) | 25 ms | 21 |
+
+Blur is only ~0.5 ms of the draw phase. The all-off runs disagreeing means the capture
+method (5 s windows around scripted swipes) is not reliable enough to attribute the rest;
+a per-frame method (`dumpsys gfxinfo framestats` right after a controlled scroll) would be.
+What the numbers do support: the draw phase, not layout (0.1 ms), is where the time goes.
+
 The build time above is real regardless of device.
