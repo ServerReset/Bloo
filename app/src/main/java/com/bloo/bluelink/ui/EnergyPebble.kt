@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 /** Charge/fuel pebbles: ChargePebble, FuelPebble, chargerLabel, fmtMinutes, degLabel. */
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,7 +88,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
             activeContent = denyTone().content,
         ),
     ) {
-        if (running) RevealMutedText("Unavailable while the car is running.")
+        if (running) DsText("Unavailable while the car is running.", role = DsTextRole.Muted)
         // Limits are editable via the AC/DC pills; ChargeFuelBar renders only when forced open for a brand that cannot report
         // limits (Canada), which otherwise has nothing to show.
         if (LocalForceExpanded.current && !v.brand.capabilities.chargeLimits) {
@@ -144,7 +147,7 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
         PebbleStatusGate(status, refreshing) { status ->
             fuelPct?.let { StatusRow("Fuel level", "$it%") }
             range?.let { StatusRow("Range (distance to empty)", formatDistance(it, metric)) }
-            if (fuelPct == null && range == null) SecondaryText("No fuel data reported.")
+            if (fuelPct == null && range == null) DsText("No fuel data reported.", role = DsTextRole.Caption)
         }
     }
 }
