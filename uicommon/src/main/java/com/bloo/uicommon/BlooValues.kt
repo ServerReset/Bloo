@@ -120,6 +120,9 @@ object BlooShadow {
 /** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
 
 object BlooGlass {
+    /** The tint the status-bar strip lays over the page. */
+    const val StatusStripTint = 0.18f
+
     // The moving sheen on a liquid rim (GlassChrome): peaks, half-widths, slant and reach.
     const val SheenGlowPeak = 0.40f
     const val SheenCorePeak = 0.85f

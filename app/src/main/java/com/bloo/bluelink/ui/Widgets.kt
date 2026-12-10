@@ -64,7 +64,7 @@ internal var inMultiWindowMode by mutableStateOf(false)
  * thin band the system icons have to read against, and the backdrop under it (the aurora's own top,
  * which is its faintest part) is dark: at the shared glass weight the band simply read as black.
  */
-private const val StatusStripTintAlpha = 0.18f
+private const val StatusStripTintAlpha = com.bloo.uicommon.BlooGlass.StatusStripTint
 
 /**
  * Whether the status strip may be drawn: only when the app owns the window's top edge (not in
