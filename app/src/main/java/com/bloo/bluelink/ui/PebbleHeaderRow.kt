@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNumber
 import com.bloo.uicommon.mutedContentColor
 
 import com.bloo.uicommon.AnimatedSwap
@@ -137,10 +138,10 @@ internal fun PebbleHeaderRow(
                 titleTrailing = titleTrailing, titleTrailingAtEnd = titleTrailingAtEnd,
             )
             if (summary != null) {
-                AnimatedSwap(summary, label = "pebbleSummary") { s -> RollingNumber(
+                AnimatedSwap(summary, label = "pebbleSummary") { s -> DsNumber(
                     s,
                     style = SecondaryTextStyle(),
-                    fontWeight = FontWeight.Medium,
+                    weight = FontWeight.Medium,
                     color = mutedContentColor(),
                     maxLines = if (density.fontScale >= 1.3f) 2 else 1,
                 ) }

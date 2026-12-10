@@ -193,3 +193,14 @@ internal fun DsPebble(
         content = content,
     )
 }
+
+/** The standard rolling number. */
+@Composable
+fun DsNumber(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium,
+    weight: FontWeight = FontWeight.Normal,
+    color: Color = Color.Unspecified,
+    maxLines: Int = 1,
+) = com.bloo.bluelink.ui.RollingNumber(text, style, weight, modifier, color, maxLines)

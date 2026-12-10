@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsNumber
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -132,10 +133,10 @@ internal fun SyncDeviceRow(
                 val status = listOfNotNull(seen, device.appVersion.takeIf { it.isNotBlank() }?.let { "v$it" }).joinToString(" · ")
                 Column {
                     model?.let { DsText(it, role = DsTextRole.Secondary, color = scheme.onSurfaceVariant) }
-                    RollingNumber(
+                    DsNumber(
                         status,
                         style = SecondaryTextStyle(),
-                        fontWeight = FontWeight.Medium,
+                        weight = FontWeight.Medium,
                         maxLines = 2,
                         color = if (health == DeviceHealth.STALE) scheme.error else scheme.onSurfaceVariant,
                     )
