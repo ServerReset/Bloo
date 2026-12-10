@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -147,19 +149,19 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                             style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
                             fontWeight = FontWeight.SemiBold,
                         )
-                        RevealText(
+                        DsText(
                             body,
-                            style = SecondaryTextStyle(),
+                            role = com.bloo.bluelink.design.DsTextRole.Secondary,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                     }
                     // The body says "pull down to try again"; this makes the retry a visible control too.
                     if (loadFailed) {
-                        MorphTextButton(
-                            text = "Try again",
+                        com.bloo.bluelink.design.DsButton(
+                            "Try again",
                             onClick = { vm.loadGarage() },
-                            emphasis = ButtonEmphasis.Confirm,
+                            tone = com.bloo.bluelink.design.DsButtonTone.Confirm,
                         )
                     }
                 }
