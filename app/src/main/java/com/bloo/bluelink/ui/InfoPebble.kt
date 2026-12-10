@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsPebble
 import com.bloo.uicommon.ActionButtons
 
 import com.bloo.uicommon.UiAction
@@ -93,7 +94,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     // A null summary is omitted, so the header shows no lock word until known rather than asserting a state.
     val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
-    Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
+    DsPebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
         PebbleStatusGate(status, refreshing) { status ->
             val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsPebble
 /** Trips/drive-history pebbles: TripsPebble and TripRow. */
 
 import androidx.compose.ui.graphics.TransformOrigin
@@ -66,7 +67,7 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
         trips.isEmpty() -> "No recent trips"
         else -> "${trips.size} recent"
     }
-    Pebble(v, "trips", "Trips", Icons.Filled.Route, state, vm, modifier, summary = summary) {
+    DsPebble(v, "trips", "Trips", Icons.Filled.Route, state, vm, modifier, summary = summary) {
         when {
             trips == null -> DsText(if (loading) "Fetching trip history…" else "No trip data yet.", role = DsTextRole.Caption)
             trips.isEmpty() -> DsText("No recent trips reported by this car.", role = DsTextRole.Caption)
