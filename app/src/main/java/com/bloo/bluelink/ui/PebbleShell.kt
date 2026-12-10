@@ -293,11 +293,19 @@ internal fun PebbleShell(
                         ),
                     ) {
                         // `transition` is this AnimatedVisibilityScope's, so the card cannot finish closing before its rows do.
+                        // Only once the open/close animation has settled: while it runs, the
+                        // AnimatedVisibility is already animating the height and a second spring
+                        // compounds with it (the Pixel measured 40 ms anim + 32 ms draw per frame).
+                        val bodySettled = remember(transition) {
+                            androidx.compose.runtime.derivedStateOf {
+                                transition.currentState == androidx.compose.animation.EnterExitState.Visible
+                            }
+                        }.value
                         StaggeredRevealColumn(
                             transition = transition,
                             // Also animates height changes WHILE expanded (an install step arriving, notes loading).
-                            modifier = Modifier.animateContentSize(
-                                lowPowerSoft(Spring.StiffnessMediumLow),
+                            modifier = Modifier.then(
+                                if (bodySettled) Modifier.animateContentSize(lowPowerSoft(Spring.StiffnessMediumLow)) else Modifier,
                             ).padding(start = GapSection, end = GapSection, bottom = GapSection, top = GapHairline),
                             verticalGap = contentGap,
                             content = content,
