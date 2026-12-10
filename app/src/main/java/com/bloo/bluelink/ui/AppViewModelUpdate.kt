@@ -36,7 +36,7 @@ fun AppViewModel.downloadUpdateInBackground() {
         postMessage("Use the browser link to update.")
         return
     }
-    if (_state.value.updateDownloading || _state.value.updateApkReady) return
+    if (_updateProgress.value.downloading || _updateProgress.value.apkReady) return
     // Starting a download means "keep this update": abort any pending dismiss so it cannot hide the finished APK.
     _updateDownloadProgress.value = 0f
     _updateProgress.update { it.copy(downloading = true, tileDismissed = false) }
@@ -64,9 +64,9 @@ fun AppViewModel.downloadUpdateInBackground() {
  * on any Shizuku failure) via the system installer.
  */
 fun AppViewModel.installDownloadedUpdate() {
-    if (!_state.value.updateApkReady) return
+    if (!_updateProgress.value.apkReady) return
     // Guard against re-entry while a seamless install runs, or two installer sessions commit the same APK.
-    if (_state.value.updateInstalling) return
+    if (_updateProgress.value.installing) return
     val dest = UpdateCleanup.stagedApkFile(getApplication())
     if (!dest.exists()) {
         _updateProgress.update { it.copy(apkReady = false) }
@@ -91,7 +91,7 @@ fun AppViewModel.installDownloadedUpdate() {
 
 /** Runs the Shizuku silent install off the main thread, falling back to the system installer on any failure. */
 private fun AppViewModel.seamlessInstall(dest: java.io.File) {
-    if (_state.value.updateInstalling) return
+    if (_updateProgress.value.installing) return
     val ctx = getApplication<Application>()
     // messageType is required: it defaults to error, and the snackbar's colour falls through to red for anything else.
     _updateProgress.update { it.copy(installing = true) }
@@ -127,7 +127,7 @@ private fun AppViewModel.fallbackInstall(dest: java.io.File) {
 fun AppViewModel.confirmInstallUpdate() {
     _state.update { it.copy(showInstallGuide = false) }
     val dest = UpdateCleanup.stagedApkFile(getApplication())
-    if (_state.value.updateApkReady && dest.exists()) fallbackInstall(dest)
+    if (_updateProgress.value.apkReady && dest.exists()) fallbackInstall(dest)
 }
 
 /** The install guide's dismiss (back or scrim tap): leave the APK staged so Install can be tapped again. */
@@ -144,5 +144,5 @@ fun AppViewModel.onShizukuPermissionResult(requestCode: Int, grantResult: Int) {
         return
     }
     val dest = UpdateCleanup.stagedApkFile(getApplication())
-    if (_state.value.updateApkReady && dest.exists()) seamlessInstall(dest)
+    if (_updateProgress.value.apkReady && dest.exists()) seamlessInstall(dest)
 }
