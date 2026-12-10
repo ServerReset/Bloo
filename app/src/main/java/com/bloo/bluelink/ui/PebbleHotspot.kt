@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalForceExpanded
+
 import com.bloo.uicommon.GentleDamping
 
 import androidx.compose.ui.draw.clip

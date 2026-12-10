@@ -234,7 +234,6 @@ internal val LocalAppearance = staticCompositionLocalOf { SettingsStore.Appearan
  * When true (pinned pebbles and full-screen/car-glance contexts), pebbles render permanently open
  * with no collapse chevron or drag handle.
  */
-internal val LocalForceExpanded = staticCompositionLocalOf { false }
 
 /**
  * The live pull-to-refresh distance (0..1+), published by [Refreshable] so the floating overlays in

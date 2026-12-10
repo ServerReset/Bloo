@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalForceExpanded
+
 import com.bloo.uicommon.LocalPowerPolicy
 import androidx.compose.foundation.gestures.scrollBy
 

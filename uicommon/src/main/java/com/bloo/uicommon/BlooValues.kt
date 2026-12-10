@@ -639,3 +639,9 @@ object BlooPalette {
     val WatchTertiary = androidx.compose.ui.graphics.Color(0xFFEFB8C8)
     val WatchSurfaceContainer = androidx.compose.ui.graphics.Color(0xFF1C1C22)
 }
+
+/** True where a pebble is rendered in an always-open context (the hot seat, a glance). */
+val LocalForceExpanded = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** The alpha a secondary/muted line is drawn at (the app's BlooAlpha.SecondaryText). */
+const val MutedContentAlpha = BlooAlpha.SecondaryText

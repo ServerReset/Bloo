@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalForceExpanded
+
 import com.bloo.bluelink.data.smartClimateMode
 import com.bloo.bluelink.data.smartComfort
 import com.bloo.bluelink.data.SeatConfig
