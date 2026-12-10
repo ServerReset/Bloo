@@ -1,5 +1,7 @@
 package com.bloo.bluelink.design
 
+import com.bloo.uicommon.SettingsGroup
+
 
 import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.MutedText
@@ -24,7 +26,6 @@ import com.bloo.bluelink.ui.Pebble
 import com.bloo.bluelink.ui.PebbleHeaderAction
 import com.bloo.bluelink.ui.UiState
 import com.bloo.bluelink.ui.SettingsCard
-import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.uicommon.secondaryTextColor
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis

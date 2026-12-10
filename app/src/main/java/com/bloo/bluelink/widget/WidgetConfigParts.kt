@@ -1,6 +1,7 @@
 package com.bloo.bluelink.widget
 
-import com.bloo.bluelink.ui.SettingsGroup
+import com.bloo.uicommon.SettingsGroup
+
 
 
 import com.bloo.uicommon.SettingsCaption

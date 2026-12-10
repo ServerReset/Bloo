@@ -1,10 +1,11 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.SettingsGroup
+
 
 import com.bloo.uicommon.SettingsCaption
 
 import com.bloo.uicommon.ToggleRow
-import com.bloo.bluelink.ui.SettingsGroup
 
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction

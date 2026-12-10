@@ -1,10 +1,11 @@
 package com.bloo.bluelink
 
+import com.bloo.uicommon.SettingsGroup
+
 
 import com.bloo.uicommon.MutedText
 
 import com.bloo.uicommon.copyText
-import com.bloo.bluelink.ui.SettingsGroup
 
 import com.bloo.bluelink.data.hasPermission
 import com.bloo.bluelink.ui.openExternalUrl

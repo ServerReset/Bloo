@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.tonePanel
+
 
 import com.bloo.uicommon.BodySmallText
 

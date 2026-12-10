@@ -1,18 +1,7 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.liquidRim
 
-import com.bloo.uicommon.StandardShape
-import com.bloo.uicommon.PanelShape
 
-import com.bloo.uicommon.rememberChevronSpin
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.GroupHeading
-import com.bloo.uicommon.ExpandChevronIcon
-import com.bloo.uicommon.expandEnterSized
-import com.bloo.uicommon.expandExitSized
-import com.bloo.uicommon.BodySmallText
-import com.bloo.uicommon.RevealText
 
 
 
@@ -37,11 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.hairlineColor
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.RevealToggle
-import com.bloo.uicommon.BlooTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
