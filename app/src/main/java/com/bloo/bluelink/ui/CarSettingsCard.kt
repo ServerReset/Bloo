@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsGroup
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsToggle
+
 import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.ToggleRow
 
@@ -90,7 +94,7 @@ internal fun CarSettingsCard(
         val advanced = settingsModeNow == "advanced"
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         // In setup order: looks, identity, capabilities, automation, and (advanced only) paperwork.
-        SettingsGroup("Photo") {
+        DsGroup("Photo") {
             val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
             val storedImage = imageUrlsNow[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
@@ -102,19 +106,19 @@ internal fun CarSettingsCard(
             HeroPhotoPreview(state, v, storedImage, LocalAppearance.current.metricDistance, status = statusesNow[v.vin], clearOfText = textClear)
             CarPhotoButtons(hasPhoto, onPick = onPickPhoto, onClear = { vm.setVehicleImage(v.vin, "") })
             CarPictureButton(v, storedImage, vm)
-            ToggleRow(
+            DsToggle(
                 "Floating photo",
                 textClear,
                 description = "Name and charge sit around the photo, not over it.",
             ) { vm.setTextClearPhoto(v, it) }
         }
 
-        SettingsGroup("Car") {
-            SecondaryText("Powertrain")
+        DsGroup("Car") {
+            DsText("Powertrain")
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
             // Always the person's to correct: Hyundai and Genesis US report a generation that can be wrong or missing, and Kia, Europe
             // and Canada report none (an older car, a 2023 EV6 say, has the earlier Gen5W unit).
-            SecondaryText("Head unit")
+            DsText("Head unit")
             BodySmallText(
                 if (v.platformOverridable) "Read from your car's account. Change it if that's wrong."
                 else "Your car's account doesn't report it. Pick yours.",
@@ -126,7 +130,7 @@ internal fun CarSettingsCard(
             )
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
             if (v.brand.capabilities.surroundView) {
-                SecondaryText("Surround view")
+                DsText("Surround view")
                 BodySmallText("Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.")
                 // Only when it matters: a quiet panel, not a paragraph every car carries.
                 if (state.isGen5WEffective(v, headUnitsNow)) {
@@ -140,17 +144,17 @@ internal fun CarSettingsCard(
             }
         }
 
-        SettingsGroup("Climate", description = "Which seats heat or cool.") {
+        DsGroup("Climate", description = "Which seats heat or cool.") {
             SeatPositions.forEach { pos ->
                 SeatConfigRow(pos.label, pos.heat(seats), pos.cool(seats),
                     { vm.setSeatFlag(v, pos.heatKey, it) }, { vm.setSeatFlag(v, pos.coolKey, it) })
             }
-            ToggleRow("Heated steering wheel", seats.steeringWheel) { vm.setSeatFlag(v, "sw", it) }
+            DsToggle("Heated steering wheel", seats.steeringWheel) { vm.setSeatFlag(v, "sw", it) }
             PopVisible(visible = advanced) {
                 Column {
                     SectionDivider()
                     Spacer(Modifier.height(GapRow))
-                    SecondaryText("Start runs")
+                    DsText("Start runs")
                     val carPresets by vm.climatePresets.collectAsStateWithLifecycle()
                     val carPresetsOfVin = carPresets[v.vin].orEmpty()
                     val startOptions = buildList {
@@ -163,7 +167,7 @@ internal fun CarSettingsCard(
                     // Side by side while every name fits, a list once they would not (#18): the picker decides.
                     ChoicePicker(options = startOptions, selectedKey = startKey, onSelect = pickStart)
                     // The climate card's smart panel: off leaves its presets and controls (all cars).
-                    ToggleRow("Smart climate panel", LocalAppearance.current.showSmartClimate) { vm.setShowSmartClimate(it) }
+                    DsToggle("Smart climate panel", LocalAppearance.current.showSmartClimate) { vm.setShowSmartClimate(it) }
                 }
             }
         }
@@ -171,7 +175,7 @@ internal fun CarSettingsCard(
         AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
 
         // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
-        SettingsGroup(if (advanced) "Service & identity" else "Service") {
+        DsGroup(if (advanced) "Service & identity" else "Service") {
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
                 MilesField(serviceNow.lastService[v.vin], "Last service (mi)", Modifier.weight(1f)) {
                     vm.setLastServiceMiles(v.vin, it)
