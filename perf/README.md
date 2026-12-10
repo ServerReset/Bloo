@@ -1,0 +1,56 @@
+# Measuring the rebuild
+
+Numbers captured on the `rebuild/modular` branch so later steps can be compared against
+something. All of them are from an emulator with a software GPU, so the GPU numbers are not
+phone numbers -- the app-side phases are the meaningful part.
+
+## How it was captured
+
+1. Build the debug APK on the build VM. Its `/tmp` has a stale quota, so point temp files at the
+   build tree:
+
+   ```sh
+   TMPDIR=$HOME/tmpbuild JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$HOME/tmpbuild" \
+     ./gradlew :app:assembleSideloadDebug \
+     -Dorg.gradle.jvmargs="-Xmx3g -XX:+UseParallelGC -Djava.io.tmpdir=$HOME/tmpbuild" \
+     -Pkotlin.daemon.jvmargs="-Xmx2g -Djava.io.tmpdir=$HOME/tmpbuild"
+   ```
+
+   Incremental build: **1m 11s** (79 tasks, 9 executed).
+
+2. Boot `Bloo17` (Android 37, x86_64) headless, install, launch, then turn on the sample garage
+   and advanced logging with the debug fixture broadcasts:
+
+   ```sh
+   adb install -r app/build/outputs/apk/sideload/debug/Bloo.apk
+   adb shell am broadcast -n com.bloo.bluelink.debug/com.bloo.bluelink.DebugFixturesReceiver --es cmd full
+   adb shell am broadcast -n com.bloo.bluelink.debug/com.bloo.bluelink.DebugFixturesReceiver --es cmd perfon
+   adb shell am force-stop com.bloo.bluelink.debug
+   adb shell am start -n com.bloo.bluelink.debug/com.bloo.bluelink.MainActivity
+   ```
+
+3. Scroll the pebble page, then read the app's own monitor:
+
+   ```sh
+   adb shell run-as com.bloo.bluelink.debug cat files/perf/bloo-perf.log | grep WINDOW
+   ```
+
+## Captured windows (Garage, after a vertical scroll)
+
+| frames | missed | p50 | p95 | layout | draw | anim | swap | gpu |
+|---|---|---|---|---|---|---|---|---|
+| 18 | 94% | 83 ms | 400 ms | 0.1 ms | 13 ms | 5.0 ms | 31 ms | 37 ms |
+| 28 | 92% | 52 ms | 133 ms | 0.1 ms | 12 ms | 4.6 ms | 18 ms | 26 ms |
+
+`UiState` emissions in the same windows: not reported -- after the state split the monolith
+changes rarely enough that whole windows have no `state.*` events.
+
+## Reading them
+
+- GPU + buffer swap dominate (26-37 ms), which is the emulator's software renderer.
+- The app's UI phases are small: layout is 0.1 ms, animation ~5 ms, draw 12-13 ms.
+- Main-thread answer latency: avg 27-35 ms, max 103-407 ms (the 407 was the ANR'd launcher
+  stealing the first window).
+
+A phone would need to be plugged in for numbers that say anything about draw efficiency.
+The build time above is real regardless of device.
