@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.MotionLong
 
 /** One place, so every surface that uses them moves the same way. */
 
@@ -21,7 +20,7 @@ private val enteredThisSession = mutableSetOf<String>()
  * scrolled away and back does not replay it.
  */
 @Composable
-internal fun Modifier.entrance(key: String): Modifier {
+fun Modifier.entrance(key: String): Modifier {
     val play = remember(key) { enteredThisSession.add(key) }
     val progress = remember(key) { Animatable(if (play) 0f else 1f) }
     LaunchedEffect(key) {
@@ -49,7 +48,7 @@ private const val PullBackDim = 0.35f
  * before). It exists only while the page is turned: at rest the page draws flat, with no texture. Off in the restricted modes (see the
  * caller), where the flat drop alone is used.
  */
-internal fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f, pullBack: Boolean = false): Modifier = graphicsLayer {
+fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f, pullBack: Boolean = false): Modifier = graphicsLayer {
     val o = offset().coerceIn(-0.5f, 0.5f)
     val away = (kotlin.math.abs(o) * 2f).coerceIn(0f, 1f)
     // Layer properties are set only while turned, so a page at rest draws flat with no offscreen buffer.
@@ -73,7 +72,7 @@ internal fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f, pullBa
  * `currentPage - page + offsetFraction`; taking the fractional part is what makes a page flat at rest
  * (see [pageTurn]).
  */
-internal fun pageOffsetFraction(currentPage: Int, page: Int, pageOffsetFraction: Float): Float {
+fun pageOffsetFraction(currentPage: Int, page: Int, pageOffsetFraction: Float): Float {
     val raw = (currentPage - page) + pageOffsetFraction
     return raw - kotlin.math.round(raw)
 }

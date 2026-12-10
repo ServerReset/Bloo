@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.entrance
+
 import androidx.compose.ui.layout.onSizeChanged
 import com.bloo.uicommon.GapHairline
 import androidx.compose.animation.AnimatedVisibility
