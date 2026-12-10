@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -211,7 +213,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(GapGroup))
-                SecondaryText(BuildConfig.BUILD_BRANCH.takeIf { it.isNotBlank() } ?: "this build", modifier = Modifier.padding(bottom = GapRow))
+                BodySmallText(BuildConfig.BUILD_BRANCH.takeIf { it.isNotBlank() } ?: "this build", modifier = Modifier.padding(bottom = GapRow))
             }
             AnimatedVisibility(visible = expanded, enter = expandEnterSized(), exit = expandExitSized(fade = false)) {
                 Column {

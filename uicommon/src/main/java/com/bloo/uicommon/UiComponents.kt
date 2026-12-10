@@ -1,9 +1,6 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.BodySmallText
 
-import com.bloo.uicommon.cascadeItem
-import com.bloo.uicommon.secondaryTextStyle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,15 +18,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.TitleSubtitle
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.content
-import com.bloo.uicommon.secondaryTextColor
 
 /**
  * Small shared composables built on UiTokens: text styles, icon badges, dividers, and
@@ -43,7 +31,7 @@ import com.bloo.uicommon.secondaryTextColor
  * or empty line.
  */
 @Composable
-internal fun <T : Any> PebbleStatusGate(status: T?, refreshing: Boolean, content: @Composable (T) -> Unit) {
+fun <T : Any> PebbleStatusGate(status: T?, refreshing: Boolean, content: @Composable (T) -> Unit) {
     when {
         status != null -> content(status)
         refreshing -> SecondaryText("Fetching live status…")
@@ -51,16 +39,12 @@ internal fun <T : Any> PebbleStatusGate(status: T?, refreshing: Boolean, content
     }
 }
 
-/** The SECONDARY role as text: what a line is about. Same as [BodySmallText]. */
-@Composable
-internal fun SecondaryText(text: String, modifier: Modifier = Modifier) = com.bloo.uicommon.BodySmallText(text, modifier)
-
 /**
  * An [IconBadge] leading a title + optional muted subtitle, text column filling the row. [trailing]
  * is an optional slot after the text (chevron, switch, status chip).
  */
 @Composable
-internal fun IconLeadRow(
+fun IconLeadRow(
     icon: ImageVector,
     tint: Color,
     title: String,
@@ -90,7 +74,7 @@ internal fun IconLeadRow(
  * tap-swallowing surfaces.
  */
 @Composable
-internal fun Modifier.noRippleClickable(onClickLabel: String? = null, onClick: () -> Unit): Modifier =
+fun Modifier.noRippleClickable(onClickLabel: String? = null, onClick: () -> Unit): Modifier =
     clickable(
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
@@ -105,7 +89,7 @@ internal fun Modifier.noRippleClickable(onClickLabel: String? = null, onClick: (
  * let the drag reach the pager. A real tap never exceeds the touch slop, so the tap still wins.
  */
 @Composable
-internal fun Modifier.hapticClickable(onClickLabel: String? = null, onClick: () -> Unit): Modifier {
+fun Modifier.hapticClickable(onClickLabel: String? = null, onClick: () -> Unit): Modifier {
     val haptics = LocalHaptics.current
     val source = remember { MutableInteractionSource() }
     return clickable(interactionSource = source, indication = null, onClickLabel = onClickLabel) { haptics?.click(); onClick() }

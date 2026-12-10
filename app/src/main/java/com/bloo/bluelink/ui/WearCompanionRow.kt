@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -73,7 +75,7 @@ fun WearCompanionRow(
             Spacer(Modifier.width(GapGroup))
             Column(Modifier.weight(1f)) {
                 PrimaryText(name.ifBlank { "Watch" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (detail.isNotBlank()) SecondaryText(detail)
+                if (detail.isNotBlank()) BodySmallText(detail)
             }
             if (onRemove != null) RemoveDeviceButton(name, "this watch", onRemove)
         }

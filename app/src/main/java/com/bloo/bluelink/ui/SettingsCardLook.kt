@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.uicommon.AccessibilityGroup
 
 import com.bloo.uicommon.SettingsGroup
@@ -160,7 +162,7 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
     var editing by remember { mutableStateOf<CustomPaletteData?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        SecondaryText("Built-in palettes")
+        BodySmallText("Built-in palettes")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalArrangement = Arrangement.spacedBy(GapRow)) {
             ColorPalette.entries.forEach { palette ->
                 PaletteSwatch(
@@ -170,7 +172,7 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
                 )
             }
         }
-        SecondaryText("Custom palettes")
+        BodySmallText("Custom palettes")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalArrangement = Arrangement.spacedBy(GapRow)) {
             appearance.customPalettes.forEach { palette ->
                 CustomPaletteSwatch(

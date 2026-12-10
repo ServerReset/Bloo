@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.uicommon.mutedContentColor
 
 import com.bloo.uicommon.RevealText
@@ -214,7 +216,7 @@ internal fun MapBarCard(
                 ) {
                     item.details.forEach { (label, value) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SecondaryText(label, modifier = Modifier.weight(1f))
+                            BodySmallText(label, modifier = Modifier.weight(1f))
                             com.bloo.uicommon.LabelText(value, maxLines = 1)
                         }
                     }

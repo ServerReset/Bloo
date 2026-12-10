@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.IconLeadRow
+
 import com.bloo.uicommon.outlinedPanel
 
 import com.bloo.uicommon.PinField

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.uicommon.BodyMediumText
 
 import com.bloo.bluelink.data.readUriText
@@ -150,7 +152,7 @@ private fun SharedCarChooser(vehicles: List<Vehicle>, onPick: (Vehicle) -> Unit,
         icon = AppIcons.DirectionsCar,
         title = "Use this photo for",
         text = {
-            SecondaryText("Pick the car for this photo.")
+            BodySmallText("Pick the car for this photo.")
             vehicles.forEach { v ->
                 ListButton(
                     title = v.name.ifBlank { v.model },
