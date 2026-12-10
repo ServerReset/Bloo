@@ -20,3 +20,13 @@ object BlooColors {
         else lerp(surface, onSurface, 0.20f)
     }
 }
+
+/**
+ * The container colour for a tonal button, from the theme's own surface and ink.
+ * Lives here (not in the app theme) so components of this module can use it.
+ */
+@androidx.compose.runtime.Composable
+fun buttonContainer(): Color = BlooColors.buttonContainer(
+    androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest,
+    androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+)

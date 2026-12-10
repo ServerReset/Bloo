@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SeatConfigRow
+
 import com.bloo.uicommon.GapHairline
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
