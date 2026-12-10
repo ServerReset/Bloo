@@ -7,6 +7,7 @@ import com.bloo.uicommon.PopVisible
 
 import com.bloo.uicommon.InlineToggle
 
+import com.bloo.bluelink.design.DsButton
 import com.bloo.bluelink.design.DsCard
 import com.bloo.bluelink.design.DsGroup
 import com.bloo.bluelink.design.DsText
@@ -74,11 +75,11 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
                 DsGroup("Size") { UiScaleSlider(appearance, vm) }
             }
             DsGroup("Welcome cards") {
-                MorphTextButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
+                DsButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
             AccessibilityGroup(appearance, vm)
             DsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
-                MorphTextButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
+                DsButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
             }
         }
     }
