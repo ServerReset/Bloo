@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import android.content.ClipData
 import androidx.compose.ui.platform.Clipboard
@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.ClipEntry
  * (TransactionTooLargeException, a crash) past about a megabyte; a report with the whole activity log was 12.7 MB. This keeps well under
  * that, and the full text is always available through "Save to Downloads".
  */
-internal const val ClipboardMaxChars = 200_000
+public const val ClipboardMaxChars = 200_000
 
 /** A smaller try for when even [ClipboardMaxChars] is refused (a busy or low-memory phone). */
 private const val ClipboardFallbackChars = 20_000
@@ -19,7 +19,7 @@ private const val ClipboardFallbackChars = 20_000
  * newest activity) with a marker between, and a refused copy retries smaller. Returns whether the WHOLE text was copied; false means it was
  * shortened or could not be copied, so the caller can say so.
  */
-internal suspend fun Clipboard.copyText(label: String, text: String): Boolean {
+public suspend fun Clipboard.copyText(label: String, text: String): Boolean {
     val whole = text.length <= ClipboardMaxChars
     val clipped = if (whole) text else shorten(text, ClipboardMaxChars)
     return try {
@@ -36,7 +36,7 @@ internal suspend fun Clipboard.copyText(label: String, text: String): Boolean {
 }
 
 /** [text] cut to about [max] characters: its first tenth and its last nine tenths, with a marker where the middle was. */
-internal fun shorten(text: String, max: Int): String {
+public fun shorten(text: String, max: Int): String {
     if (text.length <= max) return text
     val head = max / 10
     val tail = max - head

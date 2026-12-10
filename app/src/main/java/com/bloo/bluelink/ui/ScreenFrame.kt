@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.copyText
+
 import com.bloo.uicommon.softSpring
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.StartupLabels

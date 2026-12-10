@@ -1,5 +1,7 @@
 package com.bloo.bluelink
 
+import com.bloo.uicommon.copyText
+
 import com.bloo.bluelink.data.hasPermission
 import com.bloo.bluelink.ui.openExternalUrl
 import com.bloo.uicommon.ProgressBar
@@ -43,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
-import com.bloo.bluelink.ui.copyText
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
