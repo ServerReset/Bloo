@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.bluelink.design.DsTextRole
 
 import com.bloo.bluelink.design.DsText
@@ -88,7 +90,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
             buttons = {
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                     PlayStoreLinks()
-                    ActionRow(spacing = GapGroup) { MorphTextButton("Close", onClick = onDismiss) }
+                    ActionRow(spacing = GapGroup) { DsButton("Close", onClick = onDismiss) }
                 }
             },
         )
@@ -308,8 +310,8 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                 )
                 WatchSetupStep.Done -> Unit
             }
-            MorphTextButton(
-                text = if (step == WatchSetupStep.Done) "Done" else "Close",
+            DsButton(
+                label = if (step == WatchSetupStep.Done) "Done" else "Close",
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
             )

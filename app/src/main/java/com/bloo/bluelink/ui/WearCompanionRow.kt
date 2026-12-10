@@ -1,5 +1,13 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
+import com.bloo.bluelink.design.DsButtonTone
+
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
 import com.bloo.uicommon.innerGlassPanel
@@ -84,8 +92,8 @@ fun CompanionActionRow(label: String, caption: String, modifier: Modifier = Modi
         // No leading arrow, matching WearCompanionRow: the indent carries the relationship, and the
         // button already wears the watch glyph.
         Column(Modifier.weight(1f)) {
-            MorphTextButton(label, onClick = onClick, icon = Icons.Filled.Watch)
-            SecondaryText(caption)
+            DsButton(label, onClick = onClick, icon = Icons.Filled.Watch)
+            DsText(caption, role = DsTextRole.Caption)
         }
     }
 }
@@ -124,9 +132,9 @@ internal fun DriveSyncSetupDialog(
             if (warnNewFile) {
                 // The one risky step, said plainly, with the safe choice one tap away.
                 Notice("Other devices stop syncing with this one.", PanelTone.Alert) {
-                    MorphTextButton(
-                        text = "Start a new file", onClick = onSaveToDrive,
-                        modifier = Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Deny,
+                    DsButton(
+                        label = "Start a new file", onClick = onSaveToDrive,
+                        modifier = Modifier.fillMaxWidth(), tone = DsButtonTone.Deny,
                     )
                 }
             } else {
