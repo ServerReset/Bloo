@@ -23,7 +23,6 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.RevealText
 import com.bloo.bluelink.design.DsPebble
 import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsPebble
 import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapHairline

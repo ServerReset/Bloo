@@ -212,10 +212,9 @@ object BlooGlass {
     const val SheenStart = 0.09f
     const val SheenMiddle = 0.01f
     const val SheenEnd = 0.04f
-}
 
-/** The watch's own strengths: its screen is black, so fills and tracks sit a step stronger than the phone's to read at all. */
-object BlooWatch {
+    // Watch-specific glass values, under the same roof as the phone ones.
+    object Watch {
     /** A control's fill (a stat row, a pebble, a cancel button). */
     const val ControlFill = 0.55f
 
@@ -228,25 +227,10 @@ object BlooWatch {
     const val PhotoScrim = 0.35f
     const val DiscFill = 0.10f
     const val DiscRim = 0.35f
-}
+    }
 
-/** The charge bar's tracks, which must read on a plain card (collapsed) and on the hero photo's scrim (open). */
-object BlooChargeBar {
-    const val TrackOnCard = 0.30f
-    const val TrackOnPhoto = 0.42f
-
-    /** The part past the charge limit, over a dark and over a light card. */
-    const val PastLimitOnDark = 0.30f
-    const val PastLimitOnLight = 0.24f
-    const val DimOnDark = 0.13f
-    const val DimOnLight = 0.14f
-
-    /** The glint that runs along a charging bar. */
-    const val Glint = 0.38f
-}
-
-/** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
-object BlooRefraction {
+    // The optical refraction values (GlassRefraction).
+    object Refraction {
     /** The milky backing at the frostiest clarity (none at the clearest), and the blur from frosty to clear (dp). */
     const val BackingMax = 0.9f
     const val BlurFrosty = 18f
@@ -265,8 +249,26 @@ object BlooRefraction {
     const val WhitePoint = 0.05f
     const val ChromaMultiplier = 1.1f
     const val Contrast = 0.04f
+    }
 }
 
+/** The watch's own strengths: its screen is black, so fills and tracks sit a step stronger than the phone's to read at all. */
+/** The charge bar's tracks, which must read on a plain card (collapsed) and on the hero photo's scrim (open). */
+object BlooChargeBar {
+    const val TrackOnCard = 0.30f
+    const val TrackOnPhoto = 0.42f
+
+    /** The part past the charge limit, over a dark and over a light card. */
+    const val PastLimitOnDark = 0.30f
+    const val PastLimitOnLight = 0.24f
+    const val DimOnDark = 0.13f
+    const val DimOnLight = 0.14f
+
+    /** The glint that runs along a charging bar. */
+    const val Glint = 0.38f
+}
+
+/** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
 /**
  * Corners, nested concentric: an open card's corner, and one step less for every surface inside it (a panel, a tile, a notice), so an
  * inner corner never bulges against the card around it.
