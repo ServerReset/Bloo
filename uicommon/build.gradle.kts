@@ -26,11 +26,14 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         // Module-level opt-ins, matching what :app does -- a file needing
-        // something rarer states that itself. No material3 opt-ins: this
-        // module deliberately has no Material dependency.
+        // something rarer states that itself. Material3 is a dependency here
+        // now, and its expressive components still carry the experimental
+        // markers, so the same opt-ins :app declares are needed.
         freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
             "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
         )
     }
 }

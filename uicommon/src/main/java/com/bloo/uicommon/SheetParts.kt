@@ -1,11 +1,8 @@
-package com.bloo.bluelink.ui
-
-import com.bloo.uicommon.innerGlassPanel
-
-import com.bloo.uicommon.StandardShape
+package com.bloo.uicommon
 
 
-import com.bloo.uicommon.BodySmallText
+
+
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,11 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.TitleSubtitle
-import com.bloo.uicommon.secondaryTextColor
 
 /*
  * The parts the full-screen sheets (charging history, chargers nearby, the trip planner, the car store) are built from, so each one
@@ -36,7 +28,7 @@ import com.bloo.uicommon.secondaryTextColor
 
 /** What a sheet shows for a list it fetched: the [error] if there is one, a spinner while [items] is null, [empty] for none, else [content]. */
 @Composable
-internal fun <T> SheetLoad(items: List<T>?, error: String?, empty: String, content: @Composable (List<T>) -> Unit) {
+fun <T> SheetLoad(items: List<T>?, error: String?, empty: String, content: @Composable (List<T>) -> Unit) {
     when {
         error != null -> SheetNote(error, isError = true)
         items == null -> SheetLoading()
@@ -47,13 +39,13 @@ internal fun <T> SheetLoad(items: List<T>?, error: String?, empty: String, conte
 
 /** A sheet's spinner, centred in the space it has. */
 @Composable
-internal fun SheetLoading(modifier: Modifier = Modifier) {
+fun SheetLoading(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().padding(vertical = GapSection), contentAlignment = Alignment.Center) { LoadingIndicator() }
 }
 
 /** A line of explanation in a sheet; [isError] shows it in the error colour. */
 @Composable
-internal fun SheetNote(text: String, isError: Boolean = false, modifier: Modifier = Modifier) {
+fun SheetNote(text: String, isError: Boolean = false, modifier: Modifier = Modifier) {
     BodySmallText(
         text,
         modifier = modifier.padding(vertical = GapRow),
@@ -63,7 +55,7 @@ internal fun SheetNote(text: String, isError: Boolean = false, modifier: Modifie
 
 /** A sheet's scrolling list, its entries [GapRow] apart. */
 @Composable
-internal fun ColumnScope.SheetList(content: @Composable ColumnScope.() -> Unit) {
+fun ColumnScope.SheetList(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(GapRow),
@@ -76,7 +68,7 @@ internal fun ColumnScope.SheetList(content: @Composable ColumnScope.() -> Unit) 
  * the whole panel is the tap target.
  */
 @Composable
-internal fun SheetRow(title: String, lines: List<String?>, onClick: (() -> Unit)? = null) {
+fun SheetRow(title: String, lines: List<String?>, onClick: (() -> Unit)? = null) {
     val detail = lines.filterNotNull().filter { it.isNotBlank() }.joinToString("\n").ifBlank { null }
     Column(
         Modifier
