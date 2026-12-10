@@ -34,6 +34,7 @@ import com.bloo.uicommon.LocalReduceMotion
 import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.FieldShape
+import com.bloo.uicommon.NoTapHighlight
 import com.bloo.uicommon.Haptics
 import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.perf.PerfMonitor

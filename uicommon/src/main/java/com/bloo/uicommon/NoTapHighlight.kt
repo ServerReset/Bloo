@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.interaction.FocusInteraction
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
  * washes over whatever was tapped, so a press shows nothing here. A control that holds KEYBOARD focus (Tab, arrow keys, a
  * d-pad) shows a ring in the content colour instead: without one, someone using a keyboard cannot see where they are.
  */
-internal object NoTapHighlight : IndicationNodeFactory {
+public object NoTapHighlight : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = FocusRingNode(interactionSource)
 
     // Every instance is the same, so all of them are equal -- this matters because Compose
