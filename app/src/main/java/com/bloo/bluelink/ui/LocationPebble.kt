@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsPebble
+
 import com.bloo.uicommon.StatusRow
 
 import com.bloo.uicommon.LocalForceExpanded
@@ -159,7 +161,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val locating = pendingNow.isPending(v.vin, CarCommandIds.LOCATE)
     // Show the place name (or a hint) in the header so it's visible even collapsed.
     val summary = place ?: if (location != null) "Located" else "Not located yet"
-    Pebble(
+    DsPebble(
         v, "location", "Location", Icons.Filled.LocationOn, state, vm, modifier, summary = summary,
         headerAction = PebbleHeaderAction(
             label = "Locate",

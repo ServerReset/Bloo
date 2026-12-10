@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsPebble
+
 import com.bloo.uicommon.StatusRow
 
 /** Diagnostics pebble: DiagRow, DiagnosticsPebble, warn/yesNo/onOff. */
@@ -111,7 +113,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
             else -> "$issueCount issues"
         }
     }
-    Pebble(
+    DsPebble(
         v, "diagnostics", "Diagnostics", Icons.Filled.ErrorOutline, state, vm, modifier,
         summary = diagSummary,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsPebble
+
 import com.bloo.uicommon.StatusRow
 
 import com.bloo.uicommon.LocalForceExpanded
@@ -77,7 +79,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         }
     }
 
-    Pebble(
+    DsPebble(
         v, "charge", "Charge", AppIcons.Bolt, state, vm, modifier,
         summary = summary,
         headerAction = PebbleHeaderAction(
@@ -146,7 +148,7 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
         range != null -> "${formatDistance(range, metric)}"
         else -> "--"
     }
-    Pebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, vm, modifier, summary = summary) {
+    DsPebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, vm, modifier, summary = summary) {
         // The two StatusRows carry the detail; no hero repeating the summary.
         PebbleStatusGate(status, refreshing) { status ->
             fuelPct?.let { StatusRow("Fuel level", "$it%") }

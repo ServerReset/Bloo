@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsPebble
+
 import com.bloo.uicommon.LocalForceExpanded
 
 import com.bloo.bluelink.data.smartClimateMode
@@ -197,7 +199,7 @@ internal fun ClimatePebble(
         if (weatherNow.home == null) vm.loadHomeWeather()
     }
 
-    Pebble(
+    DsPebble(
         v, "climate", "Climate", Icons.Filled.AcUnit, state, vm, modifier,
         summary = when {
             climateOn && running -> "On · running"
@@ -244,7 +246,7 @@ internal fun ClimatePebble(
         // No hero: the summary is the same expression and already renders as the tile headline.
         if (running) {
             ClimateWhileRunning(status?.takeIf { climateOn }, fahrenheit)
-            return@Pebble
+            return@DsPebble
         }
 
         // While climate runs, its presets, smart climate and controls go away, and what is running reads back in their place.
