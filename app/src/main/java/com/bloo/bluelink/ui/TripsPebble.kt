@@ -120,18 +120,16 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RevealText(
+            DsText(
                 tripDate(trip.startdate),
                 modifier = Modifier.popIn(clock, 1, slots, pivot = textPivot),
-                style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = primaryColor,
+                role = DsTextRole.Title, color = primaryColor,
             )
             trip.distance?.let {
-                RevealText(
+                DsText(
                     formatTripDistance(it, metric),
                     modifier = Modifier.popIn(clock, 2, slots, pivot = textPivot),
-                    style = PrimaryTextStyle(),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    role = DsTextRole.Title, color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
