@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.tonePanel
 
@@ -66,9 +70,9 @@ internal fun WheelGrid(wheels: List<DiagRow>, modifier: Modifier = Modifier) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
                 pair.forEach { wheel ->
                     Column(Modifier.weight(1f)) {
-                        RevealText(
+                        DsText(
                             wheel.label,
-                            style = SecondaryTextStyle(),
+                            role = DsTextRole.Secondary,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

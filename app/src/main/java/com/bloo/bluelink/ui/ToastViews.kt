@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.calmSpring
 import com.bloo.uicommon.floatingSpring
 import com.bloo.uicommon.IconBadge
@@ -292,7 +296,7 @@ private fun ToastCard(
             IconBadge(icon = icon, tint = accent, badge = com.bloo.uicommon.BadgeSize.Medium)
             Spacer(Modifier.width(GapGroup))
             SelectionContainer(Modifier.weight(1f)) {
-                RevealText(toast.message, style = SecondaryTextStyle(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                DsText(toast.message, role = DsTextRole.Secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             CopyButton(toast, accent, onCopy)
             MorphIconButton(onClick = onDismiss, description = "Dismiss") { com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard) }

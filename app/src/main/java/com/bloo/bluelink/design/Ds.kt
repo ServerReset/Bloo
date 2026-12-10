@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.BoxScope
 import com.bloo.bluelink.data.Vehicle
@@ -64,6 +65,7 @@ fun DsText(
     maxLines: Int = Int.MAX_VALUE,
     textAlign: TextAlign? = null,
     textDecoration: TextDecoration? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     // Deliberately the app's own style objects, not Material styles: the vocabulary must
     // reproduce today's look, including its muted ink, text halo and row cascade.
@@ -84,7 +86,7 @@ fun DsText(
     }
     // Only the caption role carries the reveal cascade, exactly as BodySmallText did.
     val withCascade = if (role == DsTextRole.Caption) modifier.cascadeItem() else modifier
-    RevealText(text, withCascade, color = resolved, fontWeight = fontWeight, maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration, style = style)
+    RevealText(text, withCascade, color = resolved, fontWeight = fontWeight, maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration, overflow = overflow, style = style)
 }
 
 // --- Buttons ----------------------------------------------------------------

@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -68,7 +72,7 @@ internal fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVe
                 com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Chip)
                 Spacer(Modifier.width(GapHairline))
             }
-            RevealText(text, style = SecondaryTextStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            DsText(text, role = DsTextRole.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
