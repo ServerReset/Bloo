@@ -74,6 +74,7 @@ fun DsText(
     softWrap: Boolean = true,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     fontSize: TextUnit = TextUnit.Unspecified,
+    lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
     // Deliberately the app's own style objects, not Material styles: the vocabulary must
     // reproduce today's look, including its muted ink, text halo and row cascade.
@@ -83,7 +84,7 @@ fun DsText(
         RevealText(
             text, modifier, color = color, fontSize = fontSize, fontWeight = weight,
             maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration,
-            overflow = overflow, softWrap = softWrap, onTextLayout = onTextLayout,
+            overflow = overflow, softWrap = softWrap, onTextLayout = onTextLayout, lineHeight = lineHeight,
         )
         return
     }
