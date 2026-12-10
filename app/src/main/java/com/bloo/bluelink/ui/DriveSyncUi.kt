@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,9 +70,9 @@ internal fun WatchSetupEntry() {
     var showSetupWatch by remember { mutableStateOf(false) }
     val watch = liveWatch
     when {
-        watch == null -> MorphTextButton("Set up watch", onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
-        !signedIn -> MorphTextButton("Sign ${watch.name.ifBlank { "watch" }} in", onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
-        else -> SecondaryText("${watch.name.ifBlank { "Your watch" }} is connected and signed in")
+        watch == null -> DsButton("Set up watch", onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
+        !signedIn -> DsButton("Sign ${watch.name.ifBlank { "watch" }} in", onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
+        else -> DsText("${watch.name.ifBlank { "Your watch" }} is connected and signed in", role = DsTextRole.Caption)
     }
     WatchSignInDialog()
     if (showSetupWatch) SetupWatchDialog(phoneName = "this phone", onDismiss = { showSetupWatch = false })
@@ -92,8 +96,9 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val phones = remember(ordered) { ordered.filter { !it.isWatch } }
     val registryWatches = remember(ordered) { ordered.filter { it.isWatch } }
     // Two lines: a status readout, then the instruction, so the status does not read as a command.
-    BodySmallText(
-        buildString {
+    DsText(
+        role = DsTextRole.Caption,
+        text = buildString {
             append("${phones.size} phone${if (phones.size == 1) "" else "s"}")
             primaryName?.let { append(" · $it is primary") }
         },
@@ -153,13 +158,13 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                     // Only while there is something to do: a watch that is already signed in has no sign-in button.
                     action = if (signedIn) null else {
                         {
-                            MorphTextButton(
+                            DsButton(
                                 "Sign watch in",
                                 onClick = { WatchSignIn.offer(context) },
                                 icon = Icons.Filled.Watch,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            SecondaryText("Lets it run your car without this phone")
+                            DsText("Lets it run your car without this phone", role = DsTextRole.Caption)
                         }
                     },
                 )
