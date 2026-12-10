@@ -9,6 +9,7 @@ import com.bloo.bluelink.data.STALE_STATUS_MS
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.setBiometricLock
 import com.bloo.bluelink.data.setLockTiming
+import com.bloo.bluelink.data.setShowSmartClimate
 import com.bloo.bluelink.data.shouldRelockAfter
 import com.bloo.bluelink.data.wireKey
 import kotlinx.coroutines.Dispatchers
@@ -100,11 +101,15 @@ fun AppViewModel.canUseBiometrics(): Boolean =
         .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) ==
         BiometricManager.BIOMETRIC_SUCCESS
 
-/** Persists the biometric app-lock switch; locking itself is driven by [maybeRelock] and [unlocked]. */
+/**
+ * Persists whether the smart climate panel shows. The write is the settings store's own function of the same name, called on the store
+ * explicitly: with the import missing, this name once resolved to this very function, which launched itself forever and froze the app.
+ */
 fun AppViewModel.setShowSmartClimate(show: Boolean) {
-    persist { setShowSmartClimate(show) }
+    persist { this.setShowSmartClimate(show) }
 }
 
+/** Persists the biometric app-lock switch; locking itself is driven by [maybeRelock] and [unlocked]. */
 fun AppViewModel.setBiometricLock(enabled: Boolean) {
     persist { setBiometricLock(enabled) }
 }
