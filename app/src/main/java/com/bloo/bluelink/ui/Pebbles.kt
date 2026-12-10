@@ -319,15 +319,6 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
                 photoExpanded = heroState.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
             )
         }
-        "update" -> {
-            val updateState = stateSlice(state, v) { s ->
-                listOf(
-                    s.updateAvailable, s.updateTileDismissed, s.shizukuAvailable,
-                    s.updateInstalling, s.updateDownloading, s.updateApkReady,
-                )
-            }
-            UpdateAvailableTile(updateState, vm, modifier)
-        }
         "controls" -> {
             val controlsState = stateSlice(state, v) { s ->
                 // The history too: ControlsPebble draws it, and a slice only sees what its key lists.
@@ -376,12 +367,6 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
             LocationPebble(v, locationState, vm, modifier, deviceLocation = deviceLocation)
         }
         // Trip history rides on the EV trip-details endpoint, so EVs only.
-        "trips" -> {
-            val tripsState = stateSlice(state, v) { s ->
-                listOf(s.trips[v.vin], s.isPebbleExpanded(v.vin, "trips"))
-            }
-            TripsPebble(v, tripsState, vm, modifier)
-        }
         "info" -> {
             val infoState = stateSlice(state, v) { s ->
                 listOf(

@@ -18,4 +18,19 @@ internal fun registerCorePebbles() {
         }
         AiPebble(ctx.v, aiState, ctx.vm, ctx.modifier)
     }
+    PebbleRegistry.register("update") { ctx ->
+        val updateState = stateSlice(ctx.state, ctx.v) { s ->
+            listOf(
+                s.updateAvailable, s.updateTileDismissed, s.shizukuAvailable,
+                s.updateInstalling, s.updateDownloading, s.updateApkReady,
+            )
+        }
+        UpdateAvailableTile(updateState, ctx.vm, ctx.modifier)
+    }
+    PebbleRegistry.register("trips") { ctx ->
+        val tripsState = stateSlice(ctx.state, ctx.v) { s ->
+            listOf(s.trips[ctx.v.vin], s.isPebbleExpanded(ctx.v.vin, "trips"))
+        }
+        TripsPebble(ctx.v, tripsState, ctx.vm, ctx.modifier)
+    }
 }
