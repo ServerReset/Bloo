@@ -80,6 +80,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val location = locationsNow[v.vin]
     val odoInt = parseOdometerMiles(v.odometer)
     val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val plate = serviceNow.plates[v.vin]
     val lastSvc = serviceNow.lastService[v.vin]
     val interval = serviceNow.interval[v.vin]
@@ -94,7 +95,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val glance = LocalForceExpanded.current
     Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
         PebbleStatusGate(status, refreshing) { status ->
-            val hasBattery = state.hasBattery(v)
+            val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
             val attention = buildList {
                 status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("${it.joinToString(", ")} open") }

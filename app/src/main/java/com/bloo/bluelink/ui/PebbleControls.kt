@@ -87,8 +87,9 @@ internal fun CriticalContent(
     val status = statusesNow[v.vin]
     val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
     val imageUrl = imageUrlsNow[v.vin]
-    val hasBattery by remember(v.vin) { derivedStateOf { stateSource.value.hasBattery(v) } }
-    val hasFuel by remember(v.vin) { derivedStateOf { stateSource.value.hasFuel(v) } }
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val hasBattery = batteryOf(v, powerNow)
+    val hasFuel = fuelOf(v, powerNow)
     val photoExpanded by remember(v.vin) {
         derivedStateOf { stateSource.value.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION) }
     }

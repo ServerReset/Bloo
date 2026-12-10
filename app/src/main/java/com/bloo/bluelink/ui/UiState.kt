@@ -266,15 +266,13 @@ data class UiState(
     fun hasBattery(v: Vehicle): Boolean = hasBattery(v, powertrains)
 
     /** [hasBattery] for a caller holding the powertrain map from its own flow. */
-    fun hasBattery(v: Vehicle, powertrains: Map<String, Powertrain>): Boolean =
-        resolvePowertrain(v, powertrains[v.vin]).let { it == Powertrain.EV || it == Powertrain.PHEV }
+    fun hasBattery(v: Vehicle, powertrains: Map<String, Powertrain>): Boolean = batteryOf(v, powertrains)
 
     /** Burns fuel (everything except a pure EV). */
     fun hasFuel(v: Vehicle): Boolean = hasFuel(v, powertrains)
 
     /** [hasFuel] for a caller holding the powertrain map from its own flow. */
-    fun hasFuel(v: Vehicle, powertrains: Map<String, Powertrain>): Boolean =
-        resolvePowertrain(v, powertrains[v.vin]) != Powertrain.EV
+    fun hasFuel(v: Vehicle, powertrains: Map<String, Powertrain>): Boolean = fuelOf(v, powertrains)
 
     /**
      * Effective head-unit generation: user override, else API inference. Not overridable where
