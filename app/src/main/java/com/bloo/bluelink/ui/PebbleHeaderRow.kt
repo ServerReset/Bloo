@@ -48,6 +48,7 @@ import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.ButtonIconGap
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.PebbleTitleRow
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.lowPowerCalm
 

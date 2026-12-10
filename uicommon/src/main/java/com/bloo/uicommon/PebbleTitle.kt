@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -30,20 +30,14 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import com.bloo.uicommon.lowPowerCalm
-import com.bloo.uicommon.lowPowerBounce
-import com.bloo.uicommon.PrimaryTextStyle
 import kotlin.math.roundToInt
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.MotionShort
-import com.bloo.uicommon.GapGroup
 
 /**
  * The pebble header's title line: the title (which can swell on expand for the hero) with an
  * optional trailing stat, beside the name or pushed to the far end.
  */
 @Composable
-internal fun PebbleTitleRow(
+fun PebbleTitleRow(
     title: String,
     expanded: Boolean,
     growTitleOnExpand: Boolean,

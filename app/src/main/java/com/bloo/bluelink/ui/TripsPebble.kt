@@ -5,6 +5,8 @@ package com.bloo.bluelink.ui
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.State
 import com.bloo.uicommon.RevealText
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,8 +68,8 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
     }
     Pebble(v, "trips", "Trips", Icons.Filled.Route, state, vm, modifier, summary = summary) {
         when {
-            trips == null -> SecondaryText(if (loading) "Fetching trip history…" else "No trip data yet.")
-            trips.isEmpty() -> SecondaryText("No recent trips reported by this car.")
+            trips == null -> DsText(if (loading) "Fetching trip history…" else "No trip data yet.", role = DsTextRole.Caption)
+            trips.isEmpty() -> DsText("No recent trips reported by this car.", role = DsTextRole.Caption)
             else -> {
                 val tMetric = LocalAppearance.current.metricDistance
                 // In a forced-open/glance context (LocalForceExpanded) only the 3 most recent trips
