@@ -118,7 +118,15 @@ object BlooShadow {
 }
 
 /** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
+
 object BlooGlass {
+    // The moving sheen on a liquid rim (GlassChrome): peaks, half-widths, slant and reach.
+    const val SheenGlowPeak = 0.40f
+    const val SheenCorePeak = 0.85f
+    const val SheenGlowHalfWidth = 0.40f
+    const val SheenCoreHalfWidth = 0.13f
+    const val SheenSlant = 0.45f
+    const val SheenReach = 0.15f
     /** How far a glass surface blurs what is behind it, and a card's slightly softer blur. */
     val BlurRadius = androidx.compose.ui.unit.Dp(20f)
     val CardBlurRadius = androidx.compose.ui.unit.Dp(22f)

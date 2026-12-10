@@ -94,8 +94,8 @@ fun Modifier.liquidRim(shape: Shape, dark: Boolean = LocalIsDarkTheme.current): 
             // White on a dark pebble; on a pale one white would vanish, so the light is the theme's own colour there.
             val light = if (dark) Color.White else scheme.primary
             val soften = if (dark) 1f else com.bloo.uicommon.BlooGlass.SheenLightSoften
-            sheenGlow = sheenBrush(size, centre, SheenGlowHalfWidth, SheenGlowPeak * soften * strength, light)
-            sheenCore = sheenBrush(size, centre, SheenCoreHalfWidth, SheenCorePeak * soften * strength, light)
+            sheenGlow = sheenBrush(size, centre, BlooGlass.SheenGlowHalfWidth, BlooGlass.SheenGlowPeak * soften * strength, light)
+            sheenCore = sheenBrush(size, centre, BlooGlass.SheenCoreHalfWidth, BlooGlass.SheenCorePeak * soften * strength, light)
         }
         val glowStroke = Stroke(line * 3f)
         val coreStroke = Stroke(line * 1.5f)
@@ -117,25 +117,19 @@ fun Modifier.liquidRim(shape: Shape, dark: Boolean = LocalIsDarkTheme.current): 
 }
 
 /** How bright the shimmer is at its middle along the edge: a broad soft glow, and a brighter core inside it. */
-private const val SheenGlowPeak = 0.40f
-private const val SheenCorePeak = 0.85f
 
 /** Half-width of each band, as a fraction of the pebble's length along the sweep. */
-private const val SheenGlowHalfWidth = 0.40f
-private const val SheenCoreHalfWidth = 0.13f
 
 /** How far the band's stripes lean from upright (rise over run): a slanted reflection, not a vertical bar. */
-private const val SheenSlant = 0.45f
 
 /** How far past either end the band's middle may travel, so it can sweep right off the pebble and the whole face gets its turn. */
-private const val SheenReach = 0.15f
 
 /**
  * Where the band's middle sits along the sweep, 0..1 and a little beyond so it leaves the pebble: mostly from turning
  * about the long axis, a little from tipping. Level is the middle.
  */
 fun sheenCentre(holdX: Float, holdY: Float): Float =
-    (0.5f + (holdX * 0.8f + holdY * 0.35f) * 0.65f).coerceIn(-SheenReach, 1f + SheenReach)
+    (0.5f + (holdX * 0.8f + holdY * 0.35f) * 0.65f).coerceIn(-BlooGlass.SheenReach, 1f + BlooGlass.SheenReach)
 
 /** The sheen's strength: a steady base from the held angle, swelling with recent motion (0..1). */
 fun sheenStrength(motion: Float): Float = 0.55f + 0.45f * motion.coerceIn(0f, 1f)
@@ -143,10 +137,10 @@ fun sheenStrength(motion: Float): Float = 0.55f + 0.45f * motion.coerceIn(0f, 1f
 /** A soft slanted band of light, [halfWidth] either side of [centre] along the sweep, for filling or stroking the pebble's outline. */
 private fun sheenBrush(size: androidx.compose.ui.geometry.Size, centre: Float, halfWidth: Float, peak: Float, light: Color): Brush {
     val clear = light.copy(alpha = 0f)
-    // The sweep runs along a direction leaning SheenSlant, so the band's stripes slant; 0..1 spans the pebble corner to corner along it.
-    val norm = kotlin.math.sqrt(1f + SheenSlant * SheenSlant)
+    // The sweep runs along a direction leaning BlooGlass.SheenSlant, so the band's stripes slant; 0..1 spans the pebble corner to corner along it.
+    val norm = kotlin.math.sqrt(1f + BlooGlass.SheenSlant * BlooGlass.SheenSlant)
     val ux = 1f / norm
-    val uy = SheenSlant / norm
+    val uy = BlooGlass.SheenSlant / norm
     val extent = size.width * ux + size.height * uy
     return Brush.linearGradient(
         0f to clear,
