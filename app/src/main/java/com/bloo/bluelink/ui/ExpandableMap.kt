@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.searchBarClearance
+
 import com.bloo.uicommon.MapChromeInsets
 
 import com.bloo.uicommon.LocalPowerLean

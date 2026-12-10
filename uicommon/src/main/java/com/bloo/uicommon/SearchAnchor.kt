@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import com.bloo.uicommon.SearchDock
 
@@ -23,26 +23,24 @@ import androidx.compose.ui.unit.dp
  * nothing that reads the anchor is invalidated by the search's own motion.
  */
 @Stable
-internal class SearchAnchor {
+public class SearchAnchor {
     /** The search element's resting rect, or null when it is not on screen. */
     var rect: Rect? by mutableStateOf(null)
-        internal set
 
     /** Where it is docked: LEFT/RIGHT = a toast sits beside it, CENTER = above it. */
     var dock: SearchDock by mutableStateOf(SearchDock.RIGHT)
-        internal set
 
     /** True while the search bar is open with its results panel up; toasts step out of its way. */
     var searchOpen: Boolean by mutableStateOf(false)
 
-    internal fun publish(rect: Rect?, dock: SearchDock) {
+    fun publish(rect: Rect?, dock: SearchDock) {
         this.rect = rect
         this.dock = dock
     }
 }
 
 /** Provided once in `BlooApp`; the default lets previews and tests run without a host. */
- internal val LocalSearchAnchor = staticCompositionLocalOf { SearchAnchor() }
+ val LocalSearchAnchor = staticCompositionLocalOf { SearchAnchor() }
 
 /**
  * The room a page leaves at the bottom so its content never hides behind the search element: from the
@@ -50,7 +48,7 @@ internal class SearchAnchor {
  * element is not on screen.
  */
 @Composable
-internal fun searchBarClearance(fallback: Dp): Dp {
+public fun searchBarClearance(fallback: Dp): Dp {
     val rect = LocalSearchAnchor.current.rect ?: return fallback
     val windowHeightPx = LocalWindowInfo.current.containerSize.height
     val density = LocalDensity.current
