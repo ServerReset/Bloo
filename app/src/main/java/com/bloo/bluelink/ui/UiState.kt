@@ -308,14 +308,24 @@ data class UiState(
      * through. Caller-specific gates (the "charge" hasBattery check, CompactKnownTiles membership)
      * are applied on top.
      */
-    fun isSectionAvailable(v: Vehicle, section: String): Boolean {
+    fun isSectionAvailable(v: Vehicle, section: String): Boolean =
+        isSectionAvailable(v, section, powertrains, headUnitChoices)
+
+    /** [isSectionAvailable] for a caller holding the powertrain and head-unit maps from their flows. */
+    fun isSectionAvailable(
+        v: Vehicle,
+        section: String,
+        powertrains: Map<String, Powertrain>,
+        headUnits: Map<String, VehiclePlatform>,
+    ): Boolean {
         return when (section) {
             // Only where Gemini Nano exists: a setting synced from a device that has it must not make
             // the pebble appear on one that does not.
             "ai" -> aiActive
             // Trips: EV-only, not served by Gen5W head units, and only Hyundai/Genesis US has the endpoint
             // (Brand.supportsTrips); the other repositories would render nothing.
-            "trips" -> hasBattery(v) && !isGen5WEffective(v) && v.brand.supportsTrips
+            "trips" -> resolvePowertrain(v, powertrains[v.vin]).let { it == Powertrain.EV || it == Powertrain.PHEV } &&
+                !isGen5WEffective(v, headUnits) && v.brand.supportsTrips
             // `!updateTileDismissed`: a dismissed tile renders nothing and would leave a phantom
             // slot.
             "update" -> updateOffered()

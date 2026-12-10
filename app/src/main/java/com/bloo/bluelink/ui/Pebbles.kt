@@ -72,10 +72,13 @@ internal fun PebbleList(
     val allSections by remember(v.vin, sectionOrdersNow) {
         derivedStateOf { sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS }
     }
-    val sections by remember(v.vin, exclude, allSections) {
+    // Powertrain and head unit from their flows: this filter runs for every pebble list.
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val unitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val sections by remember(v.vin, exclude, allSections, powerNow, unitsNow) {
         derivedStateOf {
             val sel = state.value
-            allSections.filter { it !in exclude && sel.isSectionAvailable(v, it) }
+            allSections.filter { it !in exclude && sel.isSectionAvailable(v, it, powerNow, unitsNow) }
         }
     }
     // Pinned pebbles stay in the list but are collapsed to zero height here (the list's own layout
