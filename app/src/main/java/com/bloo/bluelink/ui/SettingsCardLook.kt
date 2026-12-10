@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.AccessibilityGroup
+
 import com.bloo.uicommon.SettingsGroup
 
 
@@ -77,7 +79,7 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             DsGroup("Welcome cards") {
                 DsButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
-            AccessibilityGroup(appearance, vm)
+            AccessibilityGroup({ vm.setReduceMotion(it) }, { vm.setKeyboardShortcuts(it) })
             DsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
                 DsButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
             }

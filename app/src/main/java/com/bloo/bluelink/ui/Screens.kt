@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.rememberAccessibility
+
+import com.bloo.uicommon.LocalAccessibility
+
 import com.bloo.uicommon.LocalTilt
 import com.bloo.uicommon.rememberTilt
 
@@ -158,7 +162,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val goBack = rememberBackAction()
     ShortcutEffect(vm, goBack, showShortcuts) { showShortcuts = it }
     // The accessibility suite, resolved once here; everything below reads LocalAccessibility, not the stored switches.
-    val a11y = rememberAccessibility(appearance, powerPolicy)
+    val a11y = rememberAccessibility(appearance.reduceMotion, appearance.keyboardShortcuts, powerPolicy)
     // Light mode (Battery Saver, a hot phone or a mid-range phone) drops the costliest extras together; see PerfOverrides.light.
     androidx.compose.runtime.LaunchedEffect(powerPolicy.lean, powerPolicy.lowTier) {
         com.bloo.uicommon.PerfOverrides.light = powerPolicy.lean || powerPolicy.lowTier

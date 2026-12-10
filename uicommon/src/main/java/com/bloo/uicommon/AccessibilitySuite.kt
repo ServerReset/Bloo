@@ -1,11 +1,8 @@
-package com.bloo.bluelink.ui
-
-import com.bloo.uicommon.SettingsGroup
+package com.bloo.uicommon
 
 
-import com.bloo.uicommon.BodySmallText
 
-import com.bloo.uicommon.ToggleRow
+
 
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.Composable
@@ -26,25 +23,23 @@ import com.bloo.bluelink.data.AccessibilityResolved
 import com.bloo.bluelink.data.OverrideReason
 import com.bloo.bluelink.data.PowerPolicy
 import com.bloo.bluelink.data.ResolvedSwitch
-import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.resolveAccessibility
-import com.bloo.uicommon.reduceMotionCached
 
 /**
  * The accessibility suite resolved once at the app root; read this, not the stored switches, so Battery Saver, Android
  * settings and the app's switches never disagree.
  */
-internal val LocalAccessibility = compositionLocalOf { AccessibilityResolved.Default }
+val LocalAccessibility = compositionLocalOf { AccessibilityResolved.Default }
 
 /** Resolves the suite from device state and the user's stored switches. Called once, at the app root. */
 @Composable
-internal fun rememberAccessibility(appearance: SettingsStore.Appearance, powerPolicy: PowerPolicy): AccessibilityResolved {
+fun rememberAccessibility(reduceMotionPref: Boolean, keyboardShortcutsPref: Boolean, powerPolicy: PowerPolicy): AccessibilityResolved {
     val context = LocalContext.current
     val systemReduceMotion = remember(context.contentResolver) { reduceMotionCached(context) }
     val screenReaderOn = rememberScreenReaderOn()
     val choices = AccessibilityChoices(
-        reduceMotion = appearance.reduceMotion,
-        keyboardShortcuts = appearance.keyboardShortcuts,
+        reduceMotion = reduceMotionPref,
+        keyboardShortcuts = keyboardShortcutsPref,
     )
     val device = AccessibilityDevice(
         systemReduceMotion = systemReduceMotion,
@@ -70,7 +65,7 @@ private fun rememberScreenReaderOn(): Boolean {
 
 /** Settings group for every accessibility switch; a switch held by Battery Saver or Android is dimmed and says why. */
 @Composable
-internal fun AccessibilityGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+fun AccessibilityGroup(onReduceMotion: (Boolean) -> Unit, onKeyboardShortcuts: (Boolean) -> Unit) {
     val a11y = LocalAccessibility.current
     SettingsGroup("Accessibility") {
         BodySmallText(
@@ -84,12 +79,12 @@ internal fun AccessibilityGroup(appearance: SettingsStore.Appearance, vm: AppVie
             label = "Reduce motion",
             description = "Less movement: springs settle without bouncing, and numbers change without rolling.",
             resolved = a11y.reduceMotion,
-        ) { vm.setReduceMotion(it) }
+        ) { onReduceMotion(it) }
         AccessibilitySwitch(
             label = "Keyboard shortcuts",
             description = "For a hardware keyboard or a desktop window. Ctrl + / lists them.",
             resolved = a11y.keyboardShortcuts,
-        ) { vm.setKeyboardShortcuts(it) }
+        ) { onKeyboardShortcuts(it) }
     }
 }
 
@@ -113,4 +108,4 @@ private fun heldBecause(reason: OverrideReason): String = when (reason) {
 }
 
 /** Marks a status line a screen reader should announce politely when it changes, without taking focus. */
-internal fun Modifier.announcesChanges(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
+fun Modifier.announcesChanges(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
