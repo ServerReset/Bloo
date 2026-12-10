@@ -8,7 +8,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.BoxScope
+import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.ui.AppViewModel
+import com.bloo.bluelink.ui.Pebble
+import com.bloo.bluelink.ui.PebbleHeaderAction
+import com.bloo.bluelink.ui.UiState
 import com.bloo.bluelink.ui.BodyMediumText
 import com.bloo.bluelink.ui.BodySmallText
 import com.bloo.bluelink.ui.RevealMutedText
@@ -118,3 +123,32 @@ fun DsGroup(
 
 /** The vertical rhythm between peer components in a column. */
 val DsGap: Dp @Composable get() = GapGroup
+
+/**
+ * A pebble, declared. The one place a screen says "a standard pebble with this
+ * title and icon"; the shell's own decisions stay in the shell.
+ */
+@Composable
+internal fun DsPebble(
+    v: Vehicle,
+    section: String,
+    title: String,
+    icon: ImageVector,
+    state: UiState,
+    vm: AppViewModel,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    containerColor: Color? = null,
+    headerAction: PebbleHeaderAction? = null,
+    background: (@Composable BoxScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Pebble(
+        v, section, title, icon, state, vm, modifier,
+        summary = summary,
+        containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceVariant,
+        headerAction = headerAction,
+        background = background,
+        content = content,
+    )
+}

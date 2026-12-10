@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.RevealText
+import com.bloo.bluelink.design.DsPebble
 import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsPebble
 import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapHairline
@@ -40,7 +42,7 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
     // Ink chosen for the tile's own colour, not a theme role (a "tertiary container" pair went dim purple on purple).
     val ink = if (dark) Color(com.bloo.bluelink.data.BlooColors.aiInkDark) else Color(com.bloo.bluelink.data.BlooColors.aiInkLight)
     CompositionLocalProvider(LocalContentColor provides ink) {
-    Pebble(
+    DsPebble(
         v, "ai", "AI summary", AppIcons.AutoAwesome, state, vm, modifier,
         // What the tile tells you, not what engine it runs on; the engine is named in the body copy.
         summary = when {
