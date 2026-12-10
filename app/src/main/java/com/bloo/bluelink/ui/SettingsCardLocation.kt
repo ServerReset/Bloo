@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButtonTone
+
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.bluelink.design.DsActionList
@@ -66,7 +70,7 @@ internal fun WeatherPlaceControls(appearance: SettingsStore.Appearance, vm: AppV
                 tint = MaterialTheme.colorScheme.primary,
                 title = place,
                 subtitle = "Weather and the map use this place",
-                trailing = { MorphTextButton("Clear", onClick = { vm.clearWeatherLocation() }, fillOnPress = false, emphasis = ButtonEmphasis.Deny) },
+                trailing = { DsButton("Clear", onClick = { vm.clearWeatherLocation() }, fillOnPress = false, tone = DsButtonTone.Deny) },
             )
         }
         BlooTextField(

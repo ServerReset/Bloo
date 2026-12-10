@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.uicommon.ExpandVisibility
@@ -104,7 +106,7 @@ internal fun PaletteEditorDialog(
                 modifier = Modifier.fillMaxWidth(),
                 emphasis = ButtonEmphasis.Confirm,
             )
-            MorphTextButton(
+            DsButton(
                 "Cancel",
                 onDismiss,
                 modifier = Modifier.fillMaxWidth()

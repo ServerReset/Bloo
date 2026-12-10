@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.StandardShape
 
 import android.graphics.Bitmap
@@ -129,7 +131,7 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                 }
             }
             ExpressiveButtonGroup(spacing = GapGroup) {
-                MorphTextButton(
+                DsButton(
                     "Cancel",
                     onClick = onCancel
                 )

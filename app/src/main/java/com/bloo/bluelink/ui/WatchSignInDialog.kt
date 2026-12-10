@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButtonTone
+
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.BodyMediumText
 
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,11 +55,11 @@ internal fun WatchSignInDialog() {
             if (current is WatchSignIn.State.Confirm) {
                 MorphActionButton("They match", Icons.Filled.Watch, { WatchSignIn.confirm(context) }, Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Confirm)
             }
-            MorphTextButton(
+            DsButton(
                 if (current == WatchSignIn.State.Done) "Done" else "Cancel",
                 onClick = { WatchSignIn.dismiss(context) },
                 modifier = Modifier.fillMaxWidth(),
-                emphasis = if (current == WatchSignIn.State.Done) ButtonEmphasis.Confirm else ButtonEmphasis.Deny,
+                tone = if (current == WatchSignIn.State.Done) DsButtonTone.Confirm else DsButtonTone.Deny,
             )
         },
     )

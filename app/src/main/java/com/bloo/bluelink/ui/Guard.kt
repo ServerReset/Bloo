@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.SecondaryTextStyle
@@ -173,7 +175,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             ) {
                 MorphButtonLabel(Icons.Filled.Fingerprint, "Unlock", pending = false, iconSize = 24.dp)
             }
-            MorphTextButton("Go back to login", onClick = { haptics?.click(); vm.lockToLogin() })
+            DsButton("Go back to login", onClick = { haptics?.click(); vm.lockToLogin() })
         }
     }
 }

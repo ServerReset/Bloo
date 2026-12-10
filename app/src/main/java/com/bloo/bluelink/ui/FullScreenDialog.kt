@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,7 +42,7 @@ internal fun FullScreenDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RevealText(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    MorphTextButton("Close", onDismiss, icon = AppIcons.Close)
+                    DsButton("Close", onDismiss, icon = AppIcons.Close)
                 }
                 Column(
                     Modifier

@@ -103,6 +103,7 @@ fun DsButton(
     enabled: Boolean = true,
     pending: Boolean = false,
     icon: ImageVector? = null,
+    fillOnPress: Boolean = true,
 ) {
     MorphTextButton(
         text = label,
@@ -116,6 +117,7 @@ fun DsButton(
             DsButtonTone.Deny -> ButtonEmphasis.Deny
         },
         icon = icon,
+        fillOnPress = fillOnPress,
     )
 }
 
