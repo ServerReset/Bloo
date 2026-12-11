@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 /**
  * What a snackbar message is telling the user: it drives the toast's colour, icon and how long it
