@@ -1,5 +1,9 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.SettingsGroup
 
 
@@ -218,7 +222,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
                 IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Large)
                 Column {
-                    RevealText("Your Bloo widget", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    DsText("Your Bloo widget", role = DsTextRole.PageTitle, weight = FontWeight.Bold)
                     SettingsCaption("Make it yours. You can change all of this later.", bottomGap = 0.dp)
                 }
             }
