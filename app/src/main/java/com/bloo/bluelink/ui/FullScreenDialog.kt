@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsButton
 
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +45,7 @@ internal fun FullScreenDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RevealText(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    DsText(title, role = DsTextRole.DialogTitle, modifier = Modifier.weight(1f))
                     DsButton("Close", onDismiss, icon = AppIcons.Close)
                 }
                 Column(

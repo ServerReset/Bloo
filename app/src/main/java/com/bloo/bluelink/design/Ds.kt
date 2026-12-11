@@ -68,7 +68,7 @@ import com.bloo.uicommon.SheetNote
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
 enum class DsTextRole {
-    Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button, Display, Intro, Section,
+    Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button, Display, Intro, Section, DialogTitle,
     // The launcher-widget preview mirrors the widget's own Glance typography, so these are
     // the Material styles on purpose -- named here so widget code does not pick them itself.
     WidgetTitle, WidgetValue, WidgetLabel, WidgetCaption,
@@ -113,6 +113,7 @@ fun DsText(
         DsTextRole.Display -> MaterialTheme.typography.displaySmall
         DsTextRole.Intro -> MaterialTheme.typography.bodyLarge
         DsTextRole.Section -> MaterialTheme.typography.titleSmall
+        DsTextRole.DialogTitle -> MaterialTheme.typography.titleLarge
         DsTextRole.WidgetTitle -> MaterialTheme.typography.titleSmall
         DsTextRole.WidgetValue -> MaterialTheme.typography.titleLarge
         DsTextRole.WidgetLabel -> MaterialTheme.typography.labelMedium

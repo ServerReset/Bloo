@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.bluelink.design.DsText
 
 import com.bloo.bluelink.design.DsButton
@@ -172,7 +174,7 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                 interactionSource = confirmSource,
                 contentPadding = StandardButtonPadding,
                     expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
-            ) { RevealText("Use photo", style = ButtonLabelStyle, fontWeight = FontWeight.SemiBold) }
+            ) { DsText("Use photo", role = DsTextRole.Button, weight = FontWeight.SemiBold) }
             }
         }
     }
