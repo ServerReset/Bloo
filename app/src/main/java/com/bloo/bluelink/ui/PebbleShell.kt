@@ -67,8 +67,6 @@ import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.lowPowerAwareSpring
-import com.bloo.bluelink.perf.PerfMonitor
-import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.content
 
 /**
@@ -123,6 +121,8 @@ internal fun Pebble(
         titleTrailing = if (inlineSimple) inlineSettingInSimpleMode else null,
         titleTrailingAtEnd = inlineSimple,
         background = background,
+        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint) },
+        traceExpand = { com.bloo.bluelink.perf.PerfMonitor.scope("pebble-$it", 900) },
         content = content,
     )
 }
@@ -159,6 +159,10 @@ internal fun PebbleShell(
     edge: Boolean = true,
     /** Whether the card draws its glass backdrop. A cut-out car photo turns it off, so the page shows through the photo. */
     glass: Boolean = true,
+    /** Draws the glass backing; the app supplies its haze-backed one. */
+    glassBackdrop: @Composable BoxScope.(Shape, Color) -> Unit = { _, _ -> },
+    /** One line of perf tracing when the pebble starts opening. */
+    traceExpand: (String) -> Unit = {},
     /**
      * Extra header content under the title and [summary] (the hero's collapsed charge readout).
      * Renders inside the header's text column. Null for other pebbles.
@@ -192,11 +196,10 @@ internal fun PebbleShell(
     contentGap: Dp = GapRow,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    TrackRecompositions("PebbleShell")
     // Frames while a pebble opens or closes are filed under it ("Garage/pebble-Trips"), not under the screen alone; not the first composition.
     var seenOnce by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) {
-        if (seenOnce) PerfMonitor.scope("pebble-$title", 900)
+        if (seenOnce) traceExpand(title)
         seenOnce = true
     }
     // Collapsed = pill-soft corners; expanded = tighter rounded square. Direction picks the same
