@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.design.DsSegmented
+import com.bloo.bluelink.design.DsWordmark
 import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.BlooTextField
@@ -469,11 +470,7 @@ internal fun LoginHero(
 ) {
     val scheme = MaterialTheme.colorScheme
     val name: @Composable () -> Unit = {
-        RevealText(
-            "Bloo",
-            style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall).copy(fontFamily = FontFamily.Serif),
-            color = scheme.onSurface,
-        )
+        DsWordmark(large = large, color = scheme.onSurface)
     }
     if (sideBySide) {
         Row(

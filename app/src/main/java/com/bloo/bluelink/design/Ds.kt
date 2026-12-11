@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -159,6 +160,16 @@ fun DsSegmented(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) = MorphSegmented(options, selectedKey, onSelect, modifier)
+
+/** The serif Bloo wordmark. */
+@Composable
+fun DsWordmark(text: String = "Bloo", large: Boolean = false, modifier: Modifier = Modifier, color: Color = Color.Unspecified) =
+    RevealText(
+        text, modifier,
+        color = color,
+        style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall)
+            .copy(fontFamily = FontFamily.Serif),
+    )
 
 /** The standard title row. */
 @Composable
