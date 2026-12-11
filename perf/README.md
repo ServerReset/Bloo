@@ -95,4 +95,9 @@ better but the >1 s main-thread stall survives; the stack samples name Compose-i
 morph-layer updates and text layout, and debug-only source information inflates all of this.
 A profileable (non-debug) build is the next measurement improvement.
 
+A later capture (after the morph-shape reuse and other vocabulary work) read 30 frames,
+43% missed, p50 26 ms, anim 29 ms, draw 22 ms, main-post max 1271 ms -- within noise of the
+above, which is why the stall is attributed to debug-build composition overhead until a
+profileable build can say otherwise.
+
 The build time above is real regardless of device.
