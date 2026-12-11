@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.RollingNumber
+
 import com.bloo.uicommon.bleedHorizontally
 import com.bloo.uicommon.scrollEdgeBlur
 

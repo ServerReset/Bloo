@@ -1,5 +1,7 @@
 package com.bloo.bluelink.design
 
+import com.bloo.uicommon.RollingNumber
+
 import com.bloo.uicommon.PebbleHeaderAction
 
 import com.bloo.uicommon.SettingsGroup
@@ -275,4 +277,4 @@ fun DsNumber(
     weight: FontWeight = FontWeight.Normal,
     color: Color = Color.Unspecified,
     maxLines: Int = 1,
-) = com.bloo.bluelink.ui.RollingNumber(text, style, weight, modifier, color, maxLines)
+) = RollingNumber(text, style, weight, modifier, color, maxLines)

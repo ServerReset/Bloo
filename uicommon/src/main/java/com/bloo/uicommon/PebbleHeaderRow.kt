@@ -1,12 +1,7 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.PebbleHeaderAction
-import com.bloo.uicommon.SplitExpandButton
 
-import com.bloo.bluelink.design.DsNumber
-import com.bloo.uicommon.mutedContentColor
 
-import com.bloo.uicommon.AnimatedSwap
 
 /** The pebble header row, split out of PebbleShell.kt. */
 
@@ -50,15 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.max
-import com.bloo.uicommon.MotionShort
-import com.bloo.uicommon.ButtonIconGap
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.PebbleTitleRow
-import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.lowPowerCalm
 
 /**
  * Minimum width left for the title before the action button. Zero on purpose: the weighted title
@@ -71,7 +58,7 @@ private val HeaderActionTitleFloor = 0.dp
  * chevron.
  */
 @Composable
-internal fun PebbleHeaderRow(
+fun PebbleHeaderRow(
     icon: ImageVector,
     title: String,
     summary: String?,
@@ -117,9 +104,9 @@ internal fun PebbleHeaderRow(
                     },
             )
             .then(modifier)
-            .heightIn(min = PebbleHeaderHeight)
-            // Asymmetric padding: PebbleContentInset left, GapGroup right.
-            .padding(start = PebbleContentInset, end = GapGroup, top = GapRow, bottom = GapRow),
+            .heightIn(min = BlooSize.Control)
+            // Asymmetric padding: BlooSize.PebbleInset left, GapGroup right.
+            .padding(start = BlooSize.PebbleInset, end = GapGroup, top = GapRow, bottom = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Tinted with [titleColor]; takeOrElse because Unspecified would draw an untinted raw vector.
@@ -141,10 +128,10 @@ internal fun PebbleHeaderRow(
                 titleTrailing = titleTrailing, titleTrailingAtEnd = titleTrailingAtEnd,
             )
             if (summary != null) {
-                AnimatedSwap(summary, label = "pebbleSummary") { s -> DsNumber(
+                AnimatedSwap(summary, label = "pebbleSummary") { s -> RollingNumber(
                     s,
                     style = SecondaryTextStyle(),
-                    weight = FontWeight.Medium,
+                    fontWeight = FontWeight.Medium,
                     color = mutedContentColor(),
                     maxLines = if (density.fontScale >= 1.3f) 2 else 1,
                 ) }

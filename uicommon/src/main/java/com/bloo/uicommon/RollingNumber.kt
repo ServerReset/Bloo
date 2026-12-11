@@ -1,12 +1,10 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import com.bloo.uicommon.AnimatedValue
-import com.bloo.uicommon.LocalReduceMotion
 
 /**
  * The big-headline alias of [AnimatedValue], the app's one rolling component:
@@ -15,7 +13,7 @@ import com.bloo.uicommon.LocalReduceMotion
  * slide.
  */
 @Composable
-internal fun RollingNumber(
+fun RollingNumber(
     text: String,
     style: TextStyle,
     fontWeight: FontWeight,
