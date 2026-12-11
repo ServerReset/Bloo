@@ -100,4 +100,16 @@ A later capture (after the morph-shape reuse and other vocabulary work) read 30 
 above, which is why the stall is attributed to debug-build composition overhead until a
 profileable build can say otherwise.
 
+### Expand-path stall stacks (emulator, debug)
+
+The app's watchdog sampled the main thread during a pebble expand:
+
+- 1736 ms blocked in `HardwareRenderer.nSyncAndDrawFrame`, reached from `PebbleShell`.
+- 942 ms in `RectManager.boundingRectInRoot` via `CompositionImpl.addPendingInvalidationsLocked`.
+- 358 ms in `nSyncAndDrawFrame` with `LocationParts` composables on the stack; 104 ms measuring.
+
+The cost is dominated by drawing/composing the expanded pebble, not by business logic --
+and with effects off the draw phase fell from 9.5 ms to 0.9 ms, so the glass effects are
+the dominant share. That is the part any further optimization has to attack.
+
 The build time above is real regardless of device.
