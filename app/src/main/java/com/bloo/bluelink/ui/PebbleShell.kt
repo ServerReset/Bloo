@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.pebbleCardEdge
+
 import com.bloo.uicommon.PebbleHeaderRow
 
 import com.bloo.uicommon.PebbleHeaderAction

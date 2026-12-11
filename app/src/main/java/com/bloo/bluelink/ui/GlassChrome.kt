@@ -65,17 +65,6 @@ fun Modifier.ambientRing(shape: Shape): Modifier =
         this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.dropY, offsetX = 0.dp)
     }
 
-/** The standard opaque pebble/card edge: an outline always, plus a drop shadow in dark mode. */
-@Composable
-internal fun Modifier.pebbleCardEdge(shape: Shape): Modifier {
-    // [appIsDarkTheme], not isSystemInDarkTheme(): the app's Light override on a dark system must get the light treatment.
-    val dark = appIsDarkTheme()
-    // Dark adds a drop shadow and firmer line; light has a hairline only, so a pale pebble still has an edge.
-    return (if (dark) this.dropShadow(shape) else this)
-        .liquidRim(shape, dark)
-}
-
-
 // ---- One floating-glass surface, everywhere -------------------------------
 
 /** The two alphas every neutral glass fill shares: no real blur behind (pre-S, battery saver), and lighter with real blur. */

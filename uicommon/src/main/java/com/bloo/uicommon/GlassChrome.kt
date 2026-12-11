@@ -155,3 +155,11 @@ private fun sheenBrush(size: androidx.compose.ui.geometry.Size, centre: Float, h
 
 /** How hard the phone is moving, 0 (held still) to 1 (the most the tilt reaches): how far the sheen swells. */
 fun glintStrength(tiltX: Float, tiltY: Float): Float = (kotlin.math.hypot(tiltX, tiltY) / TiltMax).coerceIn(0f, 1f)
+
+/** The standard opaque pebble/card edge: an outline always, plus a drop shadow in dark mode. */
+@Composable
+fun Modifier.pebbleCardEdge(shape: Shape): Modifier {
+    val dark = LocalIsDarkTheme.current
+    return (if (dark) this.dropShadow(shape) else this)
+        .liquidRim(shape, dark)
+}
