@@ -63,7 +63,7 @@ import com.bloo.uicommon.SheetNote
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button }
+enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button, Display }
 
 @Composable
 fun DsText(
@@ -97,6 +97,7 @@ fun DsText(
         DsTextRole.Title, DsTextRole.Heading, DsTextRole.Body -> PrimaryTextStyle()
         DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()
         DsTextRole.Button -> ButtonLabelStyle
+        DsTextRole.Display -> MaterialTheme.typography.displaySmall
     }
     val resolved = when {
         color != Color.Unspecified -> color

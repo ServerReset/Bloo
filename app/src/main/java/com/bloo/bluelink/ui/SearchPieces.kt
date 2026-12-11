@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.uicommon.MutedText
 
 import com.bloo.uicommon.StatusRow
@@ -91,7 +94,7 @@ internal fun SearchPieceView(
 private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appearance: SettingsStore.Appearance) {
     val readout = chargeReadoutOf(status, state.hasBattery(v), state.hasFuel(v), null, appearance.metricDistance)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        RevealText(readout.pctText, style = androidx.compose.material3.MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        DsText(readout.pctText, role = DsTextRole.Display, weight = FontWeight.Bold)
         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
             readout.rangeText?.let { com.bloo.uicommon.LabelText(it) }
             MutedText(readout.statusLine)

@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.bluelink.design.DsButtonTone
 
 import com.bloo.bluelink.design.DsButton
@@ -42,7 +45,7 @@ internal fun WatchSignInDialog() {
                 WatchSignIn.State.WaitingForWatch -> BodyMediumText("Waiting for the watch. Keep Bloo open on it.")
                 is WatchSignIn.State.Confirm -> {
                     BodyMediumText("Does the watch show this code?")
-                    RevealText(current.code, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+                    DsText(current.code, role = DsTextRole.Display, weight = FontWeight.SemiBold)
                     BodyMediumText("Accounts are encrypted for that watch only. It then works without this phone.")
                 }
                 WatchSignIn.State.Sending -> BodyMediumText("Sending securely…")
