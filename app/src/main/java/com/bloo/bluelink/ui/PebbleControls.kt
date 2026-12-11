@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.pebbleCardEdge
+import com.bloo.uicommon.AnimatedCornerShape
 
 import com.bloo.uicommon.ClusterButton
 import com.bloo.uicommon.ButtonCluster

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PebbleShell
+
 import com.bloo.uicommon.StaggeredRevealColumn
 
 import com.bloo.uicommon.BodySmallText
