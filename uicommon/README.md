@@ -21,10 +21,11 @@ dependency on `:app`.
 wiring, the pebble registry and screens, and the design vocabulary (`design/Ds.kt`) that names
 the standard components for screens to declare.
 
-Some shells (`PebbleShell`, `PebbleHeaderRow`) stay in `:app` on purpose: they read
-`AppViewModel` state and the app's glass host directly. Moving them means redesigning their
-API around plain values and callbacks -- the same decoupling that let `AccessibilitySuite` and
-`AiText` move here.
+The shells are here too (`PebbleShell`, `PebbleHeaderRow`, the header action cluster). They
+were decoupled the same way as `AccessibilitySuite` and `AiText`: plain values and callbacks
+instead of `AppViewModel` (`onToggle`, `glassBackdrop`, `traceExpand`). What stays in `:app`
+is the composition around them -- the `Pebble()` wrapper that supplies those hooks, the
+screens, and the view model.
 
 ## Rules this module keeps
 
