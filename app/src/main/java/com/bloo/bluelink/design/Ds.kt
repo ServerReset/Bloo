@@ -1,5 +1,7 @@
 package com.bloo.bluelink.design
 
+import com.bloo.uicommon.PebbleHeaderAction
+
 import com.bloo.uicommon.SettingsGroup
 
 
@@ -30,7 +32,6 @@ import androidx.compose.foundation.layout.BoxScope
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.ui.AppViewModel
 import com.bloo.bluelink.ui.Pebble
-import com.bloo.bluelink.ui.PebbleHeaderAction
 import com.bloo.bluelink.ui.UiState
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.uicommon.secondaryTextColor

@@ -1,7 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.ExpandChevronIcon
-import com.bloo.uicommon.rememberChevronSpin
 
 /**
  * The collapsible "pebble" shell family: [Pebble], [PebbleShell], [PebbleHeaderAction] and
@@ -33,18 +31,13 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.lowPowerCalm
-import com.bloo.uicommon.lowPowerBounce
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.MorphButtonLabel
-import com.bloo.uicommon.ButtonTargetHeight
-import com.bloo.uicommon.LocalHaptics
 
 /**
  * The pebble header action model. A data class so equal actions built fresh each composition compare
  * equal, letting the header and its split button skip recomposition.
  */
-internal data class PebbleHeaderAction(
+data class PebbleHeaderAction(
     val label: String,
     val icon: ImageVector,
     val onClick: () -> Unit,
@@ -67,7 +60,7 @@ internal data class PebbleHeaderAction(
  * The chevron alone (no [action]) or the action alone (no toggle) is a single fully round button.
  */
 @Composable
-internal fun SplitExpandButton(
+fun SplitExpandButton(
     action: PebbleHeaderAction?,
     expanded: Boolean,
     onToggle: () -> Unit,

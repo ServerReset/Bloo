@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -22,16 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.ExpressiveButtonGroup
-import com.bloo.uicommon.MorphedCornerPercent
-import com.bloo.uicommon.PillCornerPercent
-import com.bloo.uicommon.seamCorner
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.MorphButton
-import com.bloo.uicommon.content
 
 /** One button of a [ButtonCluster]; shape, seams and sizing are the cluster's job. */
-internal class ClusterButton(
+class ClusterButton(
     val onClick: () -> Unit,
     val modifier: Modifier = Modifier,
     val enabled: Boolean = true,
@@ -59,7 +52,7 @@ internal class ClusterButton(
  * apart, and a press gives way to neighbours without resizing the cluster.
  */
 @Composable
-internal fun ButtonCluster(
+fun ButtonCluster(
     buttons: List<ClusterButton>,
     modifier: Modifier = Modifier,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
@@ -75,7 +68,7 @@ internal fun ButtonCluster(
         modifier = modifier
             .height(IntrinsicSize.Min)
             .onSizeChanged { rowHeight = with(density) { it.height.toDp() } },
-        spacing = SplitSeam,
+        spacing = BlooSize.SplitSeam,
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = horizontalAlignment,
         // One connected control must never break onto two lines: when room runs out it compacts to symbols.
@@ -122,7 +115,7 @@ internal fun ButtonCluster(
 }
 
 /** The silhouette of a connected button: round at the ends of its line, a seam corner wherever it meets a neighbour. */
-internal fun connectedShape(first: Boolean, last: Boolean, outerPercent: Int, startSeamMorph: Float, endSeamMorph: Float): RoundedCornerShape {
+fun connectedShape(first: Boolean, last: Boolean, outerPercent: Int, startSeamMorph: Float, endSeamMorph: Float): RoundedCornerShape {
     val outer = CornerSize(percent = outerPercent)
     val start = if (first) outer else seamCorner(startSeamMorph)
     val end = if (last) outer else seamCorner(endSeamMorph)
