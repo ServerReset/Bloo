@@ -75,6 +75,10 @@ enum class DsTextRole {
 }
 
 @Composable
+/**
+ * The standard text line. Calls that lerp a style per frame (the hero layers), pass a runtime
+ * `textStyle`, or carry a bespoke animation modifier deliberately stay on `RevealText`.
+ */
 fun DsText(
     text: String,
     modifier: Modifier = Modifier,
