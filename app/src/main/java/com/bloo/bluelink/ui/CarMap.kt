@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.EdgeMarginDp
 import com.bloo.uicommon.rememberEdgeWindow
 import com.bloo.uicommon.PillGroupRadiusDp
@@ -392,7 +396,7 @@ private fun CarPillCluster(
                     CarPhotoTile(photo = photo, tint = tint, contentDescription = null, onClick = null, size = PillPhotoSize, glyphSize = 12.dp)
                 }
                 if (extra > 0) {
-                    RevealText("+$extra", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = GapRow))
+                    DsText("+$extra", role = DsTextRole.ChipLabel, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = GapRow))
                 }
             }
         }

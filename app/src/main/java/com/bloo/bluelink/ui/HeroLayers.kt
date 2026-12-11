@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.expandEnterSized
 import com.bloo.uicommon.expandExitSized
 
@@ -232,11 +236,11 @@ internal fun HeroPhotoPreview(
                 reportNumbers = {},
                 clearOfText = clearOfText,
             )
-            RevealText(
+            DsText(
                 v.name,
                 modifier = Modifier.align(Alignment.TopStart).padding(GapSection),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                role = DsTextRole.Headline,
+                weight = FontWeight.Bold,
                 color = heroTitleOnPhoto(textTone),
             )
         }

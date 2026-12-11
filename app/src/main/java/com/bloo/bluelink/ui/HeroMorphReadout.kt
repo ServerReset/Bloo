@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.uicommon.MutedContentAlpha
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -80,7 +84,7 @@ internal fun HeroMorphReadout(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 com.bloo.uicommon.BlooIcon(Icons.Filled.LocalGasStation, size = ButtonIconSize, tint = fuelColor)
                 Spacer(Modifier.width(ButtonIconGap))
-                RevealText("Fuel $fuelPct%", style = type.bodyMedium, color = fuelColor, maxLines = 1)
+                DsText("Fuel $fuelPct%", role = DsTextRole.Detail, color = fuelColor, maxLines = 1)
             }
         }
         val chargeFill = animatedChargeFrac(data.frac)

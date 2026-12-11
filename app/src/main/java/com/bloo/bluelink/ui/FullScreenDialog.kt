@@ -45,7 +45,7 @@ internal fun FullScreenDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    DsText(title, role = DsTextRole.DialogTitle, modifier = Modifier.weight(1f))
+                    DsText(title, role = DsTextRole.Headline, modifier = Modifier.weight(1f))
                     DsButton("Close", onDismiss, icon = AppIcons.Close)
                 }
                 Column(
