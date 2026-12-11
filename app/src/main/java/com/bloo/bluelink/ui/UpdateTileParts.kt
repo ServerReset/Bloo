@@ -98,7 +98,7 @@ internal fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze
     if (sections.isEmpty()) return
     NotesBlock(flat, hazeState) {
         Column(Modifier.padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            RevealText("What's new", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            DsText("What's new", role = DsTextRole.Section, weight = FontWeight.SemiBold)
             sections.forEach { NoteSectionBlock(it) }
         }
     }

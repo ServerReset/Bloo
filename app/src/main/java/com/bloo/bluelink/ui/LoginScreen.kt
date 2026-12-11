@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.design.DsSegmented
 import com.bloo.bluelink.design.DsWordmark
+import com.bloo.bluelink.design.DsTextRole
 import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.BlooTextField
@@ -407,9 +408,9 @@ internal fun LoginScreen(
                             verticalArrangement = Arrangement.spacedBy(GapSection),
                         ) {
                             LoginHero(modifier = Modifier.fillMaxWidth(), large = true)
-                            RevealText(
+                            DsText(
                                 "Your Hyundai, Genesis or Kia, from your phone. Sign in with the account you use in your car brand's own app.",
-                                style = MaterialTheme.typography.bodyLarge,
+                                role = DsTextRole.Intro,
                                 color = scheme.onSurfaceVariant,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 modifier = Modifier.widthIn(max = 420.dp),
