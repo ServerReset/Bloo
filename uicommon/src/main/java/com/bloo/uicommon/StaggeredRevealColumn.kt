@@ -1,6 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.NoOpColumnScope
 
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
@@ -17,8 +16,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.LocalCascade
-import com.bloo.uicommon.newCascade
 
 /**
  * The body of a pebble. It opens the pebble's cascade: every component inside that calls `cascadeItem()` pops in as the card grows
@@ -27,7 +24,7 @@ import com.bloo.uicommon.newCascade
  * Every component pops on its own, wherever it sits in the body, so nested groups and rows cascade too.
  */
 @Composable
-internal fun StaggeredRevealColumn(
+fun StaggeredRevealColumn(
     transition: Transition<EnterExitState>,
     modifier: Modifier = Modifier,
     verticalGap: Dp = 8.dp,
