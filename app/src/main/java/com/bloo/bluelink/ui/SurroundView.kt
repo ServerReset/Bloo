@@ -11,6 +11,7 @@ import com.bloo.uicommon.innerGlassPanel
 
 import com.bloo.bluelink.design.DsButton
 import com.bloo.bluelink.design.DsButtonTone
+import com.bloo.bluelink.design.DsTitleRow
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -159,7 +160,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
 @Composable
 private fun SurroundCard(c: SurroundCapture, onSave: () -> Unit) {
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        com.bloo.uicommon.TitleRow(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall) { DsButton("Save", onSave) }
+        DsTitleRow(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall) { DsButton("Save", onSave) }
         AsyncImage(
             model = c.jpeg,
             contentDescription = "Surround-view photo",

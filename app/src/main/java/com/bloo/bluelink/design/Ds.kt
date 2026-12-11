@@ -11,6 +11,7 @@ import com.bloo.uicommon.TitleSmallText
 import com.bloo.uicommon.mutedContentColor
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.style.TextDecoration
@@ -38,6 +40,7 @@ import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.ui.MorphSegmented
+import com.bloo.uicommon.TitleRow
 import com.bloo.uicommon.ToggleRow
 import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.SecondaryTextStyle
@@ -156,6 +159,17 @@ fun DsSegmented(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) = MorphSegmented(options, selectedKey, onSelect, modifier)
+
+/** The standard title row. */
+@Composable
+fun DsTitleRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = PrimaryTextStyle(),
+    color: Color = Color.Unspecified,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
+) = TitleRow(title, modifier, style, color, leading, trailing)
 
 /** The standard sheet note. */
 @Composable
