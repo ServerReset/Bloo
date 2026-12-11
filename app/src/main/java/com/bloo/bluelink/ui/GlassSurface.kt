@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPagerIdle
+
 import androidx.compose.ui.draw.drawWithContent
 import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.ui.semantics.contentDescription

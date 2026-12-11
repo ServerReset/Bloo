@@ -1,4 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
+
 
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.drawscope.translate
@@ -17,8 +18,6 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.blurCapable
-import com.bloo.uicommon.softBlur
 
 // --- Soft scroll edges and edge bleed for horizontal strips ---
 
@@ -31,7 +30,7 @@ private val ScrollEdgeFade = 40.dp
  * a faded list has, with focus going as well as opacity.
  */
 @Composable
-internal fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.compose.runtime.State<Int>, blur: Boolean): Modifier {
+fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.compose.runtime.State<Int>, blur: Boolean): Modifier {
     var x by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var w by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -59,7 +58,7 @@ internal fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.c
 }
 
 /** Lets a child extend [inset] past both sides of the space its parent gives it, so it can reach the parent's own edges. */
-internal fun Modifier.bleedHorizontally(inset: Dp): Modifier = layout { measurable, constraints ->
+fun Modifier.bleedHorizontally(inset: Dp): Modifier = layout { measurable, constraints ->
     val extra = inset.roundToPx() * 2
     val width = constraints.maxWidth + extra
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
@@ -67,14 +66,14 @@ internal fun Modifier.bleedHorizontally(inset: Dp): Modifier = layout { measurab
 }
 
 /** The scroll state and viewport height of the search list, so each row can soften near its top and bottom edge. */
-internal class EdgeScroll(
+class EdgeScroll(
     val scroll: ScrollState,
     val viewportPx: androidx.compose.runtime.State<Int>,
     /** The list viewport's top edge in window coordinates, so a row at any depth can find its place in it. */
     val windowTop: androidx.compose.runtime.State<Float>,
 )
 
-internal val LocalEdgeScroll = androidx.compose.runtime.staticCompositionLocalOf<EdgeScroll?> { null }
+val LocalEdgeScroll = androidx.compose.runtime.staticCompositionLocalOf<EdgeScroll?> { null }
 
 /**
  * A row of a vertically scrolling glass list that bends as it nears an edge with more content past
@@ -82,7 +81,7 @@ internal val LocalEdgeScroll = androidx.compose.runtime.staticCompositionLocalOf
  * [scrollEdgeBlur].
  */
 @Composable
-internal fun Modifier.glassEdgeFocus(): Modifier {
+fun Modifier.glassEdgeFocus(): Modifier {
     val edge = LocalEdgeScroll.current ?: return this
     val pagerIdle = LocalPagerIdle.current
     var y by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }

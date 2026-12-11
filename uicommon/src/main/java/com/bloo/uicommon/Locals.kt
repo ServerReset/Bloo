@@ -42,3 +42,6 @@ fun reduceMotionCached(context: android.content.Context): Boolean =
             1f,
         ) == 0f
     }.getOrDefault(false).also { reduceMotionCache = it }
+
+/** The pager's idle state, where a screen wants to pause work during a swipe. */
+val LocalPagerIdle = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.State<Boolean>?> { null }

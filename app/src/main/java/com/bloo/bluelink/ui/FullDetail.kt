@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.EdgeScroll
+import com.bloo.uicommon.LocalEdgeScroll
+import com.bloo.uicommon.glassEdgeFocus
+
+import com.bloo.uicommon.LocalPagerIdle
+
 import com.bloo.uicommon.searchBarClearance
 
 /** The car's detail view: [ExpandedCar] (one column, or two when wide) and the shared [CarHeaderRow] chips. */

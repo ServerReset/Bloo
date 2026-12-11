@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalPagerIdle
+
 import com.bloo.uicommon.WrapPagerState
 import com.bloo.uicommon.rememberWrapPager
 
@@ -42,7 +44,6 @@ import androidx.compose.ui.unit.dp
  * True while the car pager is at rest. Expensive page content not needed to start a swipe waits for this, so its cost
  * lands after the motion. Null outside a pager (previews, tests): content builds at once.
  */
-internal val LocalPagerIdle = androidx.compose.runtime.staticCompositionLocalOf<State<Boolean>?> { null }
 
 /** The farthest (in pages) an external car selection is travelled to by an animated scroll; beyond it the pager jumps. */
 private const val MAX_ANIMATED_HOP = 16
