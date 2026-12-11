@@ -48,21 +48,21 @@ internal object DebugSampleGarage {
     const val SAMPLE_VIN = "SAMPLEVIN00000001"
 
     fun enabled(context: Context): Boolean =
-        BuildConfig.DEBUG && prefs(context).getBoolean(KEY_GARAGE, false)
+        (BuildConfig.DEBUG || BuildConfig.BENCHMARK) && prefs(context).getBoolean(KEY_GARAGE, false)
 
     /** Whether the fabricated state should also come up locked, for the lock-screen capture. */
     fun locked(context: Context): Boolean =
-        BuildConfig.DEBUG && prefs(context).getBoolean(KEY_LOCK, false)
+        (BuildConfig.DEBUG || BuildConfig.BENCHMARK) && prefs(context).getBoolean(KEY_LOCK, false)
 
     /**
      * Whether to use the fuller sample for checking the app's look and motion: a second car and both placed at a public
      * landmark so the map draws. Off for store captures, which must show no location.
      */
     fun full(context: Context): Boolean =
-        BuildConfig.DEBUG && prefs(context).getBoolean(KEY_FULL, false)
+        (BuildConfig.DEBUG || BuildConfig.BENCHMARK) && prefs(context).getBoolean(KEY_FULL, false)
 
     fun set(context: Context, garage: Boolean?, lock: Boolean?, full: Boolean? = null) {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.DEBUG && !BuildConfig.BENCHMARK) return
         prefs(context).edit().apply {
             garage?.let { putBoolean(KEY_GARAGE, it) }
             lock?.let { putBoolean(KEY_LOCK, it) }
@@ -75,7 +75,7 @@ internal object DebugSampleGarage {
 
     /** Sets the app's own display mode: its stored theme is explicit, so the system night mode does not change captures. */
     fun setTheme(context: Context, theme: String) {
-        if (!BuildConfig.DEBUG) return
+        if (!BuildConfig.DEBUG && !BuildConfig.BENCHMARK) return
         val mode = when (theme.lowercase()) {
             "light" -> ThemeMode.LIGHT
             "dark" -> ThemeMode.DARK

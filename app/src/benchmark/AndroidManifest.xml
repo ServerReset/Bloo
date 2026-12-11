@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Benchmark-only additions: a release-like build the profiler may attach to, with the debug
+     fixture receiver so the sample garage can be shown without signing in a real account. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <profileable android:shell="true" tools:targetApi="29" />
+        <receiver
+            android:name=".DebugFixturesReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="com.bloo.bluelink.DEBUG_FIXTURES" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
