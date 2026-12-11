@@ -213,14 +213,17 @@ internal fun UpdateStatusLine(
                 fontWeight = FontWeight.Bold,
                 color = LocalContentColor.current,
             )
-            when (kind) {
-                "installing" -> RevealText("Installing silently via Shizuku…", style = textStyle)
-                "downloading" -> RevealText("Downloading", style = textStyle)
-                "ready_seamless" -> RevealText("Downloaded · installs via Shizuku", style = textStyle)
-                "ready" -> RevealText("Downloaded · tap Install", style = textStyle)
-                "seamless" -> RevealText("Installs via Shizuku, no prompts", style = textStyle)
-                // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
-                else -> RevealText(if (showDelta) deltaLabel else "Ready to download", style = textStyle)
+            // The runtime style goes through LocalTextStyle, which the Plain role inherits.
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides textStyle) {
+                when (kind) {
+                    "installing" -> DsText("Installing silently via Shizuku…", role = DsTextRole.Plain)
+                    "downloading" -> DsText("Downloading", role = DsTextRole.Plain)
+                    "ready_seamless" -> DsText("Downloaded · installs via Shizuku", role = DsTextRole.Plain)
+                    "ready" -> DsText("Downloaded · tap Install", role = DsTextRole.Plain)
+                    "seamless" -> DsText("Installs via Shizuku, no prompts", role = DsTextRole.Plain)
+                    // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
+                    else -> DsText(if (showDelta) deltaLabel else "Ready to download", role = DsTextRole.Plain)
+                }
             }
         }
     }
