@@ -63,7 +63,12 @@ import com.bloo.uicommon.SheetNote
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button, Display }
+enum class DsTextRole {
+    Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button, Display,
+    // The launcher-widget preview mirrors the widget's own Glance typography, so these are
+    // the Material styles on purpose -- named here so widget code does not pick them itself.
+    WidgetTitle, WidgetValue, WidgetLabel, WidgetCaption,
+}
 
 @Composable
 fun DsText(
@@ -98,6 +103,10 @@ fun DsText(
         DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()
         DsTextRole.Button -> ButtonLabelStyle
         DsTextRole.Display -> MaterialTheme.typography.displaySmall
+        DsTextRole.WidgetTitle -> MaterialTheme.typography.titleSmall
+        DsTextRole.WidgetValue -> MaterialTheme.typography.titleLarge
+        DsTextRole.WidgetLabel -> MaterialTheme.typography.labelMedium
+        DsTextRole.WidgetCaption -> MaterialTheme.typography.bodySmall
     }
     val resolved = when {
         color != Color.Unspecified -> color
