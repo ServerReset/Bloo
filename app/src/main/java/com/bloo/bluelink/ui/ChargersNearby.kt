@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.bluelink.design.DsNote
 
 import com.bloo.uicommon.SheetLoad
@@ -175,7 +177,7 @@ private fun ConfirmChargeDialog(
         icon = AppIcons.Bolt,
         title = "Start a paid charge?",
         text = {
-            RevealText(station.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            DsText(station.name, role = DsTextRole.CardTitle, weight = FontWeight.Bold)
             val o = offer
             val failure = error
             when {

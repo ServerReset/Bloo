@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsTextRole
+
+import com.bloo.bluelink.design.DsText
+
 import com.bloo.bluelink.design.DsNote
 
 import com.bloo.uicommon.SheetLoad
@@ -46,10 +50,10 @@ internal fun ChargeHistoryDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> 
             val kwh = list.sumOf { it.kwh ?: 0.0 }
             val spent = list.sumOf { it.total ?: 0.0 }
             val currency = list.firstNotNullOfOrNull { it.currency }
-            RevealText(
+            DsText(
                 "${list.size} session${if (list.size == 1) "" else "s"} · ${formatKwh(kwh)} · ${formatMoney(spent, currency)}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                role = DsTextRole.CardTitle,
+                weight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = GapRow),
             )
             SheetList { list.forEach { ChargeOrderRow(it) } }
