@@ -33,6 +33,7 @@ import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.uicommon.secondaryTextColor
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
+import com.bloo.uicommon.ButtonLabelStyle
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.SegmentOption
@@ -58,7 +59,7 @@ import com.bloo.uicommon.SheetNote
 // --- Text -------------------------------------------------------------------
 
 /** The text roles a screen may use. A new role is a decision made here, once. */
-enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain }
+enum class DsTextRole { Title, Heading, Body, Caption, Muted, Secondary, Subtle, Plain, Button }
 
 @Composable
 fun DsText(
@@ -91,6 +92,7 @@ fun DsText(
     val style = when (role) {
         DsTextRole.Title, DsTextRole.Heading, DsTextRole.Body -> PrimaryTextStyle()
         DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()
+        DsTextRole.Button -> ButtonLabelStyle
     }
     val resolved = when {
         color != Color.Unspecified -> color

@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsText
+import com.bloo.bluelink.design.DsTextRole
+
 import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.LabeledField
@@ -251,16 +254,16 @@ internal fun PresetPill(
                 content = {
                     ButtonIcon(Icons.Filled.AcUnit)
                     Spacer(Modifier.width(ButtonIconGap))
-                    RevealText(
+                    DsText(
                         name,
-                        style = ButtonLabelStyle,
-                        fontWeight = FontWeight.SemiBold,
+                        role = DsTextRole.Button,
+                        weight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(GapRow))
-                    RevealText(temp, style = ButtonLabelStyle, fontWeight = FontWeight.Bold, maxLines = 1)
+                    DsText(temp, role = DsTextRole.Button, weight = FontWeight.Bold, maxLines = 1)
                 },
             ),
             ClusterButton(
