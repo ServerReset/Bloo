@@ -1,5 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ExpandedIdleMs
+
+import com.bloo.uicommon.Toast
+import com.bloo.uicommon.ToastState
+
 import com.bloo.uicommon.ToastKind
 
 import com.bloo.uicommon.LocalSearchAnchor
@@ -47,19 +52,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
-private const val MaxToasts = 4
 
 /** Minimum gap between one toast's expiry and the next, so they leave one after another. */
-private const val ExpiryStaggerMs = 450L
 
 /** How far past its expiry a toast may linger before it is treated as stale (its clock never ran). */
 /** How long a fanned-out pile stays open untouched before it folds back. */
-private const val ExpandedIdleMs = 7_000L
 
-private const val StaleAfterMs = 3_000L
 
 /** How much longer than its own duration a repeating toast may live before it is dismissed regardless. */
-private const val MaxLifetimeExtraMs = 8_000L
 
 /** The screen-edge inset the search element and the toast stack share. */
 
@@ -73,20 +73,7 @@ internal val MaxToastWidth = 420.dp
 internal const val ToastCardTag = "toastCard"
 
 /** How long a message stays: longer text and errors linger longer, up to a cap. */
-private fun toastDurationMs(message: String, type: ToastKind): Long =
-    if (type == ToastKind.ERROR) (5_500L + message.length * 45L).coerceAtMost(10_000L)
-    else (3_500L + message.length * 30L).coerceAtMost(6_500L)
-
 /** One message on screen. Flipping [leaving] plays its exit; it is dropped from the stack once that finishes. */
-@Stable
-internal class Toast(val id: Long, val message: String, val type: ToastKind, expireAt: Long, hardExpireAt: Long = expireAt + MaxLifetimeExtraMs) {
-    var expireAt by mutableLongStateOf(expireAt)
-    /** The latest it may stay however often a repeat re-arms it: a message that keeps repeating must still go. */
-    var hardExpireAt by mutableLongStateOf(hardExpireAt)
-    var leaving by mutableStateOf(false)
-    /** True when it was swiped away: it has already flown off the screen, so it is dropped the moment it is marked leaving. */
-    var flung by mutableStateOf(false)
-}
 
 /** The app's one toast stack, for any composable that needs to tell the user something. */
 internal val LocalToasts = androidx.compose.runtime.staticCompositionLocalOf<ToastState?> { null }
@@ -97,78 +84,6 @@ internal val LocalToasts = androidx.compose.runtime.staticCompositionLocalOf<Toa
  *
  * A repeated message is just another toast: identical ones stack like any others, in the folded pile.
  */
-@Stable
-internal class ToastState {
-    val items = mutableStateListOf<Toast>()
-    private var nextId = 0L
-
-    /**
-     * While true no toast's clock runs: the search results are covering the stack, the app is in the
-     * background, or a finger is holding a toast. Set by the host through [pauseClocks].
-     */
-    var paused by mutableStateOf(false)
-        private set
-    private var pausedAt = 0L
-
-    /** True while the collapsed pile is fanned out into one card per toast. */
-    var expanded by mutableStateOf(false)
-        private set
-
-    fun fan(open: Boolean) { expanded = open }
-    fun toggleStack() { expanded = !expanded }
-
-    /** The expiry a new toast gets: its own duration, but never before the last live one plus a stagger. */
-    private fun nextExpiry(now: Long, durationMs: Long): Long {
-        val lastLive = items.filter { !it.leaving }.maxOfOrNull { it.expireAt } ?: 0L
-        return maxOf(now + durationMs, lastLive + ExpiryStaggerMs)
-    }
-
-    @Synchronized
-    fun show(message: String, type: ToastKind) {
-        // A blank message is a caller bug, not something to put a pill on screen for.
-        if (message.isBlank()) return
-        val now = SystemClock.elapsedRealtime()
-        // Toasts that overstayed because no host was mounted to run their clocks (a show before the
-        // UI exists, or a screen swap) are gone, not replayed as a burst later.
-        items.removeAll { !paused && it.expireAt + StaleAfterMs < now }
-        // Created while the clocks are paused: resuming adds the whole pause to every live toast, so this one
-        // starts the pause already owed, and nets out to its intended duration.
-        val expire = nextExpiry(now, toastDurationMs(message, type)) - (if (paused) now - pausedAt else 0L)
-        items += Toast(nextId++, message, type, expire, now + toastDurationMs(message, type) + MaxLifetimeExtraMs)
-        trimToLimit()
-    }
-
-    /** Never more than [MaxToasts] live; the oldest are sent out, and any that have finished leaving are dropped. */
-    private fun trimToLimit() {
-        items.filter { !it.leaving }.dropLast(MaxToasts).forEach { it.leaving = true }
-        // Leaving toasts are removed by their own exit animation. A backlog of them (a burst while the
-        // stack is parked or unmounted) would never animate out, so cap that too.
-        val leaving = items.filter { it.leaving }
-        if (leaving.size > MaxToasts) items.removeAll(leaving.dropLast(MaxToasts).toSet())
-    }
-
-    @Synchronized
-    fun dismiss(toast: Toast) {
-        toast.leaving = true
-    }
-
-    /**
-     * Stops or restarts every toast's clock. On resume each live toast gets back the time it spent
-     * paused, so a message the user could not see is not spent while they were away from it.
-     */
-    @Synchronized
-    fun pauseClocks(value: Boolean) {
-        if (value == paused) return
-        val now = SystemClock.elapsedRealtime()
-        if (value) {
-            pausedAt = now
-        } else {
-            val spent = now - pausedAt
-            items.forEach { if (!it.leaving) { it.expireAt += spent; it.hardExpireAt += spent } }
-        }
-        paused = value
-    }
-}
 
 /**
  * The toast stack, drawn above the screen and above the keyboard, newest at the bottom, going around
