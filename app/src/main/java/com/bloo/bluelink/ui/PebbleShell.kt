@@ -81,7 +81,7 @@ internal fun Pebble(
     title: String,
     icon: ImageVector,
     state: UiState,
-    vm: AppViewModel,
+    onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
@@ -96,18 +96,20 @@ internal fun Pebble(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val forceExpanded = LocalForceExpanded.current
-    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val settingsModeNow = state.settingsMode
     val simpleMode = settingsModeNow != "advanced"
     val inlineSimple = inlineSettingInSimpleMode != null && simpleMode
     // Body only ever opens via the user's own stored toggle unless simple mode is inlining the one
     // setting on the title row (which has nothing left to disclose).
     // From the collapse flow, not the aggregate: every pebble on every page reads this.
-    val collapsedNow by vm.collapsedPebbles.collectAsStateWithLifecycle()
+    val collapsedNow = state.collapsedPebbles
     val expanded = forceExpanded || (!inlineSimple && "${v.vin}:$section" !in collapsedNow)
     val canToggle = !inlineSimple
+    // Explicitly typed: the if-expression's type is otherwise inferred as Any.
+    val toggle: () -> Unit = if (canToggle) onToggle else ({})
     PebbleShell(
         expanded = expanded,
-        onToggle = if (canToggle) { { vm.togglePebble(v, section) } } else { {} },
+        onToggle = toggle,
         icon = icon,
         title = title,
         modifier = modifier,

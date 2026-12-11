@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.BoxScope
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.ui.AppViewModel
 import com.bloo.bluelink.ui.Pebble
+import com.bloo.bluelink.ui.togglePebble
 import com.bloo.bluelink.ui.UiState
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.uicommon.secondaryTextColor
@@ -259,7 +260,7 @@ internal fun DsPebble(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Pebble(
-        v, section, title, icon, state, vm, modifier,
+        v, section, title, icon, state, onToggle = { vm.togglePebble(v, section) }, modifier,
         summary = summary,
         containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceVariant,
         headerAction = headerAction,
