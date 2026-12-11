@@ -46,6 +46,8 @@ import com.bloo.uicommon.content
 /** Charge pebble: collapsed shows the charge start/stop control; expand to set the charge limits. */
 @Composable
 internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, state: UiState, vm: AppViewModel, modifier: Modifier) {
+    // From the powertrain flow: the pebble's slice key no longer watches it.
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val ev = status?.evStatus
     val charging = ev?.batteryCharge == true
     val plugged = ev.isPluggedOrCharging
@@ -104,8 +106,8 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         if (LocalForceExpanded.current && !v.brand.capabilities.chargeLimits) {
             ChargeFuelBar(
                 status,
-                state.hasBattery(v),
-                state.hasFuel(v),
+                batteryOf(v, powerNow),
+                fuelOf(v, powerNow),
                 state.drivingLabel(v),
                 metric = LocalAppearance.current.metricDistance,
             )
