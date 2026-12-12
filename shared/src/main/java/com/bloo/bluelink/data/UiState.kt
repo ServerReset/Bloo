@@ -1,13 +1,8 @@
-package com.bloo.bluelink.ui
+package com.bloo.bluelink.data
 
-import com.bloo.bluelink.data.UpdateInfo
 
-import com.bloo.bluelink.data.KiaOtpUi
-import com.bloo.bluelink.data.CanadaOtpUi
 
-import com.bloo.bluelink.data.RemoteAction
 
-import com.bloo.bluelink.data.Screen
 
 /**
  * The app's immutable UI state snapshot, its screen dispatcher, and the pure decision functions
@@ -15,38 +10,12 @@ import com.bloo.bluelink.data.Screen
  * so it runs as JVM unit tests.
  */
 
-import com.bloo.bluelink.data.Brand
-import com.bloo.bluelink.data.ClimatePreset
-import com.bloo.bluelink.data.Credentials
-import com.bloo.bluelink.data.DEFAULT_SECTIONS
-import com.bloo.bluelink.data.EvTrip
-import com.bloo.bluelink.data.GeoLocation
-import com.bloo.bluelink.data.Powertrain
-import com.bloo.bluelink.data.SeatConfig
-import com.bloo.bluelink.data.Vehicle
-import com.bloo.bluelink.data.VehiclePlatform
-import com.bloo.bluelink.data.VehicleStatus
-import com.bloo.bluelink.data.Weather
-import com.bloo.bluelink.data.brand
-import com.bloo.bluelink.data.engineLabel
-import com.bloo.bluelink.data.isGen5W
-import com.bloo.bluelink.data.platformOverridable
 import kotlinx.coroutines.flow.update
-import com.bloo.bluelink.data.AiAvailability
-import com.bloo.bluelink.data.CarAlerts
-import com.bloo.bluelink.data.ClimateSync
-import com.bloo.bluelink.data.ComfortModel
-import com.bloo.bluelink.data.SurroundViewAccess
-import com.bloo.bluelink.data.SyncMerge
-import com.bloo.bluelink.data.resolvePowertrain
-import com.bloo.bluelink.data.surroundViewShown
-import androidx.compose.runtime.Immutable
 
 /**
  * Keeps UiState STABLE for Compose: its List/Map/Set fields are interfaces, so without this every
  * pebble taking it would be non-skippable and recompose with each parent frame.
  */
-@Immutable
 data class UiState(
     // Loading, not Login: see Screen.Loading.
     val screen: Screen = Screen.Loading,
@@ -335,7 +304,7 @@ data class UiState(
                 !isGen5WEffective(v, headUnits) && v.brand.supportsTrips
             // `!updateTileDismissed`: a dismissed tile renders nothing and would leave a phantom
             // slot.
-            "update" -> updateOffered()
+            "update" -> (updateAvailable != null && !updateTileDismissed) || playUpdateAvailable
             else -> true
         }
     }
@@ -383,5 +352,13 @@ data class UiState(
         locations[v.vin]?.speed ?: statusFor(v)?.vehicleLocation?.speed?.value
 
     /** Powertrain label for the header. */
-    fun powertrainLabel(v: Vehicle): String = powertrainLabelFor(v, powertrains)
+    fun powertrainLabel(v: Vehicle): String = when (resolvePowertrain(v, powertrains[v.vin])) {
+        Powertrain.GAS -> "Gas"
+        Powertrain.HYBRID -> "Hybrid"
+        Powertrain.PHEV -> "PHEV"
+        Powertrain.EV -> "EV"
+    }
 }
+
+/** The pebble sections, in their default order. */
+val DEFAULT_SECTIONS = listOf("summary", "update", "controls", "charge", "climate", "ai", "info", "location", "trips", "diagnostics")

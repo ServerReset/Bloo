@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.VehiclePlatform
+
 import androidx.lifecycle.viewModelScope
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SeatConfig

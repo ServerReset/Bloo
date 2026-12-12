@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 /**
  * The pure reshapings between the in-memory [UiState] and the persisted / external
  * [VehicleSnapshot] form, kept out of AppViewModel so the mapping is pinnable on the JVM.

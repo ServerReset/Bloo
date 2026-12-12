@@ -35,22 +35,11 @@ data class SeatConfig(
             rearLeftHeat || rearLeftCool || rearRightHeat || rearRightCool
 }
 
-/** User-confirmed powertrain (the US API only exposes EV vs gas). */
-enum class Powertrain { GAS, HYBRID, PHEV, EV }
-
-/**
- * The ONE powertrain rule for every surface: the user's per-VIN override wins, else infer from
- * [Vehicle.isEv] (EV vs. everything else).
- */
-fun resolvePowertrain(v: Vehicle, override: Powertrain?): Powertrain =
-
-    override ?: if (v.isEv) Powertrain.EV else Powertrain.GAS
 
 /**
  * User-confirmed head-unit generation (GEN5W/ccNC) for a Hyundai/Genesis US car, overriding
  * [com.bloo.bluelink.data.isGen5W]'s inference; other regions resolve to a fixed answer.
  */
-enum class VehiclePlatform { GEN5W, CCNC }
 
 /** When the biometric app-lock re-engages after the app leaves the foreground. */
 enum class LockTiming(val label: String) {
@@ -77,7 +66,6 @@ val LockTiming.wireKey: String
 
 /** Reorderable detail sections (pebbles), in their default order. */
 // "climate" ahead of "ai": pre-conditioning is the most common glance-and-go action.
-val DEFAULT_SECTIONS = listOf("summary", "update", "controls", "charge", "climate", "ai", "info", "location", "trips", "diagnostics")
 
 /**
  * Collapse key for the hero card's photo, riding the per-car collapsed-sections set. Not in

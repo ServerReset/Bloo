@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -170,7 +172,7 @@ private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Bool
         sealed -> emptyList()
         // The screenshot run's sample cars (debug only), so this screen's preview shows a car rather than its empty state.
         com.bloo.bluelink.BuildConfig.DEBUG && com.bloo.bluelink.ui.DebugSampleGarage.enabled(context) ->
-            com.bloo.bluelink.ui.DebugSampleGarage.apply(com.bloo.bluelink.ui.UiState(), locked = false, full = true)
+            com.bloo.bluelink.ui.DebugSampleGarage.apply(UiState(), locked = false, full = true)
                 .let { st -> st.vehicles.map { com.bloo.bluelink.ui.snapshotOf(it, st.statuses[it.vin], st) } }
         else -> suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
     }

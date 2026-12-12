@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.uicommon.ToastState
 
 import com.bloo.uicommon.ToastKind

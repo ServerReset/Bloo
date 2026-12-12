@@ -4,6 +4,8 @@
  */
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.bluelink.data.SearchUsage
 
 import androidx.compose.runtime.collectAsState

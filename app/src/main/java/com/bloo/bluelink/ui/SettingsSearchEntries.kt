@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.Powertrain
+
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsButton
 
