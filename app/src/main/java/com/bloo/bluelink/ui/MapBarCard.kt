@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.GlassSurface
@@ -223,7 +225,7 @@ internal fun MapBarCard(
                     item.details.forEach { (label, value) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             DsCaption(label, modifier = Modifier.weight(1f))
-                            com.bloo.uicommon.LabelText(value, maxLines = 1)
+                            com.bloo.uicommon.DsLabel(value, maxLines = 1)
                         }
                     }
                 }

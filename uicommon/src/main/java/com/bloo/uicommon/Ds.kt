@@ -223,3 +223,18 @@ fun DsSegmented(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) = ChoicePicker(options, selectedKey, onSelect, modifier)
+
+/** The standard muted line (exactly MutedText). */
+@Composable
+fun DsSubtle(text: String, modifier: Modifier = Modifier) = MutedText(text, modifier)
+
+/** The standard label (exactly LabelText). */
+@Composable
+fun DsLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
+    overflow: TextOverflow = TextOverflow.Clip,
+) = LabelText(text, modifier, color, maxLines, softWrap, overflow)

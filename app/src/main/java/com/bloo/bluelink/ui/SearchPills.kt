@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsSubtle
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -139,7 +141,7 @@ internal fun MessagePill(title: String, body: String?, hazeState: HazeState?) {
     SearchGlassPill(hazeState) {
         PillBody(null, Color.Unspecified) {
             DsText(title, role = DsTextRole.Body)
-            body?.let { MutedText(it) }
+            body?.let { DsSubtle(it) }
         }
     }
 }

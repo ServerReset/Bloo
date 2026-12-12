@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -94,7 +96,7 @@ internal fun ChargeLimitPill(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         ButtonIcon(icon)
                         Spacer(Modifier.width(ButtonIconGap))
-                        com.bloo.uicommon.LabelText(label, modifier = Modifier.weight(1f))
+                        com.bloo.uicommon.DsLabel(label, modifier = Modifier.weight(1f))
                         // Held at the width of "100%", right-aligned, so AC and DC rows line up.
                         Box(Modifier.widthIn(min = widestValue), contentAlignment = Alignment.CenterEnd) {
                             RollingNumber(text = "$limit%", style = valueStyle, fontWeight = FontWeight.Bold)

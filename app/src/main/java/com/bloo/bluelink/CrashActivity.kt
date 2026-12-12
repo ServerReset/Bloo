@@ -1,5 +1,7 @@
 package com.bloo.bluelink
 
+import com.bloo.uicommon.DsSubtle
+
 import com.bloo.uicommon.DsGroup
 
 import com.bloo.uicommon.DsButton
@@ -145,7 +147,7 @@ class CrashActivity : ComponentActivity() {
         // (same rule as SettingsHeader's card; see UpdateRuntime).
         if (!UpdateRuntime.usesGitHub(context)) {
             DsGroup("Update") {
-                MutedText("Google Play keeps this copy up to date.")
+                DsSubtle("Google Play keeps this copy up to date.")
                 PlayStoreLinks()
             }
             return
@@ -162,7 +164,7 @@ class CrashActivity : ComponentActivity() {
         var statusMessage by remember { mutableStateOf<String?>(null) }
 
         DsGroup("Update") {
-            MutedText("Grab a fresh build without leaving this screen.")
+            DsSubtle("Grab a fresh build without leaving this screen.")
 
             DsButton(
                 label = if (checking) "Checking…" else "Check for updates",
@@ -262,7 +264,7 @@ class CrashActivity : ComponentActivity() {
         val clipboard = LocalClipboard.current
         val clipboardScope = rememberCoroutineScope()
         DsGroup("Crash report") {
-            MutedText("Copy this and send it back.")
+            DsSubtle("Copy this and send it back.")
             DsButton(
                 "Copy",
                 icon = Icons.Filled.ContentCopy,

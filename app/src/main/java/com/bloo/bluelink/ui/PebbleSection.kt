@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -78,7 +80,7 @@ internal fun WheelGrid(wheels: List<DiagRow>, modifier: Modifier = Modifier) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        com.bloo.uicommon.LabelText(wheel.value,
+                        com.bloo.uicommon.DsLabel(wheel.value,
                             color = if (wheel.value == "OK") MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                             maxLines = 1,
                         )

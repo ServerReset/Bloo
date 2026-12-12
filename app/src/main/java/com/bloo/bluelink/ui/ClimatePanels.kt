@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -294,7 +296,7 @@ private fun ClimateHighlight(label: String, value: String) {
             .padding(horizontal = GapGroup, vertical = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        com.bloo.uicommon.LabelText(label,
+        com.bloo.uicommon.DsLabel(label,
             color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1, modifier = Modifier.weight(1f),
         )
         com.bloo.uicommon.TitleText(value,

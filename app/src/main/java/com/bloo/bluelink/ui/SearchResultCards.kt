@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsSubtle
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -72,7 +74,7 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
             ResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
-                if (reply != null) DsText(reply, role = DsTextRole.Secondary) else MutedText("Thinking…")
+                if (reply != null) DsText(reply, role = DsTextRole.Secondary) else DsSubtle("Thinking…")
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsSubtle
+
 import com.bloo.uicommon.DsToggle
 import com.bloo.uicommon.DsCaption
 
@@ -275,7 +277,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
         )
     }
     // This card is in the deck's button section, where the pager can't be swiped.
-    MutedText("New here? Tap Next to set up fresh.")
+    DsSubtle("New here? Tap Next to set up fresh.")
 }
 
 /**
@@ -287,7 +289,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
 internal fun OnboardingLookPage(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     ThemeModeSegmentedRow(appearance) { vm.setThemeMode(it) }
     UnitSystemRow(appearance, vm)
-    MutedText("Both live in Settings as well.")
+    DsSubtle("Both live in Settings as well.")
 }
 
 /**
@@ -316,7 +318,7 @@ internal fun OnboardingWatchPage() {
     var show by remember { mutableStateOf(false) }
     DsCaption("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
     DsButton("Set up my watch", onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
-    MutedText("No watch? Swipe on. Set one up later in Settings.")
+    DsSubtle("No watch? Swipe on. Set one up later in Settings.")
     if (show) SetupWatchDialog(phoneName = "this phone", onDismiss = { show = false })
 }
 

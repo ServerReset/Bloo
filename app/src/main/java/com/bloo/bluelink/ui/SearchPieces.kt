@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
+import com.bloo.uicommon.DsSubtle
+
 import com.bloo.uicommon.Pebble
 
 import com.bloo.bluelink.data.UiState
@@ -101,8 +105,8 @@ private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appea
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         DsText(readout.pctText, role = DsTextRole.Display, weight = FontWeight.Bold)
         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-            readout.rangeText?.let { com.bloo.uicommon.LabelText(it) }
-            MutedText(readout.statusLine)
+            readout.rangeText?.let { com.bloo.uicommon.DsLabel(it) }
+            DsSubtle(readout.statusLine)
         }
     }
     ChargeSegmentBar(

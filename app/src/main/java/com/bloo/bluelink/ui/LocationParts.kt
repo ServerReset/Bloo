@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
+import com.bloo.uicommon.DsSubtle
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -87,7 +91,7 @@ internal fun WeatherStripe(weather: Weather, fahrenheit: Boolean, caption: Strin
         WeatherGlyph(weather.condition, weather.isDay, 30.dp, describe = false)
         Column(Modifier.weight(1f)) {
             DsText(weather.condition.label, weight = FontWeight.SemiBold, role = DsTextRole.Body)
-            caption?.let { MutedText(it) }
+            caption?.let { DsSubtle(it) }
         }
         RollingNumber(text = weather.tempLabel(fahrenheit), style = PrimaryTextStyle(), fontWeight = FontWeight.Bold)
     }
@@ -119,7 +123,7 @@ internal fun WeatherBlock(
 private fun WeatherLocationHeading(title: String, subtitle: String?, weather: Weather) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
         WeatherGlyph(weather.condition, weather.isDay, 16.dp, describe = false)
-        com.bloo.uicommon.LabelText(title)
+        com.bloo.uicommon.DsLabel(title)
         if (!subtitle.isNullOrBlank()) {
             DsText(subtitle, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -137,7 +141,7 @@ private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
             )
-            com.bloo.uicommon.LabelText(weather.condition.label)
+            com.bloo.uicommon.DsLabel(weather.condition.label)
         }
     }
 }
@@ -148,7 +152,7 @@ private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
     val hours = weather.upcomingHours().take(12)
     if (hours.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        MutedText("Next hours")
+        DsSubtle("Next hours")
         val scroll = rememberScrollState()
         val viewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
         val blurOk = canBlurBackdrops()
@@ -187,7 +191,7 @@ private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifi
         DsText(label, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         WeatherGlyph(hour.condition, true, 22.dp)
         // Bare degrees on one line, as the week rows show them: "39°F" broke the unit onto its own line in the cell.
-        com.bloo.uicommon.LabelText(weatherDegrees(hour.tempC, fahrenheit),
+        com.bloo.uicommon.DsLabel(weatherDegrees(hour.tempC, fahrenheit),
             maxLines = 1,
         )
         DsText(
@@ -222,7 +226,7 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
     val weekLow = days.mapNotNull { dayTemp(it.lowC, fahrenheit) }.minOrNull()
     val weekHigh = days.mapNotNull { dayTemp(it.highC, fahrenheit) }.maxOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        MutedText("This week")
+        DsSubtle("This week")
         days.forEachIndexed { i, day ->
             val hi = dayTemp(day.highC, fahrenheit)
             val lo = dayTemp(day.lowC, fahrenheit)
