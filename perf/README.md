@@ -112,4 +112,11 @@ The cost is dominated by drawing/composing the expanded pebble, not by business 
 and with effects off the draw phase fell from 9.5 ms to 0.9 ms, so the glass effects are
 the dominant share. That is the part any further optimization has to attack.
 
+### Pixel 9, shipping (release) build, scrolling
+
+842 frames: p50 9 ms, p90 12 ms, p95 13 ms, p99 18 ms; 8 frames (0.95%) missed the frame
+deadline, 0 missed vsyncs, GPU p50 4 ms. Legacy jank (the 16 ms metric on a 120 Hz panel) is
+18%. The debug captures earlier in this file (33-41% missed, over a second of stall) are
+dominated by debug-build overhead: the release build on the same phone scrolls smoothly.
+
 The build time above is real regardless of device.
