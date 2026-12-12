@@ -124,7 +124,8 @@ The `.bench` (release-like, R8) build on the same phone: scrolling 1485 frames, 
 pebbles 267 frames, 0 janky (0.00%), p50 6 ms, p90 8 ms, p99 11 ms, 0 missed vsyncs;
 pager swipes between cars 1315 frames, 0 janky (0.00%), p50 7 ms, p90 8 ms, 0 missed vsyncs.
 
-Expanding pebble headers on the shipping build: 109 frames, 1 (0.92%) missed the deadline,
-p50 11 ms, p90 16 ms, p99 20 ms, 0 missed vsyncs.
+Expanding pebble headers on the shipping build: 278 frames, 0 janky (0.00%), p50 6 ms,
+p90 7 ms, p99 8 ms, 0 missed vsyncs (an earlier capture of the same path read 109 frames,
+0.92% missed, p50 11 ms).
 
 The build time above is real regardless of device.
