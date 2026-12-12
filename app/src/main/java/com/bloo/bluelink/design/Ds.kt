@@ -96,7 +96,13 @@ fun DsWordmark(text: String = "Bloo", large: Boolean = false, modifier: Modifier
 
 // --- Containers -------------------------------------------------------------
 
-/** A titled, collapsible card. */
+/**
+ * A titled, collapsible card.
+ *
+ * Stays in the app (unlike the rest of the vocabulary): it adapts the app's ViewModel-bound
+ * SettingsCard, whose open/closed state persists per card through the settings store. A shared
+ * version would take `(collapsed, onToggle)` and let the app supply them.
+ */
 @Composable
 fun DsCard(
     title: String,
