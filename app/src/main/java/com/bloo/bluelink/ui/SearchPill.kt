@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalGlassSettings
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -142,7 +144,7 @@ internal fun SearchPill(
             Box(
                 // Native backdrop where the phone has it: on the owner's Pixel the pill's glass cost about 2 ms a scroll frame drawing the
                 // whole page into its own layer; the pixels behind it on screen are the same page and aurora, read directly.
-                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true, ultraGlass = LocalAppearance.current.ultraGlass, glassClarity = LocalAppearance.current.glassClarity),
+                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity),
             )
         }
         Surface(
