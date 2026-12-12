@@ -119,4 +119,10 @@ deadline, 0 missed vsyncs, GPU p50 4 ms. Legacy jank (the 16 ms metric on a 120 
 18%. The debug captures earlier in this file (33-41% missed, over a second of stall) are
 dominated by debug-build overhead: the release build on the same phone scrolls smoothly.
 
+The `.bench` (release-like, R8) build on the same phone, expanding pebbles: 267 frames,
+0 janky (0.00%), p50 6 ms, p90 8 ms, p99 11 ms, 0 missed vsyncs.
+
+Expanding pebble headers on the shipping build: 109 frames, 1 (0.92%) missed the deadline,
+p50 11 ms, p90 16 ms, p99 20 ms, 0 missed vsyncs.
+
 The build time above is real regardless of device.
