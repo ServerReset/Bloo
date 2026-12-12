@@ -72,5 +72,9 @@ dependencies {
     // older, so anything moved here that uses a newer Material3 API failed to resolve at all --
     // LoadingIndicator did. Aligned before moving anything else across.
     implementation("androidx.compose.material3:material3:1.5.0-alpha29")
+    // The glass surface's blur. The same versions :app and :wear use, so the glass is one glass.
+    implementation("dev.chrisbanes.haze:haze:2.0.0")
+    implementation("dev.chrisbanes.haze:haze-blur:2.0.0")
+    implementation("dev.chrisbanes.haze:haze-glass:2.0.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
 }
