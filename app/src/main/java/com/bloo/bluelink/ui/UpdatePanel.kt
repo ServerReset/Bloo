@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsToggle
 import com.bloo.uicommon.DsCaption
 
@@ -172,7 +174,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
 
     // The two ways to look for this yourself, always at the foot.
     EnterOnce(expandFrom = Alignment.Top) {
-        ActionButtons(
+        DsActionList(actions = 
             listOf(
                 UiAction("Check", Icons.Filled.Refresh, ButtonEmphasis.Confirm, enabled = !state.updateChecking, pending = state.updateChecking) { vm.checkForUpdateManually() },
                 UiAction("Releases", Icons.AutoMirrored.Filled.OpenInNew) { context.openExternalUrl(UpdateApi.RELEASES_URL) },
@@ -254,7 +256,7 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
         }
     }
     EnterOnce(expandFrom = Alignment.Top) {
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             add(UiAction("Check", icon = Icons.Filled.Refresh, emphasis = ButtonEmphasis.Confirm, onClick = { PlayUpdates.refresh(context.applicationContext) }))
         })
     }

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.DsText
@@ -198,7 +200,7 @@ internal fun OnboardingBottomBar(
                     )
                 }
             }
-            ActionButtons(buildList {
+            DsActionList(actions = buildList {
                 onBack?.let { back -> add(UiAction("Back", onClick = back)) }
                 add(UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext))
             })

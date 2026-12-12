@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsGroup
 import com.bloo.uicommon.DsCaption
 
@@ -132,7 +134,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
                         onSelect = { vm.setSyncWifiOnly(it == "wifi") },
                     )
                     val disable = rememberConfirmArm()
-                    ActionButtons(buildList {
+                    DsActionList(actions = buildList {
                         add(UiAction("Change Drive file", onClick = { showDriveDialog = true }))
                         add(UiAction(if (disable.armed) "Tap again to disable" else "Disable", emphasis = ButtonEmphasis.Deny, onClick = { if (disable.armed) vm.clearSyncUri() else disable.arm() }))
                     })
@@ -172,7 +174,7 @@ private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
             // picked different files (Drive allows duplicate names), the usual reason sync doesn't
             // converge.
             state.syncFileFingerprint?.let { StatusRow("File ID", it, valueMono = true) }
-            ActionButtons(buildList {
+            DsActionList(actions = buildList {
                 // A non-destructive round trip through the real provider, to confirm sync works.
                 add(UiAction("Test sync", onClick = { vm.testSync() }))
                 // Adopt the primary's full settings -- only when a primary exists and it isn't this
@@ -190,7 +192,7 @@ private fun ManualBackup(vm: AppViewModel, context: Context) {
         uri?.let { vm.importSettings(context, it) }
     }
     DsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             add(UiAction("Export", onClick = { vm.exportSettings(context) }))
             add(UiAction("Restore", emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))
         })

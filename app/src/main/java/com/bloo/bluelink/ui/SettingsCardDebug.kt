@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsGroup
 import com.bloo.uicommon.DsToggle
 
@@ -143,7 +145,7 @@ internal fun DebugCardContent(
                     if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
                     else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
                 )
-                ActionButtons(buildList {
+                DsActionList(actions = buildList {
                     add(UiAction("Save to Downloads", emphasis = ButtonEmphasis.Confirm, onClick = {
                             withReport { text ->
                                 val where = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -180,7 +182,7 @@ internal fun DebugCardContent(
                 LogGuideStep(2, "Make it happen again. For slowness, use the app for a minute or run the benchmark under More tools.")
                 LogGuideStep(3, "Tap Open issue with log: it opens filled in with your build, phone and the newest log lines, private details removed. The whole report is copied too, to paste if needed.")
                 LogGuideStep(4, "Say what you did and what happened, and submit. Or Save to Downloads above and attach the file.")
-                ActionButtons(
+                DsActionList(actions = 
                     listOf(
                         UiAction("Open issue with log", Icons.Filled.BugReport, ButtonEmphasis.Confirm) {
                             val keep = keepPrivateNext
@@ -201,7 +203,7 @@ internal fun DebugCardContent(
             ExpandVisibility(toolsOpen) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                     DsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
-                        ActionButtons(buildList {
+                        DsActionList(actions = buildList {
                             add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
                                     com.bloo.bluelink.perf.PerfBench.pending = true

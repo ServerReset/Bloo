@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -47,7 +49,7 @@ internal fun UpdateInstallGuideDialog(onDismiss: () -> Unit, onContinue: () -> U
             }
         },
         buttons = {
-            ActionButtons(
+            DsActionList(actions = 
                 listOf(
                     UiAction("Cancel", onClick = onDismiss),
                     UiAction("Continue", AppIcons.Check, ButtonEmphasis.Confirm, onClick = onContinue),

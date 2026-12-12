@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.BodySmallText
@@ -67,7 +69,7 @@ internal fun CredentialsPrivacyNote(brandLabel: String?, modifier: Modifier = Mo
             leading = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Button, tint = scheme.primary) },
         )
         DsCaption("Your password and service PIN are encrypted on this phone. Only ${brandLabel ?: "your manufacturer"} gets them, to sign in and send commands.")
-        com.bloo.uicommon.ActionButtons(
+        com.bloo.uicommon.DsActionList(actions = 
             listOf(
                 com.bloo.uicommon.UiAction("Read the privacy policy", AppIcons.Lock) { reading = true },
                 com.bloo.uicommon.UiAction("Open in browser", Icons.AutoMirrored.Filled.OpenInNew, quiet = true) { openPrivacyPage(context, styled = true) },
@@ -144,9 +146,9 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
                         }
                     },
                 )
-                com.bloo.uicommon.ActionButtons(
+                com.bloo.uicommon.DsActionList(actions = 
                     listOf(com.bloo.uicommon.UiAction("Open in browser", Icons.AutoMirrored.Filled.OpenInNew) { openPrivacyPage(context, styled = true) }),
-                    Modifier.padding(horizontal = GapGroup, vertical = GapRow),
+                    modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
                 )
             }
         }

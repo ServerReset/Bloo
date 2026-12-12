@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.DsGroup
 import com.bloo.uicommon.DsToggle
 
@@ -288,7 +290,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             DsGroup("Controls") {
                 if (loaded.strip) {
                     SettingsCaption("Tap to add or remove. Unlock asks twice.", bottomGap = 0.dp)
-                    ActionButtons(StripControl.entries.map { c ->
+                    DsActionList(actions = StripControl.entries.map { c ->
                         val index = choice.stripControls.indexOf(c)
                         UiAction(if (index >= 0) "${index + 1} ${c.label}" else c.label, stripControlIcon(c), active = index >= 0) {
                             val now = choice.stripControls
@@ -298,7 +300,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     })
                 } else {
                     SettingsCaption("Lock is always there. Tap to add the others; Unlock asks twice.", bottomGap = 0.dp)
-                    ActionButtons(
+                    DsActionList(actions = 
                         listOf(
                             UiAction("Lock", Icons.Filled.Lock, active = true) {},
                             UiAction("Climate", Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
@@ -311,12 +313,12 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             }
             Spacer(Modifier.height(GapRow))
         }
-        ActionButtons(
+        DsActionList(actions = 
             listOf(
                 UiAction("Cancel") { finish(Activity.RESULT_CANCELED) },
                 UiAction(if (loaded.cars.isEmpty()) "Add widget" else "Done", emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
             ),
-            Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
+            modifier = Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
         )
     }
 }

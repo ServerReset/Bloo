@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.UpdateInfo
@@ -94,12 +96,12 @@ internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?,
             state.updateDownloading -> ProgressBar(progress = downloadProgress)
             state.updateInstalling -> ProgressBar(progress = null)
         }
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             add(UiAction(primaryLabel, emphasis = ButtonEmphasis.Confirm, enabled = primaryEnabled, pending = primaryPending, onClick = primaryOnClick))
             add(UiAction("Later", onClick = { vm.snoozeUpdate() }))
         })
         if (!playAvailable && info != null) {
-            ActionButtons(buildList {
+            DsActionList(actions = buildList {
                 add(UiAction("Release notes", onClick = { context.openExternalUrl(info.run.htmlUrl) }))
             })
         }
