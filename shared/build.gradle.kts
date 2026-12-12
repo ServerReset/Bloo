@@ -25,6 +25,16 @@ android {
         // toolchain decision, not a code finding. Any NEW finding still prints.
         disable += setOf("NewerVersionAvailable", "GradleDependency", "OldTargetApi")
     }
+
+    testOptions {
+        unitTests.all {
+            // Tests write temp files (the vault ones especially). On a machine whose /tmp has a
+            // quota, that fails with EDQUOT -- the build VM does exactly that, which made eight
+            // SecureVaultTest cases fail on a pristine checkout too. The build directory is always
+            // writable, local to the checkout, and cleaned with it.
+            it.systemProperty("java.io.tmpdir", project.layout.buildDirectory.get().asFile.absolutePath)
+        }
+    }
 }
 
 kotlin {

@@ -280,7 +280,11 @@ class SnapshotStore(private val context: Context) {
         withContext(Dispatchers.IO) {
             context.snapshotDataStore.edit { prefs ->
                 val next = transform(decode(prefs[Keys.PAYLOAD])) ?: return@edit
-                prefs[Keys.PAYLOAD] = json.encodeToString(SnapshotPayload.serializer(), next)
+                val encoded = json.encodeToString(SnapshotPayload.serializer(), next)
+                prefs[Keys.PAYLOAD] = encoded
+                // Warm the one-entry decode cache with what was just written, so the read that follows
+                // a write (widget, watch push, AutoLock) does not decode the same JSON again.
+                lastDecoded = encoded to SnapshotData(next.vehicles, next.selectedVin)
             }
         }
     }

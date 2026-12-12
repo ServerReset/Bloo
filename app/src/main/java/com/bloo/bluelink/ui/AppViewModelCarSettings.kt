@@ -34,15 +34,14 @@ private fun <V> Map<String, V>.withEntry(vin: String, value: V?): Map<String, V>
 
 /** Set (or, with a blank string, clear) a custom car photo URL. */
 fun AppViewModel.setVehicleImage(vin: String, url: String) {
-    _state.update {
-        it.copy(imageUrls = it.imageUrls.withEntry(vin, url.trim().ifBlank { null }))
-    }
+    _imageUrls.value = _imageUrls.value.withEntry(vin, url.trim().ifBlank { null })
     persist { setImageUrl(vin, url) }
 }
 
 fun AppViewModel.setLicensePlate(vin: String, plate: String) {
     _state.update {
-        it.copy(licensePlates = it.licensePlates.withEntry(vin, plate.trim().ifBlank { null }))
+        _serviceInfo.value = _serviceInfo.value.copy(plates = _serviceInfo.value.plates.withEntry(vin, plate.trim().ifBlank { null }))
+        it
     }
     // Store write immediate (durability), cross-surface publish debounced (see publishDebounced).
     persist { setLicensePlate(vin, plate) }
@@ -51,7 +50,8 @@ fun AppViewModel.setLicensePlate(vin: String, plate: String) {
 
 fun AppViewModel.setLastServiceMiles(vin: String, miles: Int?) {
     _state.update {
-        it.copy(lastServiceMiles = it.lastServiceMiles.withEntry(vin, miles))
+        _serviceInfo.value = _serviceInfo.value.copy(lastService = _serviceInfo.value.lastService.withEntry(vin, miles))
+        it
     }
     persist { setLastServiceMiles(vin, miles) }
     publishDebounced("lastService:$vin")
@@ -59,7 +59,8 @@ fun AppViewModel.setLastServiceMiles(vin: String, miles: Int?) {
 
 fun AppViewModel.setServiceIntervalMiles(vin: String, miles: Int?) {
     _state.update {
-        it.copy(serviceIntervalMiles = it.serviceIntervalMiles.withEntry(vin, miles))
+        _serviceInfo.value = _serviceInfo.value.copy(interval = _serviceInfo.value.interval.withEntry(vin, miles))
+        it
     }
     persist { setServiceIntervalMiles(vin, miles) }
     publishDebounced("serviceInterval:$vin")
@@ -70,7 +71,7 @@ fun AppViewModel.setServiceIntervalMiles(vin: String, miles: Int?) {
  * "rlh"/"rlc"/"rrh"/"rrc" rear, "sw" wheel); an unknown code is a no-op.
  */
 fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
-    val current = _state.value.seatConfigs[v.vin] ?: SeatConfig()
+    val current = _seatConfigs.value[v.vin] ?: SeatConfig()
     val updated = when (field) {
         "dh" -> current.copy(driverHeat = value)
         "dc" -> current.copy(driverCool = value)
@@ -83,18 +84,18 @@ fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
         "sw" -> current.copy(steeringWheel = value)
         else -> current
     }
-    _state.update { it.copy(seatConfigs = it.seatConfigs.withCar(v.vin, updated)) }
+    _seatConfigs.value = _seatConfigs.value.withCar(v.vin, updated)
     persist { setSeatFlag(v.vin, field, value) }
 }
 
 fun AppViewModel.setPowertrain(v: Vehicle, value: Powertrain) {
-    _state.update { it.copy(powertrains = it.powertrains.withCar(v.vin, value)) }
+    _powertrains.value = _powertrains.value.withCar(v.vin, value)
     viewModelScope.launch { settingsStore.setPowertrain(v.vin, value); persistSnapshots() }
 }
 
 
 fun AppViewModel.setSurroundView(v: Vehicle, value: SurroundViewAccess) {
-    _state.update { it.copy(surroundViews = it.surroundViews.withCar(v.vin, value), surroundRefused = it.surroundRefused - v.vin) }
+    _surround.value = _surround.value.copy(access = _surround.value.access.withCar(v.vin, value), refused = _surround.value.refused - v.vin)
     // Choosing again is a fresh try: the refusal from before no longer hides the feature.
     viewModelScope.launch {
         settingsStore.setSurroundView(v.vin, value)
@@ -104,24 +105,22 @@ fun AppViewModel.setSurroundView(v: Vehicle, value: SurroundViewAccess) {
 
 /** Records that Bluelink refused this car's surround-view request (or clears it), so the feature is hidden for that car. */
 fun AppViewModel.setSurroundRefused(v: Vehicle, refused: Boolean) {
-    _state.update { it.copy(surroundRefused = if (refused) it.surroundRefused + (v.vin to true) else it.surroundRefused - v.vin) }
+    _surround.value = _surround.value.copy(refused = if (refused) _surround.value.refused + (v.vin to true) else _surround.value.refused - v.vin)
     viewModelScope.launch { settingsStore.setSurroundRefused(v.vin, refused) }
 }
 
 /** Pin or unpin a pebble in the dual-column hot spot. */
 fun AppViewModel.setHotspot(v: Vehicle, section: String) {
-    _state.update {
-        val current = it.hotspotSections[v.vin]
-        // Toggle: if the section is already in the secondary slot, unpin it; otherwise pin it
-        val updated = if (current == section) null else section
-        it.copy(hotspotSections = it.hotspotSections.withEntry(v.vin, updated))
-    }
-    persist { setHotspots(v.vin, _state.value.hotspotSections[v.vin]) }
+    val current = _hotspotSections.value[v.vin]
+    // Toggle: if the section is already in the secondary slot, unpin it; otherwise pin it
+    val updated = if (current == section) null else section
+    _hotspotSections.value = _hotspotSections.value.withEntry(v.vin, updated)
+    persist { setHotspots(v.vin, _hotspotSections.value[v.vin]) }
 }
 
 /** Persist a new pebble order for a car (drag-and-drop on the card). */
 fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
-    _state.update { it.copy(sectionOrders = it.sectionOrders.withCar(v.vin, order)) }
+    _sectionOrders.value = _sectionOrders.value.withCar(v.vin, order)
     persist { setSectionOrder(v.vin, order) }
 }
 
@@ -129,19 +128,19 @@ fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
 fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
     viewModelScope.launch {
         val next = settingsStore.learnClimate(v.vin, ambientF, deltaF)
-        _state.update { it.copy(climateModels = it.climateModels + (v.vin to next)) }
+        _learned.value = _learned.value.copy(climate = _learned.value.climate + (v.vin to next))
     }
 }
 
 /** The head unit a person says this car has, where its account cannot tell (Kia, Europe, Canada). */
 fun AppViewModel.setHeadUnit(v: Vehicle, value: com.bloo.bluelink.data.VehiclePlatform) {
-    _state.update { it.copy(headUnitChoices = it.headUnitChoices.withCar(v.vin, value)) }
+    _headUnitChoices.value = _headUnitChoices.value.withCar(v.vin, value)
     persist { setHeadUnit(v.vin, value) }
 }
 
 /** Whether this car's name and charge sit clear of its photo, rather than over it. */
 fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
-    _state.update { it.copy(textClearPhotos = it.textClearPhotos.withCar(v.vin, value)) }
+    _textClearPhotos.value = _textClearPhotos.value.withCar(v.vin, value)
     persist { setTextClearPhoto(v.vin, value) }
 }
 
@@ -152,7 +151,7 @@ fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
 fun AppViewModel.learnComfort(v: Vehicle, mode: SmartClimateMode, req: ClimateRequest) {
     viewModelScope.launch {
         val next = settingsStore.learnComfort(v.vin, mode, comfortLevelsOf(req, mode))
-        _state.update { it.copy(comfortModels = it.comfortModels + (v.vin to next)) }
+        _learned.value = _learned.value.copy(comfort = _learned.value.comfort + (v.vin to next))
     }
 }
 

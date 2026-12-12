@@ -14,7 +14,7 @@ import com.bloo.uicommon.content
 /** The onboarding deck's restore card. */
 fun AppViewModel.restoreFromSyncThenContinue(context: android.content.Context, uri: android.net.Uri) = viewModelScope.launch {
     importSettingsAndSyncSuspend(context, uri)
-    val vehicles = _state.value.vehicles
+    val vehicles = _vehicles.value
     val screen = if (vehicles.isEmpty()) {
         Screen.Onboarding
     } else {
@@ -25,7 +25,7 @@ fun AppViewModel.restoreFromSyncThenContinue(context: android.content.Context, u
 
 /** Finish first-run onboarding (wizard complete) and land in the app. */
 fun AppViewModel.finishOnboarding() {
-    val vins = _state.value.vehicles.map { it.vin }
+    val vins = _vehicles.value.map { it.vin }
     viewModelScope.launch { settingsStore.finishOnboarding(vins) }
     landInApp()
 }

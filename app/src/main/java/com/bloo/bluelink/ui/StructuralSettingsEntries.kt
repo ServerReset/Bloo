@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.DEFAULT_SECTIONS
@@ -36,10 +38,11 @@ internal fun addStructuralEntries(
     state: UiState,
     appearance: SettingsStore.Appearance,
     vm: AppViewModel,
+    settingsMode: String,
 ) {
     fun words(key: String) = SettingsCatalog.families.firstOrNull { it.key == key }?.keywords.orEmpty()
     fun add(title: String, key: String, extra: String = "", content: @Composable () -> Unit) {
-        if (!isSettingAvailableInMode(title, state.settingsMode)) return
+        if (!isSettingAvailableInMode(title, settingsMode)) return
         entries.add(SearchEntry(title, "$title ${words(key)} $extra".lowercase(), content))
     }
 
@@ -158,11 +161,12 @@ private fun CollapsedPebblesControl(v: Vehicle, state: UiState, vm: AppViewModel
 
 @Composable
 private fun CarPhotoControl(v: Vehicle, state: UiState, vm: AppViewModel) {
-    val hasPhoto = !state.imageUrls[v.vin].isNullOrBlank()
+    val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
+    val hasPhoto = !imageUrlsNow[v.vin].isNullOrBlank()
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         StatusRow("Photo", if (hasPhoto) "Custom photo set" else "Using the default")
         CarPhotoButtons(hasPhoto, onPick = { vm.requestPhotoPick(v.vin) }, onClear = { vm.setVehicleImage(v.vin, "") })
-        CarPictureButton(v, state.imageUrls[v.vin], vm)
+        CarPictureButton(v, imageUrlsNow[v.vin], vm)
     }
 }
 

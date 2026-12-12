@@ -30,7 +30,34 @@ import com.bloo.bluelink.suspendRunCatching
  * Result of [perCarConfig]: a UiState transform folding in the config fields, plus the shortcut set
  * the caller needs for [Shortcuts.refresh].
  */
-internal class PerCarConfig(val apply: (UiState) -> UiState, val shortcutSet: Set<String>?)
+internal class PerCarConfig(
+    val apply: (UiState) -> UiState,
+    val shortcutSet: Set<String>?,
+    /** The photo map, published to its own flow by the callers rather than copied into UiState. */
+    val imageUrls: Map<String, String>,
+    /** Collapsed pebble keys, same arrangement as [imageUrls]. */
+    val collapsedPebbles: Set<String>,
+    /** Seat heat/cool config per VIN, same arrangement again. */
+    val seatConfigs: Map<String, com.bloo.bluelink.data.SeatConfig>,
+    /** Learned climate/comfort models, same arrangement again. */
+    val learned: LearnedModels,
+    /** Saved climate presets per VIN, same arrangement again. */
+    val climatePresets: Map<String, List<com.bloo.bluelink.data.ClimatePreset>>,
+    /** Powertrain per VIN, same arrangement again. */
+    val powertrains: Map<String, com.bloo.bluelink.data.Powertrain>,
+    /** Pebble order per VIN, same arrangement again. */
+    val sectionOrders: Map<String, List<String>>,
+    /** Pinned pebble per VIN, same arrangement again. */
+    val hotspotSections: Map<String, String?>,
+    /** Photo text-clear flag per VIN, same arrangement again. */
+    val textClearPhotos: Map<String, Boolean>,
+    /** Surround access/refusal, same arrangement again. */
+    val surround: SurroundUi,
+    /** Head-unit override per VIN, same arrangement again. */
+    val headUnits: Map<String, com.bloo.bluelink.data.VehiclePlatform>,
+    /** Service data per VIN, same arrangement again. */
+    val service: ServiceInfo,
+)
 
 /** Full garage (re)load in [launchBusy]: shows [UiState.loading]; a thrown exception becomes a snackbar. */
 fun AppViewModel.loadGarage() = launchBusy { loadGarageInternal() }
@@ -73,12 +100,26 @@ private suspend fun AppViewModel.publishCachedGarage() {
     val defaultPresets = cachedVehicles.associate { v ->
         v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart")
     }
+    _imageUrls.value = cfg.imageUrls
+    _collapsedPebbles.value = cfg.collapsedPebbles
+    _seatConfigs.value = cfg.seatConfigs
+    _learned.value = cfg.learned
+    _climatePresets.value = cfg.climatePresets
+    _powertrains.value = cfg.powertrains
+    _sectionOrders.value = cfg.sectionOrders
+    _headUnitChoices.value = cfg.headUnits
+    _serviceInfo.value = cfg.service
+    _textClearPhotos.value = cfg.textClearPhotos
+    _shortcutSet.value = cfg.shortcutSet
+    _hotspotSections.value = cfg.hotspotSections
+    _surround.value = cfg.surround
+    _vehicles.value = cachedVehicles
+    // Outside the update: MutableStateFlow.update may retry its block on a CAS race.
+    _defaultClimatePresets.value = defaultPresets
     _state.update {
         cfg.apply(it).copy(
-            vehicles = cachedVehicles,
             screen = Screen.Garage,
             garageLoadError = null,
-            defaultClimatePresets = defaultPresets,
         )
     }
     _currentIndex.value = index
@@ -131,7 +172,7 @@ suspend fun AppViewModel.loadGarageInner() {
     // When some brand answered, a failed brand keeps its on-screen cars, so one timeout does not drop them from the saved
     // list widgets and workers read. When none answered, the empty path below keeps everything.
     val fetched = if (answered.isEmpty()) answered
-    else answered + failedBrands.flatMap { b -> _state.value.vehicles.filter { it.brand == b } }
+    else answered + failedBrands.flatMap { b -> _vehicles.value.filter { it.brand == b } }
     logStartup(
         "loadGarageInner: vehicle list fetched in " +
             "${System.currentTimeMillis() - vehiclesFetchStartedAt}ms: ${fetched.size} vehicle(s)",
@@ -142,8 +183,6 @@ suspend fun AppViewModel.loadGarageInner() {
         StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PUBLISHING_EMPTY)
         _state.update {
             it.copy(
-                // Keep the cached cars so the error banner shows beside them.
-                vehicles = it.vehicles,
                 // GarageScreen folds the status card in as a pager page.
                 screen = Screen.Garage,
                 garageLoadError = lastError,
@@ -170,14 +209,27 @@ suspend fun AppViewModel.loadGarageInner() {
     val screen = resolveScreen(vehicles, prefs)
     // Folded into this update to avoid an extra recomposition at the Loading-to-Garage flip.
     val defaultPresets = vehicles.associate { v -> v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart") }
+    _imageUrls.value = cfg.imageUrls
+    _collapsedPebbles.value = cfg.collapsedPebbles
+    _seatConfigs.value = cfg.seatConfigs
+    _learned.value = cfg.learned
+    _climatePresets.value = cfg.climatePresets
+    _powertrains.value = cfg.powertrains
+    _sectionOrders.value = cfg.sectionOrders
+    _headUnitChoices.value = cfg.headUnits
+    _serviceInfo.value = cfg.service
+    _textClearPhotos.value = cfg.textClearPhotos
+    _shortcutSet.value = cfg.shortcutSet
+    _hotspotSections.value = cfg.hotspotSections
+    _surround.value = cfg.surround
+    _vehicles.value = vehicles
+    _defaultClimatePresets.value = defaultPresets
     _state.update {
         // Shared config first, then the fields only the full garage load owns.
         cfg.apply(it).copy(
-            vehicles = vehicles,
             screen = screen,
             // A brand that failed while others answered still says so (its cars are kept above), not silently.
             garageLoadError = lastError,
-            defaultClimatePresets = defaultPresets,
         )
     }
     // Startup breadcrumb: CrashActivity's report includes the AppLog tail, so this shows whether the garage was reached.
@@ -188,7 +240,13 @@ suspend fun AppViewModel.loadGarageInner() {
     // Restores the last-selected car (currentIndex is its own flow).
     _currentIndex.value = index
     // Disk write for the whole garage.
-    snapshotStore.saveVehiclesKeepingStatus(vehicles.map { snapshotOf(it, null, _state.value) })
+    snapshotStore.saveVehiclesKeepingStatus(vehicles.map {
+        snapshotOf(
+            it, null, _state.value, location = _locations.value[it.vin],
+            seatConfig = _seatConfigs.value[it.vin], comfortModel = _learned.value.comfort[it.vin],
+            service = _serviceInfo.value,
+        )
+    })
     // One-time: start the Drive auto-sync bootstrap and collector (seedDefaultClimatePresets is folded into the update).
     bootstrapDriveSync()
     // Off the main thread: ShortcutManagerCompat does a synchronous binder round trip per call.
@@ -197,7 +255,7 @@ suspend fun AppViewModel.loadGarageInner() {
     }
     tryRunPendingShortcut()
     // Defer status fetching while locked, so it does not jank the lock-away blur.
-    val currentLocked = _state.value.locked
+    val currentLocked = _locked.value
     if (!currentLocked) {
         logStartup("loadGarageInner: fetching status for ${vehicles[index].name} (current car)")
         ensureStatus(vehicles[index], logStartupTiming = true)

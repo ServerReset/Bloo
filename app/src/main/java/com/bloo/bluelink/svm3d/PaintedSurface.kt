@@ -53,10 +53,12 @@ object PaintedSurface {
                 if (t >= MAX_T) continue
                 lt[g] = ln(max(t, 0.05f))
                 // Flying pixels: the depth model blends foreground and background across edges.
-                var jump = 0.0
-                for (kk in intArrayOf(k - 1, k - n, k + 1, k + n)) {
-                    jump = max(jump, abs(lt[g] - ln(max(c.t[kk], 0.05f)).toDouble()))
-                }
+                // Four explicit neighbours, not intArrayOf(...): i and j stay off the border here, and this loop
+                // ran once per grid cell (about 800k tiny arrays for one photo set).
+                var jump = abs(lt[g] - ln(max(c.t[k - 1], 0.05f)).toDouble())
+                jump = max(jump, abs(lt[g] - ln(max(c.t[k - n], 0.05f)).toDouble()))
+                jump = max(jump, abs(lt[g] - ln(max(c.t[k + 1], 0.05f)).toDouble()))
+                jump = max(jump, abs(lt[g] - ln(max(c.t[k + n], 0.05f)).toDouble()))
                 if (jump > EDGE) continue
                 c.ray(i, j, ray)
                 // Each direction belongs to the crop that looks most straight at it.

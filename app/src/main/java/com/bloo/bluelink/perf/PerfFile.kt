@@ -43,5 +43,8 @@ internal object PerfFile {
         }
     }
 
-    private fun stamp(): String = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+    // Per thread, not per line: a frame line is stamped 60 times a second in advanced mode.
+    private val stampFormat = ThreadLocal.withInitial { java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US) }
+
+    private fun stamp(): String = stampFormat.get()!!.format(java.util.Date())
 }

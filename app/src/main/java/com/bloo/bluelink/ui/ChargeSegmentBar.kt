@@ -117,7 +117,7 @@ internal fun ChargeSegmentBar(
                 val bandCenter = layout.fillWidth * (-0.6f + shimmer.value * 2.2f)
                 drawRoundRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(Color.Transparent, Color.White.copy(alpha = com.bloo.uicommon.BlooChargeBar.Glint), Color.Transparent),
+                        colors = ShimmerColors,
                         start = Offset(bandCenter - bandWidth, 0f),
                         end = Offset(bandCenter + bandWidth, 0f),
                     ),
@@ -158,6 +158,9 @@ internal fun ChargeSegmentBar(
 
 /** How often the charging shimmer advances, in nanos: ~30fps, smooth enough to read as motion. See [rememberSlowShimmer]. */
 private const val ShimmerStepNanos = 33_000_000L
+
+/** Constant shimmer stops: the only thing that moves is where the band is, not what it is made of. */
+private val ShimmerColors = listOf(Color.Transparent, Color.White.copy(alpha = com.bloo.uicommon.BlooChargeBar.Glint), Color.Transparent)
 
 /**
  * A 0..1 sawtooth that publishes only every [ShimmerStepNanos], not every frame, so the bar redraws far less on a long

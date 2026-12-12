@@ -84,7 +84,8 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                     DebugProbe.mark("command: offer a made-up update")
                     DebugAccountTest.offerPinned = true
                     val run = com.bloo.bluelink.data.WorkflowRun(runNumber = 99_999, htmlUrl = "https://example.invalid/", displayTitle = "Build #99999")
-                    vm._state.update { it.copy(updateAvailable = com.bloo.bluelink.update.UpdateInfo(run), updateTileDismissed = false) }
+                    vm._updateAvailable.value = com.bloo.bluelink.update.UpdateInfo(run)
+                    vm._updateProgress.update { it.copy(tileDismissed = false) }
                 }
                 DebugAccountCommand.LockCar -> {
                     val car = state.value.vehicles.firstOrNull()
@@ -97,7 +98,7 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
     LaunchedEffect(Unit) {
         snapshotFlow {
             val s = state.value
-            var message = s.message.orEmpty()
+            var message = vm.message.value?.text.orEmpty()
             for (v in s.vehicles) {
                 if (v.name.isNotBlank()) message = message.replace(v.name, "<car>")
                 message = message.replace(v.vin, "<vin>")
@@ -105,9 +106,9 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
             for (place in s.placeNames.values) if (place.toString().isNotBlank()) message = message.replace(place.toString(), "<place>")
             // An email address, and any run of digits long enough to be a PIN, a coordinate or a phone number.
             message = message.replace(Regex("[^\\s@]+@[^\\s@]+"), "<email>").replace(Regex("\\d{4,}"), "<n>")
-            val pending = s.pending.map { it.substringAfterLast(':') }.sorted()
-            val awaiting = s.awaitingCar.map { it.substringAfterLast(':') }.sorted()
-            "state: screen=${s.screen::class.simpleName} locked=${s.locked} bootReauth=${s.bootReauth} cars=${s.vehicles.size} " +
+            val pending = vm.pending.value.map { it.substringAfterLast(':') }.sorted()
+            val awaiting = vm.awaitingCar.value.map { it.substringAfterLast(':') }.sorted()
+            "state: screen=${s.screen::class.simpleName} locked=${vm.locked.value} bootReauth=${s.bootReauth} cars=${s.vehicles.size} " +
                 "pending=$pending awaitingCar=$awaiting otp=${s.kiaOtp != null || s.canadaOtp != null} message=\"$message\""
         }.distinctUntilChanged().collect { DebugProbe.mark(it.replace(Regex("[A-HJ-NPR-Z0-9]{17}"), "<vin>")) }
     }

@@ -6,6 +6,7 @@ package com.bloo.bluelink.ui
  */
 
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -83,11 +84,14 @@ internal fun Pebble(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val forceExpanded = LocalForceExpanded.current
-    val simpleMode = state.settingsMode != "advanced"
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val simpleMode = settingsModeNow != "advanced"
     val inlineSimple = inlineSettingInSimpleMode != null && simpleMode
     // Body only ever opens via the user's own stored toggle unless simple mode is inlining the one
     // setting on the title row (which has nothing left to disclose).
-    val expanded = forceExpanded || (!inlineSimple && state.isPebbleExpanded(v.vin, section))
+    // From the collapse flow, not the aggregate: every pebble on every page reads this.
+    val collapsedNow by vm.collapsedPebbles.collectAsStateWithLifecycle()
+    val expanded = forceExpanded || (!inlineSimple && "${v.vin}:$section" !in collapsedNow)
     val canToggle = !inlineSimple
     PebbleShell(
         expanded = expanded,
@@ -307,6 +311,20 @@ internal fun PebbleShell(
  * corner reshapes the clip without recomposing the card that wears it.
  */
 internal class AnimatedCornerShape(private val corner: State<Dp>) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        RoundedCornerShape(corner.value).createOutline(size, layoutDirection, density)
+    // One-entry cache: several consumers (the Card, its backdrop, its background) ask for the same
+    // outline in the same frame, and during the corner spring every frame has a new radius anyway.
+    private var atSize: Size? = null
+    private var atCorner: Dp? = null
+    private var cached: Outline? = null
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val c = corner.value
+        val hit = cached
+        if (hit != null && atSize == size && atCorner == c) return hit
+        val fresh = RoundedCornerShape(c).createOutline(size, layoutDirection, density)
+        atSize = size
+        atCorner = c
+        cached = fresh
+        return fresh
+    }
 }

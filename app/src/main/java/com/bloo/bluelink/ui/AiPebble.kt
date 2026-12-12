@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -28,8 +30,9 @@ import com.bloo.uicommon.SecondaryTextStyle
 /** Optional on-device Gemini Nano summary of the car's last-refreshed status. */
 @Composable
 internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier) {
-    val busy = v.vin in state.aiBusy
-    val summary = state.aiSummaries[v.vin]
+    val aiNow by vm.aiSlices.collectAsStateWithLifecycle()
+    val busy = v.vin in aiNow.busy
+    val summary = aiNow.summaries[v.vin]
     val scheme = MaterialTheme.colorScheme
     val dark = LocalIsDarkTheme.current
     // Ink chosen for the tile's own colour, not a theme role (a "tertiary container" pair went dim purple on purple).

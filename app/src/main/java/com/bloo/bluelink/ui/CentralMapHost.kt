@@ -31,15 +31,18 @@ import dev.chrisbanes.haze.HazeState
 internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap: CentralMap, frostHaze: HazeState) {
     // Every car with a location is an icon; the open car's place is the centre. Only value-compared derived slices of
     // the app state are read here: a whole-state read recomposed the map on every poll and tick.
+    // From the location flow, not the aggregate: a car moving no longer re-reads all of UiState here.
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
     val pins by remember {
         derivedStateOf(structuralEqualityPolicy()) {
             val s = state.value
-            s.vehicles.mapNotNull { v -> s.locations[v.vin]?.let { CarPin(v.vin, it, v.name, s.imageUrls[v.vin]) } }
+            s.vehicles.mapNotNull { v -> locationsNow[v.vin]?.let { CarPin(v.vin, it, v.name, imageUrlsNow[v.vin]) } }
         }
     }
     // Handed to the map only when the pins really change.
     LaunchedEffect(Unit) { snapshotFlow { pins }.collect { centralMap.cars = it } }
-    val locations by remember { derivedStateOf(structuralEqualityPolicy()) { state.value.locations } }
+    val locations = locationsNow
     LaunchedEffect(centralMap.vin) { vm.setMapExpanded(centralMap.vin != null) }
     // A car switched to while open: its page scrolls behind the map so the close lands on the same spot.
     LaunchedEffect(centralMap.vin, centralMap.currentVin) {
@@ -61,7 +64,7 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     }
     val windowSize = LocalWindowInfo.current.containerSize
     SideEffect { centralMap.screen = Size(windowSize.width.toFloat(), windowSize.height.toFloat()) }
-    val vehicles by remember { derivedStateOf { state.value.vehicles } }
+    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     // Closed, the map rests in the current car's card, so a garage swipe brings it along.
     val currentIndex by vm.currentIndex.collectAsStateWithLifecycle()
     LaunchedEffect(currentIndex, vehicles) {
@@ -69,7 +72,7 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
         centralMap.currentVin = vin
         if (centralMap.vin == null && centralMap.closingTo == null) centralMap.rest(vin)
     }
-    val deviceLocation by remember { derivedStateOf { state.value.deviceLocation } }
+    val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current
     // Open: anchored on the car it was opened for; closed: on its home car.
     val openVin = centralMap.vin
@@ -107,15 +110,16 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     val barLocation = locations[barVehicle.vin] ?: hostLocation
     val metric = appearance.metricDistance
     // Value-compared, so the bar rebuilds only when a car's name, photo, charge or range changes.
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
     val barItems by remember(metric) {
         derivedStateOf(structuralEqualityPolicy()) {
             val s = state.value
             s.vehicles.map { v ->
-                val (pct, range) = mapChargeStats(s, v, metric)
+                val (pct, range) = mapChargeStats(s, statusesNow[v.vin], v, metric)
                 BarItem(
                     vin = v.vin,
                     name = v.name,
-                    photo = s.imageUrls[v.vin],
+                    photo = imageUrlsNow[v.vin],
                     charge = pct,
                     range = range,
                     details = buildList {
@@ -129,8 +133,9 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
             }
         }
     }
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
     val refreshing by remember(barVehicle.vin) {
-        derivedStateOf { state.value.isPending(barVehicle.vin, CarCommandIds.LOCATE) }
+        derivedStateOf { pendingNow.isPending(barVehicle.vin, CarCommandIds.LOCATE) }
     }
     val locateBarVehicle = rememberLocateAction(vm, barVehicle)
     ExpandableMapLayer(

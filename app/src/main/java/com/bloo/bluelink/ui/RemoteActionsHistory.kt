@@ -80,15 +80,22 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
 }
 
 /** The action's recorded instant as a wall-clock time ("14:32"), with the date too if not today. */
+// Cached per (pattern, locale), not just per pattern: ofPattern() captures the default locale at construction,
+// so a plain file-scope cache would keep a stale month name and AM/PM after a device language change.
+private val timeFormats = java.util.concurrent.ConcurrentHashMap<Pair<String, java.util.Locale>, java.time.format.DateTimeFormatter>()
+
+private fun timeFormat(pattern: String): java.time.format.DateTimeFormatter {
+    val locale = java.util.Locale.getDefault()
+    return timeFormats.getOrPut(pattern to locale) { java.time.format.DateTimeFormatter.ofPattern(pattern, locale) }
+}
+
 private fun shortTime(iso: String, use24Hour: Boolean): String = runCatching {
     val at = java.time.Instant.parse(iso).atZone(java.time.ZoneId.systemDefault())
     val today = java.time.LocalDate.now(java.time.ZoneId.systemDefault())
     // Clock style follows the device's 12/24h setting.
     val clock = if (use24Hour) "HH:mm" else "h:mm a"
     val fmt = if (at.toLocalDate() == today) clock else "d MMM $clock"
-    // Not hoisted to file scope: ofPattern() without a Locale captures the default locale at construction, so a
-    // cached formatter would keep a stale month name and AM/PM after a device language change.
-    at.format(java.time.format.DateTimeFormatter.ofPattern(fmt))
+    at.format(timeFormat(fmt))
 }.getOrDefault(iso)
 
 /**

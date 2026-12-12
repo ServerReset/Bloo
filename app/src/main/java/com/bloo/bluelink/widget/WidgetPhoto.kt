@@ -108,28 +108,51 @@ internal object WidgetPhoto {
         val h = bmp.height
         val px = IntArray(w * h)
         bmp.getPixels(px, 0, w, 0, 0, w, h)
-        val tmp = IntArray(w * h)
-        repeat(passes) {
-            blurLine(px, tmp, w, h, radius, horizontal = true)
-            blurLine(tmp, px, w, h, radius, horizontal = false)
-        }
+        boxBlurPixels(px, w, h, radius, passes)
         bmp.setPixels(px, 0, w, 0, 0, w, h)
         return bmp
     }
 
+    /**
+     * Box-blurs [px] in place, [passes] times each way. Pure and internal so it can be tested on
+     * a plain JVM (see WidgetPhotoBlurTest).
+     */
+    internal fun boxBlurPixels(px: IntArray, w: Int, h: Int, radius: Int, passes: Int) {
+        val tmp = IntArray(px.size)
+        repeat(passes) {
+            blurLine(px, tmp, w, h, radius, horizontal = true)
+            blurLine(tmp, px, w, h, radius, horizontal = false)
+        }
+    }
+
+    /**
+     * One separable pass with a sliding window: the old code re-read all 2r+1 neighbours for every
+     * pixel, this adds one and removes one. The integer sums are identical (integer addition is
+     * exact), so the output is bit-for-bit the same.
+     */
     private fun blurLine(src: IntArray, dst: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean) {
         val outer = if (horizontal) h else w
         val inner = if (horizontal) w else h
+        val span = 2 * r + 1
+        fun at(o: Int, i: Int): Int {
+            val j = i.coerceIn(0, inner - 1)
+            return if (horizontal) src[o * w + j] else src[j * w + o]
+        }
         for (o in 0 until outer) {
+            var a = 0; var red = 0; var g = 0; var b = 0
+            for (k in -r..r) {
+                val c = at(o, k)
+                a += c ushr 24; red += (c shr 16) and 0xFF; g += (c shr 8) and 0xFF; b += c and 0xFF
+            }
             for (i in 0 until inner) {
-                var a = 0; var red = 0; var g = 0; var b = 0; var n = 0
-                for (k in -r..r) {
-                    val j = (i + k).coerceIn(0, inner - 1)
-                    val c = if (horizontal) src[o * w + j] else src[j * w + o]
-                    a += c ushr 24; red += (c shr 16) and 0xFF; g += (c shr 8) and 0xFF; b += c and 0xFF; n++
-                }
                 val idx = if (horizontal) o * w + i else i * w + o
-                dst[idx] = ((a / n) shl 24) or ((red / n) shl 16) or ((g / n) shl 8) or (b / n)
+                dst[idx] = ((a / span) shl 24) or ((red / span) shl 16) or ((g / span) shl 8) or (b / span)
+                val add = at(o, i + 1 + r)
+                val rem = at(o, i - r)
+                a += (add ushr 24) - (rem ushr 24)
+                red += ((add shr 16) and 0xFF) - ((rem shr 16) and 0xFF)
+                g += ((add shr 8) and 0xFF) - ((rem shr 8) and 0xFF)
+                b += (add and 0xFF) - (rem and 0xFF)
             }
         }
     }

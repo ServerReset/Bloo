@@ -48,20 +48,12 @@ data class UiState(
      */
     val locked: Boolean = false,
     val loading: Boolean = false,
-    val refreshing: Boolean = false,
     val vehicles: List<Vehicle> = emptyList(),
     // currentIndex is deliberately NOT here; see AppViewModel.currentIndex.
     val statuses: Map<String, VehicleStatus> = emptyMap(),
-    /** Wall-clock millis the app last pulled status from the server, keyed by VIN. */
-    val lastFetched: Map<String, Long> = emptyMap(),
     val locations: Map<String, GeoLocation> = emptyMap(),
     /**
-     * The DEVICE's own last-known position (one value, not per-VIN). Refreshed on cold start,
-     * pull-to-refresh and [AppViewModel.locate]; never polled on its own.
-     */
-    val deviceLocation: GeoLocation? = null,
-    /**
-     * A short human-readable name for [deviceLocation] (reverse-geocoded on refresh), shown as the
+     * A short human-readable name for [AppViewModel.deviceLocation] (reverse-geocoded on refresh), shown as the
      * phone-side location label in the Location pebble. Null until a fix has been
      * geocoded -- geocoding fails routinely and is never treated as an error.
      */
@@ -74,8 +66,6 @@ data class UiState(
      * Live climate draft by VIN, shared between simultaneous compositions of one car's climate
      * pebble.
      */
-    val climateSync: Map<String, ClimateSync> = emptyMap(),
-    val seatConfigs: Map<String, SeatConfig> = emptyMap(),
     val powertrains: Map<String, Powertrain> = emptyMap(),
     /** Per car: the surround-view choice. Absent means the default, [SurroundViewAccess.AUTO]. */
     val surroundViews: Map<String, SurroundViewAccess> = emptyMap(),
@@ -96,7 +86,6 @@ data class UiState(
      * Compact form of [placeNames] (street + ZIP) for space-constrained glance layouts. In-memory
      * only; not persisted to statusCache.
      */
-    val placeZips: Map<String, String> = emptyMap(),
     /** Current weather at the user's configured "home" location, if loaded. */
     val homeWeather: Weather? = null,
     /** Current weather at each car's last-known location, keyed by VIN. */
@@ -106,13 +95,8 @@ data class UiState(
      * unlike [homeWeather].
      */
     val phoneWeather: Weather? = null,
-    val licensePlates: Map<String, String> = emptyMap(),
-    val lastServiceMiles: Map<String, Int> = emptyMap(),
-    val serviceIntervalMiles: Map<String, Int> = emptyMap(),
     /** In-flight commands, keyed "vin:action", so each control can show its own spinner. */
-    val pending: Set<String> = emptySet(),
     /** Commands the car has accepted but not yet confirmed, as "vin:action". Their controls stay blurred until it confirms. */
-    val awaitingCar: Set<String> = emptySet(),
     /**
      * Cars whose account cannot lock or unlock them remotely, as learned (see [RemoteAbility]): a shared-key driver without the paid
      * remote package has the server take the command and the car never do it. Their door controls are greyed with a note.
@@ -131,7 +115,6 @@ data class UiState(
      */
     val hotspotSections: Map<String, String?> = emptyMap(),
     /** Enabled app-icon shortcut ids ("cmd_vin"); null = show all. */
-    val shortcutSet: Set<String>? = null,
     /** Shizuku installed + running, so the "seamless install" toggle is worth showing. */
     val shizukuAvailable: Boolean = false,
     /** On-device Gemini Nano availability + opt-in, and produced summaries. */
@@ -149,10 +132,7 @@ data class UiState(
     val sharedSettingsUri: String? = null,
     /** Summarize each car on open/refresh without being asked. Off by default; only meaningful when [aiActive]. */
     val aiAutoSummarize: Boolean = false,
-    val aiSummaries: Map<String, String> = emptyMap(),
     /** In-flight AI work: VINs being summarized, plus "search" for the query box. */
-    val aiBusy: Set<String> = emptySet(),
-    val aiSearchReply: String? = null,
     /**
      * A car's full-screen map overlay is expanded. Hides the floating search bubble, which shares a
      * corner with the map's bottom action row.
@@ -166,7 +146,6 @@ data class UiState(
     /** The welcome cards, summoned again from Settings (see [showWelcomeCards]). */
     val welcomeCardsOpen: Boolean = false,
     /** All signed-in accounts (one per brand). */
-    val accounts: List<Credentials> = emptyList(),
     /** Showing the login form to add another account while already signed in. */
     val addingAccount: Boolean = false,
     /**
@@ -183,9 +162,6 @@ data class UiState(
     val kiaOtp: KiaOtpUi? = null,
     /** Canada sign-in only (Hyundai/Genesis/Kia): a pending one-time-code challenge. */
     val canadaOtp: CanadaOtpUi? = null,
-    val message: String? = null,
-    /** Controls the snackbar's colour, icon and dwell time. */
-    val messageType: ToastKind = ToastKind.ERROR,
     /** A newer CI build than installed, if found. Drives the update tile; null means no tile. */
     val updateAvailable: UpdateInfo? = null,
     /** "Remind me" also sets this, plus a snooze and a 1-day reminder worker. */
@@ -260,11 +236,6 @@ data class UiState(
 ) {
     fun statusFor(v: Vehicle): VehicleStatus? = statuses[v.vin]
 
-    fun fetchedAt(v: Vehicle): Long? = lastFetched[v.vin]
-
-    fun isPending(vin: String, action: String): Boolean = "$vin:$action" in pending
-    fun isAwaitingCar(vin: String, action: String): Boolean = "$vin:$action" in awaitingCar
-
     fun isPebbleExpanded(vin: String, section: String): Boolean = "$vin:$section" !in collapsedPebbles
 
     /**
@@ -277,10 +248,6 @@ data class UiState(
         return if (secondary.isNullOrEmpty()) listOf("controls") else listOf("controls", secondary)
     }
 
-    fun isShortcutEnabled(vin: String, cmd: String): Boolean =
-        shortcutSet?.contains("${cmd}_$vin") ?: true
-
-    fun seatConfigFor(v: Vehicle): SeatConfig = seatConfigs[v.vin] ?: SeatConfig()
 
     /** The learned comfort of the driver who is driving [vin] now. */
     fun comfortModelOf(vin: String): ComfortModel? =
@@ -296,18 +263,27 @@ data class UiState(
         resolvePowertrain(v, powertrains[v.vin])
 
     /** Has a high-voltage battery you can charge (EV or plug-in hybrid). */
-    fun hasBattery(v: Vehicle): Boolean = powertrainOf(v) == Powertrain.EV || powertrainOf(v) == Powertrain.PHEV
+    fun hasBattery(v: Vehicle): Boolean = hasBattery(v, powertrains)
+
+    /** [hasBattery] for a caller holding the powertrain map from its own flow. */
+    fun hasBattery(v: Vehicle, powertrains: Map<String, Powertrain>): Boolean = batteryOf(v, powertrains)
 
     /** Burns fuel (everything except a pure EV). */
-    fun hasFuel(v: Vehicle): Boolean = powertrainOf(v) != Powertrain.EV
+    fun hasFuel(v: Vehicle): Boolean = hasFuel(v, powertrains)
+
+    /** [hasFuel] for a caller holding the powertrain map from its own flow. */
+    fun hasFuel(v: Vehicle, powertrains: Map<String, Powertrain>): Boolean = fuelOf(v, powertrains)
 
     /**
      * Effective head-unit generation: user override, else API inference. Not overridable where
      * [com.bloo.bluelink.data.platformOverridable] is false.
      */
-    fun platformOf(v: Vehicle): VehiclePlatform =
+    fun platformOf(v: Vehicle): VehiclePlatform = platformOf(v, headUnitChoices)
+
+    /** [platformOf] for a caller holding the head-unit map from its own flow. */
+    fun platformOf(v: Vehicle, choices: Map<String, VehiclePlatform>): VehiclePlatform =
         // The person's choice wins on every brand: a Kia's account cannot tell, and a Hyundai or Genesis one can be wrong.
-        headUnitChoices[v.vin]
+        choices[v.vin]
             ?: if (v.isGen5W) VehiclePlatform.GEN5W else VehiclePlatform.CCNC
 
     /** The person's surround-view choice for [v]. */
@@ -321,7 +297,11 @@ data class UiState(
         )
 
     /** [com.bloo.bluelink.data.isGen5W] honouring the user override; all UI gates read this. */
-    fun isGen5WEffective(v: Vehicle): Boolean = platformOf(v) == VehiclePlatform.GEN5W
+    fun isGen5WEffective(v: Vehicle): Boolean = isGen5WEffective(v, headUnitChoices)
+
+    /** [isGen5WEffective] for a caller holding the head-unit map from its own flow. */
+    fun isGen5WEffective(v: Vehicle, choices: Map<String, VehiclePlatform>): Boolean =
+        platformOf(v, choices) == VehiclePlatform.GEN5W
 
     /** On-device AI is usable: the device has Gemini Nano AND the user has it switched on. */
     val aiActive: Boolean get() = aiSupported && aiEnabled
@@ -331,14 +311,24 @@ data class UiState(
      * through. Caller-specific gates (the "charge" hasBattery check, CompactKnownTiles membership)
      * are applied on top.
      */
-    fun isSectionAvailable(v: Vehicle, section: String): Boolean {
+    fun isSectionAvailable(v: Vehicle, section: String): Boolean =
+        isSectionAvailable(v, section, powertrains, headUnitChoices)
+
+    /** [isSectionAvailable] for a caller holding the powertrain and head-unit maps from their flows. */
+    fun isSectionAvailable(
+        v: Vehicle,
+        section: String,
+        powertrains: Map<String, Powertrain>,
+        headUnits: Map<String, VehiclePlatform>,
+    ): Boolean {
         return when (section) {
             // Only where Gemini Nano exists: a setting synced from a device that has it must not make
             // the pebble appear on one that does not.
             "ai" -> aiActive
             // Trips: EV-only, not served by Gen5W head units, and only Hyundai/Genesis US has the endpoint
             // (Brand.supportsTrips); the other repositories would render nothing.
-            "trips" -> hasBattery(v) && !isGen5WEffective(v) && v.brand.supportsTrips
+            "trips" -> resolvePowertrain(v, powertrains[v.vin]).let { it == Powertrain.EV || it == Powertrain.PHEV } &&
+                !isGen5WEffective(v, headUnits) && v.brand.supportsTrips
             // `!updateTileDismissed`: a dismissed tile renders nothing and would leave a phantom
             // slot.
             "update" -> updateOffered()
@@ -351,8 +341,10 @@ data class UiState(
      * signal; otherwise fall back to the ignition state. Null when we genuinely can't tell (e.g. an
      * EV that's never been located).
      */
-    fun drivingLabel(v: Vehicle): String? {
-        val status = statusFor(v)
+    fun drivingLabel(v: Vehicle): String? = drivingLabel(v, statusFor(v))
+
+    /** The same label for a caller that holds the status from its own flow, not the aggregate. */
+    fun drivingLabel(v: Vehicle, status: VehicleStatus?): String? {
         // Charging means parked; never show a driving badge.
         if (status?.evStatus?.batteryCharge == true) return null
         val engine = status?.engine

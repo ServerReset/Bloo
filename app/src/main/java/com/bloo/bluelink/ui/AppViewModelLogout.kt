@@ -53,13 +53,37 @@ fun AppViewModel.logout(brand: Brand) {
             _state.value = UiState(
                 screen = Screen.Login, aiSupported = keep.aiSupported, aiEnabled = keep.aiEnabled,
                 aiAutoSummarize = keep.aiAutoSummarize, aiAvailability = keep.aiAvailability,
-                shizukuAvailable = keep.shizukuAvailable, settingsMode = keep.settingsMode, syncUri = keep.syncUri,
-                lastSyncMs = keep.lastSyncMs, syncWifiOnly = keep.syncWifiOnly, syncError = keep.syncError,
-                syncDevices = keep.syncDevices, syncPrimaryId = keep.syncPrimaryId, thisDeviceId = keep.thisDeviceId,
-                syncDeviceName = keep.syncDeviceName,
+                shizukuAvailable = keep.shizukuAvailable, settingsMode = keep.settingsMode,
             )
+            // The slices that live outside UiState are account state too: clearing only the
+            // aggregate would leave the last account's cars, statuses and photos readable.
+            _vehicles.value = emptyList()
+            _statuses.value = emptyMap()
+            _locations.value = emptyMap()
+            _imageUrls.value = emptyMap()
+            _climateSync.value = emptyMap()
+            _pending.value = emptySet()
+            _awaitingCar.value = emptySet()
+            _lastFetched.value = emptyMap()
+            _placeNames.value = emptyMap()
+            _placeZips.value = emptyMap()
+            _weather.value = WeatherSlices()
+            _updateAvailable.value = null
+            _collapsedPebbles.value = emptySet()
+            _seatConfigs.value = emptyMap()
+            _remoteActionHistory.value = emptyMap()
+            _learned.value = LearnedModels()
+            _serviceInfo.value = ServiceInfo()
+            _climatePresets.value = emptyMap()
+            _shortcutSet.value = null
+            _locked.value = false
+            _defaultClimatePresets.value = emptyMap()
+            _powertrains.value = emptyMap()
+            _message.value = null
+            _refreshing.value = false
+            _deviceLocation.value = null
         } else {
-            _state.update { it.copy(accounts = remaining) }
+            _accounts.value = remaining
             loadGarage()
         }
     }

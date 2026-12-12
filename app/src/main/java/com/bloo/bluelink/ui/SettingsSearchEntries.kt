@@ -11,6 +11,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.bloo.bluelink.data.SettingsCatalog
@@ -39,13 +41,15 @@ internal fun buildSettingsSearchEntries(
     notif: SettingsStore.NotificationPrefs,
     vm: AppViewModel,
     canBio: Boolean,
+    settingsMode: String,
+    service: ServiceInfo,
     /** Every stored preference, so settings with no control of their own can still be found and read. */
     prefs: Map<String, Any> = emptyMap(),
 ): List<SearchEntry> {
     val entries = ArrayList<SearchEntry>()
     fun add(title: String, keywords: String, content: @Composable () -> Unit) {
         // Filter by mode: don't add advanced-only settings when in simple mode
-        if (!isSettingAvailableInMode(title, state.settingsMode)) return
+        if (!isSettingAvailableInMode(title, settingsMode)) return
         entries.add(SearchEntry(title, "$title $keywords".lowercase(), content))
     }
 
@@ -54,7 +58,7 @@ internal fun buildSettingsSearchEntries(
     ToggleSettings.forEach { spec ->
         if (!spec.visible(state)) return@forEach
         // Additional mode filter for ToggleSettings
-        if (!isSettingAvailableInMode(spec.title, state.settingsMode)) return@forEach
+        if (!isSettingAvailableInMode(spec.title, settingsMode)) return@forEach
         add(spec.title, "${spec.keywords} ${spec.phrases}") {
             ToggleRow(spec.rowLabel, spec.checked(appearance, notif, state)) { spec.onToggle(vm, it) }
         }
@@ -78,7 +82,7 @@ internal fun buildSettingsSearchEntries(
     // What each car KNOWS (battery, range, odometer, lock, location...) is answered as live facts by [carFacts], above the
     // settings; only the settings and controls belong in this index.
     state.vehicles.forEach { v ->
-        val plate = state.licensePlates[v.vin] ?: ""
+        val plate = service.plates[v.vin] ?: ""
         add("Licence plate · ${v.name}", "plate licence registration ${v.name} $plate") {
             BlooTextField(
                 value = plate,
@@ -92,9 +96,10 @@ internal fun buildSettingsSearchEntries(
             SelectionContainer { StatusRow("VIN", v.vin) }
         }
         // rememberRelativeTime must stay inside the entry's @Composable content: it ticks, so it can't be captured here.
-        if (state.fetchedAt(v) != null) {
+        if (vm.lastFetched.value[v.vin] != null) {
             add("Last refreshed · ${v.name}", "updated refreshed time ${v.name}") {
-                rememberRelativeTime(state.fetchedAt(v))?.let { rel -> StatusRow("Last refreshed", rel) }
+                val at = vm.lastFetched.collectAsStateWithLifecycle().value[v.vin]
+                rememberRelativeTime(at)?.let { rel -> StatusRow("Last refreshed", rel) }
             }
         }
         add("Powertrain · ${v.name}", "powertrain ev gas hybrid phev ${v.name}") {
@@ -106,13 +111,13 @@ internal fun buildSettingsSearchEntries(
             }
         }
         add("Last service · ${v.name}", "service maintenance mileage ${v.name}") {
-            MilesField(state.lastServiceMiles[v.vin], "Last service (mi)", Modifier.fillMaxWidth()) {
+            MilesField(service.lastService[v.vin], "Last service (mi)", Modifier.fillMaxWidth()) {
                 vm.setLastServiceMiles(v.vin, it)
             }
         }
         // The service interval, searchable alongside "Last service" above.
         add("Service interval · ${v.name}", "service interval maintenance mileage due ${v.name}") {
-            MilesField(state.serviceIntervalMiles[v.vin], "Interval (mi)", Modifier.fillMaxWidth()) {
+            MilesField(service.interval[v.vin], "Interval (mi)", Modifier.fillMaxWidth()) {
                 vm.setServiceIntervalMiles(v.vin, it)
             }
         }
@@ -120,7 +125,8 @@ internal fun buildSettingsSearchEntries(
         VehicleToggleSettings.forEach { spec ->
             if (!spec.visible(v, state)) return@forEach
             add(spec.title(v), spec.keywords(v)) {
-                ToggleRow(spec.label, spec.checked(v, state)) { spec.onToggle(vm, v, it) }
+                val seatsNow by vm.seatConfigs.collectAsStateWithLifecycle()
+                ToggleRow(spec.label, spec.checked(v, state, seatsNow)) { spec.onToggle(vm, v, it) }
             }
         }
         // AutoLock's own toggles, one entry each. Not via VehicleToggleSpec: AutoLockConfig lives in SettingsStore's
@@ -137,7 +143,8 @@ internal fun buildSettingsSearchEntries(
         Shortcuts.ACTIONS.forEach { cmd ->
             val action = Shortcuts.actionLabel(cmd)
             add("Shortcut: $action · ${v.name}", "app shortcut launcher icon long press quick action $action ${v.name}") {
-                ToggleRow(action, state.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
+                val sc by vm.shortcutSet.collectAsStateWithLifecycle()
+                ToggleRow(action, sc.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
             }
         }
         add("AutoLock dry run · ${v.name}", "autolock dry run test simulate safety ${v.name}") {
@@ -149,8 +156,8 @@ internal fun buildSettingsSearchEntries(
     }
     // The rest of the store: every searchable setting the catalog knows that has no control above,
     // read straight from the same preferences Drive sync carries, so what syncs is what can be found.
-    addStructuralEntries(entries, state, appearance, vm)
-    addCatalogReadOnlyEntries(entries, state, prefs)
+    addStructuralEntries(entries, state, appearance, vm, settingsMode)
+    addCatalogReadOnlyEntries(entries, state, prefs, settingsMode)
     return entries
 }
 
@@ -159,10 +166,10 @@ internal fun buildSettingsSearchEntries(
  * palette, car order, weather place, pinned pebble, photo set or not...). Per-car families get one
  * entry per car. Anything that already has a control is skipped, so nothing appears twice.
  */
-private fun addCatalogReadOnlyEntries(entries: MutableList<SearchEntry>, state: UiState, prefs: Map<String, Any>) {
+private fun addCatalogReadOnlyEntries(entries: MutableList<SearchEntry>, state: UiState, prefs: Map<String, Any>, settingsMode: String) {
     SettingsCatalog.searchable.filter { !it.control }.forEach { family ->
         fun add(title: String, key: String, car: String?) {
-            if (!isSettingAvailableInMode(family.title, state.settingsMode)) return
+            if (!isSettingAvailableInMode(family.title, settingsMode)) return
             val value = SettingsCatalog.describe(family, prefs[key])
             entries.add(
                 SearchEntry(title, "$title ${family.keywords} ${car.orEmpty()}".lowercase()) { StatusRow(family.title, value) },

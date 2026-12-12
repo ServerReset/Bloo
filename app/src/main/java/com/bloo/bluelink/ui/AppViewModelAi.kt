@@ -55,28 +55,22 @@ internal fun AppViewModel.autoSummarize(v: Vehicle) {
     // The on-device model only runs while the app is on screen (GenAiException code 30); missing summaries are written on
     // next foreground (see summarizeMissingOnForeground).
     if (!appForeground.value) return
-    if (v.vin in s.aiBusy) return
-    val status = s.statusFor(v) ?: return
-    _state.update { it.copy(aiBusy = it.aiBusy + v.vin) }
+    if (v.vin in _ai.value.busy) return
+    val status = _statuses.value[v.vin] ?: return
+    _ai.update { it.copy(busy = it.busy + v.vin) }
     viewModelScope.launch {
         val result = runCatching { ai.summarize(summaryPrompt(v, status, _state.value)) }
-        _state.update { st ->
-            result.fold(
-                onSuccess = { sum ->
-                    st.copy(aiBusy = st.aiBusy - v.vin, aiSummaries = st.aiSummaries + (v.vin to sum))
-                },
-                onFailure = { e ->
-                    AppLog.log("⚠ Auto AI summary: ${e.message}")
-                    st.copy(aiBusy = st.aiBusy - v.vin)
-                },
-            )
+        result.onSuccess { sum -> _ai.update { it.copy(busy = it.busy - v.vin, summaries = it.summaries + (v.vin to sum)) } }
+        result.onFailure { e ->
+            AppLog.log("⚠ Auto AI summary: ${e.message}")
+            _ai.update { it.copy(busy = it.busy - v.vin) }
         }
     }
 }
 
 /** Writes the automatic summary for every car that has none yet, once the app is on screen. */
 internal fun AppViewModel.summarizeMissingOnForeground() {
-    _state.value.vehicles.filter { it.vin !in _state.value.aiSummaries }.forEach { autoSummarize(it) }
+    _vehicles.value.filter { it.vin !in _ai.value.summaries }.forEach { autoSummarize(it) }
 }
 
 /**
@@ -94,50 +88,40 @@ internal fun aiFailureMessage(e: Throwable, carName: String): String {
 
 /** Manual "Summarize" tap. Needs a status already in [UiState.statuses], else asks the user to refresh. */
 fun AppViewModel.summarizeCar(v: Vehicle) {
-    if (v.vin in _state.value.aiBusy) return
-    val status = _state.value.statusFor(v) ?: run {
+    if (v.vin in _ai.value.busy) return
+    val status = _statuses.value[v.vin] ?: run {
         reportInfo("Refresh ${v.name} first, then summarize.")
         return
     }
-    _state.update { it.copy(aiBusy = it.aiBusy + v.vin) }
+    _ai.update { it.copy(busy = it.busy + v.vin) }
     viewModelScope.launch {
         // Build the prompt for THIS car only, so the result reflects just it.
         val prompt = summaryPrompt(v, status, _state.value)
         val result = runCatching { ai.summarize(prompt) }
-        _state.update { st ->
-            result.fold(
-                onSuccess = { s ->
-                    st.copy(aiBusy = st.aiBusy - v.vin, aiSummaries = st.aiSummaries + (v.vin to s))
-                },
-                onFailure = { e ->
-                    // The exception text is AICore detail: log it, show the user a sentence.
-                    AppLog.log("⚠ AI summary: ${e.message}")
-                    st.copy(aiBusy = st.aiBusy - v.vin, message = aiFailureMessage(e, v.name))
-                },
-            )
+        result.exceptionOrNull()?.let { e ->
+            // The exception text is AICore detail: log it, show the user a sentence.
+            AppLog.log("⚠ AI summary: ${e.message}")
+            postMessage(aiFailureMessage(e, v.name))
         }
+        result.onSuccess { sum -> _ai.update { it.copy(busy = it.busy - v.vin, summaries = it.summaries + (v.vin to sum)) } }
+        result.onFailure { _ai.update { it.copy(busy = it.busy - v.vin) } }
     }
 }
 
 /** Ask Gemini Nano a free-form question answered from the cars' live data. */
 fun AppViewModel.askAi(query: String) {
     if (!_state.value.aiActive || query.isBlank()) return
-    _state.update { it.copy(aiBusy = it.aiBusy + "search") }
+    _ai.update { it.copy(busy = it.busy + "search") }
     viewModelScope.launch {
-        val data = _state.value.vehicles.joinToString("\n\n") { v ->
-            carText(v, _state.value.statusFor(v), _state.value)
+        val data = _vehicles.value.joinToString("\n\n") { v ->
+            carText(v, _statuses.value[v.vin], _state.value)
         }
         val reply = runCatching {
             ai.summarize("Answer this question using only the data below.\nQuestion: $query\n\nData:\n$data")
         }.onFailure { AppLog.log("⚠ AI search: ${it.message}") }.getOrNull()
         // On failure the card would silently vanish (it renders on `thinking || reply != null`), so say something.
-        _state.update {
-            it.copy(
-                aiBusy = it.aiBusy - "search",
-                aiSearchReply = reply,
-                message = if (reply == null) "Couldn't answer that. Try again." else it.message,
-            )
-        }
+        if (reply == null) postMessage("Couldn't answer that. Try again.")
+        _ai.update { it.copy(busy = it.busy - "search", reply = reply) }
     }
 }
 
@@ -148,7 +132,7 @@ fun AppViewModel.askAi(query: String) {
 private suspend fun AppViewModel.readIntent(query: String): NaturalIntent? {
     if (!_state.value.aiActive || query.isBlank()) return null
     val now = LocalDateTime.now().let { String.format(java.util.Locale.US, "%02d:%02d", it.hour, it.minute) }
-    return suspendRunCatching { intents.intentFor(query, now, _state.value.vehicles.map { it.name }) }
+    return suspendRunCatching { intents.intentFor(query, now, _vehicles.value.map { it.name }) }
         .onFailure { AppLog.log("⚠ AI intent: ${it.message}") }
         .getOrNull()
 }
@@ -180,7 +164,7 @@ internal fun NaturalIntent.toParsedCommand(): ParsedVehicleCommand? {
  * never runs at once by mistake; only [AI_COMMANDS] actions and listed cars survive.
  */
 suspend fun AppViewModel.aiResolveCommand(query: String): Pair<String, String>? {
-    val cars = _state.value.vehicles
+    val cars = _vehicles.value
     if (cars.isEmpty()) return null
     val intent = readIntent(query) ?: return null
     if (intent.time != null) return null
@@ -214,4 +198,4 @@ internal suspend fun AppViewModel.aiResolveSetting(
 }
 
 /** Dismiss the AI search-answer card. */
-fun AppViewModel.clearAiReply() = _state.update { it.copy(aiSearchReply = null) }
+fun AppViewModel.clearAiReply() = _ai.update { it.copy(reply = null) }

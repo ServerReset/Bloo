@@ -33,7 +33,7 @@ internal suspend fun AppViewModel.checkAlerts(v: Vehicle, status: VehicleStatus)
 
 /** Switches the visible car, loading its status only if missing, so a car that failed at startup retries when viewed. */
 fun AppViewModel.selectIndex(index: Int) {
-    val v = _state.value.vehicles.getOrNull(index) ?: return
+    val v = _vehicles.value.getOrNull(index) ?: return
     // A no-op selection must not emit: an emission recomposes every composed page, and settledPage re-fires on re-settles.
     if (_currentIndex.value == index) {
         ensureStatus(v)
@@ -53,13 +53,11 @@ private const val SettleFetchDelayMs = 600L
 
 /** Persist a new car display order (drag-and-drop in Settings). */
 fun AppViewModel.reorderVehicles(order: List<Vehicle>) {
-    _state.update { s ->
-        // Keep the same car selected across a reorder, not the same position.
-        val selectedVin = s.vehicles.getOrNull(_currentIndex.value)?.vin
-        val newIndex = order.indexOfFirst { it.vin == selectedVin }
-        if (newIndex >= 0) _currentIndex.value = newIndex
-        s.copy(vehicles = order)
-    }
+    // Keep the same car selected across a reorder, not the same position.
+    val selectedVin = _vehicles.value.getOrNull(_currentIndex.value)?.vin
+    val newIndex = order.indexOfFirst { it.vin == selectedVin }
+    if (newIndex >= 0) _currentIndex.value = newIndex
+    _vehicles.value = order
     viewModelScope.launch {
         settingsStore.setVehicleOrder(order.map { it.vin })
         persistSnapshots(order)
@@ -79,29 +77,25 @@ internal fun AppViewModel.publishDebounced(key: String) {
 /** Settings cards use this too via [SettingsPseudoVehicle] (only `vin` is read), so they persist like a car's pebble. */
 fun AppViewModel.togglePebble(v: Vehicle, section: String) {
     val key = "${v.vin}:$section"
-    val collapsedNow = key !in _state.value.collapsedPebbles
-    _state.update {
-        it.copy(collapsedPebbles = if (collapsedNow) it.collapsedPebbles + key else it.collapsedPebbles - key)
-    }
+    val collapsedNow = key !in _collapsedPebbles.value
+    _collapsedPebbles.value = if (collapsedNow) _collapsedPebbles.value + key else _collapsedPebbles.value - key
     persist { setSectionCollapsed(v.vin, section, collapsedNow) }
 }
 
 /** Fetch recent EV trips once per session (the Trips pebble calls this lazily). */
 fun AppViewModel.loadTrips(v: Vehicle) {
-    if (v.vin in _state.value.trips || _state.value.isPending(v.vin, "trips")) return
+    if (v.vin in _state.value.trips || _pending.value.isPending(v.vin, "trips")) return
     viewModelScope.launch {
-        _state.update { it.copy(pending = it.pending + "${v.vin}:trips") }
+        _pending.value = _pending.value + "${v.vin}:trips"
         // Cache only on success: a cached empty list on a blip would block any retry for the session.
         val fetched = runCatching { statusMutex.withLock { repoFor(v).trips(v) } }
             .onFailure { e -> AppLog.log("⚠ Trips for ${v.name}: ${e.message ?: "failed"}") }
             .getOrNull()
             ?.filter { (it.distance ?: 0.0) > 0 }
         _state.update {
-            it.copy(
-                trips = if (fetched != null) it.trips + (v.vin to fetched) else it.trips,
-                pending = it.pending - "${v.vin}:trips",
-            )
+            it.copy(trips = if (fetched != null) it.trips + (v.vin to fetched) else it.trips)
         }
+        _pending.value = _pending.value - "${v.vin}:trips"
     }
 }
 
@@ -116,14 +110,10 @@ fun AppViewModel.setOnSettingsPageSlot(value: Boolean) {
 fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelScope.launch {
     settingsStore.setDefaultClimatePreset(vin, id)
     // The state write too: UiState.defaultClimatePresets is otherwise populated only once per process in bootstrapDriveSync.
-    _state.update {
-        it.copy(
-            defaultClimatePresets = if (id == null) {
-                it.defaultClimatePresets - vin
-            } else {
-                it.defaultClimatePresets + (vin to id)
-            },
-        )
+    _defaultClimatePresets.value = if (id == null) {
+        _defaultClimatePresets.value - vin
+    } else {
+        _defaultClimatePresets.value + (vin to id)
     }
 }
 
@@ -131,7 +121,8 @@ fun AppViewModel.setDefaultClimatePreset(vin: String, id: String?) = viewModelSc
 internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
     viewModelScope.launch {
         busyCount.incrementAndGet()
-        _state.update { it.copy(loading = true, message = null) }
+        _loading.value = true
+        _message.value = null
         try {
             block()
         } catch (e: Exception) {
@@ -140,7 +131,7 @@ internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
             reportError(msg)
         } finally {
             // Only the last of overlapping operations lowers the spinner.
-            if (busyCount.decrementAndGet() <= 0) _state.update { it.copy(loading = false) }
+            if (busyCount.decrementAndGet() <= 0) _loading.value = false
         }
     }
 }

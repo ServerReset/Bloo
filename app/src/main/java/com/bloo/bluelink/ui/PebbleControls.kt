@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -82,10 +83,13 @@ internal fun CriticalContent(
 ) {
     // Narrow derived reads, one per thing the hero draws, so unrelated UiState emissions don't
     // recompose it.
-    val status by remember(v.vin) { derivedStateOf { stateSource.value.statuses[v.vin] } }
-    val imageUrl by remember(v.vin) { derivedStateOf { stateSource.value.imageUrls[v.vin] } }
-    val hasBattery by remember(v.vin) { derivedStateOf { stateSource.value.hasBattery(v) } }
-    val hasFuel by remember(v.vin) { derivedStateOf { stateSource.value.hasFuel(v) } }
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
+    val status = statusesNow[v.vin]
+    val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
+    val imageUrl = imageUrlsNow[v.vin]
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val hasBattery = batteryOf(v, powerNow)
+    val hasFuel = fuelOf(v, powerNow)
     val photoExpanded by remember(v.vin) {
         derivedStateOf { stateSource.value.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION) }
     }
@@ -110,7 +114,8 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     // Recent remote commands, revealed by pressing the card's background. Deliberately has no
     // visible affordance; per-car and not saved, so reopening lands on the plain lock control.
     var showHistory by remember(v.vin) { mutableStateOf(false) }
-    val history = state.remoteActionHistory[v.vin].orEmpty()
+    val historyNow by vm.remoteActionHistory.collectAsStateWithLifecycle()
+    val history = historyNow[v.vin].orEmpty()
     // The corner follows only its own revealed history, never LocalForceExpanded: with no body to
     // disclose it would otherwise show expanded corners while collapsed.
     val expanded = showHistory
@@ -178,10 +183,12 @@ internal fun PrimaryActions(
     vm: AppViewModel,
     contentPadding: PaddingValues = PaddingValues(start = 26.dp, end = 8.dp),
 ) {
-    val status = state.statusFor(v)
+    val status = vm.statuses.collectAsStateWithLifecycle().value[v.vin]
     val locked = status?.doorLock
-    val pending = state.isPending(v.vin, "doors")
-    val hlPending = state.isPending(v.vin, "hornLights")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val pending = pendingNow.isPending(v.vin, "doors")
+    val hlPending = pendingNow.isPending(v.vin, "hornLights")
+    val awaitingCar by vm.awaitingCar.collectAsStateWithLifecycle()
     val haptics = LocalHaptics.current
     val scheme = MaterialTheme.colorScheme
     // The lock button highlights while UNLOCKED, so the "Lock" action draws the eye; the state line
@@ -264,7 +271,7 @@ internal fun PrimaryActions(
                         onClick = { haptics?.heavy(); if (locked == true) vm.unlock(v) else vm.lock(v) },
                         onClickHaptic = { haptics?.heavy() },
                         // Frosted, like every disabled control, until the car confirms the lock or unlock, not just until the request left the phone.
-                        enabled = !noRemoteLock && !pending && !state.isAwaitingCar(v.vin, "doors"),
+                        enabled = !noRemoteLock && !pending && "${v.vin}:doors" !in awaitingCar,
                         active = highlighted,
                         activeContainerColor = scheme.primary,
                         activeContentColor = scheme.onPrimary,

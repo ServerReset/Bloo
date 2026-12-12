@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.aiEnabled
 import com.bloo.bluelink.data.setAiEnabled
 import com.bloo.uicommon.AppIcons
@@ -36,6 +38,7 @@ internal fun AiCardContent(state: UiState, vm: AppViewModel) {
  */
 @Composable
 internal fun AppShortcutsCardContent(state: UiState, vm: AppViewModel) {
+    val shortcutsNow by vm.shortcutSet.collectAsStateWithLifecycle()
     SettingsCard("App shortcuts", AppIcons.Bolt, vm) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             BodySmallText("Quick actions on the launcher icon. Pick what each car offers.")
@@ -44,7 +47,7 @@ internal fun AppShortcutsCardContent(state: UiState, vm: AppViewModel) {
                     Shortcuts.ACTIONS.forEach { cmd ->
                         ToggleRow(
                             Shortcuts.actionLabel(cmd),
-                            state.isShortcutEnabled(v.vin, cmd),
+                            shortcutsNow.isShortcutEnabled(v.vin, cmd),
                         ) { vm.setShortcutEnabled(v.vin, cmd, it) }
                     }
                 }

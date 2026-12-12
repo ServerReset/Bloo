@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -70,13 +71,19 @@ import com.bloo.uicommon.rememberRelativeTime
 @Composable
 internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
     val context = LocalContext.current
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
+    val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current
     val metric = appearance.metricDistance
-    val location = state.locations[v.vin]
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val location = locationsNow[v.vin]
     val odoInt = parseOdometerMiles(v.odometer)
-    val plate = state.licensePlates[v.vin]
-    val lastSvc = state.lastServiceMiles[v.vin]
-    val interval = state.serviceIntervalMiles[v.vin]
+    val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val plate = serviceNow.plates[v.vin]
+    val lastSvc = serviceNow.lastService[v.vin]
+    val interval = serviceNow.interval[v.vin]
     val nextDue = if (lastSvc != null && interval != null) nextServiceMiles(lastSvc, interval) else null
     val remaining = serviceDue(odoInt, lastSvc, interval)
 
@@ -87,8 +94,8 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
     Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
-        PebbleStatusGate(status, state.refreshing) { status ->
-            val hasBattery = state.hasBattery(v)
+        PebbleStatusGate(status, refreshing) { status ->
+            val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
             val attention = buildList {
                 status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("${it.joinToString(", ")} open") }
@@ -141,9 +148,10 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
             }
             // Phone keeps the long form, which has the room for it.
             val place = location?.let {
-                (if (glance) state.placeZips[v.vin] ?: state.placeNames[v.vin] else state.placeNames[v.vin]) ?: it.coordString()
+                (if (glance) placeZipsNow[v.vin] ?: placeNamesNow[v.vin] else placeNamesNow[v.vin]) ?: it.coordString()
             }
-            val refreshed = rememberRelativeTime(state.fetchedAt(v))
+            val fetchedAt by vm.lastFetched.collectAsStateWithLifecycle()
+            val refreshed = rememberRelativeTime(fetchedAt[v.vin])
             if (place != null || refreshed != null) {
                 PebbleSection("Location", Icons.Filled.Place) {
                     // The address is long: it gets its own line under the label rather than the squeezed half of a row.
@@ -196,8 +204,10 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
 
     val caps = v.brand.capabilities
     // Nearby chargers and trips need the car's position; they are offered once the car has reported one.
-    val at = state.locations[v.vin]
-    val isGen5W = state.isGen5WEffective(v)
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val at = locationsNow[v.vin]
+    val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val isGen5W = state.isGen5WEffective(v, headUnitsNow)
     // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
     val appAndAccount = buildList {
         add(UiAction("${links.appName} app", Icons.AutoMirrored.Filled.OpenInNew) { openApp(context, listOf(links.appPackage), links.playStoreUrl) })

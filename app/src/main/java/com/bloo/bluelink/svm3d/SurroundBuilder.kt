@@ -64,40 +64,54 @@ object SurroundBuilder {
     // ------------------------------------------------------------------ 1. crops
 
     fun makeCrops(frames: List<Fisheye>): List<Crop> {
+        if (frames.size <= 1) return frames.flatMap(::cropsForFrame)
+        // One frame per core: frames share nothing (a Fisheye's own mask is touched by one task), and
+        // the per-frame lists are put back in frame order before flattening, so the result is exactly
+        // the sequential one. This stage is the expensive Kotlin part of the build before inference.
+        val perFrame = arrayOfNulls<List<Crop>>(frames.size)
+        java.util.stream.IntStream.range(0, frames.size).parallel().forEach { i ->
+            perFrame[i] = cropsForFrame(frames[i])
+        }
+        return perFrame.flatMap { it.orEmpty() }
+    }
+
+    /** [makeCrops] for one frame at a time, in order: the reference the parallel path is tested against. */
+    internal fun makeCropsSequential(frames: List<Fisheye>): List<Crop> = frames.flatMap(::cropsForFrame)
+
+    /** The three views cut from one camera: what [makeCrops] used to do inside its frame loop. */
+    private fun cropsForFrame(fe: Fisheye): List<Crop> {
         val out = ArrayList<Crop>()
         val ray = DoubleArray(3); val uv = DoubleArray(2)
-        for (fe in frames) {
-            val cam = fe.camera
-            val plan = PLAN[cam.name] ?: continue
-            val mask = fe.mask
-            for ((dy, pt) in plan) {
-                val view = CropView(cam, cam.yaw + Math.toRadians(dy), Math.toRadians(pt))
-                val siblings = plan.filter { it.first != dy }.map { Math.toDegrees(cam.yaw + Math.toRadians(it.first)) }
-                val c = Crop(view, siblings)
-                val n = view.n
-                val (mx, my) = if (cam.name == "left" || cam.name == "right") 0.08 to 0.08 else 0.08 to 0.22
-                val (lo, hi) = ownCarBox(cam)
-                var validCount = 0
-                for (i in 0 until n) for (j in 0 until n) {
-                    val k = i * n + j
-                    c.ray(i, j, ray)
-                    val inside = cam.project(cam.x + ray[0], cam.y + ray[1], cam.z + ray[2], uv) &&
-                        uv[0] >= 0 && uv[0] < fe.width - 1 && uv[1] >= 0 && uv[1] < fe.height - 1
-                    val p = if (inside) fe.sample(uv[0], uv[1]) else 0
-                    c.rgb[3 * k] = (p shr 16).toByte(); c.rgb[3 * k + 1] = (p shr 8).toByte(); c.rgb[3 * k + 2] = p.toByte()
-                    val tg = if (ray[2] < -1e-3) (-cam.z / ray[2]) else Double.POSITIVE_INFINITY
-                    c.floorT[k] = tg.toFloat()
-                    var ok = inside && mask[uv[1].toInt() * fe.width + uv[0].toInt()]
-                    if (ok && tg.isFinite()) {
-                        val gx = cam.x + ray[0] * tg; val gy = cam.y + ray[1] * tg
-                        if (abs(gx) < W / 2 + mx && abs(gy) < L / 2 + my) ok = false
-                    }
-                    if (ok && hitsBox(cam.position, ray, lo, hi)) ok = false
-                    c.valid[k] = ok
-                    if (ok) validCount++
+        val cam = fe.camera
+        val plan = PLAN[cam.name] ?: return out
+        val mask = fe.mask
+        for ((dy, pt) in plan) {
+            val view = CropView(cam, cam.yaw + Math.toRadians(dy), Math.toRadians(pt))
+            val siblings = plan.filter { it.first != dy }.map { Math.toDegrees(cam.yaw + Math.toRadians(it.first)) }
+            val c = Crop(view, siblings)
+            val n = view.n
+            val (mx, my) = if (cam.name == "left" || cam.name == "right") 0.08 to 0.08 else 0.08 to 0.22
+            val (lo, hi) = ownCarBox(cam)
+            var validCount = 0
+            for (i in 0 until n) for (j in 0 until n) {
+                val k = i * n + j
+                c.ray(i, j, ray)
+                val inside = cam.project(cam.x + ray[0], cam.y + ray[1], cam.z + ray[2], uv) &&
+                    uv[0] >= 0 && uv[0] < fe.width - 1 && uv[1] >= 0 && uv[1] < fe.height - 1
+                val p = if (inside) fe.sample(uv[0], uv[1]) else 0
+                c.rgb[3 * k] = (p shr 16).toByte(); c.rgb[3 * k + 1] = (p shr 8).toByte(); c.rgb[3 * k + 2] = p.toByte()
+                val tg = if (ray[2] < -1e-3) (-cam.z / ray[2]) else Double.POSITIVE_INFINITY
+                c.floorT[k] = tg.toFloat()
+                var ok = inside && mask[uv[1].toInt() * fe.width + uv[0].toInt()]
+                if (ok && tg.isFinite()) {
+                    val gx = cam.x + ray[0] * tg; val gy = cam.y + ray[1] * tg
+                    if (abs(gx) < W / 2 + mx && abs(gy) < L / 2 + my) ok = false
                 }
-                if (validCount > 0.1 * n * n) out += c
+                if (ok && hitsBox(cam.position, ray, lo, hi)) ok = false
+                c.valid[k] = ok
+                if (ok) validCount++
             }
+            if (validCount > 0.1 * n * n) out += c
         }
         return out
     }
@@ -150,7 +164,9 @@ object SurroundBuilder {
         }
         if (idx.size < 500) { c.depthOk = false; return }
         val rnd = java.util.Random(7)
-        val sample = if (idx.size > 20000) List(20000) { idx[rnd.nextInt(idx.size)] } else idx
+        // IntArray, not List<Int>: the sample is indexed millions of times in the RANSAC loop,
+        // and a List<Int> boxes every element.
+        val sample = if (idx.size > 20000) IntArray(20000) { idx[rnd.nextInt(idx.size)] } else idx.toIntArray()
         val inv = DoubleArray(sample.size) { 1.0 / (c.floorT[sample[it]] * cosAx[sample[it]]) }
         val dv = DoubleArray(sample.size) { disp[sample[it]].toDouble() }
         val ii = DoubleArray(sample.size) { (sample[it] / n).toDouble() / n - 0.5 }
@@ -175,16 +191,29 @@ object SurroundBuilder {
         // can't be told apart from scale: only allow a gentle curved (quadratic) drift.
         var coef = doubleArrayOf(bestA, bestB, 0.0, 0.0, 0.0)
         repeat(3) {
-            val rows = ArrayList<DoubleArray>(); val rhs = ArrayList<Double>()
+            // Normal equations accumulated straight from the inliers: the old form built one
+            // DoubleArray(5) per inlier (tens of thousands per crop) just to have leastSquares
+            // multiply them back into a 5x5 matrix.
+            val m = 5
+            val ata = Array(m) { DoubleArray(m) }
+            val atb = DoubleArray(m)
+            val row = DoubleArray(m)
+            var count = 0
             for (s in sample.indices) if (inl[s]) {
-                rows += doubleArrayOf(inv[s], 1.0, ii[s] * jj[s], ii[s] * ii[s], jj[s] * jj[s]); rhs += dv[s]
+                row[0] = inv[s]; row[1] = 1.0; row[2] = ii[s] * jj[s]; row[3] = ii[s] * ii[s]; row[4] = jj[s] * jj[s]
+                val y = dv[s]
+                for (i in 0 until m) {
+                    atb[i] += row[i] * y
+                    for (j in 0 until m) ata[i][j] += row[i] * row[j]
+                }
+                count++
             }
-            if (rows.size < 50) return@repeat
+            if (count < 50) return@repeat
             // Keep the drift small unless the floor clearly asks for it (it has to extrapolate to
-            // parts of the picture with no floor).
-            val ridge = 0.5 * sqrt(rows.size.toDouble())
-            for (q in 2..4) { rows += DoubleArray(5).also { it[q] = ridge }; rhs += 0.0 }
-            coef = leastSquares(rows, rhs.toDoubleArray())
+            // parts of the picture with no floor). A ridge row contributes ridge^2 on its diagonal.
+            val ridge = 0.5 * sqrt(count.toDouble())
+            for (q in 2..4) ata[q][q] += ridge * ridge
+            coef = solveNormal(ata, atb)
             inl = BooleanArray(sample.size) {
                 val pred = coef[0] * inv[it] + coef[1] + coef[2] * ii[it] * jj[it] + coef[3] * ii[it] * ii[it] + coef[4] * jj[it] * jj[it]
                 abs(pred - dv[it]) < 0.03 * spread

@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.SegmentOption
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.FontChoice
 import com.bloo.bluelink.data.AlertKeys
 import com.bloo.bluelink.data.PrefKeys
@@ -12,6 +13,7 @@ import com.bloo.uicommon.segmentsOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import com.bloo.bluelink.data.SettingsCatalog
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.uicommon.GapRow
@@ -84,10 +86,11 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
         key = PrefKeys.SETTINGS_MODE, kind = SettingKind.Choice,
         phrases = "show me more settings hide the advanced options keep it simple",
     ) { _, _, s, vm ->
+        val mode by vm.settingsMode.collectAsStateWithLifecycle()
         SettingsSegmentedRow(
             label = "Settings",
             options = segmentsOf("simple" to "Simple", "advanced" to "Advanced"),
-            selectedKey = s.settingsMode,
+            selectedKey = mode,
             onSelect = { vm.setSettingsMode(it) },
         )
     },

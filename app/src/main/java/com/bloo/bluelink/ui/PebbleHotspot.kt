@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,10 +90,16 @@ internal fun HotspotSlot(
 ) {
     // Derived, not `val state = stateSource.value`: a body read subscribes this whole dual-column
     // view to every UiState emission. The list compare below then makes an unrelated emission free.
-    val allAvailable by remember(v.vin) {
+    // Order, powertrain and head unit from their flows: this runs for the hot seat on every page.
+    val sectionOrdersNow by vm.sectionOrders.collectAsStateWithLifecycle()
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val unitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val allAvailable by remember(v.vin, sectionOrdersNow, powerNow, unitsNow) {
         derivedStateOf {
             val state = stateSource.value
-            state.sectionsFor(v).filter { it != "summary" && state.isSectionAvailable(v, it) }
+            (sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS).filter {
+                it != "summary" && state.isSectionAvailable(v, it, powerNow, unitsNow)
+            }
         }
     }
     val hotDrag = LocalHotSeatDrag.current

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,11 +52,18 @@ internal fun ClimatePebble(
     vm: AppViewModel,
     modifier: Modifier,
 ) {
-    val pending = state.isPending(v.vin, "climate")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    // Weather from its own flow: this pebble reads it in three places and re-read the aggregate each time.
+    val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
+    val learnedNow by vm.learned.collectAsStateWithLifecycle()
+    val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val presetsNow: Map<String, List<ClimatePreset>> by vm.climatePresets.collectAsStateWithLifecycle()
+    val defaultPresetsNow by vm.defaultClimatePresets.collectAsStateWithLifecycle()
+    val pending = pendingNow.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
     // Seats show only where the car has them, and not on a Gen 5 EV that never reports them, except on a brand whose own app is known to
     // control them there (Kia). Shared by the controls and the preset editor.
-    val gen5wEv = state.isGen5WEffective(v) && state.powertrainOf(v) == Powertrain.EV
+    val gen5wEv = state.isGen5WEffective(v, headUnitsNow) && state.powertrainOf(v) == Powertrain.EV
     val showSeatControls = seats.any && (!gen5wEv || v.brand.capabilities.seatControlsOnGen5WEv)
     val form = rememberClimateForm(v.vin)
     var settingsLoaded by remember(v.vin) { mutableStateOf(false) }
@@ -69,8 +77,8 @@ internal fun ClimatePebble(
         settingsLoaded = true
     }
 
-    val presets = state.climatePresets[v.vin].orEmpty()
-    val steeringLevels = if (state.isGen5WEffective(v)) Gen5WSteeringLevels else WheelHeatLevel.entries
+    val presets = presetsNow[v.vin].orEmpty()
+    val steeringLevels = if (state.isGen5WEffective(v, headUnitsNow)) Gen5WSteeringLevels else WheelHeatLevel.entries
     var showAddPreset by remember { mutableStateOf(false) }
 
     // Warn if the engine is on before changing climate settings.
@@ -89,8 +97,8 @@ internal fun ClimatePebble(
         if (pending) return@start
         form.tempF = target; form.defrost = false; activePresetId = null
         // The seats, wheel and defrost follow the weather where the car is, for what this car has and what the person has taught it.
-        val w = state.carWeather[v.vin] ?: state.homeWeather
-        val comfort = w?.let { smartComfort(it, comfortCapsOf(state.seatConfigFor(v)), state.comfortModelOf(v.vin)) }
+        val w = weatherNow.car[v.vin] ?: weatherNow.home
+        val comfort = w?.let { smartComfort(it, comfortCapsOf(seats), learnedNow.comfort[v.vin]) }
         if (w != null && comfort != null) {
             SmartComfortLearning.noteSmart(v.vin, comfort, smartClimateMode(cToF(w.feelsLikeC).roundToInt()))
         }
@@ -108,7 +116,8 @@ internal fun ClimatePebble(
 
     // --- Cross-composition climate sync ---------------------------------------
     // Reflect another live composition of this car's pebble: sliders + active preset.
-    val remoteClimate = state.climateSync[v.vin]
+    val climateSyncNow by vm.climateSync.collectAsStateWithLifecycle()
+    val remoteClimate = climateSyncNow[v.vin]
     LaunchedEffect(remoteClimate) {
         val r = remoteClimate ?: return@LaunchedEffect
         form.loadSync(r)
@@ -125,11 +134,11 @@ internal fun ClimatePebble(
     // The car rejects remote climate while running (moving or engine on), so the control goes read-only, showing the car's
     // current settings if climate is on.
     val running = state.isRunning(v)
-    val weather = state.carWeather[v.vin] ?: state.homeWeather
+    val weather = weatherNow.car[v.vin] ?: weatherNow.home
     val climateContext = LocalContext.current
     // What smart climate would set now (weather plus this person's past choices), remembered on its inputs: computed in
     // the body it read disk and re-planned on every slider tick.
-    val learnedModel = state.climateModels[v.vin]
+    val learnedModel = learnedNow.climate[v.vin]
     val smartPlan = remember(v.vin, weather, fahrenheit, learnedModel, lastSent) {
         weather?.let {
             smartClimatePlan(
@@ -138,7 +147,8 @@ internal fun ClimatePebble(
             )
         }
     }
-    val simpleMode = state.settingsMode != "advanced"
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val simpleMode = settingsModeNow != "advanced"
     // Mirrors Pebble()'s own expanded computation so this and the header Start button agree.
     val expanded = LocalForceExpanded.current || state.isPebbleExpanded(v.vin, "climate")
 
@@ -182,9 +192,10 @@ internal fun ClimatePebble(
         }
     }
     // Smart climate needs the parked car's weather, so load it here (without it, the button fetches on press).
-    LaunchedEffect(v.vin, state.locations[v.vin]) {
-        if (state.carWeather[v.vin] == null) vm.loadCarWeather(v)
-        if (state.homeWeather == null) vm.loadHomeWeather()
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    LaunchedEffect(v.vin, locationsNow[v.vin]) {
+        if (weatherNow.car[v.vin] == null) vm.loadCarWeather(v)
+        if (weatherNow.home == null) vm.loadHomeWeather()
     }
 
     Pebble(
@@ -211,7 +222,7 @@ internal fun ClimatePebble(
                 } else if (simpleMode && weather != null) {
                     startAtTarget(smartPlan?.targetF ?: smartClimateTargetF(ambientFahrenheit(weather.tempC)), form.toRequest())
                 } else {
-                    val defaultId = state.defaultClimatePresets[v.vin]
+                    val defaultId = defaultPresetsNow[v.vin]
                     val matchingPreset = defaultId?.let { id -> presets.firstOrNull { it.id == id } }
                     if (matchingPreset != null) {
                         applyRequest(matchingPreset.request)

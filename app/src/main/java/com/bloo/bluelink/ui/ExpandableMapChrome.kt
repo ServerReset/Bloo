@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.CoroutineScope
 import com.bloo.bluelink.data.Vehicle
+import com.bloo.bluelink.data.VehicleStatus
 
 /** The "Me" button: centres on the phone; with no fix yet it asks for location and centres on the first fix. */
 @Composable
@@ -234,8 +235,7 @@ internal fun Modifier.pullToRefreshOrDismiss(
  * The car's charge and range for the map bar, each a line or null; the hero readout's text without theme colours, so
  * the host derives bars outside composition and recomposes only on real text changes.
  */
-internal fun mapChargeStats(state: UiState, v: Vehicle, metric: Boolean): Pair<String?, String?> {
-    val status = state.statusFor(v)
+internal fun mapChargeStats(state: UiState, status: VehicleStatus?, v: Vehicle, metric: Boolean): Pair<String?, String?> {
     val hasBattery = state.hasBattery(v)
     val pctText = status?.percentFor(hasBattery)?.let { "$it%" } ?: "--"
     val rangeText = status?.rangeMiFor(hasBattery)?.let { formatDistance(it, metric) }

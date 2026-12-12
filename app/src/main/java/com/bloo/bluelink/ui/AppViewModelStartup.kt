@@ -39,12 +39,12 @@ internal fun AppViewModel.bootstrapColdStart() {
                 "${cached.statuses.size} status(es), ${cached.locations.size} location(s)",
         )
         if (cached.statuses.isNotEmpty() || cached.locations.isNotEmpty()) {
+            _lastFetched.value = cached.fetched + _lastFetched.value
+            _statuses.value = cached.statuses + _statuses.value
+            _locations.value = cached.locations + _locations.value
+            _placeNames.value = cached.placeNames + _placeNames.value
             _state.update {
                 it.copy(
-                    statuses = cached.statuses + it.statuses,
-                    locations = cached.locations + it.locations,
-                    placeNames = cached.placeNames + it.placeNames,
-                    lastFetched = cached.fetched + it.lastFetched,
                 )
             }
         }
@@ -65,7 +65,12 @@ internal fun AppViewModel.coldStartAutoLogin(
     if (DebugSampleGarage.enabled(getApplication())) {
         val sampleLocked = DebugSampleGarage.locked(getApplication())
         logStartup("Cold start: DEBUG SAMPLE GARAGE (locked=$sampleLocked), not a real account")
-        _state.update { DebugSampleGarage.apply(it, sampleLocked, DebugSampleGarage.full(getApplication())) }
+        val sample = DebugSampleGarage.apply(_state.value, sampleLocked, DebugSampleGarage.full(getApplication()))
+        _statuses.value = sample.statuses
+        _locations.value = sample.locations
+        _vehicles.value = sample.vehicles
+        _locked.value = sample.locked
+        _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap(), vehicles = emptyList(), locked = false)
         return
     }
     if (com.bloo.bluelink.data.BootGate.isLocked(getApplication())) {
@@ -93,7 +98,7 @@ internal fun AppViewModel.coldStartAutoLogin(
             val justBooted = android.os.SystemClock.elapsedRealtime() < JUST_BOOTED_MS
             if (BootReauthPolicy.coldStartLocks(lockMechanisms, justBooted, keyguard.isDeviceLocked, justConfirmed)) {
                 logStartup("Cold start: lock screen required, deferring garage load until unlock")
-                _state.update { it.copy(locked = true) }
+                _locked.value = true
             }
             // The two independent blocking pieces, started together: each brand's OkHttp client and the encrypted credential load.
             val parallelIoStartedAt = System.currentTimeMillis()
@@ -109,7 +114,7 @@ internal fun AppViewModel.coldStartAutoLogin(
                 "Cold start: repos + credentials loaded in " +
                     "${System.currentTimeMillis() - parallelIoStartedAt}ms: ${accounts.size} account(s)",
             )
-            _state.update { it.copy(accounts = accounts) }
+            _accounts.value = accounts
             logStartup("Cold start: calling loadGarage()")
             loadGarage()
         } catch (e: Exception) {

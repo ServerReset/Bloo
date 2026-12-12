@@ -64,13 +64,13 @@ internal fun AppViewModel.bootstrapDriveSync() {
         StartupTrace.markIfStarting(StartupLabels.SEED_CLIMATE_PRESETS_STARTING)
         seedDefaultClimatePresets()
         StartupTrace.markIfStarting(StartupLabels.SEED_CLIMATE_PRESETS_DONE)
+        _syncDevices.value = cachedDevices
+        _syncStatus.value = SyncStatus(uri, lastSync, lastError, wifiOnly)
+        _syncIdentity.value = SyncIdentity(cachedPrimary, myDeviceId, myDeviceName)
         _state.update {
             it.copy(
-                syncUri = uri, lastSyncMs = lastSync, syncError = lastError, syncWifiOnly = wifiOnly,
                 // defaultClimatePresets is set per garage load (see seedDefaultClimatePresets); this block runs once per process.
                 settingsMode = settingsMode,
-                syncDevices = cachedDevices, syncPrimaryId = cachedPrimary,
-                thisDeviceId = myDeviceId, syncDeviceName = myDeviceName,
                 syncFileFingerprint = fileFingerprint,
             )
         }
@@ -79,7 +79,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
     viewModelScope.launch {
         // True only for the launch-time bootstrap pass; a real refresh later still syncs immediately.
         var firstPass = true
-        _state.map { it.refreshing }.distinctUntilChanged().collect { wasRefreshing ->
+        refreshing.collect { wasRefreshing ->
             // The single sync path, so an imported remote is folded into UiState (refreshLocalCarConfig), as in setSyncUri/syncNow.
             if (!wasRefreshing) {
                 if (firstPass) {
@@ -99,7 +99,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         settingsStore.dirtyKeysFlow
             .collect { dirty ->
                 // Empty = nothing pending: cancel any scheduled push and wait for the next change.
-                if (dirty.isEmpty() || _state.value.syncUri == null) {
+                if (dirty.isEmpty() || _syncStatus.value.uri == null) {
                     pushJob?.cancel()
                     return@collect
                 }
@@ -117,7 +117,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
         appForeground.collectLatest { foreground ->
             if (!foreground) return@collectLatest
             while (true) {
-                if (_state.value.syncUri != null && !_state.value.refreshing &&
+                if (_syncStatus.value.uri != null && !refreshing.value &&
                     runCatching { settingsStore.syncFileChangedRemotely() }.getOrDefault(false)
                 ) {
                     runDriveSyncNow()

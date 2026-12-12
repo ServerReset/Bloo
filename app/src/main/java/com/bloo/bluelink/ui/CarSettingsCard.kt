@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
@@ -59,7 +60,10 @@ internal fun CarSettingsCard(
     onPickPhoto: () -> Unit,
     collapsible: Boolean = true,
 ) {
-    val seats = state.seatConfigs[v.vin] ?: SeatConfig()
+    val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
+    val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
+    val seats = seatMap[v.vin] ?: SeatConfig()
     val cardBg by androidx.compose.animation.animateColorAsState(
         if (dragging) MaterialTheme.colorScheme.secondaryContainer
         else MaterialTheme.colorScheme.surfaceVariant,
@@ -76,16 +80,20 @@ internal fun CarSettingsCard(
         containerColor = cardBg,
         forceExpanded = !collapsible,
     ) {
-        val advanced = state.settingsMode == "advanced"
+        val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+        val advanced = settingsModeNow == "advanced"
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         // In setup order: looks, identity, capabilities, automation, and (advanced only) paperwork.
         SettingsGroup("Photo") {
-            val storedImage = state.imageUrls[v.vin]
+            val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
+            val storedImage = imageUrlsNow[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
             // Clear of the photo by default for a cut-out, where text would cover the car; switchable for anything else.
-            val textClear = state.textClearPhotos[v.vin] ?: (storedImage != null && isCutoutPhoto(storedImage))
+            val textClearMap by vm.textClearPhotos.collectAsStateWithLifecycle()
+            val textClear = textClearMap[v.vin] ?: (storedImage != null && isCutoutPhoto(storedImage))
             // A live preview of the hero as the car will show it (gradient included).
-            HeroPhotoPreview(state, v, storedImage, LocalAppearance.current.metricDistance, clearOfText = textClear)
+            val statusesNow by vm.statuses.collectAsStateWithLifecycle()
+            HeroPhotoPreview(state, v, storedImage, LocalAppearance.current.metricDistance, status = statusesNow[v.vin], clearOfText = textClear)
             CarPhotoButtons(hasPhoto, onPick = onPickPhoto, onClear = { vm.setVehicleImage(v.vin, "") })
             CarPictureButton(v, storedImage, vm)
             ToggleRow(
@@ -115,13 +123,14 @@ internal fun CarSettingsCard(
                 SecondaryText("Surround view")
                 BodySmallText("Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.")
                 // Only when it matters: a quiet panel, not a paragraph every car carries.
-                if (state.isGen5WEffective(v)) {
+                if (state.isGen5WEffective(v, headUnitsNow)) {
                     Notice("Needs a ccNC head unit. This car is Gen5W, so it stays hidden.", PanelTone.Subtle)
                 }
-                if (state.surroundRefused[v.vin] == true) {
+                val surroundNow by vm.surroundUi.collectAsStateWithLifecycle()
+                if (surroundNow.refused[v.vin] == true) {
                     Notice("Bluelink refused this car's photo request, so it is hidden. Choose a setting to try again.", PanelTone.Alert)
                 }
-                SurroundViewPicker(current = state.surroundAccessOf(v)) { a -> vm.setSurroundView(v, a) }
+                SurroundViewPicker(current = surroundNow.access[v.vin] ?: com.bloo.bluelink.data.SurroundViewAccess.AUTO) { a -> vm.setSurroundView(v, a) }
             }
         }
 
@@ -136,12 +145,14 @@ internal fun CarSettingsCard(
                     SectionDivider()
                     Spacer(Modifier.height(GapRow))
                     SecondaryText("Start runs")
-                    val carPresets = state.climatePresets[v.vin].orEmpty()
+                    val carPresets by vm.climatePresets.collectAsStateWithLifecycle()
+                    val carPresetsOfVin = carPresets[v.vin].orEmpty()
                     val startOptions = buildList {
                         add(SegmentOption("smart", "Smart", null))
-                        carPresets.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
+                        carPresetsOfVin.forEach { p -> add(SegmentOption(p.id, p.name, null)) }
                     }
-                    val startKey = state.defaultClimatePresets[v.vin] ?: "smart"
+                    val defaultPresetsNow by vm.defaultClimatePresets.collectAsStateWithLifecycle()
+                    val startKey = defaultPresetsNow[v.vin] ?: "smart"
                     val pickStart: (String) -> Unit = { key -> vm.setDefaultClimatePreset(v.vin, key.takeIf { it != "smart" }) }
                     // Side by side while every name fits, a list once they would not (#18): the picker decides.
                     ChoicePicker(options = startOptions, selectedKey = startKey, onSelect = pickStart)
@@ -151,22 +162,22 @@ internal fun CarSettingsCard(
             }
         }
 
-        AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v))
+        AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
 
         // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
         SettingsGroup(if (advanced) "Service & identity" else "Service") {
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                MilesField(state.lastServiceMiles[v.vin], "Last service (mi)", Modifier.weight(1f)) {
+                MilesField(serviceNow.lastService[v.vin], "Last service (mi)", Modifier.weight(1f)) {
                     vm.setLastServiceMiles(v.vin, it)
                 }
-                MilesField(state.serviceIntervalMiles[v.vin], "Interval (mi)", Modifier.weight(1f)) {
+                MilesField(serviceNow.interval[v.vin], "Interval (mi)", Modifier.weight(1f)) {
                     vm.setServiceIntervalMiles(v.vin, it)
                 }
             }
             if (advanced) {
                 SectionDivider()
                 SelectionContainer { StatusRow("VIN", v.vin) }
-                LabeledField(state.licensePlates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, "Licence plate")
+                LabeledField(serviceNow.plates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, "Licence plate")
             }
         }
       }

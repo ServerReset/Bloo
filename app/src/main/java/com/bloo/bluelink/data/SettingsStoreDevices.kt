@@ -12,7 +12,7 @@ import com.bloo.bluelink.suspendRunCatching
 // --- Sync identity, device registry, and shortcut selection --
 
 /** Enabled shortcut ids ("cmd_vin"); null = never customised (show all). */
-suspend fun SettingsStore.enabledShortcuts(): Set<String>? = enabledShortcuts(context.settingsDataStore.data.first())
+suspend fun SettingsStore.enabledShortcuts(): Set<String>? = enabledShortcuts(SettingsSnapshot.read(context))
 
 fun SettingsStore.enabledShortcuts(p: Preferences): Set<String>? {
     val raw = p[stringPreferencesKey(PrefKeys.ENABLED_SHORTCUTS)] ?: return null
@@ -24,14 +24,14 @@ suspend fun SettingsStore.setEnabledShortcuts(ids: Set<String>) {
 }
 
 /** Drive URI for auto-backup; null when not configured. */
-suspend fun SettingsStore.syncUri(): String? = syncUri(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncUri(): String? = syncUri(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncUri(p: Preferences): String? =
     p[stringPreferencesKey(PrefKeys.SYNC_URI)]?.takeIf { it.isNotBlank() }
 
 /** A short code for the Drive file this device syncs to, so two devices can check they're on the
  *  same file (Drive allows duplicate names). Null when sync isn't set up. */
-suspend fun SettingsStore.syncFileFingerprint(): String? = syncFileFingerprint(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncFileFingerprint(): String? = syncFileFingerprint(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncFileFingerprint(p: Preferences): String? {
     if (syncUri(p) == null) return null
@@ -44,10 +44,10 @@ fun SettingsStore.syncFileFingerprint(p: Preferences): String? {
 
 /** The content-based file id this device has cached, or null (see [performMainToMainSync]). */
 internal suspend fun SettingsStore.syncFileId(): String? =
-    context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_FILE_ID)]?.takeIf { it.isNotBlank() }
+    SettingsSnapshot.read(context)[stringPreferencesKey(PrefKeys.SYNC_FILE_ID)]?.takeIf { it.isNotBlank() }
 
 internal suspend fun SettingsStore.setSyncFileId(id: String) {
-    context.settingsDataStore.edit { it[stringPreferencesKey(PrefKeys.SYNC_FILE_ID)] = id }
+    editRaw { it[stringPreferencesKey(PrefKeys.SYNC_FILE_ID)] = id }
 }
 
 suspend fun SettingsStore.setSyncUri(uri: String?) {
@@ -58,7 +58,7 @@ suspend fun SettingsStore.setSyncUri(uri: String?) {
 }
 
 /** Timestamp (ms) of the last successful bidirectional sync. */
-suspend fun SettingsStore.lastSyncMs(): Long = lastSyncMs(context.settingsDataStore.data.first())
+suspend fun SettingsStore.lastSyncMs(): Long = lastSyncMs(SettingsSnapshot.read(context))
 
 fun SettingsStore.lastSyncMs(p: Preferences): Long =
     p[stringPreferencesKey(PrefKeys.SYNC_LAST_MS)]?.toLongOrNull() ?: 0L
@@ -68,7 +68,7 @@ suspend fun SettingsStore.setLastSyncMs(ms: Long) {
 }
 
 /** Persisted so a background worker's failure still shows in Settings next time. */
-suspend fun SettingsStore.lastSyncError(): String? = lastSyncError(context.settingsDataStore.data.first())
+suspend fun SettingsStore.lastSyncError(): String? = lastSyncError(SettingsSnapshot.read(context))
 
 fun SettingsStore.lastSyncError(p: Preferences): String? = p[stringPreferencesKey(PrefKeys.SYNC_LAST_ERROR)]
 
@@ -77,7 +77,7 @@ suspend fun SettingsStore.setLastSyncError(error: String?) {
 }
 
 /** Wi-Fi only sync (true) or any network (false). */
-suspend fun SettingsStore.syncWifiOnly(): Boolean = syncWifiOnly(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncWifiOnly(): Boolean = syncWifiOnly(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncWifiOnly(p: Preferences): Boolean =
     p.flag(stringPreferencesKey(PrefKeys.SYNC_WIFI), true)
@@ -88,10 +88,10 @@ suspend fun SettingsStore.setSyncWifiOnly(value: Boolean) {
 
 /** A stable per-install random id in the sync registry, minted lazily; no hardware id, for privacy. */
 suspend fun SettingsStore.syncDeviceId(): String {
-    val existing = context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)]
+    val existing = SettingsSnapshot.read(context)[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)]
     if (!existing.isNullOrBlank()) return existing
     val fresh = java.util.UUID.randomUUID().toString()
-    context.settingsDataStore.edit { it[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)] = fresh }
+    editRaw { it[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)] = fresh }
     return fresh
 }
 
@@ -99,25 +99,25 @@ suspend fun SettingsStore.syncDeviceId(): String {
 fun SettingsStore.syncDeviceId(p: Preferences): String? = p[stringPreferencesKey(PrefKeys.SYNC_DEVICE_ID)]?.takeIf { it.isNotBlank() }
 
 /** Name in the "your devices" list; the hardware model until renamed. */
-suspend fun SettingsStore.syncDeviceName(): String = syncDeviceName(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncDeviceName(): String = syncDeviceName(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncDeviceName(p: Preferences): String =
     p[stringPreferencesKey(PrefKeys.SYNC_DEVICE_NAME)]?.takeIf { it.isNotBlank() } ?: Build.MODEL ?: "This device"
 
 suspend fun SettingsStore.setSyncDeviceName(name: String) {
-    context.settingsDataStore.edit {
+    editRaw {
         val k = stringPreferencesKey(PrefKeys.SYNC_DEVICE_NAME)
         if (name.isBlank()) it.remove(k) else it[k] = name.trim()
     }
 }
 
 /** Hash of the portable content this device last saw or wrote (the change gate). */
-suspend fun SettingsStore.syncLastHash(): String? = syncLastHash(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncLastHash(): String? = syncLastHash(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncLastHash(p: Preferences): String? = p[stringPreferencesKey(PrefKeys.SYNC_LAST_HASH)]?.takeIf { it.isNotBlank() }
 
 suspend fun SettingsStore.setSyncLastHash(hash: String?) {
-    context.settingsDataStore.edit {
+    editRaw {
         val k = stringPreferencesKey(PrefKeys.SYNC_LAST_HASH)
         it.putNonBlank(k, hash)
     }
@@ -126,10 +126,10 @@ suspend fun SettingsStore.setSyncLastHash(hash: String?) {
 /** Whether this device has ever completed a sync of the CURRENT file. False →
  *  the next pass full-adopts (join-adopt). Reset to false on a file switch. */
 suspend fun SettingsStore.syncSyncedEver(): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey(PrefKeys.SYNC_SYNCED_EVER)] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey(PrefKeys.SYNC_SYNCED_EVER)] ?: false
 
 suspend fun SettingsStore.setSyncSyncedEver(value: Boolean) {
-    context.settingsDataStore.edit {
+    editRaw {
         if (value) it[booleanPreferencesKey(PrefKeys.SYNC_SYNCED_EVER)] = true
         else it.remove(booleanPreferencesKey(PrefKeys.SYNC_SYNCED_EVER))
     }
@@ -138,10 +138,10 @@ suspend fun SettingsStore.setSyncSyncedEver(value: Boolean) {
 /** One-shot flag: the next sync pass force-adopts the file (used by
  *  "Pull from primary now"). Cleared by the pass that consumes it. */
 suspend fun SettingsStore.syncPullPrimary(): Boolean =
-    context.settingsDataStore.data.first()[booleanPreferencesKey(PrefKeys.SYNC_PULL_PRIMARY)] ?: false
+    SettingsSnapshot.read(context)[booleanPreferencesKey(PrefKeys.SYNC_PULL_PRIMARY)] ?: false
 
 suspend fun SettingsStore.setSyncPullPrimary(value: Boolean) {
-    context.settingsDataStore.edit {
+    editRaw {
         if (value) it[booleanPreferencesKey(PrefKeys.SYNC_PULL_PRIMARY)] = true
         else it.remove(booleanPreferencesKey(PrefKeys.SYNC_PULL_PRIMARY))
     }
@@ -149,7 +149,7 @@ suspend fun SettingsStore.setSyncPullPrimary(value: Boolean) {
 
 /** Cached copy of the last-merged `devices` registry, for offline display in
  *  Settings (the file may not be reachable when Settings opens). */
-suspend fun SettingsStore.syncedDevices(): List<SyncMerge.SyncDevice> = syncedDevices(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncedDevices(): List<SyncMerge.SyncDevice> = syncedDevices(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncedDevices(p: Preferences): List<SyncMerge.SyncDevice> {
     val raw = p[stringPreferencesKey(PrefKeys.SYNC_DEVICES_CACHE)] ?: return emptyList()
@@ -157,20 +157,20 @@ fun SettingsStore.syncedDevices(p: Preferences): List<SyncMerge.SyncDevice> {
 }
 
 internal suspend fun SettingsStore.setSyncedDevicesCache(devices: List<SyncMerge.SyncDevice>) {
-    context.settingsDataStore.edit {
+    editRaw {
         it[stringPreferencesKey(PrefKeys.SYNC_DEVICES_CACHE)] = devicesJson.encodeToString(deviceListSerializer, devices)
     }
 }
 
 /** The primary device id (source of truth), cached device-local for display and
  *  written into the file on the next upload. Null = no primary chosen. */
-suspend fun SettingsStore.syncPrimaryDeviceId(): String? = syncPrimaryDeviceId(context.settingsDataStore.data.first())
+suspend fun SettingsStore.syncPrimaryDeviceId(): String? = syncPrimaryDeviceId(SettingsSnapshot.read(context))
 
 fun SettingsStore.syncPrimaryDeviceId(p: Preferences): String? =
     p[stringPreferencesKey(PrefKeys.SYNC_PRIMARY_CACHE)]?.takeIf { it.isNotBlank() }
 
 internal suspend fun SettingsStore.setSyncPrimaryCache(id: String?) {
-    context.settingsDataStore.edit {
+    editRaw {
         val k = stringPreferencesKey(PrefKeys.SYNC_PRIMARY_CACHE)
         it.putNonBlank(k, id)
     }
@@ -179,10 +179,10 @@ internal suspend fun SettingsStore.setSyncPrimaryCache(id: String?) {
 /** A primary designation made on THIS device, not yet uploaded. Separate from [syncPrimaryDeviceId],
  *  which caches what the file says; conflating the two stops the primary from changing. */
 internal suspend fun SettingsStore.syncPrimaryPending(): String? =
-    context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_PRIMARY_PENDING)]?.takeIf { it.isNotBlank() }
+    SettingsSnapshot.read(context)[stringPreferencesKey(PrefKeys.SYNC_PRIMARY_PENDING)]?.takeIf { it.isNotBlank() }
 
 internal suspend fun SettingsStore.setSyncPrimaryPending(id: String?) {
-    context.settingsDataStore.edit {
+    editRaw {
         val k = stringPreferencesKey(PrefKeys.SYNC_PRIMARY_PENDING)
         it.putNonBlank(k, id)
     }
@@ -201,12 +201,12 @@ suspend fun SettingsStore.requestPullFromPrimary() {
 
 /** Device ids queued for removal, not yet uploaded; persisted so a kick survives a restart. */
 suspend fun SettingsStore.syncPendingRemovedDeviceIds(): Set<String> {
-    val raw = context.settingsDataStore.data.first()[stringPreferencesKey(PrefKeys.SYNC_PENDING_REMOVED_DEVICE_IDS)]
+    val raw = SettingsSnapshot.read(context)[stringPreferencesKey(PrefKeys.SYNC_PENDING_REMOVED_DEVICE_IDS)]
     return raw?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
 }
 
 internal suspend fun SettingsStore.setSyncPendingRemovedDeviceIds(ids: Set<String>) {
-    context.settingsDataStore.edit {
+    editRaw {
         val k = stringPreferencesKey(PrefKeys.SYNC_PENDING_REMOVED_DEVICE_IDS)
         if (ids.isEmpty()) it.remove(k) else it[k] = ids.joinToString(",")
     }

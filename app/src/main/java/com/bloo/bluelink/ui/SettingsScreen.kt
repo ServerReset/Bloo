@@ -66,8 +66,8 @@ internal fun SettingsScreen(
     // The app state is read inside each card's own item (see below), so a change recomposes the card that shows it, not this whole page.
     // The few values the page itself needs are derived, so the page only recomposes when one of those actually changes.
     val stateRef = vm.state.collectAsStateWithLifecycle()
-    val advancedMode by remember { androidx.compose.runtime.derivedStateOf { stateRef.value.settingsMode == "advanced" } }
-    val settingsModeNow by remember { androidx.compose.runtime.derivedStateOf { stateRef.value.settingsMode } }
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val advancedMode = settingsModeNow == "advanced"
     val aiSupportedNow by remember { androidx.compose.runtime.derivedStateOf { stateRef.value.aiSupported } }
     val hasCars by remember { androidx.compose.runtime.derivedStateOf { stateRef.value.vehicles.isNotEmpty() } }
     // Keyed on the log's version counter: the snapshot (a list copy) is only taken when the log

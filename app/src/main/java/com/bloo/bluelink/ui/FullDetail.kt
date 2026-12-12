@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -75,15 +76,20 @@ internal fun ExpandedCar(
     /** See [CarHeaderRow]'s own doc -- forwarded through so its chips can blur. */
     hazeState: HazeState? = null,
 ) {
-    // Derived, so this recomposes only when hotspots or refresh change, not on every UiState emission.
-    val hotspots by remember(v) {
+    // Derived from the split flows (pin + order), so this recomposes only when those or refresh
+    // change, not on every UiState emission.
+    val hotspotNow by vm.hotspotSections.collectAsStateWithLifecycle()
+    val sectionOrdersNow by vm.sectionOrders.collectAsStateWithLifecycle()
+    val hotspots by remember(v, hotspotNow, sectionOrdersNow) {
         derivedStateOf {
-            state.value.hotspotFor(v.vin).filter {
-                it in state.value.sectionsFor(v) && state.value.isSectionAvailable(v, it)
+            val sel = state.value
+            val pinned = hotspotNow[v.vin]?.let { listOf("controls", it) } ?: listOf("controls")
+            pinned.filter {
+                it in (sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS) && sel.isSectionAvailable(v, it)
             }
         }
     }
-    val refreshing by remember { derivedStateOf { state.value.refreshing } }
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val hotDrag = remember { HotSeatDrag() }
     // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
     // is what the badge's tap-to-scroll-to-top needs.
@@ -117,7 +123,7 @@ internal fun ExpandedCar(
             if (!go) return@collect
             val done = com.bloo.bluelink.perf.PerfBench.run(pebblesScroll, benchContext) {
                 // To the next car and back, twice, as a swipe would: the garage animates to each.
-                val n = state.value.vehicles.size
+                val n = vm.vehicles.value.size
                 if (n > 1) {
                     val home = vm.currentIndex.value
                     repeat(2) {
@@ -191,7 +197,8 @@ internal fun ExpandedCar(
                     lead = {
                         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState) }
+                            val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin]) }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
                             if (hotSeatPresent) {
@@ -248,9 +255,9 @@ internal fun CarHeaderRow(
     /** State SOURCE, not a snapshot -- see ExpandedCar's own `state` doc. */
     state: State<UiState>,
     hazeState: HazeState? = null,
+    fetchedAt: Long? = null,
 ) {
     val meta by remember(v) { derivedStateOf { "${v.model} · ${state.value.powertrainLabel(v)}" } }
-    val fetchedAt by remember(v) { derivedStateOf { state.value.fetchedAt(v) } }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             FlowRow(

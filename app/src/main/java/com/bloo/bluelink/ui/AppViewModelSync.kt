@@ -44,7 +44,7 @@ fun AppViewModel.exportSettings(context: android.content.Context) = viewModelSco
         }.getOrNull()
     }
     if (uri == null) {
-        _state.update { it.copy(message = "Couldn't prepare the backup file.") }
+        postMessage("Couldn't prepare the backup file.")
         return@launch
     }
     runCatching {
@@ -60,7 +60,7 @@ fun AppViewModel.exportSettings(context: android.content.Context) = viewModelSco
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         AppLog.log("Settings exported")
-    }.onFailure { _state.update { s -> s.copy(message = "Couldn't open the share sheet.") } }
+    }.onFailure { postMessage("Couldn't open the share sheet.") }
 }
 
 /** Restore a full settings backup from a user-picked JSON file. */
@@ -69,13 +69,13 @@ fun AppViewModel.importSettings(context: android.content.Context, uri: android.n
         context.readUriText(uri)
     }
     if (json == null) {
-        _state.update { it.copy(message = "Couldn't read that file.") }
+        postMessage("Couldn't read that file.")
         AppLog.log("⚠ Settings import: could not read file")
         return@launch
     }
     val error = settingsStore.importSettingsJson(json)
     AppLog.log(if (error == null) "Settings imported from backup" else "⚠ Settings import: $error")
-    _state.update { it.copy(message = error ?: "Settings restored", messageType = if (error == null) ToastKind.SUCCESS else ToastKind.ERROR) }
+    postMessage(error ?: "Settings restored", if (error == null) ToastKind.SUCCESS else ToastKind.ERROR)
     if (error == null) {
         // Refresh loaded cars' local config so the restore shows immediately.
         refreshLocalCarConfig()
@@ -107,7 +107,7 @@ fun AppViewModel.setSyncUri(uri: android.net.Uri) = viewModelScope.launch {
     // Reset per-file sync gate state first: stale hash/synced-ever/lastSync/dirty would block adoption. Re-arms join-adopt.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _state.update { it.copy(syncUri = uri.toString()) }
+    _syncStatus.value = _syncStatus.value.copy(uri = uri.toString())
     // Push right away rather than waiting for the next refresh; see runDriveSyncNow.
     runDriveSyncNow()
 }
@@ -117,7 +117,7 @@ fun AppViewModel.clearSyncUri() = viewModelScope.launch {
     settingsStore.setSyncUri(null)
     // Also drop any stale error (in-memory and persisted) so re-enabling doesn't flash it.
     settingsStore.setLastSyncError(null)
-    _state.update { it.copy(syncUri = null, syncError = null) }
+    _syncStatus.value = _syncStatus.value.copy(uri = null, error = null)
     AppLog.log("Drive auto-sync disabled")
 }
 
@@ -140,9 +140,10 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
     // Reset per-file gate state (synced_ever cleared) so join-adopt arms, then point sync at it.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _state.update { it.copy(syncUri = uri.toString(), message = "Auto-sync enabled.", messageType = ToastKind.SUCCESS) }
+    _syncStatus.value = _syncStatus.value.copy(uri = uri.toString())
+    postMessage("Auto-sync enabled.", ToastKind.SUCCESS)
     runDriveSyncNow()
-    if (_state.value.syncError == null) refreshLocalCarConfig()
+    if (_syncStatus.value.error == null) refreshLocalCarConfig()
     return true
 }
 
@@ -150,15 +151,15 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
 fun AppViewModel.setSyncWifiOnly(wifiOnly: Boolean) = viewModelScope.launch {
     AppLog.log("Drive sync: ${if (wifiOnly) "Wi-Fi only" else "any network"}")
     settingsStore.setSyncWifiOnly(wifiOnly)
-    _state.update { it.copy(syncWifiOnly = wifiOnly) }
+    _syncStatus.value = _syncStatus.value.copy(wifiOnly = wifiOnly)
 }
 
 /** Surfaces the outcome as a snackbar. */
 fun AppViewModel.syncNow() {
-    if (_state.value.syncUri == null) return
+    if (_syncStatus.value.uri == null) return
     viewModelScope.launch {
         runDriveSyncNow()
-        val err = _state.value.syncError
+        val err = _syncStatus.value.error
         if (err == null) reportInfo("Synced with Drive") else reportError("Sync failed: $err")
     }
 }
@@ -168,17 +169,18 @@ fun AppViewModel.setPrimaryDevice(id: String) {
     viewModelScope.launch {
         settingsStore.setPrimaryDevice(id)
         // Shown at once in the new order (the device on top, the old primary just under it); the next pass writes the same order.
-        _state.update { it.copy(syncPrimaryId = id, syncDevices = SyncMerge.orderDevices(it.syncDevices, id)) }
+        _syncDevices.value = SyncMerge.orderDevices(_syncDevices.value, id)
+        _syncIdentity.value = _syncIdentity.value.copy(primaryId = id)
         runDriveSyncNow()
     }
 }
 
 fun AppViewModel.pullFromPrimary() {
-    if (_state.value.syncUri == null) return
+    if (_syncStatus.value.uri == null) return
     viewModelScope.launch {
         settingsStore.requestPullFromPrimary()
         runDriveSyncNow()
-        val err = _state.value.syncError
+        val err = _syncStatus.value.error
         if (err == null) reportInfo("Pulled the latest settings") else reportError("Couldn't pull: $err")
     }
 }
@@ -189,12 +191,8 @@ fun AppViewModel.renameThisDevice(name: String) {
     viewModelScope.launch {
         settingsStore.setSyncDeviceName(name)
         // Rows draw names from the device entries, so rename the entry too or the row lags until the next pass.
-        _state.update { s ->
-            s.copy(
-                syncDeviceName = trimmed,
-                syncDevices = s.syncDevices.map { if (it.id == s.thisDeviceId) it.copy(name = trimmed) else it },
-            )
-        }
+        _syncDevices.value = _syncDevices.value.map { if (it.id == _syncIdentity.value.deviceId) it.copy(name = trimmed) else it }
+        _syncIdentity.value = _syncIdentity.value.copy(deviceName = trimmed)
         runDriveSyncNow()
     }
 }
@@ -203,7 +201,7 @@ fun AppViewModel.renameThisDevice(name: String) {
 fun AppViewModel.removeSyncedDevice(id: String) {
     viewModelScope.launch {
         settingsStore.removeSyncedDevice(id)
-        _state.update { it.copy(syncDevices = it.syncDevices.filterNot { d -> d.id == id }) }
+        _syncDevices.value = _syncDevices.value.filterNot { d -> d.id == id }
         runDriveSyncNow()
     }
 }
@@ -232,14 +230,14 @@ internal suspend fun AppViewModel.runDriveSyncNow() {
             // ...or changed what the watch shows (its face controls, effects, climate presets): hand it over now.
             PhoneWatchSyncService.pushNow(getApplication())
         }
+        // A transient download failure yields an empty list; keep the last shown one.
+        if (outcome.devices.isNotEmpty()) _syncDevices.value = outcome.devices
+        _syncIdentity.value = _syncIdentity.value.copy(
+            primaryId = outcome.primaryDeviceId ?: _syncIdentity.value.primaryId,
+            deviceId = outcome.selfDeviceId ?: _syncIdentity.value.deviceId,
+        )
         _state.update {
             it.copy(
-                lastSyncMs = outcome.syncedAtMs,
-                syncError = outcome.error,
-                // A transient download failure yields an empty list; keep the last shown one.
-                syncDevices = outcome.devices.ifEmpty { it.syncDevices },
-                syncPrimaryId = outcome.primaryDeviceId ?: it.syncPrimaryId,
-                thisDeviceId = outcome.selfDeviceId ?: it.thisDeviceId,
                 syncFileFingerprint = fingerprint,
             )
         }

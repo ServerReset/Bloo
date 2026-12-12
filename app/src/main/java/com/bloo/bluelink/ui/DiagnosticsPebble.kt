@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -39,7 +40,8 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
     val fahrenheit = a.useFahrenheit
     val metric = a.metricDistance
     // A pure EV still reports fuelLevel=0, so fuel rows show only where there is a tank.
-    val hasFuel = state.powertrainOf(v) != Powertrain.EV
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val hasFuel = fuelOf(v, powerNow)
     val rows = remember(status, fahrenheit, metric, hasFuel) { buildList {
         status?.tirePressureLamp?.let { tp ->
             // No psi suffix: `TirePressure.all` is populated from the warning lamp (a 0/1 indicator), not a pressure.
@@ -55,7 +57,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
             }
         }
         status?.evStatus?.batteryStatus?.let { add(DiagRow("Drive battery", "$it%")) }
-        status?.rangeMiFor(state.hasBattery(v))?.let { add(DiagRow("Range", formatDistance(it, metric))) }
+        status?.rangeMiFor(batteryOf(v, powerNow))?.let { add(DiagRow("Range", formatDistance(it, metric))) }
         status?.airTemp?.let { t ->
             t.value?.let { add(DiagRow("Climate setpoint", degLabel(it, fahrenheit, t.unit))) }
         }

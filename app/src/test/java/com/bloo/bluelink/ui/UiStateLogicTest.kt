@@ -87,11 +87,11 @@ class UiStateLogicTest {
 
     @Test
     fun pending_keyedByVinAndAction() {
-        assertFalse(UiState().isPending("V1", "lock"))
-        assertTrue(UiState(pending = setOf("V1:lock")).isPending("V1", "lock"))
+        assertFalse(emptySet<String>().isPending("V1", "lock"))
+        assertTrue(setOf("V1:lock").isPending("V1", "lock"))
         // The "V1:lock" key must not satisfy a different action or vin.
-        assertFalse(UiState(pending = setOf("V1:lock")).isPending("V1", "unlock"))
-        assertFalse(UiState(pending = setOf("V1:lock")).isPending("V2", "lock"))
+        assertFalse(setOf("V1:lock").isPending("V1", "unlock"))
+        assertFalse(setOf("V1:lock").isPending("V2", "lock"))
     }
 
     // --- powertrain ----------------------------------------------------------
@@ -153,29 +153,15 @@ class UiStateLogicTest {
         assertFalse(UiState().isGen5WEffective(usHyundai))
     }
 
-    // --- seat fallback -------------------------------------------------------
-
     @Test
-    fun seatConfigFor_fallsBackToDefaults() {
-        val s = UiState()
-        val cfg = s.seatConfigFor(usHyundai)
-        assertEquals(SeatConfig(), cfg)
-        assertEquals(cfg, s.seatConfigFor(usKia))
-        // An explicit empty-ish config (all defaults) is stored, not absent.
-        assertTrue(UiState(seatConfigs = mapOf("V1" to SeatConfig(driverHeat = true))).seatConfigFor(usHyundai).driverHeat)
-    }
-
-    @Test
-    fun hotspotFor_andFetchedAt_matchStringByVin() {
+    fun hotspotFor_matchesStringByVin() {
         // hotspotFor returns ["controls"] as primary slot plus optional user-selected secondary.
         // Primary "controls" is always present. Secondary is from hotspotSections or null.
-        val s = UiState(hotspotSections = mapOf("V1" to "info"), lastFetched = mapOf("V1" to 1234L))
+        val s = UiState(hotspotSections = mapOf("V1" to "info"))
         // V1 has "info" selected in secondary slot, returns ["controls", "info"]
         assertEquals(listOf("controls", "info"), s.hotspotFor("V1"))
         // V2 has nothing selected, defaults to ["controls"] only
         assertEquals(listOf("controls"), s.hotspotFor("V2"))
-        assertEquals(1234L, s.fetchedAt(usHyundai))
-        assertNull(s.fetchedAt(usKia))
     }
 
     @Test
@@ -187,14 +173,15 @@ class UiStateLogicTest {
 
     @Test
     fun shortcutSettings_absentSetMeansAllEnabled() {
-        // No shortcutSet at all (fresh install, no wipe ever saved): every
+        // No shortcut set at all (fresh install, no wipe ever saved): every
         // shortcut is on -- this is the DEFAULT denial-behavior direction.
-        assertTrue(UiState().isShortcutEnabled("V1", "horn"))
+        val none: Set<String>? = null
+        assertTrue(none.isShortcutEnabled("V1", "horn"))
         // A saved set gates only its own entries.
-        val s = UiState(shortcutSet = setOf("horn_V1"))
-        assertTrue(s.isShortcutEnabled("V1", "horn"))
-        assertFalse(s.isShortcutEnabled("V2", "horn"))
-        assertFalse(s.isShortcutEnabled("V1", "lights"))
+        val saved = setOf("horn_V1")
+        assertTrue(saved.isShortcutEnabled("V1", "horn"))
+        assertFalse(saved.isShortcutEnabled("V2", "horn"))
+        assertFalse(saved.isShortcutEnabled("V1", "lights"))
     }
     // --- isSectionAvailable: the per-section gate everything renders through ----
 

@@ -151,13 +151,28 @@ internal val RxSearchTokens = Regex("[^a-z0-9%]+")
 internal fun resolveCommandTarget(query: String, vehicles: List<Vehicle>): Vehicle? {
     val q = query.lowercase()
     val nameMatches = vehicles.filter { v ->
-        v.name.isNotBlank() &&
-            Regex("\\b" + Regex.escape(v.name.lowercase()) + "\\b").containsMatchIn(q)
+        v.name.isNotBlank() && containsWord(q, v.name.lowercase())
     }
     val longestMatchLen = nameMatches.maxOfOrNull { it.name.length }
     val namedVehicle = nameMatches.filter { it.name.length == longestMatchLen }.singleOrNull()
     // Fall back to "the one car" only when NO name matched; an ambiguous match must not pick one.
     return namedVehicle ?: if (nameMatches.isEmpty()) vehicles.singleOrNull() else null
+}
+
+/**
+ * Whether [word] occurs in [text] on word boundaries -- exactly what the `\b` regex it replaces did, without
+ * compiling (and escaping) a fresh pattern for every car on every query.
+ */
+internal fun containsWord(text: String, word: String): Boolean {
+    if (word.isEmpty()) return false
+    fun isWordChar(c: Char?) = c != null && (c.isLetterOrDigit() || c == '_')
+    var from = 0
+    while (true) {
+        val at = text.indexOf(word, from)
+        if (at < 0) return false
+        if (!isWordChar(text.getOrNull(at - 1)) && !isWordChar(text.getOrNull(at + word.length))) return true
+        from = at + 1
+    }
 }
 
 /** The commands a clock time turns into a scheduled run: locks and unlocks. Climate runs now, so a time does not schedule it. */

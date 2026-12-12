@@ -15,12 +15,7 @@ import kotlinx.coroutines.flow.update
 /** Sign in (or add another account). Multiple brands can be active at once. */
 fun AppViewModel.login(username: String, password: String, pin: String, brand: Brand) {
     if (username.isBlank() || password.isBlank() || (pin.isBlank() && brand.pinRequiredToSignIn)) {
-        _state.update {
-            it.copy(
-                message = if (brand.pinRequiredToSignIn) "Email, password and PIN are all required" else "Email and password are required",
-                messageType = ToastKind.ERROR,
-            )
-        }
+        postMessage(if (brand.pinRequiredToSignIn) "Email, password and PIN are all required" else "Email and password are required")
         return
     }
     if (brand == Brand.KIA) {
@@ -161,7 +156,7 @@ fun AppViewModel.beginAddAccount() = _state.update { it.copy(addingAccount = tru
 
 fun AppViewModel.cancelAddAccount() = _state.update { s ->
     // Arrived by backing out of the biometric prompt: "Cancel" must re-lock, not return to the loaded garage.
-    if (s.lockedToLogin) s.copy(addingAccount = false, locked = true, lockedToLogin = false)
+    if (s.lockedToLogin) { _locked.value = true; s.copy(addingAccount = false, lockedToLogin = false) }
     else s.copy(addingAccount = false)
 }
 
@@ -171,7 +166,9 @@ fun AppViewModel.cancelAddAccount() = _state.update { s ->
  */
 internal fun AppViewModel.finishSignIn() {
     val accounts = credentialStore.loadAll()
-    _state.update { it.copy(accounts = accounts, addingAccount = false, locked = it.locked || it.lockedToLogin, lockedToLogin = false) }
+    _accounts.value = accounts
+    _locked.value = _locked.value || _state.value.lockedToLogin
+    _state.update { it.copy(addingAccount = false, lockedToLogin = false) }
 }
 
 /** The one-time code as typed, or null (after saying so) when it is blank. */

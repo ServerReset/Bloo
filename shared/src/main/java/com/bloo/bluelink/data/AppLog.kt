@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
 object AppLog {
     private const val MAX_LINES = 500
     // Not thread-safe: only used inside synchronized(this).
-    private val timestamp = SimpleDateFormat("HH:mm:ss", Locale.US)
+    // Per thread: a shared SimpleDateFormat needed the global log lock for its own formatting, so every
+    // log call from every thread serialised on it. Formatting now happens before the lock is taken.
+    private val timestamp = ThreadLocal.withInitial { SimpleDateFormat("HH:mm:ss", Locale.US) }
 
     /** Observers watch [version] and call [snapshot] only when it ticks. */
     private val buffer = ArrayDeque<String>()
@@ -28,8 +30,9 @@ object AppLog {
         debugSink?.invoke(message)
         // Normal logging switched off: nothing is kept or written (see DiagSettings).
         if (!DiagSettings.logging) return
+        val stamp = timestamp.get()!!.format(Date())
         val line = synchronized(this) {
-            val stamped = "${timestamp.format(Date())}  $message"
+            val stamped = "$stamp  $message"
             buffer.addLast(stamped)
             while (buffer.size > MAX_LINES) buffer.removeFirst()
             _version.value += 1

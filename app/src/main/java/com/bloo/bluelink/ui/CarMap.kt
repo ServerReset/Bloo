@@ -253,38 +253,53 @@ internal fun BoxScope.CarIconLayer(
     val edgeMarginPx = with(LocalDensity.current) { EdgeMarginDp.toPx() }
     // Every car's marker this frame, read in layout and draw so a pan moves the set together. Overlapping cars sit side by
     // side, one icon's width and a small gap apart.
+    //
+    // One derived value, not a function: the offset and graphicsLayer lambdas below used to call markers() again for
+    // EVERY car, so a frame with k cars ran spreadApart() (itself O(k^2)) k+2 times. derivedStateOf caches the list and
+    // invalidates it only when a state it read actually changed.
     val spacingPx = with(LocalDensity.current) { CarIconWidth.toPx() + 8.dp.toPx() }
     val rowHeightPx = with(LocalDensity.current) { CarIconHeight.toPx() }
-    fun markers(): List<CarMarker> = spreadApart(
-        cars.map { car ->
-            val place = tilePlace(car.location.latitude, car.location.longitude, zoom, xTileF, yTileF, tilePx)
-            val at = mapScreenOffset(place.x, place.y, state.panX, state.panY, panWeight(), state.scale)
-            val pin = edge.pin(at.x, at.y, viewport)
-            CarMarker(car.vin, pin.x, pin.y, pin.scale, abs(pin.x - at.x) > 0.5f || abs(pin.y - at.y) > 0.5f)
-        },
-        spacingPx,
-        rowHeightPx,
-    )
+    val markerState = remember(cars, spacingPx, rowHeightPx, edge, zoom, xTileF, yTileF, tilePx, state) {
+        derivedStateOf {
+            spreadApart(
+                cars.map { car ->
+                    val place = tilePlace(car.location.latitude, car.location.longitude, zoom, xTileF, yTileF, tilePx)
+                    val at = mapScreenOffset(place.x, place.y, state.panX, state.panY, panWeight(), state.scale)
+                    val pin = edge.pin(at.x, at.y, viewport)
+                    CarMarker(car.vin, pin.x, pin.y, pin.scale, abs(pin.x - at.x) > 0.5f || abs(pin.y - at.y) > 0.5f)
+                },
+                spacingPx,
+                rowHeightPx,
+            )
+        }
+    }
     // Which car leads each pill: a derived value that invalidates only when the grouping changes, not every pan frame.
-    // Keyed on the non-state inputs markers() captures (zoom and the centre tile).
-    val leaders by remember(cars, radiusPx, zoom, xTileF, yTileF, tilePx) {
-        derivedStateOf { pillLeaders(markers(), radiusPx).toList() }
+    val leaders by remember(markerState, radiusPx) {
+        derivedStateOf { pillLeaders(markerState.value, radiusPx) }
+    }
+    // How many cars each leader leads, counted once per grouping instead of leaders.count { ... } per car per frame.
+    val leaderCounts by remember(leaders) {
+        derivedStateOf {
+            val counts = IntArray(leaders.size)
+            for (leader in leaders) if (leader in counts.indices) counts[leader]++
+            counts
+        }
     }
     Box(Modifier.matchParentSize().onSizeChanged { viewport = it })
     for ((index, car) in cars.withIndex()) {
         key(car.vin) {
             // 0 on screen, 1 at the edge. A spring, so the car bounces crossing the edge and shrinks and fades a little when pinned.
             val pinT = remember(car.vin) { Animatable(0f) }
-            val offEdge by remember(car.vin, index) { derivedStateOf { markers()[index].offEdge } }
+            val offEdge by remember(car.vin, index) { derivedStateOf { markerState.value[index].offEdge } }
             LaunchedEffect(offEdge) {
                 pinT.animateTo(if (offEdge) 1f else 0f, spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMediumLow))
             }
             val isFollower = { leaders[index] != index }
-            val isPillLeader = { leaders[index] == index && leaders.count { it == index } > 1 }
+            val isPillLeader = { leaders[index] == index && leaderCounts[index] > 1 }
             val tileModifier = Modifier.align(Alignment.Center)
                 .offset {
                     // The icon's visible half-size, at its scale, keeps it whole inside the map, whatever the window says.
-                    val m = markers()[index]
+                    val m = markerState.value[index]
                     val hw = CarIconWidth.toPx() / 2f * m.scale
                     val hh = CarIconHeight.toPx() / 2f * m.scale
                     val limX = kotlin.math.max(0f, viewport.width / 2f - hw - edgeMarginPx)
@@ -308,7 +323,7 @@ internal fun BoxScope.CarIconLayer(
                     photos = (cars.indices).filter { leaders[it] == index }.map { cars[it].photo },
                     tint = tint,
                     onClick = { onCarTap(car.vin) },
-                    anchor = { markers()[index].let { Offset(it.x, it.y) } },
+                    anchor = { markerState.value[index].let { Offset(it.x, it.y) } },
                     modifier = Modifier.align(Alignment.Center),
                 )
             } else {

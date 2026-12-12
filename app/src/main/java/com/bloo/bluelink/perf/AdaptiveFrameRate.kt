@@ -182,7 +182,8 @@ internal object AdaptiveFrameRate {
 
     /** Stops watching (the activity is going away) and drops any rate request with it. */
     fun uninstall(activity: Activity) {
-        hints?.close()
+        // GpuWorkHints wraps API 31 types and is only created on Android 15+; close() is annotated.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) hints?.close()
         hints = null
         hintsTried = false
         listener?.let { runCatching { activity.window.removeOnFrameMetricsAvailableListener(it) } }

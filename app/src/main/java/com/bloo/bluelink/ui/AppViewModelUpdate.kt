@@ -17,11 +17,11 @@ import com.bloo.uicommon.content
 // The download-progress flow stays on the ViewModel because it must survive the calls.
 
 fun AppViewModel.dismissUpdate() {
-    _state.update { it.copy(updateTileDismissed = true) }
+    _updateProgress.update { it.copy(tileDismissed = true) }
 }
 
 fun AppViewModel.snoozeUpdate() {
-    _state.update { it.copy(updateTileDismissed = true) }
+    _updateProgress.update { it.copy(tileDismissed = true) }
     viewModelScope.launch {
         // Snooze 1 day to match the reminder worker, so a Doze-delayed worker does not hide the tile longer.
         UpdateChecker.snooze(getApplication(), UPDATE_REMINDER_DELAY_MS)
@@ -31,15 +31,15 @@ fun AppViewModel.snoozeUpdate() {
 
 /** The update tile's first tap: downloads the APK in the background with no other UI change. */
 fun AppViewModel.downloadUpdateInBackground() {
-    val url = _state.value.updateAvailable?.run?.phoneApkUrl
+    val url = _updateAvailable.value?.run?.phoneApkUrl
     if (url == null) {
-        _state.update { it.copy(message = "Use the browser link to update.") }
+        postMessage("Use the browser link to update.")
         return
     }
-    if (_state.value.updateDownloading || _state.value.updateApkReady) return
+    if (_updateProgress.value.downloading || _updateProgress.value.apkReady) return
     // Starting a download means "keep this update": abort any pending dismiss so it cannot hide the finished APK.
     _updateDownloadProgress.value = 0f
-    _state.update { it.copy(updateDownloading = true, updateTileDismissed = false) }
+    _updateProgress.update { it.copy(downloading = true, tileDismissed = false) }
     viewModelScope.launch {
         val dest = UpdateCleanup.stagedApkFile(getApplication())
         // Throttled to whole percents: UpdateApi calls back per 64KB, which would recompose the tile hundreds of times a second.
@@ -52,9 +52,9 @@ fun AppViewModel.downloadUpdateInBackground() {
             }
         }
         _updateDownloadProgress.value = null
-        _state.update { it.copy(updateDownloading = false, updateApkReady = ok) }
+        _updateProgress.update { it.copy(downloading = false, apkReady = ok) }
         if (!ok) {
-            _state.update { it.copy(message = UpdateMessages.DOWNLOAD_FAILED) }
+            postMessage(UpdateMessages.DOWNLOAD_FAILED)
         }
     }
 }
@@ -64,12 +64,13 @@ fun AppViewModel.downloadUpdateInBackground() {
  * on any Shizuku failure) via the system installer.
  */
 fun AppViewModel.installDownloadedUpdate() {
-    if (!_state.value.updateApkReady) return
+    if (!_updateProgress.value.apkReady) return
     // Guard against re-entry while a seamless install runs, or two installer sessions commit the same APK.
-    if (_state.value.updateInstalling) return
+    if (_updateProgress.value.installing) return
     val dest = UpdateCleanup.stagedApkFile(getApplication())
     if (!dest.exists()) {
-        _state.update { it.copy(updateApkReady = false, message = "Update file missing. Tap Update to fetch it again.") }
+        _updateProgress.update { it.copy(apkReady = false) }
+        postMessage("Update file missing. Tap Update to fetch it again.")
         return
     }
     val installer = shizukuInstall()
@@ -90,29 +91,24 @@ fun AppViewModel.installDownloadedUpdate() {
 
 /** Runs the Shizuku silent install off the main thread, falling back to the system installer on any failure. */
 private fun AppViewModel.seamlessInstall(dest: java.io.File) {
-    if (_state.value.updateInstalling) return
+    if (_updateProgress.value.installing) return
     val ctx = getApplication<Application>()
     // messageType is required: it defaults to error, and the snackbar's colour falls through to red for anything else.
-    _state.update { it.copy(updateInstalling = true, message = "Installing update…", messageType = ToastKind.INFO) }
+    _updateProgress.update { it.copy(installing = true) }
+    postMessage("Installing update…", ToastKind.INFO)
     viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         val result = shizukuInstall().installApk(dest, ctx.packageName)
         if (result.isFailure) {
             // Silent path failed: clear the in-flight flag and fall back to the system installer.
             launch(kotlinx.coroutines.Dispatchers.Main) {
-                _state.update { it.copy(updateInstalling = false) }
+                _updateProgress.update { it.copy(installing = false) }
                 fallbackInstall(dest)
             }
         } else {
             // Success. Usually the OS kills us during the swap, but some OEMs defer the kill after a staged commit.
             launch(kotlinx.coroutines.Dispatchers.Main) {
-                _state.update {
-                    it.copy(
-                        updateInstalling = false,
-                        updateApkReady = false,
-                        message = UpdateMessages.INSTALLED_REOPEN,
-                        messageType = ToastKind.INFO,
-                    )
-                }
+                _updateProgress.update { it.copy(installing = false, apkReady = false) }
+                postMessage(UpdateMessages.INSTALLED_REOPEN, ToastKind.INFO)
             }
         }
     }
@@ -123,9 +119,7 @@ private fun AppViewModel.fallbackInstall(dest: java.io.File) {
     if (!installDownloadedApk(getApplication<Application>(), dest)) {
         // False also means "sent to the unknown-sources page": then it is that permission, not the installer.
         val needsPermission = !getApplication<Application>().packageManager.canRequestPackageInstalls()
-        _state.update {
-            it.copy(message = if (needsPermission) "Allow installs for Bloo, then tap Install again." else "Couldn't open the installer. Find Bloo.apk in Downloads.")
-        }
+        postMessage(if (needsPermission) "Allow installs for Bloo, then tap Install again." else "Couldn't open the installer. Find Bloo.apk in Downloads.")
     }
 }
 
@@ -133,7 +127,7 @@ private fun AppViewModel.fallbackInstall(dest: java.io.File) {
 fun AppViewModel.confirmInstallUpdate() {
     _state.update { it.copy(showInstallGuide = false) }
     val dest = UpdateCleanup.stagedApkFile(getApplication())
-    if (_state.value.updateApkReady && dest.exists()) fallbackInstall(dest)
+    if (_updateProgress.value.apkReady && dest.exists()) fallbackInstall(dest)
 }
 
 /** The install guide's dismiss (back or scrim tap): leave the APK staged so Install can be tapped again. */
@@ -150,5 +144,5 @@ fun AppViewModel.onShizukuPermissionResult(requestCode: Int, grantResult: Int) {
         return
     }
     val dest = UpdateCleanup.stagedApkFile(getApplication())
-    if (_state.value.updateApkReady && dest.exists()) seamlessInstall(dest)
+    if (_updateProgress.value.apkReady && dest.exists()) seamlessInstall(dest)
 }

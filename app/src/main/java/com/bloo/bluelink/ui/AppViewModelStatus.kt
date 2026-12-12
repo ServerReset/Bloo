@@ -28,11 +28,10 @@ internal fun AppViewModel.prefetchCardWeather(vehicles: List<Vehicle>) {
     viewModelScope.launch {
         kotlinx.coroutines.delay(2_000)
         for (v in vehicles) {
-            val s = _state.value
-            if (s.carWeather[v.vin] == null && !s.isPending(v.vin, "carWeather")) loadCarWeather(v)
+            if (_weather.value.car[v.vin] == null && !_pending.value.isPending(v.vin, "carWeather")) loadCarWeather(v)
             kotlinx.coroutines.delay(500)
         }
-        if (_state.value.homeWeather == null) loadHomeWeather()
+        if (_weather.value.home == null) loadHomeWeather()
     }
 }
 
@@ -100,7 +99,7 @@ internal fun AppViewModel.loadStatus(
         if (surfaceErrors) surfaceInFlight.add(v.vin)
     }
     // Spinner and settle haptic only for user refreshes; background fetches leave `refreshing` alone.
-    if (surfaceErrors) _state.update { it.copy(refreshing = true) }
+    if (surfaceErrors) _refreshing.value = true
     viewModelScope.launch {
         if (logStartupTiming) {
             logStartup(
@@ -121,22 +120,15 @@ internal fun AppViewModel.loadStatus(
             }
             s?.let { fetched ->
                 // A plain fetch can answer with a server snapshot older than what is on screen (issue #13): keep the newer.
-                val held = _state.value.statuses[v.vin]
+                val held = _statuses.value[v.vin]
                 val status = newerStatus(held, fetched, refresh)
                 if (status !== fetched) {
                     AppLog.log("status: the server's snapshot is older than the one shown; keeping the newer one")
                 }
                 // The status payload carries last-known GPS for free, avoiding the rate-limited findMyCar (as the official app does).
                 val statusLoc = status.toGeoLocation()
-                _state.update { st ->
-                    st.copy(
-                        statuses = st.statuses + (v.vin to status),
-                        lastFetched = st.lastFetched + (v.vin to System.currentTimeMillis()),
-                        locations = if (statusLoc != null) {
-                            st.locations + (v.vin to statusLoc)
-                        } else st.locations,
-                    )
-                }
+                _statuses.value = _statuses.value + (v.vin to status)
+                if (statusLoc != null) _locations.value = _locations.value + (v.vin to statusLoc)
                 onStatusApplied?.invoke()
                 persistSnapshots()
                 persistCache()
@@ -168,7 +160,7 @@ internal fun AppViewModel.loadStatus(
                 if (surfaceErrors) surfaceInFlight.remove(v.vin)
                 surfaceInFlight.isEmpty()
             }
-            if (noMoreSurface) _state.update { it.copy(refreshing = false) }
+            if (noMoreSurface) _refreshing.value = false
         }
     }
 }
@@ -184,7 +176,7 @@ internal suspend fun AppViewModel.refreshLiveChargeBar(vehicles: List<Vehicle>) 
             }
         }
     }
-    val statuses = _state.value.statuses
+    val statuses = _statuses.value
     var anyCharging = false
     vehicles.forEach { v ->
         // Only cars we hold a status for: LiveCharge.update cancels on charging = false, and a missing status would delete a

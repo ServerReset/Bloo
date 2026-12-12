@@ -114,10 +114,8 @@ internal object DebugSampleGarage {
             screen = Screen.Garage,
             vehicles = listOf(car),
             statuses = mapOf(car.vin to status),
-            lastFetched = mapOf(car.vin to System.currentTimeMillis()),
             locked = locked,
             loading = false,
-            refreshing = false,
             garageLoadError = null,
         )
     }
@@ -142,10 +140,8 @@ internal object DebugSampleGarage {
             vehicles = listOf(car, second),
             statuses = mapOf(car.vin to status, second.vin to secondStatus),
             locations = mapOf(car.vin to GeoLocation(43.6426, -79.3871), second.vin to GeoLocation(43.6534, -79.3841)),
-            lastFetched = mapOf(car.vin to now, second.vin to now),
             locked = locked,
             loading = false,
-            refreshing = false,
             garageLoadError = null,
         )
     }

@@ -18,7 +18,7 @@ import com.bloo.bluelink.suspendRunCatching
 // --- Drive main-to-main sync engine --
 
 suspend fun SettingsStore.resetSyncStateForNewFile() {
-    context.settingsDataStore.edit {
+    editRaw {
         it.remove(stringPreferencesKey(PrefKeys.SYNC_LAST_HASH))
         it.remove(booleanPreferencesKey(PrefKeys.SYNC_SYNCED_EVER))
         it.remove(stringPreferencesKey(PrefKeys.SYNC_LAST_MS))
@@ -56,7 +56,7 @@ private fun SettingsStore.providerLastModifiedMs(parsed: android.net.Uri): Long?
  */
 suspend fun SettingsStore.syncFileChangedRemotely(): Boolean {
     // One read of the store for the whole check (this runs on every foreground poll tick), so the three facts also agree.
-    val prefs = context.settingsDataStore.data.first()
+    val prefs = SettingsSnapshot.read(context)
     val uri = syncUri(prefs) ?: return false
     val parsed = uri.toUri()
     val modified = kotlinx.coroutines.withContext(Dispatchers.IO) { providerLastModifiedMs(parsed) }
@@ -302,7 +302,7 @@ suspend fun SettingsStore.performMainToMainSync(
             setLastSyncMs(fileModifiedMs ?: now)
         } else {
             // One snapshot for both hash and body, so the file's `_hash` matches its own content.
-            val prefsSnapshot = context.settingsDataStore.data.first()
+            val prefsSnapshot = SettingsSnapshot.read(context)
             val prefsMap: Map<String, Any> = prefsSnapshot.toNameMap()
             val photos = SyncPhotos.encode(prefsSnapshot).mapValues { it.value.content }
             // One set for both hash and body (see portableContentHash).

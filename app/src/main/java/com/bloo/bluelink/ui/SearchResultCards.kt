@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,8 +50,9 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
             vm.clearAiReply()
         }
     }
-    val thinking = "search" in state.aiBusy
-    val reply = state.aiSearchReply
+    val aiNow by vm.aiSlices.collectAsStateWithLifecycle()
+    val thinking = "search" in aiNow.busy
+    val reply = aiNow.reply
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
             ResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
@@ -121,9 +123,10 @@ internal fun AiSettingProposal(
     vm: AppViewModel,
     hazeState: dev.chrisbanes.haze.HazeState?,
 ) {
-    val ctx = remember(appearance, notif, state) { SettingContext(appearance, notif, state) }
-    val actions = remember(state.aiSupported, state.aiEnabled, state.settingsMode, state.shizukuAvailable, state.vehicles, appearance.customPalettes) {
-        availableSettingActions(state, appearance)
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val ctx = remember(appearance, notif, state, settingsModeNow) { SettingContext(appearance, notif, state, settingsModeNow) }
+    val actions = remember(state.aiSupported, state.aiEnabled, settingsModeNow, state.shizukuAvailable, state.vehicles, appearance.customPalettes) {
+        availableSettingActions(state, appearance, settingsModeNow)
     }
     val candidates = remember(actions, ctx) { actions.map { it.candidate(ctx) } }
     var proposal by remember(submittedQuery) { mutableStateOf<AiSettingResolver.Resolution?>(null) }

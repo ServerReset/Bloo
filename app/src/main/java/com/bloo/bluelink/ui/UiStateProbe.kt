@@ -1,0 +1,36 @@
+package com.bloo.bluelink.ui
+
+import com.bloo.bluelink.perf.PerfMonitor
+
+/**
+ * Counts which parts of [UiState] actually change, emission by emission, so splitting it into
+ * per-domain StateFlows is driven by numbers instead of guesses.
+ *
+ * It runs only while advanced logging is on (the collector is started by AppViewModel.setLogLevel),
+ * and appears in the performance report as `state.emit` plus `state.<slice>` counters: a slice that
+ * changes on most emissions is the one worth moving out first.
+ */
+internal object UiStateProbe {
+    private var last: UiState? = null
+
+    fun onEmit(next: UiState) {
+        val prev = last
+        last = next
+        if (prev == null || prev === next) return
+        PerfMonitor.count("state.emit")
+        fun hit(name: String, same: Boolean) {
+            if (!same) PerfMonitor.count("state.$name")
+        }
+        hit("statuses", prev.statuses == next.statuses)
+        hit("locations", prev.locations == next.locations)
+        hit("placeNames", prev.placeNames == next.placeNames)
+        hit("vehicles", prev.vehicles == next.vehicles)
+        hit("loading", prev.loading == next.loading)
+        hit("collapsedPebbles", prev.collapsedPebbles == next.collapsedPebbles)
+        hit("carWeather", prev.carWeather == next.carWeather)
+        hit("climatePresets", prev.climatePresets == next.climatePresets)
+        hit("trips", prev.trips == next.trips)
+        hit("updateAvailable", prev.updateAvailable == next.updateAvailable)
+        hit("syncDevices", prev.syncDevices == next.syncDevices)
+    }
+}

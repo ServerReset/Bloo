@@ -200,14 +200,13 @@ class SettingsSearchTest {
     @Test
     fun vehicleToggleSettings_seatHeatChecksThatVehiclesSeatConfig() {
         val driverHeat = VehicleToggleSettings.first { it.label == "Driver seat heat" }
-        val stateOn = UiState(seatConfigs = mapOf(civic.vin to com.bloo.bluelink.data.SeatConfig(driverHeat = true)))
-        val stateOff = UiState(seatConfigs = mapOf(civic.vin to com.bloo.bluelink.data.SeatConfig(driverHeat = false)))
-        assertTrue(driverHeat.checked(civic, stateOn))
-        assertFalse(driverHeat.checked(civic, stateOff))
-        // A car with no seatConfigs entry at all falls back to SeatConfig()'s
-        // own default (driverHeat = true) rather than throwing -- covers the
-        // ioniq case where nothing has been configured yet.
-        assertTrue(driverHeat.checked(ioniq, UiState()))
+        val seatsOn = mapOf(civic.vin to com.bloo.bluelink.data.SeatConfig(driverHeat = true))
+        val seatsOff = mapOf(civic.vin to com.bloo.bluelink.data.SeatConfig(driverHeat = false))
+        assertTrue(driverHeat.checked(civic, UiState(), seatsOn))
+        assertFalse(driverHeat.checked(civic, UiState(), seatsOff))
+        // A car with no seat entry at all falls back to SeatConfig()'s own default
+        // (driverHeat = true) rather than throwing -- the ioniq case, nothing configured yet.
+        assertTrue(driverHeat.checked(ioniq, UiState(), emptyMap()))
     }
 
 }

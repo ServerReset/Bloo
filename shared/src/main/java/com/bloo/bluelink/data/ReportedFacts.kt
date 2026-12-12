@@ -13,6 +13,8 @@ import kotlinx.serialization.json.contentOrNull
 object ReportedFacts {
     private val PRIVATE = Regex("(?i)(^lat|^lon|^lng|latitude|longitude|coord|geo|vin|vehicleid|regid|carid|token|key$|nickname|address|email|phone|plate|^id$|uuid|sid$|userid)")
     private val TIMESTAMP = Regex("^(\\d{12,14}|\\d{4}-\\d{2}-\\d{2}.*|\\d{10}(\\.\\d+)?)$")
+    // Compiled once: words() runs for every key of every status body.
+    private val CAMEL = Regex("([a-z0-9])([A-Z])")
     private const val MAX_FACTS = 300
     private const val MAX_DEPTH = 6
 
@@ -42,7 +44,7 @@ object ReportedFacts {
     fun label(path: List<String>): String = path.joinToString(" › ") { words(it) }
 
     private fun words(key: String): String {
-        val spaced = key.replace(Regex("([a-z0-9])([A-Z])"), "$1 $2").replace('_', ' ').lowercase()
+        val spaced = key.replace(CAMEL, "$1 $2").replace('_', ' ').lowercase()
         return spaced.replaceFirstChar { it.uppercase() }
     }
 

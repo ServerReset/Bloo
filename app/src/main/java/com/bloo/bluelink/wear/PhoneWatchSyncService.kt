@@ -25,6 +25,10 @@ import com.bloo.bluelink.data.WatchNotifyPrefs
 import com.bloo.bluelink.data.WatchSyncPayload
 import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.data.notificationPrefs
+import com.bloo.bluelink.data.decodeNotificationPrefs
+import com.bloo.bluelink.data.snapshot
+import com.bloo.bluelink.data.comfortModel
+import com.bloo.bluelink.data.climateModel
 import com.bloo.bluelink.data.setNotifyChargeComplete
 import com.bloo.bluelink.data.setNotifyCharging
 import com.bloo.bluelink.data.setNotifyAutoLock
@@ -245,7 +249,12 @@ class PhoneWatchSyncService : WearableListenerService() {
                     lastAdvice = Triple(watchUpdateRunNumber, watchUpdateApkUrl, watchUpdateNotes)
                 }
                 val advice = lastAdvice
-                val appearance = SettingsStore(app).appearance.first()
+                // ONE settings snapshot for the whole payload. Every SettingsStore.x() below used to open
+                // its own DataStore read (~5 + 6N of them per push, and a push follows every snapshot change).
+                val settings = SettingsStore(app)
+                val prefs = settings.snapshot()
+                val appearance = settings.appearance.first()
+                val notifyPrefs = settings.decodeNotificationPrefs(prefs)
                 val payload = WatchSyncPayload(
                     vehicles = snapshot.vehicles,
                     selectedVin = snapshot.selectedVin,
@@ -254,9 +263,9 @@ class PhoneWatchSyncService : WearableListenerService() {
                     watchUpdateRunNumber = advice?.first,
                     watchUpdateApkUrl = advice?.second,
                     watchUpdateNotes = advice?.third,
-                    notify = SettingsStore(app).notificationPrefs().let { WatchNotifyPrefs(it.charging, it.chargeComplete, it.watchLowBattery, it.autoLockAlerts) },
-                    look = SettingsStore(app).watchLook(),
-                    climatePresets = snapshot.vehicles.associate { it.vin to SettingsStore(app).climatePresets(it.vin) }
+                    notify = WatchNotifyPrefs(notifyPrefs.charging, notifyPrefs.chargeComplete, notifyPrefs.watchLowBattery, notifyPrefs.autoLockAlerts),
+                    look = settings.watchLook(prefs),
+                    climatePresets = snapshot.vehicles.associate { it.vin to settings.climatePresets(it.vin, prefs) }
                         .filterValues { it.isNotEmpty() },
                     fahrenheit = appearance.useFahrenheit,
                     metricDistance = appearance.metricDistance,
@@ -265,12 +274,12 @@ class PhoneWatchSyncService : WearableListenerService() {
                     type = WatchType(appearance.fontChoice, appearance.classicHeadings),
                     climateFeedback = snapshot.vehicles.associate { it.vin to ClimateChoices.feedback(app, it.vin) }
                         .filterValues { it.isNotEmpty() },
-                    comfortCaps = snapshot.vehicles.associate { it.vin to comfortCapsOf(SettingsStore(app).seatConfig(it.vin)).encode() },
+                    comfortCaps = snapshot.vehicles.associate { it.vin to comfortCapsOf(settings.seatConfig(it.vin, prefs)).encode() },
                     comfortModels = snapshot.vehicles.mapNotNull { v ->
-                        SettingsStore(app).comfortModelNow(v.vin)?.let { v.vin to it.encode() }
+                        settings.comfortModel(v.vin, prefs)?.let { v.vin to it.encode() }
                     }.toMap(),
                     climateModels = snapshot.vehicles.mapNotNull { v ->
-                        SettingsStore(app).climateModelNow(v.vin)?.let { v.vin to encodeClimateModel(it) }
+                        settings.climateModel(v.vin, prefs)?.let { v.vin to encodeClimateModel(it) }
                     }.toMap(),
                     climateChoices = snapshot.vehicles.associate { it.vin to ClimateChoices.list(app, it.vin) }
                         .filterValues { it.isNotEmpty() },

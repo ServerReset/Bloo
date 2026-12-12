@@ -81,13 +81,16 @@ fun ExpressiveButtonGroup(
 
             // Press fractions are read at layout time so a press invalidates layout only. Only children
             // carrying ExpressiveGroupData are members; others keep their natural width.
-            val member = BooleanArray(n) { measurables[it].parentData is ExpressiveGroupData }
-            val press = FloatArray(n) { i ->
-                (measurables[i].parentData as? ExpressiveGroupData)?.pressFraction?.invoke() ?: 0f
-            }
+            // Reused across frames (this runs on every frame of a press animation); fully overwritten each pass.
+            val member = naturals.member?.takeIf { it.size == n } ?: BooleanArray(n).also { naturals.member = it }
+            val press = naturals.press?.takeIf { it.size == n } ?: FloatArray(n).also { naturals.press = it }
             // Which members absorb the line's leftover space (parent data, free per frame).
-            val weight = FloatArray(n) { i ->
-                (measurables[i].parentData as? ExpressiveGroupData)?.weight ?: 0f
+            val weight = naturals.weight?.takeIf { it.size == n } ?: FloatArray(n).also { naturals.weight = it }
+            for (i in 0 until n) {
+                val data = measurables[i].parentData as? ExpressiveGroupData
+                member[i] = data != null
+                press[i] = data?.pressFraction?.invoke() ?: 0f
+                weight[i] = data?.weight ?: 0f
             }
             // Natural widths come from maxIntrinsicWidth, not a trial measure: a child may be measured
             // only once per pass, and it must then be placed at a different width.
@@ -101,6 +104,7 @@ fun ExpressiveButtonGroup(
                     naturals.content = fresh
                     // Invalidated, not recomputed here.
                     naturals.compact = null
+                    naturals.lines = null
                 }
             }
             // What each child's content asked for: the only intrinsic width paid for by default.
@@ -124,8 +128,16 @@ fun ExpressiveButtonGroup(
             val handedItsWidth = constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth
             // A wrapping row keeps its labels and breaks onto balanced lines; only wrap = false (reads as
             // one object) stays on a single line.
-            val lines: List<IntArray> =
-                if (!wrap || maxW == Int.MAX_VALUE) listOf(IntArray(n) { it }) else balancedLineBreaks(full, gapPx, maxW)
+            // Cached: this measure policy runs on every frame of a press animation, and balancedLineBreaks
+            // runs a greedy pass plus a binary search over the button widths each time.
+            val lines: List<IntArray> = when {
+                !wrap || maxW == Int.MAX_VALUE -> listOf(IntArray(n) { it })
+                naturals.lines != null && naturals.linesFor == maxW -> naturals.lines!!
+                else -> balancedLineBreaks(full, gapPx, maxW).also {
+                    naturals.lines = it
+                    naturals.linesFor = maxW
+                }
+            }
             val multiLine = lines.size > 1
 
             val out = arrayOfNulls<Placeable>(n)
@@ -184,11 +196,14 @@ fun ExpressiveButtonGroup(
                 for (i in memberIdx) if (collapsed[i]) weight[i] = 0f
                 // Resting width for the winning basis (named apart from the later `reserve` local).
                 val memberReserve = seamPressReserve(memberIdx, basis)
-                val natLine = IntArray(n) { if (member[it]) basis[it] + memberReserve[it] else full[it] }
+                // Reused across lines and frames: the measure policy runs on every press frame.
+                val natLine = naturals.natLine?.takeIf { it.size == n } ?: IntArray(n).also { naturals.natLine = it }
+                for (i in 0 until n) natLine[i] = if (member[i]) basis[i] + memberReserve[i] else full[i]
                 val naturalTotal = memberIdx.sumOf { natLine[it] }
 
                 // Equal shares need two or more members; symbol-only members keep their compact width.
-                val base = DoubleArray(n)
+                // Reused too: every read and write below is for a member index.
+                val base = naturals.base?.takeIf { it.size == n } ?: DoubleArray(n).also { naturals.base = it }
                 val total: Int
                 if (equalWidths && constraints.hasBoundedWidth && memberIdx.size > 1) {
                     val iconIdx = memberIdx.filter { collapsed[it] }

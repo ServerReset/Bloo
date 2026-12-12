@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,17 +53,21 @@ internal fun SettingsSearchResults(
     // Same source as the main Settings screen's Security card gate.
     val canBio = remember { vm.canUseBiometrics() }
     // Live read of the whole store, so a value changed here or by a sync from another device shows up.
-    val prefs by remember(vm) { vm.settingsStore.allPrefs }.collectAsState(initial = emptyMap())
-    val entries = remember(state, appearance, notif, vm, canBio, state.settingsMode, prefs) {
+    // Lifecycle-aware: the all-prefs flow stops collecting when the search is not on screen.
+    val prefs by remember(vm) { vm.settingsStore.allPrefs }.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
+    val serviceNow by vm.serviceInfo.collectAsStateWithLifecycle()
+    val entries = remember(state, appearance, notif, vm, canBio, settingsModeNow, prefs) {
         PerfMonitor.span("search.entries", thresholdMs = 4) {
-            buildSettingsSearchEntries(state, appearance, notif, vm, canBio, prefs)
+            buildSettingsSearchEntries(state, appearance, notif, vm, canBio, settingsModeNow, serviceNow, prefs)
         }
     }
     // Per-result pick counts on this device (SearchUsage), across the whole list; among equal matches the most
     // picked rise to the top.
     val context = androidx.compose.ui.platform.LocalContext.current
     val usage = remember(context) { SearchUsage(context) }
-    val facts = remember(state, appearance) { carFacts(state, appearance) }
+    val statusesNow by vm.statuses.collectAsStateWithLifecycle()
+    val facts = remember(state, appearance, statusesNow) { carFacts(state, appearance, statusesNow) }
     val pieces = remember(facts, tokens) { rankPieces(tokens, facts) { usage.count(it.usageKey()) } }
     val settings = remember(entries, tokens, limit) {
         val strict = entries.mapNotNull { e -> searchScore(tokens, e, fuzzy = false)?.let { e to it } }

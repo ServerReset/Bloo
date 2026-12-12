@@ -10,6 +10,7 @@ import android.app.Application
 import android.location.Geocoder
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.Vehicle
+import com.bloo.bluelink.data.Weather
 import com.bloo.bluelink.data.WeatherApi
 import com.bloo.bluelink.data.setWeatherFromDeviceLocation
 import com.bloo.bluelink.data.setWeatherLocation
@@ -17,17 +18,34 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import com.bloo.bluelink.data.GeoLocation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.data.withinWindow
 import kotlinx.coroutines.withContext
 
+/** The three weather places, kept together now that they own their own flow (see AppViewModel.weather). */
+internal data class WeatherSlices(
+    val home: Weather? = null,
+    val car: Map<String, Weather> = emptyMap(),
+    val phone: Weather? = null,
+)
+
 internal class WeatherController(
     private val app: Application,
     private val settingsStore: SettingsStore,
     private val state: MutableStateFlow<UiState>,
+    /** Home, per-car and phone weather, split out of UiState. */
+    private val weather: MutableStateFlow<WeatherSlices>,
     private val scope: CoroutineScope,
+    /** The phone's live position, split out of UiState (see AppViewModel.deviceLocation). */
+    private val deviceLocation: kotlinx.coroutines.flow.StateFlow<com.bloo.bluelink.data.GeoLocation?>,
+    /** The toast line, split out of UiState (see AppViewModel.message). */
+    private val message: MutableStateFlow<UiMessage?>,
+    /** Per-VIN car positions, split out of UiState (see AppViewModel.locations). */
+    private val locations: StateFlow<Map<String, GeoLocation>>,
 ) {
     /**
      * Clears the "home" weather location (lat/lon/label) and any fetched reading so the pebble
@@ -35,7 +53,7 @@ internal class WeatherController(
      */
     fun clearWeatherLocation() = scope.launch {
         settingsStore.setWeatherLocation(null, null, null)
-        state.update { it.copy(homeWeather = null) }
+        weather.value = weather.value.copy(home = null)
     }
 
     /** Forward-geocode a place name and save it as the weather location. */
@@ -52,7 +70,7 @@ internal class WeatherController(
             }.getOrNull()
         }
         if (hit == null) {
-            state.update { it.copy(message = "No matches for \"$q\".") }
+            message.value = UiMessage("No matches for \"$q\".")
             return@launch
         }
         val label = listOfNotNull(hit.locality ?: hit.subAdminArea, hit.adminArea)
@@ -65,7 +83,7 @@ internal class WeatherController(
     fun useDeviceLocationForWeather() = scope.launch {
         val ok = withContext(Dispatchers.IO) { settingsStore.setWeatherFromDeviceLocation() }
         if (!ok) {
-            state.update { it.copy(message = "No device location. Set a place instead.") }
+            message.value = UiMessage("No device location. Set a place instead.")
             return@launch
         }
         loadHomeWeather(force = true)
@@ -86,12 +104,12 @@ internal class WeatherController(
         val lat = appearance.weatherLat
         val lon = appearance.weatherLon
         if (lat == null || lon == null) {
-            state.update { it.copy(homeWeather = null) }
+            weather.value = weather.value.copy(home = null)
             return@launch
         }
         val cached = state.value.homeWeather
         if (isFresh(cached?.fetchedAt, force)) return@launch
-        WeatherApi.fetch(lat, lon)?.let { w -> state.update { it.copy(homeWeather = w) } }
+        WeatherApi.fetch(lat, lon)?.let { w -> weather.value = weather.value.copy(home = w) }
     }
 
     /** True when a reading fetched at [fetchedAt] is still within the weather TTL and nobody asked for a [force]d refresh. */
@@ -100,12 +118,12 @@ internal class WeatherController(
 
     /** Fetch weather at a car's last-known location, if any. */
     fun loadCarWeather(v: Vehicle, force: Boolean = false) = scope.launch {
-        val loc = state.value.locations[v.vin] ?: return@launch
+        val loc = locations.value[v.vin] ?: return@launch
         val cached = state.value.carWeather[v.vin]
         // Same guard as loadHomeWeather above.
         if (isFresh(cached?.fetchedAt, force)) return@launch
         WeatherApi.fetch(loc.latitude, loc.longitude)?.let { w ->
-            state.update { it.copy(carWeather = it.carWeather.withCar(v.vin, w)) }
+            weather.value = weather.value.copy(car = weather.value.car.withCar(v.vin, w))
         }
     }
 
@@ -115,11 +133,11 @@ internal class WeatherController(
      * reading) on no fix.
      */
     fun loadPhoneWeather(force: Boolean = false) = scope.launch {
-        val loc = state.value.deviceLocation ?: return@launch
+        val loc = deviceLocation.value ?: return@launch
         val cached = state.value.phoneWeather
         if (isFresh(cached?.fetchedAt, force)) return@launch
         WeatherApi.fetch(loc.latitude, loc.longitude)?.let { w ->
-            state.update { it.copy(phoneWeather = w) }
+            weather.value = weather.value.copy(phone = w)
         }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -51,7 +52,8 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
     // A Gen5W head unit, or a backend with no trips endpoint (Kia US, Canada, Europe), reports nothing.
     if (!v.brand.supportsTrips) return
     val trips = state.trips[v.vin]
-    val loading = state.isPending(v.vin, "trips")
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val loading = pendingNow.isPending(v.vin, "trips")
     // Only load trips if they haven't been fetched yet; prevent redundant loads on recomposition or
     // when data is already available/loading
     LaunchedEffect(v.vin) {

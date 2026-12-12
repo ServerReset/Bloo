@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -130,23 +131,28 @@ internal fun rememberLocateAction(vm: AppViewModel, v: Vehicle): () -> Unit {
 }
 
 @Composable
-internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier) {
+internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier, deviceLocation: com.bloo.bluelink.data.GeoLocation? = null) {
     TrackRecompositions("LocationPebble")
     val context = LocalContext.current
     val appearance = LocalAppearance.current
     val fahrenheit = appearance.useFahrenheit
-    val location = state.locations[v.vin]
+    val locationsNow by vm.locations.collectAsStateWithLifecycle()
+    val location = locationsNow[v.vin]
     // ACCESS_FINE_LOCATION is otherwise only requested from AutoLock settings; this lets any user grant it.
     val locateWithPermission = rememberLocateAction(vm, v)
     val deviceRequest = rememberDeviceLocationRequest(vm)
+    val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
+    val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
+    val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
     // In a pinned/glance context this is the identity pill's headline; the compact street + ZIP form
     // has no space to wrap on.
     val place = if (LocalForceExpanded.current) {
-        state.placeZips[v.vin] ?: state.placeNames[v.vin]
+        placeZipsNow[v.vin] ?: placeNamesNow[v.vin]
     } else {
-        state.placeNames[v.vin]
+        placeNamesNow[v.vin]
     }
-    val locating = state.isPending(v.vin, CarCommandIds.LOCATE)
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val locating = pendingNow.isPending(v.vin, CarCommandIds.LOCATE)
     // Show the place name (or a hint) in the header so it's visible even collapsed.
     val summary = place ?: if (location != null) "Located" else "Not located yet"
     Pebble(
@@ -247,7 +253,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                     // The card's own copy of the map, only while its card is on screen and the garage is at rest.
                     if (onScreen && mapReady) host?.CardContent(
                         Modifier.fillMaxSize(),
-                        MapInputs(loc, state.deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f }),
+                        MapInputs(loc, deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f }),
                     )
                 }
                 MapFeatureRow(
@@ -260,22 +266,22 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 if (!glance && place == null) StatusRow("Location", loc.coordString())
                 // Phone-to-car distance; absent (not zero) until a device fix exists.
                 if (!glance) {
-                    state.deviceLocation?.let { device ->
+                    deviceLocation?.let { device ->
                         StatusRow("Distance", formatDistance(device.distanceMilesTo(loc), appearance.metricDistance))
                     }
                 }
                 // Weather where the car is parked, fetched lazily once there is a fix and not
                 // already loading.
-                val carWeather = state.carWeather[v.vin]
-                val weatherLoading = state.isPending(v.vin, "carWeather")
+                val carWeather = weatherNow.car[v.vin]
+                val weatherLoading = pendingNow.isPending(v.vin, "carWeather")
                 LaunchedEffect(loc.latitude, loc.longitude) {
                     if (carWeather == null && !weatherLoading) vm.loadCarWeather(v)
                 }
                 // The phone's own weather; nudged here in case a fix landed without triggering a
                 // refresh.
                 val phoneWeather = state.phoneWeather
-                LaunchedEffect(state.deviceLocation?.latitude, state.deviceLocation?.longitude) {
-                    if (state.deviceLocation != null && phoneWeather == null) vm.loadPhoneWeather()
+                LaunchedEffect(deviceLocation?.latitude, deviceLocation?.longitude) {
+                    if (deviceLocation != null && phoneWeather == null) vm.loadPhoneWeather()
                 }
                 // Own PopVisible: weather is a separate fetch and can arrive after this pebble is already open.
                 PopVisible(visible = carWeather != null) {
@@ -290,7 +296,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                                 phone = phoneWeather,
                                 place = place,
                                 devicePlace = state.devicePlace,
-                                milesApart = state.deviceLocation?.let { it.distanceMilesTo(loc) },
+                                milesApart = deviceLocation?.let { it.distanceMilesTo(loc) },
                                 fahrenheit = fahrenheit,
                                 metric = appearance.metricDistance,
                             )

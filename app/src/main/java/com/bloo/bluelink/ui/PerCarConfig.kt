@@ -12,6 +12,7 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.autoPictureDone
 import com.bloo.bluelink.data.imageUrl
 import com.bloo.bluelink.data.setAutoPictureDone
+import com.bloo.bluelink.data.setAutoPictures
 import com.bloo.bluelink.data.setImageUrl
 import com.bloo.bluelink.data.lastServiceMiles
 import com.bloo.bluelink.data.licensePlate
@@ -79,26 +80,21 @@ internal suspend fun AppViewModel.perCarConfig(
     PerCarConfig(
         apply = {
             it.copy(
-                seatConfigs = seatConfigs,
-                powertrains = powertrains,
-                surroundViews = surroundViews,
-                surroundRefused = surroundRefused,
-                sectionOrders = sectionOrders,
-                imageUrls = images,
-                textClearPhotos = textClear,
-                headUnitChoices = headUnits,
-                climateModels = climateModels,
-                comfortModels = comfortModels,
-                licensePlates = plates,
-                lastServiceMiles = lastSvc,
-                serviceIntervalMiles = svcInterval,
-                climatePresets = climatePresets,
-                collapsedPebbles = collapsed,
-                hotspotSections = hotspots,
-                shortcutSet = shortcutSet,
             )
         },
         shortcutSet = shortcutSet,
+        imageUrls = images,
+        collapsedPebbles = collapsed,
+        seatConfigs = seatConfigs,
+        learned = LearnedModels(climateModels, comfortModels),
+        climatePresets = climatePresets,
+        powertrains = powertrains,
+        sectionOrders = sectionOrders,
+        headUnits = headUnits,
+        service = ServiceInfo(plates, lastSvc, svcInterval),
+        hotspotSections = hotspots,
+        surround = SurroundUi(surroundViews, surroundRefused),
+        textClearPhotos = textClear,
     )
 }
 
@@ -109,11 +105,24 @@ internal suspend fun AppViewModel.perCarConfig(
 internal suspend fun AppViewModel.refreshLocalCarConfig() {
     // One Preferences read for every per-car setting; see SettingsStore.snapshot().
     val prefs = settingsStore.snapshot()
-    val vehicles = _state.value.vehicles
+    val vehicles = _vehicles.value
     if (vehicles.isEmpty()) return
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PREFS_APPLIED)
     val cfg = perCarConfig(vehicles, prefs)
     StartupTrace.markIfStarting(StartupLabels.LOAD_GARAGE_PER_CAR_CONFIG_DONE)
+    _imageUrls.value = cfg.imageUrls
+    _collapsedPebbles.value = cfg.collapsedPebbles
+    _seatConfigs.value = cfg.seatConfigs
+    _learned.value = cfg.learned
+    _climatePresets.value = cfg.climatePresets
+    _powertrains.value = cfg.powertrains
+    _sectionOrders.value = cfg.sectionOrders
+    _headUnitChoices.value = cfg.headUnits
+    _serviceInfo.value = cfg.service
+    _textClearPhotos.value = cfg.textClearPhotos
+    _shortcutSet.value = cfg.shortcutSet
+    _hotspotSections.value = cfg.hotspotSections
+    _surround.value = cfg.surround
     _state.update { cfg.apply(it) }
     // Also re-push launcher shortcuts, as loadGarageInner does, so imported changes reach the app-icon menu.
     Shortcuts.refresh(getApplication(), vehicles, cfg.shortcutSet)
@@ -124,14 +133,14 @@ internal suspend fun AppViewModel.refreshLocalCarConfig() {
  * inside the once-per-process [bootstrapDriveSync], which can run before any vehicle exists.
  */
 internal suspend fun AppViewModel.seedDefaultClimatePresets() {
-    val vehicles = _state.value.vehicles
+    val vehicles = _vehicles.value
     if (vehicles.isEmpty()) return
     // One Preferences read, not one per car: this is on the cold-start critical path.
     val prefs = settingsStore.snapshot()
     val presets = vehicles.associate { v ->
         v.vin to (settingsStore.defaultClimatePreset(v.vin, prefs) ?: "smart")
     }
-    _state.update { it.copy(defaultClimatePresets = presets) }
+    _defaultClimatePresets.value = presets
 }
 
 /** The bundled picture for each of [vehicles] that has not been given one before and whose model and colour match one; saved as it is chosen. */
@@ -143,10 +152,10 @@ private suspend fun AppViewModel.autoPictures(
     if (todo.isEmpty()) return emptyMap()
     val pictures = CarPictures.all(getApplication())
     val found = todo.mapNotNull { v -> matchCarPicture(v.model, v.name, v.colour, pictures)?.let { v.vin to it.url } }.toMap()
-    found.forEach { (vin, url) ->
+    found.forEach { (_, url) ->
         AppLog.log("Picture chosen for a car from its model and colour: ${url.substringAfterLast('/')}")
-        settingsStore.setImageUrl(vin, url)
-        settingsStore.setAutoPictureDone(vin)
     }
+    // One write for all of them: this used to be two DataStore writes per car on the cold-start path.
+    settingsStore.setAutoPictures(found)
     return found
 }

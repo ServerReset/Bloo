@@ -23,7 +23,7 @@ import com.bloo.bluelink.suspendRunCatching
  * go in a separate "photos" object, since a local `img_$vin` path means nothing on another device.
  */
 suspend fun SettingsStore.exportSettingsJson(): String {
-    val prefs = context.settingsDataStore.data.first()
+    val prefs = SettingsSnapshot.read(context)
     // Key/tombstone selection and typing live in the pure [SyncMerge.buildExport]; this only snapshots
     // Preferences into a map and base64-encodes photos (needs Bitmap).
     val prefsMap: Map<String, Any> = prefs.toNameMap()
@@ -79,7 +79,7 @@ suspend fun SettingsStore.importSettingsJson(json: String): String? {
 suspend fun SettingsStore.pruneOrphanPhotos(): Int = withContext(Dispatchers.IO) {
     val dir = java.io.File(context.filesDir, "cars")
     if (!dir.isDirectory) return@withContext 0
-    val referenced = context.settingsDataStore.data.first().asMap()
+    val referenced = SettingsSnapshot.read(context).asMap()
         .filterKeys { it.name.startsWith("img_") }
         .values.filterIsInstance<String>()
         .filter { it.startsWith("/") }
@@ -106,20 +106,20 @@ internal suspend fun SettingsStore.mergeSettingsJson(json: String, protect: Set<
     val root = readableBackup(json, "import") ?: return false
     // Also protect photos this device chose itself, or a peer's lossy transport copy would overwrite the
     // original; synced-filename photos still take peer updates.
-    val ownPhotoKeys = context.settingsDataStore.data.first().asMap()
+    val ownPhotoKeys = SettingsSnapshot.read(context).asMap()
         .filterKeys { it.name.startsWith("img_") }
         .filterValues { v ->
             (v as? String)?.let { it.startsWith("/") && !it.endsWith("_synced.jpg") } == true
         }
         .keys.map { it.name }.toSet()
     val photoPaths = SyncPhotos.apply(context, root["photos"] as? JsonObject, protect + ownPhotoKeys)
-    context.settingsDataStore.edit { mut ->
+    editRaw { mut ->
         // Re-read the dirty set from this transaction's live prefs: a local edit between the snapshot and
         // this block (setters hold no sync mutex) must not be clobbered. Live-dirty keys are treated like `protect`.
         val liveDirty = mut.dirtyKeySet()
         val guarded = protect + liveDirty
         // Non-null after the guards above; the return is defensive.
-        val plan = SyncMerge.mergePlan(json, guarded) ?: return@edit
+        val plan = SyncMerge.mergePlan(json, guarded) ?: return@editRaw
         mut.putTyped(plan.stringPuts, plan.boolPuts)
         // Same race as `liveDirty`, for setImageUrl.
         photoPaths.forEach { (vin, path) ->
@@ -140,12 +140,12 @@ internal suspend fun SettingsStore.mergeSettingsJson(json: String, protect: Set<
 internal suspend fun SettingsStore.adoptSettingsJson(json: String): Boolean {
     val root = readableBackup(json, "adopt") ?: return false
     // Protect the user's own local car photos across a join-adopt.
-    val localImgKeys = context.settingsDataStore.data.first().asMap().keys
+    val localImgKeys = SettingsSnapshot.read(context).asMap().keys
         .map { it.name }.filter { it.startsWith("img_") }.toSet()
     val photoPaths = SyncPhotos.apply(context, root["photos"] as? JsonObject, protect = localImgKeys)
     // Unguarded plan: the file wins for every portable pref/tombstone.
     val plan = SyncMerge.parseBackup(json) ?: return false
-    context.settingsDataStore.edit { mut ->
+    editRaw { mut ->
         mut.putTyped(plan.stringPuts, plan.boolPuts)
         photoPaths.forEach { (vin, path) -> mut[stringPreferencesKey("img_$vin")] = path }
         mut.removeNamed(plan.removes)

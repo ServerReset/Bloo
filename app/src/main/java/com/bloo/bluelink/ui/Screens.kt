@@ -73,20 +73,21 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val screen by remember { derivedStateOf { state.screen } }
     // Frames are filed under the screen that is showing, so a log says "Garage" or "Settings", not just "slow".
     LaunchedEffect(screen) { PerfMonitor.screen(screen::class.simpleName ?: screen.toString()) }
-    val locked by remember { derivedStateOf { state.locked } }
+    val locked by vm.locked.collectAsStateWithLifecycle()
     // Latches once the app has been unlocked; only the cold-start lock defers composing the garage.
     var unlockedThisSession by remember { mutableStateOf(false) }
     // SideEffect, not a body write: state mutated during composition can be discarded. Latching here lets the
     // garage start building on the first unlocked frame.
     SideEffect { if (!locked) unlockedThisSession = true }
-    val loading by remember { derivedStateOf { state.loading } }
-    val refreshing by remember { derivedStateOf { state.refreshing } }
-    val message by remember { derivedStateOf { state.message } }
-    val messageType by remember { derivedStateOf { state.messageType } }
+    val loading by vm.loading.collectAsStateWithLifecycle()
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val messageState by vm.message.collectAsStateWithLifecycle()
+    val message = messageState?.text
+    val messageType = messageState?.kind ?: ToastKind.ERROR
     val addingAccount by remember { derivedStateOf { state.addingAccount } }
     // Adding an account shows the login form even while signed in. Above the Scaffold so the map overlay, drawn outside it, can read it too.
     val target = if (addingAccount) Screen.Login else screen
-    val accounts by remember { derivedStateOf { state.accounts } }
+    val accounts by vm.accounts.collectAsStateWithLifecycle()
     val onSettingsPageSlot by vm.onSettingsPageSlot.collectAsStateWithLifecycle()
     val mapExpanded by remember { derivedStateOf { state.mapExpanded } }
     // The search bar rises from below the edge whenever nothing hides it and drops out when the lock or full-screen
@@ -125,7 +126,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
 
     // Loops a soft sweep while work is in flight; gated on STARTED so a backgrounded app stays
     // quiet.
-    val busy by remember { derivedStateOf { state.loading || state.pending.isNotEmpty() } }
+    val pendingNow by vm.pending.collectAsStateWithLifecycle()
+    val busy by remember { derivedStateOf { loading || pendingNow.isNotEmpty() } }
     // The compose-ui LocalLifecycleOwner is deprecated.
     LoadingSweepEffect(busy, haptics)
 

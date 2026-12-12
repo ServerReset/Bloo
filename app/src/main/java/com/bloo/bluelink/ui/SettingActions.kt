@@ -20,6 +20,7 @@ internal class SettingContext(
     val appearance: SettingsStore.Appearance,
     val notif: SettingsStore.NotificationPrefs,
     val state: UiState,
+    val settingsMode: String = "simple",
 )
 
 /**
@@ -151,7 +152,7 @@ internal val SettingActions: List<SettingAction> = buildList {
         choice(
             "c_mode", "settings_mode", "power user",
             listOf(Option("simple", "Simple"), Option("advanced", "Advanced")),
-            { it.state.settingsMode },
+            { it.settingsMode },
             { vm, v -> vm.setSettingsMode(v) },
         ),
     )
@@ -214,7 +215,7 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
                 listOf(Option("none", "Nothing pinned")) + pinnable.map { Option(it, sectionLabel(it)) },
                 { c -> c.state.hotspotSections[v.vin] ?: "none" },
                 { vm, value ->
-                    val current = vm._state.value.hotspotSections[v.vin]
+                    val current = vm._hotspotSections.value[v.vin]
                     // setHotspot toggles: unpin by naming the current one, pin by naming a different one.
                     if (value == "none") current?.let { vm.setHotspot(v, it) } else if (current != value) vm.setHotspot(v, value)
                 },
@@ -228,7 +229,7 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
                 state.vehicles.map { Option(it.vin, it.name) },
                 { c -> c.state.vehicles.firstOrNull()?.vin.orEmpty() },
                 { vm, vin ->
-                    val cars = vm._state.value.vehicles
+                    val cars = vm._vehicles.value
                     cars.firstOrNull { it.vin == vin }?.let { first -> vm.reorderVehicles(listOf(first) + cars.filter { it.vin != vin }) }
                 },
             ),
@@ -295,6 +296,6 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
 }
 
 /** The settings a request may change right now: visible in this mode and on this device. */
-internal fun availableSettingActions(state: UiState, appearance: SettingsStore.Appearance): List<SettingAction> =
+internal fun availableSettingActions(state: UiState, appearance: SettingsStore.Appearance, settingsMode: String = state.settingsMode): List<SettingAction> =
     (SettingActions + dynamicSettingActions(state, appearance))
-        .filter { it.visible(state) && isSettingAvailableInMode(it.title, state.settingsMode) }
+        .filter { it.visible(state) && isSettingAvailableInMode(it.title, settingsMode) }

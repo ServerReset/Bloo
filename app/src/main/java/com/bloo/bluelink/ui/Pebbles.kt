@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.material3.MaterialTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import kotlinx.coroutines.flow.first
@@ -63,19 +64,31 @@ internal fun PebbleList(
     exclude: Set<String> = emptySet(),
     pinHotspot: Boolean = true,
 ) {
-    // Derived, so the stack invalidates only when the resulting LIST differs, not on every UiState emission.
-    val allSections by remember(v.vin) { derivedStateOf { state.value.sectionsFor(v) } }
-    val sections by remember(v.vin, exclude) {
+    // These three come from their own flows now: the pebble stack is the hottest aggregate reader,
+    // and a status or settings change must not re-read UiState for the order, the pin or the folds.
+    val sectionOrdersNow by vm.sectionOrders.collectAsStateWithLifecycle()
+    val hotspotNow by vm.hotspotSections.collectAsStateWithLifecycle()
+    // Derived, so the stack invalidates only when the resulting LIST differs, not on every emission.
+    val allSections by remember(v.vin, sectionOrdersNow) {
+        derivedStateOf { sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS }
+    }
+    // Powertrain and head unit from their flows: this filter runs for every pebble list.
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
+    val unitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val sections by remember(v.vin, exclude, allSections, powerNow, unitsNow) {
         derivedStateOf {
             val sel = state.value
-            allSections.filter { it !in exclude && sel.isSectionAvailable(v, it) }
+            allSections.filter { it !in exclude && sel.isSectionAvailable(v, it, powerNow, unitsNow) }
         }
     }
     // Pinned pebbles stay in the list but are collapsed to zero height here (the list's own layout
     // adds no gap around a zero-height row); the hot seat renders them. Keeping them in the list is
     // what lets the RELEASE fly the dragged node into the slot before the pin commits.
-    val pinned by remember(v.vin, pinHotspot) {
-        derivedStateOf { if (pinHotspot) state.value.hotspotFor(v.vin).toSet() else emptySet() }
+    val pinned by remember(v.vin, pinHotspot, hotspotNow) {
+        derivedStateOf {
+            if (!pinHotspot) emptySet()
+            else hotspotNow[v.vin]?.let { setOf("controls", it) } ?: setOf("controls")
+        }
     }
     val hotDrag = if (pinHotspot) LocalHotSeatDrag.current else null
     val haptics = LocalHaptics.current
@@ -281,23 +294,25 @@ internal fun stateSlice(state: State<UiState>, contextKey: Any?, keys: (UiState)
 /** Renders one pebble by section name (used by the list and the hot spot). */
 @Composable
 internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm: AppViewModel, modifier: Modifier) {
-    // Narrow derived read of this car's status; `state.value` here would subscribe every pebble to
-    // every UiState emission.
-    val status by remember(v.vin) { derivedStateOf { state.value.statuses[v.vin] } }
+    // From the status flow, not the aggregate: a status change no longer re-reads the whole UiState
+    // here, and this one place feeds every pebble's status parameter.
+    val statuses by vm.statuses.collectAsStateWithLifecycle()
+    val status = statuses[v.vin]
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val metric = LocalAppearance.current.metricDistance
     when (section) {
         "summary" -> {
             val heroState = stateSlice(state, v) { s ->
                 listOf(
-                    s.statuses[v.vin], s.imageUrls[v.vin], s.hasBattery(v), s.hasFuel(v),
-                    s.locations[v.vin], s.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION), s.textClearPhotos[v.vin],
+                    s.statuses[v.vin],
+                    s.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
                 )
             }
             HeroHeader(
-                v, status, heroState.imageUrls[v.vin], heroState.hasBattery(v), heroState.hasFuel(v), vm,
+                v, status, vm.imageUrls.collectAsStateWithLifecycle().value[v.vin], heroState.hasBattery(v, powerNow), heroState.hasFuel(v, powerNow), vm,
                 modifier = modifier,
                 drivingLabel = heroState.drivingLabel(v), metric = metric,
-                textClear = heroState.textClearPhotos[v.vin],
+                textClear = vm.textClearPhotos.collectAsStateWithLifecycle().value[v.vin],
                 photoExpanded = heroState.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
             )
         }
@@ -313,29 +328,30 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         "controls" -> {
             val controlsState = stateSlice(state, v) { s ->
                 // The history too: ControlsPebble draws it, and a slice only sees what its key lists.
-                listOf(s.statuses[v.vin], s.isPending(v.vin, "doors"), s.isPending(v.vin, "hornLights"), s.remoteActionHistory[v.vin])
+                listOf(s.statuses[v.vin])
             }
             ControlsPebble(v, controlsState, vm, modifier)
         }
         "climate" -> {
-            val seats by remember(v.vin) { derivedStateOf { state.value.seatConfigFor(v) } }
+            val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
+            val seats = seatMap[v.vin] ?: com.bloo.bluelink.data.SeatConfig()
             val climateState = stateSlice(state, v) { s ->
                 listOf(
-                    s.statuses[v.vin], s.seatConfigFor(v), s.isPending(v.vin, "climate"), s.climatePresets[v.vin],
-                    s.climateSync[v.vin], s.locations[v.vin], s.carWeather[v.vin],
-                    s.homeWeather, s.settingsMode, s.isPebbleExpanded(v.vin, "climate"),
-                    s.defaultClimatePresets[v.vin],
+                    s.statuses[v.vin],
+                    s.isPebbleExpanded(v.vin, "climate"),
+
                 )
             }
             ClimatePebble(v, status, seats, climateState, vm, modifier)
         }
         "charge" -> {
-            val hasBattery by remember(v.vin) { derivedStateOf { state.value.hasBattery(v) } }
+            val hasBattery = state.value.hasBattery(v, powerNow)
             if (hasBattery) {
-                val enabled by remember { derivedStateOf { !state.value.loading } }
+                val loadingNow by vm.loading.collectAsStateWithLifecycle()
+                val enabled = !loadingNow
                 val chargeState = stateSlice(state, v) { s ->
                     listOf(
-                        s.statuses[v.vin], !s.loading, s.isPending(v.vin, "charge"), s.isPending(v.vin, "chargeLimit"),
+                        s.statuses[v.vin],
                         s.hasBattery(v), s.hasFuel(v), s.locations[v.vin],
                         s.isPebbleExpanded(v.vin, "charge"),
                     )
@@ -343,33 +359,31 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
                 ChargePebble(v, status, enabled, chargeState, vm, modifier)
             } else {
                 val fuelState = stateSlice(state, v) { s ->
-                    listOf(s.statuses[v.vin], s.refreshing, s.isPebbleExpanded(v.vin, "charge"))
+                    listOf(s.statuses[v.vin], s.isPebbleExpanded(v.vin, "charge"))
                 }
                 FuelPebble(v, status, fuelState, vm, modifier)
             }
         }
         "location" -> {
             val locationState = stateSlice(state, v) { s ->
-                listOf(
-                    s.locations[v.vin], s.placeNames[v.vin], s.isPending(v.vin, CarCommandIds.LOCATE),
-                    s.carWeather[v.vin], s.deviceLocation, s.isPebbleExpanded(v.vin, "location"),
-                )
+                listOf(s.isPebbleExpanded(v.vin, "location"))
             }
-            LocationPebble(v, locationState, vm, modifier)
+            // Its own flow now, like currentIndex: a GPS fix no longer re-emits the whole UiState.
+            val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()
+            LocationPebble(v, locationState, vm, modifier, deviceLocation = deviceLocation)
         }
         // Trip history rides on the EV trip-details endpoint, so EVs only.
         "trips" -> {
             val tripsState = stateSlice(state, v) { s ->
-                listOf(s.trips[v.vin], s.isPending(v.vin, "trips"), s.isPebbleExpanded(v.vin, "trips"))
+                listOf(s.trips[v.vin], s.isPebbleExpanded(v.vin, "trips"))
             }
             TripsPebble(v, tripsState, vm, modifier)
         }
         "info" -> {
             val infoState = stateSlice(state, v) { s ->
                 listOf(
-                    s.statuses[v.vin], s.locations[v.vin], s.licensePlates[v.vin], s.lastServiceMiles[v.vin],
-                    s.serviceIntervalMiles[v.vin], s.refreshing, s.hasBattery(v),
-                    s.placeNames[v.vin], s.fetchedAt(v), s.isPebbleExpanded(v.vin, "info"),
+                    s.hasBattery(v),
+                    s.isPebbleExpanded(v.vin, "info"),
                 )
             }
             InfoPebble(v, status, infoState, vm, modifier)
@@ -382,7 +396,7 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
         }
         "ai" -> {
             val aiState = stateSlice(state, v) { s ->
-                listOf(v.vin in s.aiBusy, s.aiSummaries[v.vin], s.isPebbleExpanded(v.vin, "ai"))
+                listOf(s.isPebbleExpanded(v.vin, "ai"))
             }
             AiPebble(v, aiState, vm, modifier)
         }
