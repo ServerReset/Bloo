@@ -1,0 +1,57 @@
+package com.bloo.uicommon
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The wrap arithmetic behind the infinite car pager: page to item, snapping, and the virtual range. */
+class WrapPagerTest {
+    @Test fun `pages map onto the real items and wrap both ways`() {
+        assertEquals(listOf(0, 1, 2, 0, 1, 2), (0..5).map { wrapRealIndex(it, 3) })
+        assertEquals(2, wrapRealIndex(-1, 3))
+        assertEquals(1, wrapRealIndex(-2, 3))
+        assertEquals(2, wrapRealIndex(-4, 3))
+    }
+
+    @Test fun `zero or one item is always the first page`() {
+        assertEquals(0, wrapRealIndex(7, 0))
+        assertEquals(0, wrapRealIndex(-7, 1))
+    }
+
+    @Test fun `snapping lands on a page showing the target`() {
+        for (target in 0..2) {
+            val page = wrapPageToward(currentPage = 1500, pageCount = 3000, realCount = 3, target = target)
+            assertEquals(target, wrapRealIndex(page, 3))
+        }
+    }
+
+    @Test fun `snapping moves by the shortest delta, not a full cycle`() {
+        // Page 1500 shows item 0; item 2 is two pages forward, never a whole virtual cycle.
+        assertEquals(1502, wrapPageToward(currentPage = 1500, pageCount = 3000, realCount = 3, target = 2))
+        // From item 2 back to item 0 is two pages back.
+        assertEquals(1500, wrapPageToward(currentPage = 1502, pageCount = 3000, realCount = 3, target = 0))
+    }
+
+    @Test fun `snapping never leaves the virtual range`() {
+        val page = wrapPageToward(currentPage = 0, pageCount = 3000, realCount = 3, target = 2)
+        assertTrue(page in 0..2999)
+        val last = wrapPageToward(currentPage = 2999, pageCount = 3000, realCount = 3, target = 3)
+        assertTrue(last in 0..2999)
+    }
+
+    @Test fun `snapping is a no-op with nothing to wrap`() {
+        assertEquals(42, wrapPageToward(currentPage = 42, pageCount = 100, realCount = 1, target = 0))
+    }
+
+    @Test fun `a wrapping pager gets a long range, a single item just one page`() {
+        assertEquals(3000, virtualPageCount(3))
+        assertEquals(1, virtualPageCount(1))
+        assertEquals(1, virtualPageCount(0))
+    }
+
+    @Test fun `the pager opens in the middle of the range on the requested item`() {
+        assertEquals(1500 + 1, startingVirtualPage(realCount = 3, initialRealIndex = 1))
+        assertEquals(1500 + 2, startingVirtualPage(realCount = 3, initialRealIndex = 5))
+        assertEquals(0, startingVirtualPage(realCount = 1, initialRealIndex = 0))
+    }
+}
