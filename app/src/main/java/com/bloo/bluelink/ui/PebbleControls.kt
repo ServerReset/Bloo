@@ -174,7 +174,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
         // The same glass fill as every PebbleShell card, as the first child so its blur is skipped while the
         // pager moves.
         Box(Modifier.fillMaxWidth()) {
-        GlassCardBackdrop(shape, MaterialTheme.colorScheme.surfaceVariant)
+        GlassCardBackdrop(shape, MaterialTheme.colorScheme.surfaceVariant, ultra = LocalAppearance.current.ultraGlass)
         Column(Modifier.fillMaxWidth()) {
             // Asymmetric padding matches pebble header alignment. Height lives here, not on the
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with

@@ -154,11 +154,10 @@ internal fun Modifier.glassSheen(): Modifier = this.background(glassSheenBrush()
  * cards per frame for no visible gain); the gate sits on a sibling layer, so the card's content always draws.
  */
 @Composable
-internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
+internal fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false) {
     val floating = LocalPebbleFloating.current
     // A lifted pebble is scaled and moved and a blur smears under it, so it wears a flat but transparent fill.
     val haze = LocalBackdropHaze.current.takeUnless { floating }
-    val ultra = LocalAppearance.current.ultraGlass
     if (haze != null && blurCapable()) {
         // No backdrop blur under a card: the aurora behind is already smooth, so a 20dp blur looks identical at full cost.
         // The veil over it is the frosted look; veil and sheen are plain draws and stay on while moving.

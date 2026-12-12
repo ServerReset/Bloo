@@ -123,7 +123,7 @@ internal fun Pebble(
         titleTrailing = if (inlineSimple) inlineSettingInSimpleMode else null,
         titleTrailingAtEnd = inlineSimple,
         background = background,
-        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint) },
+        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = LocalAppearance.current.ultraGlass) },
         traceExpand = { com.bloo.bluelink.perf.PerfMonitor.scope("pebble-$it", 900) },
         content = content,
     )
