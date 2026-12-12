@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -16,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.update.PlayUpdates
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.MorphTextButton

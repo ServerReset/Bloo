@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsActionList
@@ -59,7 +61,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.bluelink.data.NoteSection
 import com.bloo.bluelink.data.ReleaseNotes
 import androidx.compose.animation.animateContentSize

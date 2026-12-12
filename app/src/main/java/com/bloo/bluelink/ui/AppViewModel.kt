@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import com.bloo.bluelink.data.RemoteAction
 
 import com.bloo.uicommon.ToastKind
@@ -150,7 +152,7 @@ data class UpdateProgress(
 private data class UiExtras(
     val names: Map<String, String>,
     val weather: WeatherSlices,
-    val update: com.bloo.bluelink.update.UpdateInfo?,
+    val update: UpdateInfo?,
     val collapsed: Set<String>,
     val history: Map<String, List<RemoteAction>>,
 )
@@ -315,8 +317,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val weatherSlices: StateFlow<WeatherSlices> = _weather.asStateFlow()
 
     /** The newer build on offer, if any; its own flow. */
-    internal val _updateAvailable = MutableStateFlow<com.bloo.bluelink.update.UpdateInfo?>(null)
-    val updateAvailable: StateFlow<com.bloo.bluelink.update.UpdateInfo?> = _updateAvailable.asStateFlow()
+    internal val _updateAvailable = MutableStateFlow<UpdateInfo?>(null)
+    val updateAvailable: StateFlow<UpdateInfo?> = _updateAvailable.asStateFlow()
 
     /** The update flow's booleans (checking, downloading, installing, APK ready, tile dismissed). */
     internal val _updateProgress = MutableStateFlow(UpdateProgress())

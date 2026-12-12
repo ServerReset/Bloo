@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import com.bloo.bluelink.data.Brand
 import com.bloo.bluelink.data.DEFAULT_SECTIONS
 import com.bloo.bluelink.data.Powertrain
@@ -213,7 +215,7 @@ class UiStateLogicTest {
 
     @Test
     fun section_updateOnlyWhileAnUpdateExistsAndNotDismissed() {
-        val update = com.bloo.bluelink.update.UpdateInfo(WorkflowRun(runNumber = 900, htmlUrl = "https://example.invalid"))
+        val update = UpdateInfo(WorkflowRun(runNumber = 900, htmlUrl = "https://example.invalid"))
         assertFalse(UiState().isSectionAvailable(usHyundai, "update"))
         assertTrue(UiState(updateAvailable = update).isSectionAvailable(usHyundai, "update"))
         assertFalse(

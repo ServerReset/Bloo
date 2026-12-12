@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import kotlinx.coroutines.flow.update
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +86,7 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                     DebugProbe.mark("command: offer a made-up update")
                     DebugAccountTest.offerPinned = true
                     val run = com.bloo.bluelink.data.WorkflowRun(runNumber = 99_999, htmlUrl = "https://example.invalid/", displayTitle = "Build #99999")
-                    vm._updateAvailable.value = com.bloo.bluelink.update.UpdateInfo(run)
+                    vm._updateAvailable.value = UpdateInfo(run)
                     vm._updateProgress.update { it.copy(tileDismissed = false) }
                 }
                 DebugAccountCommand.LockCar -> {

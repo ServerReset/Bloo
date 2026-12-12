@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import com.bloo.uicommon.PebbleShell
 
 import com.bloo.uicommon.expandEnterSized
@@ -28,7 +30,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.update.PlayUpdates
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.uicommon.AppIcons
 import dev.chrisbanes.haze.HazeState
 import com.bloo.bluelink.data.buildLabel

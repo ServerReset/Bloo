@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import com.bloo.bluelink.data.KiaOtpUi
 import com.bloo.bluelink.data.CanadaOtpUi
 
@@ -38,7 +40,6 @@ import com.bloo.bluelink.data.SurroundViewAccess
 import com.bloo.bluelink.data.SyncMerge
 import com.bloo.bluelink.data.resolvePowertrain
 import com.bloo.bluelink.data.surroundViewShown
-import com.bloo.bluelink.update.UpdateInfo
 import androidx.compose.runtime.Immutable
 
 /**
