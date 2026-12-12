@@ -41,6 +41,7 @@ internal object AdaptiveFrameRate {
      * full rate, or null when there is none. A request for a rate the panel lacks is rounded down to what it has: on a panel with only
      * 60 and 120 Hz, asking for 90 gave 60. With none to step down to, the rate holds and the effects step aside instead.
      */
+    @Suppress("DEPRECATION") // defaultDisplay is the only way to read modes below API 30.
     private fun stepDownHz(activity: Activity, full: Float): Float? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
         val display = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display else activity.windowManager.defaultDisplay) ?: return null

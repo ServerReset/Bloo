@@ -105,7 +105,7 @@ internal fun DebugAccountTestHost(vm: AppViewModel) {
                 if (v.name.isNotBlank()) message = message.replace(v.name, "<car>")
                 message = message.replace(v.vin, "<vin>")
             }
-            for (place in s.placeNames.values) if (place.toString().isNotBlank()) message = message.replace(place.toString(), "<place>")
+            for (place in s.placeNames.values) if (place.isNotBlank()) message = message.replace(place, "<place>")
             // An email address, and any run of digits long enough to be a PIN, a coordinate or a phone number.
             message = message.replace(Regex("[^\\s@]+@[^\\s@]+"), "<email>").replace(Regex("\\d{4,}"), "<n>")
             val pending = vm.pending.value.map { it.substringAfterLast(':') }.sorted()

@@ -55,7 +55,9 @@ internal object Hooks {
         // Effect switches (and "reset", "lowTier", "autoTier", "sweeps") need no cmd.
         applySwitches(context, extras)
         if (cmd == null) {
-            reply(context, "switches ok: ${extras.keySet().joinToString { "$it=${extras.get(it)}" }}")
+            // Bundle.get is the only generic accessor: the extras here have arbitrary types.
+            @Suppress("DEPRECATION") val dump = extras.keySet().joinToString { "$it=${extras.get(it)}" }
+            reply(context, "switches ok: $dump")
             return
         }
         val result = runCatching {
@@ -91,7 +93,8 @@ internal object Hooks {
         if (extras.containsKey("eager")) PerfOverrides.eagerPebbles = extras.getInt("eager", 3)
         if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
         for (key in extras.keySet()) {
-            val on = extras.get(key) as? Boolean ?: continue
+            // Bundle.get: the value may be of any type, and non-booleans are skipped.
+            @Suppress("DEPRECATION") val on = extras.get(key) as? Boolean ?: continue
             when (key) {
                 "noBlur" -> PerfOverrides.noBlur = on
                 "noShadows" -> PerfOverrides.noShadows = on
