@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassSurface
+
 import com.bloo.uicommon.LocalGlassSettings
 
 import com.bloo.bluelink.data.UiState
@@ -147,15 +149,14 @@ internal fun SearchPill(
                 Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity),
             )
         }
-        Surface(
+        GlassSurface(
             onClick = { if (!expanded) onFocusChange(true) },
             shape = pillShape,
+            // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
+            shadow = !expanded,
             // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            color = glassTint(blurred = canBlur),
+            tint = glassTint(blurred = canBlur),
             contentColor = scheme.onSurface,
-            // No tonalElevation: its spot shadow re-rasterizes every frame under the entrance/press
-            // graphicsLayer scale. The border carries the depth.
-            tonalElevation = 0.dp,
             // Static: this is composition scope, so multiplying in glowPulse would recompose the whole pill and text field on every
             // tick. Made once per state, not on every recomposition of the pill.
             border = remember(expanded, scheme.primary) {
@@ -171,9 +172,6 @@ internal fun SearchPill(
             },
             interactionSource = interaction,
             modifier = Modifier.fillMaxSize()
-                // No shadow or glass rim on the 40dp circle (reads as a smudge); glassEdge keeps the theme-aware weight.
-                // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
-                .glassEdge(pillShape, shadow = !expanded)
                 .then(
                     if (onDrag != null) {
                         // Callbacks read via rememberUpdatedState: pointerInput(key) keeps the

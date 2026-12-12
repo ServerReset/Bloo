@@ -8,6 +8,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,8 @@ fun GlassSurface(
     contentDescription: String? = null,
     interactionSource: MutableInteractionSource? = null,
     contentAlignment: Alignment = Alignment.Center,
+    /** An optional outline drawn on top of the glass rim (the search pill's glow). */
+    border: androidx.compose.foundation.BorderStroke? = null,
     /** See [glassEdge]; false for a glass panel nested inside an already-elevated card. */
     shadow: Boolean = true,
     /** Liquid refraction for floating elements; nested panels and large cards want the flat blur. */
@@ -78,6 +81,7 @@ fun GlassSurface(
         modifier = modifier
             .cullOffscreenDraw()
             .glassEdge(shape, shadow = shadow)
+            .then(if (border != null) Modifier.border(border, shape) else Modifier)
             .onGloballyPositioned { c ->
                 // Plain comparisons, not Rect objects: this runs on every layout pass of every glass surface during a swipe.
                 val p = c.positionInWindow()
