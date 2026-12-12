@@ -134,4 +134,17 @@ class BrandCapabilityTest {
         assertEquals("Kia", Brand.shortLabel(Brand.KIA_CA))
         assertEquals("Hyundai", Brand.shortLabel(Brand.HYUNDAI))
     }
+
+    /**
+     * Seat heat and cooling stay hidden on a Gen 5W electric car (its status never reports the seats), except where the brand's own app is
+     * known to control them. That is Kia US only so far, from an EV6 owner's report; every other brand keeps the hide until someone
+     * verifies it, because showing a control that does nothing is the failure this file exists to prevent.
+     */
+    @Test
+    fun `only Kia US shows seat controls on a Gen 5W electric car`() {
+        assertTrue(Brand.KIA.capabilities.seatControlsOnGen5WEv, "a Kia EV6 owner confirmed Kia's app controls the seats")
+        for (b in Brand.entries.filter { it != Brand.KIA }) {
+            assertFalse(b.capabilities.seatControlsOnGen5WEv, "$b is not verified for seats on a Gen 5W electric car")
+        }
+    }
 }

@@ -36,6 +36,7 @@ import com.bloo.uicommon.denyTone
 import com.bloo.uicommon.container
 import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.Powertrain
+import com.bloo.bluelink.data.brand
 import com.bloo.uicommon.content
 
 // --- Climate --------------------------------------------------------------
@@ -52,8 +53,10 @@ internal fun ClimatePebble(
 ) {
     val pending = state.isPending(v.vin, "climate")
     val fahrenheit = LocalAppearance.current.useFahrenheit
-    // Seats show only where the car has them, and not on a Gen 5 EV that never reports them. Shared by the controls and the preset editor.
-    val showSeatControls = seats.any && !(state.isGen5WEffective(v) && state.powertrainOf(v) == Powertrain.EV)
+    // Seats show only where the car has them, and not on a Gen 5 EV that never reports them, except on a brand whose own app is known to
+    // control them there (Kia). Shared by the controls and the preset editor.
+    val gen5wEv = state.isGen5WEffective(v) && state.powertrainOf(v) == Powertrain.EV
+    val showSeatControls = seats.any && (!gen5wEv || v.brand.capabilities.seatControlsOnGen5WEv)
     val form = rememberClimateForm(v.vin)
     var settingsLoaded by remember(v.vin) { mutableStateOf(false) }
 

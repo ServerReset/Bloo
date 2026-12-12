@@ -135,7 +135,7 @@ enum class Brand(
         )
         GENESIS -> BrandCapabilities(surroundView = true, surround3D = true, chargeLimits = true)
         // Kia US's own API has charge limits only.
-        KIA -> BrandCapabilities(chargeLimits = true)
+        KIA -> BrandCapabilities(chargeLimits = true, seatControlsOnGen5WEv = true)
         HYUNDAI_EU, KIA_EU, GENESIS_EU -> BrandCapabilities(chargeLimits = true)
         GENESIS_CA, KIA_CA -> BrandCapabilities(
             inAppCharging = true, store = true, surroundView = true, surround3D = true,
@@ -352,4 +352,9 @@ data class BrandCapabilities(
     val chargeLimitsSetOnly: Boolean = false,
     /** Opening and closing the charge port, and battery preconditioning. */
     val chargePortAndPreconditioning: Boolean = false,
+    /**
+     * Seat heat and cooling on a Gen 5W electric car. Hidden by default there, because the car's status never reports the seats; on only where
+     * the brand's own app is known to control them (a Kia EV6 owner confirmed it), so the user's seat setup then shows.
+     */
+    val seatControlsOnGen5WEv: Boolean = false,
 )
