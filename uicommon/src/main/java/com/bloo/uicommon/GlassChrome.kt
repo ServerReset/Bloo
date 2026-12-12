@@ -1,6 +1,17 @@
 package com.bloo.uicommon
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.SolidColor
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -163,3 +174,122 @@ fun Modifier.pebbleCardEdge(shape: Shape): Modifier {
     return (if (dark) this.dropShadow(shape) else this)
         .liquidRim(shape, dark)
 }
+
+fun Modifier.appHazeEffect(
+    state: HazeState,
+    progressive: Boolean = false,
+    cheap: Boolean = false,
+    /** With [progressive]: how much blur is left at the far end (0 fades to none); negative uses the standard taper. */
+    progressiveEnd: Float = -1f,
+    /**
+     * An alpha mask over the whole blur: one blur pass faded by a gradient, Haze's far cheaper stand-in for [progressive], which
+     * recomputes the blur at every strength along the taper.
+     */
+    fadeMask: androidx.compose.ui.graphics.Brush? = null,
+): Modifier =
+    this.hazeBlur(
+        input = HazeInput.Sources(state),
+        style = HazeBlurStyle {
+            // [cheap] for surfaces there are many of: a smaller kernel and no grain pass.
+            blurRadius(if (cheap) CardBlurRadius else StandardBlurRadius)
+            if (cheap) noiseFactor(0f)
+            if (fadeMask != null) mask(fadeMask)
+            if (progressive) {
+                this.progressive(
+                    if (progressiveEnd < 0f) StandardBlurProgressive
+                    else dev.chrisbanes.haze.HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = progressiveEnd),
+                )
+            }
+        },
+        // Pinned, not Adaptive: adaptive re-picks sample resolution as the card moves (re-allocation, visible re-sample).
+        // Half resolution looks the same on a soft 20dp blur.
+        performanceMode = HazePerformanceMode.Performance,
+    )
+
+/** The blurred-background source every card sits on: the app's gradient and aurora, marked as a Haze source in Screens. */
+/**
+ * True while a pebble is lifted, dragged or in flight: a backdrop blur smears under a moving layer, so a floating
+ * pebble wears the flat fill until put down.
+ */
+val LocalPebbleFloating = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+val LocalBackdropHaze = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
+
+/** Tint kept by a glass card over the blur: enough to read text on, little enough to look frosted. */
+private const val GlassCardTintAlpha = com.bloo.uicommon.BlooGlass.CardVeil
+
+/**
+ * The one glass-sheen brush: light from the top-left fading across. [glassSheen] lays it behind a surface; the
+ * locked-control frost draws it on top. One shared immutable instance, so no per-card allocation.
+ */
+private val GlassSheen = Brush.linearGradient(
+    0f to Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.SheenStart),
+    0.45f to Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.SheenMiddle),
+    1f to Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.SheenEnd),
+)
+
+fun glassSheenBrush(): Brush = GlassSheen
+
+/**
+ * The sheen laid over [veil] as one gradient: white at the sheen's alpha composited over the veil at each of its stops ("over":
+ * a = as + av(1 - as)), so one fill draws what the veil then the sheen drew.
+ */
+fun veilWithSheen(veil: Color): Brush {
+    fun over(sheenAlpha: Float): Color {
+        val av = veil.alpha
+        val a = sheenAlpha + av * (1f - sheenAlpha)
+        if (a <= 0f) return Color.Transparent
+        fun ch(v: Float) = (sheenAlpha * 1f + v * av * (1f - sheenAlpha)) / a
+        return Color(ch(veil.red), ch(veil.green), ch(veil.blue), a)
+    }
+    return Brush.linearGradient(
+        0f to over(com.bloo.uicommon.BlooGlass.SheenStart),
+        0.45f to over(com.bloo.uicommon.BlooGlass.SheenMiddle),
+        1f to over(com.bloo.uicommon.BlooGlass.SheenEnd),
+    )
+}
+
+/** The shared glass sheen; see [glassSheenBrush]. */
+fun Modifier.glassSheen(): Modifier = this.background(glassSheenBrush())
+
+/**
+ * A pebble card's glass fill as the card's first child. The blur is skipped while the pager moves (re-blurring ~20
+ * cards per frame for no visible gain); the gate sits on a sibling layer, so the card's content always draws.
+ */
+@Composable
+fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false) {
+    val floating = LocalPebbleFloating.current
+    // A lifted pebble is scaled and moved and a blur smears under it, so it wears a flat but transparent fill.
+    val haze = LocalBackdropHaze.current.takeUnless { floating }
+    if (haze != null && blurCapable()) {
+        // No backdrop blur under a card: the aurora behind is already smooth, so a 20dp blur looks identical at full cost.
+        // The veil over it is the frosted look; veil and sheen are plain draws and stay on while moving.
+        // Veil and sheen as ONE fill (the sheen blended over the veil at each stop): a card painted its whole area twice every frame.
+        // Light mode: one flat colour; the gradient is a shader run over every pixel of every card on screen, on every frame.
+        val light = com.bloo.uicommon.PerfOverrides.light
+        val veilAndSheen = remember(tint, ultra, light) {
+            if (light) androidx.compose.ui.graphics.SolidColor(tint.copy(alpha = GlassCardTintAlpha))
+            else if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = GlassCardTintAlpha))
+        }
+        Box(Modifier.matchParentSize().background(veilAndSheen))
+    } else {
+        // 0.30 while lifted, not 0.6: a picked-up pebble has to stay clearly see-through. Fill and sheen as ONE fill, as on the blur path
+        // above: this path (Battery Saver, no blur, a lifted pebble) painted the whole card twice every frame.
+        val fillAlpha = if (floating) com.bloo.uicommon.BlooGlass.CardFillLifted else com.bloo.uicommon.BlooGlass.CardFillNoBlur
+        val fillAndSheen = remember(tint, fillAlpha) { veilWithSheen(tint.copy(alpha = fillAlpha)) }
+        Box(Modifier.matchParentSize().background(fillAndSheen, shape))
+    }
+}
+
+/** The radius every glass surface blurs its backdrop by (Haze 2.0's 20dp default). */
+private val StandardBlurRadius = com.bloo.uicommon.BlooGlass.BlurRadius
+
+/** The blur radius cards use; see [appHazeEffect]'s `cheap`. */
+private val CardBlurRadius = com.bloo.uicommon.BlooGlass.CardBlurRadius
+
+/** Strong at the top (status-bar legibility), none at the bottom. */
+val StandardBlurProgressive
+    get() = dev.chrisbanes.haze.HazeProgressive.verticalGradient(
+        startIntensity = 1f,
+        endIntensity = 0f,
+    )

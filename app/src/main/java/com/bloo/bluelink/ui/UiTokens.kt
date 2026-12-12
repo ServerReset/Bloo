@@ -112,12 +112,6 @@ internal val ExtraLargeShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.Cor
  * The shape every full-height scrim's blur uses: strong at its edge, tapering to none by the far
  * edge.
  */
-internal val StandardBlurProgressive
-    get() = dev.chrisbanes.haze.HazeProgressive.verticalGradient(
-        // Strong at top (status bar legibility), none at bottom.
-        startIntensity = 1f,
-        endIntensity = 0f
-    )
 
 // ---- Motion durations (ms) -------------------------------------------------------
 //

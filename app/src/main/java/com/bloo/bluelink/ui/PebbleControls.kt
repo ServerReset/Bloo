@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassCardBackdrop
+
 import com.bloo.uicommon.pebbleCardEdge
 import com.bloo.uicommon.AnimatedCornerShape
 
