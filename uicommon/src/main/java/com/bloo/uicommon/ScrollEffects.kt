@@ -1,5 +1,10 @@
 package com.bloo.uicommon
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
 
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.drawscope.translate
@@ -182,4 +187,17 @@ fun Modifier.glassEdgeFocus(): Modifier {
             }
             translate(0f, top) { drawLayer(strip) }
         }
+}
+@Composable
+fun Modifier.cullOffscreenDraw(): Modifier {
+    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    var onScreen by remember { mutableStateOf(true) }
+    return this
+        .onGloballyPositioned { c ->
+            val y = c.positionInWindow().y
+            val now = y < windowH + marginPx && y + c.size.height > -marginPx
+            if (now != onScreen) onScreen = now
+        }
+        .drawWithContent { if (onScreen) drawContent() }
 }

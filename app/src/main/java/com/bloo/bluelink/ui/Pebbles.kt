@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.cullOffscreenDraw
+
 import com.bloo.uicommon.HotSeatDrag
 import com.bloo.uicommon.LocalHotSeatDrag
 
@@ -320,16 +322,3 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
  * on screen are drawn, so the glass of the rest costs no draw operations. Layout and composition are unchanged, and the flag is read in
  * draw, so a scroll never recomposes the row.
  */
-@Composable
-internal fun Modifier.cullOffscreenDraw(): Modifier {
-    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
-    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
-    var onScreen by remember { mutableStateOf(true) }
-    return this
-        .onGloballyPositioned { c ->
-            val y = c.positionInWindow().y
-            val now = y < windowH + marginPx && y + c.size.height > -marginPx
-            if (now != onScreen) onScreen = now
-        }
-        .drawWithContent { if (onScreen) drawContent() }
-}
