@@ -202,3 +202,15 @@ fun DsNumber(
     color: Color = Color.Unspecified,
     maxLines: Int = 1,
 ) = RollingNumber(text, style, weight, modifier, color, maxLines)
+
+/** A settings card the caller owns the open state of. */
+@Composable
+fun DsCard(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    collapsed: Boolean,
+    onToggle: () -> Unit,
+    status: String? = null,
+    inlineSetting: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) = SettingsCardShell(title, icon, collapsed, onToggle, inlineSetting, status, content)
