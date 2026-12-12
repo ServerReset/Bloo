@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.RemoteAction
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -29,17 +31,6 @@ import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.SecondaryTextStyle
 import androidx.compose.ui.text.style.TextDecoration
 
-/**
- * Represents a single remote action taken on a vehicle. Used for displaying action history in
- * RemoteActionsHistoryCard.
- */
-data class RemoteAction(
-    val id: String,
-    val action: String,
-    val timestamp: String,
-    val status: String,
-    val details: String? = null,
-)
 
 /** Color for an action status badge, mapped from the status string. */
 @Composable
@@ -70,10 +61,12 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
         )
         // Details ride on the SAME line, muted, and give up their space first -- a failure reason
         // is worth showing but never worth a row of its own here.
-        if (action.details != null) {
+        // Held in a local: a property from another module cannot be smart-cast.
+        val details = action.details
+        if (details != null) {
             Spacer(Modifier.width(GapRow))
             DsText(
-                text = action.details, role = DsTextRole.Secondary,
+                text = details, role = DsTextRole.Secondary,
                 color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

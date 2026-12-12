@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.RemoteAction
+
 import com.bloo.bluelink.data.Screen
 
 /**
