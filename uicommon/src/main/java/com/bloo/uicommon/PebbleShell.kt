@@ -194,7 +194,7 @@ fun PebbleShell(
             // Box, so `background` can draw behind the header and body. Its own layer (inside the card's clip, so the shadow and rim
             // around it are untouched): a card that only moves, as every card does while a page scrolls or swipes, reaches the screen
             // as its kept image, instead of every fill, rim and line of text in it being drawn again on every frame.
-            Box(Modifier.fillMaxWidth().then(if ((com.bloo.uicommon.CardLayers || com.bloo.uicommon.PerfOverrides.cardLayers)) Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen } else Modifier)) {
+            Box(Modifier.fillMaxWidth().then(if (((com.bloo.uicommon.CardLayers || com.bloo.uicommon.PerfOverrides.cardLayers) && !com.bloo.uicommon.PerfOverrides.noCardLayers)) Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen } else Modifier)) {
                 if (glass) glassBackdrop(pebbleShape, containerColor)
                 background?.invoke(this)
                 // No animateContentSize: the body's AnimatedVisibility already animates the height,

@@ -103,6 +103,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
             }
+            // The per-card offscreen layer, on or off, for A/B captures.
+            "nolayers", "layers" -> {
+                com.bloo.uicommon.PerfOverrides.noCardLayers = cmd == "nolayers"
+                AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                return
+            }
             // The frame governor's verdict, forced: what a phone that cannot keep 60 Hz shows (see AdaptiveFrameRate).
             "struggle", "nostruggle" -> {
                 com.bloo.bluelink.data.DeviceStatus.setStruggling(cmd == "struggle")

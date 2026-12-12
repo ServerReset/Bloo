@@ -48,6 +48,9 @@ object PerfOverrides {
     /** Test switch: the per-item reveal cascade, off (it gives every element its own layer). */
     var noCascade by androidx.compose.runtime.mutableStateOf(false)
 
+    /** Test switch: the per-card offscreen layer, off (plain drawing instead). */
+    var noCardLayers by androidx.compose.runtime.mutableStateOf(false)
+
     /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
     var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
 
