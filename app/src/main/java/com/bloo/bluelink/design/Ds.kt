@@ -1,8 +1,11 @@
 package com.bloo.bluelink.design
 
+import com.bloo.uicommon.Pebble
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.RollingNumber
+import com.bloo.uicommon.Pebble
 import com.bloo.uicommon.PebbleHeaderAction
 import com.bloo.uicommon.SettingsGroup
 import com.bloo.uicommon.BodySmallText
@@ -30,7 +33,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.BoxScope
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.ui.AppViewModel
-import com.bloo.bluelink.ui.Pebble
 import com.bloo.bluelink.ui.togglePebble
 import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.uicommon.secondaryTextColor
@@ -126,6 +128,7 @@ internal fun DsPebble(
 ) {
     Pebble(
         v, section, title, icon, state, onToggle = { vm.togglePebble(v, section) }, modifier,
+        traceExpand = { com.bloo.bluelink.perf.PerfMonitor.scope("pebble-$it", 900) },
         summary = summary,
         containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceVariant,
         headerAction = headerAction,

@@ -1,5 +1,7 @@
 package com.bloo.uicommon
 
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.uicommon.pebbleCardEdge
 import com.bloo.uicommon.PebbleHeaderRow
 import com.bloo.uicommon.PebbleHeaderAction
@@ -284,4 +286,63 @@ class AnimatedCornerShape(private val corner: State<Dp>) : Shape {
         cached = fresh
         return fresh
     }
+}
+/**
+ * A collapsible "pebble" - a titled section that springs open/closed with a playful bounce.
+ * Open/closed state lives in the ViewModel (per car + section), and the section order is
+ * user-configurable in Settings.
+ */
+@Composable
+fun Pebble(
+    v: Vehicle,
+    section: String,
+    title: String,
+    icon: ImageVector,
+    state: UiState,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    headerAction: PebbleHeaderAction? = null,
+    /** Drawn behind the header and body, clipped to the pebble's shape. */
+    background: (@Composable BoxScope.() -> Unit)? = null,
+    /**
+     * For a pebble whose body is a single setting: in simple mode, render that control on the title
+     * row (via `titleTrailing`) and skip the body/disclosure. Null leaves normal expand/collapse.
+     */
+    inlineSettingInSimpleMode: (@Composable () -> Unit)? = null,
+    /** One line of perf tracing when the pebble starts opening; the app supplies its monitor. */
+    traceExpand: (String) -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val forceExpanded = LocalForceExpanded.current
+    val settingsModeNow = state.settingsMode
+    val simpleMode = settingsModeNow != "advanced"
+    val inlineSimple = inlineSettingInSimpleMode != null && simpleMode
+    // Body only ever opens via the user's own stored toggle unless simple mode is inlining the one
+    // setting on the title row (which has nothing left to disclose).
+    // From the collapse flow, not the aggregate: every pebble on every page reads this.
+    val collapsedNow = state.collapsedPebbles
+    val expanded = forceExpanded || (!inlineSimple && "${v.vin}:$section" !in collapsedNow)
+    val canToggle = !inlineSimple
+    // Explicitly typed: the if-expression's type is otherwise inferred as Any.
+    val toggle: () -> Unit = if (canToggle) onToggle else ({})
+    PebbleShell(
+        expanded = expanded,
+        onToggle = toggle,
+        icon = icon,
+        title = title,
+        modifier = modifier,
+        summary = summary,
+        containerColor = containerColor,
+        headerAction = headerAction,
+        forceExpanded = forceExpanded,
+        canToggle = canToggle,
+        titleTrailing = if (inlineSimple) inlineSettingInSimpleMode else null,
+        titleTrailingAtEnd = inlineSimple,
+        background = background,
+        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
+        traceExpand = traceExpand,
+        content = content,
+    )
 }
