@@ -2,7 +2,6 @@ package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsCaption
 
-import com.bloo.uicommon.ChoicePicker
 
 import com.bloo.uicommon.ListButton
 
@@ -68,7 +67,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -76,7 +74,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.Powertrain
@@ -98,27 +95,15 @@ import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.GroupWeightProportional
 import com.bloo.uicommon.MorphButton
 import com.bloo.uicommon.TitleSubtitle
-import com.bloo.uicommon.MorphSegmented
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.SurroundViewAccess
 import com.bloo.uicommon.content
 
-/** One option in a [MorphSegmented] control; re-exported from :uicommon. */
+/** One option in a [DsSegmented] control; re-exported from :uicommon. */
 typealias SegmentOption = SegmentOption
 
-/** Any picker in the app: see [ChoicePicker], which this is. */
-@Composable
-fun MorphSegmented(
-    options: List<SegmentOption>,
-    selectedKey: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    containerColor: Color? = null,
-    trackHeight: Dp? = null,
-) = ChoicePicker(options, selectedKey, onSelect, modifier, containerColor, trackHeight)
-
 /**
- * A [MorphSegmented] over every entry of an enum: the option key is the enum's name, so call sites
+ * A [DsSegmented] over every entry of an enum: the option key is the enum's name, so call sites
  * state only labels and icons.
  */
 @Composable
@@ -177,7 +162,7 @@ fun ThemeModeSegmentedRow(appearance: SettingsStore.Appearance, modifier: Modifi
 }
 
 /**
- * A labelled [MorphSegmented]: a caption above a full-width segmented control. Use instead of a
+ * A labelled [DsSegmented]: a caption above a full-width segmented control. Use instead of a
  * switch when the setting is a choice between two equal alternatives (°C/°F) rather than on/off.
  */
 @Composable
@@ -193,7 +178,7 @@ fun SettingsSegmentedRow(
     Column(modifier.fillMaxWidth()) {
         DsCaption(label)
         Spacer(Modifier.height(GapRow))
-        MorphSegmented(options = options, selectedKey = selectedKey, onSelect = onSelect)
+        DsSegmented(options = options, selectedKey = selectedKey, onSelect = onSelect)
         if (description != null) SettingsCaption(description)
     }
 }
