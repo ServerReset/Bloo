@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.appGlassEffect
+
 import com.bloo.uicommon.appHazeEffect
 import com.bloo.uicommon.veilWithSheen
 
@@ -144,7 +146,7 @@ internal fun GlassSurface(
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {
-                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear)
+                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, ultraGlass = LocalAppearance.current.ultraGlass, glassClarity = LocalAppearance.current.glassClarity)
                             cheap -> Modifier.appHazeEffect(hazeState, cheap = true)
                             else -> Modifier.appHazeEffect(hazeState)
                         },

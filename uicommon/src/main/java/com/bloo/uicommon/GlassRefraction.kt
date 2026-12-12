@@ -1,6 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.appHazeEffect
 
 import dev.chrisbanes.haze.HazePerformanceMode
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +23,7 @@ import dev.chrisbanes.haze.glass.hazeGlass
 /** Real glass: the backdrop blurred and refracted, displaced and colour-split along the curved edge, with a specular rim. */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-internal fun Modifier.appGlassEffect(
+fun Modifier.appGlassEffect(
     state: HazeState,
     shape: Shape,
     /** Bare glass: no backing and the clearest blur, so only the bending rim and the specular show. */
@@ -36,14 +35,16 @@ internal fun Modifier.appGlassEffect(
      * sample the card.
      */
     backdrop: Boolean = false,
+    /** The user's Ultra-glass and clarity settings, passed in so this stays free of the app. */
+    ultraGlass: Boolean = false,
+    glassClarity: Float = 0.8f,
 ): Modifier {
     if (shape !is RoundedCornerShape) return this.appHazeEffect(state)
     // A theme-matched backing so a floating element is never a black hole over an empty backdrop. The clarity setting
     // drives its opacity and blur: frosted is thick and soft, clear is thin with refraction showing.
-    val appearance = LocalAppearance.current
     // Ultra glass: no backing (pure refraction) and the clearest blur.
-    val ultra = appearance.ultraGlass
-    val clarity = if (ultra || clear) 1f else appearance.glassClarity
+    val ultra = ultraGlass
+    val clarity = if (ultra || clear) 1f else glassClarity
     // `surface` matches the base tone, so the backing only lifts or matches, never darkens; ~0 alpha at high clarity.
     val backing = MaterialTheme.colorScheme.surface.copy(alpha = com.bloo.uicommon.BlooGlass.Refraction.BackingMax * (1f - clarity))
     val blur = (com.bloo.uicommon.BlooGlass.Refraction.BlurFrosty - (com.bloo.uicommon.BlooGlass.Refraction.BlurFrosty - com.bloo.uicommon.BlooGlass.Refraction.BlurClear) * clarity).dp
