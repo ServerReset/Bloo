@@ -13,6 +13,7 @@ import com.bloo.bluelink.data.SettingsPseudoVehicle
 
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsSegmented
 
 import com.bloo.uicommon.PebbleShell
 
@@ -130,7 +131,7 @@ internal fun <T : Enum<T>> EnumSegmented(
 ) {
     // An icon per option (Gas/Hybrid/PHEV/EV) instead of text-only segments -- a quick visual
     // "shape" for each choice, not just a label to read.
-    MorphSegmented(
+    DsSegmented(
         options = entries.map { SegmentOption(it.name, label(it), icon(it)) },
         selectedKey = selected.name,
         onSelect = { key -> entries.firstOrNull { it.name == key }?.let(onSelect) },
