@@ -124,6 +124,10 @@ The `.bench` (release-like, R8) build on the same phone: scrolling 1485 frames, 
 pebbles 267 frames, 0 janky (0.00%), p50 6 ms, p90 8 ms, p99 11 ms, 0 missed vsyncs;
 pager swipes between cars 1315 frames, 0 janky (0.00%), p50 7 ms, p90 8 ms, 0 missed vsyncs.
 
+A later `.bench` scroll capture (after the modular sweeps): 758 frames, 0 janky (0.00%) on
+both the modern and the legacy metric, p50 6 ms, p90 9 ms, p99 9 ms, 0 missed vsyncs -- the
+cleanest capture so far, confirming the refactors introduced no render regression.
+
 Expanding pebble headers on the shipping build: 278 frames, 0 janky (0.00%), p50 6 ms,
 p90 7 ms, p99 8 ms, 0 missed vsyncs (an earlier capture of the same path read 109 frames,
 0.92% missed, p50 11 ms).
