@@ -4,6 +4,8 @@
  */
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.SearchUsage
+
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
