@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SettingsCardShell
+
 import com.bloo.bluelink.data.SETTINGS_CARD_VIN
 import com.bloo.bluelink.data.SettingsPseudoVehicle
 
@@ -312,35 +314,15 @@ internal fun SettingsCard(
     val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()
     val collapseKey = "$SETTINGS_CARD_VIN:$title"
     val collapsed by remember(collapseKey) { androidx.compose.runtime.derivedStateOf { collapseKey in collapsedSet.value } }
-    val inline = inlineSetting != null
-    val expanded = !inline && !collapsed
-    // heading() sits on the outer wrapper because PebbleShell exposes no hook into its title
-    // Modifier; its header row is already one merged TalkBack stop.
-    Box(Modifier.entrance("settings:$title").settingsCardSlot()) {
-        PebbleShell(
-            expanded = expanded,
-            onToggle = { if (!inline) vm.togglePebble(SettingsPseudoVehicle, title) },
-            icon = icon ?: AppIcons.Settings,
-            title = title,
-            canToggle = !inline,
-            titleTrailing = inlineSetting ?: status?.takeIf { it.isNotBlank() }?.let {
-                {
-                    DsText(
-                        it,
-                        role = DsTextRole.Secondary,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            },
-            // Hard right like every other settings control (titleTrailingAtEnd).
-            titleTrailingAtEnd = true,
-            // Settings cards space their own rows with Spacers, so the shell must not add its default row gap too.
-            contentGap = 0.dp,
-            content = { content() },
-        )
-    }
+    SettingsCardShell(
+        title = title,
+        icon = icon,
+        collapsed = collapsed,
+        onToggle = { vm.togglePebble(SettingsPseudoVehicle, title) },
+        inlineSetting = inlineSetting,
+        status = status,
+        content = content,
+    )
 }
 
 @Composable
