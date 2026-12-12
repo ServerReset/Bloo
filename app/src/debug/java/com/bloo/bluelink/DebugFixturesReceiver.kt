@@ -97,6 +97,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
             }
+            // The per-item reveal cascade, on or off, for A/B captures.
+            "nocascade", "cascade" -> {
+                com.bloo.uicommon.PerfOverrides.noCascade = cmd == "nocascade"
+                AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                return
+            }
             // The frame governor's verdict, forced: what a phone that cannot keep 60 Hz shows (see AdaptiveFrameRate).
             "struggle", "nostruggle" -> {
                 com.bloo.bluelink.data.DeviceStatus.setStruggling(cmd == "struggle")

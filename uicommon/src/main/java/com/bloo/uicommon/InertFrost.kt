@@ -45,6 +45,9 @@ object PerfOverrides {
     /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
     var noRims by androidx.compose.runtime.mutableStateOf(false)
 
+    /** Test switch: the per-item reveal cascade, off (it gives every element its own layer). */
+    var noCascade by androidx.compose.runtime.mutableStateOf(false)
+
     /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
     var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
 

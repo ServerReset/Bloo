@@ -43,6 +43,8 @@ fun newCascade(progress: () -> Float, closing: () -> Boolean): Cascade = Cascade
 @Composable
 fun Modifier.cascadeItem(): Modifier {
     val cascade = LocalCascade.current ?: return this
+    // Test switch, to measure what the per-item layers cost (see PerfOverrides.noCascade).
+    if (PerfOverrides.noCascade) return this
     val index = remember(cascade) { cascade.claim() }
     return graphicsLayer { applyCascade(cascade, index) }
 }
