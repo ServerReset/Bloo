@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.KiaOtpUi
+import com.bloo.bluelink.data.CanadaOtpUi
+
 import com.bloo.uicommon.DsText
 
 

@@ -60,23 +60,6 @@ import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.wear.PhoneWatchSyncService
 import kotlinx.coroutines.sync.Mutex
 
-/**
- * A pending Kia one-time-code challenge shown over the login form. [sentTo] is the destination the
- * code went to ("EMAIL"/"SMS"), null while still choosing.
- */
-data class KiaOtpUi(
-    val challenge: KiaAuth.OtpRequired,
-    val sentTo: String? = null,
-)
-
-/**
- * A pending Canada one-time-code challenge. Canada is email-only, so the code is already sent when this appears (see
- * [AppViewModel.loginCanada]).
- */
-data class CanadaOtpUi(
-    val challenge: CanadaAuth.OtpRequired,
-    val brand: Brand,
-)
 
 /** A transient line for the toast layer, with how it should read. */
 data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
