@@ -42,6 +42,7 @@ import com.bloo.uicommon.ButtonLabelStyle
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.SegmentOption
+import com.bloo.uicommon.ChoicePicker
 import com.bloo.bluelink.ui.MorphSegmented
 import com.bloo.uicommon.TitleRow
 import com.bloo.uicommon.ToggleRow
@@ -74,15 +75,6 @@ import com.bloo.uicommon.SheetNote
 // --- Buttons ----------------------------------------------------------------
 
 // --- Rows -------------------------------------------------------------------
-
-/** The standard segmented control. */
-@Composable
-fun DsSegmented(
-    options: List<SegmentOption>,
-    selectedKey: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) = MorphSegmented(options, selectedKey, onSelect, modifier)
 
 /** The serif Bloo wordmark. */
 @Composable

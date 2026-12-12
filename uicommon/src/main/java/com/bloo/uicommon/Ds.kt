@@ -214,3 +214,12 @@ fun DsCard(
     inlineSetting: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) = SettingsCardShell(title, icon, collapsed, onToggle, inlineSetting, status, content)
+
+/** The standard segmented control. */
+@Composable
+fun DsSegmented(
+    options: List<SegmentOption>,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) = ChoicePicker(options, selectedKey, onSelect, modifier)
