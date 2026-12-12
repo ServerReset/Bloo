@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsButton
@@ -114,14 +117,14 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
             )
 
             if (!configured) {
-                BodySmallText("One file in your Google Drive, shared by every device.")
+                DsCaption("One file in your Google Drive, shared by every device.")
                 DsButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 WatchSetupEntry()
             } else {
                 DsButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 state.syncError?.let { SyncErrorBanner(it) }
                 SyncDevicesSection(state = state, vm = vm)
-                SettingsGroup("Drive file") {
+                DsGroup("Drive file") {
                     SettingsSegmentedRow(
                         label = "Sync over",
                         options = segmentsOf("wifi" to "Wi-Fi only", "any" to "Any network"),
@@ -162,7 +165,7 @@ private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
     var open by rememberSaveable { mutableStateOf(false) }
     DsButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
     ExpandVisibility(open, from = Alignment.Bottom) {
-        SettingsGroup("Diagnostics") {
+        DsGroup("Diagnostics") {
             val lastSync = relativeLabel(state.lastSyncMs)
             StatusRow("Last synced", lastSync.ifBlank { "Never" })
             // Two phones truly on the SAME Drive file show the same code. If they differ they
@@ -186,7 +189,7 @@ private fun ManualBackup(vm: AppViewModel, context: Context) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { vm.importSettings(context, it) }
     }
-    SettingsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
+    DsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
         ActionButtons(buildList {
             add(UiAction("Export", onClick = { vm.exportSettings(context) }))
             add(UiAction("Restore", emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))

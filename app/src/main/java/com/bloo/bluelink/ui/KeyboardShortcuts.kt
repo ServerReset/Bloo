@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.BodyMediumText
 
@@ -141,7 +143,7 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
                 ShortcutHelp.forEach { (keys, what) ->
                     Column(Modifier.semantics(mergeDescendants = true) {}) {
                         BodyMediumText(what)
-                        Row { BodySmallText(keys, color = MaterialTheme.colorScheme.primary) }
+                        Row { DsCaption(keys, color = MaterialTheme.colorScheme.primary) }
                     }
                 }
             }

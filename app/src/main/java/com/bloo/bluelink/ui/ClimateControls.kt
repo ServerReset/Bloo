@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -311,7 +313,7 @@ internal fun ClimateStepper(
             fontWeight = if (big) FontWeight.Black else FontWeight.ExtraBold,
             color = tint,
         )
-        BodySmallText(caption, color = mutedContentColor())
+        DsCaption(caption, color = mutedContentColor())
         Spacer(Modifier.height(GapRow))
         BlooSlider(
             value = current.toFloat(),

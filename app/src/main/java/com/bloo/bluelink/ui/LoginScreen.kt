@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.DsSegmented
 
 import com.bloo.uicommon.DsText
@@ -297,7 +299,7 @@ internal fun LoginScreen(
                                 )
                             }
                             AnimatedVisibility(visible = savedNote != null) {
-                                BodySmallText(savedNote.orEmpty())
+                                DsCaption(savedNote.orEmpty())
                             }
 
                             BlooTextField(
@@ -346,7 +348,7 @@ internal fun LoginScreen(
                                         onDone = { submit() },
                                     )
                                     if (!brand.pinRequiredToSignIn) {
-                                        BodySmallText("Only needed for remote commands. Leave blank if unsure.")
+                                        DsCaption("Only needed for remote commands. Leave blank if unsure.")
                                     }
                                 }
                             }

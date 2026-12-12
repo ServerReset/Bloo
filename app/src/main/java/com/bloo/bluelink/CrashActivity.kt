@@ -1,5 +1,7 @@
 package com.bloo.bluelink
 
+import com.bloo.uicommon.DsGroup
+
 import com.bloo.uicommon.DsButton
 
 
@@ -142,7 +144,7 @@ class CrashActivity : ComponentActivity() {
         // A Play-installed copy, or a build with no installer, is never offered a GitHub download
         // (same rule as SettingsHeader's card; see UpdateRuntime).
         if (!UpdateRuntime.usesGitHub(context)) {
-            SettingsGroup("Update") {
+            DsGroup("Update") {
                 MutedText("Google Play keeps this copy up to date.")
                 PlayStoreLinks()
             }
@@ -159,7 +161,7 @@ class CrashActivity : ComponentActivity() {
         var apkReady by remember { mutableStateOf(false) }
         var statusMessage by remember { mutableStateOf<String?>(null) }
 
-        SettingsGroup("Update") {
+        DsGroup("Update") {
             MutedText("Grab a fresh build without leaving this screen.")
 
             DsButton(
@@ -259,7 +261,7 @@ class CrashActivity : ComponentActivity() {
     private fun CrashLog(report: String) {
         val clipboard = LocalClipboard.current
         val clipboardScope = rememberCoroutineScope()
-        SettingsGroup("Crash report") {
+        DsGroup("Crash report") {
             MutedText("Copy this and send it back.")
             DsButton(
                 "Copy",

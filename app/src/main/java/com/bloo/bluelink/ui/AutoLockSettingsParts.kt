@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.ListButton
 
 import com.bloo.uicommon.DsText
@@ -66,14 +69,14 @@ internal fun AutoLockSetup(
     onHideWatcher: () -> Unit,
 ) {
     val permissionsOk = bluetoothOk && notificationsOk
-    SettingsGroup("AutoLock", description = "Locks $carName when you walk away.") {
-        BodySmallText(
+    DsGroup("AutoLock", description = "Locks $carName when you walk away.") {
+        DsCaption(
             "Finish these four steps to turn it on.",
         )
         SectionDivider()
 
         StepRow("1. Bluetooth permission", if (bluetoothOk) "Granted" else "Not granted")
-        BodySmallText("Lets Bloo see the car disconnect.")
+        DsCaption("Lets Bloo see the car disconnect.")
         MorphTextButton(
             if (bluetoothOk) "Granted" else "Allow Bluetooth",
             enabled = !bluetoothOk,
@@ -81,7 +84,7 @@ internal fun AutoLockSetup(
         )
 
         StepRow("2. Notifications", if (notificationsOk) "Allowed" else "Not allowed")
-        BodySmallText("Shows progress. Optional.")
+        DsCaption("Shows progress. Optional.")
         MorphTextButton(
             if (notificationsOk) "Allowed" else "Allow notifications",
             enabled = !notificationsOk,
@@ -89,11 +92,11 @@ internal fun AutoLockSetup(
         )
 
         StepRow("3. Background activity", if (backgroundOk) "Unrestricted" else "Restricted")
-        BodySmallText("Stops Android pausing AutoLock.")
+        DsCaption("Stops Android pausing AutoLock.")
         MorphTextButton("Allow background activity", enabled = !backgroundOk, onClick = onAllowBackground)
 
         StepRow("4. Car Bluetooth device", deviceName ?: "Not set")
-        BodySmallText("Pick the car's head unit, not your phone.")
+        DsCaption("Pick the car's head unit, not your phone.")
         MorphTextButton(
             if (deviceName == null) "Choose device" else "Change device",
             enabled = permissionsOk && backgroundOk,
@@ -104,7 +107,7 @@ internal fun AutoLockSetup(
 
         // Optional and last: the watcher notification is the only sign AutoLock runs, so hiding it is the user's call.
         StepRow("Watcher notification", if (watcherHidden) "Hidden" else "Showing")
-        BodySmallText("A quiet notification while AutoLock runs.")
+        DsCaption("A quiet notification while AutoLock runs.")
         MorphTextButton(
             "Hide watcher notification",
             enabled = !watcherHidden,
@@ -192,11 +195,11 @@ internal fun AutoLockBesideCarRow(carName: String) {
     SectionDivider()
     if (!declared) {
         StatusRow("Stay unlocked while you're beside it", "Coming soon")
-        BodySmallText("Will hold the lock while you're still next to $carName. Not in this version yet.")
+        DsCaption("Will hold the lock while you're still next to $carName. Not in this version yet.")
         return
     }
     StatusRow("Stay unlocked while you're beside it", if (fineOk && backgroundOk) "On" else "Off")
-    BodySmallText(
+    DsCaption(
         if (fineOk && backgroundOk) {
             "If you're still next to $carName when the countdown ends, it waits until you step away."
         } else {

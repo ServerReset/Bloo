@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.BodySmallText
 
 import androidx.compose.material.icons.filled.Close
@@ -64,7 +66,7 @@ internal fun CredentialsPrivacyNote(brandLabel: String?, modifier: Modifier = Mo
             color = scheme.onSurface,
             leading = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Button, tint = scheme.primary) },
         )
-        BodySmallText("Your password and service PIN are encrypted on this phone. Only ${brandLabel ?: "your manufacturer"} gets them, to sign in and send commands.")
+        DsCaption("Your password and service PIN are encrypted on this phone. Only ${brandLabel ?: "your manufacturer"} gets them, to sign in and send commands.")
         com.bloo.uicommon.ActionButtons(
             listOf(
                 com.bloo.uicommon.UiAction("Read the privacy policy", AppIcons.Lock) { reading = true },

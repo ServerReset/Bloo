@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.Screen
@@ -296,11 +299,11 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
     // No intro line: the card's own summary already says it.
     // innerGlassPanel(GapSection): the app's one inner-glass panel for groups in a card, so insets match the setup cards.
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        ToggleRow("Live charging updates", notif.charging, description = "Progress and a Stop button while a car charges.") { vm.setNotifyCharging(it) }
-        ToggleRow("Charge complete", notif.chargeComplete) { vm.setNotifyChargeComplete(it) }
-        ToggleRow("Left unlocked", notif.unlocked) { vm.persist { setNotifyUnlocked(it) } }
-        ToggleRow("Door left open", notif.doorOpen) { vm.persist { setNotifyDoor(it) } }
-        ToggleRow("Service due", notif.service) { vm.persist { setNotifyService(it) } }
+        DsToggle("Live charging updates", notif.charging, description = "Progress and a Stop button while a car charges.") { vm.setNotifyCharging(it) }
+        DsToggle("Charge complete", notif.chargeComplete) { vm.setNotifyChargeComplete(it) }
+        DsToggle("Left unlocked", notif.unlocked) { vm.persist { setNotifyUnlocked(it) } }
+        DsToggle("Door left open", notif.doorOpen) { vm.persist { setNotifyDoor(it) } }
+        DsToggle("Service due", notif.service) { vm.persist { setNotifyService(it) } }
     }
 }
 
@@ -311,7 +314,7 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
 @Composable
 internal fun OnboardingWatchPage() {
     var show by remember { mutableStateOf(false) }
-    BodySmallText("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
+    DsCaption("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
     DsButton("Set up my watch", onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
     MutedText("No watch? Swipe on. Set one up later in Settings.")
     if (show) SetupWatchDialog(phoneName = "this phone", onDismiss = { show = false })

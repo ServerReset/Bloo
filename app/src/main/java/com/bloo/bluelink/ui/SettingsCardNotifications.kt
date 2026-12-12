@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsGroup
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -90,7 +92,7 @@ internal fun NotificationsCardContent(
 
     DsCard("Notifications", Icons.Filled.Notifications, vm, status = status) {
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-        SettingsGroup("Charging") {
+        DsGroup("Charging") {
             // First: every other switch here is an alert the user hopes never fires, while this is
             // a live surface they watch on purpose while the car charges.
             DsToggle(
@@ -133,7 +135,7 @@ internal fun NotificationsCardContent(
             }
         }
 
-        SettingsGroup("Car alerts") {
+        DsGroup("Car alerts") {
             DsToggle(
                 "Left unlocked",
                 notif.unlocked,
@@ -213,7 +215,7 @@ internal fun NotificationsCardContent(
         val chipBlocked = notif.charging && Build.VERSION.SDK_INT >= 36 &&
             !LiveCharge.isPromotable(context)
         if (ignored >= 0 && (backgroundBlocked || activityBlocked || alarmsBlocked || chipBlocked)) {
-            SettingsGroup("Needs attention") {
+            DsGroup("Needs attention") {
                 if (backgroundBlocked) {
                     AttentionRow("Alerts may not arrive with the app closed", "Allow background activity") {
                         LiveCharge.requestBackgroundUnrestricted(context)

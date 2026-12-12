@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.GlassSurface
 
 import com.bloo.uicommon.RollingNumber
@@ -220,7 +222,7 @@ internal fun MapBarCard(
                 ) {
                     item.details.forEach { (label, value) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            BodySmallText(label, modifier = Modifier.weight(1f))
+                            DsCaption(label, modifier = Modifier.weight(1f))
                             com.bloo.uicommon.LabelText(value, maxLines = 1)
                         }
                     }

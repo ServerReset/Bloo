@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.ChoicePicker
 
 import com.bloo.uicommon.ListButton
@@ -188,7 +190,7 @@ fun SettingsSegmentedRow(
     onSelect: (String) -> Unit,
 ) {
     Column(modifier.fillMaxWidth()) {
-        BodySmallText(label)
+        DsCaption(label)
         Spacer(Modifier.height(GapRow))
         MorphSegmented(options = options, selectedKey = selectedKey, onSelect = onSelect)
         if (description != null) SettingsCaption(description)

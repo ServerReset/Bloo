@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
@@ -185,10 +187,10 @@ private fun ConfirmChargeDialog(
                 failure != null -> DsNote(failure, isError = true)
                 o == null -> SheetLoading()
                 else -> {
-                    o.productName?.let { BodySmallText(it) }
+                    o.productName?.let { DsCaption(it) }
                     o.priceLines.forEach { DsText(it) }
-                    o.cardLabel?.let { BodySmallText("Charged to $it") }
-                    BodySmallText("This spends money on your Bluelink account. Nothing starts until you tap Start.")
+                    o.cardLabel?.let { DsCaption("Charged to $it") }
+                    DsCaption("This spends money on your Bluelink account. Nothing starts until you tap Start.")
                 }
             }
         },

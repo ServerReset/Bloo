@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.GlassStops
 import com.bloo.uicommon.nearestGlassStop
 
@@ -29,7 +31,7 @@ internal fun GlassClaritySlider(appearance: SettingsStore.Appearance, vm: AppVie
             vm.setUltraGlass(picked.ultra)
         },
     )
-    BodySmallText("Ultra puts glass on every card. Heavy on older phones.")
+    DsCaption("Ultra puts glass on every card. Heavy on older phones.")
 }
 
 

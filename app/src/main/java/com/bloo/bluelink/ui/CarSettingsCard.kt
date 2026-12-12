@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.ChoicePicker
 
 import com.bloo.bluelink.data.VehiclePlatform
@@ -143,7 +145,7 @@ internal fun CarSettingsCard(
             // Always the person's to correct: Hyundai and Genesis US report a generation that can be wrong or missing, and Kia, Europe
             // and Canada report none (an older car, a 2023 EV6 say, has the earlier Gen5W unit).
             DsText("Head unit")
-            BodySmallText(
+            DsCaption(
                 if (v.platformOverridable) "Read from your car's account. Change it if that's wrong."
                 else "Your car's account doesn't report it. Pick yours.",
             )
@@ -155,7 +157,7 @@ internal fun CarSettingsCard(
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
             if (v.brand.capabilities.surroundView) {
                 DsText("Surround view")
-                BodySmallText("Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.")
+                DsCaption("Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.")
                 // Only when it matters: a quiet panel, not a paragraph every car carries.
                 if (state.isGen5WEffective(v, headUnitsNow)) {
                     Notice("Needs a ccNC head unit. This car is Gen5W, so it stays hidden.", PanelTone.Subtle)

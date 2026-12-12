@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsGroup
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -62,7 +64,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
     val devices by vm.syncDevices.collectAsStateWithLifecycle()
     if (devices.isEmpty()) return
-    SettingsGroup("Synced devices") { SyncDevicesContent(state, vm) }
+    DsGroup("Synced devices") { SyncDevicesContent(state, vm) }
 }
 
 /**

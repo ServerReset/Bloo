@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.SectionDivider
@@ -68,5 +70,5 @@ internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppView
             )
         }
     }
-    ToggleRow("Heated steering wheel", sc.steeringWheel) { vm.setSeatFlag(vehicle, "sw", it) }
+    DsToggle("Heated steering wheel", sc.steeringWheel) { vm.setSeatFlag(vehicle, "sw", it) }
 }

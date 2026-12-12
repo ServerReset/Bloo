@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 
@@ -171,7 +173,7 @@ private fun CarPictureGrid(
     onPick: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        BodySmallText("Choose your model, then your paint colour.")
+        DsCaption("Choose your model, then your paint colour.")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             groups.forEach { g ->
                 DsButton(g, onClick = { onGroup(g) }, tone = if (g == group) DsButtonTone.Confirm else DsButtonTone.Tonal)
@@ -190,7 +192,7 @@ private fun CarPictureGrid(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     AsyncImage(model = p.url, contentDescription = "${p.group} in ${p.colour}", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(70.dp))
-                    BodySmallText(p.colour + if (p.url == current) " ✓" else "")
+                    DsCaption(p.colour + if (p.url == current) " ✓" else "")
                 }
             }
         }

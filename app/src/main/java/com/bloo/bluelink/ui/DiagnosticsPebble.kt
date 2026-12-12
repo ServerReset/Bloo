@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.bluelink.data.batteryOf
 import com.bloo.bluelink.data.fuelOf
 
@@ -139,7 +141,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
         ) else null,
     ) {
         // See diagSummary above.
-        if (rows.isEmpty()) BodySmallText("No diagnostics yet.")
+        if (rows.isEmpty()) DsCaption("No diagnostics yet.")
         // The problems, named, first; then the readings people check most, large; then everything, grouped.
         val problems = remember(status) {
             listOfNotNull(

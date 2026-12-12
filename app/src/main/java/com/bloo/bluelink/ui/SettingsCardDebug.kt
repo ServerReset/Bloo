@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsToggle
+
 import com.bloo.bluelink.design.DsCard
 
 import com.bloo.uicommon.DsText
@@ -127,7 +130,7 @@ internal fun DebugCardContent(
     }
     DsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
+            DsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
                 EnumSegmented(
                     entries = LogLevel.entries,
                     selected = level,
@@ -135,7 +138,7 @@ internal fun DebugCardContent(
                     onSelect = { choice -> vm.setLogLevel(choice); level = choice },
                 )
             }
-            SettingsGroup("Send a report") {
+            DsGroup("Send a report") {
                 DsCaption(
                     if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
                     else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
@@ -172,7 +175,7 @@ internal fun DebugCardContent(
                     MorphTextButton("Include private details…", onClick = { privateStep = 1 }, emphasis = ButtonEmphasis.Deny)
                 }
             }
-            SettingsGroup("How to send a log on GitHub") {
+            DsGroup("How to send a log on GitHub") {
                 LogGuideStep(1, "Turn logging on above: Simple for a problem, Advanced for slowness.")
                 LogGuideStep(2, "Make it happen again. For slowness, use the app for a minute or run the benchmark under More tools.")
                 LogGuideStep(3, "Tap Open issue with log: it opens filled in with your build, phone and the newest log lines, private details removed. The whole report is copied too, to paste if needed.")
@@ -197,7 +200,7 @@ internal fun DebugCardContent(
             MorphTextButton(if (toolsOpen) "Hide tools" else "More tools", onClick = { toolsOpen = !toolsOpen })
             ExpandVisibility(toolsOpen) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                    SettingsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
+                    DsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
                         ActionButtons(buildList {
                             add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
@@ -209,7 +212,7 @@ internal fun DebugCardContent(
                             add(UiAction("Reset timings", onClick = { PerfMonitor.reset() }))
                         })
                         var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
-                        ToggleRow(
+                        DsToggle(
                             "Pause glass blur during swipes",
                             checked = pause,
                             description = "A trial: glass drops its blur while you swipe between cars. Off again on restart.",
@@ -221,14 +224,14 @@ internal fun DebugCardContent(
                             },
                         )
                     }
-                    SettingsGroup("This device") {
+                    DsGroup("This device") {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
                             clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text)) }
                         })
                         StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
                         MorphTextButton("Check again", onClick = { vm.reprobeAi() })
                     }
-                    SettingsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
+                    DsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
                         if (logs.isEmpty()) {
                             DsCaption("No activity yet.")
                         } else {

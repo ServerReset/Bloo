@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.SectionDivider
 
 import com.bloo.uicommon.SettingsGroup
@@ -136,7 +140,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
         // with no switch to turn it off (#19). Off and never set up, it says so, rather than leaving the question open.
         SettingsGroup {
             if (current.enabled) {
-                ToggleRow(
+                DsToggle(
                     "AutoLock for ${v.name}",
                     true,
                     description = "On, but not fully set up. Turn it off and it never locks ${v.name} by itself.",
@@ -144,7 +148,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
                 )
             } else {
                 StatusRow("AutoLock for ${v.name}", "Off")
-                BodySmallText("Off until you set it up below.")
+                DsCaption("Off until you set it up below.")
             }
         }
         AutoLockSetup(
@@ -200,11 +204,11 @@ private fun AutoLockSettings(
     var grace by remember(current.graceSeconds) { mutableFloatStateOf(current.graceSeconds.toFloat()) }
     val notificationsOk = context.hasPermission(Manifest.permission.POST_NOTIFICATIONS, Build.VERSION_CODES.TIRAMISU)
 
-    SettingsGroup("AutoLock") {
-        BodySmallText(
+    DsGroup("AutoLock") {
+        DsCaption(
             "Locks ${v.name} when you walk away, using the car's Bluetooth to tell you've left.",
         )
-        ToggleRow(
+        DsToggle(
             "Enabled",
             current.enabled,
             description = if (current.enabled) {
@@ -226,7 +230,7 @@ private fun AutoLockSettings(
             // Reliability prompts in order of importance: Doze suspends the disconnect reaction, and a missing notification
             // permission makes every step silent.
             if (!backgroundOk) {
-                BodySmallText(
+                DsCaption(
                     "Needed so it can lock after you walk away.",
                 )
                 MorphTextButton(
@@ -234,13 +238,13 @@ private fun AutoLockSettings(
                     onClick = { LiveCharge.requestBackgroundUnrestricted(context) },
                 )
             } else if (!notificationsOk) {
-                BodySmallText(
+                DsCaption(
                     "Without it, locking happens silently.",
                 )
             }
 
             // Spelled out because the grace period is additional to Android's own walk-away confirmation (usually 10-20 s).
-            BodySmallText(
+            DsCaption(
                 "Android confirms you've left first: usually 10 to 15 seconds.",
             )
             BlooSlider(
@@ -254,7 +258,7 @@ private fun AutoLockSettings(
                 onValueSettled = { update(current.copy(graceSeconds = it.roundToInt())) },
             )
             val graceNow = grace.roundToInt()
-            BodySmallText(
+            DsCaption(
                 if (graceNow == 0) {
                     "Locks right after that."
                 } else {
@@ -262,14 +266,14 @@ private fun AutoLockSettings(
                 },
             )
             if (gen5w) {
-                BodySmallText(
+                DsCaption(
                     "Gen 5W head units are slow to lock, so most of the delay is theirs. Lower the grace period to lock sooner.",
                 )
             }
 
             AutoLockBesideCarRow(v.name)
 
-            ToggleRow(
+            DsToggle(
                 "Wait for a walk",
                 current.requireWalk,
                 description = if (current.requireWalk) {
@@ -279,7 +283,7 @@ private fun AutoLockSettings(
                 },
             ) { update(current.copy(requireWalk = it)) }
 
-            ToggleRow(
+            DsToggle(
                 "Dry run (testing mode)",
                 current.dryRun,
                 description = if (current.dryRun) {
@@ -306,7 +310,7 @@ private fun AutoLockSettings(
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 // The detection says what happened; this says why (a skip and a failure otherwise look like nothing).
-                s.lastOutcome?.let { BodySmallText(it) }
+                s.lastOutcome?.let { DsCaption(it) }
             }
         }
     }

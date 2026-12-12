@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.UpdateInfo
@@ -210,9 +213,9 @@ private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
     AnimatedContent(targetState = state.shizukuAvailable, transitionSpec = { expandContentTransform() }, label = "shizukuSetting") { available ->
         Column {
             if (available) {
-                ToggleRow("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
+                DsToggle("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
             } else {
-                BodySmallText("Skips Android's installer. No root.")
+                DsCaption("Skips Android's installer. No root.")
                 DsButton(
                     "Get Shizuku",
                     onClick = { openUrl(context, "https://shizuku.rikka.app/") },

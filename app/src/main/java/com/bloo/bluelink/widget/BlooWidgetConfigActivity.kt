@@ -1,5 +1,8 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsToggle
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -255,7 +258,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             when {
                 loaded.sealed -> NoteGroup("Sign in to see your car.")
                 loaded.cars.isEmpty() -> NoteGroup("No cars yet. Add one in Bloo.")
-                else -> SettingsGroup("Car") {
+                else -> DsGroup("Car") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
                         items(loaded.cars, key = { it.vin }) { c ->
                             CarCard(c, loaded.photos[c.vin], selected = c.vin == car?.vin) { choice = choice.copy(vin = c.vin) }
@@ -265,7 +268,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             }
 
             if (loaded.strip) {
-                SettingsGroup("Shape") {
+                DsGroup("Shape") {
                     SettingsSegmentedRow(
                         label = "Corners",
                         options = StripShape.entries.map { SegmentOption(it.name, it.label) },
@@ -274,15 +277,15 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 }
             }
 
-            SettingsGroup("Background") {
-                ToggleRow(
+            DsGroup("Background") {
+                DsToggle(
                     "Car photo",
                     choice.photo,
                     description = if (photoUrl == null && car != null) "Add a photo of ${car.name} in Bloo to use it here" else "Your car's photo, softly blurred behind the widget",
                 ) { choice = choice.copy(photo = it) }
             }
 
-            SettingsGroup("Controls") {
+            DsGroup("Controls") {
                 if (loaded.strip) {
                     SettingsCaption("Tap to add or remove. Unlock asks twice.", bottomGap = 0.dp)
                     ActionButtons(StripControl.entries.map { c ->

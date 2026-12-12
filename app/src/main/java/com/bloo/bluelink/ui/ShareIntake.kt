@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.ListButton
 
 import com.bloo.bluelink.data.UiState
@@ -156,7 +158,7 @@ private fun SharedCarChooser(vehicles: List<Vehicle>, onPick: (Vehicle) -> Unit,
         icon = AppIcons.DirectionsCar,
         title = "Use this photo for",
         text = {
-            BodySmallText("Pick the car for this photo.")
+            DsCaption("Pick the car for this photo.")
             vehicles.forEach { v ->
                 ListButton(
                     title = v.name.ifBlank { v.model },

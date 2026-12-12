@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
@@ -83,11 +85,11 @@ internal fun PaletteEditorDialog(
                 ColorPickerSection("Primary colour", primaryColor) { primaryColor = it }
                 // Optional accents use ToggleRow (not a hand-rolled label + Switch): the same layout, plus the morph track,
                 // haptics and single-focus-stop TalkBack semantics every other boolean setting has.
-                ToggleRow("Custom secondary", useSecondary) { useSecondary = it }
+                DsToggle("Custom secondary", useSecondary) { useSecondary = it }
                 ExpandVisibility(useSecondary) {
                     ColorPickerSection("Secondary colour", secondaryColor) { secondaryColor = it }
                 }
-                ToggleRow("Custom tertiary", useTertiary) { useTertiary = it }
+                DsToggle("Custom tertiary", useTertiary) { useTertiary = it }
                 ExpandVisibility(useTertiary) {
                     ColorPickerSection("Tertiary colour", tertiaryColor) { tertiaryColor = it }
                 }

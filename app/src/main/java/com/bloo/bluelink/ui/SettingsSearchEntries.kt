@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+
 import com.bloo.bluelink.data.Powertrain
 
 import com.bloo.bluelink.data.UiState
@@ -76,7 +78,7 @@ internal fun buildSettingsSearchEntries(
         // Additional mode filter for ToggleSettings
         if (!isSettingAvailableInMode(spec.title, settingsMode)) return@forEach
         add(spec.title, "${spec.keywords} ${spec.phrases}") {
-            ToggleRow(spec.rowLabel, spec.checked(appearance, notif, state)) { spec.onToggle(vm, it) }
+            DsToggle(spec.rowLabel, spec.checked(appearance, notif, state)) { spec.onToggle(vm, it) }
         }
     }
     // Security's own biometric and lock controls; those are exactly the words someone would type.
@@ -142,7 +144,7 @@ internal fun buildSettingsSearchEntries(
             if (!spec.visible(v, state)) return@forEach
             add(spec.title(v), spec.keywords(v)) {
                 val seatsNow by vm.seatConfigs.collectAsStateWithLifecycle()
-                ToggleRow(spec.label, spec.checked(v, state, seatsNow)) { spec.onToggle(vm, v, it) }
+                DsToggle(spec.label, spec.checked(v, state, seatsNow)) { spec.onToggle(vm, v, it) }
             }
         }
         // AutoLock's own toggles, one entry each. Not via VehicleToggleSpec: AutoLockConfig lives in SettingsStore's
@@ -160,7 +162,7 @@ internal fun buildSettingsSearchEntries(
             val action = Shortcuts.actionLabel(cmd)
             add("Shortcut: $action · ${v.name}", "app shortcut launcher icon long press quick action $action ${v.name}") {
                 val sc by vm.shortcutSet.collectAsStateWithLifecycle()
-                ToggleRow(action, sc.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
+                DsToggle(action, sc.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
             }
         }
         add("AutoLock dry run · ${v.name}", "autolock dry run test simulate safety ${v.name}") {

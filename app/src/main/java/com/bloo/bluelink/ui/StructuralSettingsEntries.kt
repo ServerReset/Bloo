@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
 import com.bloo.uicommon.ChoicePicker
 
 import com.bloo.uicommon.Pebble
@@ -124,7 +126,7 @@ private fun CarOrderControl(state: UiState, vm: AppViewModel) {
 private fun CustomPaletteControl(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         if (appearance.customPalettes.isEmpty()) {
-            BodySmallText("No custom palettes yet.")
+            DsCaption("No custom palettes yet.")
         } else {
             ChoicePicker(
                 options = listOf(SegmentOption("", "Built-in palette", null)) + appearance.customPalettes.map { SegmentOption(it.id, it.name, null) },
