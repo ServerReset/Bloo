@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ListButton
+
 import com.bloo.uicommon.SettingsCardShell
 
 import com.bloo.bluelink.data.SETTINGS_CARD_VIN
@@ -351,49 +353,3 @@ internal fun SecretRow(label: String, value: String) {
 }
 
 
-/**
- * The app's ONE full-width list button: a title, an optional caption under it and an optional leading icon,
- * on the standard [MorphButton]. A selectable option (with [showCheck]) fills and shows a check when chosen;
- * an emphasised choice (a dialog's recommended action) fills. Every "pick one of these" list in the app is
- * this, so they share padding, type and motion.
- */
-@Composable
-internal fun ListButton(
-    title: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    icon: ImageVector? = null,
-    active: Boolean = false,
-    showCheck: Boolean = false,
-) {
-    val source = remember { MutableInteractionSource() }
-    MorphButton(
-        onClick = onClick,
-        active = active,
-        interactionSource = source,
-        // Idle colours stay at MorphButton's defaults; only the active state gets an explicit colour.
-        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        contentPadding = PaddingValues(horizontal = ChipPaddingH, vertical = GapGroup),
-        minHeight = ButtonTargetHeight,
-        modifier = modifier.fillMaxWidth(),
-        expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
-    ) {
-        if (icon != null) {
-            ButtonIcon(icon)
-            Spacer(Modifier.width(ButtonIconGap))
-        }
-        // The shared name-and-detail column (:uicommon), in the button's own label style.
-        TitleSubtitle(title, subtitle, Modifier.weight(1f), titleStyle = ButtonLabelStyle, titleWeight = FontWeight.SemiBold)
-        if (showCheck) {
-            AnimatedVisibility(
-                visible = active,
-                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
-                exit = scaleOut() + fadeOut(),
-            ) {
-                ButtonIcon(AppIcons.Check)
-            }
-        }
-    }
-}
