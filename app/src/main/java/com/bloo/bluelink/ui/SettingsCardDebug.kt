@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.design.DsCard
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsCaption
@@ -123,7 +125,7 @@ internal fun DebugCardContent(
         keepPrivateNext = false
         scope.launch { deliver(LogReport.build(context, keepPrivate = keep)) }
     }
-    SettingsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
+    DsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             SettingsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
                 EnumSegmented(
@@ -287,7 +289,7 @@ private fun LogGuideStep(n: Int, text: String) {
 /** "Credits" card content -- see the call site in [SettingsScreen] for context. */
 @Composable
 internal fun CreditsCardContent(vm: AppViewModel) {
-                SettingsCard("Credits", AppIcons.Info, vm) {
+                DsCard("Credits", AppIcons.Info, vm) {
                     Column {
                         val credits = remember {
                             listOf(
