@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ChoicePicker
+
 import com.bloo.uicommon.ListButton
 
 import com.bloo.uicommon.SettingsCardShell
@@ -111,91 +113,6 @@ fun MorphSegmented(
     containerColor: Color? = null,
     trackHeight: Dp? = null,
 ) = ChoicePicker(options, selectedKey, onSelect, modifier, containerColor, trackHeight)
-
-/**
- * The app's ONE "pick one of these": a segmented slider while every option fits across it in full, and a vertical list (each option a
- * full-width row with a check) once they would not: too many options, labels too long for the width, or large text. Decided from the
- * labels as they will be drawn and the room there is, so the same picker is a slider on a tablet and a list on a narrow phone, and
- * never squeezes a label to a sliver.
- */
-@Composable
-fun ChoicePicker(
-    options: List<SegmentOption>,
-    selectedKey: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    containerColor: Color? = null,
-    trackHeight: Dp? = null,
-) {
-    // The room is read from the picker's own laid-out width, starting from the window's width less a card's insets, so the first frame
-    // is nearly always right; BoxWithConstraints composed every picker's contents in a second, separate pass.
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val windowWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
-    var measuredRoom by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val room = if (measuredRoom > 0) measuredRoom else (windowWidth - with(density) { PickerGuessInset.roundToPx() }).coerceAtLeast(1)
-    androidx.compose.foundation.layout.Box(modifier.fillMaxWidth().onSizeChanged { if (it.width > 0) measuredRoom = it.width }) {
-        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-        val style = ButtonLabelStyle
-        val fits = remember(options, room, style, density) {
-            if (options.size > PICKER_MAX_SEGMENTS) return@remember false
-            with(density) {
-                // Each segment needs its label (semi-bold, as when chosen), its icon, and the margin either side; the track adds its
-                // padding and the gaps between segments. Kept a little short of the room, so a fit is a comfortable one.
-                val chosenStyle = style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                var each = 0
-                for (o in options) {
-                    val label: Int = measurer.measure(o.label, chosenStyle).size.width
-                    val icon: Int = if (o.icon != null) (16.dp + 6.dp).roundToPx() else 0
-                    each += label + icon + 20.dp.roundToPx()
-                }
-                val chrome = 8.dp.roundToPx() + (options.size - 1) * 4.dp.roundToPx()
-                (each + chrome).toFloat() <= room * PICKER_FILL
-            }
-        }
-        if (fits) SegmentedTrack(options, selectedKey, onSelect, containerColor, trackHeight)
-        else {
-            Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
-                options.forEach { o -> ListButton(title = o.label, onClick = { if (o.key != selectedKey) onSelect(o.key) }, icon = o.icon, active = o.key == selectedKey, showCheck = true) }
-            }
-        }
-    }
-}
-
-/** A first guess at the insets around a picker inside a settings card (page gutters, card and group padding), before it is measured. */
-private val PickerGuessInset = 72.dp
-
-/** More options than this never go side by side: past five, even short labels make a slider hard to hit. */
-private const val PICKER_MAX_SEGMENTS = 5
-
-/** How much of the width the labels may take for a slider (the rest is breathing room). */
-private const val PICKER_FILL = 0.92f
-
-/** The slider form of [ChoicePicker]: a tonal track whose chosen segment fills with the accent, with the app's label type and haptics. */
-@Composable
-private fun SegmentedTrack(
-    options: List<SegmentOption>,
-    selectedKey: String,
-    onSelect: (String) -> Unit,
-    containerColor: Color?,
-    trackHeight: Dp?,
-    modifier: Modifier = Modifier,
-) {
-    val haptics = LocalHaptics.current
-    val scheme = MaterialTheme.colorScheme
-    MorphSegmented(
-        options = options,
-        selectedKey = selectedKey,
-        onSelect = onSelect,
-        containerColor = containerColor ?: buttonContainer(),
-        // The one button label style, so a picker matches the buttons beside it.
-        textStyle = ButtonLabelStyle,
-        onTick = { haptics?.tick() },
-        modifier = modifier,
-        trackHeight = trackHeight ?: (if (options.any { it.icon != null }) 48.dp else 44.dp),
-        // Hairline rim like every other interactive surface.
-        borderColor = scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.Hairline),
-    )
-}
 
 /**
  * A [MorphSegmented] over every entry of an enum: the option key is the enum's name, so call sites

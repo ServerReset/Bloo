@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ChoicePicker
+
 import com.bloo.bluelink.data.VehiclePlatform
 import com.bloo.bluelink.data.SurroundViewAccess
 
