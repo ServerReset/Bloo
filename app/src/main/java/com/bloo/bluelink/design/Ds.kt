@@ -133,7 +133,7 @@ internal fun DsPebble(
     title: String,
     icon: ImageVector,
     state: UiState,
-    vm: AppViewModel,
+    onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
     containerColor: Color? = null,
@@ -142,7 +142,7 @@ internal fun DsPebble(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Pebble(
-        v, section, title, icon, state, onToggle = { vm.togglePebble(v, section) }, modifier,
+        v, section, title, icon, state, onToggle, modifier,
         traceExpand = { com.bloo.bluelink.perf.PerfMonitor.scope("pebble-$it", 900) },
         summary = summary,
         containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceVariant,

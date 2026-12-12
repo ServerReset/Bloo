@@ -127,7 +127,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
         }
     }
     DsPebble(
-        v, "diagnostics", "Diagnostics", Icons.Filled.ErrorOutline, state, vm, modifier,
+        v, "diagnostics", "Diagnostics", Icons.Filled.ErrorOutline, state, onToggle = { vm.togglePebble(v, "diagnostics") }, modifier,
         summary = diagSummary,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         headerAction = if (hasWarning) PebbleHeaderAction(

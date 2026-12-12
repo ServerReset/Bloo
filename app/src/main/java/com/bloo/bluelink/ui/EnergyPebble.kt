@@ -94,7 +94,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
     }
 
     DsPebble(
-        v, "charge", "Charge", AppIcons.Bolt, state, vm, modifier,
+        v, "charge", "Charge", AppIcons.Bolt, state, onToggle = { vm.togglePebble(v, "charge") }, modifier,
         summary = summary,
         headerAction = PebbleHeaderAction(
             label = if (charging) "Stop" else "Start",
@@ -162,7 +162,7 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
         range != null -> "${formatDistance(range, metric)}"
         else -> "--"
     }
-    DsPebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, vm, modifier, summary = summary) {
+    DsPebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, onToggle = { vm.togglePebble(v, "fuel") }, modifier, summary = summary) {
         // The two StatusRows carry the detail; no hero repeating the summary.
         PebbleStatusGate(status, refreshing) { status ->
             fuelPct?.let { StatusRow("Fuel level", "$it%") }

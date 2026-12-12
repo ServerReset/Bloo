@@ -208,7 +208,7 @@ internal fun ClimatePebble(
     }
 
     DsPebble(
-        v, "climate", "Climate", Icons.Filled.AcUnit, state, vm, modifier,
+        v, "climate", "Climate", Icons.Filled.AcUnit, state, onToggle = { vm.togglePebble(v, "climate") }, modifier,
         summary = when {
             climateOn && running -> "On · running"
             climateOn -> "On"

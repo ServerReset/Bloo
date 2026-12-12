@@ -47,7 +47,7 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
     val ink = if (dark) Color(com.bloo.bluelink.data.BlooColors.aiInkDark) else Color(com.bloo.bluelink.data.BlooColors.aiInkLight)
     CompositionLocalProvider(LocalContentColor provides ink) {
     DsPebble(
-        v, "ai", "AI summary", AppIcons.AutoAwesome, state, vm, modifier,
+        v, "ai", "AI summary", AppIcons.AutoAwesome, state, onToggle = { vm.togglePebble(v, "ai") }, modifier,
         // What the tile tells you, not what engine it runs on; the engine is named in the body copy.
         summary = when {
             busy -> "Summarizing…"

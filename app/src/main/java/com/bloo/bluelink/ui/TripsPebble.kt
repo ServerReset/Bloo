@@ -78,7 +78,7 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
         trips.isEmpty() -> "No recent trips"
         else -> "${trips.size} recent"
     }
-    DsPebble(v, "trips", "Trips", Icons.Filled.Route, state, vm, modifier, summary = summary) {
+    DsPebble(v, "trips", "Trips", Icons.Filled.Route, state, onToggle = { vm.togglePebble(v, "trips") }, modifier, summary = summary) {
         when {
             trips == null -> DsText(if (loading) "Fetching trip history…" else "No trip data yet.", role = DsTextRole.Caption)
             trips.isEmpty() -> DsText("No recent trips reported by this car.", role = DsTextRole.Caption)
