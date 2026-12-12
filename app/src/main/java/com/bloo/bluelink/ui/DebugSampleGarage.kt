@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.Screen
+
 import android.content.Context
 import com.bloo.bluelink.BuildConfig
 import com.bloo.bluelink.data.AppLog

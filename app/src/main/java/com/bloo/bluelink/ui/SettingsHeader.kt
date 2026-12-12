@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.SETTINGS_CARD_VIN
+import com.bloo.bluelink.data.SettingsPseudoVehicle
+
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 

@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.bluelink.data
 
 import com.bloo.bluelink.data.Vehicle
 
@@ -26,13 +26,13 @@ sealed interface Screen {
  * Reserved pseudo-VIN for Settings cards so they share car pebbles' collapse state. No real VIN
  * collides.
  */
-internal const val SETTINGS_CARD_VIN = "__settings__"
+public const val SETTINGS_CARD_VIN = "__settings__"
 
 /**
  * Placeholder [Vehicle] so [SettingsCard] can reuse [AppViewModel.togglePebble] keyed on `v.vin`.
  * Only `vin` is read; the other fields are empty placeholders and never shown.
  */
-internal val SettingsPseudoVehicle = Vehicle(
+val SettingsPseudoVehicle = Vehicle(
     vin = SETTINGS_CARD_VIN,
     regId = "",
     name = "",
