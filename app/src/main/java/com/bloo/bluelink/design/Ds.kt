@@ -3,6 +3,8 @@ package com.bloo.bluelink.design
 import com.bloo.uicommon.Pebble
 
 import com.bloo.bluelink.data.UiState
+import com.bloo.bluelink.data.SETTINGS_CARD_VIN
+import com.bloo.bluelink.data.SettingsPseudoVehicle
 
 import com.bloo.uicommon.RollingNumber
 import com.bloo.uicommon.Pebble
@@ -18,6 +20,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -103,7 +109,18 @@ fun DsCard(
     status: String? = null,
     inlineSetting: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
-) = SettingsCard(title, icon, vm, inlineSetting = inlineSetting, status = status) { content() }
+) {
+    // The one card implementation is shared; this adapter supplies the app's persisted
+    // collapse state for it.
+    val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()
+    val collapseKey = "$SETTINGS_CARD_VIN:$title"
+    val collapsed by remember(collapseKey) { derivedStateOf { collapseKey in collapsedSet.value } }
+    com.bloo.uicommon.DsCard(
+        title = title, icon = icon, collapsed = collapsed,
+        onToggle = { vm.togglePebble(SettingsPseudoVehicle, title) },
+        status = status, inlineSetting = inlineSetting, content = content,
+    )
+}
 
 /**
  * A pebble, declared. The one place a screen says "a standard pebble with this
