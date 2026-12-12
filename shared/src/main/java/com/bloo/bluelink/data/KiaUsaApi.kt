@@ -277,9 +277,14 @@ class KiaUsaApi {
 
     /** A JSON-body POST command; synchronous, so callers wrap it in withContext(Dispatchers.IO). */
     internal fun postCommand(path: String, session: KiaSession, v: KiaVehicleSummary, body: JsonObject) {
+        postCommandForReply(path, session, v, body)
+    }
+
+    /** [postCommand] that hands back Kia's reply, for the one command that logs what came back. */
+    internal fun postCommandForReply(path: String, session: KiaSession, v: KiaVehicleSummary, body: JsonObject): JsonElement {
         val req = Request.Builder().url(API + path)
             .post(body.toString().toRequestBody(jsonMedia)).authedHeaders(session, v).build()
-        call(req)
+        return call(req)
     }
 
     // --- Plumbing --------------------------------------------------------

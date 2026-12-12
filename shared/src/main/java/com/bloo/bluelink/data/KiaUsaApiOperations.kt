@@ -153,5 +153,13 @@ suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, re
             }
         })
     }
-    postCommand("rems/start", session, v, body)
+    val reply = postCommandForReply("rems/start", session, v, body)
+    // Names only, never values: whether the seats went out with the command and which sections Kia's reply held, so a report can tell a car that
+    // was never asked from one that was asked and ignored it (a Gen 5W car does not report its seats back).
+    AppLog.log(
+        "Kia climate start: seats " + (
+            if (anySeat) "sent (driver ${req.seatFrontLeft.name}, passenger ${req.seatFrontRight.name}, " +
+                "rear left ${req.seatRearLeft.name}, rear right ${req.seatRearRight.name})" else "not sent"
+        ) + "; reply sections: " + ((reply as? JsonObject)?.keys?.sorted()?.joinToString().orEmpty().ifBlank { "none" }),
+    )
 }
