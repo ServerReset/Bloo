@@ -37,33 +37,6 @@ import androidx.compose.ui.unit.Dp
 
 /** Unified glass system: every floating surface's tint, blur, rim and shadow; [GlassSurface] is the panel, [pebbleCardEdge] the opaque card edge. */
 
-/** Glass edge: shadow plus frosted rim. [shadow] = false for glass inside an elevated card, where a second shadow smudges. */
-@Composable
-internal fun Modifier.glassEdge(shape: Shape, shadow: Boolean = true): Modifier =
-    (if (shadow) this.glassDropShadow(shape) else this).glassRim(shape)
-
-/** The floating-glass drop shadow at the weight the current theme can carry; every [GlassSurface] goes through here. */
-@Composable
-private fun Modifier.glassDropShadow(shape: Shape): Modifier =
-    if (appIsDarkTheme()) {
-        this.dropShadow(shape)
-    } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.LightContact.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.LightContact.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.LightContact.dropY)
-    }
-
-/** The shared frosted rim in onSurface colour, called by [glassEdge]; separate for rim-only cases. */
-@Composable
-internal fun Modifier.glassRim(shape: Shape): Modifier =
-    this.sharedFrostedRim(shape, MaterialTheme.colorScheme.onSurface)
-
-/** The ambient halo at the theme's weight (see [com.bloo.uicommon.ambientRing]); weaker in light as it stacks with [glassDropShadow]. */
-@Composable
-fun Modifier.ambientRing(shape: Shape): Modifier =
-    if (appIsDarkTheme()) {
-        this.sharedAmbientRing(shape)
-    } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.dropY, offsetX = 0.dp)
-    }
 
 // ---- One floating-glass surface, everywhere -------------------------------
 
@@ -80,3 +53,11 @@ internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = com.bloo.u
     blurRadius = blurRadius,
     offsetY = offsetY,
 )
+
+@Composable
+fun Modifier.ambientRing(shape: Shape): Modifier =
+    if (appIsDarkTheme()) {
+        this.sharedAmbientRing(shape)
+    } else {
+        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.dropY, offsetX = 0.dp)
+    }

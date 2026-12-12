@@ -192,6 +192,10 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalHaptics provides haptics,
         // Provided once so pebbles read LocalAppearance.current instead of each collecting.
         LocalAppearance provides appearance,
+        // The shared components read the glass choices through this, not through LocalAppearance.
+        com.bloo.uicommon.LocalGlassSettings provides com.bloo.uicommon.GlassSettings(
+            appearance.ultraGlass, appearance.glassClarity,
+        ),
     ) {
     // Biometric lock overlay: blur the whole app behind it and fade the blur away once unlocked.
     // Hoisted into their own small composables below so only those tiny scopes recompose per frame;

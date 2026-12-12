@@ -1,16 +1,10 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.appGlassEffect
 
-import com.bloo.uicommon.appHazeEffect
-import com.bloo.uicommon.veilWithSheen
 
-import com.bloo.uicommon.cullOffscreenDraw
 
-import com.bloo.uicommon.LocalPagerIdle
 
 import androidx.compose.ui.draw.drawWithContent
-import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
@@ -40,17 +34,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.blurCapable
-import com.bloo.uicommon.canBlurBackdrops
-import com.bloo.uicommon.glassTint
-import com.bloo.uicommon.content
 
 /**
  * The app's one floating-glass surface: a Haze blur of [hazeState] (API 31+, battery saver off) under a neutral
  * [tint], inside the shared shadow/rim edge. [modifier] works as on a plain `Box`.
  */
 @Composable
-internal fun GlassSurface(
+fun GlassSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
@@ -146,7 +136,7 @@ internal fun GlassSurface(
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {
-                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, ultraGlass = LocalAppearance.current.ultraGlass, glassClarity = LocalAppearance.current.glassClarity)
+                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity)
                             cheap -> Modifier.appHazeEffect(hazeState, cheap = true)
                             else -> Modifier.appHazeEffect(hazeState)
                         },

@@ -293,3 +293,23 @@ val StandardBlurProgressive
         startIntensity = 1f,
         endIntensity = 0f,
     )
+
+/** Glass edge: shadow plus frosted rim. [shadow] = false for glass inside an elevated card, where a second shadow smudges. */
+@Composable
+fun Modifier.glassEdge(shape: Shape, shadow: Boolean = true): Modifier =
+    (if (shadow) this.glassDropShadow(shape) else this).glassRim(shape)
+
+/** The floating-glass drop shadow at the weight the current theme can carry; every [GlassSurface] goes through here. */
+@Composable
+private fun Modifier.glassDropShadow(shape: Shape): Modifier =
+    if (LocalIsDarkTheme.current) {
+        this.dropShadow(shape)
+    } else {
+        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.LightContact.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.LightContact.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.LightContact.dropY)
+    }
+
+/** The shared frosted rim in onSurface colour, called by [glassEdge]; separate for rim-only cases. */
+@Composable
+fun Modifier.glassRim(shape: Shape): Modifier =
+    this.frostedRim(shape, MaterialTheme.colorScheme.onSurface)
+
