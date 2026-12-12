@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.bluelink.design.DsNote
+import com.bloo.uicommon.DsNote
+
 
 import com.bloo.uicommon.SheetLoading
 import com.bloo.uicommon.SheetNote

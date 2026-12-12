@@ -1,6 +1,7 @@
 package com.bloo.bluelink.widget
 
-import com.bloo.bluelink.design.DsText
+import com.bloo.uicommon.DsText
+
 
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.ui.rememberPhotoModel

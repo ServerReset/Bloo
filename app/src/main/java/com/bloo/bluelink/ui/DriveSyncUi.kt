@@ -1,14 +1,15 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
 import com.bloo.uicommon.SettingsGroup
 
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.uicommon.BodyMediumText
 
-import com.bloo.bluelink.design.DsButton
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement

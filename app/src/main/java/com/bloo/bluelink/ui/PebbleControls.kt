@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
 import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.pebbleCardEdge
@@ -10,10 +14,7 @@ import com.bloo.uicommon.ButtonCluster
 
 import com.bloo.uicommon.PebbleHeaderAction
 
-import com.bloo.bluelink.design.DsButton
 
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.RevealMutedText
 import com.bloo.uicommon.mutedContentColor
 

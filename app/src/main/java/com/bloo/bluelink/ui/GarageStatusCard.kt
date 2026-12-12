@@ -1,10 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
 import com.bloo.uicommon.GlassSurface
 
 import com.bloo.uicommon.RollingNumber
 
-import com.bloo.bluelink.design.DsText
 
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
@@ -155,17 +159,17 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                         )
                         DsText(
                             body,
-                            role = com.bloo.bluelink.design.DsTextRole.Secondary,
+                            role = DsTextRole.Secondary,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                     }
                     // The body says "pull down to try again"; this makes the retry a visible control too.
                     if (loadFailed) {
-                        com.bloo.bluelink.design.DsButton(
+                        DsButton(
                             "Try again",
                             onClick = { vm.loadGarage() },
-                            tone = com.bloo.bluelink.design.DsButtonTone.Confirm,
+                            tone = DsButtonTone.Confirm,
                         )
                     }
                 }

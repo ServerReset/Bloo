@@ -1,10 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.hapticClickable
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.BlooTextField
 

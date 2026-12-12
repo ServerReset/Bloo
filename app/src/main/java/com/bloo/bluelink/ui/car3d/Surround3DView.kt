@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui.car3d
 
-import com.bloo.bluelink.design.DsText
+import com.bloo.uicommon.DsText
+
 
 import android.annotation.SuppressLint
 import android.content.Context

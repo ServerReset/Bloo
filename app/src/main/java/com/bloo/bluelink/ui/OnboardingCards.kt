@@ -1,12 +1,13 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.GlassSurface
 
 import com.bloo.uicommon.PebbleShell
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.RevealMutedText

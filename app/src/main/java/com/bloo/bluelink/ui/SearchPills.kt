@@ -1,13 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.GlassSurface
 
 import com.bloo.bluelink.data.SearchUsage
 
 import com.bloo.uicommon.MutedText
 
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.layout.Arrangement

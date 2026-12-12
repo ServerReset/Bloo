@@ -1,13 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsGroup
+
 import com.bloo.uicommon.SettingsGroup
 
 
 import com.bloo.bluelink.design.DsCard
-import com.bloo.bluelink.design.DsGroup
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
-import com.bloo.bluelink.design.DsToggle
 
 import com.bloo.uicommon.segmentsOf
 import android.content.Context

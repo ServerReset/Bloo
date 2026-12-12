@@ -1,5 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsGroup
+
 import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.AccessibilityGroup
@@ -11,11 +16,7 @@ import com.bloo.uicommon.PopVisible
 
 import com.bloo.uicommon.InlineToggle
 
-import com.bloo.bluelink.design.DsButton
 import com.bloo.bluelink.design.DsCard
-import com.bloo.bluelink.design.DsGroup
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsToggle
 
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.FontChoice

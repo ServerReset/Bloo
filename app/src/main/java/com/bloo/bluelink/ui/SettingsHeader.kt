@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.RollingNumber
 import com.bloo.uicommon.MorphExpandButton
 
@@ -7,9 +10,7 @@ import com.bloo.uicommon.StaggeredRevealColumn
 
 import com.bloo.uicommon.BodySmallText
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.liquidRim
 

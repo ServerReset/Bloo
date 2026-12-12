@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
 import com.bloo.uicommon.SettingsGroup
@@ -9,8 +12,6 @@ import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.ExpandVisibility
 
-import com.bloo.bluelink.design.DsButton
-import com.bloo.bluelink.design.DsButtonTone
 import com.bloo.bluelink.design.DsCard
 
 import com.bloo.uicommon.StatusRow

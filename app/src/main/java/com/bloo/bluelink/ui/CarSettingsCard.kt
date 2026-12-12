@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsGroup
+
 import com.bloo.uicommon.PebbleShell
 
 import com.bloo.uicommon.SectionDivider
@@ -14,9 +18,6 @@ import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.PopVisible
 
-import com.bloo.bluelink.design.DsGroup
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsToggle
 
 import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.ToggleRow

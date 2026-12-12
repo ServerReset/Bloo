@@ -1,6 +1,10 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.bluelink.design.DsNote
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+import com.bloo.uicommon.DsNote
+import com.bloo.uicommon.DsTitleRow
+
 
 import com.bloo.uicommon.SheetNote
 
@@ -9,9 +13,6 @@ import com.bloo.uicommon.Notice
 import com.bloo.uicommon.innerGlassPanel
 
 
-import com.bloo.bluelink.design.DsButton
-import com.bloo.bluelink.design.DsButtonTone
-import com.bloo.bluelink.design.DsTitleRow
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

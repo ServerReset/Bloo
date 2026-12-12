@@ -1,12 +1,13 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.glassEdge
 
 import com.bloo.uicommon.appGlassEffect
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.MorphIconButton
 import androidx.compose.material.icons.filled.Place

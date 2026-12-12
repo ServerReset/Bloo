@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.bluelink.design.DsText
+import com.bloo.uicommon.DsText
+
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme

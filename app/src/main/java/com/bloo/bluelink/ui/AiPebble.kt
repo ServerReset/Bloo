@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.PebbleHeaderAction
 
 import androidx.compose.foundation.background
@@ -24,8 +27,6 @@ import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.RevealText
 import com.bloo.bluelink.design.DsPebble
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow

@@ -1,12 +1,13 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.RollingNumber
 
 import com.bloo.uicommon.hapticClickable
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement

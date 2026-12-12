@@ -1,12 +1,13 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+
 import com.bloo.uicommon.ToastKind
 
 import com.bloo.uicommon.PebbleHeaderAction
 
 import com.bloo.uicommon.LocalPagerIdle
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.StandardShape
 

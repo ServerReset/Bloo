@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsToggle
+
 import com.bloo.uicommon.SettingsGroup
 import com.bloo.uicommon.MinutesField
 
@@ -9,8 +12,6 @@ import com.bloo.uicommon.PopVisible
 import com.bloo.uicommon.SettingsCaption
 
 import com.bloo.bluelink.design.DsCard
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsToggle
 
 import com.bloo.bluelink.data.hasPermission
 import android.Manifest

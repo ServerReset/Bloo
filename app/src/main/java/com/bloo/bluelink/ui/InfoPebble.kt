@@ -1,10 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.PebbleStatusGate
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
@@ -17,7 +19,6 @@ import com.bloo.uicommon.StackedRow
 
 import com.bloo.uicommon.LocalForceExpanded
 
-import com.bloo.bluelink.design.DsActionList
 import com.bloo.bluelink.design.DsPebble
 import com.bloo.uicommon.ActionButtons
 

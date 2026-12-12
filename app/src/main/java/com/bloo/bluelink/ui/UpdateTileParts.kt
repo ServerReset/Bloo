@@ -1,15 +1,16 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.glassEdge
 
 import com.bloo.uicommon.GlassSurface
 
-import com.bloo.bluelink.design.DsTextRole
 
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.announcesChanges
-import com.bloo.bluelink.design.DsActionList
 
 import com.bloo.uicommon.AnimatedSwap
 

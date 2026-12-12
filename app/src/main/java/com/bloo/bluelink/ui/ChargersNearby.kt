@@ -1,8 +1,12 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.bluelink.design.DsTextRole
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+import com.bloo.uicommon.DsNote
 
-import com.bloo.bluelink.design.DsNote
+
 
 import com.bloo.uicommon.SheetLoad
 import com.bloo.uicommon.SheetLoading
@@ -10,11 +14,8 @@ import com.bloo.uicommon.SheetNote
 import com.bloo.uicommon.SheetList
 import com.bloo.uicommon.SheetRow
 
-import com.bloo.bluelink.design.DsText
 
-import com.bloo.bluelink.design.DsButtonTone
 
-import com.bloo.bluelink.design.DsButton
 
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.tonePanel

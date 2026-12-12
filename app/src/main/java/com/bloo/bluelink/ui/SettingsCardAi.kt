@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsGap
+
 import com.bloo.uicommon.PopVisible
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,11 +15,6 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import com.bloo.bluelink.design.DsCard
-import com.bloo.bluelink.design.DsGap
-import com.bloo.bluelink.design.DsGroup
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
-import com.bloo.bluelink.design.DsToggle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.aiEnabled
 import com.bloo.bluelink.data.setAiEnabled

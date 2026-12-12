@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.outlinedPanel
 
 
@@ -14,8 +17,6 @@ import com.bloo.bluelink.design.DsPebble
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.State
 import com.bloo.uicommon.RevealText
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

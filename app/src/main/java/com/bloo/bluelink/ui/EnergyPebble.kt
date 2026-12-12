@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.PebbleHeaderAction
 
 import com.bloo.uicommon.PebbleStatusGate
@@ -12,8 +15,6 @@ import com.bloo.uicommon.StatusRow
 
 import com.bloo.uicommon.LocalForceExpanded
 
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 
 /** Charge/fuel pebbles: ChargePebble, FuelPebble, chargerLabel, fmtMinutes, degLabel. */
 

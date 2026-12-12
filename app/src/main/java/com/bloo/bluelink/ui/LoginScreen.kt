@@ -1,11 +1,15 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+import com.bloo.uicommon.DsActionList
+
 import com.bloo.uicommon.GlassSurface
 
 import com.bloo.bluelink.design.DsSegmented
 import com.bloo.bluelink.design.DsWordmark
-import com.bloo.bluelink.design.DsTextRole
-import com.bloo.bluelink.design.DsText
 
 import com.bloo.uicommon.BlooTextField
 import com.bloo.uicommon.PinField
@@ -13,9 +17,6 @@ import com.bloo.uicommon.RevealToggle
 
 import com.bloo.uicommon.BodySmallText
 
-import com.bloo.bluelink.design.DsActionList
-import com.bloo.bluelink.design.DsButton
-import com.bloo.bluelink.design.DsButtonTone
 
 import com.bloo.uicommon.ExpandVisibility
 

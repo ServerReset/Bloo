@@ -1,7 +1,8 @@
 package com.bloo.bluelink.widget
 
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 
 import com.bloo.uicommon.SettingsGroup
 

@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
 import com.bloo.uicommon.RollingNumber
 
 import com.bloo.uicommon.innerGlassPanel
@@ -13,8 +16,6 @@ import com.bloo.uicommon.ExpandVisibility
 import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.SectionLabel
 
-import com.bloo.bluelink.design.DsText
-import com.bloo.bluelink.design.DsTextRole
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
