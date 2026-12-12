@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -35,7 +35,7 @@ private const val FlyOffMs = 220
  * from the gesture (no coroutine per delta); the Animatable only runs once the finger lifts.
  */
 @Composable
-internal fun Modifier.rememberSwipeToDismiss(key: Any, onDismiss: () -> Unit): Modifier {
+fun Modifier.rememberSwipeToDismiss(key: Any, onDismiss: () -> Unit): Modifier {
     var dragging by remember(key) { mutableStateOf(false) }
     val dragPx = remember(key) { mutableFloatStateOf(0f) }
     val settle = remember(key) { Animatable(0f) }

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ToastSlot
+
 import com.bloo.uicommon.ExpandedIdleMs
 
 import com.bloo.uicommon.Toast
@@ -67,10 +69,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 private val MinBesideWidth = 220.dp
 
 /** The widest a toast gets, however wide the display (a comfortable reading width). */
-internal val MaxToastWidth = 420.dp
 
 /** The toast card's root, so a test can pin its height to the search element's. */
-internal const val ToastCardTag = "toastCard"
 
 /** How long a message stays: longer text and errors linger longer, up to a cap. */
 /** One message on screen. Flipping [leaving] plays its exit; it is dropped from the stack once that finishes. */

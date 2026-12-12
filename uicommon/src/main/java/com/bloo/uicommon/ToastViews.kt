@@ -1,21 +1,11 @@
-package com.bloo.bluelink.ui
-
-import com.bloo.uicommon.DsText
-import com.bloo.uicommon.DsTextRole
-
-import com.bloo.uicommon.GlassSurface
-
-import com.bloo.uicommon.Toast
-import com.bloo.uicommon.ToastState
-
-import com.bloo.uicommon.ToastKind
+package com.bloo.uicommon
 
 
 
-import com.bloo.uicommon.calmSpring
-import com.bloo.uicommon.floatingSpring
-import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.MorphIconButton
+
+
+
+
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -23,7 +13,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.DisposableEffect
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.roundToInt
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.layout.layout
@@ -68,11 +57,6 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.GapHairline
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.blurCapable
 import androidx.compose.ui.graphics.TransformOrigin
 
 // --- The toast slot and card that ToastHost lays out ---
@@ -104,7 +88,7 @@ private val StackSwipe = 36.dp
  * gap next to it.
  */
 @Composable
-internal fun BoxScope.ToastSlot(
+fun BoxScope.ToastSlot(
     toast: Toast,
     index: Int,
     stepPx: Float,
@@ -161,7 +145,7 @@ internal fun BoxScope.ToastSlot(
     val endInset = with(density) { endInsetPx.coerceAtLeast(0f).toDp() }
     val lift = liftPx.coerceAtLeast(0f)
     val peekPx = with(density) { PeekHeight.toPx() }
-    val barPx = with(density) { ChromeBarHeight.toPx() }
+    val barPx = with(density) { BlooSize.ChromeBar.toPx() }
     val swipePx = with(density) { StackSwipe.toPx() }
     // Read through derivedStateOf: composition only hears the fold/fan flip, not every frame of the animation.
     val folded by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { expandFrac() < 0.5f } }
@@ -292,7 +276,7 @@ private fun ToastCard(
         modifier = Modifier.fillMaxWidth()
             // At least the search element's height: normally it is exactly the bar it emerged
             // from, but a long message may wrap to a second line and grow past it.
-            .heightIn(min = ChromeBarHeight)
+            .heightIn(min = BlooSize.ChromeBar)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag(ToastCardTag),
     ) {
@@ -332,3 +316,9 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit) {
         else com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, size = com.bloo.uicommon.IconSize.Standard, description = "Copy message")
     }
 }
+
+/** The widest a toast gets, however wide the display (a comfortable reading width). */
+val MaxToastWidth = 420.dp
+
+/** The toast card's root, so a test can pin its height to the search element's. */
+const val ToastCardTag = "toastCard"
