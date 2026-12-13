@@ -32,6 +32,9 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Warnings are errors: the tree compiles with none, so a new one fails the
+        // build here instead of accumulating.
+        allWarningsAsErrors.set(true)
         // Module-level opt-ins, matching what :app does -- a file needing
         // something rarer states that itself. Material3 is a dependency here
         // now, and its expressive components still carry the experimental

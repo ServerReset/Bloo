@@ -145,6 +145,9 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Warnings are errors: the tree compiles with none, so a new one fails the
+        // build here instead of accumulating.
+        allWarningsAsErrors.set(true)
     }
 }
 

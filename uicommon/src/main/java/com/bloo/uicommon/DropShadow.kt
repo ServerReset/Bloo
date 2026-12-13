@@ -67,7 +67,7 @@ fun Modifier.dropShadow(
             canvas.translate(offXPx, offYPx)
             val native = canvas.nativeCanvas
             when {
-                tile != null && rr != null -> ShadowTiles.draw(native, tile, rr.left, rr.top, rr.right, rr.bottom)
+                tile != null -> ShadowTiles.draw(native, tile, rr.left, rr.top, rr.right, rr.bottom)
                 rr != null -> native.drawRoundRect(
                     rr.left, rr.top, rr.right, rr.bottom,
                     rr.topLeftCornerRadius.x, rr.topLeftCornerRadius.y, paint,

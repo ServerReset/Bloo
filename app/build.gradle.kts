@@ -230,6 +230,9 @@ androidComponents {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Warnings are errors: the tree compiles with none, so a new one fails the
+        // build here instead of accumulating.
+        allWarningsAsErrors.set(true)
         // The four opt-ins every UI file used to restate in its own
         // @file:OptIn(...) header -- roughly ninety copies of the same block.
         // Opting in at the module level moves the declaration to one place; a

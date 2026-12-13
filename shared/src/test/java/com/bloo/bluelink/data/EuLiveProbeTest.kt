@@ -72,7 +72,7 @@ class EuLiveProbeTest {
             if (!reachedPasswordCheck) failures += "$brand sign-in"
         }
 
-        File("build/eu-live.txt").apply { parentFile.mkdirs() }.writeText(report.toString())
+        File("build/eu-live.txt").apply { parentFile?.mkdirs() }.writeText(report.toString())
         if (failures.isNotEmpty()) fail("Europe live probe failed: $failures")
     }
 }
