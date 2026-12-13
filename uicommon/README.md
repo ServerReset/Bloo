@@ -41,3 +41,9 @@ Compose compiler but no composable there takes a `:shared` type directly,
 so the configuration changes nothing for them -- measured: with the
 configuration added to `:wear`, its skippable-composable count was the
 same (110 of 151).
+
+On `:app` the compiler's classes report shows every unstable class is an
+Activity, Service, Receiver or a mutable state holder (the perf counters,
+the 3D renderers, the lock state machine) -- none of them is honestly
+immutable, so none is marked stable: the skippability that remains comes
+from the `:shared` data package list.
