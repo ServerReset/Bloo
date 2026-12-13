@@ -206,6 +206,15 @@ spread over the surfaces; the shadows are the smallest of the real ones.
 The cheap-blur path on every chrome surface, 5 captures per side, did not
 help: GPU sum median 985 against 963 ms baseline -- reverted, not kept.
 
+A lesson about method: a SEQUENTIAL A/B on this phone can invert. Turning the
+search blur off measured 90 ms WORSE when the off-runs all came second, and
+still 90 ms worse when interleaved (blur on 749/768/745, off 834/836/854) --
+so the search blur stays, and every switch A/B should be interleaved from now
+on. The chrome blur, interleaved: on 776/764/742, off 733/735/668 -- a ~30 ms
+win, small and on the most visible controls, so it stays a look decision.
+The strip capture above was sequential; its pixel difference (2/255) stands on
+its own, but read its GPU number with that caveat.
+
 Pausing the glass blur while a pebble's corner spring runs (the backdrop does
 not change during it) also did not help: median 745 against 713 ms, 5
 captures per side -- reverted. The strip's blur is evidently not re-paid per
