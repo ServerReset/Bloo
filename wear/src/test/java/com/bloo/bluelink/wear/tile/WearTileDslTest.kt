@@ -108,4 +108,17 @@ class WearTileDslTest {
         // An unanswered tile spins for good, so the fallback must arrive.
         assertEquals("fallback", f.get(5, TimeUnit.SECONDS).resourcesVersion)
     }
+
+    @Test fun `the tile side is the smaller screen dimension, or the fallback`() {
+        fun request(w: Int, h: Int) = androidx.wear.tiles.RequestBuilders.TileRequest.Builder()
+            .setDeviceConfiguration(
+                androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters.Builder()
+                    .setScreenWidthDp(w)
+                    .setScreenHeightDp(h)
+                    .build(),
+            )
+            .build()
+        assertEquals(180f, request(320, 180).tileSide(fallback = 100f))
+        assertEquals(100f, request(0, 0).tileSide(fallback = 100f))
+    }
 }
