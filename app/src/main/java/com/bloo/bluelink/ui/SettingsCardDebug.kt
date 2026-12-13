@@ -142,7 +142,7 @@ internal fun DebugCardContent(
             }
             DsGroup("Send a report") {
                 DsCaption(
-                    if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
+                    if (keepPrivateNext) "The next report includes your VINs, car names, email and places."
                     else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
                 )
                 DsActionList(actions = buildList {

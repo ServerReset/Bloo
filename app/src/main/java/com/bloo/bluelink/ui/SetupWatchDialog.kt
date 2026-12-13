@@ -185,7 +185,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             DsToggle("Same Wi-Fi as the phone", checkedWifi) { checkedWifi = it }
                             DsToggle("Developer options are on", checkedDebug) { checkedDebug = it }
-                            DsToggle("Wireless debugging is ON", checkedPair) { checkedPair = it }
+                            DsToggle("Wireless debugging is on", checkedPair) { checkedPair = it }
                         }
                     }
                 }
