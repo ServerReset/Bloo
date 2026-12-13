@@ -94,13 +94,13 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
         )
         loadFailed -> Triple(
             Icons.Filled.WifiOff,
-            "Couldn't load your vehicles",
+            "Couldn't load your cars",
             "${garageLoadError}\n\nPull down to try again.",
         )
         else -> Triple(
             AppIcons.DirectionsCar,
-            "No vehicles found",
-            "No vehicles found on this account.\n\nRegister your car in the BlueLink / UVO app, then pull to reload.",
+            "No cars found",
+            "No cars found on this account.\n\nRegister your car in the BlueLink / UVO app, then pull to reload.",
         )
     }
 

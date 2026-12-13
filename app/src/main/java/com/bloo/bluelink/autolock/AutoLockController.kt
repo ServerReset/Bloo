@@ -311,11 +311,11 @@ object AutoLockController {
                 return@withLock
             }
             val status = suspendRunCatching { statusFor(context, v) }.getOrElse {
-                fail(context, vin, "Could not read vehicle status: ${it.message}")
+                fail(context, vin, "Could not read the car's status: ${it.message}")
                 return@withLock
             }
             if (status == null) {
-                fail(context, vin, "Could not read vehicle status.")
+                fail(context, vin, "Could not read the car's status.")
                 return@withLock
             }
 

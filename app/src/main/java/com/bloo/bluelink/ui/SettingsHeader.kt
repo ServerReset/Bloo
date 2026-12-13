@@ -201,7 +201,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
                 Spacer(Modifier.width(GapGroup))
                 Column(Modifier.weight(1f)) {
                     com.bloo.uicommon.TitleText("Bloo", maxLines = 1, softWrap = false)
-                    DsText(if (carCount == 0) "No vehicles yet" else "$carCount car${if (carCount == 1) "" else "s"}", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DsText(if (carCount == 0) "No cars yet" else "$carCount car${if (carCount == 1) "" else "s"}", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // Only the GitHub build updates itself. The Play build updates through Play, so it has no updates control here.
                 if (UpdateRuntime.usesGitHub(LocalContext.current)) {

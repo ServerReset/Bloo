@@ -293,7 +293,7 @@ internal class SummaryCache<S : AccountVehicle> {
     suspend fun require(vin: String, fetch: suspend () -> List<S>): S =
         byVin[vin]
             ?: refresh(fetch).firstOrNull { it.vin == vin }
-            ?: throw BlueLinkException("Vehicle not found on this account")
+            ?: throw BlueLinkException("Car not found on this account")
 }
 
 /** How long the car takes to send a surround-view capture: the first look is after 15 s, then every 15 s, for up to 2 minutes. */

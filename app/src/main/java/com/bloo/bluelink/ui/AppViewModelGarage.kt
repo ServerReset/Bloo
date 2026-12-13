@@ -172,7 +172,7 @@ suspend fun AppViewModel.loadGarageInner() {
             // the API layer's one retry also fails.
             val msg = com.bloo.bluelink.data.ResponseFraming.userMessage(e)
                 ?: e.message
-                ?: "Couldn't load vehicles"
+                ?: "Couldn't load cars"
             AppLog.log("⚠ $msg")
             lastError = msg
             failedBrands += brand
