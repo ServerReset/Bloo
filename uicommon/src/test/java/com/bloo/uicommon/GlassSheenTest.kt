@@ -31,4 +31,16 @@ class GlassSheenTest {
         assertEquals(0.55f, sheenStrength(-3f))
         assertEquals(1f, sheenStrength(3f))
     }
+
+    @Test fun `the glint is the tilt's magnitude, saturated at the tilt's reach`() {
+        assertEquals(0f, glintStrength(0f, 0f))
+        assertEquals(0.5f, glintStrength(TiltMax / 2f, 0f), 0.001f) // hypot(TiltMax/2, 0) / TiltMax
+        assertEquals(1f, glintStrength(TiltMax, 0f))
+        assertEquals(1f, glintStrength(0f, -TiltMax))
+    }
+
+    @Test fun `a tilt past the reach stays saturated and uses magnitude, not sign`() {
+        assertEquals(1f, glintStrength(3f, 3f))
+        assertEquals(glintStrength(0.02f, 0.01f), glintStrength(-0.02f, -0.01f), 0.001f)
+    }
 }
