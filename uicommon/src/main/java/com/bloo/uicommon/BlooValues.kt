@@ -201,6 +201,10 @@ object BlooGlass {
     const val SearchPanelTint = 0.6f
     const val SearchSolidTint = 0.96f
 
+    /** The scrim behind the open search layer: frosted over a blurred page, nearly solid without. */
+    const val SearchScrimFrosted = 0.46f
+    const val SearchScrimSolid = 0.9f
+
     /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
     const val SheenStart = 0.09f
     const val SheenMiddle = 0.01f

@@ -176,7 +176,7 @@ internal fun SearchLayer(
                 Modifier
                     .fillMaxSize()
                     .then(if (frostScrim) Modifier.appHazeEffect(hazeState) else Modifier)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) 0.46f else 0.9f))
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid))
                     .noRippleClickable { query = ""; focused = false },
             )
         }
