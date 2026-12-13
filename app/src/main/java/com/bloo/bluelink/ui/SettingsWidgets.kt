@@ -5,10 +5,7 @@ import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.ListButton
 
-import com.bloo.uicommon.SettingsCardShell
 
-import com.bloo.bluelink.data.SETTINGS_CARD_VIN
-import com.bloo.bluelink.data.SettingsPseudoVehicle
 
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -75,7 +72,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.collapsedSections
@@ -197,40 +193,6 @@ internal fun Modifier.settingsCardSlot(): Modifier =
 
     fillMaxWidth()
         .semantics { heading() }
-
-@Composable
-internal fun SettingsCard(
-    title: String,
-    icon: ImageVector? = null,
-    vm: AppViewModel,
-    /**
-     * For a card whose body is ONE control: render it on the title row and drop the
-     * expand/collapse. Unconditional (not gated on simple mode) since there is nothing else to
-     * show.
-     */
-    inlineSetting: (@Composable () -> Unit)? = null,
-    /**
-     * A short piece of state for the title row ("2 accounts", "On · auto"), so a collapsed card shows
-     * its current setting the way a car pebble does.
-     */
-    status: String? = null,
-    content: @Composable () -> Unit,
-) {
-    // Open/closed uses the car pebbles' collapse set via SettingsPseudoVehicle, so it survives process death.
-    // Only this card's entry is read, through a derived value, so other cards opening don't recompose it.
-    val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()
-    val collapseKey = "$SETTINGS_CARD_VIN:$title"
-    val collapsed by remember(collapseKey) { androidx.compose.runtime.derivedStateOf { collapseKey in collapsedSet.value } }
-    SettingsCardShell(
-        title = title,
-        icon = icon,
-        collapsed = collapsed,
-        onToggle = { vm.togglePebble(SettingsPseudoVehicle, title) },
-        inlineSetting = inlineSetting,
-        status = status,
-        content = content,
-    )
-}
 
 @Composable
 internal fun SecretRow(label: String, value: String) {

@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.BoxScope
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.ui.AppViewModel
 import com.bloo.bluelink.ui.togglePebble
-import com.bloo.bluelink.ui.SettingsCard
 import com.bloo.uicommon.secondaryTextColor
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonEmphasis
