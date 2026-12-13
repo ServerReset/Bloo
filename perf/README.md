@@ -212,6 +212,9 @@ still 90 ms worse when interleaved (blur on 749/768/745, off 834/836/854) --
 so the search blur stays, and every switch A/B should be interleaved from now
 on. The chrome blur, interleaved: on 776/764/742, off 733/735/668 -- a ~30 ms
 win, small and on the most visible controls, so it stays a look decision.
+Interleaved 3 pairs for the rims: on 757/760/761, off 754/765/724 -- identical, so
+the sequential bisect's apparent rim share was noise and the rims stay.
+
 The strip capture was first sequential; re-measured INTERLEAVED, 5 pairs, the
 removal is confirmed: frost on 659/653/657/673/766, off 551/578/586/648/614 --
 every off-run below its paired on-run (medians 659 against 586, ~10%), with the
