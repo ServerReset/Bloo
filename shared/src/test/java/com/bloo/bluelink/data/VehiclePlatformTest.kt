@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.bluelink.data
 
 import com.bloo.bluelink.data.UiState
 
