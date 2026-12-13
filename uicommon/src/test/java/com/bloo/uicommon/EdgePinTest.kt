@@ -39,4 +39,11 @@ class EdgePinTest {
         assertTrue(pin.y in -50f..200f, "y ${pin.y}")
         assertEquals(EdgePinScale, pin.scale)
     }
+
+    @Test fun `a diagonal car is pinned where its line meets the window`() {
+        // (300, 400) is below the middle, so the bottom inset (100) is the first edge to meet: t = 1/4.
+        val pin = edgePin(300f, 400f, halfW = 100f, halfTop = 50f, halfBottom = 100f)
+        assertEquals(75f, pin.x, 0.01f)
+        assertEquals(100f, pin.y, 0.01f)
+    }
 }

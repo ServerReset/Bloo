@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import com.bloo.uicommon.ClusterButton
 import com.bloo.uicommon.connectedShape

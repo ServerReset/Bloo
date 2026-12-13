@@ -67,4 +67,11 @@ class ExpressiveButtonGroupMathTest {
         assertEquals(1, drop.count { it })
         assertTrue(drop[1])
     }
+
+    @Test fun `a margin can force a drop even when the labels fit`() {
+        // The margin is the room a dropped label needs to come back: with it, one drops at 220 of need in 200.
+        val drop = chooseSymbolOnly(listOf(0, 1), intArrayOf(100, 100), compact = { intArrayOf(40, 40) }, room = 200, margin = 20)
+        assertEquals(1, drop.count { it })
+        assertTrue(drop[0])
+    }
 }
