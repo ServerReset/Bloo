@@ -179,7 +179,18 @@ Re-measured on the phone with framestats: 120 frames, 0 janky on the modern
 metric (2 legacy, 0.38%), p50 6.2 ms; phase sums animation 108,
 measure/layout 13, draw 40, sync 22, issue 42, gpu 360 ms. The debug
 residual cannot be captured there: the `.debug` build on the phone is
-signed out, and signing in needs the account's own credentials. The emulator
+signed out, and signing in needs the account's own credentials.
+
+A later capture of the big vehicle pebble on the same phone is not smooth:
+211 frames, 46 janky (21.8%), legacy 36.5%, p50 12 ms, and the phase sums
+are gpu 1339 ms of the 120 sampled frames -- the GPU dominates by an order
+of magnitude over every other phase (animation 24, layout 13, draw 55,
+sync 45, issue 65).
+
+The `staticCardClip` A/B on the phone: janky 21.3 / 18.5 / 18.1% with it on,
+against 19.0 / 11.4 / 21.8% off -- run-to-run noise, and the GPU sum does
+not move (1339 vs 1351 ms). It trims UI-thread work (the emulator saw anim
+13-17 -> 7-11 ms), which is not what limits this path: the GPU is. The emulator
 agrees -- it reproduces the stall only in the debug build (gpu-dominated,
 layout ~1 ms). So the stall as measured is debug-build cost in the draw
 path, not a release problem; the release-like build meets the frame budget
