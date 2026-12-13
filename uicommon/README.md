@@ -32,3 +32,12 @@ screens, and the view model.
 - No dependency on `:app` (the build enforces it).
 - A new value goes in the values object of its domain, never inline in a component.
 - A component that both phone and watch use belongs here, not copied into each.
+
+## Where the Compose stability configuration lives
+
+Only `:app` sets `composeCompiler { stabilityConfigurationFiles }`
+(see the note in its build file). `:wear` and `:uicommon` apply the
+Compose compiler but no composable there takes a `:shared` type directly,
+so the configuration changes nothing for them -- measured: with the
+configuration added to `:wear`, its skippable-composable count was the
+same (110 of 151).
