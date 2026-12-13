@@ -156,3 +156,26 @@ baseline. None of the switchable effects explains the stall on either
 renderer, so the emulator agrees with the phone about what it is not. Its absolute numbers are
 debug-build and software-GL inflated: use it for phase ranking and
 hypothesis elimination, not for frame budgets.
+
+## Open: the pebble-expand stall
+
+What a capture on the Pixel 9 showed (see above): ~1.3 s with 1736 ms blocked
+in `HardwareRenderer.nSyncAndDrawFrame` reached from `PebbleShell`, and 942 ms
+in `RectManager.boundingRectInRoot` via
+`CompositionImpl.addPendingInvalidationsLocked`.
+
+Eliminated, on the Pixel and again on the emulator: every switchable effect
+(`noBlur`, `noShadows`, `noTextHalo`, `noEdgeBlur`, `noChromeBlur`, `noRims`,
+`noSearchBlur`, `noStatusBlur`, `cardLayers`), the rim sheen, cascade layers
+and card layers -- all numerically identical. Measure and layout are ~1 ms.
+
+Next experiment, once the phone is unlocked: the `boundingRectInRoot` figure
+points at oversized invalidation bounds during the expand animation, not at
+the glass shaders. Capture `dumpsys gfxinfo com.bloo.bluelink.bench framestats`
+around one expand, and A/B a layer isolation change (drawing the backdrop in
+its own layer so the growing pebble does not invalidate it every frame).
+
+Repro without the phone: AVD `Bloo17` on the build VM, the debug build
+installed and signed in; tap the first pebble (540,357 at 1080x2400) and read
+`dumpsys gfxinfo <pkg> framestats` (parser: per-phase sums of
+`HandleInputStart`..`FrameCompleted`).
