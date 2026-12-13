@@ -182,6 +182,10 @@ suspend fun SettingsStore.setUnitSystem(value: String) {
     editTracked { it[SettingsStore.Keys.UNIT_SYSTEM] = value.takeIf { it in setOf("imperial", "metric") } ?: "imperial" }
 }
 
+suspend fun SettingsStore.setHandMode(value: String) {
+    editTracked { it[SettingsStore.Keys.HAND_MODE] = value.takeIf { it in setOf("auto", "right", "left") } ?: "auto" }
+}
+
 suspend fun SettingsStore.setTempUnit(value: String) {
     editTracked { it[SettingsStore.Keys.TEMP_UNIT] = value.takeIf { it in setOf("auto", "f", "c") } ?: "auto" }
 }

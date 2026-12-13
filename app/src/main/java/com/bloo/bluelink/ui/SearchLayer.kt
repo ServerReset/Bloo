@@ -147,7 +147,7 @@ internal fun SearchLayer(
         val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - 24.dp).coerceAtLeast(96.dp)
         val form = when {
             open -> SearchForm.BAR
-            // Settings: the search is the bubble at the bottom-right and the mode tab holds the bottom-left.
+            // Settings: the search is the bubble at the start corner and the mode tab holds the end corner.
             onSettings -> SearchForm.BUBBLE
             dock == SearchDock.CENTER -> SearchForm.PILL
             else -> SearchForm.BUBBLE
@@ -218,8 +218,8 @@ internal fun SearchLayer(
             visible = settingsRow,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + scaleIn(initialScale = 0.9f),
             exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + scaleOut(targetScale = 0.9f),
-            modifier = Modifier.align(Alignment.BottomStart)
-                .padding(start = SearchEdge, bottom = SearchEdge + bottomInset),
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(end = SearchEdge, bottom = SearchEdge + bottomInset),
         ) {
             val mode by vm.settingsMode.collectAsStateWithLifecycle()
             SettingsModeTab(
@@ -232,7 +232,10 @@ internal fun SearchLayer(
 
         SearchElement(
             form = form,
-            dock = if (settingsRow) SearchDock.RIGHT else dock,
+            // The mode tab takes the end side (the thumb side); the search bubble takes the start side.
+            dock = if (settingsRow) {
+                if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) SearchDock.RIGHT else SearchDock.LEFT
+            } else dock,
             pinned = settingsRow,
             query = query,
             focused = focused,

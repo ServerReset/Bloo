@@ -64,6 +64,9 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             SettingsGroup("Welcome cards") {
                 MorphTextButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
+            SettingsGroup("Hand", description = "Right puts the main controls on the right; Left mirrors the whole app for one-handed use. Auto follows the language direction.") {
+                HandModeRow(appearance, vm)
+            }
             AccessibilityGroup(appearance, vm)
             SettingsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
                 MorphTextButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)

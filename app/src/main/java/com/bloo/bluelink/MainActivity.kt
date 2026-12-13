@@ -193,7 +193,15 @@ class MainActivity : FragmentActivity() {
                 uiScale = appearance.uiScale,
                 vibrancy = appearance.vibrancy,
             ) {
-                BlooApp(viewModel)
+                // Hand mode: "right" is a left-to-right layout, "left" mirrors everything; auto leaves the system's direction.
+                val direction = when (appearance.handMode) {
+                    "right" -> androidx.compose.ui.unit.LayoutDirection.Ltr
+                    "left" -> androidx.compose.ui.unit.LayoutDirection.Rtl
+                    else -> androidx.compose.ui.platform.LocalLayoutDirection.current
+                }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides direction,
+                ) { BlooApp(viewModel) }
             }
         }
     }

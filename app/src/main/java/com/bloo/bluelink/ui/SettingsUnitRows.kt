@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.setDistanceUnit
+import com.bloo.bluelink.data.setHandMode
 import com.bloo.bluelink.data.setTempUnit
 import com.bloo.bluelink.data.setUnitSystem
 import com.bloo.uicommon.segmentsOf
@@ -15,6 +16,16 @@ internal fun UnitSystemRow(appearance: SettingsStore.Appearance, vm: AppViewMode
         options = segmentsOf("imperial" to "Imperial", "metric" to "Metric"),
         selectedKey = appearance.unitSystem,
         onSelect = { vm.persist { setUnitSystem(it) } },
+    )
+}
+
+@Composable
+internal fun HandModeRow(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    SettingsSegmentedRow(
+        label = "Phone hand",
+        options = segmentsOf("auto" to "Auto", "right" to "Right", "left" to "Left"),
+        selectedKey = appearance.handMode,
+        onSelect = { vm.persist { setHandMode(it) } },
     )
 }
 
