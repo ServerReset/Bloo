@@ -133,3 +133,22 @@ p90 7 ms, p99 8 ms, 0 missed vsyncs (an earlier capture of the same path read 10
 0.92% missed, p50 11 ms).
 
 The build time above is real regardless of device.
+
+### Emulator phase attribution (AVD `Bloo17`, API 37, software GPU, debug build)
+
+When the phone is unavailable, the emulator AVD still reproduces the
+expand/collapse animation (p50 ~100 ms per frame, ~2.5 s per animation) and
+`dumpsys gfxinfo <pkg> framestats` splits it by phase. Summed over one
+expand+collapse pair:
+
+- **gpu** (`IssueDrawCommandsStart` -> `FrameCompleted`): ~1.8 s of ~5.2 s --
+  the dominant phase on every run.
+- **sync** (waiting for the RenderThread): ~0.7 s; **draw** (`DrawStart` ->
+  `SyncQueued`): ~0.55 s; **animation**: ~0.6 s.
+- **measure/layout**: ~2 ms -- composition and layout are not the cost.
+
+The same switches that changed nothing on the Pixel change nothing here
+either (`noBlur`, `noShadows` within run-to-run noise), so the emulator
+agrees with the phone about what the stall is not. Its absolute numbers are
+debug-build and software-GL inflated: use it for phase ranking and
+hypothesis elimination, not for frame budgets.
