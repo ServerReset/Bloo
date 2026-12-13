@@ -53,4 +53,29 @@ class WearTileDslTest {
         assertEquals(3f, c.bottomRightRadius.x.value)
         assertEquals(4f, c.bottomLeftRadius.x.value)
     }
+
+    @Test fun `modifiers carry nothing that was not asked for`() {
+        val bare = tileModifiers()
+        assertNull(bare.background)
+        assertNull(bare.border)
+        assertNull(bare.clickable)
+        assertNull(bare.semantics)
+        assertNull(bare.padding)
+    }
+
+    @Test fun `a background keeps its colour and corner`() {
+        val m = tileModifiers(background = 0xFF112233.toInt(), corner = tileCorners(4f, 4f, 4f, 4f))
+        assertEquals(0xFF112233.toInt(), m.background!!.color!!.argb)
+        assertEquals(4f, m.background!!.corner!!.topLeftRadius.x.value)
+    }
+
+    @Test fun `a click needs both an id and an action`() {
+        assertNull(tileModifiers(clickableId = "x").clickable)
+    }
+
+    @Test fun `a description and padding land on the modifiers`() {
+        val m = tileModifiers(description = "Charge", padding = 8f)
+        assertEquals("Charge", m.semantics!!.contentDescription!!.value)
+        assertEquals(8f, m.padding!!.start!!.value, 0.01f)
+    }
 }
