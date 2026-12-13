@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import androidx.core.graphics.scale
 import android.content.Context
 import android.graphics.Bitmap
 import coil.imageLoader
@@ -71,7 +72,7 @@ internal object WidgetPhoto {
             else -> 160
         }
         val h = (src.height * w / src.width.coerceAtLeast(1)).coerceAtLeast(1)
-        val small = Bitmap.createScaledBitmap(src, w, h, true).copy(Bitmap.Config.ARGB_8888, true)
+        val small = src.scale(w, h).copy(Bitmap.Config.ARGB_8888, true)
         val blurred = when (blur) {
             BLUR_LIGHT -> small
             BLUR_STRONG -> boxBlur(small, radius = 2, passes = 2)

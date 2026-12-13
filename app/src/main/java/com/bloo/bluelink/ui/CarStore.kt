@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.net.toUri
 import com.bloo.uicommon.DsNote
 
 
@@ -111,7 +112,7 @@ private fun CarStoreWeb(url: String, access: StoreAccess, modifier: Modifier) {
 
 /** The cookie the official app sets: t=<token>;Max-Age=<expiresIn>;Domain=<host>; Path=/ on scheme://host. */
 private fun setStoreCookie(cookies: CookieManager, url: String, access: StoreAccess) {
-    val u = runCatching { Uri.parse(url) }.getOrNull() ?: return
+    val u = runCatching { url.toUri() }.getOrNull() ?: return
     val host = u.host ?: return
     val age = access.expiresIn?.let { ";Max-Age=$it" }.orEmpty()
     cookies.setCookie("${u.scheme ?: "https"}://$host", "$STORE_COOKIE=${access.token}$age;Domain=$host; Path=/")

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.content.edit
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.Screen
@@ -67,11 +68,11 @@ internal object DebugSampleGarage {
 
     fun set(context: Context, garage: Boolean?, lock: Boolean?, full: Boolean? = null) {
         if (!BuildConfig.DEBUG && !BuildConfig.BENCHMARK) return
-        prefs(context).edit().apply {
+        prefs(context).edit {
             garage?.let { putBoolean(KEY_GARAGE, it) }
             lock?.let { putBoolean(KEY_LOCK, it) }
             full?.let { putBoolean(KEY_FULL, it) }
-        }.apply()
+        }
     }
 
     private fun prefs(context: Context) = context.privatePrefs(PREFS)

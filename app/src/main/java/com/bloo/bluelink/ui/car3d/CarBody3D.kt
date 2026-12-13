@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui.car3d
 
+import androidx.core.content.edit
 import com.bloo.bluelink.data.privatePrefs
 import android.content.Context
 import kotlinx.serialization.json.Json
@@ -72,7 +73,7 @@ enum class CarPaint(val label: String, val rgb: FloatArray, val swatch: Long) {
         fun current(context: Context): CarPaint =
             context.privatePrefs(PREFS).getString("paint", null)?.let { n -> entries.firstOrNull { it.name == n } } ?: WHITE
         fun set(context: Context, paint: CarPaint) =
-            context.privatePrefs(PREFS).edit().putString("paint", paint.name).apply()
+            context.privatePrefs(PREFS).edit { putString("paint", paint.name) }
     }
 }
 

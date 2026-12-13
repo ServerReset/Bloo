@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import androidx.core.content.edit
 import android.content.Context
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.Brand
@@ -54,7 +55,7 @@ object WatchSignIn {
     private fun rememberSignedIn(context: Context, nodeId: String) {
         val prefs = context.privatePrefs(SIGNED_IN_PREFS)
         val nodes = prefs.getStringSet(KEY_SIGNED_IN, emptySet()).orEmpty()
-        prefs.edit().putStringSet(KEY_SIGNED_IN, HashSet(nodes) + nodeId).apply()
+        prefs.edit { putStringSet(KEY_SIGNED_IN, HashSet(nodes) + nodeId) }
     }
 
     /** Ask the connected watch to start a sign-in. */

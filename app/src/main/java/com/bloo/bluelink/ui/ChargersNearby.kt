@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.content.edit
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.DsText
@@ -83,15 +84,15 @@ private class ActiveChargeStore(context: Context) {
     }
 
     fun save(vin: String, c: ActiveCharge) {
-        prefs.edit()
-            .putString("pay:$vin", c.paymentId)
-            .putString("poi:$vin", c.poiId)
-            .putString("name:$vin", c.stationName)
-            .apply()
+        prefs.edit {
+            putString("pay:$vin", c.paymentId)
+            putString("poi:$vin", c.poiId)
+            putString("name:$vin", c.stationName)
+        }
     }
 
     fun clear(vin: String) {
-        prefs.edit().remove("pay:$vin").remove("poi:$vin").remove("name:$vin").apply()
+        prefs.edit { remove("pay:$vin"); remove("poi:$vin"); remove("name:$vin") }
     }
 }
 

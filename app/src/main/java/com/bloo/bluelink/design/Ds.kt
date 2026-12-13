@@ -81,6 +81,8 @@ import com.bloo.uicommon.SheetNote
 
 /** The serif Bloo wordmark. */
 @Composable
+// text is the primary content and callers omit it, so modifier cannot come first without reading oddly.
+@android.annotation.SuppressLint("ModifierParameter")
 fun DsWordmark(text: String = "Bloo", modifier: Modifier = Modifier, large: Boolean = false, color: Color = Color.Unspecified) =
     RevealText(
         text, modifier,

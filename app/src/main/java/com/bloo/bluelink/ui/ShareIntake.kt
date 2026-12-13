@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.net.toUri
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.ListButton
@@ -137,7 +138,7 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
                     "Import",
                     onConfirm = {
                         vm.endSharedSettings()
-                        vm.importSettings(context, Uri.parse(settings))
+                        vm.importSettings(context, settings.toUri())
                     },
                     onCancel = { vm.endSharedSettings() },
                     confirmEmphasis = ButtonEmphasis.Tonal,
