@@ -1,6 +1,9 @@
 package com.bloo.bluelink.wear
 
 import androidx.wear.protolayout.LayoutElementBuilders
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -86,5 +89,23 @@ class WearTileDslTest {
         val entry = tile.tileTimeline!!.timelineEntries.first()
         val text = (entry.layout!!.root as LayoutElementBuilders.Text).text!!.value
         assertEquals("hello", text)
+    }
+
+    @Test fun `a good build answers the tile`() {
+        val scope = CoroutineScope(Dispatchers.Default)
+        val tile = androidx.wear.tiles.TileBuilders.Tile.Builder().setResourcesVersion("built").build()
+        val f = answerTile(scope, "good", fallback = { androidx.wear.tiles.TileBuilders.Tile.Builder().build() }) {
+            kotlinx.coroutines.delay(1)
+            tile
+        }
+        assertEquals("built", f.get(5, TimeUnit.SECONDS).resourcesVersion)
+    }
+
+    @Test fun `a failing build still answers -- with the fallback`() {
+        val scope = CoroutineScope(Dispatchers.Default)
+        val fallback = androidx.wear.tiles.TileBuilders.Tile.Builder().setResourcesVersion("fallback").build()
+        val f = answerTile(scope, "bad", fallback = { fallback }) { throw IllegalStateException("boom") }
+        // An unanswered tile spins for good, so the fallback must arrive.
+        assertEquals("fallback", f.get(5, TimeUnit.SECONDS).resourcesVersion)
     }
 }
