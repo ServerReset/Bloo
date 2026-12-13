@@ -78,4 +78,13 @@ class WearTileDslTest {
         assertEquals("Charge", m.semantics!!.contentDescription!!.value)
         assertEquals(8f, m.padding!!.start!!.value, 0.01f)
     }
+
+    @Test fun `a tile carries its resources version, freshness and layout`() {
+        val tile = tileWithLayout("res-7", freshnessMs = 15_000, layout = tileText("hello", 12f, 0))
+        assertEquals("res-7", tile.resourcesVersion)
+        assertEquals(15_000, tile.freshnessIntervalMillis)
+        val entry = tile.tileTimeline!!.timelineEntries.first()
+        val text = (entry.layout!!.root as LayoutElementBuilders.Text).text!!.value
+        assertEquals("hello", text)
+    }
 }
