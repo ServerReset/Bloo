@@ -189,7 +189,7 @@ fun PebbleShell(
             Modifier.fillMaxWidth()
                 // The card's bounding box is glass (GlassCardBackdrop, its first child below, so the blur
                 // can be skipped while the pager moves); its own panels stay solid.
-                .then(if (edge) Modifier.pebbleCardEdge(pebbleShape) else Modifier),
+                .then(if (edge) Modifier.pebbleCardEdge(cardShape) else Modifier),
             shape = cardShape,
             // No shadow elevation: the card is scaled in a graphicsLayer (drag lift, intro), so a baked spot shadow
             // would re-rasterize on every frame of the lift.

@@ -190,7 +190,15 @@ sync 45, issue 65).
 The `staticCardClip` A/B on the phone: janky 21.3 / 18.5 / 18.1% with it on,
 against 19.0 / 11.4 / 21.8% off -- run-to-run noise, and the GPU sum does
 not move (1339 vs 1351 ms). It trims UI-thread work (the emulator saw anim
-13-17 -> 7-11 ms), which is not what limits this path: the GPU is. The emulator
+13-17 -> 7-11 ms), which is not what limits this path: the GPU is. With the
+edge/shadow shape frozen too: 1.5 / 1.0% against a 2.9 / 1.9% baseline --
+but the same baseline read 19% in other runs, so the metric's noise floor
+is larger than any effect here; read these A/Bs by direction, not decimals.
+
+The one A/B with a consistent direction is `noShadows`: janky 19.1 / 19.8%
+with shadows against 5.7 / 12.7% without, and the GPU sum 1346 against
+1261 ms on average. So the drop shadow is a real part of the cost, but the
+janky percentage swings too much run to run for a two-sample verdict. The emulator
 agrees -- it reproduces the stall only in the debug build (gpu-dominated,
 layout ~1 ms). So the stall as measured is debug-build cost in the draw
 path, not a release problem; the release-like build meets the frame budget
