@@ -47,9 +47,9 @@ internal fun ChargeSegmentBar(
     limitPct: Int?,
     stuckAtLimit: Boolean,
     charging: Boolean,
+    modifier: Modifier = Modifier,
     /** Plugged in (charging or not): the already-full part gets a slight sheen while it is. */
     plugged: Boolean = charging,
-    modifier: Modifier = Modifier,
     /** True while the hero is collapsed: the trailing track is drawn darker so the fill reads on the compact bar. */
     collapsed: Boolean = false,
 ) {

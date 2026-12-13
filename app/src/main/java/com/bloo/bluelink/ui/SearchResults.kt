@@ -44,12 +44,12 @@ internal fun SettingsSearchResults(
     state: UiState,
     appearance: SettingsStore.Appearance,
     notif: SettingsStore.NotificationPrefs,
+    modifier: Modifier = Modifier,
     /** Show at most this many settings, best first (a keyboard leaves no room for a long list). */
     limit: Int = Int.MAX_VALUE,
     hazeState: dev.chrisbanes.haze.HazeState? = null,
     /** Fill the search box with this text, and run it when the flag is true. */
     onPick: (String, Boolean) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier,
 ) {
     // remember(query): this composable recomposes on every UiState emission, and an equal-but-new
     // token list would defeat the memos below.

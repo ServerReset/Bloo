@@ -81,7 +81,7 @@ import com.bloo.uicommon.SheetNote
 
 /** The serif Bloo wordmark. */
 @Composable
-fun DsWordmark(text: String = "Bloo", large: Boolean = false, modifier: Modifier = Modifier, color: Color = Color.Unspecified) =
+fun DsWordmark(text: String = "Bloo", modifier: Modifier = Modifier, large: Boolean = false, color: Color = Color.Unspecified) =
     RevealText(
         text, modifier,
         color = color,
