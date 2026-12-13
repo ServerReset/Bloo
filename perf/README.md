@@ -153,7 +153,14 @@ switchable effect off at once (`noBlur`, `noShadows`, `noTextHalo`,
 `noEdgeBlur`, `noChromeBlur`, `noRims`, `noSearchBlur`, `noStatusBlur`,
 `cardLayers`) the expand+collapse total is 5356 ms against a 5155 ms
 baseline. None of the switchable effects explains the stall on either
-renderer, so the emulator agrees with the phone about what it is not. Its absolute numbers are
+renderer, so the emulator agrees with the phone about what it is not.
+
+The app's own PerfMonitor agrees with the same split: on the emulator its
+report reads `anim 17, layout 0.1, draw 12, sync 0.4, cmd 26, swap 22,
+gpu 29, delay 90 ms` per frame with `stalls 4 (993 ms)` -- the draw/GPU side
+and the vsync wait carry it, layout is a rounding error. Its event log also
+shows `page-fill 3 pebbles filled ~3000 ms after the pager stopped`: the
+first fill of pebble content is the same multi-second class of cost. Its absolute numbers are
 debug-build and software-GL inflated: use it for phase ranking and
 hypothesis elimination, not for frame budgets.
 
