@@ -203,6 +203,9 @@ The bisect of every switchable effect, 3 captures each, GPU sum (baseline ~950):
 `noShadows` 933, `noTextHalo` 943, `noEdgeBlur` 960. The blur is the cost, and it is
 spread over the surfaces; the shadows are the smallest of the real ones.
 
+The cheap-blur path on every chrome surface, 5 captures per side, did not
+help: GPU sum median 985 against 963 ms baseline -- reverted, not kept.
+
 The one A/B with a consistent direction is `noShadows`: janky 19.1 / 19.8%
 with shadows against 5.7 / 12.7% without, and the GPU sum 1346 against
 1261 ms on average. So the drop shadow is a real part of the cost, but the
