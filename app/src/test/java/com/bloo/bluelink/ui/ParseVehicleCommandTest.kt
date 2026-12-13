@@ -87,6 +87,16 @@ class ParseVehicleCommandTest {
         assertNull(parseVehicleCommand("hello there"))
     }
 
+    @Test fun `no input crashes the parser`() {
+        val words = "lock unlock climate at 72f c% - charge 999 defrost smart open app the car doors 0 !!!".split(" ")
+        val rnd = kotlin.random.Random(42)
+        repeat(500) {
+            val phrase = (0..rnd.nextInt(0, 30)).map { words.random(rnd) }.joinToString(" ")
+            // Any answer is fine; throwing is not.
+            parseVehicleCommand(phrase, metric = rnd.nextBoolean())
+        }
+    }
+
     // --- resolveCommandTarget -------------------------------------------------
 
     private fun car(name: String) = com.bloo.bluelink.data.Vehicle(
