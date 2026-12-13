@@ -198,6 +198,11 @@ does cut missed frames on the UI side -- and really does not touch the GPU
 cost. Earlier baselines read 19% in other app states, so a capture's state
 must be fixed before its janky percentage means anything.
 
+The bisect of every switchable effect, 3 captures each, GPU sum (baseline ~950):
+`noBlur` 655, `noStatusBlur` 771, `noSearchBlur` 824, `noChromeBlur` 857, `noRims` 907,
+`noShadows` 933, `noTextHalo` 943, `noEdgeBlur` 960. The blur is the cost, and it is
+spread over the surfaces; the shadows are the smallest of the real ones.
+
 The one A/B with a consistent direction is `noShadows`: janky 19.1 / 19.8%
 with shadows against 5.7 / 12.7% without, and the GPU sum 1346 against
 1261 ms on average. So the drop shadow is a real part of the cost, but the
