@@ -25,6 +25,17 @@ class FormatHelpersTest {
         assertEquals(10_000, nextServiceMiles(10_000, 0))
     }
 
+    @Test fun `trip distance reads in the preferred unit, one decimal`() {
+        val original = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.US)
+            assertEquals("10.0 mi", formatTripDistance(10.0, metric = false))
+            assertEquals("16.1 km", formatTripDistance(10.0, metric = true))
+        } finally {
+            java.util.Locale.setDefault(original)
+        }
+    }
+
     @Test fun `the GMT offset header is whole hours, sign kept`() {
         val original = TimeZone.getDefault()
         try {
