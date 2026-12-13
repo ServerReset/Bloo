@@ -7,8 +7,9 @@
 #  1. This build cannot be verified before it ships. CI has no emulator, so a
 #     release APK is never RUN anywhere -- `assembleRelease` proves R8 completed,
 #     not that the app works. (Run once by hand: on the API 37 emulator the
-#     benchmark APK installs, launches and renders the sign-in screen with no
-#     crash -- a start, not a substitute for exercising a signed-in app.) Renaming is the half of R8 whose failures land at
+#     benchmark APK installs, launches, renders the sign-in screen and survives
+#     country/brand switching with no crash and no reflection failure in the
+#     log -- a start, not a substitute for exercising a signed-in app.) Renaming is the half of R8 whose failures land at
 #     RUNTIME rather than at build time: a missing keep renames or strips a class
 #     and the crash surfaces in the user's hands, not in the build log. Shrinking's
 #     failures are overwhelmingly build-time. So take the half that CI can verify.
