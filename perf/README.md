@@ -211,6 +211,12 @@ not change during it) also did not help: median 745 against 713 ms, 5
 captures per side -- reverted. The strip's blur is evidently not re-paid per
 frame of the spring the way a swipe's moving layer makes it re-pay.
 
+The status strip's frost blur is now not drawn at all (not just switched): 5
+captures per side put every run with it off below every run with it on (GPU
+sum median 724 against 772), and the strip's pixels differ by at most 2/255
+(mean 0.27, no pixel changed by more than 8) -- it was blurring an
+already-smooth aurora.
+
 The one A/B with a consistent direction is `noShadows`: janky 19.1 / 19.8%
 with shadows against 5.7 / 12.7% without, and the GPU sum 1346 against
 1261 ms on average. So the drop shadow is a real part of the cost, but the
