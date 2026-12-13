@@ -4,6 +4,15 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 
 ## Unreleased
 
+### 12 December 2026
+
+**Shared code**
+- One standard vocabulary for the screens: the shared `Ds` components and `uicommon` shells now cover the last hand-drawn text, button, surface and picker sites, and the search pill draws on the shared `GlassSurface` (which gained an optional border for its glow).
+- Every glass value (rim, sheen, refraction, shadow, status tint, clarity stops) lives in one place, `BlooGlass`/`GlassStops`, and the glass settings have one access path (`LocalGlassSettings`).
+- Tests moved next to the code they test: the `:app` copies of `:uicommon` tests are merged into the `:uicommon` versions, and the watch-phone sync format, the pager wrap arithmetic and the command parser gained their own pins.
+- Dead code removed: a duplicate `MorphSegmented` wrapper, an unused `SettingsCard`, and their re-export imports.
+- All four modules are lint-clean of actionable findings, the tree compiles with no warnings, and every APK variant still builds.
+
 ### 30 October 2026
 
 **Security**
