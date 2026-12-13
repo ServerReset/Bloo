@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import androidx.core.content.edit
+
 import android.content.Context
 import com.bloo.bluelink.data.ClimateChoice
 import com.bloo.bluelink.data.ComfortCaps
@@ -109,9 +111,10 @@ internal object WearClimateChoices {
     /** The phone's choices arrived: kept, and any plan made from older ones is made again. Unchanged choices change nothing. */
     fun apply(context: Context, choices: Map<String, List<ClimateChoice>>) {
         if (choices == _choices.value) return
-        val editor = context.privatePrefs(PREFS).edit().clear()
-        choices.forEach { (vin, list) -> editor.putString(vin, encodeClimateChoices(list)) }
-        editor.apply()
+        context.privatePrefs(PREFS).edit {
+            clear()
+            choices.forEach { (vin, list) -> putString(vin, encodeClimateChoices(list)) }
+        }
         _choices.value = choices
         WearSmartClimate.replan()
     }

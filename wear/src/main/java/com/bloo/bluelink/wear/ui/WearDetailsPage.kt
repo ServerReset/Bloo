@@ -80,7 +80,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
                                 WearCenteredText(downloadLabel(update.progress), style = MaterialTheme.typography.bodyMedium)
                                 ProgressBar(update.progress, Modifier.padding(horizontal = 12.dp))
                             } else {
-                                WearActionRow("Update now", AppIcons.Download) {
+                                WearActionRow("Update now", icon = AppIcons.Download) {
                                     scope.launch { WearUpdateChecker.downloadAndInstall(context) }
                                 }
                             }

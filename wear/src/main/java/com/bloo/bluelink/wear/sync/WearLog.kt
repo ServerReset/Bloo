@@ -18,6 +18,8 @@ import java.util.Locale
  *
  * A batch is dropped if the phone is out of reach when it is due: the log is for a diagnosis made while both are together.
  */
+// Its one Context is always the application context (see start), so it leaks nothing.
+@Suppress("StaticFieldLeak")
 internal object WearLog {
     /** Set from the phone's sync: advanced logging is on at the phone. */
     @Volatile var enabled = false

@@ -64,7 +64,7 @@ private fun SignInCode(code: String) {
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
         )
-        WearActionRow("Cancel", AppIcons.Close) { WearCredentialSync.cancel() }
+        WearActionRow("Cancel", icon = AppIcons.Close) { WearCredentialSync.cancel() }
     }
 }
 

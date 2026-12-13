@@ -65,9 +65,9 @@ import androidx.compose.ui.text.TextStyle
 @Composable
 fun WearActionRow(
     label: String,
+    modifier: Modifier = Modifier,
     /** Null asks the app's own vocabulary for the glyph this label uses (see [standardButtonIcon]). */
     icon: ImageVector? = null,
-    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     active: Boolean = false,
     switch: Boolean = false,
@@ -215,7 +215,7 @@ fun WearToggleRow(
     /** What the switch does, under its label. */
     description: String? = null,
     onChange: (Boolean) -> Unit,
-) = WearActionRow(label, icon, modifier = modifier, active = checked, switch = true, description = description) { onChange(!checked) }
+) = WearActionRow(label, modifier = modifier, icon = icon, active = checked, switch = true, description = description) { onChange(!checked) }
 
 /** The quiet words under a row or a group: what it does, why, what is wrong. [small] is the finer print under a caption. */
 @Composable
