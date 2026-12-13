@@ -20,6 +20,13 @@ android {
     buildFeatures {
         compose = true
     }
+
+    lint {
+        // The same deliberate, non-actionable toolchain-noise ids :app, :wear and :shared
+        // silence (see app/build.gradle.kts): a "newer dependency available" notice is a
+        // toolchain decision, not a code finding. Any NEW finding still prints.
+        disable += setOf("NewerVersionAvailable", "GradleDependency", "OldTargetApi")
+    }
 }
 
 kotlin {
