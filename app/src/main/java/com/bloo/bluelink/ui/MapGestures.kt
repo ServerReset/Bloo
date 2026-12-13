@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -36,8 +37,15 @@ internal fun Modifier.mapGestures(state: CarMapState, scope: CoroutineScope): Mo
             while (true) {
                 val event = awaitPointerEvent()
                 if (event.changes.any { it.isConsumed }) break
-                val pressed = event.changes.filter { it.pressed }
-                if (pressed.isEmpty()) break
+                // One pass instead of filter: this runs for every pointer event.
+                var pressedCount = 0
+                var firstPressed: PointerInputChange? = null
+                for (change in event.changes) {
+                    if (!change.pressed) continue
+                    pressedCount++
+                    if (firstPressed == null) firstPressed = change
+                }
+                if (pressedCount == 0) break
                 val pan = event.calculatePan()
                 val zoom = event.calculateZoom()
                 if (!moving) {
@@ -55,9 +63,9 @@ internal fun Modifier.mapGestures(state: CarMapState, scope: CoroutineScope): Mo
                     }
                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                 }
-                if (pressed.size > 1) pinched = true
+                if (pressedCount > 1) pinched = true
                 // One finger's track is the flick; a pinch that ends with one finger lifted would read as a throw.
-                if (!pinched) pressed.first().let { velocity.addPosition(it.uptimeMillis, it.position) }
+                if (!pinched) firstPressed?.let { velocity.addPosition(it.uptimeMillis, it.position) }
             }
             if (moving && !pinched) state.fling(scope, velocity.calculateVelocity())
         }
