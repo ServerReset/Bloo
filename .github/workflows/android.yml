@@ -67,6 +67,16 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      # The repo's own structural guards (see each script's header): a moved import
+      # losing its import, an unbalanced block comment, a raw control character, a
+      # visibility leak, a new symbol used but never imported. They run in seconds.
+      - name: Run the project checks
+        run: |
+          for t in tools/check-*.py; do
+            echo "--- $t"
+            python3 "$t"
+          done
+
       - name: Run unit tests
         run: ./gradlew :shared:testDebugUnitTest :uicommon:testDebugUnitTest testSideloadDebugUnitTest testPlayDebugUnitTest :wear:testSideloadDebugUnitTest :wear:testPlayDebugUnitTest --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log" || { echo "--- test errors:"; grep -E "FAILED$|Test.*FAILED|AssertionError|expected:<" "$RUNNER_TEMP/gradle.log" | head -60; exit 1; }
 
