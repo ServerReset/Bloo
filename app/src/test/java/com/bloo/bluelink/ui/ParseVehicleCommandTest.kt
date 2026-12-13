@@ -86,4 +86,42 @@ class ParseVehicleCommandTest {
     @Test fun `an unrelated phrase is no command`() {
         assertNull(parseVehicleCommand("hello there"))
     }
+
+    // --- resolveCommandTarget -------------------------------------------------
+
+    private fun car(name: String) = com.bloo.bluelink.data.Vehicle(
+        vin = "vin-$name", regId = "r", name = name, model = "m",
+        generation = "g", brandIndicator = "H", isEv = true,
+    )
+
+    @Test fun `with no name in the query the sole car is the target`() {
+        val only = car("Bloo")
+        assertEquals(only, resolveCommandTarget("lock the car", listOf(only)))
+    }
+
+    @Test fun `two cars and no name is ambiguous`() {
+        assertNull(resolveCommandTarget("lock the car", listOf(car("Bloo"), car("Civic"))))
+    }
+
+    @Test fun `a named car wins`() {
+        val civic = car("Civic")
+        assertEquals(civic, resolveCommandTarget("lock my civic", listOf(car("Bloo"), civic)))
+    }
+
+    @Test fun `the longest name wins`() {
+        val ioniq5 = car("Ioniq 5")
+        assertEquals(ioniq5, resolveCommandTarget("lock the ioniq 5", listOf(car("Ioniq"), ioniq5)))
+    }
+
+    @Test fun `two cars of the same longest name are ambiguous`() {
+        // Two cars both called "Civic": the match ties and nothing may be picked.
+        assertNull(resolveCommandTarget("lock the civic", listOf(car("Civic"), car("Civic"), car("Bloo"))))
+    }
+
+    @Test fun `a name must match on a word boundary`() {
+        val ioniq = car("Ioniq")
+        // "ionic" is one letter off -- it must not match "Ioniq", so the sole-car fallback applies.
+        assertEquals(ioniq, resolveCommandTarget("lock ionic", listOf(ioniq)))
+        assertNull(resolveCommandTarget("lock ionic", listOf(ioniq, car("Civic"))))
+    }
 }
