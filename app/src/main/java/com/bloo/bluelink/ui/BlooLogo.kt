@@ -47,6 +47,7 @@ internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, alive: Bo
         animationSpec = infiniteRepeatable(tween(com.bloo.uicommon.MotionLogoBreath, easing = LinearEasing), RepeatMode.Reverse),
         label = "logoBreathT",
     )
+    val halo = remember(blue) { Brush.radialGradient(listOf(blue, Color.Transparent)) }
     Box(
         modifier
             .size(size * 1.5f)
@@ -54,7 +55,9 @@ internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, alive: Bo
             .drawBehind {
                 val t = breath?.value ?: 0.5f
                 val r = this.size.minDimension / 2f * (0.82f + 0.12f * t) * arrive.value
-                drawCircle(Brush.radialGradient(listOf(blue.copy(alpha = 0.38f * arrive.value), Color.Transparent), radius = r.coerceAtLeast(1f)), radius = r)
+                // The gradient spans the circle's own bounds, so it is kept and only the
+                // animated alpha changes -- no Brush per frame.
+                drawCircle(halo, radius = r, alpha = (0.38f * arrive.value).coerceIn(0f, 1f))
             },
         contentAlignment = Alignment.Center,
     ) {
