@@ -148,7 +148,11 @@ expand+collapse pair:
 - **measure/layout**: ~2 ms -- composition and layout are not the cost.
 
 The same switches that changed nothing on the Pixel change nothing here
-either (`noBlur`, `noShadows` within run-to-run noise), so the emulator
-agrees with the phone about what the stall is not. Its absolute numbers are
+either: `noBlur` and `noShadows` within run-to-run noise, and with EVERY
+switchable effect off at once (`noBlur`, `noShadows`, `noTextHalo`,
+`noEdgeBlur`, `noChromeBlur`, `noRims`, `noSearchBlur`, `noStatusBlur`,
+`cardLayers`) the expand+collapse total is 5356 ms against a 5155 ms
+baseline. None of the switchable effects explains the stall on either
+renderer, so the emulator agrees with the phone about what it is not. Its absolute numbers are
 debug-build and software-GL inflated: use it for phase ranking and
 hypothesis elimination, not for frame budgets.
