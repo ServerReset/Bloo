@@ -281,3 +281,29 @@ path, 3 captures before and after: gpu 976 / 1000 / 1052 before,
 971 / 987 / 1026 after -- about 1%, within noise. They remove per-frame
 garbage; they do not move the frame cost. The significant reductions that
 are left are the blur look trades above, which need a decision.
+
+## The efficiency pass (13 December 2026)
+
+Nine rounds over every module, looking for work that repeats per frame, per
+event or per call:
+
+- Draw scopes: the hero scrims and logo halo no longer build a Brush per
+  frame, and the dashed drop zone no longer creates a native PathEffect per
+  frame. GlassSurface, the refraction style, and the wear painters
+  (WearCurvedName reuses its Paint/Path/PathMeasure) already allocate nothing
+  per frame.
+- Measure passes: the button group's equal-width lists are scratch arrays,
+  reused like its earlier natLine/base.
+- Per call: CarBody3D's regex and name lists are hoisted; time formatters are
+  cached per pattern and locale; PhotoDecoder samples at decode.
+- Per event: the map gesture handler no longer filters its change list.
+- Data paths: SnapshotStore (edit transaction, warm decode cache), the wear
+  data layer and startup (classes warmed off the main thread) are already
+  optimized. AppViewModel's aggregate stays Eagerly shared on purpose: the
+  app reads state.value outside composition, which WhileSubscribed could
+  leave stale.
+
+Measured: the pager GPU sums moved about 1% (976/1000/1052 before,
+971/987/1026 after) -- the fixes are hygiene, not frame cost. The frame cost
+is GPU-bound (see above), and the user has asked that the blur stay on, so
+the look-neutral reductions stop here.
