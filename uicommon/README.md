@@ -47,3 +47,24 @@ Activity, Service, Receiver or a mutable state holder (the perf counters,
 the 3D renderers, the lock state machine) -- none of them is honestly
 immutable, so none is marked stable: the skippability that remains comes
 from the `:shared` data package list.
+
+## The deliberate exceptions
+
+Everything a screen draws comes from this module's vocabulary, except
+these -- each reviewed, and each kept for a stated reason:
+
+- **`ControlsPebble`** (`PebbleControls.kt`): its own card shell, because
+  the whole card is one tap target that toggles a recent-actions history.
+- **`SettingsHeroCard`** (`SettingsHeader.kt`): the opaque hero with the
+  liquid rim, a different visual language from a glass pebble.
+- **The custom-painted surfaces**: the maps, the fireworks, the photo crop
+  screen, the charge segment bar, the lock overlays, the hero visuals and
+  the 3D surround view. Each draws something no standard component can.
+- **The two ViewModel-bound adapters** (`DsCard`, the glass-clarity
+  slider): they bind a shared component to the persisted collapse state or
+  the settings store, which is exactly what `:app` exists to add.
+- **The launcher widgets** (Glance) and the **watch's own components**:
+  their typography and form factor are the platform's, by design.
+
+A new exception belongs on this list with its reason -- otherwise the
+thing it draws belongs in the vocabulary.
