@@ -191,9 +191,12 @@ The `staticCardClip` A/B on the phone: janky 21.3 / 18.5 / 18.1% with it on,
 against 19.0 / 11.4 / 21.8% off -- run-to-run noise, and the GPU sum does
 not move (1339 vs 1351 ms). It trims UI-thread work (the emulator saw anim
 13-17 -> 7-11 ms), which is not what limits this path: the GPU is. With the
-edge/shadow shape frozen too: 1.5 / 1.0% against a 2.9 / 1.9% baseline --
-but the same baseline read 19% in other runs, so the metric's noise floor
-is larger than any effect here; read these A/Bs by direction, not decimals.
+edge/shadow shape frozen too, five captures per side in one steady state:
+janky median 0.56% (four of five at 0.56) against 1.09%, while the GPU sum
+does not improve (median 971 against 960 ms). So the static shape really
+does cut missed frames on the UI side -- and really does not touch the GPU
+cost. Earlier baselines read 19% in other app states, so a capture's state
+must be fixed before its janky percentage means anything.
 
 The one A/B with a consistent direction is `noShadows`: janky 19.1 / 19.8%
 with shadows against 5.7 / 12.7% without, and the GPU sum 1346 against
