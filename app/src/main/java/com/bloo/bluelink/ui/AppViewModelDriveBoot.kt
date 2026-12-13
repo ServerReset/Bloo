@@ -50,7 +50,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
                 }
             }.getOrDefault(true)
             if (!stillGranted) {
-                lastError = "Lost access to the Drive file. Set up sync again"
+                lastError = "Lost access to the Drive file. Set up sync again."
                 settingsStore.setLastSyncError(lastError)
             }
         }

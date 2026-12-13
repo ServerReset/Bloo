@@ -390,7 +390,7 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
             } else {
                 AppLog.log("$success: sent, the car has not confirmed yet")
                 loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
-                reportInfo("$success was sent. The car hasn't confirmed yet")
+                reportInfo("$success was sent. The car hasn't confirmed yet.")
             }
         } finally {
             // Only the newest confirmation clears the mark: one it replaced is cancelled and must not unblur a command it no longer owns.

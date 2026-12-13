@@ -61,7 +61,7 @@ internal fun GarageScreen(
             System.currentTimeMillis() - fetchedAt > STALE_STATUS_MS) {
             // Gives the background fetch time to land; fresh data restarts this effect and cancels the "stale" toast.
             delay(25_000)
-            vm.reportInfo("Data is over 15 min old. Pull down to refresh")
+            vm.reportInfo("Data is over 15 min old. Pull down to refresh.")
         }
     }
 

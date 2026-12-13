@@ -159,7 +159,7 @@ internal fun AiSettingProposal(
     val locationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) { action.write(vm, p.value); applied = true } else vm.reportError("Location permission denied. Type a place instead")
+        if (granted) { action.write(vm, p.value); applied = true } else vm.reportError("Location permission denied. Type a place instead.")
     }
     ResultCard(hazeState) {
         ResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
