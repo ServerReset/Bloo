@@ -43,7 +43,6 @@ internal object AdaptiveFrameRate {
      */
     @Suppress("DEPRECATION") // defaultDisplay is the only way to read modes below API 30.
     private fun stepDownHz(activity: Activity, full: Float): Float? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
         val display = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display else activity.windowManager.defaultDisplay) ?: return null
         val current = display.mode
         return display.supportedModes

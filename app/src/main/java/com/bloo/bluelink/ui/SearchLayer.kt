@@ -287,7 +287,7 @@ private fun BoxScope.SearchElement(
 
     // Drag: a plain float written straight from the gesture, local to this element.
     var dragging by remember { mutableStateOf(false) }
-    var dragX by remember { mutableStateOf(Float.NaN) }
+    var dragX by remember { mutableFloatStateOf(Float.NaN) }
     var lastDx by remember { mutableFloatStateOf(0f) }
 
     // The springs are read in layout/draw lambdas, never here, so morphs and drags don't recompose the pill.

@@ -60,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -240,7 +241,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             // widget does, not just a medium one.
             if (loaded.strip) {
                 // Buttons per width: the strip keeps the front of the list and drops the rest as it narrows.
-                var stripWidth by remember { mutableStateOf(330) }
+                var stripWidth by remember { mutableIntStateOf(330) }
                 SettingsSegmentedRow(
                     label = "Preview width",
                     options = segmentsOf("250" to "Narrow", "330" to "Medium", "410" to "Wide"),
