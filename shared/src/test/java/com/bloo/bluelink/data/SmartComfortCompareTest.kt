@@ -67,4 +67,14 @@ class SmartComfortCompareTest {
         assertEquals(SeatLevel.MED_COOL, manualSeat(on = true, auto = null, SmartClimateMode.COOL, heatCap = true, coolCap = true))
         assertEquals(SeatLevel.OFF, manualSeat(on = true, auto = null, SmartClimateMode.COOL, heatCap = false, coolCap = false))
     }
+
+    @Test fun `any seat on means one seat is not off`() {
+        val allOff = auto.copy(
+            seatDriver = SeatLevel.OFF, seatPassenger = SeatLevel.OFF,
+            seatRearLeft = SeatLevel.OFF, seatRearRight = SeatLevel.OFF,
+        )
+        assertFalse(allOff.anySeatOn)
+        assertTrue(allOff.copy(seatRearRight = SeatLevel.LOW_HEAT).anySeatOn)
+        assertTrue(auto.anySeatOn)
+    }
 }
