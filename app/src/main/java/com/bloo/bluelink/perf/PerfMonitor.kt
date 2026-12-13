@@ -73,6 +73,8 @@ object PerfMonitor {
     private val ioPool = LatencyStats()
     private val probes = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var probeJob: Job? = null
+    // Always the application context (see start), so holding it for the process life leaks nothing.
+    @Suppress("StaticFieldLeak")
     private var device: Context? = null
     private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
     /** The manager the listener was added to: removal has to go back to the same one. */
