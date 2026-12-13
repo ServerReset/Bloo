@@ -218,6 +218,11 @@ halo is nil the same way (on 745/801/774, off 771/753/772), which closes the
 bisect: the strip was the only surface whose removal measured a real win, the
 search blur measured worse, and the chrome blur is the one remaining trade.
 
+The edge blur, measured on the SCROLL path (where it actually draws), 3
+interleaved pairs: on 755/811/777, off 753/774/745 -- every off-run below its
+pair, ~3% median. Like the chrome blur it is a small consistent win and a
+visible look trade, so it stays a decision, not a change.
+
 The strip capture was first sequential; re-measured INTERLEAVED, 5 pairs, the
 removal is confirmed: frost on 659/653/657/673/766, off 551/578/586/648/614 --
 every off-run below its paired on-run (medians 659 against 586, ~10%), with the
