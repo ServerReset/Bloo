@@ -44,12 +44,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # by simple name. Kept intentionally narrow: top-level decls are what a move
 # actually loses.
 _DECL_TAIL = (
-    r'(?:public\s+|internal\s+|private\s+|protected\s+)?'
+    r'(?:public\s+|internal\s+|private\s+|protected\s+|override\s+)?'
     r'(?:expect\s+|actual\s+)?'
     r'(?:abstract\s+|final\s+|open\s+|sealed\s+|data\s+|value\s+|inline\s+|suspend\s+|inner\s+|annotation\s+|const\s+)*'
     r'(?:class|interface|object|enum\s+class|fun|val|var|typealias)\s+'
     r'(?:<[^>]*>\s*)?'
-    r'(?:[\w.]+\.)?'          # extension receiver, e.g. ColumnScope.MapFill
+    r'(?:[\w.]+(?:<[^<>]*>)?\??\.)?'  # extension receiver, e.g. ColumnScope.MapFill, Set<String>?.x
     r'([A-Za-z_]\w*)'
 )
 
@@ -60,6 +60,18 @@ _DECL_TAIL = (
 # happened to use the same word was reported. Anchoring to column 0 is the
 # difference between a check that finds real missing imports and one that
 # prints hundreds of lines nobody will read.
+# Unprovable without a compiler: bare names that are members of an extension
+# function's receiver (CarCommand.action in withDefaultStart,
+# VehicleSnapshot.lastServiceMiles in detailLine). Each entry needs the reason
+# the compiler confirms; anything a compiler could actually settle belongs
+# fixed, not listed.
+UNPROVABLE = {
+    ("app/src/main/java/com/bloo/bluelink/data/DefaultClimateStart.kt", "action"):
+        "member of the CarCommand receiver",
+    ("app/src/main/java/com/bloo/bluelink/widget/BlooWidget.kt", "lastServiceMiles"):
+        "member of the VehicleSnapshot receiver",
+}
+
 DECL_RE = re.compile(r'^(?:@\w+(?:\([^)]*\))?\s*)*' + _DECL_TAIL)
 # For "is this name declared anywhere in THIS file", indentation is fine --
 # a nested declaration still means the file is not missing an import for it.
@@ -136,7 +148,7 @@ def locals_of(body):
     copies disagreeing about what counts as local.
     """
     out = {d.group(1) for line in body.split('\n') if (d := ANY_DECL_RE.match(line))}
-    out |= set(re.findall(r'\b(\w+)\s*:\s*[A-Z]', body))
+    out |= set(re.findall(r'\b(\w+)\s*:\s*(?:@\w+(?:\([^)]*\))?\s*)*[A-Z(]', body))
     # Function-type parameters: `onClick: () -> Unit`, `onSelect: (String) -> Unit`.
     # The rule above only recognises a parameter whose type starts with an
     # uppercase letter, so these were invisible as locals -- and a body that then
@@ -151,6 +163,12 @@ def locals_of(body):
             for n in group.split(',')}
     out |= {n.strip() for group in re.findall(r'\{\s*([\w\s,]+?)\s*->', body)
             for n in group.split(',')}
+    # Destructured lambda parameters: `{ (term, label) -> ... }`.
+    out |= {n.strip() for group in re.findall(r'\{\s*\(([^)]*)\)\s*->', body)
+            for n in group.split(',')}
+    # Enum entries declared inline: `enum class Kind { Range, Choice }`.
+    for entries in re.findall(r'enum\s+class\s+\w+[^{]*\{([^}]*)\}', body):
+        out |= {e.strip() for e in entries.split(',') if e.strip()}
     return {n for n in out if n}
 
 
@@ -322,6 +340,8 @@ def main() -> int:
             if pkg in homes:
                 continue                      # same package, no import needed
             if any(h in wildcards for h in homes):
+                continue
+            if (os.path.relpath(f, ROOT), name) in UNPROVABLE:
                 continue
             problems.append((f, name, 'declared in ' + ', '.join(sorted(homes))))
 
