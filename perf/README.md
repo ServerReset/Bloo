@@ -213,7 +213,10 @@ so the search blur stays, and every switch A/B should be interleaved from now
 on. The chrome blur, interleaved: on 776/764/742, off 733/735/668 -- a ~30 ms
 win, small and on the most visible controls, so it stays a look decision.
 Interleaved 3 pairs for the rims: on 757/760/761, off 754/765/724 -- identical, so
-the sequential bisect's apparent rim share was noise and the rims stay.
+the sequential bisect's apparent rim share was noise and the rims stay. The text
+halo is nil the same way (on 745/801/774, off 771/753/772), which closes the
+bisect: the strip was the only surface whose removal measured a real win, the
+search blur measured worse, and the chrome blur is the one remaining trade.
 
 The strip capture was first sequential; re-measured INTERLEAVED, 5 pairs, the
 removal is confirmed: frost on 659/653/657/673/766, off 551/578/586/648/614 --
