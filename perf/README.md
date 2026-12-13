@@ -164,12 +164,21 @@ first fill of pebble content is the same multi-second class of cost. Its absolut
 debug-build and software-GL inflated: use it for phase ranking and
 hypothesis elimination, not for frame budgets.
 
-## Open: the pebble-expand stall
+## The pebble-expand stall: what the captures say together
 
-What a capture on the Pixel 9 showed (see above): ~1.3 s with 1736 ms blocked
-in `HardwareRenderer.nSyncAndDrawFrame` reached from `PebbleShell`, and 942 ms
-in `RectManager.boundingRectInRoot` via
+What a debug capture on the Pixel 9 showed (see above): ~1.3 s with 1736 ms
+blocked in `HardwareRenderer.nSyncAndDrawFrame` reached from `PebbleShell`,
+and 942 ms in `RectManager.boundingRectInRoot` via
 `CompositionImpl.addPendingInvalidationsLocked`.
+
+But the release-like build does not stall: the `.bench` expand capture is
+267 frames, 0 janky, p50 6 ms (recorded above), and this file already notes
+that the debug captures are dominated by debug-build overhead. The emulator
+agrees -- it reproduces the stall only in the debug build (gpu-dominated,
+layout ~1 ms). So the stall as measured is debug-build cost in the draw
+path, not a release problem; the release-like build meets the frame budget
+on the expand path already. What remains open is only a debug-path
+attribution, which would make debug captures less misleading.
 
 Eliminated, on the Pixel and again on the emulator: every switchable effect
 (`noBlur`, `noShadows`, `noTextHalo`, `noEdgeBlur`, `noChromeBlur`, `noRims`,
