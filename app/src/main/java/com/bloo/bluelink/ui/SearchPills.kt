@@ -84,7 +84,7 @@ internal fun SearchGlassPill(
         shape = SearchPillShape,
         modifier = modifier.fillMaxWidth(),
         hazeState = hazeState,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) 0.66f else 0.96f),
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPillTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
         onClick = onClick,
         contentDescription = contentDescription,
         contentAlignment = Alignment.CenterStart,
@@ -263,7 +263,7 @@ internal fun LiftedPiece(
                 alpha = minOf(1f, t * 1.6f)
             },
         hazeState = hazeState,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) 0.6f else 0.96f),
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPanelTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
         contentAlignment = Alignment.TopStart,
     ) {
         Column(Modifier.fillMaxWidth().padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapGroup)) {

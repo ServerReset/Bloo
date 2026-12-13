@@ -196,6 +196,11 @@ object BlooGlass {
     const val ChipTint = 0.5f
     const val TabTint = 0.97f
 
+    /** The search surfaces' own fills: the result pill and the panel over a blurred page, and either one without blur. */
+    const val SearchPillTint = 0.66f
+    const val SearchPanelTint = 0.6f
+    const val SearchSolidTint = 0.96f
+
     /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
     const val SheenStart = 0.09f
     const val SheenMiddle = 0.01f
