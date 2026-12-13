@@ -1,0 +1,41 @@
+package com.bloo.bluelink.data
+
+import java.util.TimeZone
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** Small shared formatters: clock text, temperature conversion, service odometer, and the API's GMT offset header. */
+class FormatHelpersTest {
+    @Test fun `a minute of the day reads as zero-padded HH mm`() {
+        assertEquals("00:00", formatMinuteOfDay(0))
+        assertEquals("01:30", formatMinuteOfDay(90))
+        assertEquals("12:00", formatMinuteOfDay(12 * 60))
+        assertEquals("23:59", formatMinuteOfDay(23 * 60 + 59))
+    }
+
+    @Test fun `celsius to fahrenheit at the anchors`() {
+        assertEquals(32.0, cToF(0.0), 1e-9)
+        assertEquals(212.0, cToF(100.0), 1e-9)
+        assertEquals(-40.0, cToF(-40.0), 1e-9)
+        assertEquals(98.6, cToF(37.0), 1e-9)
+    }
+
+    @Test fun `the next service is one interval past the last`() {
+        assertEquals(12_500, nextServiceMiles(10_000, 2_500))
+        assertEquals(10_000, nextServiceMiles(10_000, 0))
+    }
+
+    @Test fun `the GMT offset header is whole hours, sign kept`() {
+        val original = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT+02:00"))
+            assertEquals("2", gmtOffsetHours())
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT-05:00"))
+            assertEquals("-5", gmtOffsetHours())
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT"))
+            assertEquals("0", gmtOffsetHours())
+        } finally {
+            TimeZone.setDefault(original)
+        }
+    }
+}
