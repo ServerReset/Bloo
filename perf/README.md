@@ -223,6 +223,11 @@ interleaved pairs: on 755/811/777, off 753/774/745 -- every off-run below its
 pair, ~3% median. Like the chrome blur it is a small consistent win and a
 visible look trade, so it stays a decision, not a change.
 
+Phone baselines for the other two primary paths, 3 captures each: pager
+swipes 356/355/353 frames with 2.8/2.3/2.0% janky (legacy 39/32/30%), p50
+~12.6 ms, worst frame ~85 ms -- the same class as expand, nothing
+pathological; scrolling sits at a GPU sum of ~750 ms like the rest.
+
 The strip capture was first sequential; re-measured INTERLEAVED, 5 pairs, the
 removal is confirmed: frost on 659/653/657/673/766, off 551/578/586/648/614 --
 every off-run below its paired on-run (medians 659 against 586, ~10%), with the
