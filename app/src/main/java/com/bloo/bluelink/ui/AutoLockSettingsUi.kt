@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import android.annotation.SuppressLint
+
 import com.bloo.uicommon.DsGroup
 import com.bloo.uicommon.DsToggle
 import com.bloo.uicommon.DsCaption
@@ -190,6 +192,7 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
 
 /** The real controls, for every car once the first one has been set up. */
 @Composable
+@SuppressLint("InlinedApi") // The API-33 constant is only compared by hasPermission's own guard.
 private fun AutoLockSettings(
     current: AutoLockConfig,
     v: Vehicle,

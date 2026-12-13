@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import android.annotation.SuppressLint
+
 import com.bloo.uicommon.DsGroup
 
 import com.bloo.bluelink.data.UiState
@@ -66,6 +68,7 @@ import com.bloo.uicommon.MorphTextButton
  * from arriving, in either mode.
  */
 @Composable
+@SuppressLint("InlinedApi") // The API-29/33 constants are only compared by hasPermission's own guard.
 internal fun NotificationsCardContent(
     notif: SettingsStore.NotificationPrefs,
     state: UiState,

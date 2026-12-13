@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import android.annotation.SuppressLint
+
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -74,6 +76,7 @@ class WearMainActivity : ComponentActivity() {
         tileRequest = TileRequest(++seq, key, intent.getIntExtra(EXTRA_SLOT, -1))
     }
 
+    @SuppressLint("InlinedApi") // The API-33 constant is only used after canPost's own guard.
     private fun startWork() {
         // Notifications need a one-time grant on Android 13+.
         if (!WearNotifier.canPost(this)) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 0)
