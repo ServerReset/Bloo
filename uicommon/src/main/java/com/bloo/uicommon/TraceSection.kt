@@ -9,6 +9,9 @@ import androidx.compose.runtime.Composable
  * crashes the app anyway.
  */
 @Composable
+// A composable invocation cannot sit inside try/finally, so the section cannot be closed on
+// failure; the only alternative would be not tracing at all.
+@Suppress("UnclosedTrace")
 inline fun Traced(name: String, content: @Composable () -> Unit) {
     android.os.Trace.beginSection(name)
     content()

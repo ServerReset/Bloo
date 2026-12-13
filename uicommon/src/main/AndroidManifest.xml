@@ -1,2 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest package="com.bloo.uicommon" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.bloo.uicommon">
+
+    <!-- Haptics.kt calls Vibrator.vibrate: the library declares what its own code needs. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+</manifest>

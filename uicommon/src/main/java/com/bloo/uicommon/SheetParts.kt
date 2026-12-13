@@ -45,7 +45,7 @@ fun SheetLoading(modifier: Modifier = Modifier) {
 
 /** A line of explanation in a sheet; [isError] shows it in the error colour. */
 @Composable
-fun SheetNote(text: String, isError: Boolean = false, modifier: Modifier = Modifier) {
+fun SheetNote(text: String, modifier: Modifier = Modifier, isError: Boolean = false) {
     BodySmallText(
         text,
         modifier = modifier.padding(vertical = GapRow),

@@ -286,9 +286,9 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsActionList("App & account", appAndAccount)
-        DsActionList("Service", service)
-        DsActionList("Digital Car Key", digitalKey)
+        DsActionList(appAndAccount, title = "App & account")
+        DsActionList(service, title = "Service")
+        DsActionList(digitalKey, title = "Digital Car Key")
     }
     if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
     if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }

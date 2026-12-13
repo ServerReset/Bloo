@@ -163,12 +163,12 @@ fun DsTitleRow(
 
 /** The standard sheet note. */
 @Composable
-fun DsNote(text: String, isError: Boolean = false, modifier: Modifier = Modifier) =
-    SheetNote(text, isError, modifier)
+fun DsNote(text: String, modifier: Modifier = Modifier, isError: Boolean = false) =
+    SheetNote(text, modifier, isError)
 
 /** A titled list of standard actions. */
 @Composable
-fun DsActionList(title: String? = null, actions: List<UiAction>, modifier: Modifier = Modifier) =
+fun DsActionList(actions: List<UiAction>, modifier: Modifier = Modifier, title: String? = null) =
     ActionButtons(actions, modifier, title)
 
 @Composable
