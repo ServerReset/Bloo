@@ -212,8 +212,10 @@ still 90 ms worse when interleaved (blur on 749/768/745, off 834/836/854) --
 so the search blur stays, and every switch A/B should be interleaved from now
 on. The chrome blur, interleaved: on 776/764/742, off 733/735/668 -- a ~30 ms
 win, small and on the most visible controls, so it stays a look decision.
-The strip capture above was sequential; its pixel difference (2/255) stands on
-its own, but read its GPU number with that caveat.
+The strip capture was first sequential; re-measured INTERLEAVED, 5 pairs, the
+removal is confirmed: frost on 659/653/657/673/766, off 551/578/586/648/614 --
+every off-run below its paired on-run (medians 659 against 586, ~10%), with the
+2/255 pixel difference standing on its own.
 
 Pausing the glass blur while a pebble's corner spring runs (the backdrop does
 not change during it) also did not help: median 745 against 713 ms, 5
