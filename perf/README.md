@@ -275,3 +275,9 @@ Repro without the phone: AVD `Bloo17` on the build VM, the debug build
 installed and signed in; tap the first pebble (540,357 at 1080x2400) and read
 `dumpsys gfxinfo <pkg> framestats` (parser: per-phase sums of
 `HandleInputStart`..`FrameCompleted`).
+
+The remembered-brush fixes (hero scrims, logo halo) measured on the pager
+path, 3 captures before and after: gpu 976 / 1000 / 1052 before,
+971 / 987 / 1026 after -- about 1%, within noise. They remove per-frame
+garbage; they do not move the frame cost. The significant reductions that
+are left are the blur look trades above, which need a decision.
