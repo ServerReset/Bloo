@@ -43,6 +43,22 @@ class FormatHelpersTest {
         assertEquals("Preparing… 50%", downloadLabel(0.5f, verb = "Preparing…"))
     }
 
+    @Test fun `miles until service are signed and null when unknown`() {
+        assertEquals(2_500, serviceDue(odometerMiles = 10_000, lastServiceMiles = 10_000, intervalMiles = 2_500))
+        assertEquals(-300, serviceDue(odometerMiles = 12_800, lastServiceMiles = 10_000, intervalMiles = 2_500))
+        assertEquals(0, serviceDue(odometerMiles = 12_500, lastServiceMiles = 10_000, intervalMiles = 2_500))
+        assertEquals(null, serviceDue(odometerMiles = null, lastServiceMiles = 10_000, intervalMiles = 2_500))
+        assertEquals(null, serviceDue(odometerMiles = 10_000, lastServiceMiles = null, intervalMiles = 2_500))
+        assertEquals(null, serviceDue(odometerMiles = 10_000, lastServiceMiles = 10_000, intervalMiles = null))
+    }
+
+    @Test fun `the service countdown says due or overdue with the distance in words`() {
+        val grouped = { mi: Int -> "$mi mi" }
+        assertEquals("Due in 2500 mi", serviceCountdown(2_500, grouped))
+        assertEquals("Due in 0 mi", serviceCountdown(0, grouped))
+        assertEquals("Overdue by 300 mi", serviceCountdown(-300, grouped))
+    }
+
     @Test fun `the GMT offset header is whole hours, sign kept`() {
         val original = TimeZone.getDefault()
         try {
