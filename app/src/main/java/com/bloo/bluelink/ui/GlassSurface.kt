@@ -62,6 +62,12 @@ internal fun GlassSurface(
     cheap: Boolean = LocalPowerLean.current,
     /** Bare glass (see [appGlassEffect]): the caller passes a transparent [tint] too. */
     clear: Boolean = false,
+    /**
+     * Whether the blur fades out while the garage pager moves and back in when it stops. True for the many surfaces that sit on a page and
+     * move with it. False for chrome that stays put above the pages (the Simple/Advanced tab): it has nothing to smear under it, and
+     * fading it made the glass flicker every time a swipe ended.
+     */
+    followsGarage: Boolean = true,
     content: @Composable () -> Unit = {},
 ) {
     // blurCapable, not canBlurBackdrops: the swipe pause is honoured in draw, so a swipe neither recomposes nor rebuilds the blur.
@@ -112,7 +118,7 @@ internal fun GlassSurface(
     ) {
         // Kept attached while the garage moves and only not drawn (a draw-phase read), so it returns on settle without a rebuild.
         if (canBlur && inView) {
-            val pagerIdle = LocalPagerIdle.current
+            val pagerIdle = if (followsGarage) LocalPagerIdle.current else null
             // The blur follows the garage. Full at rest; it fades out in a moment when a swipe begins and is not drawn while the garage
             // moves (a blur under a moving layer smears anyway, and recomputing every glass surface's blur on each frame of a swipe was the
             // main cost of one); it fades back in when the garage stops. A surface that arrives mid-swipe (the next car's page) starts with no
