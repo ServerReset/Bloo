@@ -43,6 +43,40 @@ class WrapPagerTest {
         assertEquals(42, wrapPageToward(currentPage = 42, pageCount = 100, realCount = 1, target = 0))
     }
 
+    @Test fun `already on the target returns the current page`() {
+        // Page 5 is real 2 (realCount 3); asking for real 2 must not jump anywhere.
+        assertEquals(5, wrapPageToward(5, 10, 3, 2))
+    }
+
+    @Test fun `a delta past the virtual end clamps instead of wrapping`() {
+        // Page 9 is real 0; target 1 is +1, clamped to pageCount-1.
+        assertEquals(9, wrapPageToward(9, 10, 3, 1))
+    }
+
+    @Test fun `the target clamps to the real range`() {
+        assertEquals(5, wrapPageToward(5, 8, 2, 99))
+        assertEquals(5, wrapPageToward(4, 8, 2, 99))
+    }
+
+    @Test fun `the result always stays in range and maps to the target`() {
+        for (realCount in intArrayOf(1, 2, 3, 5)) {
+            val pageCount = realCount * 1000
+            for (currentPage in intArrayOf(0, pageCount / 2, pageCount / 2 - 1, pageCount - 1)) {
+                for (target in intArrayOf(0, realCount - 1, realCount, -1)) {
+                    val p = wrapPageToward(currentPage, pageCount, realCount, target)
+                    assertTrue(p in 0..pageCount - 1, "page $p out of range")
+                    if (realCount > 1) {
+                        assertEquals(
+                            target.coerceIn(0, realCount - 1),
+                            wrapRealIndex(p, realCount),
+                            "page $p for target $target (from $currentPage) maps wrong",
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun `a wrapping pager gets a long range, a single item just one page`() {
         assertEquals(3000, virtualPageCount(3))
         assertEquals(1, virtualPageCount(1))

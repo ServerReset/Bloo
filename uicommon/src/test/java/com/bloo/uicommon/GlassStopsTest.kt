@@ -2,6 +2,7 @@ package com.bloo.uicommon
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.test.assertNotEquals
 
 /** Old stored transparencies map onto the named stops: exact values, between them, past them, and never Ultra. */
@@ -31,5 +32,16 @@ class GlassStopsTest {
 
     @Test fun `an old free value still lands on a real stop`() {
         assertEquals(1, nearestGlassStop(0.62f))
+    }
+
+    @Test fun `the stops run frosted to crystal, then ultra`() {
+        assertEquals(listOf("Frosted", "Medium", "Soft clear", "Clear", "Crystal", "Ultra"), GlassStops.map { it.name })
+        assertTrue(GlassStops.last().ultra)
+        assertEquals(1, GlassStops.count { it.ultra })
+    }
+
+    @Test fun `a legacy solid zero lands on the most frosted stop`() {
+        // The old Solid (0%) stop is gone.
+        assertEquals(0, nearestGlassStop(0f))
     }
 }

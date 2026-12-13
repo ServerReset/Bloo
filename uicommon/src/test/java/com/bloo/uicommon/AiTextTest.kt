@@ -1,14 +1,17 @@
 package com.bloo.uicommon
 
 import com.bloo.bluelink.data.EvStatus
+import com.bloo.bluelink.data.GeoLocation
 import com.bloo.bluelink.data.RemainTime2
 import com.bloo.bluelink.data.TirePressureLamp
 import com.bloo.bluelink.data.TimeValue
+import com.bloo.bluelink.data.UiState
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 
 /** The text sent to the AI as a summary prompt: what it says, in which order, and what it leaves out. */
@@ -22,8 +25,16 @@ class AiTextTest {
         assertEquals("5 minutes", fmtTimeToFull(5))
         assertEquals("59 minutes", fmtTimeToFull(59))
         assertEquals("1 hour", fmtTimeToFull(60))
+        assertEquals("1 hour 5 minutes", fmtTimeToFull(65))
         assertEquals("2 hours", fmtTimeToFull(120))
         assertEquals("2 hours 5 minutes", fmtTimeToFull(125))
+        assertEquals("2 hours 10 minutes", fmtTimeToFull(130))
+    }
+
+    @Test fun `unreported doors are never described`() {
+        // doorLock == null means the car never reported: no door sentence at all.
+        val unreported = carText(car, VehicleStatus(), hasBattery = true, hasFuel = false, drivingLabel = null, place = null)
+        assertFalse(unreported.contains("door"), unreported)
     }
 
     @Test fun `no status still names the car and says so`() {
@@ -78,6 +89,16 @@ class AiTextTest {
     @Test fun `no warning values set means no warning sentences`() {
         val text = carText(car, VehicleStatus(tirePressureLamp = TirePressureLamp(tirePressureLampAll = 0)), true, false, null, null)
         assertFalse(text.contains("warning"))
+    }
+
+    @Test fun `the driving label credits the effective powertrain`() {
+        val driving = UiState(locations = mapOf(car.vin to GeoLocation(1.0, 2.0, speed = 35.0)))
+        val text = carText(car, VehicleStatus(), hasBattery = true, hasFuel = false, drivingLabel = driving.drivingLabel(car), place = null)
+        assertContains(text, "driving")
+        // A PHEV read as gas still reports the battery: hasBattery follows the effective powertrain.
+        val gasCar = car.copy(isEv = false)
+        val battText = carText(gasCar, VehicleStatus(), hasBattery = true, hasFuel = true, drivingLabel = null, place = null)
+        assertTrue(battText.contains("battery") || battText.contains("charging"), battText)
     }
 
     @Test fun `the summary prompt is the car heading plus the same text`() {

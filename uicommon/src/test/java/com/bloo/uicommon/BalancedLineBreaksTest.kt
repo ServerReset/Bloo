@@ -33,6 +33,17 @@ class BalancedLineBreaksTest {
         assertEquals(listOf(listOf(0)), lines.map { it.toList() })
     }
 
+    @Test fun `an empty group has no lines`() {
+        assertEquals(emptyList(), balancedLineBreaks(IntArray(0), gap = 10, maxWidth = 400))
+    }
+
+    @Test fun `an oversized member among others keeps neighbours together`() {
+        assertEquals(
+            listOf(listOf(0), listOf(1, 2)),
+            balancedLineBreaks(intArrayOf(500, 100, 100), gap = 10, maxWidth = 300).map { it.toList() },
+        )
+    }
+
     @Test fun `lines keep the greedy count and stay within the width`() {
         val widths = intArrayOf(60, 60, 60, 60, 60)
         check(widths, gap = 10, maxWidth = 140)
