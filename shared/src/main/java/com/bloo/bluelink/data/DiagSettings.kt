@@ -1,5 +1,7 @@
 package com.bloo.bluelink.data
 
+import androidx.core.content.edit
+
 import android.content.Context
 
 /**
@@ -46,9 +48,9 @@ object DiagSettings {
     }
 
     private fun save(context: Context) {
-        context.privatePrefs(PREFS).edit()
-            .putBoolean("logging", logging)
-            .putBoolean("advanced", advanced)
-            .apply()
+        context.privatePrefs(PREFS).edit {
+            putBoolean("logging", logging)
+            putBoolean("advanced", advanced)
+        }
     }
 }
