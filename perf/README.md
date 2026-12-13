@@ -176,6 +176,12 @@ Eliminated, on the Pixel and again on the emulator: every switchable effect
 `noSearchBlur`, `noStatusBlur`, `cardLayers`), the rim sheen, cascade layers
 and card layers -- all numerically identical. Measure and layout are ~1 ms.
 
+One hypothesis tested with a switch (`staticCardClip`: the card's clip held at
+the target corner while the corner spring runs, so its layer is not re-clipped
+every frame). On the emulator the UI-thread phases fall -- `anim` 13-17 -> 7-11,
+`cmd` 7-17 -> 6-8 ms -- while `gpu` (28-31) and `swap` (21-22) do not move. So
+the animated clip is real UI-thread cost, but not the GPU stall.
+
 Next experiment, once the phone is unlocked: the `boundingRectInRoot` figure
 points at oversized invalidation bounds during the expand animation, not at
 the glass shaders. Capture `dumpsys gfxinfo com.bloo.bluelink.bench framestats`

@@ -51,6 +51,9 @@ object PerfOverrides {
     /** Test switch: the per-card offscreen layer, off (plain drawing instead). */
     var noCardLayers by androidx.compose.runtime.mutableStateOf(false)
 
+    /** Test switch: the card's clip stays at the target corner while its corner spring runs. */
+    var staticCardClip by androidx.compose.runtime.mutableStateOf(false)
+
     /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
     var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
 

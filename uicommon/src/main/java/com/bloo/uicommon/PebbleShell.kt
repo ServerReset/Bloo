@@ -176,13 +176,21 @@ fun PebbleShell(
     }
     // Read when drawn, so the open/close spring reshapes the card without recomposing it every frame.
     val pebbleShape = remember { AnimatedCornerShape(cornerAnim.asState()) }
+    // Test switch: a clip that changes every frame makes the card's layer re-record its whole
+    // display list every frame, so this keeps the card at the target corner and lets only the
+    // edge follow the spring.
+    val cardShape = if (com.bloo.uicommon.PerfOverrides.staticCardClip) {
+        remember(cornerTarget) { androidx.compose.foundation.shape.RoundedCornerShape(cornerTarget) }
+    } else {
+        pebbleShape
+    }
     Box(Modifier.fillMaxWidth()) {
         Card(
             Modifier.fillMaxWidth()
                 // The card's bounding box is glass (GlassCardBackdrop, its first child below, so the blur
                 // can be skipped while the pager moves); its own panels stay solid.
                 .then(if (edge) Modifier.pebbleCardEdge(pebbleShape) else Modifier),
-            shape = pebbleShape,
+            shape = cardShape,
             // No shadow elevation: the card is scaled in a graphicsLayer (drag lift, intro), so a baked spot shadow
             // would re-rasterize on every frame of the lift.
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
