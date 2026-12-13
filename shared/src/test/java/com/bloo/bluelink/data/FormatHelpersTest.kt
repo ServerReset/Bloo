@@ -36,6 +36,13 @@ class FormatHelpersTest {
         }
     }
 
+    @Test fun `a download label is the verb and whole percent`() {
+        assertEquals("Downloading… 0%", downloadLabel(0f))
+        assertEquals("Downloading… 42%", downloadLabel(0.42f))
+        assertEquals("Downloading… 100%", downloadLabel(1f))
+        assertEquals("Preparing… 50%", downloadLabel(0.5f, verb = "Preparing…"))
+    }
+
     @Test fun `the GMT offset header is whole hours, sign kept`() {
         val original = TimeZone.getDefault()
         try {

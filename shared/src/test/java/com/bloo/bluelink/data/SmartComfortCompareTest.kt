@@ -59,4 +59,12 @@ class SmartComfortCompareTest {
         val manual = autoComfortRequest(base, target = 74, auto = auto).copy(seatFrontLeft = SeatLevel.HIGH_COOL)
         assertTrue(differsFromAuto(manual, auto, SmartClimateMode.HEAT, target = 74))
     }
+
+    @Test fun `a manual seat switch is off when off, smart when it knows, else medium by mode`() {
+        assertEquals(SeatLevel.OFF, manualSeat(on = false, auto = SeatLevel.HIGH_HEAT, SmartClimateMode.HEAT, heatCap = true, coolCap = true))
+        assertEquals(SeatLevel.HIGH_HEAT, manualSeat(on = true, auto = SeatLevel.HIGH_HEAT, SmartClimateMode.HEAT, heatCap = true, coolCap = true))
+        assertEquals(SeatLevel.MED_HEAT, manualSeat(on = true, auto = SeatLevel.OFF, SmartClimateMode.HEAT, heatCap = true, coolCap = true))
+        assertEquals(SeatLevel.MED_COOL, manualSeat(on = true, auto = null, SmartClimateMode.COOL, heatCap = true, coolCap = true))
+        assertEquals(SeatLevel.OFF, manualSeat(on = true, auto = null, SmartClimateMode.COOL, heatCap = false, coolCap = false))
+    }
 }
