@@ -206,23 +206,37 @@ fun ExpressiveButtonGroup(
                 val base = naturals.base?.takeIf { it.size == n } ?: DoubleArray(n).also { naturals.base = it }
                 val total: Int
                 if (equalWidths && constraints.hasBoundedWidth && memberIdx.size > 1) {
-                    val iconIdx = memberIdx.filter { collapsed[it] }
-                    val labelIdx = memberIdx.filter { !collapsed[it] }
-                    val iconTotal = iconIdx.sumOf { natLine[it] }
-                    for (i in iconIdx) base[i] = natLine[i].toDouble()
+                    // Every index set here is a scratch array, reused across lines and frames: the
+                    // measure policy runs on every press frame, and this block used to build three
+                    // lists (plus a filtered copy and a Set per sharing round) each time.
+                    val isIcon = naturals.isIcon?.takeIf { it.size == n } ?: BooleanArray(n).also { naturals.isIcon = it }
+                    var iconTotal = 0
+                    for (i in memberIdx) {
+                        isIcon[i] = collapsed[i]
+                        if (collapsed[i]) { base[i] = natLine[i].toDouble(); iconTotal += natLine[i] }
+                    }
                     // Equal shares, but never below what a label needs: wider labels keep their width and the
                     // rest share what is left, repeated, so the line never exceeds the room.
+                    val shared = naturals.sharedIdx?.takeIf { it.size == n } ?: IntArray(n).also { naturals.sharedIdx = it }
+                    var sharedCount = 0
+                    for (i in memberIdx) if (!isIcon[i]) shared[sharedCount++] = i
+                    val hadLabels = sharedCount > 0
                     var remaining = (room - iconTotal).toDouble()
-                    val shared = labelIdx.toMutableList()
-                    while (shared.isNotEmpty()) {
-                        val each = remaining / shared.size
-                        val wider = shared.filter { basis[it] > each }
-                        if (wider.isEmpty()) break
-                        for (i in wider) { base[i] = basis[i].toDouble(); remaining -= basis[i] }
-                        shared.removeAll(wider.toSet())
+                    while (sharedCount > 0) {
+                        val each = remaining / sharedCount
+                        var kept = 0
+                        for (k in 0 until sharedCount) {
+                            val i = shared[k]
+                            if (basis[i] > each) { base[i] = basis[i].toDouble(); remaining -= basis[i] } else shared[kept++] = i
+                        }
+                        if (kept == sharedCount) break
+                        sharedCount = kept
                     }
-                    for (i in shared) base[i] = remaining / shared.size
-                    total = if (labelIdx.isEmpty()) iconTotal else maxOf(room, memberIdx.sumOf { base[it] }.roundToInt())
+                    if (sharedCount > 0) {
+                        val each = remaining / sharedCount
+                        for (k in 0 until sharedCount) base[shared[k]] = each
+                    }
+                    total = if (!hadLabels) iconTotal else maxOf(room, memberIdx.sumOf { base[it] }.roundToInt())
                 } else {
                     // Weighted members stretch to fill the leftover, so a split pill spans its row.
                     val wSum = memberIdx.sumOf { weight[it].toDouble() }
