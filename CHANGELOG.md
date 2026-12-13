@@ -11,7 +11,14 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - Every glass value (rim, sheen, refraction, shadow, status tint, clarity stops) lives in one place, `BlooGlass`/`GlassStops`, and the glass settings have one access path (`LocalGlassSettings`).
 - Tests moved next to the code they test: the `:app` copies of `:uicommon` tests are merged into the `:uicommon` versions, and the watch-phone sync format, the pager wrap arithmetic and the command parser gained their own pins.
 - Dead code removed: a duplicate `MorphSegmented` wrapper, an unused `SettingsCard`, and their re-export imports.
-- All four modules are lint-clean of actionable findings, the tree compiles with no warnings, and every APK variant still builds.
+- All four modules are lint-clean of actionable findings, the tree compiles with no warnings (and warnings now fail the build), and every APK variant still builds.
+
+**Performance**
+- The strip behind the clock no longer blurs: it was blurring an already-smooth background. Measured on the Pixel, it costs about 10% of the GPU time of expanding a card, and the strip is pixel-identical without it.
+
+**Look and words**
+- The strip widget now shows a preview in the launcher's widget picker, like the card widget.
+- Copy fixes across the app, following the wording rules: "car", never "vehicle"; "sign in", never "login"; no shouted words; messages end their sentences.
 
 ### 30 October 2026
 
