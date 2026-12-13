@@ -7,6 +7,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -123,21 +125,28 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
 }
 
 /**
- * Settings mode (Simple/Advanced) toggle hanging flush from the status bar as one piece of chrome.
+ * Settings mode (Simple/Advanced) toggle: the bottom-left half of the settings page's floating bottom row, level with the
+ * search bubble on the right. [maxWidth] is what the row leaves it; it shrinks below its natural width to fit.
  */
 @Composable
-internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String) -> Unit, hazeState: HazeState? = null) {
+internal fun SettingsModeTab(
+    settingsMode: String,
+    onSettingsModeChange: (String) -> Unit,
+    maxWidth: Dp,
+    hazeState: HazeState? = null,
+    modifier: Modifier = Modifier,
+) {
     val haptics = LocalHaptics.current
-
-    // Sits below the status bar like the other floating header chrome, so it doesn't blur into the
-    // system icons.
-    Box(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(top = HeaderCornerGap, end = HeaderCornerGap),
-        contentAlignment = Alignment.TopEnd,
+    // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val natural = SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp
+    GlassSurface(
+        shape = StandardShape,
+        modifier = modifier.width(minOf(natural, maxWidth)).height(ChromeBarHeight),
+        hazeState = hazeState,
+        followsGarage = false,
     ) {
-        // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
-        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-        GlassSurface(shape = StandardShape, modifier = Modifier.width(SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp), hazeState = hazeState, followsGarage = false) {
+        Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
             MorphSegmented(
                 options = segmentsOf("simple" to "Simple", "advanced" to "Advanced"),
                 selectedKey = settingsMode,
@@ -145,7 +154,7 @@ internal fun SettingsModeTab(settingsMode: String, onSettingsModeChange: (String
                 containerColor = Color.Transparent,
                 textStyle = ButtonLabelStyle,
                 onTick = { haptics?.tick() },
-                trackHeight = HeaderButtonSize,
+                trackHeight = ChromeBarHeight - 12.dp,
                 borderColor = null,
             )
         }

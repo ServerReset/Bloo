@@ -208,11 +208,6 @@ internal fun SettingsScreen(
         }
         } // Box (wide-screen centering)
         // No StatusBarScrim or back arrow: the garage pager already draws one over every page, and
-        // leaving is a swipe. Simple/Advanced tab hanging from the status bar, top-right.
-        SettingsModeTab(
-            settingsMode = settingsModeNow,
-            onSettingsModeChange = { vm.setSettingsMode(it) },
-            hazeState = hazeState,
-        )
+        // leaving is a swipe. The Simple/Advanced tab lives in the floating bottom row (SearchLayer).
   }
 }

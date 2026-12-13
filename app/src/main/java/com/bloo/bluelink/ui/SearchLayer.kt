@@ -3,6 +3,9 @@ package com.bloo.bluelink.ui
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -144,9 +147,12 @@ internal fun SearchLayer(
         val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - 24.dp).coerceAtLeast(96.dp)
         val form = when {
             open -> SearchForm.BAR
-            onSettings || dock == SearchDock.CENTER -> SearchForm.PILL
+            // Settings: the search is the bubble at the bottom-right and the mode tab holds the bottom-left.
+            onSettings -> SearchForm.BUBBLE
+            dock == SearchDock.CENTER -> SearchForm.PILL
             else -> SearchForm.BUBBLE
         }
+        val settingsRow = onSettings && !open
         // Restore the persisted dock once.
         LaunchedEffect(Unit) {
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
@@ -208,9 +214,26 @@ internal fun SearchLayer(
             }
         }
 
+        AnimatedVisibility(
+            visible = settingsRow,
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + scaleIn(initialScale = 0.9f),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + scaleOut(targetScale = 0.9f),
+            modifier = Modifier.align(Alignment.BottomStart)
+                .padding(start = SearchEdge, bottom = SearchEdge + bottomInset),
+        ) {
+            val mode by vm.settingsMode.collectAsStateWithLifecycle()
+            SettingsModeTab(
+                settingsMode = mode,
+                onSettingsModeChange = { vm.setSettingsMode(it) },
+                maxWidth = (maxWidth - SearchEdge * 3 - ChromeBarHeight).coerceAtLeast(120.dp),
+                hazeState = hazeState,
+            )
+        }
+
         SearchElement(
             form = form,
-            dock = dock,
+            dock = if (settingsRow) SearchDock.RIGHT else dock,
+            pinned = settingsRow,
             query = query,
             focused = focused,
             containerWidth = maxWidth,
@@ -241,6 +264,7 @@ internal fun SearchLayer(
 private fun BoxScope.SearchElement(
     form: SearchForm,
     dock: SearchDock,
+    pinned: Boolean,
     query: String,
     focused: Boolean,
     containerWidth: Dp,
@@ -304,7 +328,8 @@ private fun BoxScope.SearchElement(
         val top = with(density) { restY.toPx() }
         val right = left + with(density) { targetW.toPx() }
         val bottom = top + with(density) { targetH.toPx() }
-        anchor.publish(Rect(left, top, right, bottom), dock)
+        // Pinned beside the mode tab, the row is full: toasts lift above it exactly as for a centred search.
+        anchor.publish(Rect(left, top, right, bottom), if (pinned) SearchDock.CENTER else dock)
     }
 
     SearchPill(
@@ -316,7 +341,7 @@ private fun BoxScope.SearchElement(
         onQueryChange = onQueryChange,
         onFocusChange = onFocusChange,
         onSubmit = onSubmit,
-        onDrag = if (form != SearchForm.BAR) {
+        onDrag = if (form != SearchForm.BAR && !pinned) {
             { dx, _ ->
                 dragX = ((if (dragX.isNaN()) x.value else dragX.dp) + dx).coerceIn(minX, dragMaxX).value
                 lastDx = dx.value
