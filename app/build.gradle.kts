@@ -177,7 +177,7 @@ android {
     sourceSets {
         // The fixture receivers are debug-only sources, but the benchmark build needs them: it
         // is not debuggable, so adb has no run-as and no real account is signed in there.
-        getByName("benchmark").java.srcDir("src/debug/java")
+        getByName("benchmark").java.directories.add("src/debug/java")
     }
     buildFeatures {
         compose = true
