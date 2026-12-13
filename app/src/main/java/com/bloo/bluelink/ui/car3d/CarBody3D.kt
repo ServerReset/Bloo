@@ -27,13 +27,18 @@ enum class CarBody(
     SUV("SUV", "models/car_suv.glb", "models/car_suv-anchors.json");
 
     companion object {
+        // Compiled and built once: forModel runs whenever the shown car changes.
+        private val IONIQ5_NAME = Regex("IONIQ\\s*5")
+        private val SUV_NAMES = listOf("PALISADE", "SANTA FE", "SANTAFE", "IONIQ 9", "IONIQ9", "SANTA CRUZ", "XCIENT")
+        private val SEDAN_NAMES = listOf("ELANTRA", "SONATA", "IONIQ 6", "IONIQ6", "ACCENT", "AZERA", "GENESIS")
+
         /** The body type for a Bluelink model name ("IONIQ 5", "Kona Electric", "Santa Fe"…). */
         fun forModel(model: String?): CarBody {
             val m = model.orEmpty().uppercase().replace("-", " ")
             return when {
-                Regex("IONIQ\\s*5").containsMatchIn(m) -> IONIQ5
-                listOf("PALISADE", "SANTA FE", "SANTAFE", "IONIQ 9", "IONIQ9", "SANTA CRUZ", "XCIENT").any { it in m } -> SUV
-                listOf("ELANTRA", "SONATA", "IONIQ 6", "IONIQ6", "ACCENT", "AZERA", "GENESIS").any { it in m } -> SEDAN
+                IONIQ5_NAME.containsMatchIn(m) -> IONIQ5
+                SUV_NAMES.any { it in m } -> SUV
+                SEDAN_NAMES.any { it in m } -> SEDAN
                 else -> CROSSOVER // Kona, Venue, Tucson, Nexo, IONIQ (hatch) and anything new
             }
         }
