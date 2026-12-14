@@ -36,35 +36,6 @@ import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.SectionHeading
 import androidx.compose.ui.graphics.Color
 
-/**
- * One headed group inside a pebble (Car info, Diagnostics): a heading with its glyph and, optionally, a one-word verdict at the
- * right, then the group's rows on a faint inset panel so groups read as groups and not as one long list. With [panel] false
- * the content (a row of buttons) sits directly under the heading.
- */
-@Composable
-internal fun PebbleSection(
-    title: String,
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    trailing: String? = null,
-    trailingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    panel: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        SectionHeading(title, icon, trailing = trailing, trailingColor = trailingColor)
-        if (panel) {
-            Column(
-                Modifier.tonePanel(PanelTone.Subtle, PanelShape, PaddingValues(GapGroup)),
-                verticalArrangement = Arrangement.spacedBy(GapGroup),
-                content = content,
-            )
-        } else {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow), content = content)
-        }
-    }
-}
-
 /** Four wheels as a two-by-two grid (front pair above rear pair), each a label over its state, a warning in the error colour. */
 @Composable
 internal fun WheelGrid(wheels: List<DiagRow>, modifier: Modifier = Modifier) {
