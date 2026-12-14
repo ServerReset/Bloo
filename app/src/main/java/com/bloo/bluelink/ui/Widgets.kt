@@ -140,7 +140,8 @@ internal fun SettingsModeTab(
     // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
     val natural = settingsModeTabNaturalWidth()
     GlassSurface(
-        shape = StandardShape,
+        // The same full pill and the same glass fill as the search pill beside it.
+        shape = androidx.compose.foundation.shape.CircleShape,
         modifier = modifier.width(minOf(natural, maxWidth)).height(ChromeBarHeight),
         hazeState = hazeState,
         followsGarage = false,
