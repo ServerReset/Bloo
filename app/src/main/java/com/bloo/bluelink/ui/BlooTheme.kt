@@ -28,7 +28,7 @@ import com.bloo.uicommon.content
 @Composable
 fun BlooTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    fontChoice: FontChoice = FontChoice.SYSTEM,
+    fontChoice: FontChoice = FontChoice.ATKINSON,
     classicHeadings: Boolean = false,
     dynamicColor: Boolean = true,
     colorPalette: ColorPalette = ColorPalette.BLUE,
