@@ -101,31 +101,6 @@ internal fun GlassAlertDialog(
     }
 }
 
-/** One full-width button in a dialog's button stack: every dialog's buttons are these, one under the next. */
-@Composable
-internal fun DialogButton(
-    label: String,
-    onClick: () -> Unit,
-    emphasis: ButtonEmphasis = ButtonEmphasis.Tonal,
-    enabled: Boolean = true,
-) {
-    MorphTextButton(label, onClick = onClick, enabled = enabled, emphasis = emphasis, modifier = Modifier.fillMaxWidth())
-}
-
-/** The dialog's usual two buttons, stacked: the action (a Confirm button unless [confirmEmphasis] says otherwise) over its way out. */
-@Composable
-internal fun ConfirmCancelButtons(
-    confirm: String,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    enabled: Boolean = true,
-    confirmEmphasis: ButtonEmphasis = ButtonEmphasis.Confirm,
-    cancel: String = "Cancel",
-) {
-    DialogButton(confirm, onConfirm, confirmEmphasis, enabled)
-    DialogButton(cancel, onCancel)
-}
-
 /**
  * How far the lean must move before it is written: it is read in the draw phase, so each write repaints the backdrop.
  * This step is invisible but cuts ~120 repaints per swipe to ~20.

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsText
