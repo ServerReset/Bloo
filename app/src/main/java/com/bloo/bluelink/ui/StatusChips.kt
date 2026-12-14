@@ -60,52 +60,6 @@ import androidx.compose.runtime.CompositionLocalProvider
  * rather than a theme role like `surfaceContainerHighest`: dynamic palettes tint those with the
  * seed colour, and `surfaceContainerHigh` without a rim is invisible on the dark dual-car header.
  */
-@Composable
-private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(12.dp)
-            .background(UpdateAvailableAmber, CircleShape)
-            // A hairline ring in the card's tone, so the dot's edge stands apart from whatever is behind the card's corner.
-            .border(2.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-    )
-}
-
-/**
- * Wraps [content] in a [Box] and overlays [UpdateAvailableDot] on its top-end corner, scaling
- * in/out as [visible] flips. [animateSize] animates the content's height; it goes on the content, not the box, because
- * animateContentSize clips to its bounds and the dot sits just outside the card's corner.
- */
-@Composable
-internal fun UpdateBadgedCard(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    animateSize: androidx.compose.animation.core.FiniteAnimationSpec<androidx.compose.ui.unit.IntSize>? = null,
-    content: @Composable () -> Unit,
-) {
-    Box(modifier) {
-        if (animateSize != null) Box(Modifier.animateContentSize(animateSize)) { content() } else content()
-        androidx.compose.animation.AnimatedVisibility(
-            visible = visible,
-            enter = androidx.compose.animation.scaleIn(
-                lowPowerFloating(),
-            ) + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
-            // On the card's rounded corner, not the corner of its bounding box: a pill's box corner is empty space, and the dot
-            // floated beside the card there. 6 dp in sits on a collapsed pebble's curve and just inside an open one's.
-            modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp),
-        ) {
-            UpdateAvailableDot()
-        }
-    }
-}
-
-@Composable
-internal fun LastUpdatedLabel(fetchedAt: Long?, modifier: Modifier = Modifier, hazeState: HazeState? = null) {
-    val rel = rememberRelativeTime(fetchedAt) ?: return
-    MetaChip("Updated $rel", modifier, icon = Icons.Filled.Refresh, hazeState = hazeState)
-}
-
 /**
  * A vertical list whose items reorder by long-pressing the [dragHandle] and dragging; the order is
  * committed via [onReorder] on drop. A plain Column, meant for an existing scroll container.

@@ -4,6 +4,7 @@ import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.UpdateInfo
 
+import com.bloo.uicommon.UpdateBadgedCard
 import com.bloo.uicommon.PebbleShell
 
 import com.bloo.uicommon.expandEnterSized
