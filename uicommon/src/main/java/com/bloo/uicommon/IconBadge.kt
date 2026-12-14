@@ -1,10 +1,12 @@
 package com.bloo.uicommon
 
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,8 +36,11 @@ fun IconBadgeContainer(
     size: Dp = 40.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    // M3 expressive: the signature squircle instead of a plain circle, so every badge in the
+    // app shares one shape language with the theme's expressive shapes.
+    val badgeShape = MaterialShapes.Cookie4Sided.toShape()
     Box(
-        modifier.size(size).clip(CircleShape).background(containerColor),
+        modifier.size(size).clip(badgeShape).background(containerColor),
         contentAlignment = Alignment.Center,
         content = content,
     )
