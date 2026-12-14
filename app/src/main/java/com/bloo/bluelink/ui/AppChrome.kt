@@ -52,6 +52,7 @@ import kotlin.math.max
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
+import com.bloo.uicommon.DsDialogCard
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.GapBlock
@@ -75,7 +76,7 @@ internal fun GlassAlertDialog(
     titleTrailing: (@Composable () -> Unit)? = null,
 ) {
     val host = LocalDialogHost.current
-    val card: @Composable () -> Unit = { DialogCard(icon, title, titleTrailing, text, buttons) }
+    val card: @Composable () -> Unit = { DsDialogCard(icon, title, titleTrailing, text, buttons) }
     if (host != null) {
         // Drawn by the app's dialog layer (DialogMotion.kt): glass over the live app.
         val entry = remember { DialogEntry() }
@@ -123,65 +124,6 @@ internal fun ConfirmCancelButtons(
 ) {
     DialogButton(confirm, onConfirm, confirmEmphasis, enabled)
     DialogButton(cancel, onCancel)
-}
-
-/** The inside of every dialog: optional icon badge, title row, scrolling body, then the buttons. */
-@Composable
-private fun DialogCard(
-    icon: ImageVector?,
-    title: String,
-    titleTrailing: (@Composable () -> Unit)?,
-    text: @Composable ColumnScope.() -> Unit,
-    buttons: @Composable ColumnScope.() -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    // The card grows to fit, up to the screen; past that the body scrolls and shows a scrollbar.
-    val screenHDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val bodyScroll = rememberScrollState()
-    // Animating size so a body that changes grows or shrinks smoothly instead of snapping.
-    Column(
-        Modifier
-            .animateContentSize(spring(dampingRatio = GentleDamping, stiffness = Spring.StiffnessMediumLow))
-            .heightIn(max = (screenHDp * 0.9f))
-            .padding(GapBlock),
-    ) {
-        if (icon != null) {
-            IconBadge(icon, tint = scheme.onPrimaryContainer, containerColor = scheme.primaryContainer, badge = com.bloo.uicommon.BadgeSize.Hero)
-            Spacer(Modifier.height(GapSection))
-        }
-        com.bloo.uicommon.TitleRow(title, trailing = titleTrailing?.let { t -> { t() } })
-        Spacer(Modifier.height(GapRow))
-        Column(
-            // fill = false: wrap the body while it fits, take only the leftover (and scroll) once capped.
-            Modifier.weight(1f, fill = false).verticalScroll(bodyScroll).dialogScrollbar(bodyScroll),
-            verticalArrangement = Arrangement.spacedBy(GapGroup),
-            content = text,
-        )
-        Spacer(Modifier.height(GapSection))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapHairline), content = buttons)
-    }
-}
-
-/** A thin scrollbar on a dialog body, shown only while there is more to scroll. */
-@Composable
-private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
-    val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.TickOnTrack)
-    return drawWithContent {
-        drawContent()
-        val max = state.maxValue
-        if (max <= 0) return@drawWithContent
-        val trackH = size.height
-        val contentH = trackH + max
-        val w = 4.dp.toPx()
-        val thumbH = (trackH * (trackH / contentH)).coerceIn(24.dp.toPx().coerceAtMost(trackH), trackH)
-        val y = (trackH - thumbH) * (state.value.toFloat() / max).coerceIn(0f, 1f)
-        drawRoundRect(
-            color = thumb,
-            topLeft = Offset(size.width - w - 3.dp.toPx(), y),
-            size = Size(w, thumbH),
-            cornerRadius = CornerRadius(w / 2f),
-        )
-    }
 }
 
 /**
