@@ -83,6 +83,8 @@ fun MorphSegmented(
     onSelect: (String) -> Unit,
     containerColor: Color,
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
+    /** The highlight's and each segment's corner shape (a full pill for the Settings mode tab). */
+    segmentShape: RoundedCornerShape = RoundedCornerShape(BlooShape.Segment),
     selectedTextColor: Color = MaterialTheme.colorScheme.onPrimary,
     unselectedTextColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     textStyle: TextStyle,
@@ -99,7 +101,6 @@ fun MorphSegmented(
     val currentOnTick by rememberUpdatedState(onTick)
     val currentOptions by rememberUpdatedState(options)
     val trackShape = RoundedCornerShape(BlooShape.SegmentTrack)
-    val segmentShape = RoundedCornerShape(BlooShape.Segment)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     // The segment the finger is over mid-drag, or the committed one; -1 when none should light up.
