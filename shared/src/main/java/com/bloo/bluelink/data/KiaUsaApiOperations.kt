@@ -48,6 +48,7 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     val heat = climate.path("heatingAccessory")
     val doors = vs.path("doorStatus")
     val seats = vs.path("seatHeaterVentState")
+    seatStateLogOnChange(seatStateLog(seats as? JsonObject, vs.path("climate", "heatingAccessory", "steeringWheel").int()))
     val ev = vs.path("evStatus")
     val location = info.path("lastVehicleInfo", "location")
     val lat = location.path("coord", "lat").dbl()
@@ -114,6 +115,20 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     )
 }
 
+private var lastSeatStateLog = ""
+
+/** Logs [line] only when it differs from the last one, so a status poll every few seconds does not flood the report. */
+private fun seatStateLogOnChange(line: String) {
+    if (line == lastSeatStateLog) return
+    lastSeatStateLog = line
+    AppLog.log("Kia $line")
+}
+
+/** What the car reports for its heated/vented seats and wheel, numbers only: whether a Gen 5W car reports them at all, and what a running command did. */
+internal fun seatStateLog(seats: JsonObject?, wheel: Int?): String =
+    if (seats == null) "seat states: car reports none; wheel=$wheel"
+    else "seat states: " + seats.entries.joinToString(", ") { (k, v) -> "$k=${v.toString().take(12)}" } + "; wheel=$wheel"
+
 /** Start climate. Temps outside 62-82°F are sent as "LOW"/"HIGH"; seat settings only when a seat is on. */
 suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, req: ClimateRequest) = withContext(Dispatchers.IO) {
     val tempValue: String = when {
@@ -154,6 +169,11 @@ suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, re
         })
     }
     val reply = postCommandForReply("rems/start", session, v, body)
+    // The exact numbers sent (types, levels, steps) and the wheel/defrost fields: no names, no places, nothing private.
+    val sent = (body["remoteClimate"] as? JsonObject)
+    AppLog.log("Kia climate start body: heatVentSeat=" + (sent?.get("heatVentSeat") ?: "absent") + "; heatingAccessory=" + (sent?.get("heatingAccessory") ?: "absent") +
+        "; airCtrl=" + sent?.get("airCtrl") + "; duration=" + sent?.get("ignitionOnDuration"))
+    AppLog.log("Kia climate start reply: status=" + ((reply as? JsonObject)?.get("status")?.toString()?.take(200) ?: "none"))
     // Names only, never values: whether the seats went out with the command and which sections Kia's reply held, so a report can tell a car that
     // was never asked from one that was asked and ignored it (a Gen 5W car does not report its seats back).
     AppLog.log(
