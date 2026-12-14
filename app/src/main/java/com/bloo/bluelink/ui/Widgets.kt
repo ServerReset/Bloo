@@ -146,7 +146,7 @@ internal fun SettingsModeTab(
         hazeState = hazeState,
         followsGarage = false,
         // Near-opaque: it floats over reading text, which must not ghost through the glass.
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
     ) {
         Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
             MorphSegmented(

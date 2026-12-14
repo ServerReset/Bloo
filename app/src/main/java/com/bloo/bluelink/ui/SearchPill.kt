@@ -140,7 +140,7 @@ internal fun SearchPill(
             onClick = { if (!expanded) onFocusChange(true) },
             shape = pillShape,
             // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            color = if (dense) scheme.surfaceContainerHigh.copy(alpha = 0.92f) else glassTint(blurred = canBlur),
+            color = if (dense) scheme.surfaceContainerHigh.copy(alpha = 0.97f) else glassTint(blurred = canBlur),
             contentColor = scheme.onSurface,
             // No tonalElevation: its spot shadow re-rasterizes every frame under the entrance/press
             // graphicsLayer scale. The border carries the depth.
