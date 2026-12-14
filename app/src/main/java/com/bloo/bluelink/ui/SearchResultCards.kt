@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsResultCardColumn
+
+import com.bloo.uicommon.DsResultCard
+
 import com.bloo.uicommon.SearchGlassPill
 import com.bloo.uicommon.DsSubtle
 
@@ -74,7 +78,7 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
     val reply = aiNow.reply
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
-            ResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
+            DsResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
                 if (reply != null) DsText(reply, role = DsTextRole.Secondary) else DsSubtle("Thinking…")
             }
         }
@@ -97,8 +101,8 @@ internal fun AiCommandProposal(
     val p = proposal
     if (p != null) {
         val car = state.vehicles.firstOrNull { it.vin == p.second }
-        ResultCard(hazeState) {
-            ResultCardColumn(AppIcons.Bolt, "Did you mean?") {
+        DsResultCard(hazeState) {
+            DsResultCardColumn(AppIcons.Bolt, "Did you mean?") {
                 DsText(
                     ran ?: "${aiCommandLabel(p.first)} ${car?.name ?: "your car"}",
                     role = DsTextRole.Secondary,
@@ -162,8 +166,8 @@ internal fun AiSettingProposal(
     ) { granted ->
         if (granted) { action.write(vm, p.value); applied = true } else vm.reportError("Location permission denied. Type a place instead.")
     }
-    ResultCard(hazeState) {
-        ResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
+    DsResultCard(hazeState) {
+        DsResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
             DsText(
                 when {
                     action.isAction -> action.title
@@ -243,8 +247,8 @@ internal fun CommandActionResult(
             }
         }
     }
-    ResultCard(hazeState) {
-        ResultCardColumn(AppIcons.Bolt, "Action") {
+    DsResultCard(hazeState) {
+        DsResultCardColumn(AppIcons.Bolt, "Action") {
             DsText(
                 when {
                     targetVehicle == null -> {
@@ -262,22 +266,4 @@ internal fun CommandActionResult(
 }
 
 /** One answer card under the search results: a glass pill like every result, eased in when it arrives. */
-@Composable
-private fun ResultCard(hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
-    EnterOnce {
-        SearchGlassPill(hazeState) { content() }
-    }
-}
 
-/** The inside of a result card: a glyph and [title] on top, then [content], all on the app's card padding and row gap. */
-@Composable
-private fun ResultCardColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ButtonIcon(icon)
-            Spacer(Modifier.width(GapRow))
-            TitleSmallText(title)
-        }
-        content()
-    }
-}

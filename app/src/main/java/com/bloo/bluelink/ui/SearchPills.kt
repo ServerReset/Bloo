@@ -69,61 +69,6 @@ import dev.chrisbanes.haze.HazeState
  * results, the suggestions and the AI cards all share one pill.
  */
 
-/** A command (or an example to try): tapping the pill does it, or fills the search box. */
-@Composable
-internal fun ActionPill(icon: ImageVector, title: String, description: String?, tint: Color, hazeState: HazeState?, onClick: () -> Unit) {
-    SearchGlassPill(hazeState, onClick = onClick, contentDescription = title) {
-        DsPillBody(icon, tint, trailing = { ButtonIcon(AppIcons.ArrowForward) }) {
-            DsText(title, role = DsTextRole.Title)
-            description?.let { DsText(it, role = DsTextRole.Subtle) }
-        }
-    }
-}
-
-/** A setting's own control (a switch, a slider, a picker) in a pill, with the car it belongs to above it when it is per-car. */
-@Composable
-internal fun ControlPill(caption: String?, hazeState: HazeState?, content: @Composable () -> Unit) {
-    SearchGlassPill(hazeState) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = GapSection, vertical = GapGroup),
-            verticalArrangement = Arrangement.spacedBy(GapHairline),
-        ) {
-            caption?.let { DsText(it, role = DsTextRole.Subtle) }
-            content()
-        }
-    }
-}
-
-/** A short plain message in a pill ("No matches", "Ask for anything"). */
-@Composable
-internal fun MessagePill(title: String, body: String?, hazeState: HazeState?) {
-    SearchGlassPill(hazeState) {
-        DsPillBody(null, Color.Unspecified) {
-            DsText(title, role = DsTextRole.Body)
-            body?.let { DsSubtle(it) }
-        }
-    }
-}
-
-/** A small heading chip that sits between runs of pills ("Your cars", "Actions", "Settings"). */
-@Composable
-internal fun SearchHeading(text: String, hazeState: HazeState?) {
-    GlassSurface(
-        shape = CircleShape,
-        hazeState = hazeState,
-        shadow = false,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.ChipTint),
-    ) {
-        DsText(
-            text,
-            role = DsTextRole.Secondary,
-            weight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = GapSection, vertical = GapRow),
-        )
-    }
-}
-
 /** The scrolling list the pills float in: each pill is its own item, so they move, enter and leave one at a time. */
 @Composable
 internal fun SearchPillList(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import dev.chrisbanes.haze.HazeState
 
 /** The pill every search result is drawn in: rounded enough to read as a pill, with room for a control inside. */
@@ -60,3 +62,90 @@ fun DsPillBody(
     }
 }
 
+/** A command (or an example to try): tapping the pill does it, or fills the search box. */
+@Composable
+fun ActionPill(icon: ImageVector, title: String, description: String?, tint: Color, hazeState: HazeState?, onClick: () -> Unit) {
+    SearchGlassPill(hazeState, onClick = onClick, contentDescription = title) {
+        DsPillBody(icon, tint, trailing = { ButtonIcon(AppIcons.ArrowForward) }) {
+            DsText(title, role = DsTextRole.Title)
+            description?.let { DsText(it, role = DsTextRole.Subtle) }
+        }
+    }
+}
+
+/** A setting's own control (a switch, a slider, a picker) in a pill, with the car it belongs to above it when it is per-car. */
+@Composable
+fun ControlPill(caption: String?, hazeState: HazeState?, content: @Composable () -> Unit) {
+    SearchGlassPill(hazeState) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = GapSection, vertical = GapGroup),
+            verticalArrangement = Arrangement.spacedBy(GapHairline),
+        ) {
+            caption?.let { DsText(it, role = DsTextRole.Subtle) }
+            content()
+        }
+    }
+}
+
+/** A short plain message in a pill ("No matches", "Ask for anything"). */
+@Composable
+fun MessagePill(title: String, body: String?, hazeState: HazeState?) {
+    SearchGlassPill(hazeState) {
+        DsPillBody(null, Color.Unspecified) {
+            DsText(title, role = DsTextRole.Body)
+            body?.let { DsSubtle(it) }
+        }
+    }
+}
+
+/** A small heading chip that sits between runs of pills ("Your cars", "Actions", "Settings"). */
+@Composable
+fun SearchHeading(text: String, hazeState: HazeState?) {
+    GlassSurface(
+        shape = CircleShape,
+        hazeState = hazeState,
+        shadow = false,
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.ChipTint),
+    ) {
+        DsText(
+            text,
+            role = DsTextRole.Secondary,
+            weight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = GapSection, vertical = GapRow),
+        )
+    }
+}
+
+@Composable
+fun DsResultCard(hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
+    EnterOnce {
+        SearchGlassPill(hazeState) { content() }
+    }
+}
+
+/** The inside of a result card: a glyph and [title] on top, then [content], all on the shared card padding and row gap. */
+@Composable
+fun DsResultCardColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ButtonIcon(icon)
+            Spacer(Modifier.width(GapRow))
+            TitleSmallText(title)
+        }
+        content()
+    }
+}
+
+/** The inside of a result card: a glyph and [title] on top, then [content], all on the app's card padding and row gap. */
+@Composable
+fun DsDsResultCardColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ButtonIcon(icon)
+            Spacer(Modifier.width(GapRow))
+            TitleSmallText(title)
+        }
+        content()
+    }
+}
