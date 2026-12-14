@@ -284,6 +284,11 @@ internal fun SettingsCard(
     status: String? = null,
     content: @Composable () -> Unit,
 ) {
+    // Inside a search result the pill is the container: just the controls.
+    if (LocalBareSettingsCards.current) {
+        androidx.compose.foundation.layout.Column { content() }
+        return
+    }
     // Open/closed uses the car pebbles' collapse set via SettingsPseudoVehicle, so it survives process death.
     // Only this card's entry is read, through a derived value, so other cards opening don't recompose it.
     val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()

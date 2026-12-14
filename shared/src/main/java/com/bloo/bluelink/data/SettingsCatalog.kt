@@ -43,7 +43,7 @@ object SettingsCatalog {
         // --- App-wide, synced and searchable -------------------------------------------------
         app(PrefKeys.AI_ENABLED, Kind.TOGGLE, "On-device AI", "gemini nano ai summary assistant privacy on-device"),
         app(PrefKeys.AI_AUTO_SUMMARIZE, Kind.TOGGLE, "Summarize when I open the app", "ai automatic automatically summary open launch gemini nano"),
-        app(PrefKeys.AURORA_BACKGROUND, Kind.TOGGLE, "Aurora background", "gradient animated theme background glow"),
+        app(PrefKeys.AURORA_BACKGROUND, Kind.TOGGLE, "", "gradient animated theme background glow"),
         app(PrefKeys.BIOMETRIC_LOCK, Kind.TOGGLE, "App lock", "biometric fingerprint face lock security"),
         app(PrefKeys.SHOW_SMART_CLIMATE, Kind.TOGGLE, "Smart climate panel", "smart climate weather panel hide show start"),
         app(PrefKeys.COLOR_PALETTE, Kind.CHOICE, "Colour palette", "color theme palette accent blue violet teal forest amber rose bloo"),
@@ -55,6 +55,7 @@ object SettingsCatalog {
         app(PrefKeys.WATCH_AUTOLOCK, Kind.TOGGLE, "", "watch wear autolock walk away lock motion"),
         app(PrefKeys.COLUMNS_FLIPPED, Kind.TOGGLE, "Flip columns", "layout columns swap sides left right wide screen tablet hot seat pebbles controls"),
         app(PrefKeys.DISTANCE_UNIT, Kind.CHOICE, "Distance unit", "distance mileage odometer range miles kilometres km units"),
+        app(PrefKeys.HAND_MODE, Kind.CHOICE, "Phone hand", "hand handed left right mirror flip layout rtl one-handed thumb search settings tab side"),
         app(PrefKeys.TEMP_UNIT, Kind.CHOICE, "Temperature unit", "temperature celsius fahrenheit degrees c f units"),
         app(PrefKeys.UNIT_SYSTEM, Kind.CHOICE, "Units", "unit system metric imperial temperature distance speed miles km"),
         app(PrefKeys.DYNAMIC_COLOR, Kind.TOGGLE, "Dynamic colour", "material you wallpaper theme color"),
@@ -150,7 +151,7 @@ object SettingsCatalog {
         "haptics_enabled", AlertKeys.AUTOLOCK, AlertKeys.CHARGE_COMPLETE, AlertKeys.CHARGING, AlertKeys.DOOR,
         AlertKeys.DOOR_MINUTES, AlertKeys.RUNNING, AlertKeys.RUNNING_MINUTES, AlertKeys.SERVICE, AlertKeys.CAR_STARTED,
         AlertKeys.UNLOCKED, AlertKeys.UNLOCKED_MINUTES, AlertKeys.WATCH_LOW_BATTERY, "theme_mode",
-        "ui_scale", "vibrancy", "enabled_shortcuts", "color_palette", "columns_flipped", "settings_mode",
+        "ui_scale", "vibrancy", "enabled_shortcuts", "color_palette", "columns_flipped", "settings_mode", "hand_mode",
         // The accessibility suite's own switches (AccessibilityGroup in Settings, ToggleSpec in search).
         PrefKeys.REDUCE_MOTION, PrefKeys.KEYBOARD_SHORTCUTS, PrefKeys.CLASSIC_HEADINGS,
         "vehicle_order", "custom_palettes", "weather_label", "weather_follows_device",

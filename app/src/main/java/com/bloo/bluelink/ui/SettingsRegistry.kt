@@ -75,6 +75,10 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
         phrases = "use kilometres use miles celsius or fahrenheit",
     ) { a, _, _, vm -> UnitSystemRow(a, vm) },
     SettingSpec(
+        key = PrefKeys.HAND_MODE, kind = SettingKind.Choice,
+        phrases = "i hold my phone in my left hand right handed left handed one handed mirror the layout flip the app",
+    ) { a, _, _, vm -> HandModeRow(a, vm) },
+    SettingSpec(
         key = PrefKeys.TEMP_UNIT, kind = SettingKind.Choice,
         phrases = "show temperatures in celsius show fahrenheit",
     ) { a, _, _, vm -> TempUnitRow(a, vm) },

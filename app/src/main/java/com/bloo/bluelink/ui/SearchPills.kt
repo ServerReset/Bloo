@@ -218,7 +218,7 @@ private fun Modifier.pillEdgeFocus(state: LazyListState, key: Any): Modifier = g
 
 /**
  * A piece of the app's own UI, lifted out and floating: a bigger, livelier glass than an ordinary result (the glass refracts), tagged
- * with where it was lifted from, and set a little askew like a sheet pulled loose. It springs up into place when it arrives
+ * with where it was lifted from, . It springs up into place when it arrives
  * (peeling off the page), and a person who has asked for less motion gets it already in place.
  */
 @Composable
@@ -234,8 +234,8 @@ internal fun LiftedPiece(
     LaunchedEffect(key) {
         if (!reduce) lift.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow))
     }
-    // A faint, steady angle per piece (a fraction of a degree to a degree and a half), so a stack reads as loose sheets.
-    val tilt = ((key.hashCode() and 7) - 3) * 0.4f
+    // No resting angle: pieces used to sit a hash-picked degree or two askew, which read as a rendering bug.
+    val tilt = 0f
     val blurred = hazeState != null && canBlurBackdrops()
     GlassSurface(
         shape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchResult),

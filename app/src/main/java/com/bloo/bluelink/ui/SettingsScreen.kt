@@ -111,9 +111,8 @@ internal fun SettingsScreen(
         ) {
             // Leading spacer, not a card.
             item {
-                // Clears the Simple/Advanced tab that hangs below the status bar (its corner gap +
-                // its height) with a breath to spare, so the first card never sits under it.
-                Spacer(Modifier.height(topInset + HeaderCornerGap + HeaderButtonSize + 14.dp))
+                // The mode tab lives in the bottom row now, so the first card only clears the status bar.
+                Spacer(Modifier.height(topInset + HeaderCornerGap))
             }
             // Page hero: app identity, version and build.
             item {
