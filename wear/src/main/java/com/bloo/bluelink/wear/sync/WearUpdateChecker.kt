@@ -69,6 +69,8 @@ object WearUpdateChecker {
             // False when it could only send the user to the "install unknown apps" toggle: report that rather than doing nothing.
             if (!installDownloadedApk(context, dest)) _error.value = "Allow installs, then tap again."
         } catch (t: Throwable) {
+            // A cancelled download is not a failed one.
+            if (t is kotlinx.coroutines.CancellationException) throw t
             _error.value = t.message ?: "Update failed"
         } finally {
             _downloading.value = false

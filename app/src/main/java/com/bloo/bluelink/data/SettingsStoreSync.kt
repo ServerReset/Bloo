@@ -423,6 +423,8 @@ private suspend fun <T> SettingsStore.withDriveRetry(block: suspend () -> T): T 
         throw e
     }
 } catch (e: Exception) {
+    // A cancelled caller stays cancelled: only a real failure is retried.
+    if (e is kotlinx.coroutines.CancellationException) throw e
     kotlinx.coroutines.delay(1000)
     block()
 }
