@@ -90,6 +90,8 @@ internal fun SearchPill(
     onDragStart: () -> Unit = {},
     onDragEnd: () -> Unit = {},
     hazeState: HazeState? = null,
+    /** A near-opaque fill, for where the pill floats over reading text (the Settings bottom row). */
+    dense: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val focusRequester = remember { FocusRequester() }
@@ -138,7 +140,7 @@ internal fun SearchPill(
             onClick = { if (!expanded) onFocusChange(true) },
             shape = pillShape,
             // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            color = glassTint(blurred = canBlur),
+            color = if (dense) scheme.surfaceContainerHigh.copy(alpha = 0.92f) else glassTint(blurred = canBlur),
             contentColor = scheme.onSurface,
             // No tonalElevation: its spot shadow re-rasterizes every frame under the entrance/press
             // graphicsLayer scale. The border carries the depth.

@@ -397,5 +397,6 @@ private fun BoxScope.SearchElement(
             IntOffset(if (mirrored) containerWidth.roundToPx() - left - w.value.roundToPx() else left, y.value.roundToPx())
         },
         hazeState = hazeState,
+        dense = pinned,
     )
 }

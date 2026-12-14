@@ -144,6 +144,8 @@ internal fun SettingsModeTab(
         modifier = modifier.width(minOf(natural, maxWidth)).height(ChromeBarHeight),
         hazeState = hazeState,
         followsGarage = false,
+        // Near-opaque: it floats over reading text, which must not ghost through the glass.
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
     ) {
         Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
             MorphSegmented(
