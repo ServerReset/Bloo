@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.settingsMode
 import com.bloo.bluelink.rethrowIfCancellation
+import com.bloo.uicommon.pillItem
+import com.bloo.uicommon.SearchPillList
 import com.bloo.uicommon.SearchHeading
 import com.bloo.uicommon.MessagePill
 import com.bloo.uicommon.ControlPill
