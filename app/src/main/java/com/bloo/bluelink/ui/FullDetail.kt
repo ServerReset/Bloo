@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.UiState
 
+import com.bloo.uicommon.MetaChip
 import com.bloo.uicommon.ToastKind
 
 import com.bloo.uicommon.HotSeatDrag

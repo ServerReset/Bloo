@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsText
+import com.bloo.uicommon.MetaChip
 import com.bloo.uicommon.DsTextRole
 
 import com.bloo.uicommon.GlassSurface
@@ -58,67 +59,6 @@ import androidx.compose.runtime.CompositionLocalProvider
  * Uses the floating-pill rim/shadow treatment, with a NEUTRAL fill (plain black/white by theme)
  * rather than a theme role like `surfaceContainerHighest`: dynamic palettes tint those with the
  * seed colour, and `surfaceContainerHigh` without a rim is invisible on the dark dual-car header.
- */
-@Composable
-internal fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, hazeState: HazeState? = null) {
-    // GlassSurface (GlassChrome.kt): hazeState comes from the hero header's screen-level HazeState
-    // for a real backdrop blur; callers without one fall back to the plain tint.
-    GlassSurface(
-        shape = CircleShape,
-        modifier = modifier,
-        hazeState = hazeState,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        // Small and numerous: a plain cheap blur, not the full liquid refraction (see GlassSurface).
-    ) {
-        Row(Modifier.padding(horizontal = GapRow, vertical = GapHairline), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Chip)
-                Spacer(Modifier.width(GapHairline))
-            }
-            DsText(text, role = DsTextRole.Secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-/**
- * The tinted sibling of [MetaChip]: a pill for a LIVE status readout whose colour carries meaning
- * (AutoLock's detection state, [SettingsHeroCard]'s update-check result).
- */
-@Composable
-internal fun StatusChip(text: String, tint: Color, modifier: Modifier = Modifier, icon: ImageVector? = null) {
-    StatusChip(tint = tint, modifier = modifier, icon = icon) { DsText(text) }
-}
-
-/**
- * [StatusChip] with the label as a slot, for callers that animate the text itself. Style and tint
- * are applied through LocalContentColor / LocalTextStyle so they match a static chip.
- */
-@Composable
-internal fun StatusChip(tint: Color, modifier: Modifier = Modifier, icon: ImageVector? = null, label: @Composable () -> Unit) {
-    Row(
-        modifier
-            .clip(CircleShape)
-            .background(tint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill))
-            .padding(horizontal = GapGroup, vertical = GapRow),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Inline, tint = tint)
-            Spacer(Modifier.width(GapRow))
-        }
-        CompositionLocalProvider(
-            LocalContentColor provides tint,
-            LocalTextStyle provides
-                MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-        ) {
-            label()
-        }
-    }
-}
-
-/**
- * The "there's something new" dot on the top-end corner of update cards ([SettingsHeroCard],
- * [UpdateAvailableTile]), applied via [Modifier.updateAvailableBadge]. A plain dot, not a count.
  */
 @Composable
 private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
