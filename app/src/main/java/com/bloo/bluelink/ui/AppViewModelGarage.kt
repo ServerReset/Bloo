@@ -1,5 +1,15 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.Pebble
+
+import com.bloo.bluelink.data.VehiclePlatform
+
+import com.bloo.bluelink.data.Powertrain
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.Screen
+
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.StartupLabels
 import com.bloo.bluelink.data.StartupTrace
@@ -162,7 +172,7 @@ suspend fun AppViewModel.loadGarageInner() {
             // the API layer's one retry also fails.
             val msg = com.bloo.bluelink.data.ResponseFraming.userMessage(e)
                 ?: e.message
-                ?: "Couldn't load vehicles"
+                ?: "Couldn't load cars"
             AppLog.log("⚠ $msg")
             lastError = msg
             failedBrands += brand

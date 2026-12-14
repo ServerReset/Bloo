@@ -50,7 +50,7 @@ internal fun WearClimatePebble(
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
     WearPebble(title = "Climate", icon = AppIcons.Climate) {
         if (v.climateOn == true) {
-            WearActionRow(CarLabels.STOP_CLIMATE, AppIcons.Close, pending = busy(CarAction.CLIMATE_OFF)) {
+            WearActionRow(CarLabels.STOP_CLIMATE, icon = AppIcons.Close, pending = busy(CarAction.CLIMATE_OFF)) {
                 requestCommand { repo.command(v.vin, CarAction.CLIMATE_OFF) }
             }
             return@WearPebble
@@ -83,7 +83,7 @@ internal fun WearClimatePebble(
                 valueRange = -1f..1f,
                 steps = 1,
                 accent = scheme.primary,
-                inactiveColor = scheme.onSurface.copy(alpha = com.bloo.uicommon.BlooWatch.SliderTrack),
+                inactiveColor = scheme.onSurface.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.SliderTrack),
                 dotOnActive = scheme.onPrimary,
                 dotOnInactive = scheme.onSurfaceVariant,
                 enabled = !busy(CarAction.CLIMATE_ON),

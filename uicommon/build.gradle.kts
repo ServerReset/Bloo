@@ -20,17 +20,30 @@ android {
     buildFeatures {
         compose = true
     }
+
+    lint {
+        // The same deliberate, non-actionable toolchain-noise ids :app, :wear and :shared
+        // silence (see app/build.gradle.kts): a "newer dependency available" notice is a
+        // toolchain decision, not a code finding. Any NEW finding still prints.
+        disable += setOf("NewerVersionAvailable", "GradleDependency", "OldTargetApi")
+    }
 }
 
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Warnings are errors: the tree compiles with none, so a new one fails the
+        // build here instead of accumulating.
+        allWarningsAsErrors.set(true)
         // Module-level opt-ins, matching what :app does -- a file needing
-        // something rarer states that itself. No material3 opt-ins: this
-        // module deliberately has no Material dependency.
+        // something rarer states that itself. Material3 is a dependency here
+        // now, and its expressive components still carry the experimental
+        // markers, so the same opt-ins :app declares are needed.
         freeCompilerArgs.addAll(
             "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
             "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
         )
     }
 }
@@ -69,5 +82,9 @@ dependencies {
     // older, so anything moved here that uses a newer Material3 API failed to resolve at all --
     // LoadingIndicator did. Aligned before moving anything else across.
     implementation("androidx.compose.material3:material3:1.5.0-alpha29")
+    // The glass surface's blur. The same versions :app and :wear use, so the glass is one glass.
+    implementation("dev.chrisbanes.haze:haze:2.0.0")
+    implementation("dev.chrisbanes.haze:haze-blur:2.0.0")
+    implementation("dev.chrisbanes.haze:haze-glass:2.0.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
 }

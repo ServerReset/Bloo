@@ -1,5 +1,19 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.Screen
+
+import com.bloo.uicommon.PebbleHeaderAction
+
+import com.bloo.uicommon.LocalPagerIdle
+
+import com.bloo.uicommon.WrapPagerState
+import com.bloo.uicommon.rememberWrapPager
+
+import com.bloo.uicommon.pageTurn
+import com.bloo.uicommon.pageOffsetFraction
+
 import com.bloo.uicommon.PerfOverrides
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.collectLatest
@@ -26,6 +40,7 @@ import kotlin.math.roundToInt
 import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.bloo.uicommon.appHazeEffect
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
@@ -36,7 +51,6 @@ import androidx.compose.ui.unit.dp
  * True while the car pager is at rest. Expensive page content not needed to start a swipe waits for this, so its cost
  * lands after the motion. Null outside a pager (previews, tests): content builds at once.
  */
-internal val LocalPagerIdle = androidx.compose.runtime.staticCompositionLocalOf<State<Boolean>?> { null }
 
 /** The farthest (in pages) an external car selection is travelled to by an animated scroll; beyond it the pager jumps. */
 private const val MAX_ANIMATED_HOP = 16
@@ -244,6 +258,11 @@ internal fun CollapsedGaragePager(
             }
             // The status bar frost is the app-wide strip's (StatusBarScrim, Screens).
             // No refresh indicator is drawn; the pull gesture still refreshes.
+            // Test probe (see PerfOverrides.extraFullBlur): one extra full-screen blur node, so the
+            // marginal cost of a pass can be measured -- it decides whether merging surfaces helps.
+            if (com.bloo.uicommon.PerfOverrides.extraFullBlur) {
+                Box(Modifier.matchParentSize().appHazeEffect(hazeState))
+            }
         }
         }
 }

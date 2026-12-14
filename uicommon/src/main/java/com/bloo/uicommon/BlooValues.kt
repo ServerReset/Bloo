@@ -102,23 +102,19 @@ object BlooAlpha {
 data class ShadowSpec(val alpha: Float, val blur: androidx.compose.ui.unit.Dp, val dropY: androidx.compose.ui.unit.Dp)
 
 /** Every shadow the app casts. Dark themes carry a real shadow; light ones a soft contact shadow, as heavy black smudges a pale page. */
-object BlooShadow {
-    /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
-    val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
-
-    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
-    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
-
-    /** The light theme's contact shadow under floating glass. */
-    val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
-
-    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
-    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
-    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
-}
-
 /** The glass: how much it blurs, how much tint it keeps, and the light along its edge. */
+
 object BlooGlass {
+    /** The tint the status-bar strip lays over the page. */
+    const val StatusStripTint = 0.18f
+
+    // The moving sheen on a liquid rim (GlassChrome): peaks, half-widths, slant and reach.
+    const val SheenGlowPeak = 0.40f
+    const val SheenCorePeak = 0.85f
+    const val SheenGlowHalfWidth = 0.40f
+    const val SheenCoreHalfWidth = 0.13f
+    const val SheenSlant = 0.45f
+    const val SheenReach = 0.15f
     /** How far a glass surface blurs what is behind it, and a card's slightly softer blur. */
     val BlurRadius = androidx.compose.ui.unit.Dp(20f)
     val CardBlurRadius = androidx.compose.ui.unit.Dp(22f)
@@ -200,14 +196,22 @@ object BlooGlass {
     const val ChipTint = 0.5f
     const val TabTint = 0.97f
 
+    /** The search surfaces' own fills: the result pill and the panel over a blurred page, and either one without blur. */
+    const val SearchPillTint = 0.66f
+    const val SearchPanelTint = 0.6f
+    const val SearchSolidTint = 0.96f
+
+    /** The scrim behind the open search layer: frosted over a blurred page, nearly solid without. */
+    const val SearchScrimFrosted = 0.46f
+    const val SearchScrimSolid = 0.9f
+
     /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
     const val SheenStart = 0.09f
     const val SheenMiddle = 0.01f
     const val SheenEnd = 0.04f
-}
 
-/** The watch's own strengths: its screen is black, so fills and tracks sit a step stronger than the phone's to read at all. */
-object BlooWatch {
+    // Watch-specific glass values, under the same roof as the phone ones.
+    object Watch {
     /** A control's fill (a stat row, a pebble, a cancel button). */
     const val ControlFill = 0.55f
 
@@ -220,25 +224,10 @@ object BlooWatch {
     const val PhotoScrim = 0.35f
     const val DiscFill = 0.10f
     const val DiscRim = 0.35f
-}
+    }
 
-/** The charge bar's tracks, which must read on a plain card (collapsed) and on the hero photo's scrim (open). */
-object BlooChargeBar {
-    const val TrackOnCard = 0.30f
-    const val TrackOnPhoto = 0.42f
-
-    /** The part past the charge limit, over a dark and over a light card. */
-    const val PastLimitOnDark = 0.30f
-    const val PastLimitOnLight = 0.24f
-    const val DimOnDark = 0.13f
-    const val DimOnLight = 0.14f
-
-    /** The glint that runs along a charging bar. */
-    const val Glint = 0.38f
-}
-
-/** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
-object BlooRefraction {
+    // The optical refraction values (GlassRefraction).
+    object Refraction {
     /** The milky backing at the frostiest clarity (none at the clearest), and the blur from frosty to clear (dp). */
     const val BackingMax = 0.9f
     const val BlurFrosty = 18f
@@ -257,25 +246,59 @@ object BlooRefraction {
     const val WhitePoint = 0.05f
     const val ChromaMultiplier = 1.1f
     const val Contrast = 0.04f
+    }
+
+    // Every shadow the app casts, under the same roof as the glass that casts them.
+    object Shadow {
+    /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
+    val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
+
+    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
+    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
+
+    /** The light theme's contact shadow under floating glass. */
+    val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
+
+    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
+    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
+    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
+    }
 }
 
+/** The watch's own strengths: its screen is black, so fills and tracks sit a step stronger than the phone's to read at all. */
+/** The charge bar's tracks, which must read on a plain card (collapsed) and on the hero photo's scrim (open). */
+object BlooChargeBar {
+    const val TrackOnCard = 0.30f
+    const val TrackOnPhoto = 0.42f
+
+    /** The part past the charge limit, over a dark and over a light card. */
+    const val PastLimitOnDark = 0.30f
+    const val PastLimitOnLight = 0.24f
+    const val DimOnDark = 0.13f
+    const val DimOnLight = 0.14f
+
+    /** The glint that runs along a charging bar. */
+    const val Glint = 0.38f
+}
+
+/** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
 /**
  * Corners, nested concentric: an open card's corner, and one step less for every surface inside it (a panel, a tile, a notice), so an
  * inner corner never bulges against the card around it.
  */
 object BlooShape {
-    val CardCorner = androidx.compose.ui.unit.Dp(20f)
-    val InnerCorner = androidx.compose.ui.unit.Dp(14f)
+    val CardCorner = androidx.compose.ui.unit.Dp(24f)
+    val InnerCorner = androidx.compose.ui.unit.Dp(16f)
 
     /** A text field, the segmented control's track and its chosen segment. */
-    val Field = androidx.compose.ui.unit.Dp(18f)
+    val Field = androidx.compose.ui.unit.Dp(16f)
     val SegmentTrack = androidx.compose.ui.unit.Dp(16f)
     val Segment = androidx.compose.ui.unit.Dp(12f)
 
     /** The floating search pill, a search result's card, and the widget picker's preview card. */
     val SearchPill = androidx.compose.ui.unit.Dp(30f)
-    val SearchResult = androidx.compose.ui.unit.Dp(26f)
-    val WidgetPreview = androidx.compose.ui.unit.Dp(22f)
+    val SearchResult = androidx.compose.ui.unit.Dp(24f)
+    val WidgetPreview = androidx.compose.ui.unit.Dp(24f)
 
     /** A photo thumbnail, the map bar's car thumbnail, its drag handle, and a caption over a watch photo. */
     val Photo = androidx.compose.ui.unit.Dp(8f)
@@ -301,6 +324,9 @@ const val BounceDamping = 0.6f
 
 /** A value landing with a small overshoot: a slider thumb settling, a toast arriving, a segment sliding over. */
 const val SettleDamping = 0.75f
+
+/** A calm, almost-critically damped spring: the default for settles that must not wobble. */
+const val GentleDamping = 0.9f
 
 /** A playful wobble: a dropped row landing, a stretched disc snapping back, a car marker crossing the map's edge. */
 const val WobbleDamping = 0.4f
@@ -636,3 +662,18 @@ object BlooPalette {
     val WatchTertiary = androidx.compose.ui.graphics.Color(0xFFEFB8C8)
     val WatchSurfaceContainer = androidx.compose.ui.graphics.Color(0xFF1C1C22)
 }
+
+/** True where a pebble is rendered in an always-open context (the hot seat, a glance). */
+val LocalForceExpanded = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** The alpha a secondary/muted line is drawn at (the app's BlooAlpha.SecondaryText). */
+const val MutedContentAlpha = BlooAlpha.SecondaryText
+
+/** The standard component corner (buttons, most cards). */
+val StandardShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooSize.CornerStandard)
+
+/** Anything inside a card: concentric with it. */
+val PanelShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooShape.InnerCorner)
+
+/** Touches older than this do not wake the ambient effects (tilt, glow) again. */
+const val AmbientIdleMs = 8_000L

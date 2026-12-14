@@ -1,5 +1,24 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsToggle
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.SettingsGroup
+
+
+import com.bloo.uicommon.SettingsCaption
+
+import com.bloo.uicommon.ToggleRow
+
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.AppIcons
@@ -41,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -57,13 +77,10 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
-import com.bloo.bluelink.ui.ActionRow
+import com.bloo.uicommon.ActionRow
 import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.bluelink.ui.ScreenGutter
-import com.bloo.bluelink.ui.SettingsCaption
-import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.bluelink.ui.SettingsSegmentedRow
-import com.bloo.bluelink.ui.ToggleRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
@@ -161,7 +178,7 @@ private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Bool
         sealed -> emptyList()
         // The screenshot run's sample cars (debug only), so this screen's preview shows a car rather than its empty state.
         com.bloo.bluelink.BuildConfig.DEBUG && com.bloo.bluelink.ui.DebugSampleGarage.enabled(context) ->
-            com.bloo.bluelink.ui.DebugSampleGarage.apply(com.bloo.bluelink.ui.UiState(), locked = false, full = true)
+            com.bloo.bluelink.ui.DebugSampleGarage.apply(UiState(), locked = false, full = true)
                 .let { st -> st.vehicles.map { com.bloo.bluelink.ui.snapshotOf(it, st.statuses[it.vin], st) } }
         else -> suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
     }
@@ -214,7 +231,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
                 IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Large)
                 Column {
-                    RevealText("Your Bloo widget", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    DsText("Your Bloo widget", role = DsTextRole.PageTitle, weight = FontWeight.Bold)
                     SettingsCaption("Make it yours. You can change all of this later.", bottomGap = 0.dp)
                 }
             }
@@ -224,7 +241,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             // widget does, not just a medium one.
             if (loaded.strip) {
                 // Buttons per width: the strip keeps the front of the list and drops the rest as it narrows.
-                var stripWidth by remember { mutableStateOf(330) }
+                var stripWidth by remember { mutableIntStateOf(330) }
                 SettingsSegmentedRow(
                     label = "Preview width",
                     options = segmentsOf("250" to "Narrow", "330" to "Medium", "410" to "Wide"),
@@ -244,7 +261,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             when {
                 loaded.sealed -> NoteGroup("Sign in to see your car.")
                 loaded.cars.isEmpty() -> NoteGroup("No cars yet. Add one in Bloo.")
-                else -> SettingsGroup("Car") {
+                else -> DsGroup("Car") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
                         items(loaded.cars, key = { it.vin }) { c ->
                             CarCard(c, loaded.photos[c.vin], selected = c.vin == car?.vin) { choice = choice.copy(vin = c.vin) }
@@ -254,7 +271,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             }
 
             if (loaded.strip) {
-                SettingsGroup("Shape") {
+                DsGroup("Shape") {
                     SettingsSegmentedRow(
                         label = "Corners",
                         options = StripShape.entries.map { SegmentOption(it.name, it.label) },
@@ -263,18 +280,18 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 }
             }
 
-            SettingsGroup("Background") {
-                ToggleRow(
+            DsGroup("Background") {
+                DsToggle(
                     "Car photo",
                     choice.photo,
                     description = if (photoUrl == null && car != null) "Add a photo of ${car.name} in Bloo to use it here" else "Your car's photo, softly blurred behind the widget",
                 ) { choice = choice.copy(photo = it) }
             }
 
-            SettingsGroup("Controls") {
+            DsGroup("Controls") {
                 if (loaded.strip) {
                     SettingsCaption("Tap to add or remove. Unlock asks twice.", bottomGap = 0.dp)
-                    ActionButtons(StripControl.entries.map { c ->
+                    DsActionList(actions = StripControl.entries.map { c ->
                         val index = choice.stripControls.indexOf(c)
                         UiAction(if (index >= 0) "${index + 1} ${c.label}" else c.label, stripControlIcon(c), active = index >= 0) {
                             val now = choice.stripControls
@@ -284,7 +301,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     })
                 } else {
                     SettingsCaption("Lock is always there. Tap to add the others; Unlock asks twice.", bottomGap = 0.dp)
-                    ActionButtons(
+                    DsActionList(actions = 
                         listOf(
                             UiAction("Lock", Icons.Filled.Lock, active = true) {},
                             UiAction("Climate", Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
@@ -297,12 +314,12 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             }
             Spacer(Modifier.height(GapRow))
         }
-        ActionButtons(
+        DsActionList(actions = 
             listOf(
                 UiAction("Cancel") { finish(Activity.RESULT_CANCELED) },
                 UiAction(if (loaded.cars.isEmpty()) "Add widget" else "Done", emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
             ),
-            Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
+            modifier = Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
         )
     }
 }

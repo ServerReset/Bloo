@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DialogButton
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
 import android.os.Build
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,7 +45,7 @@ internal fun LiveUpdateTroubleshootDialog(onDismiss: () -> Unit) {
         icon = AppIcons.Info,
         title = "Live update not showing?",
         text = {
-            RevealText("A few things to check, in order:", style = SecondaryTextStyle())
+            DsText("A few things to check, in order:", role = DsTextRole.Secondary)
             Spacer(Modifier.height(GapGroup))
             TroubleshootStep(
                 1,
@@ -67,13 +73,13 @@ internal fun LiveUpdateTroubleshootDialog(onDismiss: () -> Unit) {
 @Composable
 internal fun TroubleshootStep(number: Int, text: String) {
     Row(modifier = Modifier.padding(bottom = GapGroup)) {
-        RevealText(
+        DsText(
             "$number.",
-            style = SecondaryTextStyle(),
-            fontWeight = FontWeight.Bold,
+            role = DsTextRole.Secondary,
+            weight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.width(20.dp),
         )
-        RevealText(text, style = SecondaryTextStyle())
+        DsText(text, role = DsTextRole.Secondary)
     }
 }

@@ -1,10 +1,17 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.RemoteAction
+
+import com.bloo.uicommon.ToastKind
+
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.hasLocationPermission
 import com.bloo.bluelink.data.CarCommandGate
 import com.bloo.bluelink.data.CarCommandIds
 import kotlinx.coroutines.flow.collectLatest
+import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.BlueLinkException
@@ -383,7 +390,7 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
             } else {
                 AppLog.log("$success: sent, the car has not confirmed yet")
                 loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
-                reportInfo("$success was sent. The car hasn't confirmed yet")
+                reportInfo("$success was sent. The car hasn't confirmed yet.")
             }
         } finally {
             // Only the newest confirmation clears the mark: one it replaced is cancelled and must not unblur a command it no longer owns.
@@ -421,7 +428,7 @@ internal object RemoteAbility {
     fun setNoRemoteLock(context: android.content.Context, vin: String, unavailable: Boolean) {
         val prefs = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
         val now = prefs.getStringSet(KEY_NO_LOCK, emptySet()).orEmpty().toMutableSet()
-        if (if (unavailable) now.add(vin) else now.remove(vin)) prefs.edit().putStringSet(KEY_NO_LOCK, now).apply()
+        if (if (unavailable) now.add(vin) else now.remove(vin)) prefs.edit { putStringSet(KEY_NO_LOCK, now) }
     }
 }
 

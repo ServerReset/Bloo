@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 /**
  * Owns the weather logic: home/car/device fetches via [WeatherApi], the TTL cache guard
  * ([WEATHER_TTL_MS]), and weather-location persistence in [SettingsStore]. [AppViewModel] keeps

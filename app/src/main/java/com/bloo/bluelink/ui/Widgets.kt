@@ -1,5 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassSurface
+
+import com.bloo.uicommon.appHazeEffect
+import com.bloo.uicommon.LocalBackdropHaze
+
+import com.bloo.uicommon.StandardShape
+
 import com.bloo.uicommon.lowPowerBounce
 import com.bloo.uicommon.segmentsOf
 import androidx.compose.animation.core.Spring
@@ -64,7 +71,7 @@ internal var inMultiWindowMode by mutableStateOf(false)
  * thin band the system icons have to read against, and the backdrop under it (the aurora's own top,
  * which is its faintest part) is dark: at the shared glass weight the band simply read as black.
  */
-private const val StatusStripTintAlpha = 0.18f
+private const val StatusStripTintAlpha = com.bloo.uicommon.BlooGlass.StatusStripTint
 
 /**
  * Whether the status strip may be drawn: only when the app owns the window's top edge (not in
@@ -98,17 +105,14 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     )
     // Each blur is composed only while it can be seen: one at alpha 0 still cost a blur pass every frame on devices that draw it anyway.
     // Read as two flags, so the strip recomposes when a layer comes or goes, not on every frame of the cross-fade.
-    val frostShown by remember { androidx.compose.runtime.derivedStateOf { mapAmount.value < 1f } }
     val evenShown by remember { androidx.compose.runtime.derivedStateOf { mapAmount.value > 0f } }
     Box(Modifier.fillMaxWidth().height(topInset).clipToBounds()) {
         if (haze != null && canBlurBackdrops() && !com.bloo.uicommon.PerfOverrides.noStatusBlur) {
             // Strongest at the very top, none at the bar's bottom edge.
-            if (frostShown) {
-                // A full blur faded out by a gradient, not a progressive blur: on the owner's Pixel 9 the progressive one cost about 1.7 ms
-                // of GPU every scroll frame for this thin strip, and on a band this short the two read the same. Cheap (the lower sample
-                // resolution): behind the clock nobody can tell, and it still cost ~2 ms a scroll frame at full resolution.
-                Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - mapAmount.value }.appHazeEffect(haze, cheap = true, fadeMask = StatusStripMask))
-            }
+            // The frost blur behind the clock is NOT drawn: measured on the Pixel it cost ~6% of an
+            // expand's GPU sum with a maximum channel difference of 2/255 across the strip (the
+            // aurora behind it is already smooth) -- five captures per side, every run with the
+            // blur above every run without. The map's own cross-fade blur below stays.
             if (evenShown) Box(Modifier.matchParentSize().graphicsLayer { alpha = mapAmount.value }.appHazeEffect(haze))
         }
         // Eased in steps, so the tint leaves as smoothly as the blur does rather than as a straight ramp. Made once per tint.
@@ -253,7 +257,6 @@ internal val LocalAppearance = staticCompositionLocalOf { SettingsStore.Appearan
  * When true (pinned pebbles and full-screen/car-glance contexts), pebbles render permanently open
  * with no collapse chevron or drag handle.
  */
-internal val LocalForceExpanded = staticCompositionLocalOf { false }
 
 /**
  * The live pull-to-refresh distance (0..1+), published by [Refreshable] so the floating overlays in
@@ -263,6 +266,3 @@ internal val LocalForceExpanded = staticCompositionLocalOf { false }
 internal val LocalPullFraction =
 
     staticCompositionLocalOf<MutableState<Float>> { mutableFloatStateOf(0f) }
-
-/** The status strip's blur fade: strongest at the very top, none at the strip's bottom edge. */
-private val StatusStripMask = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent)

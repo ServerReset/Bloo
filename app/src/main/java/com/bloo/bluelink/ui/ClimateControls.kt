@@ -1,5 +1,28 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ConfirmCancelButtons
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.RollingNumber
+
+import com.bloo.uicommon.ClusterButton
+import com.bloo.uicommon.ButtonCluster
+
+
+import com.bloo.uicommon.StandardShape
+
+import com.bloo.uicommon.LabeledField
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.mutedContentColor
+
+import com.bloo.uicommon.ExpandVisibility
+
+import com.bloo.uicommon.SectionLabel
+
 import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -240,16 +263,16 @@ internal fun PresetPill(
                 content = {
                     ButtonIcon(Icons.Filled.AcUnit)
                     Spacer(Modifier.width(ButtonIconGap))
-                    RevealText(
+                    DsText(
                         name,
-                        style = ButtonLabelStyle,
-                        fontWeight = FontWeight.SemiBold,
+                        role = DsTextRole.Button,
+                        weight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(GapRow))
-                    RevealText(temp, style = ButtonLabelStyle, fontWeight = FontWeight.Bold, maxLines = 1)
+                    DsText(temp, role = DsTextRole.Button, weight = FontWeight.Bold, maxLines = 1)
                 },
             ),
             ClusterButton(
@@ -291,7 +314,7 @@ internal fun ClimateStepper(
             fontWeight = if (big) FontWeight.Black else FontWeight.ExtraBold,
             color = tint,
         )
-        BodySmallText(caption, color = mutedContentColor())
+        DsCaption(caption, color = mutedContentColor())
         Spacer(Modifier.height(GapRow))
         BlooSlider(
             value = current.toFloat(),

@@ -1,5 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.hapticClickable
+
+
+
+import com.bloo.uicommon.BlooTextField
+
 import com.bloo.uicommon.bounceSpring
 import com.bloo.uicommon.MorphIconButton
 import androidx.compose.animation.core.Spring
@@ -103,7 +112,7 @@ internal fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: ()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         SwatchDisc(palette.swatch, selected, palette.label, onClick)
         Spacer(Modifier.height(GapHairline))
-        RevealText(palette.label, style = SecondaryTextStyle(), color = swatchLabelColor(selected))
+        DsText(palette.label, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
     }
 }
 
@@ -114,7 +123,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
         SwatchDisc(Color(palette.primaryArgb.toLong() and 0xFFFFFFFFL), selected, palette.name, onClick)
         Spacer(Modifier.height(GapHairline))
         Row(horizontalArrangement = Arrangement.spacedBy(SplitSeam), verticalAlignment = Alignment.CenterVertically) {
-            RevealText(palette.name, style = SecondaryTextStyle(), color = swatchLabelColor(selected))
+            DsText(palette.name, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
             // 32dp: it sits in a caption row inside a tight 58dp swatch column.
             MorphIconButton(onClick = onEdit, description = "Edit palette", modifier = Modifier.size(32.dp)) {
                 com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Edit palette")
@@ -215,11 +224,11 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
         BlooTextField(
             value = hexInput,
             onValueChange = { hexInput = it; hexError = false },
-            label = { RevealText("Hex colour") },
+            label = { DsText("Hex colour") },
             singleLine = true,
             // FieldShape, like every other text field (including the dialog's "Name" field just below).
             isError = hexError,
-            supportingText = if (hexError) { { RevealText("Not a valid colour") } } else null,
+            supportingText = if (hexError) { { DsText("Not a valid colour") } } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commitHex() }),
             modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) commitHex() },

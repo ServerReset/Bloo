@@ -1,5 +1,21 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ConfirmCancelButtons
+import com.bloo.uicommon.DsGroup
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+import com.bloo.uicommon.SettingsGroup
+
+import com.bloo.uicommon.BlooTextField
+
+import com.bloo.uicommon.BodyMediumText
+
+
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,7 +65,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
     val devices by vm.syncDevices.collectAsStateWithLifecycle()
     if (devices.isEmpty()) return
-    SettingsGroup("Synced devices") { SyncDevicesContent(state, vm) }
+    DsGroup("Synced devices") { SyncDevicesContent(state, vm) }
 }
 
 /**
@@ -66,9 +82,9 @@ internal fun WatchSetupEntry() {
     var showSetupWatch by remember { mutableStateOf(false) }
     val watch = liveWatch
     when {
-        watch == null -> MorphTextButton("Set up watch", onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
-        !signedIn -> MorphTextButton("Sign ${watch.name.ifBlank { "watch" }} in", onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
-        else -> SecondaryText("${watch.name.ifBlank { "Your watch" }} is connected and signed in")
+        watch == null -> DsButton("Set up watch", onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
+        !signedIn -> DsButton("Sign ${watch.name.ifBlank { "watch" }} in", onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
+        else -> DsText("${watch.name.ifBlank { "Your watch" }} is connected and signed in", role = DsTextRole.Caption)
     }
     WatchSignInDialog()
     if (showSetupWatch) SetupWatchDialog(phoneName = "this phone", onDismiss = { showSetupWatch = false })
@@ -92,8 +108,9 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     val phones = remember(ordered) { ordered.filter { !it.isWatch } }
     val registryWatches = remember(ordered) { ordered.filter { it.isWatch } }
     // Two lines: a status readout, then the instruction, so the status does not read as a command.
-    BodySmallText(
-        buildString {
+    DsText(
+        role = DsTextRole.Caption,
+        text = buildString {
             append("${phones.size} phone${if (phones.size == 1) "" else "s"}")
             primaryName?.let { append(" · $it is primary") }
         },
@@ -153,13 +170,13 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                     // Only while there is something to do: a watch that is already signed in has no sign-in button.
                     action = if (signedIn) null else {
                         {
-                            MorphTextButton(
+                            DsButton(
                                 "Sign watch in",
                                 onClick = { WatchSignIn.offer(context) },
                                 icon = Icons.Filled.Watch,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            SecondaryText("Lets it run your car without this phone")
+                            DsText("Lets it run your car without this phone", role = DsTextRole.Caption)
                         }
                     },
                 )
@@ -227,8 +244,8 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                 BlooTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { RevealText("Device name") },
-                    placeholder = { RevealText(Build.MODEL ?: "This device") },
+                    label = { DsText("Device name") },
+                    placeholder = { DsText(Build.MODEL ?: "This device") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),

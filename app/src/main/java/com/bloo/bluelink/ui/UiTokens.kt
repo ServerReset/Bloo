@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.MutedContentAlpha
+
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,15 +27,11 @@ internal val Cool = Color(com.bloo.bluelink.data.BlooColors.cool)
 internal val UpdateAvailableAmber = Color(com.bloo.bluelink.data.BlooColors.warn)
 
 /** The app's muted/secondary-text alpha over LocalContentColor (see BlooAlpha.SecondaryText). */
-internal const val MutedContentAlpha = com.bloo.uicommon.BlooAlpha.SecondaryText
 
 /**
  * The ambient content colour, muted: secondary text on any surface (tinted pebbles, glass, the map
  * pill).
  */
-@Composable
-internal fun mutedContentColor(): Color =
-    LocalContentColor.current.copy(alpha = MutedContentAlpha)
 
 /**
  * Text and icons drawn on the hero card, which is always the OPPOSITE tone of the theme (a dark card in
@@ -99,9 +97,7 @@ internal val SplitSeam = com.bloo.uicommon.BlooSize.SplitSeam
 // Common corner radii; change a shape here, not per file.
 internal val TinyShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerTiny)    // Inline tap targets, swatches
 internal val SmallShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerSmall)   // Smaller components, chips
-internal val StandardShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerStandard) // Buttons, most cards
 internal val CardShape = RoundedCornerShape(PebbleCornerExpanded)   // An open card itself
-internal val PanelShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.InnerCorner) // Anything inside a card: concentric with it
 internal val ExtraLargeShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerDialog) // Modal dialogs
 
 // ---- Icons ----------------------------------------------------------------------
@@ -116,12 +112,6 @@ internal val ExtraLargeShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.Cor
  * The shape every full-height scrim's blur uses: strong at its edge, tapering to none by the far
  * edge.
  */
-internal val StandardBlurProgressive
-    get() = dev.chrisbanes.haze.HazeProgressive.verticalGradient(
-        // Strong at top (status bar legibility), none at bottom.
-        startIntensity = 1f,
-        endIntensity = 0f
-    )
 
 // ---- Motion durations (ms) -------------------------------------------------------
 //

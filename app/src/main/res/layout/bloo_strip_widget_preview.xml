@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The strip widget's static preview in the launcher's picker: a horizontal row with
+     the name, the value and the state, the way the live strip lays them out. Plain
+     colours, like the card's preview (see bloo_widget_preview.xml). It is a picture,
+     not the live widget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bloo_widget_preview_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    tools:ignore="ContentDescription,HardcodedText,UseAppTint">
+
+    <TextView
+        android:id="@+id/preview_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:text="Daisy"
+        android:textColor="#FF1D1B20"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/preview_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="92%"
+        android:textColor="#FF1D1B20"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/preview_state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:text="Locked · 277 mi"
+        android:textColor="#FF49454F"
+        android:textSize="12sp" />
+
+</LinearLayout>

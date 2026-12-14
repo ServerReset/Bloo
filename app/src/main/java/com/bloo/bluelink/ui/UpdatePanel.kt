@@ -1,5 +1,35 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UpdateStatusCard
+import com.bloo.uicommon.UpdateReleaseNotes
+import com.bloo.uicommon.NestedGlassPanel
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.UpdateInfo
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+
+
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.RevealMutedText
+
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.expandExitSized
+import com.bloo.uicommon.EnterOnce
+import com.bloo.uicommon.expandContentTransform
+import com.bloo.uicommon.PopVisible
+
+import com.bloo.uicommon.ToggleRow
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import android.app.Activity
@@ -26,7 +56,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.UpdateApi
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.bluelink.data.buildLabel
 import com.bloo.bluelink.update.PlayUpdates
 import com.bloo.bluelink.update.UpdateRuntime
@@ -124,7 +153,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
                 UpdateDismissRow(state, vm)
             }
             // Everything secondary sits behind this one disclosure: what is new, how to install, and Shizuku.
-            MorphTextButton(
+            DsButton(
                 if (showDetails) "Hide details" else "Details",
                 onClick = { showDetails = !showDetails },
                 modifier = Modifier.fillMaxWidth(),
@@ -148,7 +177,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
 
     // The two ways to look for this yourself, always at the foot.
     EnterOnce(expandFrom = Alignment.Top) {
-        ActionButtons(
+        DsActionList(actions = 
             listOf(
                 UiAction("Check", Icons.Filled.Refresh, ButtonEmphasis.Confirm, enabled = !state.updateChecking, pending = state.updateChecking) { vm.checkForUpdateManually() },
                 UiAction("Releases", Icons.AutoMirrored.Filled.OpenInNew) { context.openExternalUrl(UpdateApi.RELEASES_URL) },
@@ -166,16 +195,17 @@ private fun InstallHelp(state: UiState, info: UpdateInfo) {
     run {
         Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
             if (!state.shizukuAvailable || !LocalAppearance.current.seamlessInstallShizuku) {
-                RevealMutedText(
+                DsText(
                     "Without Shizuku, tap \"More details\", then \"Install anyway\".",
+                    role = DsTextRole.Muted,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RevealText(
+            DsText(
                 if (info.run.phoneApkUrl != null) "1. Tap \"Update\", then \"Install\" once it downloads" else "1. Download the APK, then open it",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
             )
-            RevealText("2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"", style = SecondaryTextStyle())
+            DsText("2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"", role = DsTextRole.Secondary)
         }
     }
 }
@@ -188,10 +218,10 @@ private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
     AnimatedContent(targetState = state.shizukuAvailable, transitionSpec = { expandContentTransform() }, label = "shizukuSetting") { available ->
         Column {
             if (available) {
-                ToggleRow("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
+                DsToggle("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
             } else {
-                BodySmallText("Skips Android's installer. No root.")
-                MorphTextButton(
+                DsCaption("Skips Android's installer. No root.")
+                DsButton(
                     "Get Shizuku",
                     onClick = { openUrl(context, "https://shizuku.rikka.app/") },
                     icon = Icons.AutoMirrored.Filled.OpenInNew,
@@ -229,7 +259,7 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
         }
     }
     EnterOnce(expandFrom = Alignment.Top) {
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             add(UiAction("Check", icon = Icons.Filled.Refresh, emphasis = ButtonEmphasis.Confirm, onClick = { PlayUpdates.refresh(context.applicationContext) }))
         })
     }

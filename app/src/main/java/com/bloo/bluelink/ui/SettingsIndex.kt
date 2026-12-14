@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 import androidx.compose.runtime.Composable
 import com.bloo.bluelink.data.AlertKeys
 import com.bloo.bluelink.data.CLIMATE_TEMP_RANGE_F

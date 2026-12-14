@@ -1,5 +1,17 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.expandEnter
+import com.bloo.uicommon.expandExit
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.expandExitSized
+
+import com.bloo.uicommon.searchBarClearance
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -193,9 +205,9 @@ internal fun SettingsScreen(
           // Installed build (the update tile shows the available one); buildLabel is the shared
           // formatter.
           Spacer(Modifier.height(GapRow))
-          RevealText(
+          DsText(
               "Bloo · " + com.bloo.bluelink.data.buildLabel(vm.currentBuildNumber, BuildConfig.BUILD_BRANCH),
-              style = SecondaryTextStyle(),
+              role = DsTextRole.Secondary,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               textAlign = TextAlign.Center,
               modifier = Modifier.fillMaxWidth(),

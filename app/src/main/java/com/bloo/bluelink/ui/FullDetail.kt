@@ -1,5 +1,24 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.LastUpdatedLabel
+import com.bloo.uicommon.MetaChip
+import com.bloo.uicommon.ToastKind
+
+import com.bloo.uicommon.HotSeatDrag
+import com.bloo.uicommon.LocalHotSeatDrag
+
+import com.bloo.uicommon.PebbleHeaderAction
+
+import com.bloo.uicommon.EdgeScroll
+import com.bloo.uicommon.LocalEdgeScroll
+import com.bloo.uicommon.glassEdgeFocus
+
+import com.bloo.uicommon.LocalPagerIdle
+
+import com.bloo.uicommon.searchBarClearance
+
 /** The car's detail view: [ExpandedCar] (one column, or two when wide) and the shared [CarHeaderRow] chips. */
 
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +109,7 @@ internal fun ExpandedCar(
         }
     }
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val hotDrag = remember { HotSeatDrag() }
     // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
     // is what the badge's tap-to-scroll-to-top needs.
@@ -198,7 +218,7 @@ internal fun ExpandedCar(
                         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
                             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin]) }
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrainLabel = powertrainLabelFor(v, powerNow)) }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
                             if (hotSeatPresent) {
@@ -256,8 +276,9 @@ internal fun CarHeaderRow(
     state: State<UiState>,
     hazeState: HazeState? = null,
     fetchedAt: Long? = null,
+    powertrainLabel: String = "",
 ) {
-    val meta by remember(v) { derivedStateOf { "${v.model} · ${state.value.powertrainLabel(v)}" } }
+    val meta = "${v.model} · $powertrainLabel"
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             FlowRow(

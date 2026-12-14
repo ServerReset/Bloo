@@ -1,5 +1,28 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DialogButton
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.ListButton
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+import com.bloo.uicommon.BodySmallText
+
+
+
+
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.Notice
+import com.bloo.uicommon.innerGlassPanel
+
+
+import com.bloo.uicommon.BodyMediumText
+
 import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.PrimaryText
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +81,7 @@ fun WearCompanionRow(
             Spacer(Modifier.width(GapGroup))
             Column(Modifier.weight(1f)) {
                 PrimaryText(name.ifBlank { "Watch" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (detail.isNotBlank()) SecondaryText(detail)
+                if (detail.isNotBlank()) DsCaption(detail)
             }
             if (onRemove != null) RemoveDeviceButton(name, "this watch", onRemove)
         }
@@ -77,8 +100,8 @@ fun CompanionActionRow(label: String, caption: String, modifier: Modifier = Modi
         // No leading arrow, matching WearCompanionRow: the indent carries the relationship, and the
         // button already wears the watch glyph.
         Column(Modifier.weight(1f)) {
-            MorphTextButton(label, onClick = onClick, icon = Icons.Filled.Watch)
-            SecondaryText(caption)
+            DsButton(label, onClick = onClick, icon = Icons.Filled.Watch)
+            DsText(caption, role = DsTextRole.Caption)
         }
     }
 }
@@ -117,9 +140,9 @@ internal fun DriveSyncSetupDialog(
             if (warnNewFile) {
                 // The one risky step, said plainly, with the safe choice one tap away.
                 Notice("Other devices stop syncing with this one.", PanelTone.Alert) {
-                    MorphTextButton(
-                        text = "Start a new file", onClick = onSaveToDrive,
-                        modifier = Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Deny,
+                    DsButton(
+                        label = "Start a new file", onClick = onSaveToDrive,
+                        modifier = Modifier.fillMaxWidth(), tone = DsButtonTone.Deny,
                     )
                 }
             } else {

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import android.annotation.SuppressLint
+
 import com.bloo.bluelink.data.hasPermission
 import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.clearsAfterAWhile
@@ -302,6 +304,7 @@ object WearNotifier {
     }
 
     /** Notifications need a runtime grant from Android 13 (watches included). */
+    @SuppressLint("InlinedApi") // hasPermission does the API-33 guard itself.
     fun canPost(context: Context): Boolean = context.hasPermission(Manifest.permission.POST_NOTIFICATIONS, 33)
 }
 

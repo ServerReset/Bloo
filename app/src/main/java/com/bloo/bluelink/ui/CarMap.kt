@@ -1,5 +1,19 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.EdgeMarginDp
+import com.bloo.uicommon.rememberEdgeWindow
+import com.bloo.uicommon.PillGroupRadiusDp
+import com.bloo.uicommon.PillMaxPhotos
+import com.bloo.uicommon.PillPhotoSize
+import com.bloo.uicommon.CarMarker
+import com.bloo.uicommon.spreadApart
+import com.bloo.uicommon.pillLeaders
+
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -383,7 +397,7 @@ private fun CarPillCluster(
                     CarPhotoTile(photo = photo, tint = tint, contentDescription = null, onClick = null, size = PillPhotoSize, glyphSize = 12.dp)
                 }
                 if (extra > 0) {
-                    RevealText("+$extra", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = GapRow))
+                    DsText("+$extra", role = DsTextRole.ChipLabel, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = GapRow))
                 }
             }
         }

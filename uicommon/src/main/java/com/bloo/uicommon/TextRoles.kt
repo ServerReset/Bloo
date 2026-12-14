@@ -1,6 +1,7 @@
 package com.bloo.uicommon
 
 import androidx.compose.material3.MaterialTheme
+import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -28,12 +29,16 @@ fun secondaryTextStyle(): TextStyle {
  * THE two text roles: PRIMARY is what the line says (body large, medium, full contrast); SECONDARY is
  * what it is about (body medium, semi-bold, muted, with the halo). Figures are drawn by their own components.
  */
+// The uppercase names read as the text roles they are; the lowercase forms are already
+// taken (secondaryTextStyle in BlooValues).
+@android.annotation.SuppressLint("ComposableNaming")
 @Composable
 fun PrimaryTextStyle(): TextStyle {
     val base = MaterialTheme.typography.bodyLarge
     return remember(base) { base.copy(fontWeight = FontWeight.Medium) }
 }
 
+@SuppressLint("ComposableNaming")
 @Composable
 fun SecondaryTextStyle(): TextStyle = secondaryTextStyle()
 

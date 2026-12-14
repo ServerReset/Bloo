@@ -1,5 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+import com.bloo.uicommon.noRippleClickable
+
+
+
+
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.SecondaryTextStyle
@@ -136,9 +145,9 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
             LoginHero(Modifier.arrive(0), large = true)
-            RevealText(
+            DsText(
                 "Bloo is locked. Use your fingerprint, face or screen lock to open it.",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
                 color = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.SecondaryText),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.arrive(1),
@@ -173,7 +182,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             ) {
                 MorphButtonLabel(Icons.Filled.Fingerprint, "Unlock", pending = false, iconSize = 24.dp)
             }
-            MorphTextButton("Go back to login", onClick = { haptics?.click(); vm.lockToLogin() })
+            DsButton("Go back to sign in", onClick = { haptics?.click(); vm.lockToLogin() })
         }
     }
 }

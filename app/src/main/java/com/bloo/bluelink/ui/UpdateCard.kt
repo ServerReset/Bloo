@@ -1,5 +1,16 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.UpdateInfo
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.update.PlayUpdates
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.MorphTextButton
@@ -80,18 +90,18 @@ internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?,
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(GapRow), modifier = Modifier.fillMaxWidth()) {
-        RevealText(status, style = SecondaryTextStyle())
+        DsText(status, role = DsTextRole.Secondary)
         // The wavy line: a share of the download while it runs, indeterminate while the install runs.
         when {
             state.updateDownloading -> ProgressBar(progress = downloadProgress)
             state.updateInstalling -> ProgressBar(progress = null)
         }
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             add(UiAction(primaryLabel, emphasis = ButtonEmphasis.Confirm, enabled = primaryEnabled, pending = primaryPending, onClick = primaryOnClick))
             add(UiAction("Later", onClick = { vm.snoozeUpdate() }))
         })
         if (!playAvailable && info != null) {
-            ActionButtons(buildList {
+            DsActionList(actions = buildList {
                 add(UiAction("Release notes", onClick = { context.openExternalUrl(info.run.htmlUrl) }))
             })
         }

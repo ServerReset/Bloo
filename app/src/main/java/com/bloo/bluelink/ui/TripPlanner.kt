@@ -1,5 +1,18 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FullScreenDialog
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsNote
+
+
+import com.bloo.uicommon.SheetLoading
+import com.bloo.uicommon.SheetNote
+import com.bloo.uicommon.SheetList
+import com.bloo.uicommon.SheetRow
+
+
+import com.bloo.uicommon.BlooTextField
+
 import com.bloo.bluelink.data.brand
 import android.location.Address
 import android.location.Geocoder
@@ -89,11 +102,11 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
     }
 
     FullScreenDialog(title = "Plan a trip", onDismiss = onDismiss) {
-        SheetNote("From the car's last position. The stops are where it charges on the way.")
+        DsNote("From the car's last position. The stops are where it charges on the way.")
         BlooTextField(
             value = query,
             onValueChange = { query = it },
-            label = { com.bloo.uicommon.RevealText("Destination") },
+            label = { DsText("Destination") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { search() }),
@@ -108,7 +121,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
             icon = AppIcons.Search,
             emphasis = ButtonEmphasis.Confirm,
         )
-        note?.let { SheetNote(it) }
+        note?.let { DsNote(it) }
         SheetList {
             places.forEach { p -> SheetRow(p.name, emptyList(), onClick = if (planning) null else ({ planTo(p) })) }
             if (planning) SheetLoading()

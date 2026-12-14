@@ -1,5 +1,6 @@
 package com.bloo.bluelink.work
 
+import androidx.core.content.edit
 import com.bloo.bluelink.data.privatePrefs
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -57,12 +58,12 @@ object ScheduledCommands {
 
     /** Keeps a pending command across a reboot: an alarm does not survive one. Stored as "vin|cmd" -> "target|minute". */
     private fun remember(context: Context, vin: String, cmd: String, target: String, minuteOfDay: Int) {
-        prefs(context).edit().putString("$vin|$cmd", "$target|$minuteOfDay").apply()
+        prefs(context).edit { putString("$vin|$cmd", "$target|$minuteOfDay") }
     }
 
     /** Called once a command has fired: it is no longer pending. */
     fun forget(context: Context, vin: String, cmd: String) {
-        prefs(context).edit().remove("$vin|$cmd").apply()
+        prefs(context).edit { remove("$vin|$cmd") }
     }
 
     /** After a reboot: sets the alarm again for every command still pending, at its next occurrence of the same minute. */

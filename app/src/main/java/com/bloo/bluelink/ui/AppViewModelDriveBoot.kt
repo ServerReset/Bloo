@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 import com.bloo.bluelink.data.StartupLabels
 import com.bloo.bluelink.data.StartupTrace
 import com.bloo.bluelink.data.syncFileChangedRemotely
@@ -48,7 +50,7 @@ internal fun AppViewModel.bootstrapDriveSync() {
                 }
             }.getOrDefault(true)
             if (!stillGranted) {
-                lastError = "Lost access to the Drive file. Set up sync again"
+                lastError = "Lost access to the Drive file. Set up sync again."
                 settingsStore.setLastSyncError(lastError)
             }
         }

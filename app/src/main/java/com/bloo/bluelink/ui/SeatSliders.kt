@@ -1,5 +1,18 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.panelColor
+
+import com.bloo.uicommon.PanelShape
+
+
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
@@ -92,8 +105,8 @@ private fun SeatSliderRow(seat: SeatSlider) {
             .padding(GapGroup),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            com.bloo.uicommon.LabelText(seat.label, maxLines = 1, modifier = Modifier.weight(1f))
-            RevealText(readout, style = SecondaryTextStyle(), fontWeight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 1)
+            com.bloo.uicommon.DsLabel(seat.label, maxLines = 1, modifier = Modifier.weight(1f))
+            DsText(readout, role = DsTextRole.Secondary, weight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 1)
         }
         Spacer(Modifier.height(GapHairline))
         BlooSlider(

@@ -142,7 +142,12 @@ private fun BoxScope.MorphChrome(
         label = "morphProgress",
     )
     val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
-    val shape = shapeForCorner?.invoke(morph, cornerPercent) ?: RoundedCornerShape(percent = cornerPercent)
+    // At rest the shape never changes, so one instance is reused: a fresh RoundedCornerShape on
+    // every recomposition kept the clip layer dirty when a pebble expanded and composed dozens of
+    // buttons at once (the Pixel attributed 632 ms of one stall to layer matrix updates here).
+    val restingShape = remember(pillCornerPercent) { RoundedCornerShape(percent = pillCornerPercent.roundToInt()) }
+    val shape = shapeForCorner?.invoke(morph, cornerPercent)
+        ?: if (morph == 0f) restingShape else RoundedCornerShape(percent = cornerPercent)
     // One animated fill for every state, disabled included, so toggling enabled eases instead of snapping.
     val fill by animateColorAsState(
         targetValue = when {

@@ -26,7 +26,11 @@ fun blurCapable(): Boolean =
 
 /** Switches for measuring what parts of drawing cost: set by the debug fixtures receiver, and by the Debug card's effects benchmark. */
 object PerfOverrides {
-    /** Draws every glass surface with its flat fill instead of a blur, to measure what the blur costs. */
+    /**
+     * Draws every glass surface with its flat fill instead of a blur. OFF: the owner wants the
+     * real liquid glass -- blur with actual refraction -- never a flat stand-in, so the switch
+     * stays only to measure what the blur costs.
+     */
     var noBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Skips every drop shadow, to measure what the shadows cost. */
@@ -44,6 +48,15 @@ object PerfOverrides {
 
     /** Drops the glass rims, their top lip and the tilt shimmer on pebble edges. */
     var noRims by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Test switch: the per-item reveal cascade, off (it gives every element its own layer). */
+    var noCascade by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Test switch: the per-card offscreen layer, off (plain drawing instead). */
+    var noCardLayers by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Test switch: the card's clip stays at the target corner while its corner spring runs. */
+    var staticCardClip by androidx.compose.runtime.mutableStateOf(false)
 
     /** The search pill and its panel draw their flat fill instead of refracting the page behind them. */
     var noSearchBlur by androidx.compose.runtime.mutableStateOf(false)
@@ -81,6 +94,9 @@ object PerfOverrides {
      * swipe took its missed-deadline rate from 24% to 15.6%. On by default; the Debug card's switch draws the blur always.
      */
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
+
+    /** Test switch: one extra full-screen blur node over the garage, to measure what one more pass costs. */
+    var extraFullBlur by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**

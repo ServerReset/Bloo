@@ -1,5 +1,20 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.panelColor
+
+import com.bloo.uicommon.PanelShape
+
+
+import com.bloo.uicommon.BodySmallText
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
@@ -72,7 +87,7 @@ private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
     ) {
         com.bloo.uicommon.BlooIcon(tile.icon, size = com.bloo.uicommon.IconSize.Feature, tint = ink)
         Spacer(Modifier.height(GapHairline))
-        RevealText(tile.label, style = SecondaryTextStyle(), color = ink, textAlign = TextAlign.Center, maxLines = 2)
-        tile.detail?.let { BodySmallText(it, color = ink) }
+        DsText(tile.label, role = DsTextRole.Secondary, color = ink, textAlign = TextAlign.Center, maxLines = 2)
+        tile.detail?.let { DsCaption(it, color = ink) }
     }
 }

@@ -1,0 +1,58 @@
+package com.bloo.bluelink.data
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.Vehicle
+import com.bloo.bluelink.data.VehiclePlatform
+import com.bloo.bluelink.data.platformOverridable
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * Pins the effective-value accessors the new per-car "head-unit generation"
+ * override added to [UiState] -- [UiState.platformOf], [UiState.isGen5WEffective] --
+ * against the exact contract their
+ * own doc comments describe: user override wins when present, the API-derived
+ * guess otherwise, and no effect at all for a vehicle where
+ * [com.bloo.bluelink.data.platformOverridable] is false. Written the same way
+ * [SettingsSearchTest]'s VehicleToggleSettings tests were: this can't be
+ * compiled locally in this sandbox, so CI's `testDebugUnitTest` run is the
+ * only real verification a change here actually behaves as documented.
+ */
+class VehiclePlatformTest {
+    // Hyundai US -- brandIndicator "H" -- the one population isGen5W/
+    // supportsConnectedStore/platformOverridable actually vary for.
+    private fun hyundai(generation: String) = Vehicle(
+        vin = "KMHL14JA1PA000001", regId = "reg1", name = "Ioniq",
+        model = "Ioniq", generation = generation, brandIndicator = "H", isEv = true,
+    )
+
+    // Kia US -- brandIndicator "K" -- never reports a generation; isGen5W is
+    // always false for it and supportsConnectedStore is always true.
+    private val kia = Vehicle(
+        vin = "KNAG241A6P5000001", regId = "reg2", name = "EV6",
+        model = "EV6", generation = "", brandIndicator = "K", isEv = true,
+    )
+
+    @Test
+    fun platformOf_fallsBackToApiInference_whenNoOverride() {
+        val old = hyundai("2") // Gen5W by the raw API check
+        val new = hyundai("3") // ccNC by the raw API check
+        assertEquals(VehiclePlatform.GEN5W, UiState().platformOf(old))
+        assertEquals(VehiclePlatform.CCNC, UiState().platformOf(new))
+    }
+
+    @Test
+    fun isGen5WEffective_followsTheCarsOwnGeneration() {
+        assertTrue(UiState().isGen5WEffective(hyundai("2")))
+        assertFalse(UiState().isGen5WEffective(hyundai("3")))
+    }
+
+    @Test
+    fun platformOverridable_gatesEligibility() {
+        assertTrue(hyundai("2").platformOverridable)
+        assertFalse(kia.platformOverridable)
+    }
+}

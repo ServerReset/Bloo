@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ExpandVisibility
+
 /** The climate pebble's controls section: [ClimateControlsSection]. */
 
 import androidx.compose.material.icons.Icons

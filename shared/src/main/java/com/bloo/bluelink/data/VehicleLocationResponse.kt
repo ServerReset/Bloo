@@ -69,7 +69,7 @@ fun VehicleStatus.percentFor(hasBattery: Boolean): Int? =
  */
 fun VehicleStatus.rangeMiFor(hasBattery: Boolean): Double? {
     val batteryRange = evStatus?.drvDistance?.firstOrNull()?.rangeByFuel?.totalAvailableRange?.value
-    return ((if (hasBattery) batteryRange else null) ?: dte?.value)?.toDouble()
+    return (if (hasBattery) batteryRange else null) ?: dte?.value
 }
 
 /** A fix only when both lat and lon are present, so a fresh lat is never paired with a stale lon. */

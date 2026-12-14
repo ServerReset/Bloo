@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.update
 import com.bloo.bluelink.update.UpdateCheckResult

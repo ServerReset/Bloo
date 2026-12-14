@@ -1,5 +1,25 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PebbleSection
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.bluelink.data.batteryOf
+import com.bloo.bluelink.data.fuelOf
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.PebbleHeaderAction
+
+import com.bloo.uicommon.BodySmallText
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.Notice
+
+
+import com.bloo.bluelink.design.DsPebble
+
+import com.bloo.uicommon.StatusRow
+
 /** Diagnostics pebble: DiagRow, DiagnosticsPebble, warn/yesNo/onOff. */
 
 import com.bloo.uicommon.GapRow
@@ -109,8 +129,8 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
             else -> "$issueCount issues"
         }
     }
-    Pebble(
-        v, "diagnostics", "Diagnostics", Icons.Filled.ErrorOutline, state, vm, modifier,
+    DsPebble(
+        v, "diagnostics", "Diagnostics", Icons.Filled.ErrorOutline, state, onToggle = { vm.togglePebble(v, "diagnostics") }, modifier,
         summary = diagSummary,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         headerAction = if (hasWarning) PebbleHeaderAction(
@@ -122,7 +142,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
         ) else null,
     ) {
         // See diagSummary above.
-        if (rows.isEmpty()) SecondaryText("No diagnostics yet.")
+        if (rows.isEmpty()) DsCaption("No diagnostics yet.")
         // The problems, named, first; then the readings people check most, large; then everything, grouped.
         val problems = remember(status) {
             listOfNotNull(

@@ -1,5 +1,16 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.LocalPebbleFloating
+
+import com.bloo.uicommon.HotSeatDrag
+import com.bloo.uicommon.LocalHotSeatDrag
+
+import com.bloo.uicommon.LocalForceExpanded
+
+import com.bloo.uicommon.GentleDamping
+
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
@@ -306,6 +317,9 @@ private fun EmptyDropZone(hovered: Boolean) {
     val fill = scheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill * glow)
     val shape = RoundedCornerShape(PebbleCornerCollapsed)
     val dash = with(LocalDensity.current) { floatArrayOf(8.dp.toPx(), 6.dp.toPx()) }
+    // The dash effect is a native Skia object: made once per dash array, not once per draw
+    // (the glow animates the stroke width, so the Stroke itself still follows it).
+    val dashEffect = remember(dash) { PathEffect.dashPathEffect(dash) }
     val stroke = with(LocalDensity.current) { (1f + glow).dp.toPx() }
     Box(
         Modifier.fillMaxWidth().heightIn(min = PebbleHeaderHeight)
@@ -321,7 +335,7 @@ private fun EmptyDropZone(hovered: Boolean) {
                 drawRoundRect(
                     color = outline,
                     cornerRadius = CornerRadius(r),
-                    style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(dash)))
+                    style = Stroke(width = stroke, pathEffect = dashEffect))
             }
             .padding(vertical = GapPage, horizontal = GapGroup),
         contentAlignment = Alignment.Center,

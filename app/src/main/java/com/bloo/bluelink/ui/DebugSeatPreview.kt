@@ -1,5 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsButton
+
+
+import com.bloo.uicommon.ExpandVisibility
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,11 +64,10 @@ internal fun DebugSeatPreview() {
         )
         // As the Climate card does it: the button folds away once cooling is added.
         ExpandVisibility(!DebugSeatPreviewState.cooling) {
-            MorphTextButton(
-                text = "Ventilated seats? Add cooling",
+            DsButton(
+                label = "Ventilated seats? Add cooling",
                 onClick = { DebugSeatPreviewState.cooling = true },
                 modifier = Modifier.fillMaxWidth(),
-                emphasis = ButtonEmphasis.Tonal,
             )
         }
     }

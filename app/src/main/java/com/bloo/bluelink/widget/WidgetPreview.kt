@@ -1,5 +1,8 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.DsText
+
+
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.ui.rememberPhotoModel
 import androidx.compose.foundation.background
@@ -114,11 +117,11 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
             Box(Modifier.fillMaxSize().padding(pad)) {
                 val header: @Composable () -> Unit = { PreviewHeader(car, plan.refresh, plan.nameSp * us) }
                 val value: @Composable () -> Unit = {
-                    RevealText(valueText, fontSize = (plan.valueSp * us).sp, lineHeight = (plan.valueSp * us * VALUE_LINE).sp, fontWeight = FontWeight.Bold, color = levelColor, maxLines = 1, overflow = TextOverflow.Clip)
+                    DsText(valueText, fontSize = (plan.valueSp * us).sp, lineHeight = (plan.valueSp * us * VALUE_LINE).sp, weight = FontWeight.Bold, color = levelColor, maxLines = 1, overflow = TextOverflow.Clip)
                 }
                 val status: @Composable () -> Unit = {
                     if (plan.showStatus) {
-                        RevealText(
+                        DsText(
                             car?.stateLineOrParked(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, withLock = !plan.statusWithoutLock)
                                 ?: if (plan.statusWithoutLock) "210 mi" else "Locked · 210 mi", fontSize = (plan.statusSp * us).sp,
                             lineHeight = (plan.statusSp * us * LINE).sp,
@@ -156,7 +159,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                         status()
                         if (plan.showDetails) car?.detailLine(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance)?.let {
                             Spacer(Modifier.height(4.dp))
-                            RevealText(it, fontSize = (plan.detailSp * us).sp, lineHeight = (plan.detailSp * us * LINE).sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            DsText(it, fontSize = (plan.detailSp * us).sp, lineHeight = (plan.detailSp * us * LINE).sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (plan.showBar && choice.extras) {
                             Spacer(Modifier.height(16.dp))
@@ -186,7 +189,7 @@ private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
         Spacer(Modifier.width(6.dp))
-        RevealText(car?.name ?: "Your car", fontWeight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        DsText(car?.name ?: "Your car", weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
     }
 }
@@ -251,7 +254,7 @@ private fun PreviewChips(car: VehicleSnapshot?, max: Int) {
             Box(
                 Modifier.height(30.dp).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { RevealText(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+            ) { DsText(text, fontSize = 12.sp, weight = FontWeight.Medium, maxLines = 1) }
         }
     }
 }

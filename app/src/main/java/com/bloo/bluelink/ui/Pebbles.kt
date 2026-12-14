@@ -1,5 +1,20 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.Powertrain
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.LocalPebbleFloating
+
+import com.bloo.uicommon.cullOffscreenDraw
+
+import com.bloo.uicommon.HotSeatDrag
+import com.bloo.uicommon.LocalHotSeatDrag
+
+import com.bloo.uicommon.glassEdgeFocus
+
+import com.bloo.uicommon.LocalPagerIdle
+
 import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -300,108 +315,11 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
     val status = statuses[v.vin]
     val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val metric = LocalAppearance.current.metricDistance
-    when (section) {
-        "summary" -> {
-            val heroState = stateSlice(state, v) { s ->
-                listOf(
-                    s.statuses[v.vin],
-                    s.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
-                )
-            }
-            HeroHeader(
-                v, status, vm.imageUrls.collectAsStateWithLifecycle().value[v.vin], heroState.hasBattery(v, powerNow), heroState.hasFuel(v, powerNow), vm,
-                modifier = modifier,
-                drivingLabel = heroState.drivingLabel(v), metric = metric,
-                textClear = vm.textClearPhotos.collectAsStateWithLifecycle().value[v.vin],
-                photoExpanded = heroState.isPebbleExpanded(v.vin, HERO_PHOTO_SECTION),
-            )
-        }
-        "update" -> {
-            val updateState = stateSlice(state, v) { s ->
-                listOf(
-                    s.updateAvailable, s.updateTileDismissed, s.shizukuAvailable,
-                    s.updateInstalling, s.updateDownloading, s.updateApkReady,
-                )
-            }
-            UpdateAvailableTile(updateState, vm, modifier)
-        }
-        "controls" -> {
-            val controlsState = stateSlice(state, v) { s ->
-                // The history too: ControlsPebble draws it, and a slice only sees what its key lists.
-                listOf(s.statuses[v.vin])
-            }
-            ControlsPebble(v, controlsState, vm, modifier)
-        }
-        "climate" -> {
-            val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
-            val seats = seatMap[v.vin] ?: com.bloo.bluelink.data.SeatConfig()
-            val climateState = stateSlice(state, v) { s ->
-                listOf(
-                    s.statuses[v.vin],
-                    s.isPebbleExpanded(v.vin, "climate"),
-
-                )
-            }
-            ClimatePebble(v, status, seats, climateState, vm, modifier)
-        }
-        "charge" -> {
-            val hasBattery = state.value.hasBattery(v, powerNow)
-            if (hasBattery) {
-                val loadingNow by vm.loading.collectAsStateWithLifecycle()
-                val enabled = !loadingNow
-                val chargeState = stateSlice(state, v) { s ->
-                    listOf(
-                        s.statuses[v.vin],
-                        s.hasBattery(v), s.hasFuel(v), s.locations[v.vin],
-                        s.isPebbleExpanded(v.vin, "charge"),
-                    )
-                }
-                ChargePebble(v, status, enabled, chargeState, vm, modifier)
-            } else {
-                val fuelState = stateSlice(state, v) { s ->
-                    listOf(s.statuses[v.vin], s.isPebbleExpanded(v.vin, "charge"))
-                }
-                FuelPebble(v, status, fuelState, vm, modifier)
-            }
-        }
-        "location" -> {
-            val locationState = stateSlice(state, v) { s ->
-                listOf(s.isPebbleExpanded(v.vin, "location"))
-            }
-            // Its own flow now, like currentIndex: a GPS fix no longer re-emits the whole UiState.
-            val deviceLocation by vm.deviceLocation.collectAsStateWithLifecycle()
-            LocationPebble(v, locationState, vm, modifier, deviceLocation = deviceLocation)
-        }
-        // Trip history rides on the EV trip-details endpoint, so EVs only.
-        "trips" -> {
-            val tripsState = stateSlice(state, v) { s ->
-                listOf(s.trips[v.vin], s.isPebbleExpanded(v.vin, "trips"))
-            }
-            TripsPebble(v, tripsState, vm, modifier)
-        }
-        "info" -> {
-            val infoState = stateSlice(state, v) { s ->
-                listOf(
-                    s.hasBattery(v),
-                    s.isPebbleExpanded(v.vin, "info"),
-                )
-            }
-            InfoPebble(v, status, infoState, vm, modifier)
-        }
-        "diagnostics" -> {
-            val diagnosticsState = stateSlice(state, v) { s ->
-                listOf(s.statuses[v.vin], s.hasBattery(v), s.isPebbleExpanded(v.vin, "diagnostics"))
-            }
-            DiagnosticsPebble(v, status, diagnosticsState, vm, modifier)
-        }
-        "ai" -> {
-            val aiState = stateSlice(state, v) { s ->
-                listOf(s.isPebbleExpanded(v.vin, "ai"))
-            }
-            AiPebble(v, aiState, vm, modifier)
-        }
-        else -> Spacer(Modifier.fillMaxWidth())
-    }
+    // Registered pebbles first; the legacy branches below cover the rest while they move over.
+    PebbleRegistry.ensureDefaults()
+    if (PebbleRegistry.content(section, PebbleContext(v, state, vm, modifier, status))) return
+    // Unknown section: the same empty spacer the legacy fallback drew.
+    Spacer(Modifier.fillMaxWidth())
 }
 
 
@@ -410,16 +328,3 @@ internal fun SinglePebble(section: String, v: Vehicle, state: State<UiState>, vm
  * on screen are drawn, so the glass of the rest costs no draw operations. Layout and composition are unchanged, and the flag is read in
  * draw, so a scroll never recomposes the row.
  */
-@Composable
-internal fun Modifier.cullOffscreenDraw(): Modifier {
-    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
-    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
-    var onScreen by remember { mutableStateOf(true) }
-    return this
-        .onGloballyPositioned { c ->
-            val y = c.positionInWindow().y
-            val now = y < windowH + marginPx && y + c.size.height > -marginPx
-            if (now != onScreen) onScreen = now
-        }
-        .drawWithContent { if (onScreen) drawContent() }
-}

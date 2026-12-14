@@ -434,7 +434,6 @@ internal fun accessFields(o: JsonObject, prefix: String = ""): List<String> = bu
             is kotlinx.serialization.json.JsonArray -> if (prefix.isEmpty() && ACCESS_KEY.containsMatchIn(key)) {
                 value.take(6).forEachIndexed { i, item -> (item as? JsonObject)?.let { addAll(accessFields(it, "$key[$i].")) } }
             }
-            else -> Unit
         }
     }
 }

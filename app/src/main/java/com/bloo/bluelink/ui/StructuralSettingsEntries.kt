@@ -1,5 +1,26 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.ChoicePicker
+
+import com.bloo.uicommon.Pebble
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+
+
+
+
+import com.bloo.uicommon.BodySmallText
+
+import com.bloo.uicommon.StatusRow
+
 import com.bloo.uicommon.SegmentOption
 import com.bloo.uicommon.ExpressiveButtonGroup
 import com.bloo.uicommon.MorphIconButton
@@ -85,7 +106,7 @@ private fun CarOrderControl(state: UiState, vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         state.vehicles.forEachIndexed { i, v ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RevealText("${i + 1}. ${v.name}", style = SecondaryTextStyle(), modifier = Modifier.weight(1f))
+                DsText("${i + 1}. ${v.name}", role = DsTextRole.Secondary, modifier = Modifier.weight(1f))
                 MorphIconButton(
                     onClick = { vm.reorderVehicles(state.vehicles.toMutableList().also { it.add(i - 1, it.removeAt(i)) }) },
                     enabled = i > 0,
@@ -105,7 +126,7 @@ private fun CarOrderControl(state: UiState, vm: AppViewModel) {
 private fun CustomPaletteControl(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         if (appearance.customPalettes.isEmpty()) {
-            BodySmallText("No custom palettes yet.")
+            DsCaption("No custom palettes yet.")
         } else {
             ChoicePicker(
                 options = listOf(SegmentOption("", "Built-in palette", null)) + appearance.customPalettes.map { SegmentOption(it.id, it.name, null) },
@@ -133,8 +154,8 @@ private fun PinnedPebbleControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 private fun PebbleOrderControl(v: Vehicle, state: UiState, vm: AppViewModel) {
     val order = state.sectionsFor(v).filter { state.isSectionAvailable(v, it) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        RevealText(order.joinToString(" · ") { sectionLabel(it) }, style = SecondaryTextStyle())
-        MorphTextButton(
+        DsText(order.joinToString(" · ") { sectionLabel(it) }, role = DsTextRole.Secondary)
+        DsButton(
             "Reset to default order",
             enabled = state.sectionOrders[v.vin] != null && state.sectionOrders[v.vin] != DEFAULT_SECTIONS,
             onClick = { vm.setSectionOrder(v, DEFAULT_SECTIONS) },
@@ -149,10 +170,10 @@ private fun CollapsedPebblesControl(v: Vehicle, state: UiState, vm: AppViewModel
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         StatusRow("Open pebbles", "$open of ${sections.size}")
         ExpressiveButtonGroup(spacing = GapRow) {
-            MorphTextButton("Collapse all", onClick = {
+            DsButton("Collapse all", onClick = {
                 sections.filter { state.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             })
-            MorphTextButton("Expand all", onClick = {
+            DsButton("Expand all", onClick = {
                 sections.filter { !state.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             })
         }
@@ -175,7 +196,7 @@ private fun CarPhotoControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 internal fun CarPhotoButtons(hasPhoto: Boolean, onPick: () -> Unit, onClear: () -> Unit) {
     // A group, not a plain Row: the buttons share the row's width and press against each other.
     ExpressiveButtonGroup(spacing = GapRow) {
-        MorphTextButton(if (hasPhoto) "Change photo" else "Choose photo", onClick = onPick)
-        if (hasPhoto) MorphTextButton("Clear", onClick = onClear, emphasis = ButtonEmphasis.Deny)
+        DsButton(if (hasPhoto) "Change photo" else "Choose photo", onClick = onPick)
+        if (hasPhoto) DsButton("Clear", onClick = onClear, tone = DsButtonTone.Deny)
     }
 }

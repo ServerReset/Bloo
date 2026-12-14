@@ -1,5 +1,28 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.Notice
+import com.bloo.uicommon.SettingsGroup
+
+
+import com.bloo.uicommon.BodySmallText
+
+import com.bloo.uicommon.ExpandVisibility
+
+import com.bloo.bluelink.design.DsCard
+
+import com.bloo.uicommon.StatusRow
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.ButtonIcon
@@ -78,7 +101,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
         )
     }
 
-    SettingsCard("Backup & sync", Icons.Filled.CloudSync, vm, status = status) {
+    DsCard("Backup & sync", Icons.Filled.CloudSync, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             StatusHeaderRow(
                 icon = when {
@@ -96,14 +119,14 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
             )
 
             if (!configured) {
-                BodySmallText("One file in your Google Drive, shared by every device.")
-                MorphTextButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, emphasis = ButtonEmphasis.Confirm)
+                DsCaption("One file in your Google Drive, shared by every device.")
+                DsButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 WatchSetupEntry()
             } else {
-                MorphTextButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, emphasis = ButtonEmphasis.Confirm)
+                DsButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 state.syncError?.let { SyncErrorBanner(it) }
                 SyncDevicesSection(state = state, vm = vm)
-                SettingsGroup("Drive file") {
+                DsGroup("Drive file") {
                     SettingsSegmentedRow(
                         label = "Sync over",
                         options = segmentsOf("wifi" to "Wi-Fi only", "any" to "Any network"),
@@ -111,7 +134,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
                         onSelect = { vm.setSyncWifiOnly(it == "wifi") },
                     )
                     val disable = rememberConfirmArm()
-                    ActionButtons(buildList {
+                    DsActionList(actions = buildList {
                         add(UiAction("Change Drive file", onClick = { showDriveDialog = true }))
                         add(UiAction(if (disable.armed) "Tap again to disable" else "Disable", emphasis = ButtonEmphasis.Deny, onClick = { if (disable.armed) vm.clearSyncUri() else disable.arm() }))
                     })
@@ -142,16 +165,16 @@ private fun SyncErrorBanner(message: String) {
 private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
     val syncIdentityNow by vm.syncIdentity.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
-    MorphTextButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
+    DsButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
     ExpandVisibility(open, from = Alignment.Bottom) {
-        SettingsGroup("Diagnostics") {
+        DsGroup("Diagnostics") {
             val lastSync = relativeLabel(state.lastSyncMs)
             StatusRow("Last synced", lastSync.ifBlank { "Never" })
             // Two phones truly on the SAME Drive file show the same code. If they differ they
             // picked different files (Drive allows duplicate names), the usual reason sync doesn't
             // converge.
             state.syncFileFingerprint?.let { StatusRow("File ID", it, valueMono = true) }
-            ActionButtons(buildList {
+            DsActionList(actions = buildList {
                 // A non-destructive round trip through the real provider, to confirm sync works.
                 add(UiAction("Test sync", onClick = { vm.testSync() }))
                 // Adopt the primary's full settings -- only when a primary exists and it isn't this
@@ -168,8 +191,8 @@ private fun ManualBackup(vm: AppViewModel, context: Context) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { vm.importSettings(context, it) }
     }
-    SettingsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
-        ActionButtons(buildList {
+    DsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
+        DsActionList(actions = buildList {
             add(UiAction("Export", onClick = { vm.exportSettings(context) }))
             add(UiAction("Restore", emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))
         })

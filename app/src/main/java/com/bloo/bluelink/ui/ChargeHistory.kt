@@ -1,5 +1,18 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FullScreenDialog
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsNote
+
+
+
+
+import com.bloo.uicommon.SheetLoad
+import com.bloo.uicommon.SheetNote
+import com.bloo.uicommon.SheetList
+import com.bloo.uicommon.SheetRow
+
 import com.bloo.bluelink.data.brand
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -34,15 +47,15 @@ internal fun ChargeHistoryDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> 
             .onFailure { error = it.message ?: "Bluelink wouldn't give the charging history for this car." }
     }
     FullScreenDialog(title = "Charging history", onDismiss = onDismiss) {
-        SheetNote("Paid sessions this month (${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}).")
+        DsNote("Paid sessions this month (${month.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${month.year}).")
         SheetLoad(orders, error, empty = "No paid charging sessions this month.") { list ->
             val kwh = list.sumOf { it.kwh ?: 0.0 }
             val spent = list.sumOf { it.total ?: 0.0 }
             val currency = list.firstNotNullOfOrNull { it.currency }
-            RevealText(
+            DsText(
                 "${list.size} session${if (list.size == 1) "" else "s"} · ${formatKwh(kwh)} · ${formatMoney(spent, currency)}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                role = DsTextRole.CardTitle,
+                weight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = GapRow),
             )
             SheetList { list.forEach { ChargeOrderRow(it) } }

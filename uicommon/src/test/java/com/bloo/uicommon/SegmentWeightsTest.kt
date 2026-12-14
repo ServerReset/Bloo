@@ -53,4 +53,20 @@ class FitSegmentWidthsTest {
         assertEquals(50f, w[0], 0.01f)
         assertEquals(100f, w.sum(), 0.01f)
     }
+
+    @Test
+    fun aSingleSegmentTakesTheWholeRoom() {
+        val w = fitSegmentWidths(100f, floatArrayOf(3f), floatArrayOf(10f))
+        assertEquals(100f, w[0], 0.01f)
+    }
+
+    @Test
+    fun severalSegmentsPinOverSeveralRoundsAndTheRoomIsStillSpent() {
+        // Two labels pin at their need; the third takes exactly what is left.
+        val w = fitSegmentWidths(200f, floatArrayOf(1f, 1f, 1f), floatArrayOf(80f, 80f, 0f))
+        assertEquals(80f, w[0], 0.01f)
+        assertEquals(80f, w[1], 0.01f)
+        assertEquals(40f, w[2], 0.01f)
+        assertEquals(200f, w.sum(), 0.01f)
+    }
 }

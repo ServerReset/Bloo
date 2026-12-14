@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import android.annotation.SuppressLint
+
 import androidx.concurrent.futures.CallbackToFutureAdapter
 import androidx.wear.protolayout.ColorBuilders.argb
 import androidx.wear.protolayout.DimensionBuilders.degrees
@@ -234,6 +236,9 @@ class BlooTileService : TileService() {
      * The car's name curved along the bottom of the ring, reading left to right, just inside the charge edge. It is drawn over the whole face,
      * so it takes no room of its own.
      */
+    // The arc-direction constants are public but @RestrictTo'd in protolayout 1.2.1: there is no
+    // other way to say which way an arc sweeps.
+    @SuppressLint("RestrictedApi")
     private fun arcName(name: String): LayoutElement =
         LayoutElementBuilders.Arc.Builder()
             .setAnchorAngle(degrees(180f))
@@ -254,6 +259,7 @@ class BlooTileService : TileService() {
             .build()
 
     /** One arc of the ring, from [startDeg] (0 at the top, clockwise) over [sweepDeg]. */
+    @SuppressLint("RestrictedApi")
     private fun ringArc(startDeg: Float, sweepDeg: Float, color: Int, thickness: Float, round: Boolean): LayoutElementBuilders.Arc =
         LayoutElementBuilders.Arc.Builder()
             .setAnchorAngle(degrees(startDeg))

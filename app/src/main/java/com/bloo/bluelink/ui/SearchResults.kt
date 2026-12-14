@@ -4,6 +4,10 @@
  */
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.SearchUsage
+
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +26,12 @@ import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.settingsMode
 import com.bloo.bluelink.rethrowIfCancellation
+import com.bloo.uicommon.pillItem
+import com.bloo.uicommon.SearchPillList
+import com.bloo.uicommon.SearchHeading
+import com.bloo.uicommon.MessagePill
+import com.bloo.uicommon.ControlPill
+import com.bloo.uicommon.ActionPill
 import com.bloo.uicommon.GapRow
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.uicommon.content
@@ -40,12 +50,12 @@ internal fun SettingsSearchResults(
     state: UiState,
     appearance: SettingsStore.Appearance,
     notif: SettingsStore.NotificationPrefs,
+    modifier: Modifier = Modifier,
     /** Show at most this many settings, best first (a keyboard leaves no room for a long list). */
     limit: Int = Int.MAX_VALUE,
     hazeState: dev.chrisbanes.haze.HazeState? = null,
     /** Fill the search box with this text, and run it when the flag is true. */
     onPick: (String, Boolean) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier,
 ) {
     // remember(query): this composable recomposes on every UiState emission, and an equal-but-new
     // token list would defeat the memos below.

@@ -1,5 +1,32 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ConfirmCancelButtons
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsToggle
+
+import com.bloo.bluelink.design.DsCard
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.hapticClickable
+
+
+import com.bloo.uicommon.SettingsGroup
+import com.bloo.uicommon.outlinedPanel
+
+
+import com.bloo.uicommon.ExpandVisibility
+
+
+import com.bloo.uicommon.copyText
+
+import com.bloo.uicommon.StatusRow
+import com.bloo.uicommon.ToggleRow
+
 import com.bloo.bluelink.BuildConfig
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
@@ -104,9 +131,9 @@ internal fun DebugCardContent(
         keepPrivateNext = false
         scope.launch { deliver(LogReport.build(context, keepPrivate = keep)) }
     }
-    SettingsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
+    DsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            SettingsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
+            DsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
                 EnumSegmented(
                     entries = LogLevel.entries,
                     selected = level,
@@ -114,12 +141,12 @@ internal fun DebugCardContent(
                     onSelect = { choice -> vm.setLogLevel(choice); level = choice },
                 )
             }
-            SettingsGroup("Send a report") {
-                BodySmallText(
-                    if (keepPrivateNext) "The next report INCLUDES your VINs, car names, email and places."
+            DsGroup("Send a report") {
+                DsCaption(
+                    if (keepPrivateNext) "The next report includes your VINs, car names, email and places."
                     else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
                 )
-                ActionButtons(buildList {
+                DsActionList(actions = buildList {
                     add(UiAction("Save to Downloads", emphasis = ButtonEmphasis.Confirm, onClick = {
                             withReport { text ->
                                 val where = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -151,12 +178,12 @@ internal fun DebugCardContent(
                     MorphTextButton("Include private details…", onClick = { privateStep = 1 }, emphasis = ButtonEmphasis.Deny)
                 }
             }
-            SettingsGroup("How to send a log on GitHub") {
+            DsGroup("How to send a log on GitHub") {
                 LogGuideStep(1, "Turn logging on above: Simple for a problem, Advanced for slowness.")
                 LogGuideStep(2, "Make it happen again. For slowness, use the app for a minute or run the benchmark under More tools.")
                 LogGuideStep(3, "Tap Open issue with log: it opens filled in with your build, phone and the newest log lines, private details removed. The whole report is copied too, to paste if needed.")
                 LogGuideStep(4, "Say what you did and what happened, and submit. Or Save to Downloads above and attach the file.")
-                ActionButtons(
+                DsActionList(actions = 
                     listOf(
                         UiAction("Open issue with log", Icons.Filled.BugReport, ButtonEmphasis.Confirm) {
                             val keep = keepPrivateNext
@@ -176,8 +203,8 @@ internal fun DebugCardContent(
             MorphTextButton(if (toolsOpen) "Hide tools" else "More tools", onClick = { toolsOpen = !toolsOpen })
             ExpandVisibility(toolsOpen) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                    SettingsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
-                        ActionButtons(buildList {
+                    DsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
+                        DsActionList(actions = buildList {
                             add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
                                     com.bloo.bluelink.perf.PerfBench.pending = true
@@ -188,7 +215,7 @@ internal fun DebugCardContent(
                             add(UiAction("Reset timings", onClick = { PerfMonitor.reset() }))
                         })
                         var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
-                        ToggleRow(
+                        DsToggle(
                             "Pause glass blur during swipes",
                             checked = pause,
                             description = "A trial: glass drops its blur while you swipe between cars. Off again on restart.",
@@ -200,16 +227,16 @@ internal fun DebugCardContent(
                             },
                         )
                     }
-                    SettingsGroup("This device") {
+                    DsGroup("This device") {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
                             clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text)) }
                         })
                         StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
                         MorphTextButton("Check again", onClick = { vm.reprobeAi() })
                     }
-                    SettingsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
+                    DsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
                         if (logs.isEmpty()) {
-                            BodySmallText("No activity yet.")
+                            DsCaption("No activity yet.")
                         } else {
                             val logStyle = SecondaryTextStyle()
                             SelectionContainer {
@@ -235,7 +262,7 @@ internal fun DebugCardContent(
             onDismissRequest = { privateStep = 0 },
             title = "Include private details?",
             icon = AppIcons.Warning,
-            text = { BodySmallText("The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.") },
+            text = { DsCaption("The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.") },
             buttons = { ConfirmCancelButtons("Continue", onConfirm = { privateStep = 2 }, onCancel = { privateStep = 0 }, confirmEmphasis = ButtonEmphasis.Deny) },
         )
     } else if (privateStep == 2) {
@@ -243,7 +270,7 @@ internal fun DebugCardContent(
             onDismissRequest = { privateStep = 0 },
             title = "Are you sure?",
             icon = AppIcons.Warning,
-            text = { BodySmallText("Anyone who sees the report can read these details (on GitHub, everyone). Next report only.") },
+            text = { DsCaption("Anyone who sees the report can read these details (on GitHub, everyone). Next report only.") },
             buttons = {
                 ConfirmCancelButtons(
                     "Include them",
@@ -261,14 +288,14 @@ internal fun DebugCardContent(
 private fun LogGuideStep(n: Int, text: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
         com.bloo.uicommon.TitleText("$n.", color = MaterialTheme.colorScheme.primary)
-        BodySmallText(text, modifier = Modifier.weight(1f))
+        DsCaption(text, modifier = Modifier.weight(1f))
     }
 }
 
 /** "Credits" card content -- see the call site in [SettingsScreen] for context. */
 @Composable
 internal fun CreditsCardContent(vm: AppViewModel) {
-                SettingsCard("Credits", AppIcons.Info, vm) {
+                DsCard("Credits", AppIcons.Info, vm) {
                     Column {
                         val credits = remember {
                             listOf(
@@ -357,7 +384,7 @@ private fun CreditRow(entry: CreditEntry) {
         Column(Modifier.weight(1f)) {
             com.bloo.uicommon.TitleText(entry.name, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(2.dp))
-            BodySmallText(entry.description)
+            DsCaption(entry.description)
             Spacer(Modifier.height(GapHairline))
             // The link itself is the tap target (clip+clickable on this wrapContentWidth Row), so it doesn't stretch across
             // the card or make the icon and name look tappable.
@@ -368,9 +395,9 @@ private fun CreditRow(entry: CreditEntry) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(GapHairline),
             ) {
-                RevealText(
+                DsText(
                     entry.url.removePrefix("https://").removePrefix("http://"),
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
                 )

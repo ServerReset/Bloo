@@ -1,5 +1,25 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.pillItem
+import com.bloo.uicommon.SearchPillList
+import com.bloo.uicommon.SearchHeading
+import com.bloo.uicommon.MessagePill
+import com.bloo.uicommon.ActionPill
+import com.bloo.uicommon.GlassSurface
+
+import com.bloo.uicommon.LocalGlassSettings
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.glassEdge
+
+import com.bloo.uicommon.appGlassEffect
+
+
+
 import com.bloo.uicommon.MorphIconButton
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
@@ -133,18 +153,17 @@ internal fun SearchPill(
             Box(
                 // Native backdrop where the phone has it: on the owner's Pixel the pill's glass cost about 2 ms a scroll frame drawing the
                 // whole page into its own layer; the pixels behind it on screen are the same page and aurora, read directly.
-                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true),
+                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity),
             )
         }
-        Surface(
+        GlassSurface(
             onClick = { if (!expanded) onFocusChange(true) },
             shape = pillShape,
+            // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
+            shadow = !expanded,
             // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            color = if (dense) scheme.surfaceContainerHigh.copy(alpha = 0.97f) else glassTint(blurred = canBlur),
+            tint = if (dense) scheme.surfaceContainerHigh.copy(alpha = 0.97f) else glassTint(blurred = canBlur),
             contentColor = scheme.onSurface,
-            // No tonalElevation: its spot shadow re-rasterizes every frame under the entrance/press
-            // graphicsLayer scale. The border carries the depth.
-            tonalElevation = 0.dp,
             // Static: this is composition scope, so multiplying in glowPulse would recompose the whole pill and text field on every
             // tick. Made once per state, not on every recomposition of the pill.
             border = remember(expanded, scheme.primary) {
@@ -160,9 +179,6 @@ internal fun SearchPill(
             },
             interactionSource = interaction,
             modifier = Modifier.fillMaxSize()
-                // No shadow or glass rim on the 40dp circle (reads as a smudge); glassEdge keeps the theme-aware weight.
-                // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
-                .glassEdge(pillShape, shadow = !expanded)
                 .then(
                     if (onDrag != null) {
                         // Callbacks read via rememberUpdatedState: pointerInput(key) keeps the
@@ -214,9 +230,9 @@ internal fun SearchPill(
                                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                                 decorationBox = { inner ->
                                     if (query.isEmpty()) {
-                                        RevealText(
+                                        DsText(
                                             "Search settings, commands & data",
-                                            style = PrimaryTextStyle(),
+                                            role = DsTextRole.Body,
                                             color = scheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -241,7 +257,7 @@ internal fun SearchPill(
                     ) {
                         com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
                         Spacer(Modifier.width(GapGroup))
-                        RevealText("Search", style = PrimaryTextStyle(), maxLines = 1)
+                        DsText("Search", role = DsTextRole.Body, maxLines = 1)
                     }
                     // Closed BUBBLE: the glyph alone; contentDescription is on the icon since there
                     // is no label.

@@ -1,5 +1,37 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalGlassSettings
+
+import com.bloo.bluelink.data.batteryOf
+import com.bloo.bluelink.data.fuelOf
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+import com.bloo.uicommon.GlassCardBackdrop
+
+import com.bloo.uicommon.pebbleCardEdge
+import com.bloo.uicommon.AnimatedCornerShape
+
+import com.bloo.uicommon.ClusterButton
+import com.bloo.uicommon.ButtonCluster
+
+import com.bloo.uicommon.PebbleHeaderAction
+
+
+import com.bloo.uicommon.RevealMutedText
+import com.bloo.uicommon.mutedContentColor
+
+import com.bloo.uicommon.AnimatedSwap
+
+import com.bloo.uicommon.PebbleCloseDamping
+import com.bloo.uicommon.ExpandVisibility
+
+import com.bloo.uicommon.LocalForceExpanded
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -152,7 +184,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
         // The same glass fill as every PebbleShell card, as the first child so its blur is skipped while the
         // pager moves.
         Box(Modifier.fillMaxWidth()) {
-        GlassCardBackdrop(shape, MaterialTheme.colorScheme.surfaceVariant)
+        GlassCardBackdrop(shape, MaterialTheme.colorScheme.surfaceVariant, ultra = LocalGlassSettings.current.ultraGlass)
         Column(Modifier.fillMaxWidth()) {
             // Asymmetric padding matches pebble header alignment. Height lives here, not on the
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with
@@ -293,8 +325,8 @@ internal fun PrimaryActions(
             Modifier.fillMaxWidth().padding(start = contentPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr), end = GapGroup, bottom = GapRow),
             verticalArrangement = Arrangement.spacedBy(GapHairline),
         ) {
-            RevealMutedText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.")
-            com.bloo.uicommon.MorphTextButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
+            DsText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.", role = DsTextRole.Muted)
+            DsButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
         }
     }
     }

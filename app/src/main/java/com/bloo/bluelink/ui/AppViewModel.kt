@@ -1,5 +1,17 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.Pebble
+
+import com.bloo.bluelink.data.SurroundViewAccess
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.UpdateInfo
+
+import com.bloo.bluelink.data.RemoteAction
+
+import com.bloo.uicommon.ToastKind
+
 import com.bloo.bluelink.data.StartupLabels
 import com.bloo.bluelink.data.StartupTrace
 import android.app.Application
@@ -56,23 +68,6 @@ import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.wear.PhoneWatchSyncService
 import kotlinx.coroutines.sync.Mutex
 
-/**
- * A pending Kia one-time-code challenge shown over the login form. [sentTo] is the destination the
- * code went to ("EMAIL"/"SMS"), null while still choosing.
- */
-data class KiaOtpUi(
-    val challenge: KiaAuth.OtpRequired,
-    val sentTo: String? = null,
-)
-
-/**
- * A pending Canada one-time-code challenge. Canada is email-only, so the code is already sent when this appears (see
- * [AppViewModel.loginCanada]).
- */
-data class CanadaOtpUi(
-    val challenge: CanadaAuth.OtpRequired,
-    val brand: Brand,
-)
 
 /** A transient line for the toast layer, with how it should read. */
 data class UiMessage(val text: String, val kind: ToastKind = ToastKind.ERROR)
@@ -163,7 +158,7 @@ data class UpdateProgress(
 private data class UiExtras(
     val names: Map<String, String>,
     val weather: WeatherSlices,
-    val update: com.bloo.bluelink.update.UpdateInfo?,
+    val update: UpdateInfo?,
     val collapsed: Set<String>,
     val history: Map<String, List<RemoteAction>>,
 )
@@ -328,8 +323,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val weatherSlices: StateFlow<WeatherSlices> = _weather.asStateFlow()
 
     /** The newer build on offer, if any; its own flow. */
-    internal val _updateAvailable = MutableStateFlow<com.bloo.bluelink.update.UpdateInfo?>(null)
-    val updateAvailable: StateFlow<com.bloo.bluelink.update.UpdateInfo?> = _updateAvailable.asStateFlow()
+    internal val _updateAvailable = MutableStateFlow<UpdateInfo?>(null)
+    val updateAvailable: StateFlow<UpdateInfo?> = _updateAvailable.asStateFlow()
 
     /** The update flow's booleans (checking, downloading, installing, APK ready, tile dismissed). */
     internal val _updateProgress = MutableStateFlow(UpdateProgress())

@@ -33,7 +33,6 @@ object ReportedFacts {
                     val value = when (raw.lowercase()) { "true" -> "Yes"; "false" -> "No"; else -> raw }
                     out[label(path)] = value
                 }
-                else -> Unit
             }
         }
         walk(root, emptyList(), 0)

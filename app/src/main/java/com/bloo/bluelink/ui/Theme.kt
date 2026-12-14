@@ -154,12 +154,6 @@ val ExpressiveShapes = Shapes(
  * touch darker in light themes -- so it still reads clearly with no border of its own. Delegates to
  * the shared :uicommon helper.
  */
-@Composable
-fun buttonContainer(): Color = BlooColors.buttonContainer(
-    MaterialTheme.colorScheme.surfaceContainerHighest,
-    MaterialTheme.colorScheme.onSurface,
-)
-
 /** Scale a colour's saturation (HSV) by [factor]; 1 = unchanged. */
 private fun Color.saturate(factor: Float): Color {
     if (factor == 1f) return this

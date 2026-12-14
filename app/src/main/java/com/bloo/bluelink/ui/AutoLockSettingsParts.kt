@@ -1,5 +1,25 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DialogButton
+import com.bloo.uicommon.DsGroup
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.ListButton
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.SectionDivider
+
+import com.bloo.uicommon.SettingsGroup
+
+
+import com.bloo.uicommon.BodySmallText
+
+import com.bloo.uicommon.StatusRow
+
 import com.bloo.bluelink.data.hasPermission
 import android.Manifest
 import android.content.pm.PackageManager
@@ -12,6 +32,7 @@ import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,14 +71,14 @@ internal fun AutoLockSetup(
     onHideWatcher: () -> Unit,
 ) {
     val permissionsOk = bluetoothOk && notificationsOk
-    SettingsGroup("AutoLock", description = "Locks $carName when you walk away.") {
-        BodySmallText(
+    DsGroup("AutoLock", description = "Locks $carName when you walk away.") {
+        DsCaption(
             "Finish these four steps to turn it on.",
         )
         SectionDivider()
 
         StepRow("1. Bluetooth permission", if (bluetoothOk) "Granted" else "Not granted")
-        BodySmallText("Lets Bloo see the car disconnect.")
+        DsCaption("Lets Bloo see the car disconnect.")
         MorphTextButton(
             if (bluetoothOk) "Granted" else "Allow Bluetooth",
             enabled = !bluetoothOk,
@@ -65,7 +86,7 @@ internal fun AutoLockSetup(
         )
 
         StepRow("2. Notifications", if (notificationsOk) "Allowed" else "Not allowed")
-        BodySmallText("Shows progress. Optional.")
+        DsCaption("Shows progress. Optional.")
         MorphTextButton(
             if (notificationsOk) "Allowed" else "Allow notifications",
             enabled = !notificationsOk,
@@ -73,11 +94,11 @@ internal fun AutoLockSetup(
         )
 
         StepRow("3. Background activity", if (backgroundOk) "Unrestricted" else "Restricted")
-        BodySmallText("Stops Android pausing AutoLock.")
+        DsCaption("Stops Android pausing AutoLock.")
         MorphTextButton("Allow background activity", enabled = !backgroundOk, onClick = onAllowBackground)
 
         StepRow("4. Car Bluetooth device", deviceName ?: "Not set")
-        BodySmallText("Pick the car's head unit, not your phone.")
+        DsCaption("Pick the car's head unit, not your phone.")
         MorphTextButton(
             if (deviceName == null) "Choose device" else "Change device",
             enabled = permissionsOk && backgroundOk,
@@ -88,7 +109,7 @@ internal fun AutoLockSetup(
 
         // Optional and last: the watcher notification is the only sign AutoLock runs, so hiding it is the user's call.
         StepRow("Watcher notification", if (watcherHidden) "Hidden" else "Showing")
-        BodySmallText("A quiet notification while AutoLock runs.")
+        DsCaption("A quiet notification while AutoLock runs.")
         MorphTextButton(
             "Hide watcher notification",
             enabled = !watcherHidden,
@@ -109,9 +130,9 @@ internal fun BluetoothDevicePicker(vm: AppViewModel, onPick: (PairedDevice) -> U
         title = "Choose the car's Bluetooth device",
         text = {
             if (devices.isEmpty()) {
-                RevealText(
+                DsText(
                     "No paired Bluetooth devices. Pair your car first.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
             } else {
                 // The paired-device list is a handful of rows, not a feed.
@@ -145,7 +166,7 @@ internal fun DetectionState.label(): String = when (this) {
 @Composable
 internal fun AutoLockBesideCarRow(carName: String) {
     val context = LocalContext.current
-    var recheck by remember { mutableStateOf(0) }
+    var recheck by remember { mutableIntStateOf(0) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) recheck++ }
@@ -176,11 +197,11 @@ internal fun AutoLockBesideCarRow(carName: String) {
     SectionDivider()
     if (!declared) {
         StatusRow("Stay unlocked while you're beside it", "Coming soon")
-        BodySmallText("Will hold the lock while you're still next to $carName. Not in this version yet.")
+        DsCaption("Will hold the lock while you're still next to $carName. Not in this version yet.")
         return
     }
     StatusRow("Stay unlocked while you're beside it", if (fineOk && backgroundOk) "On" else "Off")
-    BodySmallText(
+    DsCaption(
         if (fineOk && backgroundOk) {
             "If you're still next to $carName when the countdown ends, it waits until you step away."
         } else {
@@ -197,16 +218,16 @@ internal fun AutoLockBesideCarRow(carName: String) {
             icon = AppIcons.Info,
             title = "Use your location for AutoLock?",
             text = {
-                RevealText(
+                DsText(
                     "Bloo collects your phone's location to hold AutoLock back while you're still beside $carName, even when " +
                         "Bloo is closed or not in use.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
                 Spacer(Modifier.height(GapGroup))
-                RevealText(
+                DsText(
                     "It reads it once, only after you've walked away from the car, compares it with where the car is, and keeps " +
                         "nothing. It is never shared or sent anywhere. Android will ask you to allow location \"all the time\".",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
             },
             buttons = {

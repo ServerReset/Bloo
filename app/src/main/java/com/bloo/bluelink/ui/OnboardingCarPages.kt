@@ -1,5 +1,19 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.SectionDivider
+
+import com.bloo.uicommon.innerGlassPanel
+import com.bloo.uicommon.SettingsGroup
+
+
+import com.bloo.uicommon.ToggleRow
+
+import com.bloo.uicommon.SeatConfigRow
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -56,5 +70,5 @@ internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppView
             )
         }
     }
-    ToggleRow("Heated steering wheel", sc.steeringWheel) { vm.setSeatFlag(vehicle, "sw", it) }
+    DsToggle("Heated steering wheel", sc.steeringWheel) { vm.setSeatFlag(vehicle, "sw", it) }
 }

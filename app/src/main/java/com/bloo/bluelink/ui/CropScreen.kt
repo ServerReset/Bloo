@@ -1,5 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+
+
+
+import com.bloo.uicommon.StandardShape
+
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -122,12 +131,12 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                             drawIntoCanvas { it.nativeCanvas.drawBitmap(image, m, null) }
                         }
                     }
-                    failed -> RevealText("Couldn't load that image", color = Color.White)
+                    failed -> DsText("Couldn't load that image", color = Color.White)
                     else -> LoadingIndicator()
                 }
             }
             ExpressiveButtonGroup(spacing = GapGroup) {
-                MorphTextButton(
+                DsButton(
                     "Cancel",
                     onClick = onCancel
                 )
@@ -166,7 +175,7 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                 interactionSource = confirmSource,
                 contentPadding = StandardButtonPadding,
                     expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
-            ) { RevealText("Use photo", style = ButtonLabelStyle, fontWeight = FontWeight.SemiBold) }
+            ) { DsText("Use photo", role = DsTextRole.Button, weight = FontWeight.SemiBold) }
             }
         }
     }

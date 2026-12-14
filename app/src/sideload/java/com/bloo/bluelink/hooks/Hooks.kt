@@ -55,7 +55,9 @@ internal object Hooks {
         // Effect switches (and "reset", "lowTier", "autoTier", "sweeps") need no cmd.
         applySwitches(context, extras)
         if (cmd == null) {
-            reply(context, "switches ok: ${extras.keySet().joinToString { "$it=${extras.get(it)}" }}")
+            // Bundle.get is the only generic accessor: the extras here have arbitrary types.
+            @Suppress("DEPRECATION") val dump = extras.keySet().joinToString { "$it=${extras.get(it)}" }
+            reply(context, "switches ok: $dump")
             return
         }
         val result = runCatching {
@@ -67,6 +69,8 @@ internal object Hooks {
                 "back" -> back()
                 "update" -> update(context)
                 "perf" -> perf(context)
+                "glass" -> "glass draws " + com.bloo.uicommon.GlassDrawCount.stop() + " (counting stopped)"
+                "glassReset" -> { com.bloo.uicommon.GlassDrawCount.reset(); "glass counting from zero" }
                 else -> "fail: unknown cmd $cmd"
             }
         }.getOrElse { "fail: ${it.javaClass.simpleName}: ${it.message}" }
@@ -80,7 +84,7 @@ internal object Hooks {
             PerfOverrides.noBlur = false; PerfOverrides.noShadows = false
             PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
             PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
-            PerfOverrides.cardLayers = false
+            PerfOverrides.cardLayers = false; PerfOverrides.staticCardClip = false
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
             PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3; PerfOverrides.pageTurnFx = true; PerfOverrides.pauseBlurOnSwipe = true
         }
@@ -91,7 +95,8 @@ internal object Hooks {
         if (extras.containsKey("eager")) PerfOverrides.eagerPebbles = extras.getInt("eager", 3)
         if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
         for (key in extras.keySet()) {
-            val on = extras.get(key) as? Boolean ?: continue
+            // Bundle.get: the value may be of any type, and non-booleans are skipped.
+            @Suppress("DEPRECATION") val on = extras.get(key) as? Boolean ?: continue
             when (key) {
                 "noBlur" -> PerfOverrides.noBlur = on
                 "noShadows" -> PerfOverrides.noShadows = on
@@ -101,7 +106,9 @@ internal object Hooks {
                 "noRims" -> PerfOverrides.noRims = on
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
+                "extraFullBlur" -> PerfOverrides.extraFullBlur = on
                 "cardLayers" -> PerfOverrides.cardLayers = on
+                "staticCardClip" -> PerfOverrides.staticCardClip = on
                 "lowTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = on; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
                 "autoTier" -> if (on) { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = null; com.bloo.bluelink.data.DeviceStatus.refresh(context) }
             }

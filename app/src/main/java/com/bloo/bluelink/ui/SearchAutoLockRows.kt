@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+
+import com.bloo.uicommon.ToggleRow
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,7 +33,7 @@ internal fun AutoLockSearchToggle(
     var config by remember(v.vin) { mutableStateOf<AutoLockConfig?>(null) }
     LaunchedEffect(v.vin) { config = vm.autoLockConfig(v.vin) }
     val current = config ?: return
-    ToggleRow(label, checked(current), description = description?.invoke(current)) { value ->
+    DsToggle(label, checked(current), description = description?.invoke(current)) { value ->
         val updated = update(current, value)
         config = updated
         vm.setAutoLockConfig(v.vin, updated)

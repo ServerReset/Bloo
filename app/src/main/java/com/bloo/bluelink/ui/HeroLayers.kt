@@ -1,5 +1,15 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.expandExitSized
+
 import com.bloo.uicommon.RevealText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -110,22 +120,22 @@ internal fun BoxScope.HeroBackground(
         val bottomA = animateFloatAsState(scrimTone.bottom?.scrimStrength() ?: 0f, tween(300), label = "heroScrimBottom")
         val topC = if (scrimTone.top?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
         val bottomC = if (scrimTone.bottom?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
+        val topScrim = remember(topC) { androidx.compose.ui.graphics.Brush.verticalGradient(listOf(topC, Color.Transparent)) }
+        val bottomScrim = remember(bottomC) { androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, bottomC)) }
         Spacer(
             Modifier.matchParentSize().drawBehind {
                 val a = topA.value
                 val b = bottomA.value
+                // The gradient spans the rect it is drawn into, so the brushes can be kept and
+                // the animated part applied as draw alpha instead of a new Brush every frame.
                 if (a > 0.01f) drawRect(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(topC.copy(alpha = a), Color.Transparent), startY = 0f, endY = size.height * 0.38f,
-                    ),
-                    size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.38f),
+                    topScrim, size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.38f), alpha = a,
                 )
                 if (b > 0.01f) drawRect(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        listOf(Color.Transparent, bottomC.copy(alpha = b)), startY = size.height * 0.5f, endY = size.height,
-                    ),
+                    bottomScrim,
                     topLeft = androidx.compose.ui.geometry.Offset(0f, size.height * 0.5f),
                     size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.5f),
+                    alpha = b,
                 )
             },
         )
@@ -229,11 +239,11 @@ internal fun HeroPhotoPreview(
                 reportNumbers = {},
                 clearOfText = clearOfText,
             )
-            RevealText(
+            DsText(
                 v.name,
                 modifier = Modifier.align(Alignment.TopStart).padding(GapSection),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                role = DsTextRole.Headline,
+                weight = FontWeight.Bold,
                 color = heroTitleOnPhoto(textTone),
             )
         }

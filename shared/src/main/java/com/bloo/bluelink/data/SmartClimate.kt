@@ -1,5 +1,7 @@
 package com.bloo.bluelink.data
 
+import androidx.core.content.edit
+
 import android.content.Context
 import kotlinx.serialization.Serializable
 import kotlin.math.abs
@@ -188,8 +190,9 @@ object ClimateChoices {
     /** Keeps a feel answer, the newest last, trimmed to [CLIMATE_FEEDBACK_KEPT]. */
     fun recordFeedback(context: Context, vin: String, ambientF: Int, deltaF: Int) {
         val kept = (feedback(context, vin) + ClimateFeedback(ambientF, deltaF)).takeLast(CLIMATE_FEEDBACK_KEPT)
-        context.privatePrefs(FEEL_PREFS).edit()
-            .putString(vin, kept.joinToString(",") { "${it.ambientF}:${it.deltaF}" }).apply()
+        context.privatePrefs(FEEL_PREFS).edit {
+            putString(vin, kept.joinToString(",") { "${it.ambientF}:${it.deltaF}" })
+        }
     }
 
     private fun decodeClimateFeedback(text: String): List<ClimateFeedback> =
@@ -205,7 +208,7 @@ object ClimateChoices {
     /** Keeps a hand-set start, the newest last, trimmed to [CLIMATE_CHOICES_KEPT]. */
     fun record(context: Context, vin: String, ambientF: Int, targetF: Int) {
         val kept = (list(context, vin) + ClimateChoice(ambientF, targetF)).takeLast(CLIMATE_CHOICES_KEPT)
-        prefs(context).edit().putString(vin, encodeClimateChoices(kept)).apply()
+        prefs(context).edit { putString(vin, encodeClimateChoices(kept)) }
     }
 
     private fun prefs(context: Context) = context.privatePrefs(PREFS)

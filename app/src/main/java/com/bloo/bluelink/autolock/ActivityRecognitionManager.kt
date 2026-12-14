@@ -24,6 +24,7 @@ object ActivityRecognitionManager {
         return PendingIntent.getBroadcast(context, 0, Intent(context, AutoLockActivityReceiver::class.java), flags)
     }
 
+    @SuppressLint("InlinedApi") // The API-29 constant is only compared by hasPermission's own guard.
     internal fun hasPermission(context: Context): Boolean =
         context.hasPermission(Manifest.permission.ACTIVITY_RECOGNITION, Build.VERSION_CODES.Q)
 

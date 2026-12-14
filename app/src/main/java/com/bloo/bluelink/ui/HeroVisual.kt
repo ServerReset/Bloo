@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.glassRim
+
 import kotlin.math.roundToInt
 import com.bloo.bluelink.data.StartupTrace
 import androidx.compose.animation.core.Animatable

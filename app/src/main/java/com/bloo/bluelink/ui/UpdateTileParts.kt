@@ -1,5 +1,25 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.UpdateInfo
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.glassEdge
+
+import com.bloo.uicommon.GlassSurface
+
+
+
+import com.bloo.uicommon.announcesChanges
+
+import com.bloo.uicommon.AnimatedSwap
+
+import com.bloo.uicommon.PopVisible
+
 /**
  * Update surfaces: [UpdateAvailableTile], the standalone update tile pinned below the hero tile, and
  * [UpdateStatusLine], the shared live-status row used by the tile and [SettingsHeroCard]'s expanded body.
@@ -43,7 +63,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.bluelink.data.NoteSection
 import com.bloo.bluelink.data.ReleaseNotes
 import androidx.compose.animation.animateContentSize
@@ -63,91 +82,24 @@ import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.content
 import com.bloo.uicommon.StatusCard
 
-/**
- * A full-width glass panel nested inside an already-elevated card: `shadow = false` so it does not
- * draw a second drop shadow inside the card (see glassEdge's own doc). Shared by every nested panel
- * on the update surfaces.
- */
-@Composable
-internal fun NestedGlassPanel(hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(), shape = SmallShape, hazeState = hazeState, shadow = false,
-        content = content,
-    )
-}
 
-/**
- * What this update changes, in sections (see [ReleaseNotes]): each area of the app the build touched under its own heading, its changes
- * as a list. A long section shows its first few, with the rest a tap away. The release page's install guide is not shown here: the card
- * itself is how this copy updates.
- */
-@Composable
-internal fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze.HazeState? = null, flat: Boolean = false) {
-    val sections = remember(info.run.releaseNotes) { ReleaseNotes.sections(info.run.releaseNotes) }
-    if (sections.isEmpty()) return
-    NotesBlock(flat, hazeState) {
-        Column(Modifier.padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            RevealText("What's new", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            sections.forEach { NoteSectionBlock(it) }
-        }
-    }
-}
 
-/** How many of a section's changes show before "Show N more". */
-private const val NotesShownPerSection = 4
 
-@Composable
-private fun NoteSectionBlock(section: NoteSection) {
-    var showAll by rememberSaveable(section.title) { mutableStateOf(false) }
-    val shown = if (showAll) section.items else section.items.take(NotesShownPerSection)
-    val hidden = section.items.size - shown.size
-    Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(GapRow / 2)) {
-        RevealText(section.title, style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-        shown.forEach { item ->
-            Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                RevealText("•", style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RevealText(item, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-            }
-        }
-        if (hidden > 0 || showAll && section.items.size > NotesShownPerSection) {
-            MorphTextButton(
-                if (showAll) "Show less" else "Show $hidden more",
-                onClick = { showAll = !showAll },
-                emphasis = ButtonEmphasis.Tonal,
-            )
-        }
-    }
-}
-
-/** A block of notes: its own glass panel, or, inside an update card, just its content (one surface for the whole card). */
-@Composable
-private fun NotesBlock(flat: Boolean, hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
-    if (flat) content() else NestedGlassPanel(hazeState, content)
-}
 
 @Composable
 internal fun UpdateDismissRow(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier) {
-    val busy = state.updateDownloading || state.updateInstalling
-    ActionButtons(
-        listOf(
+    val updateNow by vm.updateProgress.collectAsStateWithLifecycle()
+    val busy = updateNow.downloading || updateNow.installing
+    DsActionList(
+        actions = listOf(
             UiAction("Remind me", emphasis = ButtonEmphasis.Confirm, enabled = !busy) { vm.snoozeUpdate() },
             UiAction("Not now", emphasis = ButtonEmphasis.Deny, enabled = !busy, onClick = vm::dismissUpdate),
         ),
-        modifier,
+        modifier = modifier,
     )
 }
 
-/** The update surfaces' one status card, the same on both tracks: the shared [StatusCard] on the app's glass panel. */
-@Composable
-internal fun UpdateStatusCard(
-    icon: ImageVector,
-    tint: Color,
-    title: String,
-    subtitle: String?,
-    hazeState: dev.chrisbanes.haze.HazeState?,
-) {
-    StatusCard(icon, tint, title, subtitle, panel = { content -> NestedGlassPanel(hazeState, content) })
-}
+
 
 /**
  * The live status half of the update flow: the tonal icon badge, the animated one-line status
@@ -201,14 +153,17 @@ internal fun UpdateStatusLine(
                 fontWeight = FontWeight.Bold,
                 color = LocalContentColor.current,
             )
-            when (kind) {
-                "installing" -> RevealText("Installing silently via Shizuku…", style = textStyle)
-                "downloading" -> RevealText("Downloading", style = textStyle)
-                "ready_seamless" -> RevealText("Downloaded · installs via Shizuku", style = textStyle)
-                "ready" -> RevealText("Downloaded · tap Install", style = textStyle)
-                "seamless" -> RevealText("Installs via Shizuku, no prompts", style = textStyle)
-                // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
-                else -> RevealText(if (showDelta) deltaLabel else "Ready to download", style = textStyle)
+            // The runtime style goes through LocalTextStyle, which the Plain role inherits.
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides textStyle) {
+                when (kind) {
+                    "installing" -> DsText("Installing silently via Shizuku…", role = DsTextRole.Plain)
+                    "downloading" -> DsText("Downloading", role = DsTextRole.Plain)
+                    "ready_seamless" -> DsText("Downloaded · installs via Shizuku", role = DsTextRole.Plain)
+                    "ready" -> DsText("Downloaded · tap Install", role = DsTextRole.Plain)
+                    "seamless" -> DsText("Installs via Shizuku, no prompts", role = DsTextRole.Plain)
+                    // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
+                    else -> DsText(if (showDelta) deltaLabel else "Ready to download", role = DsTextRole.Plain)
+                }
             }
         }
     }

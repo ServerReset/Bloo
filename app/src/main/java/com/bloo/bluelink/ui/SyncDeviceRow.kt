@@ -1,5 +1,16 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsNumber
+
+
+
+import com.bloo.uicommon.innerGlassPanel
+
+import com.bloo.uicommon.StandardShape
+
+
 import com.bloo.uicommon.ButtonIcon
 import com.bloo.uicommon.Dot
 import com.bloo.uicommon.MorphIconButton
@@ -32,6 +43,7 @@ import androidx.compose.foundation.layout.Arrangement
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
+import com.bloo.uicommon.STALE_DEVICE_MS
 import com.bloo.bluelink.data.relativeLabel
 import com.bloo.uicommon.SecondaryTextStyle
 
@@ -90,10 +102,10 @@ internal fun SyncDeviceRow(
         Spacer(Modifier.width(GapGroup))
         Column(Modifier.weight(1f)) {
             // The name takes the full width; the tags sit on their own line under it, so a narrow screen never pushes them off the edge.
-            RevealText(
+            DsText(
                 device.name.ifBlank { "Unnamed device" },
-                style = PrimaryTextStyle(),
-                fontWeight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
+                role = DsTextRole.Body,
+                weight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
                 // A long device name wraps to a second line rather than being cut off with an ellipsis.
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -121,20 +133,20 @@ internal fun SyncDeviceRow(
                 val model = device.model.takeIf { it.isNotBlank() && !it.equals(device.name, ignoreCase = true) }
                 val status = listOfNotNull(seen, device.appVersion.takeIf { it.isNotBlank() }?.let { "v$it" }).joinToString(" · ")
                 Column {
-                    model?.let { RevealText(it, style = SecondaryTextStyle(), color = scheme.onSurfaceVariant) }
-                    RollingNumber(
+                    model?.let { DsText(it, role = DsTextRole.Secondary, color = scheme.onSurfaceVariant) }
+                    DsNumber(
                         status,
                         style = SecondaryTextStyle(),
-                        fontWeight = FontWeight.Medium,
+                        weight = FontWeight.Medium,
                         maxLines = 2,
                         color = if (health == DeviceHealth.STALE) scheme.error else scheme.onSurfaceVariant,
                     )
                 }
             }
             if (health == DeviceHealth.STALE) {
-                RevealText(
+                DsText(
                     "Hasn't synced in a while.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = scheme.onSurfaceVariant,
                 )
             }
@@ -151,7 +163,7 @@ internal fun SyncDeviceRow(
 
 @Composable
 internal fun DeviceTag(text: String, color: Color) {
-    RevealText(text, style = SecondaryTextStyle(), color = color, maxLines = 1, modifier = Modifier.padding(start = GapRow))
+    DsText(text, modifier = Modifier.padding(start = GapRow), role = DsTextRole.Secondary, color = color, maxLines = 1)
 }
 
 /**

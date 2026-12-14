@@ -1,5 +1,32 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.content.edit
+import com.bloo.uicommon.FullScreenDialog
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+import com.bloo.uicommon.DsNote
+
+
+
+import com.bloo.uicommon.SheetLoad
+import com.bloo.uicommon.SheetLoading
+import com.bloo.uicommon.SheetNote
+import com.bloo.uicommon.SheetList
+import com.bloo.uicommon.SheetRow
+
+
+
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.tonePanel
+
+
+import com.bloo.uicommon.BodySmallText
+
 import com.bloo.bluelink.data.brand
 import android.content.Context
 import androidx.lifecycle.repeatOnLifecycle
@@ -58,15 +85,15 @@ private class ActiveChargeStore(context: Context) {
     }
 
     fun save(vin: String, c: ActiveCharge) {
-        prefs.edit()
-            .putString("pay:$vin", c.paymentId)
-            .putString("poi:$vin", c.poiId)
-            .putString("name:$vin", c.stationName)
-            .apply()
+        prefs.edit {
+            putString("pay:$vin", c.paymentId)
+            putString("poi:$vin", c.poiId)
+            putString("name:$vin", c.stationName)
+        }
     }
 
     fun clear(vin: String) {
-        prefs.edit().remove("pay:$vin").remove("poi:$vin").remove("name:$vin").apply()
+        prefs.edit { remove("pay:$vin"); remove("poi:$vin"); remove("name:$vin") }
     }
 }
 
@@ -84,10 +111,10 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
             .onFailure { error = it.message ?: "Bluelink wouldn't give the chargers near this car." }
     }
     FullScreenDialog(title = "Chargers nearby", onDismiss = onDismiss) {
-        SheetNote("Public chargers within $NEARBY_RADIUS_KM km of the car, nearest first. Tap one to start a paid charge.")
+        DsNote("Public chargers within $NEARBY_RADIUS_KM km of the car, nearest first. Tap one to start a paid charge.")
         // The map is Google Maps, centred on the car, searching for EV charging: the same hand-off the trip planner uses.
-        MorphTextButton(
-            text = "Show on map",
+        DsButton(
+            label = "Show on map",
             onClick = { openUrl(context, "https://www.google.com/maps/search/EV+charging+stations/@${at.latitude},${at.longitude},13z") },
             modifier = Modifier.fillMaxWidth(),
             icon = AppIcons.ArrowForward,
@@ -155,26 +182,26 @@ private fun ConfirmChargeDialog(
         icon = AppIcons.Bolt,
         title = "Start a paid charge?",
         text = {
-            RevealText(station.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            DsText(station.name, role = DsTextRole.CardTitle, weight = FontWeight.Bold)
             val o = offer
             val failure = error
             when {
-                failure != null -> SheetNote(failure, isError = true)
+                failure != null -> DsNote(failure, isError = true)
                 o == null -> SheetLoading()
                 else -> {
-                    o.productName?.let { BodySmallText(it) }
-                    o.priceLines.forEach { RevealText(it) }
-                    o.cardLabel?.let { BodySmallText("Charged to $it") }
-                    BodySmallText("This spends money on your Bluelink account. Nothing starts until you tap Start.")
+                    o.productName?.let { DsCaption(it) }
+                    o.priceLines.forEach { DsText(it) }
+                    o.cardLabel?.let { DsCaption("Charged to $it") }
+                    DsCaption("This spends money on your Bluelink account. Nothing starts until you tap Start.")
                 }
             }
         },
         buttons = {
             val ready = offer
-            MorphTextButton(
-                text = if (starting) "Starting…" else "Start",
+            DsButton(
+                label = if (starting) "Starting…" else "Start",
                 onClick = {
-                    val o = ready ?: return@MorphTextButton
+                    val o = ready ?: return@DsButton
                     starting = true
                     scope.launch {
                         suspendRunCatching { vm.canadaRepo(v.brand).startCharge(v, o.paymentId, station.id, o.cardId) }
@@ -188,9 +215,9 @@ private fun ConfirmChargeDialog(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = ready != null && error == null && !starting,
                 pending = starting,
-                emphasis = ButtonEmphasis.Confirm,
+                tone = DsButtonTone.Confirm,
             )
-            MorphTextButton("Cancel", onDismiss, modifier = Modifier.fillMaxWidth(), enabled = !starting)
+            DsButton("Cancel", onDismiss, modifier = Modifier.fillMaxWidth(), enabled = !starting)
         },
     )
 }
@@ -227,8 +254,8 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
             s?.let { st -> st.cost?.let { formatMoney(it, st.currency) } },
         ).joinToString(" · ")
         TitleSubtitle("Charging at ${charge.stationName}", listOfNotNull(line.ifBlank { "Waiting for the first reading…" }, note).joinToString("\n"))
-        MorphTextButton(
-            text = if (stopping) "Stopping…" else "Stop charge",
+        DsButton(
+            label = if (stopping) "Stopping…" else "Stop charge",
             onClick = {
                 stopping = true
                 scope.launch {
@@ -241,7 +268,7 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
             modifier = Modifier.fillMaxWidth(),
             enabled = !stopping,
             pending = stopping,
-            emphasis = ButtonEmphasis.Deny,
+            tone = DsButtonTone.Deny,
         )
     }
 }

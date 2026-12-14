@@ -1,5 +1,9 @@
 package com.bloo.bluelink.data
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.GlassStops
+
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.datastore.preferences.core.Preferences
@@ -13,7 +17,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
-import com.bloo.bluelink.ui.GlassStops
 import kotlinx.serialization.builtins.serializer
 
 /**
@@ -65,7 +68,7 @@ class SettingsStore(internal val context: Context) {
     @Immutable
     data class Appearance(
         val themeMode: ThemeMode = ThemeMode.SYSTEM,
-        val fontChoice: FontChoice = FontChoice.SYSTEM,
+        val fontChoice: FontChoice = FontChoice.ATKINSON,
         val dynamicColor: Boolean = true,
         /**
          * Which built-in palette to use when dynamic colour is off and no custom palette is active.
@@ -174,7 +177,7 @@ class SettingsStore(internal val context: Context) {
                 else -> enumOrNull<ThemeMode>(raw) ?: ThemeMode.SYSTEM
             },
             fontChoice = enumOrNull<FontChoice>(prefs[Keys.FONT])
-                ?: FontChoice.SYSTEM,
+                ?: FontChoice.ATKINSON,
             dynamicColor = prefs.flag(Keys.DYNAMIC, true),
             colorPalette = enumOrNull<ColorPalette>(prefs[Keys.PALETTE])
                 ?: ColorPalette.BLUE,

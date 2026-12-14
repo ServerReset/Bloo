@@ -1,5 +1,18 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DialogButton
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+
+
+import com.bloo.uicommon.StandardShape
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.BodyMediumText
+
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +140,7 @@ internal fun isCutoutPhoto(url: String): Boolean =
 @Composable
 internal fun CarPictureButton(v: Vehicle, current: String?, vm: AppViewModel) {
     var open by remember { mutableStateOf(false) }
-    MorphTextButton("Pick a Bloo car picture", onClick = { open = true })
+    DsButton("Pick a Bloo car picture", onClick = { open = true })
     if (open) CarPictureDialog(v, current, onPick = { vm.setVehicleImage(v.vin, it); open = false }, onDismiss = { open = false })
 }
 
@@ -161,10 +174,10 @@ private fun CarPictureGrid(
     onPick: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        BodySmallText("Choose your model, then your paint colour.")
+        DsCaption("Choose your model, then your paint colour.")
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             groups.forEach { g ->
-                MorphTextButton(g, onClick = { onGroup(g) }, emphasis = if (g == group) ButtonEmphasis.Confirm else ButtonEmphasis.Tonal)
+                DsButton(g, onClick = { onGroup(g) }, tone = if (g == group) DsButtonTone.Confirm else DsButtonTone.Tonal)
             }
         }
         val shown = remember(pictures, group) { pictures.filter { it.group == group } }
@@ -180,7 +193,7 @@ private fun CarPictureGrid(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     AsyncImage(model = p.url, contentDescription = "${p.group} in ${p.colour}", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(70.dp))
-                    BodySmallText(p.colour + if (p.url == current) " ✓" else "")
+                    DsCaption(p.colour + if (p.url == current) " ✓" else "")
                 }
             }
         }

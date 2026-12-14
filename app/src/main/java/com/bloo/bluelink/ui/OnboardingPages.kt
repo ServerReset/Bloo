@@ -1,5 +1,38 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsSubtle
+
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.Screen
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+import com.bloo.uicommon.GlassSurface
+
+
+
+
+
+import com.bloo.uicommon.innerGlassPanel
+
+import com.bloo.uicommon.StandardShape
+
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.MutedText
+
+import com.bloo.uicommon.ToggleRow
+
+import com.bloo.uicommon.ExpandChevronIcon
+import com.bloo.uicommon.rememberChevronSpin
+
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Map
 import android.content.Context
@@ -244,7 +277,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
         )
     }
     // This card is in the deck's button section, where the pager can't be swiped.
-    MutedText("New here? Tap Next to set up fresh.")
+    DsSubtle("New here? Tap Next to set up fresh.")
 }
 
 /**
@@ -256,7 +289,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
 internal fun OnboardingLookPage(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     ThemeModeSegmentedRow(appearance) { vm.setThemeMode(it) }
     UnitSystemRow(appearance, vm)
-    MutedText("Both live in Settings as well.")
+    DsSubtle("Both live in Settings as well.")
 }
 
 /**
@@ -268,11 +301,11 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
     // No intro line: the card's own summary already says it.
     // innerGlassPanel(GapSection): the app's one inner-glass panel for groups in a card, so insets match the setup cards.
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        ToggleRow("Live charging updates", notif.charging, description = "Progress and a Stop button while a car charges.") { vm.setNotifyCharging(it) }
-        ToggleRow("Charge complete", notif.chargeComplete) { vm.setNotifyChargeComplete(it) }
-        ToggleRow("Left unlocked", notif.unlocked) { vm.persist { setNotifyUnlocked(it) } }
-        ToggleRow("Door left open", notif.doorOpen) { vm.persist { setNotifyDoor(it) } }
-        ToggleRow("Service due", notif.service) { vm.persist { setNotifyService(it) } }
+        DsToggle("Live charging updates", notif.charging, description = "Progress and a Stop button while a car charges.") { vm.setNotifyCharging(it) }
+        DsToggle("Charge complete", notif.chargeComplete) { vm.setNotifyChargeComplete(it) }
+        DsToggle("Left unlocked", notif.unlocked) { vm.persist { setNotifyUnlocked(it) } }
+        DsToggle("Door left open", notif.doorOpen) { vm.persist { setNotifyDoor(it) } }
+        DsToggle("Service due", notif.service) { vm.persist { setNotifyService(it) } }
     }
 }
 
@@ -283,9 +316,9 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
 @Composable
 internal fun OnboardingWatchPage() {
     var show by remember { mutableStateOf(false) }
-    BodySmallText("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
-    MorphTextButton("Set up my watch", onClick = { show = true }, icon = Icons.Filled.Watch, emphasis = ButtonEmphasis.Confirm)
-    MutedText("No watch? Swipe on. Set one up later in Settings.")
+    DsCaption("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
+    DsButton("Set up your watch", onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
+    DsSubtle("No watch? Swipe on. Set one up later in Settings.")
     if (show) SetupWatchDialog(phoneName = "this phone", onDismiss = { show = false })
 }
 
@@ -319,9 +352,9 @@ internal fun OnboardingPebbleDemo() {
                 trailing = { ExpandChevronIcon(open, rememberChevronSpin(open, "onboardingPreviewChevron"), tint = scheme.onSurfaceVariant) },
             )
             AnimatedVisibility(visible = open) {
-                RevealText(
+                DsText(
                     "Tap a pebble for details. Hold to reorder.",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = scheme.onSurfaceVariant,
                 )
             }

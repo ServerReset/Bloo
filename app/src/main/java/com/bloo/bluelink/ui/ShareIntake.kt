@@ -1,5 +1,18 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.net.toUri
+import com.bloo.uicommon.ConfirmCancelButtons
+import com.bloo.uicommon.DialogButton
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.ListButton
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.BodySmallText
+
+import com.bloo.uicommon.BodyMediumText
+
 import com.bloo.bluelink.data.readUriText
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -127,7 +140,7 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
                     "Import",
                     onConfirm = {
                         vm.endSharedSettings()
-                        vm.importSettings(context, Uri.parse(settings))
+                        vm.importSettings(context, settings.toUri())
                     },
                     onCancel = { vm.endSharedSettings() },
                     confirmEmphasis = ButtonEmphasis.Tonal,
@@ -148,7 +161,7 @@ private fun SharedCarChooser(vehicles: List<Vehicle>, onPick: (Vehicle) -> Unit,
         icon = AppIcons.DirectionsCar,
         title = "Use this photo for",
         text = {
-            SecondaryText("Pick the car for this photo.")
+            DsCaption("Pick the car for this photo.")
             vehicles.forEach { v ->
                 ListButton(
                     title = v.name.ifBlank { v.model },

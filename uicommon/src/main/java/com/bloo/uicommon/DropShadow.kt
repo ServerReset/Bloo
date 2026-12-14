@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
  */
 fun Modifier.dropShadow(
     shape: Shape,
-    color: Color = Color.Black.copy(alpha = BlooShadow.Dark.alpha),
-    blurRadius: Dp = BlooShadow.Dark.blur,
-    offsetY: Dp = BlooShadow.Dark.dropY,
+    color: Color = Color.Black.copy(alpha = BlooGlass.Shadow.Dark.alpha),
+    blurRadius: Dp = BlooGlass.Shadow.Dark.blur,
+    offsetY: Dp = BlooGlass.Shadow.Dark.dropY,
     offsetX: Dp = 0.dp,
 ): Modifier = this.drawWithCache {
     // Built only when a draw needs it: a rounded card's shadow comes from a tile and never touches the paint, and this block reruns on
@@ -67,7 +67,7 @@ fun Modifier.dropShadow(
             canvas.translate(offXPx, offYPx)
             val native = canvas.nativeCanvas
             when {
-                tile != null && rr != null -> ShadowTiles.draw(native, tile, rr.left, rr.top, rr.right, rr.bottom)
+                tile != null -> ShadowTiles.draw(native, tile, rr.left, rr.top, rr.right, rr.bottom)
                 rr != null -> native.drawRoundRect(
                     rr.left, rr.top, rr.right, rr.bottom,
                     rr.topLeftCornerRadius.x, rr.topLeftCornerRadius.y, paint,

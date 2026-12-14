@@ -1,5 +1,30 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.batteryOf
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.PebbleSection
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.PebbleStatusGate
+
+
+
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.Notice
+
+
+import com.bloo.uicommon.RevealMutedText
+
+import com.bloo.uicommon.StatusRow
+import com.bloo.uicommon.StackedRow
+
+import com.bloo.uicommon.LocalForceExpanded
+
+import com.bloo.bluelink.design.DsPebble
 import com.bloo.uicommon.ActionButtons
 
 import com.bloo.uicommon.UiAction
@@ -93,7 +118,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     // A null summary is omitted, so the header shows no lock word until known rather than asserting a state.
     val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
-    Pebble(v, "info", "Car info", AppIcons.Info, state, vm, modifier, summary = infoSummary) {
+    DsPebble(v, "info", "Car info", AppIcons.Info, state, onToggle = { vm.togglePebble(v, "info") }, modifier, summary = infoSummary) {
         PebbleStatusGate(status, refreshing) { status ->
             val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
@@ -177,7 +202,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                     StatusRow("Next service due", "${formatDistance(it, metric)}$note")
                 }
                 if (lastSvc == null || interval == null) {
-                    RevealMutedText("Set service mileage in Settings.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DsText("Set service mileage in Settings.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -207,6 +232,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     val locationsNow by vm.locations.collectAsStateWithLifecycle()
     val at = locationsNow[v.vin]
     val headUnitsNow by vm.headUnitChoices.collectAsStateWithLifecycle()
+    val surroundNow by vm.surroundUi.collectAsStateWithLifecycle()
     val isGen5W = state.isGen5WEffective(v, headUnitsNow)
     // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
     val appAndAccount = buildList {
@@ -227,14 +253,14 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
             add(UiAction("Precondition battery", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, true) })
             add(UiAction("Stop preconditioning", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, false) })
         }
-        if (state.surroundOn(v, caps.surroundView)) {
+        if (surroundOnFor(v, caps.surroundView, headUnitsNow, surroundNow)) {
             add(UiAction("Surround view", AppIcons.Bolt) { showSurround = true })
-        } else if (caps.surroundView && state.surroundRefused[v.vin] == true) {
+        } else if (caps.surroundView && surroundNow.refused[v.vin] == true) {
             // Bluelink refused this account's photo request: greyed with the reason, not hidden.
             add(UiAction("Surround view", AppIcons.Bolt, enabled = false, unavailableReason = "Bluelink refused this car's photos on this account") {})
         }
         // The 3D surroundings are built from the newest surround-view set, so they are offered where that set can be had.
-        if (state.surroundOn(v, caps.surround3D)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
+        if (surroundOnFor(v, caps.surround3D, headUnitsNow, surroundNow)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
     }
     val service = listOf(
         UiAction("Schedule service", Icons.Filled.Build) { openUrl(context, links.serviceScheduleUrl) },
@@ -261,9 +287,9 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        ActionButtons(appAndAccount, title = "App & account")
-        ActionButtons(service, title = "Service")
-        ActionButtons(digitalKey, title = "Digital Car Key")
+        DsActionList(appAndAccount, title = "App & account")
+        DsActionList(service, title = "Service")
+        DsActionList(digitalKey, title = "Digital Car Key")
     }
     if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
     if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }

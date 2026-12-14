@@ -1,5 +1,17 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+import com.bloo.uicommon.GlassSurface
+
+import com.bloo.uicommon.RollingNumber
+
+
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -82,13 +94,13 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
         )
         loadFailed -> Triple(
             Icons.Filled.WifiOff,
-            "Couldn't load your vehicles",
+            "Couldn't load your cars",
             "${garageLoadError}\n\nPull down to try again.",
         )
         else -> Triple(
             AppIcons.DirectionsCar,
-            "No vehicles found",
-            "No vehicles found on this account.\n\nRegister your car in the BlueLink / UVO app, then pull to reload.",
+            "No cars found",
+            "No cars found on this account.\n\nRegister your car in the BlueLink / UVO app, then pull to reload.",
         )
     }
 
@@ -147,19 +159,19 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                             style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
                             fontWeight = FontWeight.SemiBold,
                         )
-                        RevealText(
+                        DsText(
                             body,
-                            style = SecondaryTextStyle(),
+                            role = DsTextRole.Secondary,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                     }
                     // The body says "pull down to try again"; this makes the retry a visible control too.
                     if (loadFailed) {
-                        MorphTextButton(
-                            text = "Try again",
+                        DsButton(
+                            "Try again",
                             onClick = { vm.loadGarage() },
-                            emphasis = ButtonEmphasis.Confirm,
+                            tone = DsButtonTone.Confirm,
                         )
                     }
                 }

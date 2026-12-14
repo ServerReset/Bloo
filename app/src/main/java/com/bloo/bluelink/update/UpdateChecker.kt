@@ -1,5 +1,7 @@
 package com.bloo.bluelink.update
 
+import com.bloo.bluelink.data.UpdateInfo
+
 import android.content.Context
 import com.bloo.bluelink.BuildConfig
 import com.bloo.bluelink.data.UPDATE_SNOOZE_MS
@@ -7,9 +9,6 @@ import com.bloo.bluelink.data.UpdateApi
 import com.bloo.bluelink.data.UpdateGate
 import com.bloo.bluelink.data.UpdateStore
 import com.bloo.bluelink.data.WorkflowRun
-
-/** A newer CI build than what's installed. */
-data class UpdateInfo(val run: WorkflowRun)
 
 /** Result of an update check attempt. */
 sealed class UpdateCheckResult {

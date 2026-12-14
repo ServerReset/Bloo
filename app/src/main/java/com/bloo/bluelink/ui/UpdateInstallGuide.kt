@@ -1,5 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+
+import com.bloo.uicommon.RevealMutedText
+
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction
 import androidx.compose.foundation.layout.Arrangement
@@ -33,14 +42,14 @@ internal fun UpdateInstallGuideDialog(onDismiss: () -> Unit, onContinue: () -> U
         icon = Icons.Filled.SystemUpdate,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                RevealText("Android opens its installer.", style = SecondaryTextStyle())
-                RevealMutedText("1. Tap \"Install\" on the system sheet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RevealMutedText("2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RevealMutedText("3. Confirm with your PIN, password or biometrics.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText("Android opens its installer.", role = DsTextRole.Secondary)
+                DsText("1. Tap \"Install\" on the system sheet.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText("2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText("3. Confirm with your PIN, password or biometrics.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         buttons = {
-            ActionButtons(
+            DsActionList(actions = 
                 listOf(
                     UiAction("Cancel", onClick = onDismiss),
                     UiAction("Continue", AppIcons.Check, ButtonEmphasis.Confirm, onClick = onContinue),

@@ -1,5 +1,23 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.GlassSurface
+
+import com.bloo.uicommon.PebbleShell
+
+
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.RevealMutedText
+
+import com.bloo.uicommon.PopVisible
+
 import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction
 import androidx.compose.foundation.background
@@ -141,7 +159,7 @@ internal fun OnboardingStepCard(spec: OnboardingCardSpec, content: @Composable (
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentGap = GapGroup,
     ) {
-        RevealMutedText(spec.summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DsText(spec.summary, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
     }
 }
@@ -182,11 +200,11 @@ internal fun OnboardingBottomBar(
                     )
                 }
             }
-            ActionButtons(buildList {
+            DsActionList(actions = buildList {
                 onBack?.let { back -> add(UiAction("Back", onClick = back)) }
                 add(UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext))
             })
-            hint?.let { BodySmallText(it) }
+            hint?.let { DsCaption(it) }
         }
     }
 }

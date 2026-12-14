@@ -61,6 +61,9 @@ android {
         // Releases, so this - not versionCode - is what "is there a newer build"
         // actually compares.
         buildConfigField("int", "BUILD_RUN_NUMBER", System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        // True only for the benchmark build type: a release-like build that still carries the
+        // debug fixtures, so the sample garage can be shown without a real account.
+        buildConfigField("boolean", "BENCHMARK", "false")
         // The major this build was cut for, 0 for an ordinary push. It rides in versionName for Play
         // to show, and it is ALSO the app's only signal for which testing track it came from: a major
         // build is published to CLOSED testing, an ordinary one to INTERNAL. See UpdateRuntime.playUrl.
@@ -128,6 +131,17 @@ android {
             // the real key, which a debug install cannot overwrite) and keeps its own settings and sign-in.
             applicationIdSuffix = ".debug"
         }
+        // A release-like build for honest performance numbers: R8 on, not debuggable, signed
+        // with the dev key and installed beside the others (".bench"), so the Pixel can be
+        // profiled without the debug build's source-information overhead.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".bench"
+            isDebuggable = false
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "BENCHMARK", "true")
+        }
         release {
             // Shrinking on, renaming off (-dontobfuscate lives in proguard-rules.pro,
             // with the reasoning). This file's proguardFiles have been declared since
@@ -159,6 +173,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets {
+        // The fixture receivers are debug-only sources, but the benchmark build needs them: it
+        // is not debuggable, so adb has no run-as and no real account is signed in there.
+        getByName("benchmark").java.directories.add("src/debug/java")
     }
     buildFeatures {
         compose = true
@@ -211,6 +230,9 @@ androidComponents {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Warnings are errors: the tree compiles with none, so a new one fails the
+        // build here instead of accumulating.
+        allWarningsAsErrors.set(true)
         // The four opt-ins every UI file used to restate in its own
         // @file:OptIn(...) header -- roughly ninety copies of the same block.
         // Opting in at the module level moves the declaration to one place; a
@@ -248,6 +270,9 @@ kotlin {
 // the package (the only vars in it are locals inside functions). Keep it that
 // way -- a var added there makes this a lie, and the symptom is a STALE ui,
 // not a slow one.
+//
+// Measured with the Compose compiler's metrics report: 836 of 1218
+// composables are skippable with this list, 819 without it.
 composeCompiler {
     stabilityConfigurationFiles.add(
         rootProject.layout.projectDirectory.file("compose-stability.conf"),

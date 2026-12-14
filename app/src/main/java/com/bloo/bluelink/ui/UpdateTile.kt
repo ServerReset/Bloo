@@ -1,5 +1,16 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.UpdateInfo
+
+import com.bloo.uicommon.UpdateBadgedCard
+import com.bloo.uicommon.PebbleShell
+
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.pebbleOpenSizeSpec
+import com.bloo.uicommon.expandExitSized
+
 /**
  * The update pebble, pinned below the hero whenever an update is waiting on either track. Its header carries the one primary action; the
  * body is the shared [UpdatePanel], the same one the Settings card shows.
@@ -22,7 +33,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.update.PlayUpdates
-import com.bloo.bluelink.update.UpdateInfo
 import com.bloo.uicommon.AppIcons
 import dev.chrisbanes.haze.HazeState
 import com.bloo.bluelink.data.buildLabel

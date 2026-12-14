@@ -1,5 +1,14 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.RollingNumber
+
+import com.bloo.uicommon.hapticClickable
+
+
+
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,9 +65,9 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             // Theme typography so it scales with the user's font-size setting.
-            RevealText(
-                text = info.label, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold,
+            DsText(
+                text = info.label, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                weight = FontWeight.SemiBold,
             )
             RollingNumber(
                 info.value,
@@ -147,9 +156,9 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
                 Spacer(Modifier.height(GapRow))
                 Row(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.Top) {
                     com.bloo.uicommon.BlooIcon(Icons.Filled.Security, modifier = Modifier.padding(top = 2.dp), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.error)
-                    RevealText(
+                    DsText(
                         text = "Share only when support asks.",
-                        style = SecondaryTextStyle(),
+                        role = DsTextRole.Secondary,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }

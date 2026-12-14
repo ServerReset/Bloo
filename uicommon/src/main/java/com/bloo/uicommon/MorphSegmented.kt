@@ -82,14 +82,14 @@ fun MorphSegmented(
     selectedKey: String,
     onSelect: (String) -> Unit,
     containerColor: Color,
-    indicatorColor: Color = MaterialTheme.colorScheme.primary,
-    /** The highlight's and each segment's corner shape (a full pill by default, so every picker highlights as a pill). */
-    segmentShape: RoundedCornerShape = RoundedCornerShape(percent = 50),
-    selectedTextColor: Color = MaterialTheme.colorScheme.onPrimary,
-    unselectedTextColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     textStyle: TextStyle,
     onTick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The highlight's and each segment's corner shape (a full pill by default, so every picker highlights as a pill). */
+    segmentShape: RoundedCornerShape = RoundedCornerShape(percent = 50),
+    indicatorColor: Color = MaterialTheme.colorScheme.primary,
+    selectedTextColor: Color = MaterialTheme.colorScheme.onPrimary,
+    unselectedTextColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     trackHeight: Dp = if (options.any { it.icon != null }) 48.dp else 44.dp,
     /** Hairline rim colour, or null for a borderless track. */
     borderColor: Color? = null,

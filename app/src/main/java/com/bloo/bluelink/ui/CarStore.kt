@@ -1,5 +1,13 @@
 package com.bloo.bluelink.ui
 
+import androidx.core.net.toUri
+import com.bloo.uicommon.FullScreenDialog
+import com.bloo.uicommon.DsNote
+
+
+import com.bloo.uicommon.SheetLoading
+import com.bloo.uicommon.SheetNote
+
 import com.bloo.bluelink.data.brand
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -46,11 +54,11 @@ internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit)
             .onFailure { error = it.message ?: "Bluelink wouldn't open the store for this car." }
     }
     FullScreenDialog(title = "Car store", onDismiss = onDismiss, edgeToEdge = true) {
-        SheetNote("Features on demand from Hyundai. What you can buy is up to Hyundai.", modifier = Modifier.padding(horizontal = GapSection))
+        DsNote("Features on demand from Hyundai. What you can buy is up to Hyundai.", modifier = Modifier.padding(horizontal = GapSection))
         val token = access
         val failure = error
         when {
-            failure != null -> SheetNote(failure, isError = true, modifier = Modifier.padding(horizontal = GapSection))
+            failure != null -> DsNote(failure, isError = true, modifier = Modifier.padding(horizontal = GapSection))
             token == null -> SheetLoading()
             else -> CarStoreWeb(
                 url = token.rerouteUrl ?: v.brand.links.storeUrl,
@@ -105,7 +113,7 @@ private fun CarStoreWeb(url: String, access: StoreAccess, modifier: Modifier) {
 
 /** The cookie the official app sets: t=<token>;Max-Age=<expiresIn>;Domain=<host>; Path=/ on scheme://host. */
 private fun setStoreCookie(cookies: CookieManager, url: String, access: StoreAccess) {
-    val u = runCatching { Uri.parse(url) }.getOrNull() ?: return
+    val u = runCatching { url.toUri() }.getOrNull() ?: return
     val host = u.host ?: return
     val age = access.expiresIn?.let { ";Max-Age=$it" }.orEmpty()
     cookies.setCookie("${u.scheme ?: "https"}://$host", "$STORE_COOKIE=${access.token}$age;Domain=$host; Path=/")

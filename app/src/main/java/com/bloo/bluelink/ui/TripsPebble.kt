@@ -1,5 +1,19 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.outlinedPanel
+
+
+import com.bloo.uicommon.rememberPopClock
+import com.bloo.uicommon.popIn
+
+import com.bloo.uicommon.LocalForceExpanded
+
+import com.bloo.bluelink.design.DsPebble
 /** Trips/drive-history pebbles: TripsPebble and TripRow. */
 
 import androidx.compose.ui.graphics.TransformOrigin
@@ -64,10 +78,10 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
         trips.isEmpty() -> "No recent trips"
         else -> "${trips.size} recent"
     }
-    Pebble(v, "trips", "Trips", Icons.Filled.Route, state, vm, modifier, summary = summary) {
+    DsPebble(v, "trips", "Trips", Icons.Filled.Route, state, onToggle = { vm.togglePebble(v, "trips") }, modifier, summary = summary) {
         when {
-            trips == null -> SecondaryText(if (loading) "Fetching trip history…" else "No trip data yet.")
-            trips.isEmpty() -> SecondaryText("No recent trips reported by this car.")
+            trips == null -> DsText(if (loading) "Fetching trip history…" else "No trip data yet.", role = DsTextRole.Caption)
+            trips.isEmpty() -> DsText("No recent trips reported by this car.", role = DsTextRole.Caption)
             else -> {
                 val tMetric = LocalAppearance.current.metricDistance
                 // In a forced-open/glance context (LocalForceExpanded) only the 3 most recent trips
@@ -115,18 +129,16 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RevealText(
+            DsText(
                 tripDate(trip.startdate),
                 modifier = Modifier.popIn(clock, 1, slots, pivot = textPivot),
-                style = PrimaryTextStyle(), fontWeight = FontWeight.Bold, color = primaryColor,
+                role = DsTextRole.Title, color = primaryColor,
             )
             trip.distance?.let {
-                RevealText(
+                DsText(
                     formatTripDistance(it, metric),
                     modifier = Modifier.popIn(clock, 2, slots, pivot = textPivot),
-                    style = PrimaryTextStyle(),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    role = DsTextRole.Title, color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -148,8 +160,8 @@ private const val TripStaggerMs = 90
 private fun TripStat(label: String, value: String, captionColor: Color, clock: State<Float>, slot: Int, slots: Int) {
     val pivot = TransformOrigin(0f, 0.5f)
     Column {
-        RevealText(label, modifier = Modifier.popIn(clock, slot, slots, pivot = pivot), style = SecondaryTextStyle(), color = captionColor, maxLines = 1)
-        RevealText(value, modifier = Modifier.popIn(clock, slot + 1, slots, pivot = pivot), style = SecondaryTextStyle(), fontWeight = FontWeight.SemiBold, maxLines = 1)
+        DsText(label, modifier = Modifier.popIn(clock, slot, slots, pivot = pivot), role = DsTextRole.Secondary, color = captionColor, maxLines = 1)
+        DsText(value, modifier = Modifier.popIn(clock, slot + 1, slots, pivot = pivot), role = DsTextRole.Secondary, weight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

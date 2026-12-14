@@ -1,5 +1,28 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsResultCardColumn
+
+import com.bloo.uicommon.DsResultCard
+
+import com.bloo.uicommon.SearchGlassPill
+import com.bloo.uicommon.DsSubtle
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+
+
+
+import com.bloo.uicommon.MutedText
+import com.bloo.uicommon.TitleSmallText
+
+import com.bloo.uicommon.EnterOnce
+import com.bloo.uicommon.ExpandVisibility
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,8 +78,8 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
     val reply = aiNow.reply
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
-            ResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
-                if (reply != null) RevealText(reply, style = SecondaryTextStyle()) else MutedText("Thinking…")
+            DsResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
+                if (reply != null) DsText(reply, role = DsTextRole.Secondary) else DsSubtle("Thinking…")
             }
         }
     }
@@ -78,17 +101,17 @@ internal fun AiCommandProposal(
     val p = proposal
     if (p != null) {
         val car = state.vehicles.firstOrNull { it.vin == p.second }
-        ResultCard(hazeState) {
-            ResultCardColumn(AppIcons.Bolt, "Did you mean?") {
-                RevealText(
+        DsResultCard(hazeState) {
+            DsResultCardColumn(AppIcons.Bolt, "Did you mean?") {
+                DsText(
                     ran ?: "${aiCommandLabel(p.first)} ${car?.name ?: "your car"}",
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                 )
                 if (ran == null && car != null) {
                     val scope = rememberCoroutineScope()
                     // MorphTextButton, not a bare Button, so it morphs and fires the click haptic like every other button.
-                    MorphTextButton(
-                        text = if (running) "Working…" else "Run it",
+                    DsButton(
+                        label = if (running) "Working…" else "Run it",
                         onClick = {
                             running = true
                             scope.launch {
@@ -101,7 +124,7 @@ internal fun AiCommandProposal(
                             }
                         },
                         enabled = !running,
-                        emphasis = ButtonEmphasis.Confirm,
+                        tone = DsButtonTone.Confirm,
                     )
                 }
             }
@@ -141,22 +164,22 @@ internal fun AiSettingProposal(
     val locationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) { action.write(vm, p.value); applied = true } else vm.reportError("Location permission denied. Type a place instead")
+        if (granted) { action.write(vm, p.value); applied = true } else vm.reportError("Location permission denied. Type a place instead.")
     }
-    ResultCard(hazeState) {
-        ResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
-            RevealText(
+    DsResultCard(hazeState) {
+        DsResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
+            DsText(
                 when {
                     action.isAction -> action.title
                     action.text -> "Set ${action.title} to \"${p.value}\""
                     action.options.isEmpty() && action.min == null -> "Turn ${action.title} $target"
                     else -> "Set ${action.title} to $target"
                 } + if (already && !action.isAction) " (already set)" else "",
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
             )
             if (!already) {
-                MorphTextButton(
-                    text = if (applied) "Done" else if (action.isAction) "Run" else "Apply",
+                DsButton(
+                    label = if (applied) "Done" else if (action.isAction) "Run" else "Apply",
                     onClick = {
                         if (action.needsLocationPermission) {
                             locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -166,7 +189,7 @@ internal fun AiSettingProposal(
                         }
                     },
                     enabled = !applied,
-                    emphasis = ButtonEmphasis.Confirm,
+                    tone = DsButtonTone.Confirm,
                 )
             }
         }
@@ -224,9 +247,9 @@ internal fun CommandActionResult(
             }
         }
     }
-    ResultCard(hazeState) {
-        ResultCardColumn(AppIcons.Bolt, "Action") {
-            RevealText(
+    DsResultCard(hazeState) {
+        DsResultCardColumn(AppIcons.Bolt, "Action") {
+            DsText(
                 when {
                     targetVehicle == null -> {
                         val example = state.vehicles.firstOrNull()?.name ?: "car"
@@ -236,29 +259,11 @@ internal fun CommandActionResult(
                     actionResult != null -> actionResult ?: "${command.label} ${targetVehicle.name}"
                     else -> "${command.label} ${targetVehicle.name}"
                 },
-                style = SecondaryTextStyle(),
+                role = DsTextRole.Secondary,
             )
         }
     }
 }
 
 /** One answer card under the search results: a glass pill like every result, eased in when it arrives. */
-@Composable
-private fun ResultCard(hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
-    EnterOnce {
-        SearchGlassPill(hazeState) { content() }
-    }
-}
 
-/** The inside of a result card: a glyph and [title] on top, then [content], all on the app's card padding and row gap. */
-@Composable
-private fun ResultCardColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ButtonIcon(icon)
-            Spacer(Modifier.width(GapRow))
-            TitleSmallText(title)
-        }
-        content()
-    }
-}

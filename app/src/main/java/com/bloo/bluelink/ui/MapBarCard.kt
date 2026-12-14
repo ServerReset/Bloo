@@ -1,5 +1,17 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.GlassSurface
+
+import com.bloo.uicommon.RollingNumber
+
+import com.bloo.uicommon.BodySmallText
+
+import com.bloo.uicommon.mutedContentColor
+
 import com.bloo.uicommon.RevealText
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.layout
@@ -212,8 +224,8 @@ internal fun MapBarCard(
                 ) {
                     item.details.forEach { (label, value) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SecondaryText(label, modifier = Modifier.weight(1f))
-                            com.bloo.uicommon.LabelText(value, maxLines = 1)
+                            DsCaption(label, modifier = Modifier.weight(1f))
+                            com.bloo.uicommon.DsLabel(value, maxLines = 1)
                         }
                     }
                 }

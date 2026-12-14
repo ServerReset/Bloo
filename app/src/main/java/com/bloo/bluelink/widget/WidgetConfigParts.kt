@@ -1,5 +1,15 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+import com.bloo.uicommon.SettingsGroup
+
+
+
+import com.bloo.uicommon.SettingsCaption
+
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.ui.rememberPhotoModel
 import android.app.Activity
@@ -46,8 +56,6 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import coil.compose.AsyncImage
-import com.bloo.bluelink.ui.SettingsCaption
-import com.bloo.bluelink.ui.SettingsGroup
 import com.bloo.uicommon.RevealText
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.bigValue
@@ -84,8 +92,8 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
             }
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            RevealText(car.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            RevealText(car.bigValue(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
+            DsText(car.name, role = DsTextRole.WidgetTitle, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            DsText(car.bigValue(), role = DsTextRole.WidgetCaption, color = scheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
@@ -112,8 +120,8 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
         }
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                RevealText(car?.name ?: "Your car", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                RevealText(car?.bigValue() ?: "82%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                DsText(car?.name ?: "Your car", role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                DsText(car?.bigValue() ?: "82%", role = DsTextRole.WidgetValue, weight = FontWeight.Bold, maxLines = 1)
             }
             choice.stripControls.take(count).forEach { c ->
                 Spacer(Modifier.width(8.dp))

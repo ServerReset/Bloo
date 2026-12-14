@@ -145,6 +145,9 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Warnings are errors: the tree compiles with none, so a new one fails the
+        // build here instead of accumulating.
+        allWarningsAsErrors.set(true)
     }
 }
 
@@ -187,7 +190,6 @@ dependencies {
     // scrolling every watch UI leans on for its swipe-between-cars gesture.
     implementation("androidx.wear.compose:compose-material3:1.5.0")
     implementation("androidx.wear.compose:compose-foundation:1.5.0")
-    implementation("androidx.wear.compose:compose-navigation:1.5.0")
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
     // The Tile: a glance at the car from the watch's carousel (see BlooTileService).
     implementation("androidx.wear.tiles:tiles:1.4.1")

@@ -1,5 +1,15 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+
+
+
+
+import com.bloo.uicommon.BodyMediumText
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Watch
@@ -36,7 +46,7 @@ internal fun WatchSignInDialog() {
                 WatchSignIn.State.WaitingForWatch -> BodyMediumText("Waiting for the watch. Keep Bloo open on it.")
                 is WatchSignIn.State.Confirm -> {
                     BodyMediumText("Does the watch show this code?")
-                    RevealText(current.code, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+                    DsText(current.code, role = DsTextRole.Display, weight = FontWeight.SemiBold)
                     BodyMediumText("Accounts are encrypted for that watch only. It then works without this phone.")
                 }
                 WatchSignIn.State.Sending -> BodyMediumText("Sending securely…")
@@ -49,11 +59,11 @@ internal fun WatchSignInDialog() {
             if (current is WatchSignIn.State.Confirm) {
                 MorphActionButton("They match", Icons.Filled.Watch, { WatchSignIn.confirm(context) }, Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Confirm)
             }
-            MorphTextButton(
+            DsButton(
                 if (current == WatchSignIn.State.Done) "Done" else "Cancel",
                 onClick = { WatchSignIn.dismiss(context) },
                 modifier = Modifier.fillMaxWidth(),
-                emphasis = if (current == WatchSignIn.State.Done) ButtonEmphasis.Confirm else ButtonEmphasis.Deny,
+                tone = if (current == WatchSignIn.State.Done) DsButtonTone.Confirm else DsButtonTone.Deny,
             )
         },
     )

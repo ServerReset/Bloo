@@ -1,5 +1,20 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+
+
+
+import com.bloo.uicommon.BlooTextField
+
+import com.bloo.uicommon.ExpandVisibility
+
+import com.bloo.uicommon.ToggleRow
+
 import com.bloo.uicommon.ArmedDeleteButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +77,7 @@ internal fun PaletteEditorDialog(
                 BlooTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { RevealText("Name") },
+                    label = { DsText("Name") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
@@ -70,11 +85,11 @@ internal fun PaletteEditorDialog(
                 ColorPickerSection("Primary colour", primaryColor) { primaryColor = it }
                 // Optional accents use ToggleRow (not a hand-rolled label + Switch): the same layout, plus the morph track,
                 // haptics and single-focus-stop TalkBack semantics every other boolean setting has.
-                ToggleRow("Custom secondary", useSecondary) { useSecondary = it }
+                DsToggle("Custom secondary", useSecondary) { useSecondary = it }
                 ExpandVisibility(useSecondary) {
                     ColorPickerSection("Secondary colour", secondaryColor) { secondaryColor = it }
                 }
-                ToggleRow("Custom tertiary", useTertiary) { useTertiary = it }
+                DsToggle("Custom tertiary", useTertiary) { useTertiary = it }
                 ExpandVisibility(useTertiary) {
                     ColorPickerSection("Tertiary colour", tertiaryColor) { tertiaryColor = it }
                 }
@@ -98,7 +113,7 @@ internal fun PaletteEditorDialog(
                 modifier = Modifier.fillMaxWidth(),
                 emphasis = ButtonEmphasis.Confirm,
             )
-            MorphTextButton(
+            DsButton(
                 "Cancel",
                 onDismiss,
                 modifier = Modifier.fillMaxWidth()
@@ -149,7 +164,7 @@ internal fun UiScaleSlider(appearance: SettingsStore.Appearance, vm: AppViewMode
 @Composable
 private fun ColorPickerSection(label: String, color: Color, onColor: (Color) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        RevealText(label, style = PrimaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DsText(label, role = DsTextRole.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ColorPickerCanvas(color, onColor)
     }
 }

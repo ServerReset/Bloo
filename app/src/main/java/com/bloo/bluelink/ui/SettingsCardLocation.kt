@@ -1,5 +1,19 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+import com.bloo.uicommon.DsButtonTone
+import com.bloo.uicommon.DsActionList
+
+import com.bloo.uicommon.IconLeadRow
+
+
+
+import com.bloo.uicommon.BlooTextField
+
+import com.bloo.bluelink.design.DsCard
+
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.ActionButtons
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,7 +48,7 @@ import com.bloo.uicommon.MorphActionButton
 @Composable
 internal fun LocationCardContent(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     val place = appearance.weatherLabel
-    SettingsCard("Location", Icons.Filled.LocationOn, vm, status = place ?: "Device location") {
+    DsCard("Location", Icons.Filled.LocationOn, vm, status = place ?: "Device location") {
         WeatherPlaceControls(appearance, vm)
     }
 }
@@ -52,25 +66,25 @@ internal fun WeatherPlaceControls(appearance: SettingsStore.Appearance, vm: AppV
     }
     Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         if (place == null) {
-            BodySmallText("Follows your device until you set a place below.")
+            DsText("Follows your device until you set a place below.", role = DsTextRole.Caption)
         } else {
             IconLeadRow(
                 Icons.Filled.LocationOn,
                 tint = MaterialTheme.colorScheme.primary,
                 title = place,
                 subtitle = "Weather and the map use this place",
-                trailing = { MorphTextButton("Clear", onClick = { vm.clearWeatherLocation() }, fillOnPress = false, emphasis = ButtonEmphasis.Deny) },
+                trailing = { DsButton("Clear", onClick = { vm.clearWeatherLocation() }, fillOnPress = false, tone = DsButtonTone.Deny) },
             )
         }
         BlooTextField(
             value = query,
             onValueChange = { query = it },
-            label = { RevealText("City or place") },
+            label = { DsText("City or place") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         )
-        ActionButtons(buildList {
+        DsActionList(actions = buildList {
             add(UiAction("Set place", icon = Icons.Filled.Place, emphasis = ButtonEmphasis.Confirm, enabled = query.isNotBlank(), onClick = { vm.setWeatherPlace(query); query = "" }))
             add(UiAction("My location", icon = Icons.Filled.MyLocation, onClick = { permission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }))
         })

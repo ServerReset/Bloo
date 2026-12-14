@@ -1,5 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DialogButton
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.BodyMediumText
+
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -138,7 +144,7 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
                 ShortcutHelp.forEach { (keys, what) ->
                     Column(Modifier.semantics(mergeDescendants = true) {}) {
                         BodyMediumText(what)
-                        Row { BodySmallText(keys, color = MaterialTheme.colorScheme.primary) }
+                        Row { DsCaption(keys, color = MaterialTheme.colorScheme.primary) }
                     }
                 }
             }

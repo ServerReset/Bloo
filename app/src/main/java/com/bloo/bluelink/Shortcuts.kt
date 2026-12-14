@@ -1,5 +1,6 @@
 package com.bloo.bluelink
 
+import androidx.core.net.toUri
 import android.app.PendingIntent
 
 import android.content.Context
@@ -29,10 +30,10 @@ object Shortcuts {
      */
     fun openCardIntent(context: Context, vin: String?): Intent {
         val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (vin.isNullOrBlank()) return intent.setData(android.net.Uri.parse("bloo://garage"))
+        if (vin.isNullOrBlank()) return intent.setData("bloo://garage".toUri())
         return intent
             .setAction(ACTION)
-            .setData(android.net.Uri.parse("bloo://car/${android.net.Uri.encode(vin)}"))
+            .setData("bloo://car/${android.net.Uri.encode(vin)}".toUri())
             .putExtra(EXTRA_VIN, vin)
             .putExtra(EXTRA_CMD, "open")
     }

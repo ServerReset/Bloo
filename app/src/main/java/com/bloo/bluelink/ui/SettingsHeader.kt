@@ -1,5 +1,35 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.UpdateBadgedCard
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.SETTINGS_CARD_VIN
+import com.bloo.bluelink.data.SettingsPseudoVehicle
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.RollingNumber
+import com.bloo.uicommon.MorphExpandButton
+
+import com.bloo.uicommon.StaggeredRevealColumn
+
+import com.bloo.uicommon.BodySmallText
+
+
+
+import com.bloo.uicommon.liquidRim
+
+import com.bloo.uicommon.RevealMutedText
+import com.bloo.uicommon.TitleSmallText
+
+import com.bloo.uicommon.AnimatedSwap
+
+import com.bloo.uicommon.expandEnterSized
+import com.bloo.uicommon.expandExitSized
+
 /**
  * Settings' screen-header cluster: the mode-stagger helpers, the StatusHeaderRow badge and the
  * SettingsHeaderRow title row.
@@ -131,7 +161,7 @@ internal fun StatusHeaderRow(icon: ImageVector, tint: Color, title: String, stat
         Column {
             TitleSmallText(title)
             AnimatedSwap(status, label = "statusHeaderText") { s ->
-                RevealText(s, style = SecondaryTextStyle(), color = animTint, fontWeight = FontWeight.Medium)
+                DsText(s, role = DsTextRole.Secondary, color = animTint, weight = FontWeight.Medium)
             }
         }
     }
@@ -172,7 +202,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
                 Spacer(Modifier.width(GapGroup))
                 Column(Modifier.weight(1f)) {
                     com.bloo.uicommon.TitleText("Bloo", maxLines = 1, softWrap = false)
-                    RevealMutedText(if (carCount == 0) "No vehicles yet" else "$carCount car${if (carCount == 1) "" else "s"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DsText(if (carCount == 0) "No cars yet" else "$carCount car${if (carCount == 1) "" else "s"}", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // Only the GitHub build updates itself. The Play build updates through Play, so it has no updates control here.
                 if (UpdateRuntime.usesGitHub(LocalContext.current)) {
@@ -197,7 +227,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(GapGroup))
-                SecondaryText(BuildConfig.BUILD_BRANCH.takeIf { it.isNotBlank() } ?: "this build", modifier = Modifier.padding(bottom = GapRow))
+                DsCaption(BuildConfig.BUILD_BRANCH.takeIf { it.isNotBlank() } ?: "this build", modifier = Modifier.padding(bottom = GapRow))
             }
             AnimatedVisibility(visible = expanded, enter = expandEnterSized(), exit = expandExitSized(fade = false)) {
                 Column {

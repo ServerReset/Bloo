@@ -1,5 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.PebbleHeaderAction
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +28,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.RevealText
+import com.bloo.bluelink.design.DsPebble
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
@@ -38,8 +46,8 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
     // Ink chosen for the tile's own colour, not a theme role (a "tertiary container" pair went dim purple on purple).
     val ink = if (dark) Color(com.bloo.bluelink.data.BlooColors.aiInkDark) else Color(com.bloo.bluelink.data.BlooColors.aiInkLight)
     CompositionLocalProvider(LocalContentColor provides ink) {
-    Pebble(
-        v, "ai", "AI summary", AppIcons.AutoAwesome, state, vm, modifier,
+    DsPebble(
+        v, "ai", "AI summary", AppIcons.AutoAwesome, state, onToggle = { vm.togglePebble(v, "ai") }, modifier,
         // What the tile tells you, not what engine it runs on; the engine is named in the body copy.
         summary = when {
             busy -> "Summarizing…"
@@ -77,15 +85,15 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
                 summary.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                     val bulleted = line.startsWith("* ") || line.startsWith("- ")
                     Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                        if (bulleted) RevealMutedText("•")
-                        RevealText(if (bulleted) line.substring(2) else line, style = SecondaryTextStyle())
+                        if (bulleted) DsText("•", role = DsTextRole.Muted)
+                        DsText(if (bulleted) line.substring(2) else line, role = DsTextRole.Body)
                     }
                 }
             }
         } else {
-            RevealMutedText("Summarizes this car's latest status, on your device.")
+            DsText("Summarizes this car's latest status, on your device.", role = DsTextRole.Muted)
         }
-        RevealMutedText("Reflects the last refresh. Tap Summarize to update.")
+        DsText("Reflects the last refresh. Tap Summarize to update.", role = DsTextRole.Muted)
     }
     }
 }

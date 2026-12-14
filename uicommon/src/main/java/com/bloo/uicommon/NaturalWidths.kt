@@ -36,6 +36,10 @@ class NaturalWidths {
     var press: FloatArray? = null
     var weight: FloatArray? = null
     var natLine: IntArray? = null
+
+    /** Which members are symbol-only, and the label indices still sharing, for the equal-width pass. */
+    var isIcon: BooleanArray? = null
+    var sharedIdx: IntArray? = null
     var base: DoubleArray? = null
 }
 

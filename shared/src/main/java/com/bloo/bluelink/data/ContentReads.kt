@@ -1,5 +1,7 @@
 package com.bloo.bluelink.data
 
+import androidx.core.net.toUri
+
 import android.content.Context
 import android.net.Uri
 
@@ -8,4 +10,4 @@ fun Context.readUriText(uri: Uri): String? =
     runCatching { contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() } }.getOrNull()
 
 /** [readUriText] for a document that is named by a string, as the sync file is. */
-fun Context.readUriText(uri: String): String? = readUriText(Uri.parse(uri))
+fun Context.readUriText(uri: String): String? = readUriText(uri.toUri())

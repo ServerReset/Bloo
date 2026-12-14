@@ -1,5 +1,6 @@
 package com.bloo.bluelink.data
 
+import androidx.core.graphics.scale
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.awxkee.jxlcoder.JxlCoder
@@ -34,11 +35,9 @@ internal object PhotoDecoder {
         val largest = maxOf(bmp.width, bmp.height)
         if (largest <= maxSide) return bmp
         val k = maxSide.toFloat() / largest
-        return Bitmap.createScaledBitmap(
-            bmp,
+        return bmp.scale(
             (bmp.width * k).toInt().coerceAtLeast(1),
             (bmp.height * k).toInt().coerceAtLeast(1),
-            true,
         )
     }
 }

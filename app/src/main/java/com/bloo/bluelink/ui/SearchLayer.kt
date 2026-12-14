@@ -1,5 +1,15 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.appHazeEffect
+
+import com.bloo.uicommon.noRippleClickable
+
+import com.bloo.uicommon.LocalSearchAnchor
+
+import com.bloo.uicommon.SearchDock
+
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
@@ -183,7 +193,7 @@ internal fun SearchLayer(
                 Modifier
                     .fillMaxSize()
                     .then(if (frostScrim) Modifier.appHazeEffect(hazeState) else Modifier)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) 0.46f else 0.9f))
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid))
                     .noRippleClickable { query = ""; focused = false },
             )
         }
@@ -323,7 +333,7 @@ private fun BoxScope.SearchElement(
 
     // Drag: a plain float written straight from the gesture, local to this element.
     var dragging by remember { mutableStateOf(false) }
-    var dragX by remember { mutableStateOf(Float.NaN) }
+    var dragX by remember { mutableFloatStateOf(Float.NaN) }
     var lastDx by remember { mutableFloatStateOf(0f) }
 
     // The springs are read in layout/draw lambdas, never here, so morphs and drags don't recompose the pill.

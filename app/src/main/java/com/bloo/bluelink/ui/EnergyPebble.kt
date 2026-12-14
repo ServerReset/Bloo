@@ -1,5 +1,26 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.batteryOf
+import com.bloo.bluelink.data.fuelOf
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+import com.bloo.uicommon.PebbleHeaderAction
+
+import com.bloo.uicommon.PebbleStatusGate
+
+import com.bloo.uicommon.PopVisible
+
+import com.bloo.bluelink.design.DsPebble
+
+import com.bloo.uicommon.StatusRow
+
+import com.bloo.uicommon.LocalForceExpanded
+
+
 /** Charge/fuel pebbles: ChargePebble, FuelPebble, chargerLabel, fmtMinutes, degLabel. */
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +54,8 @@ import com.bloo.uicommon.content
 /** Charge pebble: collapsed shows the charge start/stop control; expand to set the charge limits. */
 @Composable
 internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, state: UiState, vm: AppViewModel, modifier: Modifier) {
+    // From the powertrain flow: the pebble's slice key no longer watches it.
+    val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val ev = status?.evStatus
     val charging = ev?.batteryCharge == true
     val plugged = ev.isPluggedOrCharging
@@ -70,8 +93,8 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         }
     }
 
-    Pebble(
-        v, "charge", "Charge", AppIcons.Bolt, state, vm, modifier,
+    DsPebble(
+        v, "charge", "Charge", AppIcons.Bolt, state, onToggle = { vm.togglePebble(v, "charge") }, modifier,
         summary = summary,
         headerAction = PebbleHeaderAction(
             label = if (charging) "Stop" else "Start",
@@ -85,14 +108,14 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
             activeContent = denyTone().content,
         ),
     ) {
-        if (running) RevealMutedText("Unavailable while the car is running.")
+        if (running) DsText("Unavailable while the car is running.", role = DsTextRole.Muted)
         // Limits are editable via the AC/DC pills; ChargeFuelBar renders only when forced open for a brand that cannot report
         // limits (Canada), which otherwise has nothing to show.
         if (LocalForceExpanded.current && !v.brand.capabilities.chargeLimits) {
             ChargeFuelBar(
                 status,
-                state.hasBattery(v),
-                state.hasFuel(v),
+                batteryOf(v, powerNow),
+                fuelOf(v, powerNow),
                 state.drivingLabel(v),
                 metric = LocalAppearance.current.metricDistance,
             )
@@ -139,12 +162,12 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
         range != null -> "${formatDistance(range, metric)}"
         else -> "--"
     }
-    Pebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, vm, modifier, summary = summary) {
+    DsPebble(v, "fuel", "Fuel", Icons.Filled.LocalGasStation, state, onToggle = { vm.togglePebble(v, "fuel") }, modifier, summary = summary) {
         // The two StatusRows carry the detail; no hero repeating the summary.
         PebbleStatusGate(status, refreshing) { status ->
             fuelPct?.let { StatusRow("Fuel level", "$it%") }
             range?.let { StatusRow("Range (distance to empty)", formatDistance(it, metric)) }
-            if (fuelPct == null && range == null) SecondaryText("No fuel data reported.")
+            if (fuelPct == null && range == null) DsText("No fuel data reported.", role = DsTextRole.Caption)
         }
     }
 }

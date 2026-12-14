@@ -1,5 +1,22 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsToggle
+import com.bloo.uicommon.DsCaption
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsButton
+
+
+
+
+import com.bloo.uicommon.BlooTextField
+
+import com.bloo.uicommon.BodySmallText
+import com.bloo.uicommon.BodyMediumText
+
+import com.bloo.uicommon.ToggleRow
+
 import com.bloo.bluelink.data.downloadLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +55,7 @@ import kotlinx.coroutines.withContext
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.ActionRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.bluelink.update.UpdateRuntime
@@ -66,7 +84,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                     BodyMediumText("Google Play installs Bloo on your watch.")
-                    BodySmallText(
+                    DsCaption(
                         "Pair the watch in the Wear OS app first, then install Bloo on it from the Play " +
                             "Store. On this phone it will appear under \"Apps on your devices\".",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -76,7 +94,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
             buttons = {
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                     PlayStoreLinks()
-                    ActionRow(spacing = GapGroup) { MorphTextButton("Close", onClick = onDismiss) }
+                    ActionRow(spacing = GapGroup) { DsButton("Close", onClick = onDismiss) }
                 }
             },
         )
@@ -158,16 +176,16 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                     if (watch != null) {
                         BodyMediumText("${watch?.name?.ifBlank { "Your watch" }} is already connected to $phoneName. Bloo can send the latest watch app straight to it.")
                     } else {
-                        BodyMediumText("On this copy, installed from a file, the watch app doesn't come from Google Play, so $phoneName installs it over the watch's own Wireless debugging. Do this ON THE WATCH:")
+                        BodyMediumText("On this copy, installed from a file, the watch app doesn't come from Google Play, so $phoneName installs it over the watch's own Wireless debugging. Do this on the watch:")
                         BodyMediumText("1. Swipe down from the watch face → tap the gear (Settings).")
                         BodyMediumText("2. Settings → System → About → tap \"Build number\" 7 times, until it says you're a developer.")
                         BodyMediumText("3. Go back → Developer options → turn on \"Wireless debugging\".")
                         BodyMediumText("4. Check the watch is on the same Wi-Fi as this phone (Settings → Connectivity → Wi-Fi).")
                         BodyMediumText("Tick all three below when they're done:")
                         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                            ToggleRow("Same Wi-Fi as the phone", checkedWifi) { checkedWifi = it }
-                            ToggleRow("Developer options are on", checkedDebug) { checkedDebug = it }
-                            ToggleRow("Wireless debugging is ON", checkedPair) { checkedPair = it }
+                            DsToggle("Same Wi-Fi as the phone", checkedWifi) { checkedWifi = it }
+                            DsToggle("Developer options are on", checkedDebug) { checkedDebug = it }
+                            DsToggle("Wireless debugging is on", checkedPair) { checkedPair = it }
                         }
                     }
                 }
@@ -178,7 +196,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                         SetupField(pairPort, { pairPort = it.filter(Char::isDigit) }, "Pairing port", KeyboardType.Number, Modifier.weight(1f))
                         SetupField(code, { code = it.filter(Char::isDigit).take(6) }, "Wi-Fi pairing code", KeyboardType.Number, Modifier.weight(1f))
                     }
-                    BodySmallText(
+                    DsCaption(
                         "That code is six digits. The pairing port is the one next to it, not the port on " +
                             "the Wireless debugging screen behind it.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -188,16 +206,16 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                     BodyMediumText("Back on the watch's main Wireless debugging screen, type the port shown under the IP address (not the pairing port).")
                     SetupField(connectPort, { connectPort = it.filter(Char::isDigit) }, "Connection port", KeyboardType.Number)
                     if (downloadError != null) {
-                        BodySmallText("Couldn't fetch the watch app: $downloadError", color = MaterialTheme.colorScheme.error)
+                        DsCaption("Couldn't fetch the watch app: $downloadError", color = MaterialTheme.colorScheme.error)
                     } else if (busy) {
                         // The install itself streams several MB over ADB, which is the slow part; show
                         // a bar so it does not look hung.
                         ProgressBar(if (installProgress in 0.01f..0.99f) installProgress else 1f)
                     } else if (apk == null) {
-                        BodySmallText(downloadLabel(downloadProgress, "Fetching the watch app…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        DsCaption(downloadLabel(downloadProgress, "Fetching the watch app…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         ProgressBar(downloadProgress)
                     }
-                    BodySmallText(
+                    DsCaption(
                         "Keep the watch's Wireless debugging screen open the whole time (the port changes " +
                             "when you leave it), and stay on the same Wi-Fi.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -206,7 +224,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                 WatchSetupStep.Done -> {
                     BodyMediumText("Bloo is installed on the watch. Open it there and it will connect to $phoneName.")
                     // The security nudge, now that the flow switches it off for the user where it can.
-                    BodySmallText(
+                    DsCaption(
                         "Wireless debugging was turned off on the watch. If it still shows as on, turn it " +
                             "off yourself (Developer options) so its debug port is not left open.",
                         color = MaterialTheme.colorScheme.primary,
@@ -214,9 +232,9 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                 }
             }
             status?.let {
-                RevealText(
+                DsText(
                     it,
-                    style = SecondaryTextStyle(),
+                    role = DsTextRole.Secondary,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -296,8 +314,8 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                 )
                 WatchSetupStep.Done -> Unit
             }
-            MorphTextButton(
-                text = if (step == WatchSetupStep.Done) "Done" else "Close",
+            DsButton(
+                label = if (step == WatchSetupStep.Done) "Done" else "Close",
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -316,7 +334,7 @@ private fun SetupField(
     BlooTextField(
         value = value,
         onValueChange = onChange,
-        label = { RevealText(label) },
+        label = { DsText(label) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         modifier = modifier.fillMaxWidth(),

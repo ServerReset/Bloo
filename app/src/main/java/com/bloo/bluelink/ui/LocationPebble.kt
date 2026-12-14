@@ -1,5 +1,27 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+
+import com.bloo.uicommon.ToastKind
+
+import com.bloo.uicommon.PebbleHeaderAction
+
+import com.bloo.uicommon.LocalPagerIdle
+
+
+import com.bloo.uicommon.StandardShape
+
+import com.bloo.uicommon.PopVisible
+import com.bloo.uicommon.ExpandVisibility
+
+import com.bloo.bluelink.design.DsPebble
+
+import com.bloo.uicommon.StatusRow
+
+import com.bloo.uicommon.LocalForceExpanded
+
 import com.bloo.uicommon.LocalPowerPolicy
 import androidx.compose.foundation.gestures.scrollBy
 
@@ -155,8 +177,8 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val locating = pendingNow.isPending(v.vin, CarCommandIds.LOCATE)
     // Show the place name (or a hint) in the header so it's visible even collapsed.
     val summary = place ?: if (location != null) "Located" else "Not located yet"
-    Pebble(
-        v, "location", "Location", Icons.Filled.LocationOn, state, vm, modifier, summary = summary,
+    DsPebble(
+        v, "location", "Location", Icons.Filled.LocationOn, state, onToggle = { vm.togglePebble(v, "location") }, modifier, summary = summary,
         headerAction = PebbleHeaderAction(
             label = "Locate",
             icon = Icons.Filled.LocationOn,
@@ -168,7 +190,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     ) {
         val glance = LocalForceExpanded.current
         ExpandVisibility(location == null, from = Alignment.Bottom) {
-            RevealText("Tap Locate to query the car's current position.")
+            DsText("Tap Locate to query the car's current position.")
         }
         // Mirror of the "not located yet" AnimatedVisibility above (same pebble, same boolean flip).
         ExpandVisibility(location != null, from = Alignment.Bottom) {

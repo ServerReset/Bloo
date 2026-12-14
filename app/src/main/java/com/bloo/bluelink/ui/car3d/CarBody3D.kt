@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui.car3d
 
+import androidx.core.content.edit
 import com.bloo.bluelink.data.privatePrefs
 import android.content.Context
 import kotlinx.serialization.json.Json
@@ -26,13 +27,18 @@ enum class CarBody(
     SUV("SUV", "models/car_suv.glb", "models/car_suv-anchors.json");
 
     companion object {
+        // Compiled and built once: forModel runs whenever the shown car changes.
+        private val IONIQ5_NAME = Regex("IONIQ\\s*5")
+        private val SUV_NAMES = listOf("PALISADE", "SANTA FE", "SANTAFE", "IONIQ 9", "IONIQ9", "SANTA CRUZ", "XCIENT")
+        private val SEDAN_NAMES = listOf("ELANTRA", "SONATA", "IONIQ 6", "IONIQ6", "ACCENT", "AZERA", "GENESIS")
+
         /** The body type for a Bluelink model name ("IONIQ 5", "Kona Electric", "Santa Fe"…). */
         fun forModel(model: String?): CarBody {
             val m = model.orEmpty().uppercase().replace("-", " ")
             return when {
-                Regex("IONIQ\\s*5").containsMatchIn(m) -> IONIQ5
-                listOf("PALISADE", "SANTA FE", "SANTAFE", "IONIQ 9", "IONIQ9", "SANTA CRUZ", "XCIENT").any { it in m } -> SUV
-                listOf("ELANTRA", "SONATA", "IONIQ 6", "IONIQ6", "ACCENT", "AZERA", "GENESIS").any { it in m } -> SEDAN
+                IONIQ5_NAME.containsMatchIn(m) -> IONIQ5
+                SUV_NAMES.any { it in m } -> SUV
+                SEDAN_NAMES.any { it in m } -> SEDAN
                 else -> CROSSOVER // Kona, Venue, Tucson, Nexo, IONIQ (hatch) and anything new
             }
         }
@@ -72,7 +78,7 @@ enum class CarPaint(val label: String, val rgb: FloatArray, val swatch: Long) {
         fun current(context: Context): CarPaint =
             context.privatePrefs(PREFS).getString("paint", null)?.let { n -> entries.firstOrNull { it.name == n } } ?: WHITE
         fun set(context: Context, paint: CarPaint) =
-            context.privatePrefs(PREFS).edit().putString("paint", paint.name).apply()
+            context.privatePrefs(PREFS).edit { putString("paint", paint.name) }
     }
 }
 

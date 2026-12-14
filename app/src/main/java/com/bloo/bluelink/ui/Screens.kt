@@ -1,5 +1,31 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.bluelink.data.Screen
+
+import com.bloo.uicommon.LocalBackdropHaze
+
+import com.bloo.uicommon.ToastState
+
+import com.bloo.uicommon.ToastKind
+
+import com.bloo.uicommon.rememberAccessibility
+
+import com.bloo.uicommon.LocalAccessibility
+
+import com.bloo.uicommon.LocalTilt
+import com.bloo.uicommon.rememberTilt
+
+import com.bloo.uicommon.SearchAnchor
+import com.bloo.uicommon.LocalSearchAnchor
+
+import com.bloo.uicommon.LocalAmbientActivity
+
+import com.bloo.uicommon.observeUserActivity
+
+import com.bloo.uicommon.AmbientActivity
+
 import com.bloo.uicommon.lowPowerAwareSpring
 import com.bloo.bluelink.data.StartupLabels
 import com.bloo.bluelink.data.StartupTrace
@@ -34,6 +60,7 @@ import com.bloo.uicommon.LocalReduceMotion
 import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.FieldShape
+import com.bloo.uicommon.NoTapHighlight
 import com.bloo.uicommon.Haptics
 import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.perf.PerfMonitor
@@ -145,7 +172,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val goBack = rememberBackAction()
     ShortcutEffect(vm, goBack, showShortcuts) { showShortcuts = it }
     // The accessibility suite, resolved once here; everything below reads LocalAccessibility, not the stored switches.
-    val a11y = rememberAccessibility(appearance, powerPolicy)
+    val a11y = rememberAccessibility(appearance.reduceMotion, appearance.keyboardShortcuts, powerPolicy)
     // Light mode (Battery Saver, a hot phone or a mid-range phone) drops the costliest extras together; see PerfOverrides.light.
     androidx.compose.runtime.LaunchedEffect(powerPolicy.lean, powerPolicy.lowTier) {
         com.bloo.uicommon.PerfOverrides.light = powerPolicy.lean || powerPolicy.lowTier
@@ -169,6 +196,10 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalHaptics provides haptics,
         // Provided once so pebbles read LocalAppearance.current instead of each collecting.
         LocalAppearance provides appearance,
+        // The shared components read the glass choices through this, not through LocalAppearance.
+        com.bloo.uicommon.LocalGlassSettings provides com.bloo.uicommon.GlassSettings(
+            appearance.ultraGlass, appearance.glassClarity,
+        ),
     ) {
     // Biometric lock overlay: blur the whole app behind it and fade the blur away once unlocked.
     // Hoisted into their own small composables below so only those tiny scopes recompose per frame;

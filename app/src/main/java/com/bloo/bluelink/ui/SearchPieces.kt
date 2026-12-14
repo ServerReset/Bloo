@@ -1,5 +1,22 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsLabel
+
+import com.bloo.uicommon.DsSubtle
+
+import com.bloo.uicommon.Pebble
+
+import com.bloo.bluelink.data.UiState
+
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
+
+
+import com.bloo.uicommon.MutedText
+
+import com.bloo.uicommon.StatusRow
+import com.bloo.uicommon.StackedRow
+
 import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -86,10 +103,10 @@ internal fun SearchPieceView(
 private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appearance: SettingsStore.Appearance) {
     val readout = chargeReadoutOf(status, state.hasBattery(v), state.hasFuel(v), null, appearance.metricDistance)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        RevealText(readout.pctText, style = androidx.compose.material3.MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        DsText(readout.pctText, role = DsTextRole.Display, weight = FontWeight.Bold)
         Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-            readout.rangeText?.let { com.bloo.uicommon.LabelText(it) }
-            MutedText(readout.statusLine)
+            readout.rangeText?.let { com.bloo.uicommon.DsLabel(it) }
+            DsSubtle(readout.statusLine)
         }
     }
     ChargeSegmentBar(

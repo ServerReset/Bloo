@@ -102,7 +102,7 @@ internal fun WearCarCarePebble(
                 valueColor = if (v.isStale() && !refreshing) MaterialTheme.colorScheme.error else null,
             )
         }
-        if (canRefresh) WearActionRow("Refresh", AppIcons.Refresh, pending = refreshing, onClick = onRefresh)
+        if (canRefresh) WearActionRow("Refresh", icon = AppIcons.Refresh, pending = refreshing, onClick = onRefresh)
     }
     }
 }
