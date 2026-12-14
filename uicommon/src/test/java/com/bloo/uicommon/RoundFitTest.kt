@@ -1,4 +1,4 @@
-package com.bloo.bluelink.wear
+package com.bloo.uicommon
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

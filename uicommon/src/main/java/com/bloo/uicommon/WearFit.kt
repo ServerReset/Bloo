@@ -1,4 +1,4 @@
-package com.bloo.bluelink.wear
+package com.bloo.uicommon
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

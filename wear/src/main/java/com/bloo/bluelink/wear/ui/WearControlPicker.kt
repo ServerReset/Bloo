@@ -4,6 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.uicommon.WearCenteredText
+import com.bloo.uicommon.WearCaption
+import com.bloo.uicommon.WearActionRow
 import com.bloo.uicommon.AppIcons
 
 /**

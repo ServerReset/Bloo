@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.WearCenteredText
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
