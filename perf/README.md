@@ -322,3 +322,8 @@ node over the garage, 3 interleaved pairs): gpu 601/638/650 without it,
 surface together. So a shared full-screen layer would not save, and the
 rewrite is not worth doing. The blur's cost is per-pixel over the area it
 covers: the thin strip is cheap because it is thin.
+
+Removing the swipe blur pause, re-measured on the pager path (3 captures):
+janky 2.65 / 1.83 / 1.91%, GPU sums 620 / 604 / 676 -- the same jank rate as
+the with-pause baselines (~2-3%), so the removal does not regress this path,
+and the blur is now always drawn as the owner asked.
