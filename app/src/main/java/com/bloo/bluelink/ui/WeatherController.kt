@@ -55,7 +55,7 @@ internal class WeatherController(
      */
     fun clearWeatherLocation() = scope.launch {
         settingsStore.setWeatherLocation(null, null, null)
-        weather.value = weather.value.copy(home = null)
+        weather.update { cur -> cur.copy(home = null) }
     }
 
     /** Forward-geocode a place name and save it as the weather location. */
@@ -106,7 +106,7 @@ internal class WeatherController(
         val lat = appearance.weatherLat
         val lon = appearance.weatherLon
         if (lat == null || lon == null) {
-            weather.value = weather.value.copy(home = null)
+            weather.update { cur -> cur.copy(home = null) }
             return@launch
         }
         val cached = state.value.homeWeather
@@ -125,7 +125,7 @@ internal class WeatherController(
         // Same guard as loadHomeWeather above.
         if (isFresh(cached?.fetchedAt, force)) return@launch
         WeatherApi.fetch(loc.latitude, loc.longitude)?.let { w ->
-            weather.value = weather.value.copy(car = weather.value.car.withCar(v.vin, w))
+            weather.update { cur -> cur.copy(car = cur.car.withCar(v.vin, w)) }
         }
     }
 
@@ -139,7 +139,7 @@ internal class WeatherController(
         val cached = state.value.phoneWeather
         if (isFresh(cached?.fetchedAt, force)) return@launch
         WeatherApi.fetch(loc.latitude, loc.longitude)?.let { w ->
-            weather.value = weather.value.copy(phone = w)
+            weather.update { cur -> cur.copy(phone = w) }
         }
     }
 }

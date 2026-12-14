@@ -42,7 +42,7 @@ fun AppViewModel.setVehicleImage(vin: String, url: String) {
 
 fun AppViewModel.setLicensePlate(vin: String, plate: String) {
     _state.update {
-        _serviceInfo.value = _serviceInfo.value.copy(plates = _serviceInfo.value.plates.withEntry(vin, plate.trim().ifBlank { null }))
+        _serviceInfo.update { cur -> cur.copy(plates = cur.plates.withEntry(vin, plate.trim().ifBlank { null })) }
         it
     }
     // Store write immediate (durability), cross-surface publish debounced (see publishDebounced).
@@ -52,7 +52,7 @@ fun AppViewModel.setLicensePlate(vin: String, plate: String) {
 
 fun AppViewModel.setLastServiceMiles(vin: String, miles: Int?) {
     _state.update {
-        _serviceInfo.value = _serviceInfo.value.copy(lastService = _serviceInfo.value.lastService.withEntry(vin, miles))
+        _serviceInfo.update { cur -> cur.copy(lastService = cur.lastService.withEntry(vin, miles)) }
         it
     }
     persist { setLastServiceMiles(vin, miles) }
@@ -61,7 +61,7 @@ fun AppViewModel.setLastServiceMiles(vin: String, miles: Int?) {
 
 fun AppViewModel.setServiceIntervalMiles(vin: String, miles: Int?) {
     _state.update {
-        _serviceInfo.value = _serviceInfo.value.copy(interval = _serviceInfo.value.interval.withEntry(vin, miles))
+        _serviceInfo.update { cur -> cur.copy(interval = cur.interval.withEntry(vin, miles)) }
         it
     }
     persist { setServiceIntervalMiles(vin, miles) }
@@ -97,7 +97,7 @@ fun AppViewModel.setPowertrain(v: Vehicle, value: Powertrain) {
 
 
 fun AppViewModel.setSurroundView(v: Vehicle, value: SurroundViewAccess) {
-    _surround.value = _surround.value.copy(access = _surround.value.access.withCar(v.vin, value), refused = _surround.value.refused - v.vin)
+    _surround.update { cur -> cur.copy(access = cur.access.withCar(v.vin, value), refused = cur.refused - v.vin) }
     // Choosing again is a fresh try: the refusal from before no longer hides the feature.
     viewModelScope.launch {
         settingsStore.setSurroundView(v.vin, value)
@@ -107,7 +107,7 @@ fun AppViewModel.setSurroundView(v: Vehicle, value: SurroundViewAccess) {
 
 /** Records that Bluelink refused this car's surround-view request (or clears it), so the feature is hidden for that car. */
 fun AppViewModel.setSurroundRefused(v: Vehicle, refused: Boolean) {
-    _surround.value = _surround.value.copy(refused = if (refused) _surround.value.refused + (v.vin to true) else _surround.value.refused - v.vin)
+    _surround.update { cur -> cur.copy(refused = if (refused) cur.refused + (v.vin to true) else cur.refused - v.vin) }
     viewModelScope.launch { settingsStore.setSurroundRefused(v.vin, refused) }
 }
 
@@ -130,7 +130,7 @@ fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
 fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
     viewModelScope.launch {
         val next = settingsStore.learnClimate(v.vin, ambientF, deltaF)
-        _learned.value = _learned.value.copy(climate = _learned.value.climate + (v.vin to next))
+        _learned.update { cur -> cur.copy(climate = cur.climate + (v.vin to next)) }
     }
 }
 
@@ -153,7 +153,7 @@ fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
 fun AppViewModel.learnComfort(v: Vehicle, mode: SmartClimateMode, req: ClimateRequest) {
     viewModelScope.launch {
         val next = settingsStore.learnComfort(v.vin, mode, comfortLevelsOf(req, mode))
-        _learned.value = _learned.value.copy(comfort = _learned.value.comfort + (v.vin to next))
+        _learned.update { cur -> cur.copy(comfort = cur.comfort + (v.vin to next)) }
     }
 }
 

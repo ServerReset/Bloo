@@ -109,7 +109,7 @@ fun AppViewModel.setSyncUri(uri: android.net.Uri) = viewModelScope.launch {
     // Reset per-file sync gate state first: stale hash/synced-ever/lastSync/dirty would block adoption. Re-arms join-adopt.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _syncStatus.value = _syncStatus.value.copy(uri = uri.toString())
+    _syncStatus.update { cur -> cur.copy(uri = uri.toString()) }
     // Push right away rather than waiting for the next refresh; see runDriveSyncNow.
     runDriveSyncNow()
 }
@@ -119,7 +119,7 @@ fun AppViewModel.clearSyncUri() = viewModelScope.launch {
     settingsStore.setSyncUri(null)
     // Also drop any stale error (in-memory and persisted) so re-enabling doesn't flash it.
     settingsStore.setLastSyncError(null)
-    _syncStatus.value = _syncStatus.value.copy(uri = null, error = null)
+    _syncStatus.update { cur -> cur.copy(uri = null, error = null) }
     AppLog.log("Drive auto-sync disabled")
 }
 
@@ -142,7 +142,7 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
     // Reset per-file gate state (synced_ever cleared) so join-adopt arms, then point sync at it.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
-    _syncStatus.value = _syncStatus.value.copy(uri = uri.toString())
+    _syncStatus.update { cur -> cur.copy(uri = uri.toString()) }
     postMessage("Auto-sync enabled.", ToastKind.SUCCESS)
     runDriveSyncNow()
     if (_syncStatus.value.error == null) refreshLocalCarConfig()
@@ -153,7 +153,7 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
 fun AppViewModel.setSyncWifiOnly(wifiOnly: Boolean) = viewModelScope.launch {
     AppLog.log("Drive sync: ${if (wifiOnly) "Wi-Fi only" else "any network"}")
     settingsStore.setSyncWifiOnly(wifiOnly)
-    _syncStatus.value = _syncStatus.value.copy(wifiOnly = wifiOnly)
+    _syncStatus.update { cur -> cur.copy(wifiOnly = wifiOnly) }
 }
 
 /** Surfaces the outcome as a snackbar. */
@@ -172,7 +172,7 @@ fun AppViewModel.setPrimaryDevice(id: String) {
         settingsStore.setPrimaryDevice(id)
         // Shown at once in the new order (the device on top, the old primary just under it); the next pass writes the same order.
         _syncDevices.value = SyncMerge.orderDevices(_syncDevices.value, id)
-        _syncIdentity.value = _syncIdentity.value.copy(primaryId = id)
+        _syncIdentity.update { cur -> cur.copy(primaryId = id) }
         runDriveSyncNow()
     }
 }
@@ -194,7 +194,7 @@ fun AppViewModel.renameThisDevice(name: String) {
         settingsStore.setSyncDeviceName(name)
         // Rows draw names from the device entries, so rename the entry too or the row lags until the next pass.
         _syncDevices.value = _syncDevices.value.map { if (it.id == _syncIdentity.value.deviceId) it.copy(name = trimmed) else it }
-        _syncIdentity.value = _syncIdentity.value.copy(deviceName = trimmed)
+        _syncIdentity.update { cur -> cur.copy(deviceName = trimmed) }
         runDriveSyncNow()
     }
 }
