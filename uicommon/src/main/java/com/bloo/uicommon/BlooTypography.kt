@@ -56,6 +56,14 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
         // In sp, like the default: a TextStyle that mixes em and sp cannot be animated, and the hero blends its styles.
         letterSpacing = if (classicHeadings && fontSize.isSpecified) (-0.02f * fontSize.value).sp else letterSpacing,
     )
+    // The biggest things wear a fancy face: the platform cursive, or the classical serif when the
+    // person chose classic headings. Body, panel and title text keep the chosen font.
+    val displayFamily = if (classicHeadings) FontFamily.Serif else FontFamily.Cursive
+    fun TextStyle.display(weight: FontWeight? = null): TextStyle = copy(
+        fontFamily = displayFamily,
+        fontWeight = weight ?: fontWeight,
+        letterSpacing = if (fontSize.isSpecified) (-0.02f * fontSize.value).sp else letterSpacing,
+    )
     fun TextStyle.bigger(scale: Float, weight: FontWeight? = null): TextStyle = copy(
         fontFamily = family,
         fontWeight = weight ?: fontWeight,
@@ -63,8 +71,8 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
         lineHeight = lineHeight * scale,
     )
     return base.copy(
-        displayLarge = base.displayLarge.heading(FontWeight.Black),
-        displayMedium = base.displayMedium.heading(FontWeight.Black),
+        displayLarge = base.displayLarge.display(FontWeight.Black),
+        displayMedium = base.displayMedium.display(FontWeight.Black),
         // The serif was everywhere a heading was (climate temperatures, card titles, readouts) and lost its weight as a showcase.
         displaySmall = base.displaySmall.bigger(1.0f, FontWeight.ExtraBold),
         headlineLarge = base.headlineLarge.bigger(1.0f, FontWeight.ExtraBold),
