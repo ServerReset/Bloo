@@ -285,6 +285,7 @@ private fun BoxScope.SearchElement(
     onDockChange: (SearchDock) -> Unit,
     hazeState: HazeState?,
 ) {
+    val mirrored = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val bubble = ChromeBarHeight
     val targetW = when (form) {
         SearchForm.BAR -> barWidth
@@ -337,7 +338,7 @@ private fun BoxScope.SearchElement(
         val right = left + with(density) { targetW.toPx() }
         val bottom = top + with(density) { targetH.toPx() }
         // Pinned beside the mode tab, the row is full: toasts lift above it exactly as for a centred search.
-        anchor.publish(Rect(left, top, right, bottom), if (pinned) SearchDock.CENTER else dock)
+        anchor.publish(Rect(left, top, right, bottom), if (pinned) SearchDock.CENTER else if (mirrored) dock.mirrored() else dock)
     }
 
     SearchPill(
@@ -367,7 +368,12 @@ private fun BoxScope.SearchElement(
             dragX = Float.NaN
             dragging = false
         },
-        modifier = Modifier.align(Alignment.TopStart).offset { IntOffset(x.value.roundToPx(), y.value.roundToPx()) },
+        // Positions are absolute (left edge from the left of the screen); offset() and TopStart both flip in a mirrored layout,
+        // so convert to the distance from the right edge there.
+        modifier = Modifier.align(Alignment.TopStart).offset {
+            val left = x.value.roundToPx()
+            IntOffset(if (mirrored) containerWidth.roundToPx() - left - w.value.roundToPx() else left, y.value.roundToPx())
+        },
         hazeState = hazeState,
     )
 }

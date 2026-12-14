@@ -201,7 +201,12 @@ class MainActivity : FragmentActivity() {
                 }
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalLayoutDirection provides direction,
-                ) { BlooApp(viewModel) }
+                ) {
+                    // Mirrored layout, but English stays English: a right-to-left paragraph direction reorders "2 cars" into "cars 2".
+                    androidx.compose.material3.ProvideTextStyle(
+                        androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                    ) { BlooApp(viewModel) }
+                }
             }
         }
     }

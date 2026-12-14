@@ -11,6 +11,9 @@ internal enum class SearchDock {
     /** The persisted horizontal fraction: 0 = left corner, 0.5 = middle, 1 = right corner. */
     val xFrac: Float get() = when (this) { LEFT -> 0f; CENTER -> 0.5f; RIGHT -> 1f }
 
+    /** The same side seen from a mirrored (right-to-left) layout, where start and end swap. */
+    fun mirrored(): SearchDock = when (this) { LEFT -> RIGHT; RIGHT -> LEFT; CENTER -> CENTER }
+
     companion object {
         fun fromFrac(x: Float): SearchDock = when {
             x < 0.34f -> LEFT
