@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -216,6 +218,26 @@ internal fun SearchLayer(
                     }
                 }
             }
+        }
+
+        // A soft fade of the page's own surface under the bottom row, so the cards scrolling behind the two glass pills never
+        // show through as unreadable ghost text. Draws only; touches pass through to the list.
+        AnimatedVisibility(
+            visible = settingsRow,
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+            val surface = MaterialTheme.colorScheme.surface
+            Box(
+                Modifier.fillMaxWidth().height(ChromeBarHeight + SearchEdge * 2 + bottomInset + 28.dp).background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        0f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.45f to surface.copy(alpha = 0.78f),
+                        1f to surface.copy(alpha = 0.94f),
+                    ),
+                ),
+            )
         }
 
         AnimatedVisibility(

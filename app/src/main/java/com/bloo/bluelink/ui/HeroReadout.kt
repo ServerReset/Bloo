@@ -215,9 +215,9 @@ internal fun HeroNumbers(
     // Quantised: a TextStyle lerp allocates, and this runs every frame of the hero morph. Sixteen
     // steps over the animation is not visible; an allocation per frame is measurable.
     val styleT = (t * 16f).roundToInt() / 16f
-    val pctStyle = remember(type, styleT) { lerp(type.titleMedium, type.displayMedium, styleT) }
+    val pctStyle = remember(type, styleT) { lerp(type.titleMedium, type.displayMedium, styleT).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Unspecified) }
     // Expanded, the range is a headline: it is the figure the driver acts on.
-    val rangeStyle = remember(type, styleT) { lerp(type.titleMedium, type.headlineMedium, styleT) }
+    val rangeStyle = remember(type, styleT) { lerp(type.titleMedium, type.headlineMedium, styleT).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Unspecified) }
     Row(
         modifier = when {
             width != null -> Modifier.width(width)
