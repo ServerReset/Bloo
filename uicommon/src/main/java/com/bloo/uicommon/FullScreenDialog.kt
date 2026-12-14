@@ -1,8 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.DsText
-import com.bloo.uicommon.DsTextRole
-import com.bloo.uicommon.DsButton
 
 
 
@@ -21,18 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.RevealText
 
 /**
  * The shared full-screen dialog frame (title, Close, [content] below) for every full-screen sheet. [edgeToEdge] lets
  * the body run to the screen edges (a web page); the title row keeps its margins.
  */
 @Composable
-internal fun FullScreenDialog(
+fun FullScreenDialog(
     title: String,
     onDismiss: () -> Unit,
     edgeToEdge: Boolean = false,

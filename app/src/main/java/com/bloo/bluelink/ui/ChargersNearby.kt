@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import androidx.core.content.edit
+import com.bloo.uicommon.FullScreenDialog
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.DsText

@@ -287,18 +287,18 @@ object BlooChargeBar {
  * inner corner never bulges against the card around it.
  */
 object BlooShape {
-    val CardCorner = androidx.compose.ui.unit.Dp(20f)
-    val InnerCorner = androidx.compose.ui.unit.Dp(14f)
+    val CardCorner = androidx.compose.ui.unit.Dp(24f)
+    val InnerCorner = androidx.compose.ui.unit.Dp(16f)
 
     /** A text field, the segmented control's track and its chosen segment. */
-    val Field = androidx.compose.ui.unit.Dp(18f)
+    val Field = androidx.compose.ui.unit.Dp(16f)
     val SegmentTrack = androidx.compose.ui.unit.Dp(16f)
     val Segment = androidx.compose.ui.unit.Dp(12f)
 
     /** The floating search pill, a search result's card, and the widget picker's preview card. */
     val SearchPill = androidx.compose.ui.unit.Dp(30f)
-    val SearchResult = androidx.compose.ui.unit.Dp(26f)
-    val WidgetPreview = androidx.compose.ui.unit.Dp(22f)
+    val SearchResult = androidx.compose.ui.unit.Dp(24f)
+    val WidgetPreview = androidx.compose.ui.unit.Dp(24f)
 
     /** A photo thumbnail, the map bar's car thumbnail, its drag handle, and a caption over a watch photo. */
     val Photo = androidx.compose.ui.unit.Dp(8f)

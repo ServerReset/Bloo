@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FullScreenDialog
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 import com.bloo.uicommon.DsNote

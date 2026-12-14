@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import androidx.core.net.toUri
+import com.bloo.uicommon.FullScreenDialog
 import com.bloo.uicommon.DsNote
 
 
