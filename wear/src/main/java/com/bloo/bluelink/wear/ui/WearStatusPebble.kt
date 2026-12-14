@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.isStale
+import com.bloo.uicommon.WearStatRow
 import com.bloo.uicommon.fitRound
 import com.bloo.uicommon.WearCaption
 import com.bloo.uicommon.WearActionRow

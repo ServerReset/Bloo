@@ -165,20 +165,4 @@ private fun ScreenBadge(icon: ImageVector, tint: Color) {
     IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.BadgeFill))
 }
 
-/** One label/value line in a pebble: the label muted on the start, the value on the end. */
-@Composable
-internal fun WearStatRow(label: String, value: String, valueColor: Color? = null) {
-    val scheme = MaterialTheme.colorScheme
-    // A glass pill, like the phone's status rows.
-    Row(
-        Modifier.fillMaxWidth().fitRound().cascadeItem().clip(CircleShape)
-            .background(scheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.ControlFill))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LabelValueRow(
-            label = label, value = value, labelColor = scheme.onSurfaceVariant,
-            valueColor = valueColor ?: scheme.onSurface,
-        )
-    }
-}
+
