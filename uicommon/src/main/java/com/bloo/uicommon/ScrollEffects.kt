@@ -88,7 +88,6 @@ val LocalEdgeScroll = androidx.compose.runtime.staticCompositionLocalOf<EdgeScro
 @Composable
 fun Modifier.glassEdgeFocus(): Modifier {
     val edge = LocalEdgeScroll.current ?: return this
-    val pagerIdle = LocalPagerIdle.current
     var y by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var h by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -147,9 +146,7 @@ fun Modifier.glassEdgeFocus(): Modifier {
     val stripRadius = remember { floatArrayOf(-1f) }
     return this
         .onGloballyPositioned {
-            // Not while the car pager is swiping: the page's window position moves with the swipe, and every
-            // write would redraw every row for nothing (rows near an edge only matter once it rests).
-            if (pagerIdle?.value != false) { y = it.positionInWindow().y; h = it.size.height.toFloat() }
+            y = it.positionInWindow().y; h = it.size.height.toFloat()
         }
         .graphicsLayer {
             val signed = edgeSigned()

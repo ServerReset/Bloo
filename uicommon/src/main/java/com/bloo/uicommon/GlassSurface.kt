@@ -128,34 +128,13 @@ fun GlassSurface(
             ),
         contentAlignment = contentAlignment,
     ) {
-        // Kept attached while the garage moves and only not drawn (a draw-phase read), so it returns on settle without a rebuild.
+        // The blur is always drawn: there is no pause while the garage moves.
         if (canBlur && inView) {
-            val pagerIdle = if (followsGarage) LocalPagerIdle.current else null
-            // The blur follows the garage. Full at rest; it fades out in a moment when a swipe begins and is not drawn while the garage
-            // moves (a blur under a moving layer smears anyway, and recomputing every glass surface's blur on each frame of a swipe was the
-            // main cost of one); it fades back in when the garage stops. A surface that arrives mid-swipe (the next car's page) starts with no
-            // blur and gets it at the stop. The tint is drawn throughout, so the glass keeps its look. Read in the layer and draw phases, so
-            // a swipe recomposes nothing. The Debug card's switch turns the following off (blur always drawn).
-            val follow = com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe
-            val startsAtRest = remember { androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { pagerIdle == null || pagerIdle.value } }
-            val blurFade = remember { androidx.compose.animation.core.Animatable(if (startsAtRest) 1f else 0f) }
-            if (pagerIdle != null) {
-                LaunchedEffect(follow) {
-                    androidx.compose.runtime.snapshotFlow { pagerIdle.value }.collect { idle ->
-                        val target = if (idle || !follow) 1f else 0f
-                        blurFade.animateTo(target, androidx.compose.animation.core.tween(if (target == 1f) 160 else 70))
-                    }
-                }
-            }
             Box(
                 Modifier.matchParentSize().clip(shape)
-                    .graphicsLayer { alpha = blurFade.value }
-                    // Not drawn at all once faded out: skipping the draw skips the blur's work, with nothing torn down or rebuilt.
                     .drawWithContent {
-                        if (blurFade.value > 0f) {
-                            if (GlassDrawCount.counting) GlassDrawCount.draws.incrementAndGet()
-                            drawContent()
-                        }
+                        if (GlassDrawCount.counting) GlassDrawCount.draws.incrementAndGet()
+                        drawContent()
                     }
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(

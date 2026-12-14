@@ -86,15 +86,6 @@ object PerfOverrides {
     /** Draws every pebble card into its own kept layer (see [CardLayers]); off by default, switched on from the shell to compare. */
     var cardLayers by androidx.compose.runtime.mutableStateOf(false)
 
-
-    /**
-     * The glass blur follows the garage pager: it fades out in a moment when a swipe begins, is not drawn while the pager moves, and fades
-     * back in when it stops (the tint stays, so the glass keeps its look; the search pill always keeps its blur). A swipe brings a second
-     * screen of glass into view and a blur under a moving layer smears anyway: measured on the owner's Pixel, switching the blur off for a
-     * swipe took its missed-deadline rate from 24% to 15.6%. On by default; the Debug card's switch draws the blur always.
-     */
-    var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
-
     /** Test switch: one extra full-screen blur node over the garage, to measure what one more pass costs. */
     var extraFullBlur by androidx.compose.runtime.mutableStateOf(false)
 }

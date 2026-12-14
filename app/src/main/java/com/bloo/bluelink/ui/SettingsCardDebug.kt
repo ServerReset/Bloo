@@ -214,18 +214,6 @@ internal fun DebugCardContent(
                             add(UiAction("Record 10 s trace", onClick = { PerfMonitor.recordTrace(context) }))
                             add(UiAction("Reset timings", onClick = { PerfMonitor.reset() }))
                         })
-                        var pause by remember { mutableStateOf(com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe) }
-                        DsToggle(
-                            "Pause glass blur during swipes",
-                            checked = pause,
-                            description = "A trial: glass drops its blur while you swipe between cars. Off again on restart.",
-                            onChange = {
-                                pause = it
-                                com.bloo.bluelink.perf.PerfBench.userPause = it
-                                com.bloo.uicommon.PerfOverrides.pauseBlurOnSwipe = it
-                                AppLog.log("Trial: pause glass blur during swipes ${if (it) "on" else "off"}")
-                            },
-                        )
                     }
                     DsGroup("This device") {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
