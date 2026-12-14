@@ -68,3 +68,12 @@ these -- each reviewed, and each kept for a stated reason:
 
 A new exception belongs on this list with its reason -- otherwise the
 thing it draws belongs in the vocabulary.
+
+## Motion: what uses the scheme and what does not
+
+The theme sets `MotionScheme.expressive()` and the standard components read
+it. Five hand-rolled specs stay hand-rolled, on purpose: the glass blur fade
+(160 ms in, 70 ms out -- deliberately asymmetric), the reduce-motion wiggle
+no-op, the ambient fade, the reveal duration, and the lock countdown clock
+(linear by definition: an easing curve on a clock would be wrong). They are
+feel constants with reasons, not defaults waiting to be adopted.
