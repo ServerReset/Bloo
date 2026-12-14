@@ -3,6 +3,7 @@ package com.bloo.bluelink.data
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SyncSchemaTest {
@@ -87,14 +88,17 @@ class SyncSchemaTest {
 
     @Test
     fun whatSearchShowsIsWhatSyncCarries() {
-        // The one pipeline's invariant: a setting a person can search for is a setting that syncs, and a
-        // device-local one is never offered. Device-local families are exactly the ones that never travel.
+        // The one pipeline's invariant: a setting a person can search for is a setting that syncs OR one
+        // that deliberately never travels (hand mode is per-device) -- and a device-local family is never
+        // silently searchable: it says so with syncs = false.
         SettingsCatalog.searchable.forEach {
             val sample = if (it.scope == SettingsCatalog.Scope.CAR) it.key + "5NMS33AD1KH000000" else it.key
-            assertFalse(SyncMerge.isDeviceLocal(sample), "searchable but device-local: $sample")
+            if (SyncMerge.isDeviceLocal(sample)) {
+                val family = SettingsCatalog.families.first { f -> sample.startsWith(f.key) }
+                assertFalse(family.syncs, "searchable but device-local without saying so: $sample")
+            }
         }
         SettingsCatalog.families.filter { !it.syncs }.forEach {
-            assertFalse(it.searchable, "device-local but searchable: ${it.key}")
             val sample = if (it.scope == SettingsCatalog.Scope.CAR) it.key + "5NMS33AD1KH000000" else it.key
             assertTrue(SyncMerge.isDeviceLocal(sample), sample)
         }
@@ -102,9 +106,10 @@ class SyncSchemaTest {
 
     @Test
     fun everySearchableSettingSurvivesAnExportAndImport() {
-        // One store, two readers: build a store holding every searchable setting (per-car ones for two
-        // cars, one of them lower-case as a stray API might return), send it through the Drive export
-        // and back, and every key must arrive intact -- search and sync see the same data.
+        // One store, two readers: build a store holding every searchable setting that travels (per-car ones for
+        // two cars, one of them lower-case as a stray API might return), send it through the Drive export and
+        // back, and every key must arrive intact. A device-local setting (hand mode) is searchable but must NOT
+        // travel.
         val vins = listOf("5NMS33AD1KH000000", "kmhl14ja1pa000001")
         val store = LinkedHashMap<String, Any>()
         SettingsCatalog.searchable.forEach { f ->
@@ -114,7 +119,11 @@ class SyncSchemaTest {
         val plan = assertNotNull(SyncMerge.parseBackup(SyncMerge.buildExport(prefs = store, dirtyKeys = emptySet())))
         store.forEach { (key, value) ->
             val arrived: Any? = plan.boolPuts[key] ?: plan.stringPuts[key]
-            assertTrue(arrived == value, "lost in sync: $key")
+            if (SyncMerge.isDeviceLocal(key)) {
+                assertNull(arrived, "device-local travelled: $key")
+            } else {
+                assertTrue(arrived == value, "lost in sync: $key")
+            }
         }
     }
 }
