@@ -39,6 +39,27 @@ internal fun SegmentTrack(
     modifier: Modifier,
     segment: @Composable (Int) -> Unit,
 ) {
+    // The highlight, the drag maths and the hit-testing all count segments from the left, so the track stays left-to-right
+    // in a mirrored layout (the order of the labels is the one thing that does not flip).
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) { SegmentTrackLtr(n, weights, gap, height, widths, position, shown, indicatorColor, segmentShape, modifier, segment) }
+}
+
+@Composable
+private fun SegmentTrackLtr(
+    n: Int,
+    weights: () -> FloatArray,
+    gap: Dp,
+    height: Dp,
+    widths: FloatArray,
+    position: () -> Float,
+    shown: () -> Float,
+    indicatorColor: Color,
+    segmentShape: RoundedCornerShape,
+    modifier: Modifier,
+    segment: @Composable (Int) -> Unit,
+) {
     // Reused by every draw: the indicator animates frame by frame, and two fresh FloatArrays per frame
     // were pure garbage on the watch and the phone alike.
     val lefts = remember(n) { FloatArray(n) }
