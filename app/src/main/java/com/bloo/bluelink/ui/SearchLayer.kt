@@ -148,11 +148,15 @@ internal fun SearchLayer(
         val form = when {
             open -> SearchForm.BAR
             // Settings: the search is the bubble at the start corner and the mode tab holds the end corner.
-            onSettings -> SearchForm.BUBBLE
+            onSettings -> SearchForm.PILL
             dock == SearchDock.CENTER -> SearchForm.PILL
             else -> SearchForm.BUBBLE
         }
         val settingsRow = onSettings && !open
+        // Settings' bottom row: the search pill and the mode tab, side by side, sharing the width.
+        val rowGap = GapRow
+        val tabNatural = settingsModeTabNaturalWidth()
+        val rowPillW = (maxWidth - SearchEdge * 2 - rowGap - tabNatural).coerceIn(112.dp, SearchPillWidth)
         // Restore the persisted dock once.
         LaunchedEffect(Unit) {
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
@@ -225,7 +229,7 @@ internal fun SearchLayer(
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
-                maxWidth = (maxWidth - SearchEdge * 3 - ChromeBarHeight).coerceAtLeast(120.dp),
+                maxWidth = (maxWidth - SearchEdge * 2 - rowGap - rowPillW).coerceAtLeast(120.dp),
                 hazeState = hazeState,
             )
         }
@@ -243,7 +247,7 @@ internal fun SearchLayer(
             containerHeight = maxHeight,
             bottomInset = bottomInset,
             barWidth = barW,
-            pillWidth = minOf(SearchPillWidth, barW),
+            pillWidth = if (settingsRow) rowPillW else minOf(SearchPillWidth, barW),
             onQueryChange = { query = it },
             onFocusChange = { focused = it },
             onSubmit = { submitted = query },
@@ -297,7 +301,8 @@ private fun BoxScope.SearchElement(
     // clamping it by the bubble's width let its right edge be dragged off the screen.
     val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - SearchEdge).coerceAtLeast(minX)
     val bubbleY = (containerHeight - bubble - SearchEdge - bottomInset).coerceAtLeast(SearchEdge)
-    val barX = (containerWidth - targetW) / 2
+    // Pinned in Settings' bottom row, the pill sits at the start corner rather than centred.
+    val barX = if (pinned) (if (dock == SearchDock.LEFT) minX else containerWidth - targetW - SearchEdge) else (containerWidth - targetW) / 2
     val barY = containerHeight - targetH - SearchEdge - bottomInset
     val restX = if (form == SearchForm.BUBBLE) bubbleX else barX
     val restY = if (form == SearchForm.BUBBLE) bubbleY else barY

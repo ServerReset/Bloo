@@ -138,8 +138,7 @@ internal fun SettingsModeTab(
 ) {
     val haptics = LocalHaptics.current
     // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
-    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val natural = SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp
+    val natural = settingsModeTabNaturalWidth()
     GlassSurface(
         shape = StandardShape,
         modifier = modifier.width(minOf(natural, maxWidth)).height(ChromeBarHeight),
@@ -159,6 +158,13 @@ internal fun SettingsModeTab(
             )
         }
     }
+}
+
+/** The tab's natural width at the phone's text size: wider with it, so large text never pushes "Advanced" out. */
+@Composable
+internal fun settingsModeTabNaturalWidth(): Dp {
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    return SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp
 }
 
 /** The Simple/Advanced tab's width at normal text size: both labels with their margins, and room for the chosen one to widen. */
