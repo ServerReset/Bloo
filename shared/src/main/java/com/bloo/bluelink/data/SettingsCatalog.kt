@@ -55,7 +55,8 @@ object SettingsCatalog {
         app(PrefKeys.WATCH_AUTOLOCK, Kind.TOGGLE, "", "watch wear autolock walk away lock motion"),
         app(PrefKeys.COLUMNS_FLIPPED, Kind.TOGGLE, "Flip columns", "layout columns swap sides left right wide screen tablet hot seat pebbles controls"),
         app(PrefKeys.DISTANCE_UNIT, Kind.CHOICE, "Distance unit", "distance mileage odometer range miles kilometres km units"),
-        app(PrefKeys.HAND_MODE, Kind.CHOICE, "Phone hand", "hand handed left right mirror flip layout rtl one-handed thumb search settings tab side"),
+        // Which hand holds THIS phone: a per-device choice, so it never syncs (a tablet and a phone differ, and sync would reset it).
+        Family(PrefKeys.HAND_MODE, Scope.APP, Kind.CHOICE, "Phone hand", "hand handed left right mirror flip layout rtl one-handed thumb search settings tab side", syncs = false, searchable = true),
         app(PrefKeys.TEMP_UNIT, Kind.CHOICE, "Temperature unit", "temperature celsius fahrenheit degrees c f units"),
         app(PrefKeys.UNIT_SYSTEM, Kind.CHOICE, "Units", "unit system metric imperial temperature distance speed miles km"),
         app(PrefKeys.DYNAMIC_COLOR, Kind.TOGGLE, "Dynamic colour", "material you wallpaper theme color"),
