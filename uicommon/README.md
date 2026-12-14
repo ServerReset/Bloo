@@ -63,6 +63,10 @@ these -- each reviewed, and each kept for a stated reason:
 - **The two ViewModel-bound adapters** (`DsCard`, the glass-clarity
   slider): they bind a shared component to the persisted collapse state or
   the settings store, which is exactly what `:app` exists to add.
+- **The AI and command result cards** (`AiAnswer`, `AiCommandProposal`,
+  `AiSettingProposal`, `CommandActionResult`): each reads the ViewModel's
+  live state and runs its commands, so it is app logic wearing a shared
+  card (`DsResultCard`), not a vocabulary piece.
 - **The launcher widgets** (Glance) and the **watch's own components**:
   their typography and form factor are the platform's, by design. The
   watch's *generic controls* (action rows, round buttons, toggles,
