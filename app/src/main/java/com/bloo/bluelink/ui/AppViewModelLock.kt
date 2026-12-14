@@ -86,7 +86,8 @@ internal suspend fun AppViewModel.relockIfDue(backgroundedAtMs: Long, screenTurn
     // Re-arms when the lock is on and the device has a lock to unlock with (there is no app PIN).
     val armed = withContext(Dispatchers.IO) { a.biometricLock && canUseBiometrics() }
     if (!armed) return
-    val elapsed = System.currentTimeMillis() - backgroundedAtMs
+    // Monotonic: a wall-clock jump while backgrounded must not extend (or cut short) the lock window.
+    val elapsed = android.os.SystemClock.elapsedRealtime() - backgroundedAtMs
     // See LockTiming.wireKey (exhaustive) and shouldRelockAfter for the legacy wire keys it honours.
     if (shouldRelockAfter(elapsed, a.lockTiming.wireKey, screenTurnedOff)) _locked.value = true
 }
@@ -95,7 +96,7 @@ fun AppViewModel.maybeRelock(backgroundedAtMs: Long, screenTurnedOff: Boolean = 
     if (_locked.value) return
     viewModelScope.launch { relockIfDue(backgroundedAtMs, screenTurnedOff) }
     // Prompt to refresh if data is stale after returning from background.
-    if (backgroundedAtMs > 0 && System.currentTimeMillis() - backgroundedAtMs > STALE_STATUS_MS) {
+    if (backgroundedAtMs > 0 && android.os.SystemClock.elapsedRealtime() - backgroundedAtMs > STALE_STATUS_MS) {
         val anyStale = _lastFetched.value.values.any { System.currentTimeMillis() - it > STALE_STATUS_MS }
         if (anyStale) reportInfo("Data may be stale, pull down to refresh")
     }

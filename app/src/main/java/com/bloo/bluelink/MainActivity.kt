@@ -76,7 +76,7 @@ class MainActivity : FragmentActivity() {
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) screenOffAt = System.currentTimeMillis()
+            if (intent.action == Intent.ACTION_SCREEN_OFF) screenOffAt = android.os.SystemClock.elapsedRealtime()
         }
     }
 
@@ -221,7 +221,7 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         PerfMonitor.foreground(false)
-        backgroundedAt = System.currentTimeMillis()
+        backgroundedAt = android.os.SystemClock.elapsedRealtime()
         viewModel.appForeground.value = false
     }
 
