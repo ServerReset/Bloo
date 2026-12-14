@@ -142,11 +142,14 @@ private val LightExpressive = com.bloo.uicommon.BlooPalette.Light
 private val DarkExpressive = com.bloo.uicommon.BlooPalette.Dark
 
 // Expressive shapes: generous rounded corners, with a cut-corner accent on the smallest slot to
-// create the intentional "visual tension" of mixed geometry.
+// create the intentional "visual tension" of mixed geometry. The steps are the app's own corner
+// scale (BlooShape/BlooSize), so Material components and Bloo components speak one shape language.
 val ExpressiveShapes = Shapes(
-    extraSmall = CutCornerShape(com.bloo.uicommon.BlooSize.MaterialExtraSmallCut), small = RoundedCornerShape(com.bloo.uicommon.BlooSize.MaterialSmall),
-    medium = RoundedCornerShape(com.bloo.uicommon.BlooSize.MaterialMedium), large = RoundedCornerShape(com.bloo.uicommon.BlooSize.MaterialLarge),
-    extraLarge = RoundedCornerShape(com.bloo.uicommon.BlooSize.MaterialExtraLarge),
+    extraSmall = CutCornerShape(com.bloo.uicommon.BlooSize.MaterialExtraSmallCut),
+    small = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerSmall),
+    medium = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerStandard),
+    large = RoundedCornerShape(com.bloo.uicommon.BlooShape.CardCorner),
+    extraLarge = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerDialog),
 )
 
 /**
