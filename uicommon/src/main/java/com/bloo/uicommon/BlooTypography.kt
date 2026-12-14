@@ -79,5 +79,20 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
         labelLarge = base.labelLarge.bigger(1.08f, FontWeight.SemiBold),
         labelMedium = base.labelMedium.bigger(1.1f, FontWeight.Medium),
         labelSmall = base.labelSmall.bigger(1.1f, FontWeight.Medium),
+    ).withContentDirection()
+}
+
+/**
+ * Every style takes its paragraph direction from its own text, not from the layout. In a mirrored (left-handed) layout a
+ * right-to-left paragraph would reorder English ("2 cars" shown as "cars 2", "%72" for "72%").
+ */
+private fun Typography.withContentDirection(): Typography {
+    fun TextStyle.c() = copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+    return copy(
+        displayLarge = displayLarge.c(), displayMedium = displayMedium.c(), displaySmall = displaySmall.c(),
+        headlineLarge = headlineLarge.c(), headlineMedium = headlineMedium.c(), headlineSmall = headlineSmall.c(),
+        titleLarge = titleLarge.c(), titleMedium = titleMedium.c(), titleSmall = titleSmall.c(),
+        bodyLarge = bodyLarge.c(), bodyMedium = bodyMedium.c(), bodySmall = bodySmall.c(),
+        labelLarge = labelLarge.c(), labelMedium = labelMedium.c(), labelSmall = labelSmall.c(),
     )
 }
