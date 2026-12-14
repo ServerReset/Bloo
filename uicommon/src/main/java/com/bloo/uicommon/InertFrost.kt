@@ -90,6 +90,9 @@ object PerfOverrides {
      * swipe took its missed-deadline rate from 24% to 15.6%. On by default; the Debug card's switch draws the blur always.
      */
     var pauseBlurOnSwipe by androidx.compose.runtime.mutableStateOf(true)
+
+    /** Test switch: one extra full-screen blur node over the garage, to measure what one more pass costs. */
+    var extraFullBlur by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /**

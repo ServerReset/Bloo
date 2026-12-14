@@ -106,6 +106,7 @@ internal object Hooks {
                 "noRims" -> PerfOverrides.noRims = on
                 "noSearchBlur" -> PerfOverrides.noSearchBlur = on
                 "noStatusBlur" -> PerfOverrides.noStatusBlur = on
+                "extraFullBlur" -> PerfOverrides.extraFullBlur = on
                 "cardLayers" -> PerfOverrides.cardLayers = on
                 "staticCardClip" -> PerfOverrides.staticCardClip = on
                 "lowTier" -> { com.bloo.bluelink.data.DeviceStatus.lowTierOverride = on; com.bloo.bluelink.data.DeviceStatus.refresh(context) }

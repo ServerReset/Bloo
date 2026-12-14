@@ -40,6 +40,7 @@ import kotlin.math.roundToInt
 import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.bloo.uicommon.appHazeEffect
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
@@ -257,6 +258,11 @@ internal fun CollapsedGaragePager(
             }
             // The status bar frost is the app-wide strip's (StatusBarScrim, Screens).
             // No refresh indicator is drawn; the pull gesture still refreshes.
+            // Test probe (see PerfOverrides.extraFullBlur): one extra full-screen blur node, so the
+            // marginal cost of a pass can be measured -- it decides whether merging surfaces helps.
+            if (com.bloo.uicommon.PerfOverrides.extraFullBlur) {
+                Box(Modifier.matchParentSize().appHazeEffect(hazeState))
+            }
         }
         }
 }
