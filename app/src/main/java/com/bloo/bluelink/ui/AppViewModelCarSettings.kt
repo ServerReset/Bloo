@@ -36,7 +36,7 @@ private fun <V> Map<String, V>.withEntry(vin: String, value: V?): Map<String, V>
 
 /** Set (or, with a blank string, clear) a custom car photo URL. */
 fun AppViewModel.setVehicleImage(vin: String, url: String) {
-    _imageUrls.value = _imageUrls.value.withEntry(vin, url.trim().ifBlank { null })
+    _imageUrls.update { it.withEntry(vin, url.trim().ifBlank { null }) }
     persist { setImageUrl(vin, url) }
 }
 
@@ -86,12 +86,12 @@ fun AppViewModel.setSeatFlag(v: Vehicle, field: String, value: Boolean) {
         "sw" -> current.copy(steeringWheel = value)
         else -> current
     }
-    _seatConfigs.value = _seatConfigs.value.withCar(v.vin, updated)
+    _seatConfigs.update { it.withCar(v.vin, updated) }
     persist { setSeatFlag(v.vin, field, value) }
 }
 
 fun AppViewModel.setPowertrain(v: Vehicle, value: Powertrain) {
-    _powertrains.value = _powertrains.value.withCar(v.vin, value)
+    _powertrains.update { it.withCar(v.vin, value) }
     viewModelScope.launch { settingsStore.setPowertrain(v.vin, value); persistSnapshots() }
 }
 
@@ -116,13 +116,13 @@ fun AppViewModel.setHotspot(v: Vehicle, section: String) {
     val current = _hotspotSections.value[v.vin]
     // Toggle: if the section is already in the secondary slot, unpin it; otherwise pin it
     val updated = if (current == section) null else section
-    _hotspotSections.value = _hotspotSections.value.withEntry(v.vin, updated)
+    _hotspotSections.update { it.withEntry(v.vin, updated) }
     persist { setHotspots(v.vin, _hotspotSections.value[v.vin]) }
 }
 
 /** Persist a new pebble order for a car (drag-and-drop on the card). */
 fun AppViewModel.setSectionOrder(v: Vehicle, order: List<String>) {
-    _sectionOrders.value = _sectionOrders.value.withCar(v.vin, order)
+    _sectionOrders.update { it.withCar(v.vin, order) }
     persist { setSectionOrder(v.vin, order) }
 }
 
@@ -136,13 +136,13 @@ fun AppViewModel.learnClimate(v: Vehicle, ambientF: Int, deltaF: Int) {
 
 /** The head unit a person says this car has, where its account cannot tell (Kia, Europe, Canada). */
 fun AppViewModel.setHeadUnit(v: Vehicle, value: com.bloo.bluelink.data.VehiclePlatform) {
-    _headUnitChoices.value = _headUnitChoices.value.withCar(v.vin, value)
+    _headUnitChoices.update { it.withCar(v.vin, value) }
     persist { setHeadUnit(v.vin, value) }
 }
 
 /** Whether this car's name and charge sit clear of its photo, rather than over it. */
 fun AppViewModel.setTextClearPhoto(v: Vehicle, value: Boolean) {
-    _textClearPhotos.value = _textClearPhotos.value.withCar(v.vin, value)
+    _textClearPhotos.update { it.withCar(v.vin, value) }
     persist { setTextClearPhoto(v.vin, value) }
 }
 

@@ -90,7 +90,7 @@ fun AppViewModel.togglePebble(v: Vehicle, section: String) {
 fun AppViewModel.loadTrips(v: Vehicle) {
     if (v.vin in _state.value.trips || _pending.value.isPending(v.vin, "trips")) return
     viewModelScope.launch {
-        _pending.value = _pending.value + "${v.vin}:trips"
+        _pending.update { it + "${v.vin}:trips" }
         // Cache only on success: a cached empty list on a blip would block any retry for the session.
         val fetched = runCatching { statusMutex.withLock { repoFor(v).trips(v) } }
             .onFailure { e -> AppLog.log("⚠ Trips for ${v.name}: ${e.message ?: "failed"}") }
@@ -99,7 +99,7 @@ fun AppViewModel.loadTrips(v: Vehicle) {
         _state.update {
             it.copy(trips = if (fetched != null) it.trips + (v.vin to fetched) else it.trips)
         }
-        _pending.value = _pending.value - "${v.vin}:trips"
+        _pending.update { it - "${v.vin}:trips" }
     }
 }
 

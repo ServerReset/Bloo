@@ -57,7 +57,7 @@ internal class ClimateController(
             name = name.trim().ifBlank { "Preset" },
             request = req,
         )
-        climatePresets.value = climatePresets.value + (v.vin to (climatePresets.value[v.vin].orEmpty() + preset))
+        climatePresets.update { it + (v.vin to (climatePresets.value[v.vin].orEmpty() + preset)) }
         scope.launch {
             settingsStore.saveClimatePreset(v.vin, preset)
             // The watch offers the same presets.
@@ -69,7 +69,7 @@ internal class ClimateController(
     fun updateClimatePreset(v: Vehicle, id: String, name: String, req: ClimateRequest) {
         val current = climatePresets.value[v.vin].orEmpty().firstOrNull { it.id == id } ?: return
         val updated = current.copy(name = name.trim().ifBlank { current.name }, request = req)
-        climatePresets.value = climatePresets.value + (v.vin to climatePresets.value[v.vin].orEmpty().map { p -> if (p.id == id) updated else p })
+        climatePresets.update { it + (v.vin to climatePresets.value[v.vin].orEmpty().map { p -> if (p.id == id) updated else p }) }
         scope.launch {
             settingsStore.saveClimatePreset(v.vin, updated)
             PhoneWatchSyncService.pushNow(app)
@@ -78,7 +78,7 @@ internal class ClimateController(
 
     /** Remove one saved preset by id. */
     fun deleteClimatePreset(v: Vehicle, id: String) {
-        climatePresets.value = climatePresets.value.withCar(v.vin, climatePresets.value[v.vin].orEmpty().filter { p -> p.id != id })
+        climatePresets.update { it.withCar(v.vin, climatePresets.value[v.vin].orEmpty().filter { p -> p.id != id }) }
         scope.launch {
             settingsStore.deleteClimatePreset(v.vin, id)
             PhoneWatchSyncService.pushNow(app)
@@ -87,7 +87,7 @@ internal class ClimateController(
 
     /** Persist a new drag-and-drop order for a car's saved presets. */
     fun reorderClimatePresets(v: Vehicle, ordered: List<ClimatePreset>) {
-        climatePresets.value = climatePresets.value.withCar(v.vin, ordered)
+        climatePresets.update { it.withCar(v.vin, ordered) }
         scope.launch {
             settingsStore.setClimatePresets(v.vin, ordered)
             PhoneWatchSyncService.pushNow(app)
@@ -98,6 +98,6 @@ internal class ClimateController(
     fun publishClimateState(vin: String, presetId: String?, req: ClimateRequest) {
         val cs = req.toClimateSync(presetId)
         if (climateSync.value[vin] == cs) return
-        climateSync.value = climateSync.value + (vin to cs)
+        climateSync.update { it + (vin to cs) }
     }
 }
