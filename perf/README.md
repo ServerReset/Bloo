@@ -315,3 +315,10 @@ chrome), each paying a full blur pass for its own surface. They do not
 overlap, so merging them is not possible; a single shared blurred-backdrop
 layer sampled by all of them would be the real change, and that is an
 architectural rewrite with its own look questions.
+
+Measured before attempting it, with a test probe (one extra full-screen blur
+node over the garage, 3 interleaved pairs): gpu 601/638/650 without it,
+910/925/915 with -- one full-screen pass costs about as much as every current
+surface together. So a shared full-screen layer would not save, and the
+rewrite is not worth doing. The blur's cost is per-pixel over the area it
+covers: the thin strip is cheap because it is thin.
