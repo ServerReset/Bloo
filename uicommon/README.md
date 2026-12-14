@@ -64,7 +64,12 @@ these -- each reviewed, and each kept for a stated reason:
   slider): they bind a shared component to the persisted collapse state or
   the settings store, which is exactly what `:app` exists to add.
 - **The launcher widgets** (Glance) and the **watch's own components**:
-  their typography and form factor are the platform's, by design.
+  their typography and form factor are the platform's, by design. The
+  watch's *generic controls* (action rows, round buttons, toggles,
+  captions, centred text, round fitting) are shared as WatchVocabulary;
+  its flow screens stay in `:wear` because they build on Wear Compose
+  (`ScreenScaffold`, `TimeText`), which `:uicommon` must not depend on --
+  the phone shares it too.
 
 A new exception belongs on this list with its reason -- otherwise the
 thing it draws belongs in the vocabulary.
