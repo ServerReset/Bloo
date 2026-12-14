@@ -69,6 +69,8 @@ internal object Hooks {
                 "back" -> back()
                 "update" -> update(context)
                 "perf" -> perf(context)
+                "glass" -> "glass draws " + com.bloo.uicommon.GlassDrawCount.stop() + " (counting stopped)"
+                "glassReset" -> { com.bloo.uicommon.GlassDrawCount.reset(); "glass counting from zero" }
                 else -> "fail: unknown cmd $cmd"
             }
         }.getOrElse { "fail: ${it.javaClass.simpleName}: ${it.message}" }

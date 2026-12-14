@@ -36,6 +36,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import dev.chrisbanes.haze.HazeState
 
+/** Counts blur draws while a capture runs (the debug hook's glassCount); zero cost when off. */
+object GlassDrawCount {
+    @Volatile var counting = false
+    val draws = java.util.concurrent.atomic.AtomicLong()
+
+    fun reset() { draws.set(0); counting = true }
+    fun stop(): Long { counting = false; return draws.get() }
+}
+
 /**
  * The app's one floating-glass surface: a Haze blur of [hazeState] (API 31+, battery saver off) under a neutral
  * [tint], inside the shared shadow/rim edge. [modifier] works as on a plain `Box`.
@@ -136,7 +145,12 @@ fun GlassSurface(
                 Modifier.matchParentSize().clip(shape)
                     .graphicsLayer { alpha = blurFade.value }
                     // Not drawn at all once faded out: skipping the draw skips the blur's work, with nothing torn down or rebuilt.
-                    .drawWithContent { if (blurFade.value > 0f) drawContent() }
+                    .drawWithContent {
+                        if (blurFade.value > 0f) {
+                            if (GlassDrawCount.counting) GlassDrawCount.draws.incrementAndGet()
+                            drawContent()
+                        }
+                    }
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {

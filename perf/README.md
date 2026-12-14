@@ -307,3 +307,11 @@ Measured: the pager GPU sums moved about 1% (976/1000/1052 before,
 971/987/1026 after) -- the fixes are hygiene, not frame cost. The frame cost
 is GPU-bound (see above), and the user has asked that the blur stay on, so
 the look-neutral reductions stop here.
+
+Counting blur draws (a debug counter in GlassSurface, read through the hook)
+over one expand: zero. The pebble cards draw a plain veil, not a blur -- the
+31% noBlur saving comes from the few direct haze nodes (status strip, search,
+chrome), each paying a full blur pass for its own surface. They do not
+overlap, so merging them is not possible; a single shared blurred-backdrop
+layer sampled by all of them would be the real change, and that is an
+architectural rewrite with its own look questions.
