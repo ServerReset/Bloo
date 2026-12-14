@@ -27,12 +27,11 @@ fun blurCapable(): Boolean =
 /** Switches for measuring what parts of drawing cost: set by the debug fixtures receiver, and by the Debug card's effects benchmark. */
 object PerfOverrides {
     /**
-     * Draws every glass surface with its flat fill instead of a blur. ON by default as of
-     * 13 December 2026 (the owner approved the flat look): the blur was measured at ~31% of an
-     * expand's GPU with no visible change over already-smooth backdrops. The Debug card's switch
-     * still turns the blur back on for an A/B.
+     * Draws every glass surface with its flat fill instead of a blur. OFF: the owner wants the
+     * real liquid glass -- blur with actual refraction -- never a flat stand-in, so the switch
+     * stays only to measure what the blur costs.
      */
-    var noBlur by androidx.compose.runtime.mutableStateOf(true)
+    var noBlur by androidx.compose.runtime.mutableStateOf(false)
 
     /** Skips every drop shadow, to measure what the shadows cost. */
     var noShadows by androidx.compose.runtime.mutableStateOf(false)
