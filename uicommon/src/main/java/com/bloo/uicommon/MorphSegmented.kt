@@ -83,8 +83,8 @@ fun MorphSegmented(
     onSelect: (String) -> Unit,
     containerColor: Color,
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
-    /** The highlight's and each segment's corner shape (a full pill for the Settings mode tab). */
-    segmentShape: RoundedCornerShape = RoundedCornerShape(BlooShape.Segment),
+    /** The highlight's and each segment's corner shape (a full pill by default, so every picker highlights as a pill). */
+    segmentShape: RoundedCornerShape = RoundedCornerShape(percent = 50),
     selectedTextColor: Color = MaterialTheme.colorScheme.onPrimary,
     unselectedTextColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     textStyle: TextStyle,

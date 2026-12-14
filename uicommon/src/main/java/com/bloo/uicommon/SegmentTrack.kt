@@ -106,7 +106,7 @@ private fun SegmentTrackLtr(
                 // Tinted glass, not a flat chip: theme colour at ~3/4 alpha, a top sheen and a bright rim.
                 val topLeft = Offset(l, 0f)
                 val sz = Size((r - l).coerceAtLeast(0f), size.height)
-                // From the shape, so a full pill gets a pill highlight (the default shape is the 12 dp Segment corner).
+                // From the shape, so a full pill gets a pill highlight (every picker defaults to a full pill).
                 val corner = CornerRadius(segmentShape.topStart.toPx(sz, this))
                 // Same look as before: the per-frame fade is now the draw alpha, not a repainted colour.
                 drawRoundRect(indicatorColor, topLeft, sz, corner, alpha = 0.78f * vis)
