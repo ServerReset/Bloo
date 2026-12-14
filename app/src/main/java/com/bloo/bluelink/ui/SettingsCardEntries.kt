@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import com.bloo.bluelink.data.SettingsStore
+import com.bloo.bluelink.data.UiState
 
 /**
  * True while a Settings card is drawn INSIDE a search result: the result pill already is the container, so the card

@@ -94,6 +94,9 @@ import com.bloo.uicommon.TitleSubtitle
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.SurroundViewAccess
 import com.bloo.uicommon.content
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bloo.bluelink.data.SETTINGS_CARD_VIN
+import com.bloo.bluelink.data.SettingsPseudoVehicle
 
 /** One option in a [DsSegmented] control; re-exported from :uicommon. */
 typealias SegmentOption = SegmentOption
