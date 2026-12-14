@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.DsPillBody
+import com.bloo.uicommon.SearchGlassPill
 import com.bloo.uicommon.DsSubtle
 
 import com.bloo.uicommon.DsText
@@ -67,54 +69,11 @@ import dev.chrisbanes.haze.HazeState
  * results, the suggestions and the AI cards all share one pill.
  */
 
-/** The pill every search result is drawn in: rounded enough to read as a pill, with room for a control inside. */
-internal val SearchPillShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchPill)
-
-/** One glass pill. The page behind search is already frosted, so a pill is a near-solid glass with an edge and a shadow, not a second refraction. */
-@Composable
-internal fun SearchGlassPill(
-    hazeState: HazeState?,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    contentDescription: String? = null,
-    content: @Composable () -> Unit,
-) {
-    val blurred = hazeState != null && canBlurBackdrops()
-    GlassSurface(
-        shape = SearchPillShape,
-        modifier = modifier.fillMaxWidth(),
-        hazeState = hazeState,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPillTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
-        onClick = onClick,
-        contentDescription = contentDescription,
-        contentAlignment = Alignment.CenterStart,
-        content = content,
-    )
-}
-
-/** The inside of a pill: an optional round icon, then the text [content] taking the width, then an optional [trailing] mark. */
-@Composable
-private fun PillBody(
-    icon: ImageVector?,
-    tint: Color,
-    trailing: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = GapSection, vertical = GapGroup), verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) {
-            IconBadge(icon, tint = tint, badge = com.bloo.uicommon.BadgeSize.Standard)
-            Spacer(Modifier.width(GapGroup))
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GapHairline), content = content)
-        trailing?.invoke()
-    }
-}
-
 /** A command (or an example to try): tapping the pill does it, or fills the search box. */
 @Composable
 internal fun ActionPill(icon: ImageVector, title: String, description: String?, tint: Color, hazeState: HazeState?, onClick: () -> Unit) {
     SearchGlassPill(hazeState, onClick = onClick, contentDescription = title) {
-        PillBody(icon, tint, trailing = { ButtonIcon(AppIcons.ArrowForward) }) {
+        DsPillBody(icon, tint, trailing = { ButtonIcon(AppIcons.ArrowForward) }) {
             DsText(title, role = DsTextRole.Title)
             description?.let { DsText(it, role = DsTextRole.Subtle) }
         }
@@ -139,7 +98,7 @@ internal fun ControlPill(caption: String?, hazeState: HazeState?, content: @Comp
 @Composable
 internal fun MessagePill(title: String, body: String?, hazeState: HazeState?) {
     SearchGlassPill(hazeState) {
-        PillBody(null, Color.Unspecified) {
+        DsPillBody(null, Color.Unspecified) {
             DsText(title, role = DsTextRole.Body)
             body?.let { DsSubtle(it) }
         }
