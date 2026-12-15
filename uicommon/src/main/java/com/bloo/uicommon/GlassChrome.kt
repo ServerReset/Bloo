@@ -55,10 +55,13 @@ private fun rimStroke(onSurface: Color): BorderStroke = rimStrokes.getOrPut(onSu
 
 /**
  * Meant to be chained before dropShadow/ frostedRim on anything that floats over an unpredictable
- * photo background.
+ * photo background. A dark theme gets the dark halo, a light one the soft light contact shadow.
  */
-fun Modifier.ambientRing(shape: Shape): Modifier =
-    this.dropShadow(shape, color = Color.Black.copy(alpha = BlooGlass.Shadow.HaloDark.alpha), blurRadius = BlooGlass.Shadow.HaloDark.blur, offsetY = BlooGlass.Shadow.HaloDark.dropY, offsetX = 0.dp)
+@Composable
+fun Modifier.ambientRing(shape: Shape): Modifier {
+    val shadow = if (LocalIsDarkTheme.current) BlooGlass.Shadow.HaloDark else BlooGlass.Shadow.HaloLight
+    return this.dropShadow(shape, color = Color.Black.copy(alpha = shadow.alpha), blurRadius = shadow.blur, offsetY = shadow.dropY, offsetX = 0.dp)
+}
 
 /**
  * The liquid-glass edge: a thin line brightest at the top-left, fainter at the bottom-right, plus a soft inner glow

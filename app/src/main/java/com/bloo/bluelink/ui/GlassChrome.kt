@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.ambientRing as sharedAmbientRing
 import com.bloo.uicommon.dropShadow
 import com.bloo.uicommon.frostedRim as sharedFrostedRim
 import dev.chrisbanes.haze.HazeInput
@@ -54,10 +53,3 @@ internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = com.bloo.u
     offsetY = offsetY,
 )
 
-@Composable
-fun Modifier.ambientRing(shape: Shape): Modifier =
-    if (appIsDarkTheme()) {
-        this.sharedAmbientRing(shape)
-    } else {
-        this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.HaloLight.dropY, offsetX = 0.dp)
-    }
