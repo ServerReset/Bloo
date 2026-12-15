@@ -59,6 +59,8 @@ internal enum class PreviewSize(val label: String, val width: Dp, val height: Dp
     TALL("Tall", 110.dp, 250.dp),
     WIDE("Wide", 250.dp, 110.dp),
     LARGE("Large", 250.dp, 250.dp),
+    // The widget's real maximum since it was freed of the 320dp cap: a tablet or foldable span.
+    HUGE("Huge", 480.dp, 480.dp),
 }
 
 /**
