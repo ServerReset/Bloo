@@ -1,6 +1,11 @@
 package com.bloo.uicommon
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -247,3 +252,58 @@ fun WearStatRow(label: String, value: String, valueColor: Color? = null) {
         )
     }
 }
+
+/**
+ * A section of the watch: glyph and title, then its rows in a body slot. No card behind it: the rows carry
+ * their own glass and the gap between sections separates groups.
+ */
+@Composable
+fun WearPebble(title: String, icon: ImageVector, modifier: Modifier = Modifier, body: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    WearCascade {
+    Column(modifier.fillMaxWidth().padding(horizontal = ListInset), verticalArrangement = Arrangement.spacedBy(RowGap)) {
+        // The same heading as the phone's sections (:uicommon), centred for the round face and in the watch's own tint and size.
+        SectionHeading(
+            title, icon,
+            modifier = Modifier.fitRound().cascadeItem(),
+            centered = true,
+            iconTint = scheme.primary,
+            iconSize = 16.dp,
+            titleStyle = MaterialTheme.typography.labelLarge,
+            titleColor = scheme.onSurface,
+            titleWeight = FontWeight.SemiBold,
+        )
+        body()
+    }
+    }
+}
+
+/**
+ * Opens the cascade for one watch pebble (the same :uicommon cascade as the phone's), popping its components in order.
+ */
+@Composable
+fun WearCascade(content: @Composable () -> Unit) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(durationMillis = com.bloo.uicommon.MotionWatchProgress, easing = LinearEasing)) }
+    val cascade = remember { newCascade(progress = { progress.value }, closing = { false }) }
+    CompositionLocalProvider(LocalCascade provides cascade) { content() }
+}
+
+/** A quiet heading inside a section, for a group of rows within it (the section has the one title; this names a part). */
+@Composable
+fun WearSubheading(text: String, modifier: Modifier = Modifier) {
+    GroupHeading(
+        text,
+        modifier = modifier.fillMaxWidth().padding(top = 6.dp).fitRound(),
+        style = MaterialTheme.typography.labelMedium,
+        weight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/** The watch list's side inset. */
+val ListInset = 18.dp
+
+/** The gap between a watch section's rows, and between sections. */
+val RowGap: Dp @Composable get() = GapRow
+val SectionGap: Dp @Composable get() = GapBlock

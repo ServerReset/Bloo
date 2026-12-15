@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.WearPebble
 import com.bloo.uicommon.WearCenteredText
 import com.bloo.uicommon.AppIcons
 import androidx.compose.material3.MaterialTheme

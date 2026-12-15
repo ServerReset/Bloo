@@ -3,6 +3,7 @@ package com.bloo.bluelink.wear
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.downloadLabel
+import com.bloo.uicommon.WearPebble
 import com.bloo.uicommon.WearCenteredText
 import com.bloo.uicommon.WearCaption
 import com.bloo.uicommon.WearActionRow
