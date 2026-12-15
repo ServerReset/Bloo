@@ -1,6 +1,5 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.GlassSurface
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -18,17 +17,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.PullRefreshState
-import com.bloo.uicommon.PullRefreshDisc
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
-import com.bloo.uicommon.LocalHaptics
 
 /**
  * The app's ONE pull-to-refresh indicator, drawn as a single floating overlay at the app root
  * rather than per screen.
  */
-internal class RefreshIndicatorState : PullRefreshState() {
+public class RefreshIndicatorState : PullRefreshState() {
     // Several Refreshables are alive at once (the pager keeps neighbour car pages composed), so "is
     // a refresh in flight" is an OR across them, tracked by identity rather than a single bool one
     // page could clear while another is still working.
@@ -43,7 +39,7 @@ internal class RefreshIndicatorState : PullRefreshState() {
 }
 
 /** The one app-wide [RefreshIndicatorState]. Null only if no host is mounted (a preview). */
-internal val LocalRefreshIndicator =
+public val LocalRefreshIndicator =
     staticCompositionLocalOf<RefreshIndicatorState?> { null }
 
 private val IndicatorSize = 52.dp
@@ -56,7 +52,7 @@ private val RestBelowStatusBar = 12.dp
  * haptic tick at the arm point, and the hand-off from a release's own request to the real refreshing flag.
  */
 @Composable
-internal fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: HazeState?, modifier: Modifier = Modifier) {
+public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: HazeState?, modifier: Modifier = Modifier) {
     // Held once the pull is released into a refresh (either the real flag or the synchronous request).
     val active = state.refreshing || state.requested
     // The real flag takes over from the synchronous request...

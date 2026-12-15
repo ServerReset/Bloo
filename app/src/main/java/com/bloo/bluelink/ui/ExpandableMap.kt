@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.noRippleClickable
+import com.bloo.uicommon.LocalRefreshIndicator
 
 import com.bloo.uicommon.StandardShape
 
