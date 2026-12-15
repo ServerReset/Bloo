@@ -20,6 +20,7 @@ import com.bloo.uicommon.LocalIsDarkTheme
 import com.bloo.uicommon.LocalSurfaceProfile
 import com.bloo.uicommon.SurfaceProfile
 import com.bloo.uicommon.blooTypography
+import com.bloo.uicommon.ExpressiveShapes
 import com.bloo.uicommon.reduceMotionCached
 
 /** The watch theme: a dark, high-contrast scheme for a small AMOLED watch face. */
@@ -84,7 +85,7 @@ internal fun WearTheme(content: @Composable () -> Unit) {
             ),
             motionScheme = androidx.wear.compose.material3.MotionScheme.expressive(),
         ) {
-            MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+            MaterialTheme(colorScheme = scheme, typography = typography, shapes = ExpressiveShapes, content = content)
         }
     }
 }

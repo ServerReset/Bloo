@@ -2,11 +2,8 @@ package com.bloo.bluelink.ui
 
 import android.content.Context
 import android.os.Build
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -141,16 +138,7 @@ private val LightExpressive = com.bloo.uicommon.BlooPalette.Light
 
 private val DarkExpressive = com.bloo.uicommon.BlooPalette.Dark
 
-// Expressive shapes: generous rounded corners, with a cut-corner accent on the smallest slot to
-// create the intentional "visual tension" of mixed geometry. The steps are the app's own corner
-// scale (BlooShape/BlooSize), so Material components and Bloo components speak one shape language.
-val ExpressiveShapes = Shapes(
-    extraSmall = CutCornerShape(com.bloo.uicommon.BlooSize.MaterialExtraSmallCut),
-    small = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerSmall),
-    medium = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerStandard),
-    large = RoundedCornerShape(com.bloo.uicommon.BlooShape.CardCorner),
-    extraLarge = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerDialog),
-)
+// Expressive shapes live in :uicommon (BlooShapes.kt), so the watch sets the same scale.
 
 /**
  * A flat, no-outline button fill, pushed away from the background -- lighter in dark themes, a

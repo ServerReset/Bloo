@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.bloo.uicommon.LocalReduceMotion
+import com.bloo.uicommon.ExpressiveShapes
 import com.bloo.uicommon.reduceMotionCached
 import com.bloo.uicommon.LocalSpaceScale
 import com.bloo.uicommon.spaceScaleFor
