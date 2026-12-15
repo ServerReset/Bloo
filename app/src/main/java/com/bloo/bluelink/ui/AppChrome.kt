@@ -1,6 +1,8 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.GlassSurface
+import com.bloo.uicommon.DialogEntry
+import com.bloo.uicommon.LocalDialogHost
 
 import com.bloo.uicommon.GentleDamping
 

@@ -10,6 +10,8 @@ import com.bloo.uicommon.ToastState
 
 import com.bloo.uicommon.ToastKind
 import com.bloo.uicommon.LocalRefreshIndicator
+import com.bloo.uicommon.DialogHost
+import com.bloo.uicommon.LocalDialogHost
 import com.bloo.uicommon.PullRefreshIndicatorHost
 import com.bloo.uicommon.RefreshIndicatorState
 

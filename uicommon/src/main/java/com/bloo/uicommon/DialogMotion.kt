@@ -1,9 +1,6 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.GlassSurface
 
-import com.bloo.uicommon.rememberPop
-import com.bloo.uicommon.popGraphics
 
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
@@ -42,16 +39,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.GapBlock
-import com.bloo.uicommon.blurCapable
-import com.bloo.uicommon.content
 
 /** How dark the page behind a dialog gets once the dialog is fully up. */
-internal const val DialogScrimAlpha = 0.34f
+public const val DialogScrimAlpha = 0.34f
 
 /** One open dialog; [GlassAlertDialog] hands up its content on every recomposition, so it stays live. */
 @Stable
-internal class DialogEntry {
+public class DialogEntry {
     var content by mutableStateOf<@Composable () -> Unit>({})
     var onDismiss by mutableStateOf({})
 
@@ -61,15 +55,15 @@ internal class DialogEntry {
 
 /** Where every dialog is drawn: one layer in the app's own window, above everything, not a platform window each. */
 @Stable
-internal class DialogHost(val hazeState: HazeState) {
+public class DialogHost(val hazeState: HazeState) {
     val entries = mutableStateListOf<DialogEntry>()
 }
 
-internal val LocalDialogHost = staticCompositionLocalOf<DialogHost?> { null }
+public val LocalDialogHost = staticCompositionLocalOf<DialogHost?> { null }
 
 /** Draws every open dialog, oldest first. Put it last in the app's root so it covers everything. */
 @Composable
-internal fun DialogLayer(host: DialogHost) {
+public fun DialogLayer(host: DialogHost) {
     host.entries.forEachIndexed { index, entry ->
         key(entry) {
             DialogEntryView(host, entry, isTop = index == host.entries.lastIndex)
@@ -120,7 +114,7 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
         )
         Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(), contentAlignment = Alignment.Center) {
             GlassSurface(
-                shape = ExtraLargeShape,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(BlooSize.CornerDialog),
                 hazeState = host.hazeState,
                 // Frosted so text reads over anything behind; denser where blur is unavailable.
                 tint = scheme.surfaceContainerHigh.copy(alpha = if (blurCapable()) com.bloo.uicommon.BlooGlass.DialogVeil else 0.97f),

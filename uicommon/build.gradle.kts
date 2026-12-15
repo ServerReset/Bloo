@@ -70,6 +70,8 @@ dependencies {
     implementation("androidx.compose.runtime:runtime")
     // LocalLifecycleOwner, for the loops here that must stop when the app is not on screen (RelativeTime). Same version as :app.
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    // BackHandler, for the dialog host. The SAME version both consumers pin, so this adds nothing to their classpaths.
+    implementation("androidx.activity:activity-compose:1.13.0")
     // Icons needed for weatherIcon(); the material-icons artifact is pure ImageVector
     // data - no Material theme dependency - so it's safe to add here.
     implementation("androidx.compose.material:material-icons-extended")
