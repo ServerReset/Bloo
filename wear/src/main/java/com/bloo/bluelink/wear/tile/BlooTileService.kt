@@ -239,7 +239,7 @@ class BlooTileService : TileService() {
         val limit = car.chargeLimitPct?.takeIf { it in 1..99 }
         val arcs = buildList {
             add(ringArc(0f, 360f, RING_TRACK, stroke, round = false))
-            if (pct > 0) add(ringArc(0f, 360f * pct / 100f, tint(car), stroke, round = true))
+            if (pct > 0) add(ringArc(0f, 360f * pct / 100f, if (car.staleLabel() != null) NAME else tint(car), stroke, round = true))
             limit?.let { add(ringArc(360f * it / 100f - LIMIT_MARK_DEG / 2f, LIMIT_MARK_DEG, RING_MARK, stroke, round = false)) }
         }
         // Inset by half the stroke, so the whole ring sits inside the display's edge, as on the face.
