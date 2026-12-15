@@ -86,3 +86,5 @@ it. Five hand-rolled specs stay hand-rolled, on purpose: the glass blur fade
 no-op, the ambient fade, the reveal duration, and the lock countdown clock
 (linear by definition: an easing curve on a clock would be wrong). They are
 feel constants with reasons, not defaults waiting to be adopted.
+
+The owner reviewed this exception list and accepted it on 14 December 2026.
