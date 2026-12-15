@@ -66,7 +66,8 @@ internal fun WearTheme(content: @Composable () -> Unit) {
         // RevealText uses the phone Material3's Text, whose default LocalContentColor is black (invisible here), so set it.
         androidx.compose.material3.LocalContentColor provides scheme.onBackground,
     ) {
-        // The Wear OS theme under it too, so the platform's clock, indicators and edge button are Bloo-coloured.
+        // The Wear OS theme under it too, so the platform's clock, indicators and edge button are Bloo-coloured --
+        // and with the expressive motion scheme, so its own animations move like the rest of M3 expressive.
         androidx.wear.compose.material3.MaterialTheme(
             colorScheme = androidx.wear.compose.material3.ColorScheme(
                 primary = primary,
@@ -74,6 +75,7 @@ internal fun WearTheme(content: @Composable () -> Unit) {
                 background = Color.Black,
                 onBackground = Color.White,
             ),
+            motionScheme = androidx.wear.compose.material3.MotionScheme.expressive(),
         ) {
             MaterialTheme(colorScheme = scheme, typography = typography, content = content)
         }
