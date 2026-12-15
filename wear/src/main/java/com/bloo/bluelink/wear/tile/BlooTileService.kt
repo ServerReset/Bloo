@@ -189,10 +189,20 @@ class BlooTileService : TileService() {
     /** The value where the quarters meet. Its own clickable: it sits over the quarters, so a tap on it opens the app. */
     private fun hub(car: VehicleSnapshot, size: Float): LayoutElement {
         val stale = car.staleLabel()
-        // An old reading says so (in red, as the face does) instead of passing as current; a car that is charging says how long is left.
-        // One short line per part of the state, as the face shows it: "Charging · Unlocked" on one line was cut to "Charging · Unlo".
+        // An old reading says so (in red, as the face does) instead of passing as current. Otherwise: the car's state, and the
+        // one number that matters next -- minutes to the limit while charging, else the range -- so the glance answers
+        // "how is it, how far, how long" without opening anything.
+        val state = car.carStateLine().split(" · ").filter { it.isNotBlank() }
         val lines = if (stale != null) listOf(tileText(stale, 10f, STALE, bold = true))
-        else car.carStateLine().split(" · ").filter { it.isNotBlank() }.take(2).map { tileText(it, 10f, INK) }
+        else buildList {
+            state.take(1).forEach { add(tileText(it, 10f, INK)) }
+            val next = when {
+                car.charging == true && car.chargeMinutes != null -> "${car.chargeMinutes} min"
+                car.rangeMi != null -> "${car.rangeMi} mi"
+                else -> state.getOrNull(1)
+            }
+            next?.let { add(tileText(it, 10f, INK)) }
+        }
         return tileBox(
             tileColumn(
                 // 24sp fits a percentage; a word ("Unlocked") would be cut off in the hub, so it is smaller.
@@ -204,7 +214,9 @@ class BlooTileService : TileService() {
             modifiers = tileModifiers(
                 background = BLACK, corner = tileCorner(size / 2),
                 clickableId = HUB_ID, onClick = tileLaunch(null),
-                description = "Open Bloo. ${car.name}, ${car.bigValue()}" + (car.updatedLabel()?.let { ", updated $it" } ?: ""),
+                description = "Open Bloo. ${car.name}, ${car.bigValue()}" +
+                    (car.chargeMinutes?.takeIf { car.charging == true }?.let { ", $it minutes to charge" } ?: car.rangeMi?.let { ", $it miles of range" } ?: "") +
+                    (car.updatedLabel()?.let { ", updated $it" } ?: ""),
             ),
         )
     }

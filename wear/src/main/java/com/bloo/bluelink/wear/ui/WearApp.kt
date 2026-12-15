@@ -36,8 +36,12 @@ fun WearApp(
     tileRequest: WearMainActivity.TileRequest? = null,
     /** Called once that action has been run, so the activity stops holding it. */
     onTileRequestHandled: () -> Unit = {},
+    /** Debug builds only: show a dummy car, so the car pages can be exercised on an emulator with no phone paired. */
+    demoCar: Boolean = false,
 ) {
     val vehicles by repo.vehicles.collectAsStateWithLifecycle(initialValue = emptyList())
+    // Debug builds only: the dummy car stands in for the phone's push, and never exists in a release build.
+    val shown = remember(demoCar, vehicles) { if (demoCar && BuildConfig.DEBUG && vehicles.isEmpty()) listOf(WearDemoCar) else vehicles }
     val connected by repo.connected.collectAsStateWithLifecycle(initialValue = false)
     val signInCode by WearCredentialSync.signInCode.collectAsStateWithLifecycle()
     // The watch's own device lock is the only gate in front of the app, so a command runs as it is tapped.
@@ -46,15 +50,32 @@ fun WearApp(
     AppScaffold(modifier = modifier) {
         when {
             signInCode != null -> SignInCode(signInCode.orEmpty())
-            vehicles.isEmpty() -> WearMessageScreen(
+            shown.isEmpty() -> WearMessageScreen(
                 icon = if (connected) AppIcons.DirectionsCar else AppIcons.PhoneAndroid,
                 title = if (connected) "No cars yet" else "Waiting for your phone",
                 detail = if (connected) "Add a car in Bloo on your phone." else "Open Bloo on your phone.",
             )
-            else -> Cars(repo, vehicles, CarPageActions(send, tileRequest, onTileRequestHandled))
+            else -> Cars(repo, shown, CarPageActions(send, tileRequest, onTileRequestHandled))
         }
     }
 }
+
+/** What the debug demo car reports: a plausible EV mid-drive, so every page has something real to lay out. */
+private val WearDemoCar = VehicleSnapshot(
+    vin = "DEMOWATCH0000001",
+    name = "Ioniq 5",
+    model = "IONIQ 5",
+    isEv = true,
+    percent = 72,
+    rangeMi = 181,
+    locked = true,
+    charging = false,
+    climateOn = false,
+    engineOn = false,
+    fetchedAt = System.currentTimeMillis(),
+    odometer = "12,480 mi",
+    licensePlate = "DEMO EV",
+)
 
 /** The phone is signing this watch in: the code to match, and the way out (the ✕ beside it) if the phone's end is gone. */
 @Composable

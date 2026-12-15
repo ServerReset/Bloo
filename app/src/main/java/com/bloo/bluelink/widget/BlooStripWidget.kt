@@ -57,9 +57,6 @@ internal enum class StripControl(val key: String, val label: String, val action:
     }
 }
 
-/** How many round buttons fit beside the readout in a strip [widthDp] wide (1..4). */
-internal fun stripControlCount(widthDp: Float, buttonDp: Float = 38f): Int =
-    ((widthDp - 28f - 96f + 8f) / (buttonDp + 8f)).toInt().coerceIn(1, 4)
 
 /**
  * The slim strip: one row, the car's name and charge on the left and its lock, climate and charge buttons on the
@@ -86,14 +83,14 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
     // charge bar, a short one stays to the value.
     // Room for the name, the value, the state line and the bar (about 71dp at 1x) plus the padding; a font scale grows it.
     val fontScale = context.resources.configuration.fontScale * opts.textSize.scale
-    val tall = size.height.value >= 96f * fontScale.coerceAtLeast(1f)
+    val plan = planStrip(size.width.value, size.height.value, fontScale, hasBattery = car?.hasBattery == true)
     val us = opts.textSize.scale
     Box(
         GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(stripCorner(prefs, size.height)).clickable(open),
     ) {
         WidgetPhotoLayer(car, opts)
         Row(
-            GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = if (tall) 10.dp else 6.dp),
+            GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = if (plan.tall) 10.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (car == null) {
@@ -120,14 +117,14 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
                 )
                 Text(
                     car.bigValue(), maxLines = 1,
-                    style = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = ((if (tall) 26 else 22) * us).sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = (plan.valueSp * us).sp, fontWeight = FontWeight.Bold),
                 )
-                if (tall) {
+                if (plan.showState) {
                     Text(
                         car.stateLineOrParked(LocalWidgetMetric.current), maxLines = 1,
                         style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (11 * us).sp),
                     )
-                    if (opts.extras && car.percent != null) {
+                    if (opts.extras && car.percent != null && plan.showBar) {
                         Spacer(GlanceModifier.height(5.dp))
                         ChargeBar(car, levelColor)
                     }
@@ -138,11 +135,10 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
                 .filter { it != StripControl.CHARGE || car.hasBattery }
                 // A strip whose only chosen button is one this car cannot do still has the lock.
                 .ifEmpty { listOf(StripControl.LOCK) }
-                .take(stripControlCount(size.width.value, if (tall) 44f else 38f))
-            val diameter = if (tall) 44f else 38f
+                .take(plan.controlCount)
             controls.forEach { control ->
                 Spacer(GlanceModifier.width(WidgetGap))
-                ActionButton(car, control.action, pending, armed, heightDp = diameter)
+                ActionButton(car, control.action, pending, armed, heightDp = plan.buttonDp)
             }
         }
     }

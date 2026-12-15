@@ -247,7 +247,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     options = segmentsOf("250" to "Narrow", "330" to "Medium", "410" to "Wide"),
                     selectedKey = stripWidth.toString(),
                 ) { stripWidth = it.toInt() }
-                StripPreview(car, photoUrl, choice, stripControlCount(stripWidth.toFloat()))
+                StripPreview(car, photoUrl, choice, planStrip(stripWidth.toFloat(), 72f, 1f).controlCount)
             } else {
                 var previewSize by remember { mutableStateOf(PreviewSize.TALL) }
                 SettingsSegmentedRow(

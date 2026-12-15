@@ -57,6 +57,8 @@ class WearMainActivity : ComponentActivity() {
                                 intent?.removeExtra(EXTRA_ACTION)
                                 intent?.removeExtra(EXTRA_SLOT)
                             },
+                            // Debug builds only: `adb shell am start ... --ez bloo_demo_car true`.
+                            demoCar = intent?.getBooleanExtra(EXTRA_DEMO_CAR, false) == true,
                         )
                     }
                 }
@@ -109,5 +111,8 @@ class WearMainActivity : ComponentActivity() {
 
         /** Which quarter of the face a tile button was (0 to 3), so two quarters holding the same control stay distinct. */
         const val EXTRA_SLOT = "bloo_slot"
+
+        /** Debug builds only: show a dummy car on the car pages. */
+        const val EXTRA_DEMO_CAR = "bloo_demo_car"
     }
 }
