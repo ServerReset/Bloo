@@ -189,9 +189,10 @@ class BlooTileService : TileService() {
     /** The value where the quarters meet. Its own clickable: it sits over the quarters, so a tap on it opens the app. */
     private fun hub(car: VehicleSnapshot, size: Float): LayoutElement {
         val stale = car.staleLabel()
-        // An old reading says so (in red, as the face does) instead of passing as current. Otherwise: the car's state, and the
-        // one number that matters next -- minutes to the limit while charging, else the range -- so the glance answers
-        // "how is it, how far, how long" without opening anything.
+        // An old reading says so (in red, as the face does) instead of passing as current -- the value itself too, since a
+        // fresh-looking green "80%" over a red caption still reads as current. Otherwise: the car's state, and the one number
+        // that matters next -- minutes to the limit while charging, else the range -- so the glance answers "how is it, how far,
+        // how long" without opening anything.
         val state = car.carStateLine().split(" · ").filter { it.isNotBlank() }
         val lines = if (stale != null) listOf(tileText(stale, 10f, STALE, bold = true))
         else buildList {
@@ -203,10 +204,15 @@ class BlooTileService : TileService() {
             }
             next?.let { add(tileText(it, 10f, INK)) }
         }
+        val valueColor = when {
+            stale != null -> STALE
+            car.percent != null -> tint(car)
+            else -> INK
+        }
         return tileBox(
             tileColumn(
                 // 24sp fits a percentage; a word ("Unlocked") would be cut off in the hub, so it is smaller.
-                tileText(car.bigValue(), if (car.bigValue().length > 4) 16f else 28f, if (car.percent != null) tint(car) else INK, bold = true),
+                tileText(car.bigValue(), if (car.bigValue().length > 4) 16f else 28f, valueColor, bold = true),
                 *lines.toTypedArray(),
             ),
             width = dp(size),
