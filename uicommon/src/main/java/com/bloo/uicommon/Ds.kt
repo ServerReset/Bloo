@@ -203,6 +203,18 @@ fun DsNumber(
     maxLines: Int = 1,
 ) = RollingNumber(text, style, weight, modifier, color, maxLines)
 
+/** The serif Bloo wordmark, phone or watch. */
+@Composable
+// text is the primary content and callers omit it, so modifier cannot come first without reading oddly.
+@android.annotation.SuppressLint("ModifierParameter")
+fun DsWordmark(text: String = "Bloo", modifier: Modifier = Modifier, large: Boolean = false, color: Color = Color.Unspecified) =
+    RevealText(
+        text, modifier,
+        color = color,
+        style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall)
+            .copy(fontFamily = FontFamily.Serif),
+    )
+
 /** A settings card the caller owns the open state of. */
 @Composable
 fun DsCard(

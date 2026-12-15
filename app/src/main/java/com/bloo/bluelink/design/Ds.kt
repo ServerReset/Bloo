@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +52,6 @@ import com.bloo.uicommon.cascadeItem
 import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.UiAction
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.SheetNote
 
 
@@ -78,18 +76,6 @@ import com.bloo.uicommon.SheetNote
 // --- Buttons ----------------------------------------------------------------
 
 // --- Rows -------------------------------------------------------------------
-
-/** The serif Bloo wordmark. */
-@Composable
-// text is the primary content and callers omit it, so modifier cannot come first without reading oddly.
-@android.annotation.SuppressLint("ModifierParameter")
-fun DsWordmark(text: String = "Bloo", modifier: Modifier = Modifier, large: Boolean = false, color: Color = Color.Unspecified) =
-    RevealText(
-        text, modifier,
-        color = color,
-        style = (if (large) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall)
-            .copy(fontFamily = FontFamily.Serif),
-    )
 
 // --- Containers -------------------------------------------------------------
 

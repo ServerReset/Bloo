@@ -12,7 +12,7 @@ import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.GlassSurface
 
-import com.bloo.bluelink.design.DsWordmark
+import com.bloo.uicommon.DsWordmark
 
 import com.bloo.uicommon.BlooTextField
 import com.bloo.uicommon.PinField
