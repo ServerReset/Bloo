@@ -1,6 +1,5 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.uicommon.WearCenteredText
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +27,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextAlign
+import androidx.wear.compose.material3.Text
 
 /**
  * A toast over the bottom third of the round display, on a translucent dark panel (the watch has no backdrop blur).
@@ -45,7 +46,12 @@ internal fun WearToast(text: String, backdrop: HazeState) {
                 .padding(horizontal = 14.dp, vertical = 9.dp),
             contentAlignment = Alignment.Center,
         ) {
-            WearCenteredText(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

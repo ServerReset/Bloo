@@ -1,13 +1,15 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.uicommon.WearPebble
-import com.bloo.uicommon.WearCenteredText
-import com.bloo.uicommon.AppIcons
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 
 /**
@@ -23,11 +25,13 @@ internal fun WearClimateList(car: VehicleSnapshot, title: String, onPick: (Strin
     val saved = presets[car.vin].orEmpty()
     WearBackable(onBack) {
         WearListScreen {
-            item(key = "title") { WearCenteredText(title, style = MaterialTheme.typography.titleSmall) }
-            // The same two-line rows as the details page's Climate section: smart climate saying what it will set, then each preset
+            item(key = "title") {
+                ListHeader { Text(title, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+            }
+            // The same rows as the details page's Climate section: smart climate saying what it will set, then each preset
             // saying what it sets.
             item(key = "climate") {
-                WearPebble(title = "Climate", icon = AppIcons.Climate) {
+                Column {
                     WearClimateRows(
                         smartSubtitle = hints[car.vin]?.let(WearSmartClimate::describe),
                         saved = saved,

@@ -1,71 +1,31 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.uicommon.WearPebble
-import com.bloo.uicommon.fitRound
-import com.bloo.uicommon.ButtonTargetHeight
-import com.bloo.uicommon.MorphedCornerPercent
-import com.bloo.uicommon.PillCornerPercent
-import com.bloo.uicommon.cascadeItem
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.semantics.role
-import com.bloo.uicommon.AppIcons
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.FilledIconButton
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.IconButton
+import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeText
-import com.bloo.uicommon.MorphButton
-import com.bloo.uicommon.MorphButtonLabel
-import com.bloo.uicommon.RevealText
+import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.SettingRow
-import com.bloo.uicommon.SwitchTrack
-import com.bloo.uicommon.switchSemantics
-import com.bloo.uicommon.TitleSubtitle
-import com.bloo.uicommon.LabelValueRow
-import com.bloo.uicommon.standardButtonIcon
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.secondaryTextColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.TextStyle
 
-
-
-/**
- * A single action inside a [WearPebble], on the shared [MorphButtonCore]. [switch] marks an on/off setting:
- * it adds a trailing indicator (a filled container is a weak "on" signal here) and the switch role for screen readers.
- */
 /*
  * The watch's standard full screens, so every one-off screen is the same shape: a centred icon badge, a title,
  * a line of detail, and (for a question) the round ✕ and ✓ every Wear OS confirmation uses.
@@ -84,20 +44,19 @@ fun WearMessageScreen(
         Box(Modifier.fillMaxSize().padding(horizontal = 22.dp), contentAlignment = Alignment.Center) {
             // Scrolls: at a large font setting the badge, the words and the round buttons are taller than a small display.
             Column(
-                Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                Modifier.verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenBadge(icon, tint)
-                RevealText(
+                IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.BadgeFill))
+                Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,
                 )
                 detail?.let {
-                    RevealText(
+                    Text(
                         it,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -127,43 +86,18 @@ fun WearConfirmScreen(
     val scheme = MaterialTheme.colorScheme
     WearMessageScreen(icon = icon, title = title, detail = detail, tint = if (destructive) scheme.error else scheme.primary) {
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            RoundChoice(AppIcons.Close, "Cancel", scheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.ControlFill), scheme.onSurface, onCancel)
-            RoundChoice(
-                AppIcons.Check, confirmLabel,
-                if (destructive) scheme.error else scheme.primary,
-                if (destructive) scheme.onError else scheme.onPrimary,
-                onConfirm,
-            )
-        }
-    }
-}
-
-/** One of a confirmation's two round buttons: the app's own button, as a 52dp circle. */
-@Composable
-private fun RoundChoice(icon: ImageVector, label: String, container: Color, content: Color, onClick: () -> Unit) {
-    MorphButton(
-        onClick = onClick,
-        modifier = Modifier.size(52.dp).semantics { contentDescription = label },
-        containerColor = container,
-        contentColor = content,
-        contentPadding = PaddingValues(0.dp),
-        minHeight = 0.dp,
-        pillCornerPercent = PillCornerPercent,
-        morphedCornerPercent = PillCornerPercent,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides content) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Large)
+            IconButton(onClick = onCancel) {
+                Icon(AppIcons.Close, contentDescription = "Cancel")
+            }
+            FilledIconButton(
+                onClick = onConfirm,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = if (destructive) scheme.error else scheme.primary,
+                    contentColor = if (destructive) scheme.onError else scheme.onPrimary,
+                ),
+            ) {
+                Icon(AppIcons.Check, contentDescription = confirmLabel)
             }
         }
     }
 }
-
-/** The tinted circle a full screen's icon sits in. */
-@Composable
-private fun ScreenBadge(icon: ImageVector, tint: Color) {
-    // The phone's badge (:uicommon), sized for the watch and rimmed like its glass.
-    IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.BadgeFill))
-}
-
-

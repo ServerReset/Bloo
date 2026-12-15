@@ -1,63 +1,30 @@
 package com.bloo.bluelink.wear
 
 import com.bloo.uicommon.SectionGap
-import com.bloo.uicommon.WearPebble
-import com.bloo.uicommon.newCascade
 import com.bloo.uicommon.fitRound
-import com.bloo.uicommon.cascadeItem
-import com.bloo.uicommon.LocalCascade
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Animatable
-import com.bloo.uicommon.AppIcons
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimeText
-import com.bloo.uicommon.MorphButton
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.GroupHeading
-import com.bloo.uicommon.SectionHeading
 import androidx.activity.compose.BackHandler
-import com.bloo.uicommon.GapBlock
-import com.bloo.uicommon.GapRow
 
 /*
- * THE WATCH'S COMPONENT LIBRARY. Every screen on the watch is built from the pieces in this file and nothing else, so
- * the watch has one vocabulary the way the phone does (and, like the phone, it draws with :uicommon's own MorphButton,
- * RevealText and AnimatedValue rather than copies of them):
+ * THE WATCH'S SCREEN SCAFFOLDS. Every screen on the watch is a WearListScreen (or a full-screen state),
+ * and its content is Wear Compose Material3's own components -- Button, SwitchButton, RadioButton,
+ * ListHeader, Text, Card -- so the watch has no private component vocabulary to drift.
  *
  *   Screens   WearListScreen (scrolling, clock on top)   WearMessageScreen / WearConfirmScreen (full-screen states)
  *             WearBackable (a layer that peels off with back or a swipe)
- *   Sections  WearPebble (a headed group)  with  WearActionRow (a tap), WearToggleRow (an on/off), WearStatRow (a fact)
- *             and WearCaption / WearCenteredText (the words under them)
- *   Glass     WearButton: the one button every row is (see WearGlass for the blur and the rim)
- *             WearRoundButton: the same glass as a circle (keypad keys, single-glyph controls)
- *   Buttons   every button is :uicommon's MorphButton (via WearButton) and every glyph is an AppIcons one; nothing here draws its own
  */
 
 /*

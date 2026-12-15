@@ -1,6 +1,5 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.uicommon.WearActionRow
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.PageDots
 import androidx.compose.foundation.layout.Box
@@ -18,6 +17,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.uicommon.RevealText
 
@@ -65,7 +67,11 @@ private fun SignInCode(code: String) {
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
         )
-        WearActionRow("Cancel", icon = AppIcons.Close) { WearCredentialSync.cancel() }
+        Button(
+            onClick = { WearCredentialSync.cancel() },
+            label = { Text("Cancel") },
+            icon = { Icon(AppIcons.Close, contentDescription = null) },
+        )
     }
 }
 

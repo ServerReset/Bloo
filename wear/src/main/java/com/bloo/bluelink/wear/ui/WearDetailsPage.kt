@@ -1,24 +1,24 @@
 package com.bloo.bluelink.wear
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
-import com.bloo.bluelink.data.downloadLabel
-import com.bloo.uicommon.WearPebble
-import com.bloo.uicommon.WearCenteredText
-import com.bloo.uicommon.WearCaption
-import com.bloo.uicommon.WearActionRow
-import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.ProgressBar
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.LinearProgressIndicator
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.WorkflowRun
+import com.bloo.bluelink.data.downloadLabel
+import com.bloo.uicommon.AppIcons
 import kotlinx.coroutines.launch
 
 /** The watch's own update, as the details page shows it: one thing, so the page does not juggle four flows. */
@@ -44,20 +44,21 @@ internal fun rememberWearUpdateState(): WearUpdateState {
 
 /**
  * One of a car's sections, a swipe left from the face. Each is a page of its own, so it has the whole round display, and every one
- * opens with a failed command's reason, the one thing the wearer came to read. A scrolling [WearListScreen].
+ * opens with a failed command's reason, the one thing the wearer came to read. A scrolling [WearListScreen] of standard items.
  */
 @Composable
 internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: CarSection) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    WearListScreen(contentPadding = PaddingValues(top = 34.dp, bottom = 22.dp)) {
+    WearListScreen(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 34.dp, bottom = 22.dp)) {
         ui.lastResult?.takeIf { it.vin == ui.car.vin && !it.ok }?.let { failure ->
-            item {
-                WearCenteredText(
+            item(key = "failure") {
+                Text(
                     failure.message ?: "Command failed",
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -75,26 +76,40 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
             }
             CarSection.SETTINGS -> {
                 update.error?.let { message ->
-                    item { WearPebble(title = "Watch update", icon = AppIcons.SystemUpdate) { WearCaption(message) } }
+                    item(key = "update-error") {
+                        Text(
+                            message,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
                 if (update.run != null) {
-                    item {
-                        WearPebble(title = "Update available", icon = AppIcons.SystemUpdate) {
-                            if (update.downloading) {
-                                WearCenteredText(downloadLabel(update.progress), style = MaterialTheme.typography.bodyMedium)
-                                ProgressBar(update.progress, Modifier.padding(horizontal = 12.dp))
-                            } else {
-                                WearActionRow("Update now", icon = AppIcons.Download) {
-                                    scope.launch { WearUpdateChecker.downloadAndInstall(context) }
-                                }
-                            }
+                    item(key = "update-header") { ListHeader { Text("Watch update") } }
+                    if (update.downloading) {
+                        item(key = "update-progress") {
+                            LinearProgressIndicator(progress = { update.progress }, modifier = Modifier.fillMaxWidth())
+                            Text(
+                                downloadLabel(update.progress),
+                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    } else {
+                        item(key = "update-button") {
+                            Button(
+                                onClick = { scope.launch { WearUpdateChecker.downloadAndInstall(context) } },
+                                label = { Text("Update now") },
+                                icon = { Icon(AppIcons.Download, contentDescription = null) },
+                            )
                         }
                     }
                 }
-                // The watch's own settings, together in one pebble (the face's controls are changed from the face's centre).
-                item { WearSettingsPebble(ui.signedIn) }
+                WearSettingsItems(ui.signedIn)
             }
         }
     }
 }
-

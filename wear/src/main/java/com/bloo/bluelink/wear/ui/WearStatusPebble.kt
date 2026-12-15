@@ -10,17 +10,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.isStale
-import com.bloo.uicommon.SectionGap
-import com.bloo.uicommon.ListInset
-import com.bloo.uicommon.WearPebble
-import com.bloo.uicommon.WearStatRow
-import com.bloo.uicommon.fitRound
-import com.bloo.uicommon.WearCaption
-import com.bloo.uicommon.WearActionRow
 import com.bloo.uicommon.AppIcons
+import com.bloo.uicommon.ListInset
 import com.bloo.uicommon.RevealText
+import com.bloo.uicommon.fitRound
 import com.bloo.uicommon.rememberRelativeTime
 
 /**
@@ -41,8 +41,27 @@ internal fun WearHero(value: String, caption: String?, modifier: Modifier = Modi
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
-        if (!caption.isNullOrBlank()) WearCaption(caption, small = true)
+        if (!caption.isNullOrBlank()) {
+            Text(
+                caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
+}
+
+/** One fact, in the standard type scale, centred so it fits the round display. */
+@Composable
+private fun WearFact(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color? = null) {
+    Text(
+        "$label · $value",
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = valueColor ?: MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /**
@@ -52,23 +71,20 @@ internal fun WearHero(value: String, caption: String?, modifier: Modifier = Modi
 @Composable
 internal fun WearStatusPebble(v: VehicleSnapshot) {
     val facts = WearCarFacts.status(v).toMap()
-    // The parts stack top to bottom: a single item on the page holds them all, so they are laid out in a column, not over each other.
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(SectionGap)) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         val battery = facts["Battery"]
         if (battery != null) {
             WearHero(battery, facts["Range"]?.let { range -> "$range range" })
         } else facts["Engine"]?.let { engine -> WearHero(engine, null) }
         val now = listOf("Doors", "Climate", "Moving").mapNotNull { label -> facts[label]?.let { label to it } }
         if (now.isNotEmpty()) {
-            WearPebble(title = "Now", icon = AppIcons.DirectionsCar) {
-                now.forEach { (label, value) -> WearStatRow(label, value) }
-            }
+            ListHeader { Text("Now") }
+            now.forEach { (label, value) -> WearFact(label, value) }
         }
         val charging = listOf("Charging", "Charge limit").mapNotNull { label -> facts[label]?.let { label to it } }
         if (charging.isNotEmpty()) {
-            WearPebble(title = "Charging", icon = AppIcons.BatteryFull) {
-                charging.forEach { (label, value) -> WearStatRow(label, value) }
-            }
+            ListHeader { Text("Charging") }
+            charging.forEach { (label, value) -> WearFact(label, value) }
         }
     }
 }
@@ -86,30 +102,42 @@ internal fun WearCarCarePebble(
 ) {
     val care = WearCarFacts.care(v).toMap()
     val service = care["Service"]
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(SectionGap)) {
-    // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
-    val hero = service ?: care["Odometer"]
-    if (hero != null) WearHero(hero, caption = if (service != null) "service" else "odometer")
-    val car = listOf("Odometer", "Plate").mapNotNull { label -> care[label]?.let { label to it } }
-    if (car.isNotEmpty()) {
-        WearPebble(title = "Car", icon = AppIcons.Build) {
-            car.forEach { (label, value) -> WearStatRow(label, value) }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
+        val hero = service ?: care["Odometer"]
+        if (hero != null) WearHero(hero, caption = if (service != null) "service" else "odometer")
+        val car = listOf("Odometer", "Plate").mapNotNull { label -> care[label]?.let { label to it } }
+        if (car.isNotEmpty()) {
+            ListHeader { Text("Car") }
+            car.forEach { (label, value) -> WearFact(label, value) }
         }
-    }
-    // Live: the phone's own label (:uicommon), so "5 min ago" moves on while the page stays open.
-    val updated = rememberRelativeTime(v.fetchedAt)?.takeIf { it.isNotBlank() }
-    if (hero == null && car.isEmpty() && !refreshing && updated == null && !canRefresh) {
-        WearCaption("Mileage and service show here once the car reports them.")
-    }
-    if (refreshing || updated != null || canRefresh) WearPebble(title = "Data", icon = AppIcons.Refresh) {
-        if (refreshing || updated != null) {
-            WearStatRow(
-                "Updated",
-                if (refreshing) "Refreshing…" else updated.orEmpty(),
-                valueColor = if (v.isStale() && !refreshing) MaterialTheme.colorScheme.error else null,
+        // Live: the phone's own label (:uicommon), so "5 min ago" moves on while the page stays open.
+        val updated = rememberRelativeTime(v.fetchedAt)?.takeIf { it.isNotBlank() }
+        if (hero == null && car.isEmpty() && !refreshing && updated == null && !canRefresh) {
+            Text(
+                "Mileage and service show here once the car reports them.",
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
-        if (canRefresh) WearActionRow("Refresh", icon = AppIcons.Refresh, pending = refreshing, onClick = onRefresh)
-    }
+        if (refreshing || updated != null || canRefresh) {
+            ListHeader { Text("Data") }
+            if (refreshing || updated != null) {
+                WearFact(
+                    "Updated",
+                    if (refreshing) "Refreshing…" else updated.orEmpty(),
+                    valueColor = if (v.isStale() && !refreshing) MaterialTheme.colorScheme.error else null,
+                )
+            }
+            if (canRefresh) {
+                Button(
+                    onClick = onRefresh,
+                    label = { Text("Refresh") },
+                    icon = { Icon(AppIcons.Refresh, contentDescription = null) },
+                )
+            }
+        }
     }
 }

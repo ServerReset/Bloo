@@ -1,22 +1,26 @@
 package com.bloo.bluelink.wear
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.Slider
+import androidx.wear.compose.material3.SwitchButton
+import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.FEEL_STEP_F
 import com.bloo.bluelink.data.feelLabel
-import com.bloo.uicommon.WearPebble
-import com.bloo.uicommon.WearCenteredText
-import com.bloo.uicommon.WearCaption
-import com.bloo.uicommon.WearToggleRow
-import com.bloo.uicommon.WearActionRow
-import com.bloo.uicommon.AnimatedSlider
 import kotlin.math.roundToInt
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,7 +42,7 @@ import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.uicommon.AppIcons
 
 /**
- * The car's climate in ONE pebble: smart climate (saying what it will set), then the phone's presets for this car,
+ * The car's climate in ONE standard group: smart climate (saying what it will set), then the phone's presets for this car,
  * or a stop while it runs. Starts go through the same path as a face tap ([requestCommand]).
  */
 @Composable
@@ -53,19 +57,21 @@ internal fun WearClimatePebble(
     LaunchedEffect(v.vin, v.lat, v.lon) { WearSmartClimate.refresh(v) }
     val saved = presets[v.vin].orEmpty()
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
-    WearPebble(title = "Climate", icon = AppIcons.Climate) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        ListHeader { Text("Climate") }
         if (v.climateOn == true) {
-            WearActionRow(CarLabels.STOP_CLIMATE, icon = AppIcons.Close, pending = busy(CarAction.CLIMATE_OFF)) {
-                requestCommand { repo.command(v.vin, CarAction.CLIMATE_OFF) }
-            }
-            return@WearPebble
+            Button(
+                onClick = { requestCommand { repo.command(v.vin, CarAction.CLIMATE_OFF) } },
+                label = { Text(CarLabels.STOP_CLIMATE) },
+                icon = { Icon(AppIcons.Close, contentDescription = null) },
+            )
+            return@Column
         }
         WearClimateRows(
             smartSubtitle = hints[v.vin]?.let(WearSmartClimate::describe),
             saved = saved,
             smartPending = busy(CarAction.CLIMATE_SMART),
             presetPending = busy(CarAction.CLIMATE_ON),
-            smallCaption = true,
             onSmart = { requestCommand { repo.command(v.vin, CarAction.CLIMATE_SMART) } },
             onPreset = { preset -> requestCommand { repo.command(v.vin, CarAction.CLIMATE_ON, preset.request) } },
         )
@@ -77,20 +83,16 @@ internal fun WearClimatePebble(
             val step = feel.roundToInt().coerceIn(-1, 1)
             val target = hint.targetF + step * FEEL_STEP_F
             val fahrenheit = WearPresets.fahrenheit
-            val scheme = MaterialTheme.colorScheme
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                WearCenteredText(feelLabel(step))
-                WearCenteredText(degLabel(target.toString(), fahrenheit))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(feelLabel(step), style = MaterialTheme.typography.bodySmall)
+                Text(degLabel(target.toString(), fahrenheit), style = MaterialTheme.typography.bodySmall)
             }
-            AnimatedSlider(
+            Slider(
                 value = feel,
                 onValueChange = { feel = it },
                 valueRange = -1f..1f,
                 steps = 1,
-                accent = scheme.primary,
-                inactiveColor = scheme.onSurface.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.SliderTrack),
-                dotOnActive = scheme.onPrimary,
-                dotOnInactive = scheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = !busy(CarAction.CLIMATE_ON),
             )
             // Seats, wheel and defrost, switched on or off from the smart choice, for what the car has. Only what the car has is shown.
@@ -99,14 +101,11 @@ internal fun WearClimatePebble(
             var seatsOn by remember(hint.targetF, hint.mode, c) { mutableStateOf(c?.anySeatOn == true) }
             var wheelOn by remember(hint.targetF, hint.mode, c) { mutableStateOf(c?.wheel?.isOn == true) }
             var defrostOn by remember(hint.targetF, hint.mode, c) { mutableStateOf(c?.defrost == true) }
-            if (caps.hasSeats) WearToggleRow("Seats", icon = null, checked = seatsOn, description = "Heat or cool the seats") { seatsOn = it }
-            if (caps.wheel) WearToggleRow("Wheel", icon = null, checked = wheelOn, description = "Warm the steering wheel") { wheelOn = it }
-            WearToggleRow("Defrost", icon = null, checked = defrostOn, description = "Clear the glass") { defrostOn = it }
+            if (caps.hasSeats) ComfortSwitch("Seats", seatsOn) { seatsOn = it }
+            if (caps.wheel) ComfortSwitch("Wheel", wheelOn) { wheelOn = it }
+            ComfortSwitch("Defrost", defrostOn) { defrostOn = it }
 
-            WearActionRow(
-                label = "Set",
-                icon = AppIcons.SmartClimate,
-                enabled = !busy(CarAction.CLIMATE_ON),
+            Button(
                 onClick = {
                     WearClimateChoices.recordFeedback(context, v.vin, hint.ambientF, step * FEEL_STEP_F)
                     val base = presets[v.vin].orEmpty().firstOrNull()?.request
@@ -122,9 +121,18 @@ internal fun WearClimatePebble(
                     }
                     requestCommand { repo.command(v.vin, CarAction.CLIMATE_ON, request) }
                 },
+                enabled = !busy(CarAction.CLIMATE_ON),
+                label = { Text("Set") },
+                icon = { Icon(AppIcons.SmartClimate, contentDescription = null) },
             )
         }
     }
+}
+
+/** A comfort switch as the standard toggle row. */
+@Composable
+private fun ComfortSwitch(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    SwitchButton(checked = checked, onCheckedChange = onCheckedChange, label = { Text(label) })
 }
 
 /**
@@ -141,20 +149,27 @@ internal fun WearClimateRows(
     onSmart: () -> Unit,
     onPreset: (ClimatePreset) -> Unit,
 ) {
-    WearActionRow(
-        label = CarLabels.SMART_CLIMATE, description = smartSubtitle ?: "For the weather at the car",
-        icon = AppIcons.SmartClimate, pending = smartPending, onClick = onSmart,
+    Button(
+        onClick = onSmart,
+        enabled = !smartPending,
+        label = { Text(CarLabels.SMART_CLIMATE) },
+        icon = { Icon(AppIcons.SmartClimate, contentDescription = null) },
     )
     saved.forEach { preset ->
-        WearActionRow(
-            label = preset.name,
-            description = WearPresets.detail(preset.request),
-            icon = AppIcons.Thermostat,
-            pending = presetPending,
-        ) { onPreset(preset) }
+        Button(
+            onClick = { onPreset(preset) },
+            enabled = !presetPending,
+            label = { Text(preset.name) },
+            icon = { Icon(AppIcons.Thermostat, contentDescription = null) },
+        )
     }
     if (saved.isEmpty()) {
-        val text = "Presets from your phone show here."
-        if (smallCaption) WearCaption(text, small = true) else WearCaption(text)
+        Text(
+            "Presets from your phone show here.",
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+            style = if (smallCaption) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
