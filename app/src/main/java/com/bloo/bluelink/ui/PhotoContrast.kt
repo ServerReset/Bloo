@@ -16,7 +16,10 @@ import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
 import com.bloo.uicommon.MotionMedium
-import kotlin.math.pow
+import com.bloo.uicommon.BandLuma
+import com.bloo.uicommon.contrastRatio
+import com.bloo.uicommon.relativeLuminance
+import com.bloo.uicommon.worstContrast
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,22 +30,6 @@ import com.bloo.bluelink.suspendRunCatching
  * readout band at the bottom -- and each band takes whichever of dark or light text contrasts more with what is behind it. The
  * photo is not washed: only where the best text colour still falls short of AA contrast does a soft edge scrim (see scrimStrength) help.
  */
-
-/** Relative luminance (WCAG) of one sRGB colour, 0 (black) to 1 (white). */
-internal fun relativeLuminance(r: Int, g: Int, b: Int): Float {
-    fun lin(c: Int): Float {
-        val s = c / 255f
-        return if (s <= 0.03928f) s / 12.92f else ((s + 0.055f) / 1.055f).pow(2.4f)
-    }
-    return 0.2126f * lin(r) + 0.7152f * lin(g) + 0.0722f * lin(b)
-}
-
-/** WCAG contrast ratio between two relative luminances, in either order. */
-internal fun contrastRatio(a: Float, b: Float): Float {
-    val hi = maxOf(a, b)
-    val lo = minOf(a, b)
-    return (hi + 0.05f) / (lo + 0.05f)
-}
 
 /**
  * The brightness of a colour, for judging text over a cut-out photo that shows the page through it.
@@ -55,10 +42,6 @@ internal fun backdropLumaOf(c: Color): Float =
  * and none for a photo that fills its frame.
  */
 internal fun toneBackdropFor(url: String, page: Color): Float? = if (isCutoutPhoto(url)) backdropLumaOf(page) else null
-
-/** How bright a horizontal band of the photo is: its mean and its 10th and 90th percentile luminance (0..1). */
-@Immutable
-internal data class BandLuma(val mean: Float, val low: Float, val high: Float)
 
 /**
  * The text a band of the photo wears: whichever of dark or light text contrasts more with the band's average brightness. There is no

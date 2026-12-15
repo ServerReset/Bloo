@@ -55,6 +55,7 @@ import com.bloo.bluelink.data.rangeMiFor
 import com.bloo.uicommon.lowPowerBounce
 import kotlin.math.roundToInt
 import com.bloo.uicommon.MotionMedium
+import com.bloo.uicommon.legible
 import com.bloo.uicommon.GapRow
 import androidx.compose.runtime.Immutable
 import com.bloo.uicommon.ColdStartWindow

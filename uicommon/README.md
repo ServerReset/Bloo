@@ -12,7 +12,9 @@ dependency on `:app`.
 2. **Primitives** -- text (`TextHelpers.kt`, `TextRoles.kt`), rows and toggles (`Rows.kt`),
    fields (`BlooTextField.kt`), settings panels (`SettingsPrimitives.kt`), dividers, sliders,
    the morph button core, the pebble title, chevrons, motion (`UiMotion.kt`, `PopMotion.kt`),
-   the glass rim, scroll effects, map geometry and chrome, docks, anchors, clipboard, tilt.
+   the glass rim, readable content (`ReadableContent.kt`: WCAG luminance/contrast, backdrop
+   bands, `readableOn`/`legible`), scroll effects, map geometry and chrome, docks, anchors,
+   clipboard, tilt.
 3. **Decoration** -- `Modifier` extensions (`cascadeItem`, `glassEdgeFocus`, `popIn`, ...).
 
 ## The boundary with :app

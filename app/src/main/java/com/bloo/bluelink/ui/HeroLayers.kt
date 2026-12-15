@@ -11,6 +11,7 @@ import com.bloo.uicommon.expandEnterSized
 import com.bloo.uicommon.expandExitSized
 
 import com.bloo.uicommon.RevealText
+import com.bloo.uicommon.LocalBackdropBand
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
