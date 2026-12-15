@@ -4,6 +4,12 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 
 ## Unreleased
 
+### 14 December 2026
+
+**Watch**
+- The watch's screens are rebuilt on Wear Compose Material3's own components: settings are standard switches, actions are standard buttons, the quarter picker is a single-choice list, and sections use standard headers and text. The face -- its quadrants, ring, hub and editor -- is unchanged, and its screen now carries the same expressive motion, palette, typography and shape scale as the phone.
+- The private watch vocabulary (pebbles, action/toggle/stat rows, captions) is deleted; only the editor's round glass key remains.
+
 ### 12 December 2026
 
 **Shared code**

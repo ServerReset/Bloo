@@ -69,13 +69,14 @@ these -- each reviewed, and each kept for a stated reason:
   `AiSettingProposal`, `CommandActionResult`): each reads the ViewModel's
   live state and runs its commands, so it is app logic wearing a shared
   card (`DsResultCard`), not a vocabulary piece.
-- **The launcher widgets** (Glance) and the **watch's own components**:
-  their typography and form factor are the platform's, by design. The
-  watch's *generic controls* (action rows, round buttons, toggles,
-  captions, centred text, round fitting) are shared as WatchVocabulary;
-  its flow screens stay in `:wear` because they build on Wear Compose
-  (`ScreenScaffold`, `TimeText`), which `:uicommon` must not depend on --
-  the phone shares it too.
+- **The launcher widgets** (Glance) and the **watch's own face**: the face's
+  quadrants, ring, hub and editor are custom-painted watch surfaces, kept
+  in `:wear` because they build on Wear Compose (`ScreenScaffold`,
+  `ScalingLazyColumn`, curved text), which `:uicommon` must not depend on --
+  the phone shares it too. The watch's ordinary screens are NOT an
+  exception: they are Wear Compose Material3's own Button, SwitchButton,
+  RadioButton, ListHeader, Text and Card. The only shared watch control
+  left is the editor's round glass key (`WearRoundButton`).
 
 A new exception belongs on this list with its reason -- otherwise the
 thing it draws belongs in the vocabulary.
