@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
@@ -17,7 +17,7 @@ import dev.chrisbanes.haze.hazeSource
  * off. It is the Haze source for every glass surface, a sibling under everything (a card cannot blur its own parent).
  */
 @Composable
-internal fun AppBackdrop(
+public fun AppBackdrop(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     /** A second state this backdrop also feeds, so edge glass and the status bar frost the backdrop where no card is. */
@@ -51,14 +51,14 @@ internal fun AppBackdrop(
                 )
                 drawRect(
                     Brush.radialGradient(
-                        listOf(scheme.primary.copy(alpha = com.bloo.uicommon.BlooGlass.BackdropGlowPrimary), Color.Transparent),
+                        listOf(scheme.primary.copy(alpha = BlooGlass.BackdropGlowPrimary), Color.Transparent),
                         center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.2f),
                         radius = size.width * 0.9f,
                     ),
                 )
                 drawRect(
                     Brush.radialGradient(
-                        listOf(scheme.tertiary.copy(alpha = com.bloo.uicommon.BlooGlass.BackdropGlowTertiary), Color.Transparent),
+                        listOf(scheme.tertiary.copy(alpha = BlooGlass.BackdropGlowTertiary), Color.Transparent),
                         center = androidx.compose.ui.geometry.Offset(size.width * 0.9f, size.height * 0.75f),
                         radius = size.width * 0.9f,
                     ),

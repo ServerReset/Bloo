@@ -1,7 +1,5 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.HotSeatDrag
-import com.bloo.uicommon.LocalHotSeatDrag
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -18,7 +16,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import com.bloo.uicommon.content
 
 /** Shared state for dragging a pebble onto (or off) the dual-column hot spot. */
 
