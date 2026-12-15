@@ -98,11 +98,13 @@ internal fun planWidget(
     val refreshButton = refreshButton && innerW >= HEADER_REFRESH_MIN_DP
     val fs = fontScale.coerceAtLeast(0.5f)
     val small = minOf(widthDp, heightDp)
-    // Text shrinks with a narrow width (a 2-cell-wide widget is ~110dp), never below a readable floor.
+    // Text shrinks with a narrow width (a 2-cell-wide widget is ~110dp), never below a readable floor -- and grows on a
+    // tablet or foldable span, where the phone-tuned caps would leave the widget looking empty.
     val ws = (innerW / 160f).coerceIn(0.8f, 1f)
-    val nameSp = ((small * 0.085f).coerceIn(13f, 19f) * ws).coerceAtLeast(11.5f)
-    val statusSp = ((small * 0.075f).coerceIn(12f, 17f) * ws).coerceAtLeast(10.5f)
-    val detailSp = ((small * 0.062f).coerceIn(11f, 15f) * ws).coerceAtLeast(10f)
+    val big = (small / 160f).coerceIn(1f, 2f)
+    val nameSp = ((small * 0.085f).coerceIn(13f, 19f * big) * ws).coerceAtLeast(11.5f)
+    val statusSp = ((small * 0.075f).coerceIn(12f, 17f * big) * ws).coerceAtLeast(10.5f)
+    val detailSp = ((small * 0.062f).coerceIn(11f, 15f * big) * ws).coerceAtLeast(10f)
     fun line(sp: Float) = sp * fs * LINE
     val chars = valueChars.coerceAtLeast(3)
     fun valueByWidth(w: Float) = w / (chars * VALUE_GLYPH * fs)
@@ -186,7 +188,7 @@ internal fun planWidget(
     if (valueRoom() < wanted) showDetails = false
     if (valueRoom() < wanted) showUpdated = false
     if (valueRoom() < MIN_VALUE_SP) showStatus = false
-    val value = minOf(valueRoom(), valueByWidth(innerW), 88f).coerceAtLeast(MIN_VALUE_SP)
+    val value = minOf(valueRoom(), valueByWidth(innerW), 88f * big).coerceAtLeast(MIN_VALUE_SP)
     // Room the value could not use (it hit its width cap): a charge bar, then a chip row, rather than a gap.
     var left = innerH - fixed() - value * fs * VALUE_LINE
     val showBar = !compact && left >= WIDGET_BAR_DP + 2 * GAP

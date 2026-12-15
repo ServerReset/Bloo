@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class WidgetPlanTest {
-    private val sizes = listOf(110f, 150f, 180f, 220f, 260f, 320f, 400f)
+    private val sizes = listOf(110f, 150f, 180f, 220f, 260f, 320f, 400f, 480f)
 
     @Test fun nothingIsEverCutOff_atAnySizeOrFontScale() {
         for (w in sizes) for (h in sizes) for (fs in listOf(0.85f, 1f, 1.3f)) for (compact in listOf(false, true)) {
@@ -127,5 +127,15 @@ class WidgetPlanTest {
             val inner = side - 2 * 16f - 8f
             kotlin.test.assertTrue(p.valueSp * 3 * 0.76f <= inner - p.buttonHeightDp - 8f + 1f, "side=$side value=${p.valueSp} lock=${p.buttonHeightDp}")
         }
+    }
+
+    @Test
+    fun aTabletSpanScalesUpInsteadOfLookingEmpty() {
+        // The widget resizes to 480dp now; the type that was capped for a phone span grows with it.
+        val phone = planWidget(320f, 320f, 1f, false, valueChars = 3, actionCount = 4)
+        val tablet = planWidget(480f, 480f, 1f, false, valueChars = 3, actionCount = 4)
+        assertTrue(tablet.nameSp > phone.nameSp, "$phone vs $tablet")
+        assertTrue(tablet.valueSp >= phone.valueSp, "$phone vs $tablet")
+        assertTrue(tablet.statusSp > phone.statusSp, "$phone vs $tablet")
     }
 }
