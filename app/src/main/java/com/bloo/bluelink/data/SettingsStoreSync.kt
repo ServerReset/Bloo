@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import com.bloo.bluelink.ioScope
+import com.bloo.bluelink.rethrowIfCancellation
 import kotlinx.coroutines.async
 import com.bloo.bluelink.suspendRunCatching
 
@@ -424,7 +425,7 @@ private suspend fun <T> SettingsStore.withDriveRetry(block: suspend () -> T): T 
     }
 } catch (e: Exception) {
     // A cancelled caller stays cancelled: only a real failure is retried.
-    if (e is kotlinx.coroutines.CancellationException) throw e
+    rethrowIfCancellation(e)
     kotlinx.coroutines.delay(1000)
     block()
 }

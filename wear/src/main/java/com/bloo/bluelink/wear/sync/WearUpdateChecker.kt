@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import com.bloo.bluelink.rethrowIfCancellation
 import com.bloo.bluelink.suspendRunCatching
 
 /**
@@ -70,7 +71,7 @@ object WearUpdateChecker {
             if (!installDownloadedApk(context, dest)) _error.value = "Allow installs, then tap again."
         } catch (t: Throwable) {
             // A cancelled download is not a failed one.
-            if (t is kotlinx.coroutines.CancellationException) throw t
+            rethrowIfCancellation(t)
             _error.value = t.message ?: "Update failed"
         } finally {
             _downloading.value = false
