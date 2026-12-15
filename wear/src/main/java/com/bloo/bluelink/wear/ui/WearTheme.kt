@@ -72,8 +72,15 @@ internal fun WearTheme(content: @Composable () -> Unit) {
             colorScheme = androidx.wear.compose.material3.ColorScheme(
                 primary = primary,
                 onPrimary = onPrimary,
+                secondary = scheme.secondary,
+                tertiary = scheme.tertiary,
+                secondaryContainer = WearSecondaryContainer,
+                onSecondaryContainer = Color.White,
                 background = Color.Black,
                 onBackground = Color.White,
+                onSurface = Color.White,
+                surfaceContainer = WearSurfaceContainer,
+                onSurfaceVariant = Color.White.copy(alpha = 0.72f),
             ),
             motionScheme = androidx.wear.compose.material3.MotionScheme.expressive(),
         ) {
