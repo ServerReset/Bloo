@@ -129,45 +129,61 @@ internal fun seatStateLog(seats: JsonObject?, wheel: Int?): String =
     if (seats == null) "seat states: car reports none; wheel=$wheel"
     else "seat states: " + seats.entries.joinToString(", ") { (k, v) -> "$k=${v.toString().take(12)}" } + "; wheel=$wheel"
 
-/** Start climate. Temps outside 62-82°F are sent as "LOW"/"HIGH"; seat settings only when a seat is on. */
-suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, req: ClimateRequest) = withContext(Dispatchers.IO) {
+/** Kia's heat/vent seat encoding (type 1 = heat, 2 = cool, 0 = off), as Kia's own app sends it. */
+internal fun seatSettings(level: Int): JsonObject = when (level) {
+    8 -> buildJsonObject { put("heatVentType", 1); put("heatVentLevel", 4); put("heatVentStep", 1) }
+    7 -> buildJsonObject { put("heatVentType", 1); put("heatVentLevel", 3); put("heatVentStep", 2) }
+    6 -> buildJsonObject { put("heatVentType", 1); put("heatVentLevel", 2); put("heatVentStep", 3) }
+    5 -> buildJsonObject { put("heatVentType", 2); put("heatVentLevel", 4); put("heatVentStep", 1) }
+    4 -> buildJsonObject { put("heatVentType", 2); put("heatVentLevel", 3); put("heatVentStep", 2) }
+    3 -> buildJsonObject { put("heatVentType", 2); put("heatVentLevel", 2); put("heatVentStep", 3) }
+    else -> buildJsonObject { put("heatVentType", 0); put("heatVentLevel", 1); put("heatVentStep", 0) }
+}
+
+/**
+ * The climate start body. All four seats always go out, off ones included: Kia's own app sends
+ * them that way (kia_uvo#718 sniffs it), and a seat left out keeps its old setting -- so an
+ * all-off request would never turn the seats off.
+ */
+internal fun climateStartBody(req: ClimateRequest): JsonObject = buildJsonObject {
     val tempValue: String = when {
         req.tempF < 62 -> "LOW"
         req.tempF > 82 -> "HIGH"
         else -> req.tempF.toString()
     }
-    val anySeat = listOf(req.seatFrontLeft, req.seatFrontRight, req.seatRearLeft, req.seatRearRight)
-        .any { it != SeatLevel.OFF }
-    val body = buildJsonObject {
-        put("remoteClimate", buildJsonObject {
-            put("airTemp", buildJsonObject { put("unit", 1); put("value", tempValue) })
-            put("airCtrl", true)
-            put(CarCommandIds.DEFROST, req.defrost)
-            put("heatingAccessory", buildJsonObject {
-                put("rearWindow", if (req.defrost) 1 else 0)
-                put("sideMirror", if (req.defrost) 1 else 0)
-                put("steeringWheel", if (req.steeringWheelHeat.isOn) 1 else 0)
-                // Unverified guess: assumes seatSettings' inverted steps (lower = more heat). If Low/High read swapped, flip this.
-                put(
-                    "steeringWheelStep",
-                    when (req.steeringWheelHeat) {
-                        WheelHeatLevel.HIGH -> 1
-                        WheelHeatLevel.LOW -> 2
-                        WheelHeatLevel.OFF -> 0
-                    },
-                )
-            })
-            put("ignitionOnDuration", buildJsonObject { put("unit", 4); put("value", req.durationMinutes) })
-            if (anySeat) {
-                put("heatVentSeat", buildJsonObject {
-                    put("driverSeat", seatSettings(req.seatFrontLeft.apiValue))
-                    put("passengerSeat", seatSettings(req.seatFrontRight.apiValue))
-                    put("rearLeftSeat", seatSettings(req.seatRearLeft.apiValue))
-                    put("rearRightSeat", seatSettings(req.seatRearRight.apiValue))
-                })
-            }
+    put("remoteClimate", buildJsonObject {
+        put("airTemp", buildJsonObject { put("unit", 1); put("value", tempValue) })
+        put("airCtrl", true)
+        put(CarCommandIds.DEFROST, req.defrost)
+        // Kia's app sends it: no seat-heat warning is wanted.
+        put("ventilationWarning", false)
+        put("heatingAccessory", buildJsonObject {
+            put("rearWindow", if (req.defrost) 1 else 0)
+            put("sideMirror", if (req.defrost) 1 else 0)
+            put("steeringWheel", if (req.steeringWheelHeat.isOn) 1 else 0)
+            // Unverified guess: assumes seatSettings' inverted steps (lower = more heat). If Low/High read swapped, flip this.
+            put(
+                "steeringWheelStep",
+                when (req.steeringWheelHeat) {
+                    WheelHeatLevel.HIGH -> 1
+                    WheelHeatLevel.LOW -> 2
+                    WheelHeatLevel.OFF -> 0
+                },
+            )
         })
-    }
+        put("ignitionOnDuration", buildJsonObject { put("unit", 4); put("value", req.durationMinutes) })
+        put("heatVentSeat", buildJsonObject {
+            put("driverSeat", seatSettings(req.seatFrontLeft.apiValue))
+            put("passengerSeat", seatSettings(req.seatFrontRight.apiValue))
+            put("rearLeftSeat", seatSettings(req.seatRearLeft.apiValue))
+            put("rearRightSeat", seatSettings(req.seatRearRight.apiValue))
+        })
+    })
+}
+
+/** Start climate. Temps outside 62-82°F are sent as "LOW"/"HIGH". */
+suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, req: ClimateRequest) = withContext(Dispatchers.IO) {
+    val body = climateStartBody(req)
     val reply = postCommandForReply("rems/start", session, v, body)
     // The exact numbers sent (types, levels, steps) and the wheel/defrost fields: no names, no places, nothing private.
     val sent = (body["remoteClimate"] as? JsonObject)
@@ -176,10 +192,12 @@ suspend fun KiaUsaApi.startClimate(session: KiaSession, v: KiaVehicleSummary, re
     AppLog.log("Kia climate start reply: status=" + ((reply as? JsonObject)?.get("status")?.toString()?.take(200) ?: "none"))
     // Names only, never values: whether the seats went out with the command and which sections Kia's reply held, so a report can tell a car that
     // was never asked from one that was asked and ignored it (a Gen 5W car does not report its seats back).
+    val anySeat = listOf(req.seatFrontLeft, req.seatFrontRight, req.seatRearLeft, req.seatRearRight)
+        .any { it != SeatLevel.OFF }
     AppLog.log(
         "Kia climate start: seats " + (
             if (anySeat) "sent (driver ${req.seatFrontLeft.name}, passenger ${req.seatFrontRight.name}, " +
-                "rear left ${req.seatRearLeft.name}, rear right ${req.seatRearRight.name})" else "not sent"
+                "rear left ${req.seatRearLeft.name}, rear right ${req.seatRearRight.name})" else "sent (all off)"
         ) + "; reply sections: " + ((reply as? JsonObject)?.keys?.sorted()?.joinToString().orEmpty().ifBlank { "none" }),
     )
 }

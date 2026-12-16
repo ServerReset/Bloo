@@ -257,17 +257,6 @@ class KiaUsaApi {
         )
     }
 
-    /** Kia's heat/vent seat encoding (type 1 = heat, 2 = cool, 0 = off). */
-    internal fun seatSettings(level: Int): JsonObject = when (level) {
-        8 -> buildJsonObject { put("heatVentType", 1); put("heatVentLevel", 4); put("heatVentStep", 1) }
-        7 -> buildJsonObject { put("heatVentType", 1); put("heatVentLevel", 3); put("heatVentStep", 2) }
-        6 -> buildJsonObject { put("heatVentType", 1); put("heatVentLevel", 2); put("heatVentStep", 3) }
-        5 -> buildJsonObject { put("heatVentType", 2); put("heatVentLevel", 4); put("heatVentStep", 1) }
-        4 -> buildJsonObject { put("heatVentType", 2); put("heatVentLevel", 3); put("heatVentStep", 2) }
-        3 -> buildJsonObject { put("heatVentType", 2); put("heatVentLevel", 2); put("heatVentStep", 3) }
-        else -> buildJsonObject { put("heatVentType", 0); put("heatVentLevel", 1); put("heatVentStep", 0) }
-    }
-
     /** A no-body GET command (lock/unlock/stop); only success or failure matters. */
     internal suspend fun getCommand(path: String, session: KiaSession, v: KiaVehicleSummary) = withContext(Dispatchers.IO) {
         val req = Request.Builder().url(API + path).get().authedHeaders(session, v).build()
