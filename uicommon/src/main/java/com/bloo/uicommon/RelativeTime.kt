@@ -12,8 +12,7 @@ import kotlinx.coroutines.delay
 
 /**
  * "5 min ago" for [millis], kept current without a clock in the caller. Holds the label in state and ticks
- * only as often as it can change (10s under a minute, 1 min under an hour, else 15 min). Null for no time;
- * blank when none is recorded.
+ * only as often as it can change (see [relativeTickMs]). Null for no time; blank when none is recorded.
  */
 @Composable
 fun rememberRelativeTime(millis: Long?): String? {
@@ -25,17 +24,17 @@ fun rememberRelativeTime(millis: Long?): String? {
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             label = relativeLabel(millis)
             while (true) {
-                val age = System.currentTimeMillis() - millis
-                delay(
-                    when {
-                        age < 60_000L -> 10_000L
-                        age < 3_600_000L -> 60_000L
-                        else -> 900_000L
-                    },
-                )
+                delay(relativeTickMs(System.currentTimeMillis() - millis))
                 label = relativeLabel(millis)
             }
         }
     }
     return label
+}
+
+/** How often a relative label can change for a reading [ageMs] old: 10s under a minute, a minute under an hour, else 15 min. */
+internal fun relativeTickMs(ageMs: Long): Long = when {
+    ageMs < 60_000L -> 10_000L
+    ageMs < 3_600_000L -> 60_000L
+    else -> 900_000L
 }
