@@ -4,6 +4,21 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 
 ## Unreleased
 
+### 16 December 2026
+
+**Watch**
+- Both watch tiles are rebuilt on the Material 3 tile layouts: the car tile is the charge ring at the edge (scaled to the charge limit, so a full ring is at the limit), the value and state, and one main action; the climate tile lists its start rows as standard buttons, two at most (a third never fitted).
+- Seats read what each seat really does: the front seats step three levels of heat or cooling and a rear heated seat is a single on, on the sliders and in the running climate summary alike. Where the car reports a level, that level always wins.
+- Fixed: the hub showed a bare dash when the lock state was unknown, though the car knew its range; the range now follows the watch's unit setting everywhere it shows.
+
+**Kia**
+- A climate start always carries the seat settings, off seats included: Kia's own app sends all four, and a seat left out keeps its old setting.
+- Logs & reports gains a "Seat config probe" switch: it asks Kia for the car's seat configuration and logs it, for a report about seats.
+
+**Shared code**
+- Fixed: a second leaving row jumped in front of a survivor it followed; a subset reorder could place one item twice; a pending watch command cleared on another command's result; a tile fallback that failed as well left the tile unanswered for good; the watch tile, complication and notifier could read the distance unit before it loaded.
+- Every lint finding in our own code is fixed (the four modules are clean), dead tile glyphs and drawables from the Material 3 migration are removed, and the face's fast hub-offset path is pinned to agree with the geometry it duplicates.
+
 ### 14 December 2026
 
 **Watch**
