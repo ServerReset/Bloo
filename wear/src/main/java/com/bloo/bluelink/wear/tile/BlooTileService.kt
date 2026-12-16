@@ -50,6 +50,44 @@ internal fun glanceDetail(value: String, state: String?, next: String?): String 
 internal fun glanceValue(car: VehicleSnapshot, metric: Boolean): String =
     car.bigValueOrNull() ?: car.rangeLabel(metric) ?: "-"
 
+/** Everything the main tile says about a car before it is drawn: the value, the line under it, the ring and its tone. */
+internal data class Glance(
+    val value: String,
+    /** The line under the value; a stale reading's age replaces the state line. */
+    val detail: String,
+    /** Whether [detail] is the stale age (drawn as a footnote in the warning tone). */
+    val stale: Boolean,
+    /** The ring's fill, or null when the car reports no charge. */
+    val ring: Float?,
+    /** What the ring says aloud; empty when there is no ring. */
+    val ringDescription: String,
+    /** The tone the value and ring take: stale wins over the charge level. */
+    val color: Int,
+)
+
+/**
+ * The glance for [car] at [now], all decided before anything is drawn: the value, the detail line, the ring and
+ * the tone. Pure, so the combinations (stale while charging, no battery at all) are testable.
+ */
+internal fun glanceOf(car: VehicleSnapshot, metric: Boolean, now: Long = System.currentTimeMillis()): Glance {
+    val stale = car.staleLabel(now)
+    val value = glanceValue(car, metric)
+    val state = car.carStateLine().split(" · ").filter { it.isNotBlank() }
+    // The one number that matters next: minutes to the limit while charging, else the range (in the watch's unit).
+    val next = when {
+        car.charging == true && car.chargeMinutes != null -> "${car.chargeMinutes} min left"
+        else -> car.rangeLabel(metric) ?: state.getOrNull(1)
+    }
+    return Glance(
+        value = value,
+        detail = stale ?: glanceDetail(value, state.firstOrNull(), next),
+        stale = stale != null,
+        ring = car.percent?.let { ringProgress(it, car.chargeLimitPct) },
+        ringDescription = car.percent?.let { ringDescription(it, car.chargeLimitPct) }.orEmpty(),
+        color = if (stale != null) STALE else BlooColors.levelColor(car.percent, car.charging == true, INK),
+    )
+}
+
 /**
  * The edge ring's fill: progress toward the charge limit when the car has one (a full ring is at the limit, and
  * past it overflows), else toward 100%. The M3 indicator has no limit mark, so the limit is the ring's scale.
@@ -109,7 +147,6 @@ class BlooTileService : TileService() {
             } else {
                 // The preset list feeds the bottom action and the watch's unit feeds the range: read both once.
                 WearPresets.ensureLoaded(applicationContext)
-                val stale = car.staleLabel()
                 val action = primaryAction(car)
                 // The bottom slot is one main action: the first control the face's quarters hold.
                 val bottom: (MaterialScope.() -> LayoutElement)? = action?.let { a ->
@@ -121,7 +158,7 @@ class BlooTileService : TileService() {
                 }
                 primaryLayout(
                     titleSlot = { text(LayoutString(car.name), typography = Typography.TITLE_SMALL, maxLines = 1) },
-                    mainSlot = { carGlance(car, stale) },
+                    mainSlot = { carGlance(car) },
                     bottomSlot = bottom,
                     onClick = open,
                 )
@@ -133,37 +170,28 @@ class BlooTileService : TileService() {
      * what the car is doing -- or, when the reading is old, that it is, in the same tone as the
      * value and the ring.
      */
-    private fun MaterialScope.carGlance(car: VehicleSnapshot, stale: String?): LayoutElement {
-        val metric = WearPresets.metricDistance
-        val pct = (car.percent ?: 0).coerceIn(0, 100)
-        val level = if (stale != null) STALE else BlooColors.levelColor(car.percent, car.charging == true, INK)
-        val state = car.carStateLine().split(" · ").filter { it.isNotBlank() }
-        // The one number that matters next: minutes to the limit while charging, else the range (in the watch's unit).
-        val next = when {
-            car.charging == true && car.chargeMinutes != null -> "${car.chargeMinutes} min left"
-            else -> car.rangeLabel(metric) ?: state.getOrNull(1)
-        }
-        val value = glanceValue(car, metric)
+    private fun MaterialScope.carGlance(car: VehicleSnapshot): LayoutElement {
+        val glance = glanceOf(car, WearPresets.metricDistance)
         val column = LayoutElementBuilders.Column.Builder()
             .setWidth(expand())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             // 24sp fits a percentage; a word ("Unlocked") would be cut off, so it is smaller.
             .addContent(
                 text(
-                    LayoutString(value),
-                    typography = if (value.length > 4) Typography.TITLE_LARGE else Typography.NUMERAL_EXTRA_LARGE,
-                    color = LayoutColor(level),
+                    LayoutString(glance.value),
+                    typography = if (glance.value.length > 4) Typography.TITLE_LARGE else Typography.NUMERAL_EXTRA_LARGE,
+                    color = LayoutColor(glance.color),
                     maxLines = 1,
                 ),
             )
             .apply {
-                if (stale != null) {
-                    addContent(text(LayoutString(stale), typography = Typography.LABEL_SMALL, color = LayoutColor(STALE), maxLines = 1))
-                } else {
-                    // One line, not two: the value takes most of the slot, and a second line under it was
-                    // clipped at the ring's edge (seen on the emulator).
-                    val detail = glanceDetail(value, state.firstOrNull(), next)
-                    if (detail.isNotBlank()) addContent(text(LayoutString(detail), typography = Typography.BODY_MEDIUM, maxLines = 1))
+                if (glance.detail.isNotBlank()) {
+                    // A stale age is a footnote in the warning tone; the car's state is a line of its own.
+                    if (glance.stale) {
+                        addContent(text(LayoutString(glance.detail), typography = Typography.LABEL_SMALL, color = LayoutColor(STALE), maxLines = 1))
+                    } else {
+                        addContent(text(LayoutString(glance.detail), typography = Typography.BODY_MEDIUM, maxLines = 1))
+                    }
                 }
             }
             .build()
@@ -173,16 +201,18 @@ class BlooTileService : TileService() {
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
             .apply {
-                if (car.percent != null) addContent(
-                    circularProgressIndicator(
-                        staticProgress = ringProgress(car.percent, car.chargeLimitPct),
-                        // From the top, as the face's ring fills.
-                        startAngleDegrees = -90f,
-                        strokeWidth = CircularProgressIndicatorDefaults.LARGE_STROKE_WIDTH,
-                        colors = filledProgressIndicatorColors().copy(indicatorColor = LayoutColor(level)),
-                        modifier = LayoutModifier.contentDescription(ringDescription(pct, car.chargeLimitPct)),
-                    ),
-                )
+                glance.ring?.let { fill ->
+                    addContent(
+                        circularProgressIndicator(
+                            staticProgress = fill,
+                            // From the top, as the face's ring fills.
+                            startAngleDegrees = -90f,
+                            strokeWidth = CircularProgressIndicatorDefaults.LARGE_STROKE_WIDTH,
+                            colors = filledProgressIndicatorColors().copy(indicatorColor = LayoutColor(glance.color)),
+                            modifier = LayoutModifier.contentDescription(glance.ringDescription),
+                        ),
+                    )
+                }
                 addContent(column)
             }
             .build()
@@ -201,9 +231,11 @@ class BlooTileService : TileService() {
 
     private companion object {
         const val RESOURCES_VERSION = "4"
-        /** The ink the level colour falls back to when the car has no battery reading. */
-        const val INK = 0xFFE6E1E5.toInt()
-        /** What an old reading is drawn in (the app's error tone). */
-        const val STALE = 0xFFFF6B6B.toInt()
     }
 }
+
+/** The ink the level colour falls back to when the car has no battery reading. */
+private const val INK = 0xFFE6E1E5.toInt()
+
+/** What an old reading is drawn in (the app's error tone). */
+private const val STALE = 0xFFFF6B6B.toInt()
