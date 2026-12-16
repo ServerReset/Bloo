@@ -51,4 +51,17 @@ class WearCarFactsTest {
         )
         assertEquals("Due in 4,023 km", WearCarFacts.serviceLine(car(odometer = "12,500", lastService = 10_000, interval = 5_000), metric = true))
     }
+
+    @Test fun `the odometer converts only when it says miles`() {
+        // 12,480 mi is 20,085 km, shown in the care group.
+        assertEquals(
+            "20,085 km",
+            WearCarFacts.care(car(odometer = "12,480 mi"), metric = true).first { it.first == "Odometer" }.second,
+        )
+        // A car that already reports km keeps its figure; so does one with no unit to trust, and an imperial wearer.
+        assertEquals("20,085 km", WearCarFacts.odometerLabel("20,085 km", metric = true))
+        assertEquals("12,480", WearCarFacts.odometerLabel("12,480", metric = true))
+        assertEquals("12,480 mi", WearCarFacts.odometerLabel("12,480 mi", metric = false))
+        assertNull(WearCarFacts.odometerLabel("  ", metric = true))
+    }
 }

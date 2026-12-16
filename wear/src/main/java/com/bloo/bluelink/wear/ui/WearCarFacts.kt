@@ -29,10 +29,21 @@ internal object WearCarFacts {
         if (v.speedMph != null) add("Moving" to (if (v.isDriving) "Driving" else "Parked"))
     }
 
-    fun care(v: VehicleSnapshot): List<Pair<String, String>> = buildList {
-        v.odometer?.takeIf { it.isNotBlank() }?.let { add("Odometer" to it) }
+    fun care(v: VehicleSnapshot, metric: Boolean = WearPresets.metricDistance): List<Pair<String, String>> = buildList {
+        odometerLabel(v.odometer, metric)?.let { add("Odometer" to it) }
         serviceLine(v)?.let { add("Service" to it) }
         v.licensePlate?.takeIf { it.isNotBlank() }?.let { add("Plate" to it) }
+    }
+
+    /**
+     * The odometer in the wearer's unit: the car's own string, converted only when it is written in miles and the wearer
+     * reads kilometres -- a car that already reports km keeps its figure, and one with no unit is left alone.
+     */
+    fun odometerLabel(odometer: String?, metric: Boolean): String? {
+        val text = odometer?.takeIf { it.isNotBlank() } ?: return null
+        if (!metric || !text.contains("mi", ignoreCase = true)) return text
+        val miles = parseOdometerMiles(text) ?: return text
+        return formatDistanceGrouped(miles, metric = true)
     }
 
     /** "Due in 2,500 mi" or "Overdue by 300 mi", from the last service, its interval and the odometer (the shared arithmetic). */
