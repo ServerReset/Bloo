@@ -42,4 +42,13 @@ class WearCarFactsTest {
         assertNull(WearCarFacts.serviceLine(car(lastService = 10_000, interval = 5_000)))
         assertNull(WearCarFacts.serviceLine(car(odometer = "n/a", lastService = 10_000, interval = 5_000)))
     }
+
+    @Test fun `a metric wearer sees range and service in kilometres`() {
+        // 248 mi is 399 km; the service countdown keeps its grouping (2,500 mi is 4,023 km).
+        assertEquals(
+            listOf("Battery" to "77%", "Range" to "399 km"),
+            WearCarFacts.status(car(percent = 77, range = 248), metric = true),
+        )
+        assertEquals("Due in 4,023 km", WearCarFacts.serviceLine(car(odometer = "12,500", lastService = 10_000, interval = 5_000), metric = true))
+    }
 }
