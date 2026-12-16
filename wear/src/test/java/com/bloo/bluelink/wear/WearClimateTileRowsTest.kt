@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.VehicleSnapshot
@@ -20,6 +21,9 @@ class WearClimateTileRowsTest {
         assertEquals(1, rows.size)
         assertEquals("climate_off", rows[0].key)
         assertTrue(rows[0].active)
+        // What the tile actually shows, and it must be the face's own stop control (verified against WearFaceControls).
+        assertEquals(CarLabels.STOP_CLIMATE, rows[0].title)
+        assertEquals("Running", rows[0].subtitle)
     }
 
     @Test fun anIdleClimateOffersSmartThenThePhonesPresets() {
