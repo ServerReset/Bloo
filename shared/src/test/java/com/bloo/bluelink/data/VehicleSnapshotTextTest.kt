@@ -31,6 +31,12 @@ class VehicleSnapshotTextTest {
         assertEquals("-", car().bigValue())
     }
 
+    @Test fun bigValueOrNullLeavesTheChoiceToTheCaller() {
+        // The tile falls back to the range when this is null; it must not depend on the dash's spelling.
+        assertEquals("76%", car(percent = 76, locked = true).bigValueOrNull())
+        assertEquals(null, car().bigValueOrNull())
+    }
+
     @Test fun carStateLineSaysChargingRatherThanParked() {
         val parked = car(locked = true).copy(engineOn = false)
         assertEquals("Parked · Locked", parked.carStateLine())

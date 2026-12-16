@@ -2,9 +2,12 @@ package com.bloo.bluelink.data
 
 /** The glance text for a car, shared by the widget, the watch and its tile so they never drift apart. */
 
-/** The one value a glance should show: charge/fuel %, else the lock state, else a dash. */
-fun VehicleSnapshot.bigValue(): String =
-    percent?.let { "$it%" } ?: locked?.let { if (it) "Locked" else "Unlocked" } ?: "-"
+/** The one value a glance should show: charge/fuel %, else the lock state, else null -- a caller may know something better to show. */
+fun VehicleSnapshot.bigValueOrNull(): String? =
+    percent?.let { "$it%" } ?: locked?.let { if (it) "Locked" else "Unlocked" }
+
+/** [bigValueOrNull], with a dash when the car has said nothing. */
+fun VehicleSnapshot.bigValue(): String = bigValueOrNull() ?: "-"
 
 /** The car's range in the person's unit ("263 km" or "163 mi"), or null when it reports none. */
 fun VehicleSnapshot.rangeLabel(metric: Boolean): String? = (rangeMiExact ?: rangeMi?.toDouble())?.let { formatDistance(it, metric) }

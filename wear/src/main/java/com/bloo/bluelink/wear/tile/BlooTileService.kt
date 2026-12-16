@@ -28,6 +28,7 @@ import com.bloo.bluelink.data.BlooColors
 import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.bigValue
+import com.bloo.bluelink.data.bigValueOrNull
 import com.bloo.bluelink.data.carStateLine
 import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.staleLabel
@@ -47,7 +48,7 @@ internal fun glanceDetail(value: String, state: String?, next: String?): String 
  * [metric] converts the range, as the rest of the watch shows it.
  */
 internal fun glanceValue(car: VehicleSnapshot, metric: Boolean): String =
-    car.bigValue().takeUnless { it == "-" } ?: car.rangeLabel(metric) ?: "-"
+    car.bigValueOrNull() ?: car.rangeLabel(metric) ?: "-"
 
 /**
  * The edge ring's fill: progress toward the charge limit when the car has one (a full ring is at the limit, and
