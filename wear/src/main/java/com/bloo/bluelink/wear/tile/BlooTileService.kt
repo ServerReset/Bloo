@@ -35,6 +35,16 @@ import com.bloo.bluelink.suspendRunCatching
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
+ * The edge ring's fill: progress toward the charge limit when the car has one (a full ring is at the limit, and
+ * past it overflows), else toward 100%. The M3 indicator has no limit mark, so the limit is the ring's scale.
+ */
+internal fun ringProgress(percent: Int?, limit: Int?): Float {
+    if (percent == null) return 0f
+    val target = limit?.takeIf { it in 1..100 } ?: 100
+    return percent.coerceIn(0, 100).toFloat() / target
+}
+
+/**
  * The watch's Tile, drawn with the Material 3 tile layouts ([primaryLayout]): the car's charge as
  * the edge progress indicator, the value and state in the middle, and the first control the face
  * holds as the bottom edge button. A tile button can only be an Action, so it launches the app with
@@ -142,7 +152,7 @@ class BlooTileService : TileService() {
             .apply {
                 if (car.percent != null) addContent(
                     circularProgressIndicator(
-                        staticProgress = pct / 100f,
+                        staticProgress = ringProgress(car.percent, car.chargeLimitPct),
                         // From the top, as the face's ring fills.
                         startAngleDegrees = -90f,
                         strokeWidth = CircularProgressIndicatorDefaults.LARGE_STROKE_WIDTH,
