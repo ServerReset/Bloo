@@ -74,6 +74,9 @@ object WearNotifier {
     /** Compare [old] with [new] and raise/clear whatever changed. [old] empty means first sight: no alerts. */
     fun onVehicles(context: Context, old: List<VehicleSnapshot>, new: List<VehicleSnapshot>) {
         val app = context.applicationContext
+        // The unit choice lives with the presets, which the process warms on another thread: read them before an
+        // alert formats a range (the same guard the complication path takes).
+        WearPresets.ensureLoaded(app)
         // The tiles and complications show the same cars, so they all redraw whenever the cars change.
         if (old != new) WearSurfaces.refresh(app)
         if (!canPost(app)) return
