@@ -8,8 +8,12 @@ package com.bloo.uicommon
  */
 fun <T> mergeShownOrder(full: List<T>, shown: Collection<T>, reordered: List<T>): List<T> {
     val shownSet = shown.toSet()
-    val queue = ArrayDeque(reordered.filter { it in shownSet })
+    val wanted = reordered.filter { it in shownSet }.distinct()
+    val wantedSet = wanted.toSet()
+    // The visible slots in their new order, then anything visible the caller left out in its old order -- so a
+    // subset reorder is still a permutation: the old merge could place one item twice (at a's slot and its own).
+    val order = ArrayDeque(wanted + full.filter { it in shownSet && it !in wantedSet })
     return full.map { item ->
-        if (item in shownSet && queue.isNotEmpty()) queue.removeFirst() else item
+        if (item in shownSet && order.isNotEmpty()) order.removeFirst() else item
     }
 }
