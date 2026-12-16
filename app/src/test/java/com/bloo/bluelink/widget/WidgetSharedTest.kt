@@ -69,4 +69,19 @@ class WidgetSharedTest {
         // A stored index from a future version is not a crash and not a wrong size: it is the default.
         assertEquals(WidgetTextSize.NORMAL, o.textSize)
     }
+
+    @Test fun `the strip's saved controls are parsed, deduplicated, and only real ones`() {
+        assertNull(StripControl.parse(null), "nothing saved")
+        assertNull(StripControl.parse(""), "an empty list is not a choice")
+        assertNull(StripControl.parse("bogus"), "no known control")
+        assertEquals(listOf(StripControl.LOCK, StripControl.CLIMATE), StripControl.parse("lock,lock,climate"), "order kept, repeats once")
+        assertEquals(listOf(StripControl.CLIMATE, StripControl.LOCK), StripControl.parse("climate,lock"))
+    }
+
+    @Test fun `a strip with no saved controls follows the old switches`() {
+        val opts = WidgetOptions.of(mutablePreferencesOf(WidgetKeys.SHOW_CHARGE to false))
+        assertEquals(listOf(StripControl.LOCK, StripControl.CLIMATE, StripControl.FLASH), StripControl.of(mutablePreferencesOf(), opts))
+        // A saved list wins over the switches.
+        assertEquals(listOf(StripControl.FLASH), StripControl.of(mutablePreferencesOf(WidgetKeys.STRIP_CONTROLS to "flash"), opts))
+    }
 }
