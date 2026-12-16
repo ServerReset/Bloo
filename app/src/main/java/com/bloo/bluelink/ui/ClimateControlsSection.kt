@@ -88,6 +88,17 @@ internal class ClimateFormState(initial: ClimateRequest? = null) {
     )
 }
 
+/** The levels a seat function really has. The car's API reports only the current seat state, never how many levels the hardware
+ * has, so this follows the hardware: the front row steps three each way, and a rear heated seat is a single on (the EV6
+ * owner's report, and most cars). Cooling stays three: only cars with ventilated seats have it, and those are adjustable. */
+private fun heatSteps(available: Boolean, rear: Boolean): Int = when {
+    !available -> 0
+    rear -> 1
+    else -> SeatScale.MAX
+}
+
+private fun coolSteps(available: Boolean): Int = if (available) SeatScale.MAX else 0
+
 /** A [ClimateFormState] that lives as long as [key] stays the same, starting from [initial]. */
 @Composable
 internal fun rememberClimateForm(key: Any?, initial: ClimateRequest? = null): ClimateFormState =
@@ -202,14 +213,20 @@ internal fun ClimateControlsSection(
                 // first seat's slider.
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                     // Each seat has its own full-width slider, in the car's seat order. A seat the car does not have is not drawn.
+                    // How many levels a seat has is the hardware's, not the API's (it reports only the current state): the front
+                    // row steps three each way, a rear heated seat is a single on -- the EV6 owner's report, and most cars.
                     val rows = buildList {
-                        if (seats.driverHeat || seats.driverCool) add(SeatSlider("Driver", driver, seats.driverHeat, seats.driverCool, onDriver))
-                        if (seats.passHeat || seats.passCool) add(SeatSlider("Passenger", passenger, seats.passHeat, seats.passCool, onPassenger))
+                        if (seats.driverHeat || seats.driverCool) {
+                            add(SeatSlider("Driver", driver, heatSteps(seats.driverHeat, rear = false), coolSteps(seats.driverCool), onDriver))
+                        }
+                        if (seats.passHeat || seats.passCool) {
+                            add(SeatSlider("Passenger", passenger, heatSteps(seats.passHeat, rear = false), coolSteps(seats.passCool), onPassenger))
+                        }
                         if (seats.rearLeftHeat || seats.rearLeftCool) {
-                            add(SeatSlider("Rear left", rearLeft, seats.rearLeftHeat, seats.rearLeftCool, onRearLeft))
+                            add(SeatSlider("Rear left", rearLeft, heatSteps(seats.rearLeftHeat, rear = true), coolSteps(seats.rearLeftCool), onRearLeft))
                         }
                         if (seats.rearRightHeat || seats.rearRightCool) {
-                            add(SeatSlider("Rear right", rearRight, seats.rearRightHeat, seats.rearRightCool, onRearRight))
+                            add(SeatSlider("Rear right", rearRight, heatSteps(seats.rearRightHeat, rear = true), coolSteps(seats.rearRightCool), onRearRight))
                         }
                     }
                     SeatSliders(rows)

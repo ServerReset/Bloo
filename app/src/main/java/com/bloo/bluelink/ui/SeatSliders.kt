@@ -50,10 +50,10 @@ internal object SeatScale {
     private val coolSteps = listOf(SeatLevel.LOW_COOL, SeatLevel.MED_COOL, SeatLevel.HIGH_COOL)
     private val heatSteps = listOf(SeatLevel.LOW_HEAT, SeatLevel.MED_HEAT, SeatLevel.HIGH_HEAT)
 
-    /** The level a step of the scale stands for. Steps outside -[MAX]..[MAX] are clamped to the strongest. */
-    fun levelOf(step: Int): SeatLevel = when {
-        step > 0 -> heatSteps[(step - 1).coerceAtMost(MAX - 1)]
-        step < 0 -> coolSteps[(-step - 1).coerceAtMost(MAX - 1)]
+    /** The level a step of the scale stands for, within what the seat really has: steps outside the seat's range clamp to its strongest. */
+    fun levelOf(step: Int, heatMax: Int = MAX, coolMax: Int = MAX): SeatLevel = when {
+        step > 0 -> heatSteps[(step - 1).coerceAtMost(heatMax - 1)]
+        step < 0 -> coolSteps[(-step - 1).coerceAtMost(coolMax - 1)]
         else -> SeatLevel.OFF
     }
 
@@ -66,14 +66,15 @@ internal object SeatScale {
 }
 
 /**
- * One seat in the list. [canHeat] and [canCool] come from the car's own seat configuration, so a seat that can only heat (or only cool)
+ * One seat in the list. [heatSteps] and [coolSteps] are how many levels that seat's heat and cooling really have (0 = the seat
+ * has neither): the front row steps three each way, a rear heated seat is a single on. A seat that can only heat (or only cool)
  * gets a slider that only goes one way.
  */
 internal class SeatSlider(
     val label: String,
     val level: SeatLevel,
-    val canHeat: Boolean,
-    val canCool: Boolean,
+    val heatSteps: Int,
+    val coolSteps: Int,
     val onChange: (SeatLevel) -> Unit,
 )
 
@@ -90,13 +91,19 @@ internal fun SeatSliders(seats: List<SeatSlider>) {
 
 @Composable
 private fun SeatSliderRow(seat: SeatSlider) {
-    val low = if (seat.canCool) -SeatScale.MAX else 0
-    val high = if (seat.canHeat) SeatScale.MAX else 0
+    val low = -seat.coolSteps
+    val high = seat.heatSteps
     val step = SeatScale.stepOf(seat.level).coerceIn(low, high)
     // The cool end eases in (or out) when cooling is added or removed, so the thumb glides from the left end to the middle (Off)
     // instead of jumping there; the stops are the final ones throughout.
     val shownLow by androidx.compose.animation.core.animateFloatAsState(low.toFloat(), androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium), label = "seatLow")
-    val readout = if (seat.level == SeatLevel.OFF) "Off" else seat.level.label
+    // A seat with one level is simply on: "Low heat" would claim a choice it does not have.
+    val readout = when {
+        seat.level == SeatLevel.OFF -> "Off"
+        seat.level.isHeat && seat.heatSteps == 1 -> "On"
+        seat.level.isCool && seat.coolSteps == 1 -> "On"
+        else -> seat.level.label
+    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -115,7 +122,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
             // One stop per whole step between the two ends, as the climate sliders do.
             steps = high - low - 1,
             readout = null,
-            onValueChange = { seat.onChange(SeatScale.levelOf(it.roundToInt())) },
+            onValueChange = { seat.onChange(SeatScale.levelOf(it.roundToInt(), heatMax = seat.heatSteps, coolMax = seat.coolSteps)) },
             // Coloured by what the seat is doing, filled out from Off (#17): blue only while cooling, red only while heating, nothing
             // filled when off. A two-way seat's track shades faintly from cool to heat, so each end is plain at a glance.
             // Off: the plain text colour, so the thumb stands out on the track (the outline grey all but vanished on it).
@@ -140,8 +147,8 @@ private fun SeatSliderRow(seat: SeatSlider) {
         )
         // Which end of the slider is which, under it: a one-way seat shows only its own end.
         com.bloo.uicommon.SliderEnds(
-            start = "Cool".takeIf { seat.canCool },
-            end = "Heat".takeIf { seat.canHeat },
+            start = "Cool".takeIf { seat.coolSteps > 0 },
+            end = "Heat".takeIf { seat.heatSteps > 0 },
             startColor = seatTint(SeatLevel.HIGH_COOL),
             endColor = seatTint(SeatLevel.HIGH_HEAT),
         )

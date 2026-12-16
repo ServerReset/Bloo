@@ -56,10 +56,10 @@ internal fun DebugSeatPreview() {
         // The panel as a car without cooling shows it, with the button that adds cooling; then, once added, every state.
         SeatSliders(
             listOf(
-                SeatSlider("Driver", driver, canHeat = true, canCool = DebugSeatPreviewState.cooling) { driver = it },
-                SeatSlider("Passenger", passenger, canHeat = true, canCool = DebugSeatPreviewState.cooling) { passenger = it },
-                SeatSlider("Rear left", rearLeft, canHeat = true, canCool = false) { rearLeft = it },
-                SeatSlider("Rear right", rearRight, canHeat = true, canCool = false) { rearRight = it },
+                SeatSlider("Driver", driver, heatSteps = SeatScale.MAX, coolSteps = if (DebugSeatPreviewState.cooling) SeatScale.MAX else 0) { driver = it },
+                SeatSlider("Passenger", passenger, heatSteps = SeatScale.MAX, coolSteps = if (DebugSeatPreviewState.cooling) SeatScale.MAX else 0) { passenger = it },
+                SeatSlider("Rear left", rearLeft, heatSteps = 1, coolSteps = 0) { rearLeft = it },
+                SeatSlider("Rear right", rearRight, heatSteps = 1, coolSteps = 0) { rearRight = it },
             ),
         )
         // As the Climate card does it: the button folds away once cooling is added.
