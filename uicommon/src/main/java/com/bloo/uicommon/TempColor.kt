@@ -15,15 +15,22 @@ import com.bloo.bluelink.data.BlooColors
  */
 @Composable
 fun tempColor(tempF: Int, rangeStart: Float = 62f, rangeEnd: Float = 82f): Color {
-    val t = ((tempF - rangeStart) / (rangeEnd - rangeStart)).coerceIn(0f, 1f)
-    val cool = Color(BlooColors.cool)
-    val mid = Color(BlooColors.tempMid)
-    val warm = Color(BlooColors.tempHot)
-    val target = if (t < 0.5f) lerp(cool, mid, t * 2f) else lerp(mid, warm, (t - 0.5f) * 2f)
     val animated by animateColorAsState(
-        targetValue = target,
+        targetValue = tempColorAt(tempF, rangeStart, rangeEnd),
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "tempColor",
     )
     return animated
+}
+
+/**
+ * The setpoint's colour on the ramp before it is animated: [BlooColors]' cool at [rangeStart], its mid in
+ * the middle and its hot at [rangeEnd], clamped outside. Pure, so the stops are testable.
+ */
+fun tempColorAt(tempF: Int, rangeStart: Float = 62f, rangeEnd: Float = 82f): Color {
+    val t = ((tempF - rangeStart) / (rangeEnd - rangeStart)).coerceIn(0f, 1f)
+    val cool = Color(BlooColors.cool)
+    val mid = Color(BlooColors.tempMid)
+    val warm = Color(BlooColors.tempHot)
+    return if (t < 0.5f) lerp(cool, mid, t * 2f) else lerp(mid, warm, (t - 0.5f) * 2f)
 }
