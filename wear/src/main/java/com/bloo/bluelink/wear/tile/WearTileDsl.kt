@@ -40,15 +40,6 @@ internal fun tileText(value: String, size: Float, color: Int, bold: Boolean = fa
         .setOverflow(@Suppress("DEPRECATION") LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE_END)
         .build()
 
-/** A tinted image from the tile's resources ([resourceId] is the name the resources were registered under). */
-internal fun tileImage(resourceId: String, size: Float, tint: Int): LayoutElement =
-    LayoutElementBuilders.Image.Builder()
-        .setResourceId(resourceId)
-        .setWidth(dp(size))
-        .setHeight(dp(size))
-        .setColorFilter(LayoutElementBuilders.ColorFilter.Builder().setTint(argb(tint)).build())
-        .build()
-
 /** Empty space of [width] by [height] dp (either may be 0). */
 internal fun tileSpace(width: Float = 0f, height: Float = 0f): LayoutElement =
     LayoutElementBuilders.Spacer.Builder().apply {

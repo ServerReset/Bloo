@@ -27,12 +27,6 @@ class WearTileDslTest {
         assertNull(plain.fontStyle!!.weight) // unset: the renderer's normal weight
     }
 
-    @Test fun `an image names its resource and tint`() {
-        val img = tileImage("ic_charge", 24f, 0xFFFF0000.toInt()) as LayoutElementBuilders.Image
-        assertEquals("ic_charge", img.resourceId!!.value)
-        assertEquals(0xFFFF0000.toInt(), img.colorFilter!!.tint!!.argb)
-    }
-
     @Test fun `rows and columns keep their children in order`() {
         val a = tileText("a", 10f, 0)
         val b = tileText("b", 10f, 0)

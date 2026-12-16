@@ -194,7 +194,10 @@ dependencies {
     // The Tile: a glance at the car from the watch's carousel (see BlooTileService).
     implementation("androidx.wear.tiles:tiles:1.4.1")
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
-    implementation("androidx.wear.protolayout:protolayout:1.2.1")
+    // The M3 tile layouts (PrimaryLayout and friends) need protolayout 1.4: they are the standard tile design,
+    // and the tile is built on them (see BlooTileService).
+    implementation("androidx.wear.protolayout:protolayout:1.4.2")
+    implementation("androidx.wear.protolayout:protolayout-material3:1.4.2")
     // Ongoing activities: a charging car shows on the watch face and in Recents, not only in the shade.
     implementation("androidx.wear:wear-ongoing:1.1.0")
     // BridgingManager: the phone app's notifications are not bridged to this watch; the watch raises its own (see WearNotifier.phoneAlert).
