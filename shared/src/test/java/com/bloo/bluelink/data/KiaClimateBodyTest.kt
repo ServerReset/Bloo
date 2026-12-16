@@ -60,4 +60,23 @@ class KiaClimateBodyTest {
         assertEquals(false, climate["ventilationWarning"].toString().toBoolean())
         assertEquals(10, climate["ignitionOnDuration"]!!.jsonObject["value"].toString().toInt())
     }
+
+    @Test fun `the seat probe indexes only seat-named fields`() {
+        // What a probe report would show from a reply: every seat-named leaf with its path, nothing else.
+        val info = Json.parseToJsonElement(
+            """{"vehicleConfig":{"seatHeatCoolOption":{"driverSeat":{"heat":1},"passengerSeat":{"heat":0}}},"vehicleStatus":{"climate":{"airTemp":"72"}},"seatHeaterVentState":{"flSeatHeatState":3}}""",
+        ).jsonObject
+        assertEquals(
+            listOf(
+                "vehicleConfig.seatHeatCoolOption.driverSeat.heat=1",
+                "vehicleConfig.seatHeatCoolOption.passengerSeat.heat=0",
+                "seatHeaterVentState.flSeatHeatState=3",
+            ),
+            seatConfigPaths(info),
+        )
+    }
+
+    @Test fun `the seat probe says nothing when Kia sends nothing seat-named`() {
+        assertEquals(emptyList(), seatConfigPaths(Json.parseToJsonElement("""{"vehicleStatus":{"doorLock":true}}""").jsonObject))
+    }
 }

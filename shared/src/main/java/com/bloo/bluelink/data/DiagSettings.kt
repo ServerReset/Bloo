@@ -18,6 +18,13 @@ object DiagSettings {
     @Volatile var advanced: Boolean = false
         private set
 
+    /**
+     * Diagnostic: asks Kia for the car's seat heat/cool configuration in the status request and logs every seat-named
+     * field it answers with (see KiaUsaApi.fetchInfo). Off unless turned on: it changes what is asked of the server.
+     */
+    @Volatile var seatProbe: Boolean = false
+        private set
+
     /** The current choice, read from the two switches. */
     val level: LogLevel get() = when {
         !logging -> LogLevel.OFF
@@ -38,6 +45,13 @@ object DiagSettings {
         val p = context.privatePrefs(PREFS)
         logging = TEMP_LOGGING_ON_BY_DEFAULT || p.getBoolean("logging", false)
         advanced = TEMP_LOGGING_ON_BY_DEFAULT || (logging && p.getBoolean("advanced", false))
+        seatProbe = p.getBoolean("seatProbe", false)
+    }
+
+    /** Turns the seat-config probe on or off, saved for the next start. */
+    fun setSeatProbe(context: Context, on: Boolean) {
+        seatProbe = on
+        context.privatePrefs(PREFS).edit { putBoolean("seatProbe", on) }
     }
 
     /** Sets the whole choice at once: Off, Simple, or Advanced. */

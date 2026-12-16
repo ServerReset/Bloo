@@ -103,6 +103,7 @@ import com.bloo.bluelink.data.saveToDownloads
 import com.bloo.bluelink.perf.PerfFile
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.uicommon.MorphTextButton
+import com.bloo.uicommon.MorphChip
 
 /**
  * The "Logs & reports" card: one report to send (the device, the activity log and, with Advanced logging, the performance log), private
@@ -122,6 +123,7 @@ internal fun DebugCardContent(
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var level by remember { mutableStateOf(DiagSettings.level) }
+    var seatProbe by remember { mutableStateOf(DiagSettings.seatProbe) }
     // Private details go into the NEXT report only, and only after two confirmations; then it is back to taken out.
     var keepPrivateNext by remember { mutableStateOf(false) }
     var privateStep by remember { mutableIntStateOf(0) }
@@ -140,6 +142,16 @@ internal fun DebugCardContent(
                     label = { when (it) { LogLevel.OFF -> "Off"; LogLevel.SIMPLE -> "Simple"; LogLevel.ADVANCED -> "Advanced" } },
                     onSelect = { choice -> vm.setLogLevel(choice); level = choice },
                 )
+                // Asks Kia for the car's seat configuration and logs it: a diagnostic that changes the request, so it is its own switch.
+                MorphChip(
+                    selected = seatProbe,
+                    onClick = {
+                        DiagSettings.setSeatProbe(context, !seatProbe)
+                        seatProbe = !seatProbe
+                    },
+                    label = "Seat config probe",
+                )
+                DsCaption("Asks Kia for each seat's heat/cool configuration and logs it. Only for a report about seats.")
             }
             DsGroup("Send a report") {
                 DsCaption(

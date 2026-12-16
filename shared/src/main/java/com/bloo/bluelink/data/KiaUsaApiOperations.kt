@@ -3,6 +3,8 @@ package com.bloo.bluelink.data
 import com.bloo.bluelink.data.KiaUsaApi.Companion.API
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -49,6 +51,13 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     val doors = vs.path("doorStatus")
     val seats = vs.path("seatHeaterVentState")
     seatStateLogOnChange(seatStateLog(seats as? JsonObject, vs.path("climate", "heatingAccessory", "steeringWheel").int()))
+    // The seat-config probe (DiagSettings.seatProbe) asked for seat configuration: log exactly the seat-named fields
+    // that came back, so a report shows whether Kia sends any, and in what shape.
+    if (DiagSettings.seatProbe) {
+        seatProbeLogOnChange(
+            "seat config probe: " + seatConfigPaths(info).joinToString(", ").ifBlank { "nothing seat-named in the reply" },
+        )
+    }
     val ev = vs.path("evStatus")
     val location = info.path("lastVehicleInfo", "location")
     val lat = location.path("coord", "lat").dbl()
@@ -122,6 +131,35 @@ private fun seatStateLogOnChange(line: String) {
     if (line == lastSeatStateLog) return
     lastSeatStateLog = line
     AppLog.log("Kia $line")
+}
+
+private var lastSeatProbeLog = ""
+
+/** [seatStateLogOnChange] for the seat-config probe, kept apart so the two lines do not overwrite each other. */
+private fun seatProbeLogOnChange(line: String) {
+    if (line == lastSeatProbeLog) return
+    lastSeatProbeLog = line
+    AppLog.log("Kia $line")
+}
+
+/**
+ * Every seat-named field in [info] as "path=value" (at most [limit]), for the seat-config probe: a report then shows
+ * exactly what Kia returns for seats, and nothing else. A path counts when any of its segments names a seat.
+ */
+internal fun seatConfigPaths(info: JsonObject, limit: Int = 24): List<String> {
+    val out = mutableListOf<String>()
+    fun walk(path: String, el: JsonElement) {
+        if (out.size >= limit) return
+        when (el) {
+            is JsonObject -> el.forEach { (k, v) -> walk(if (path.isEmpty()) k else "$path.$k", v) }
+            is JsonArray -> el.forEachIndexed { i, v -> walk("$path[$i]", v) }
+            else -> if (path.split('.').any { it.contains("seat", ignoreCase = true) }) {
+                out += "$path=" + el.toString().take(48)
+            }
+        }
+    }
+    walk("", info)
+    return out
 }
 
 /** What the car reports for its heated/vented seats and wheel, numbers only: whether a Gen 5W car reports them at all, and what a running command did. */

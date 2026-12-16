@@ -188,7 +188,9 @@ class KiaUsaApi {
     internal suspend fun fetchInfo(session: KiaSession, vehicle: KiaVehicleSummary): JsonObject? = withContext(Dispatchers.IO) {
         val body = buildJsonObject {
             put("vehicleConfigReq", buildJsonObject {
-                put("airTempRange", "0"); put("maintenance", "1"); put("seatHeatCoolOption", "0")
+                put("airTempRange", "0"); put("maintenance", "1")
+                // "1" asks for the car's seat heat/cool configuration; the diagnostic probe logs whatever it answers (see DiagSettings.seatProbe).
+                put("seatHeatCoolOption", if (DiagSettings.seatProbe) "1" else "0")
                 put("vehicle", "1"); put("vehicleFeature", "0")
             })
             put("vehicleInfoReq", buildJsonObject {
