@@ -42,4 +42,31 @@ class WidgetSharedTest {
         // Lock is always there.
         assertEquals(listOf(CarAction.TOGGLE_LOCK), widgetActionKeys(climate = false, charge = false, flash = false, hasBattery = true))
     }
+
+    @Test fun `widget options default to the useful thing`() {
+        // A widget placed without configuring still does the useful thing.
+        val o = WidgetOptions.of(mutablePreferencesOf())
+        assertTrue(o.climate && o.charge && o.flash && o.refresh && o.photo && o.extras)
+        assertFalse(o.compact)
+        assertFalse(o.levelTint)
+        assertEquals(WidgetCorner.MEDIUM, o.corner)
+        assertEquals(WidgetTextSize.NORMAL, o.textSize)
+        assertEquals(WidgetPhoto.BLUR_MEDIUM, o.blur)
+    }
+
+    @Test fun `widget options keep what was chosen, and survive a bad index`() {
+        val o = WidgetOptions.of(
+            mutablePreferencesOf(
+                WidgetKeys.SHOW_CLIMATE to false,
+                WidgetKeys.COMPACT to true,
+                WidgetKeys.CORNER to WidgetCorner.LARGE.ordinal,
+                WidgetKeys.TEXT_SIZE to 99,
+            ),
+        )
+        assertFalse(o.climate)
+        assertTrue(o.compact)
+        assertEquals(WidgetCorner.LARGE, o.corner)
+        // A stored index from a future version is not a crash and not a wrong size: it is the default.
+        assertEquals(WidgetTextSize.NORMAL, o.textSize)
+    }
 }
