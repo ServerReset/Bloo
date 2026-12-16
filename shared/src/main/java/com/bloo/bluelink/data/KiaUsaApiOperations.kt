@@ -54,9 +54,7 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     // The seat-config probe (DiagSettings.seatProbe) asked for seat configuration: log exactly the seat-named fields
     // that came back, so a report shows whether Kia sends any, and in what shape.
     if (DiagSettings.seatProbe) {
-        seatProbeLogOnChange(
-            "seat config probe: " + seatConfigPaths(info).joinToString(", ").ifBlank { "nothing seat-named in the reply" },
-        )
+        seatProbeLogOnChange("seat config probe: " + seatProbeLine(info))
     }
     val ev = vs.path("evStatus")
     val location = info.path("lastVehicleInfo", "location")
@@ -160,6 +158,37 @@ internal fun seatConfigPaths(info: JsonObject, limit: Int = 24): List<String> {
     }
     walk("", info)
     return out
+}
+
+/**
+ * The field names in [el] as dotted paths (array entries as [i]), at most [limit] and never a value: what a probe report
+ * needs when none of the fields was seat-named, so the shape is still readable.
+ */
+internal fun keyPaths(el: JsonElement, limit: Int = 30): List<String> {
+    val out = mutableListOf<String>()
+    fun walk(path: String, e: JsonElement) {
+        if (out.size >= limit) return
+        when (e) {
+            is JsonObject -> e.forEach { (k, v) -> walk(if (path.isEmpty()) k else "$path.$k", v) }
+            is JsonArray -> e.forEachIndexed { i, v -> walk("$path[$i]", v) }
+            else -> out += path
+        }
+    }
+    walk("", el)
+    return out
+}
+
+/**
+ * The seat probe's one log line: the seat-named fields with their values, or -- when Kia sent none -- the names of the
+ * reply's fields (never a value), so a report tells a car with no seat data from a shape we did not recognise.
+ */
+internal fun seatProbeLine(info: JsonObject, limit: Int = 30): String {
+    val seats = seatConfigPaths(info)
+    if (seats.isNotEmpty()) return seats.joinToString(", ")
+    // The configuration section keeps its own name in the path, so a report line reads where it came from.
+    val config = info["vehicleConfig"]
+    val names = if (config != null) keyPaths(config, limit).map { "vehicleConfig.$it" } else keyPaths(info, limit)
+    return "no seat-named field; the reply's fields: " + (names.joinToString(", ").ifBlank { "none" })
 }
 
 /** What the car reports for its heated/vented seats and wheel, numbers only: whether a Gen 5W car reports them at all, and what a running command did. */
