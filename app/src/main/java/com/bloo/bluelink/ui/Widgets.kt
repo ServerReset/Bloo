@@ -138,8 +138,8 @@ internal fun SettingsModeTab(
     settingsMode: String,
     onSettingsModeChange: (String) -> Unit,
     maxWidth: Dp,
-    hazeState: HazeState? = null,
     modifier: Modifier = Modifier,
+    hazeState: HazeState? = null,
 ) {
     val haptics = LocalHaptics.current
     // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
