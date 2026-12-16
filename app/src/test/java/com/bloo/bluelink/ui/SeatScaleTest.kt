@@ -21,6 +21,12 @@ class SeatScaleTest {
         assertEquals(SeatLevel.OFF, SeatScale.levelOf(0))
     }
 
+    @Test fun `a seat without cooling never cools`() {
+        // The slider can't reach it, but a stale saved level or a preset must not index a direction the seat lacks.
+        assertEquals(SeatLevel.OFF, SeatScale.levelOf(-1, coolMax = 0))
+        assertEquals(SeatLevel.OFF, SeatScale.levelOf(-3, heatMax = 1, coolMax = 0))
+    }
+
     @Test fun `a level keeps its step whichever levels a seat has`() {
         assertEquals(1, SeatScale.stepOf(SeatLevel.LOW_HEAT))
         assertEquals(3, SeatScale.stepOf(SeatLevel.HIGH_HEAT))

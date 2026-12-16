@@ -52,8 +52,8 @@ internal object SeatScale {
 
     /** The level a step of the scale stands for, within what the seat really has: steps outside the seat's range clamp to its strongest. */
     fun levelOf(step: Int, heatMax: Int = MAX, coolMax: Int = MAX): SeatLevel = when {
-        step > 0 -> heatSteps[(step - 1).coerceAtMost(heatMax - 1)]
-        step < 0 -> coolSteps[(-step - 1).coerceAtMost(coolMax - 1)]
+        step > 0 && heatMax > 0 -> heatSteps[(step - 1).coerceAtMost(heatMax - 1)]
+        step < 0 && coolMax > 0 -> coolSteps[(-step - 1).coerceAtMost(coolMax - 1)]
         else -> SeatLevel.OFF
     }
 
