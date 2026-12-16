@@ -1,6 +1,7 @@
 package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
+import androidx.core.graphics.withSkew
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
@@ -97,11 +98,8 @@ private fun Modifier.classicHeadingDistortion(): Modifier = this
         scaleY = 1.0f
     }
     .drawWithContent {
-        val canvas = drawContext.canvas.nativeCanvas
-        canvas.save()
-        canvas.skew(-0.06f, 0f)
-        drawContent()
-        canvas.restore()
+        // withSkew saves and restores the canvas around the block.
+        drawContext.canvas.nativeCanvas.withSkew(-0.06f, 0f) { drawContent() }
     }
 
 @Composable

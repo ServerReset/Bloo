@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.util.LruCache
+import androidx.core.graphics.createBitmap
 import kotlin.math.ceil
 
 /**
@@ -53,7 +54,7 @@ internal object ShadowTiles {
         cache.get(key)?.let { return it }
         val tileW = 2 * corner + 1
         val tileH = if (nine) tileW else h + 2 * pad
-        val bitmap = Bitmap.createBitmap(tileW, tileH, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(tileW, tileH, Bitmap.Config.ARGB_8888)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = argb
             maskFilter = BlurMaskFilter(blurPx, BlurMaskFilter.Blur.NORMAL)
