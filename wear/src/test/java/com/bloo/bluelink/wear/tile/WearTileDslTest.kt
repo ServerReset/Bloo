@@ -77,8 +77,7 @@ class WearTileDslTest {
         assertEquals(8f, m.padding!!.start!!.value, 0.01f)
     }
 
-    @Test fun `a tile carries its resources version, freshness and layout`() {
-        val tile = tileWithLayout("res-7", freshnessMs = 15_000, layout = tileText("hello", 12f, 0))
+    @Test fun `a tile carries its resources version, freshness and layout`() {        val tile = tileWithLayout("res-7", freshnessMs = 15_000, layout = tileText("hello", 12f, 0))
         assertEquals("res-7", tile.resourcesVersion)
         assertEquals(15_000, tile.freshnessIntervalMillis)
         val entry = tile.tileTimeline!!.timelineEntries.first()
@@ -124,5 +123,26 @@ class WearTileDslTest {
             .build()
         assertEquals(180f, request(320, 180).tileSide(fallback = 100f))
         assertEquals(100f, request(0, 0).tileSide(fallback = 100f))
+    }
+
+    @Test fun `a click carries its id and action`() {
+        // Both M3 tiles build every tappable element through this.
+        val action = androidx.wear.protolayout.ActionBuilders.LaunchAction.Builder()
+            .setAndroidActivity(
+                androidx.wear.protolayout.ActionBuilders.AndroidActivity.Builder()
+                    .setPackageName("com.example").setClassName("Main").build(),
+            )
+            .build()
+        val c = clickable("open", action)
+        assertEquals("open", c.id)
+        // The action types have no equals (and the builder round-trips through its proto), so compare what they say.
+        assertEquals(action.toString(), c.onClick.toString())
+    }
+
+    @Test fun `centred content fills its slot and sits in the middle`() {
+        val box = centered(tileText("x", 10f, 0)) as LayoutElementBuilders.Box
+        assertEquals(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER, box.horizontalAlignment!!.value)
+        assertEquals(LayoutElementBuilders.VERTICAL_ALIGN_CENTER, box.verticalAlignment!!.value)
+        assertEquals(1, box.contents.size)
     }
 }
