@@ -35,6 +35,13 @@ import com.bloo.bluelink.suspendRunCatching
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
+ * The line under the value: the car's state and the next number, without repeating the value itself -- a car with
+ * no battery shows its lock state as the value, so the line must not say it again.
+ */
+internal fun glanceDetail(value: String, state: String?, next: String?): String =
+    listOfNotNull(state, next).filter { it.isNotBlank() && it != value }.distinct().joinToString(" · ")
+
+/**
  * The edge ring's fill: progress toward the charge limit when the car has one (a full ring is at the limit, and
  * past it overflows), else toward 100%. The M3 indicator has no limit mark, so the limit is the ring's scale.
  */
@@ -139,7 +146,7 @@ class BlooTileService : TileService() {
                 } else {
                     // One line, not two: the value takes most of the slot, and a second line under it was
                     // clipped at the ring's edge (seen on the emulator).
-                    val detail = listOfNotNull(state.firstOrNull(), next).distinct().joinToString(" · ")
+                    val detail = glanceDetail(car.bigValue(), state.firstOrNull(), next)
                     if (detail.isNotBlank()) addContent(text(LayoutString(detail), typography = Typography.BODY_MEDIUM, maxLines = 1))
                 }
             }
