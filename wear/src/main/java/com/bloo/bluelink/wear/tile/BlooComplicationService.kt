@@ -33,6 +33,9 @@ class BlooComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        // The unit choice lives with the presets, which the process warms on another thread: read them here so a cold
+        // request cannot show miles to a metric wearer before that thread finishes.
+        WearPresets.ensureLoaded(applicationContext)
         val snapshot = suspendRunCatching { SnapshotStore(applicationContext).current() }.getOrNull() ?: return NoDataComplicationData()
         val car: VehicleSnapshot = snapshot.selected ?: return NoDataComplicationData()
         // An old reading says so (aloud, and in the long line's title) instead of passing as current.
@@ -82,6 +85,8 @@ abstract class BlooTextComplication(
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        // See BlooComplicationService: the range reads the unit choice, which must be loaded before it is read.
+        WearPresets.ensureLoaded(applicationContext)
         val glyphOnly = request.complicationType == ComplicationType.MONOCHROMATIC_IMAGE
         if (request.complicationType != ComplicationType.SHORT_TEXT && !glyphOnly) return NoDataComplicationData()
         val car = suspendRunCatching { SnapshotStore(applicationContext).current().selected }.getOrNull() ?: return NoDataComplicationData()
