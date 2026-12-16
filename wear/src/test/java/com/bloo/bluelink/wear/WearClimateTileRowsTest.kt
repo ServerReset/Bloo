@@ -16,6 +16,13 @@ class WearClimateTileRowsTest {
 
     private val detail: (ClimateRequest) -> String = { "${it.tempF}°" }
 
+    @Test fun aLongPresetNameIsKeptWhole() {
+        // The layout ellipsizes a name that does not fit; the model must never truncate it first.
+        val long = "Morning commute warm-up with defrost"
+        val rows = WearClimateTileRows.rows(car(climateOn = false), listOf(preset("1", long)), detail)
+        assertEquals(long, rows[1].title)
+    }
+
     @Test fun aRunningClimateOffersOnlyStop() {
         val rows = WearClimateTileRows.rows(car(climateOn = true), listOf(preset("1", "Warm")), detail)
         assertEquals(1, rows.size)
