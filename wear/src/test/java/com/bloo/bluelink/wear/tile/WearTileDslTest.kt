@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /** The builders every watch tile is written with: what each one really puts in the layout. */
@@ -101,6 +102,15 @@ class WearTileDslTest {
         val f = answerTile(scope, "bad", fallback = { fallback }) { throw IllegalStateException("boom") }
         // An unanswered tile spins for good, so the fallback must arrive.
         assertEquals("fallback", f.get(5, TimeUnit.SECONDS).resourcesVersion)
+    }
+
+    @Test fun `a fallback that fails too still answers`() {
+        val scope = CoroutineScope(Dispatchers.Default)
+        val f = answerTile(scope, "worse", fallback = { throw IllegalStateException("fallback too") }) {
+            throw IllegalStateException("boom")
+        }
+        // Both failed: an empty tile must still arrive, never an unset completer (which would time out here).
+        assertNotNull(f.get(5, TimeUnit.SECONDS))
     }
 
     @Test fun `the tile side is the smaller screen dimension, or the fallback`() {

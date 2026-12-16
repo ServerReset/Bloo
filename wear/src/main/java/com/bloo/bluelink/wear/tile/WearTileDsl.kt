@@ -182,11 +182,14 @@ internal fun answerTile(
 ): ListenableFuture<TileBuilders.Tile> =
     CallbackToFutureAdapter.getFuture { completer ->
         scope.launch {
-            try {
-                completer.set(build())
+            val tile = try {
+                build()
             } catch (t: Throwable) {
-                completer.set(fallback())
+                // The fallback is itself a last resort, not a guarantee: if it fails too, answer with an empty
+                // tile rather than leave the request unanswered (an unset completer spins the tile for good).
+                runCatching { fallback() }.getOrElse { TileBuilders.Tile.Builder().build() }
             }
+            completer.set(tile)
         }
         name
     }
