@@ -155,19 +155,6 @@ class BlooTileService : TileService() {
             .build()
     }
 
-    /** Content centred in whatever room the slot gives. */
-    private fun centered(child: LayoutElement): LayoutElement =
-        LayoutElementBuilders.Box.Builder()
-            .setWidth(expand())
-            .setHeight(expand())
-            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-            .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
-            .addContent(child)
-            .build()
-
-    private fun clickable(id: String, action: ActionBuilders.Action): ModifiersBuilders.Clickable =
-        ModifiersBuilders.Clickable.Builder().setId(id).setOnClick(action).build()
-
     /** The first control the face's quarters hold, as the tile's one bottom action. */
     private fun primaryAction(car: VehicleSnapshot): TileAction? {
         // The presets a quarter may start live in prefs the app fills; the tile can run without the app having opened.

@@ -40,8 +40,7 @@ internal fun tileText(value: String, size: Float, color: Int, bold: Boolean = fa
         .setOverflow(@Suppress("DEPRECATION") LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE_END)
         .build()
 
-/** Empty space of [width] by [height] dp (either may be 0). */
-internal fun tileSpace(width: Float = 0f, height: Float = 0f): LayoutElement =
+/** Empty space of [width] by [height] dp (either may be 0). */internal fun tileSpace(width: Float = 0f, height: Float = 0f): LayoutElement =
     LayoutElementBuilders.Spacer.Builder().apply {
         if (width > 0f) setWidth(dp(width))
         if (height > 0f) setHeight(dp(height))
@@ -191,3 +190,17 @@ internal fun answerTile(
         }
         name
     }
+
+/** A click on [id] that runs [action] (a tile press can only launch the app). */
+internal fun clickable(id: String, action: ActionBuilders.Action): ModifiersBuilders.Clickable =
+    ModifiersBuilders.Clickable.Builder().setId(id).setOnClick(action).build()
+
+/** [child] centred in whatever room its parent gives it. */
+internal fun centered(child: LayoutElement): LayoutElement =
+    LayoutElementBuilders.Box.Builder()
+        .setWidth(expand())
+        .setHeight(expand())
+        .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
+        .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
+        .addContent(child)
+        .build()

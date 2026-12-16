@@ -1,12 +1,22 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.bluelink.wear.TilePalette.WHITE
-import com.bloo.bluelink.wear.TilePalette.MUTED
-import com.bloo.bluelink.wear.TilePalette.RIM
-import com.bloo.bluelink.wear.TilePalette.BUTTON
 import androidx.concurrent.futures.CallbackToFutureAdapter
+import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
+import androidx.wear.protolayout.DimensionBuilders.expand
+import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
 import androidx.wear.protolayout.ResourceBuilders
+import androidx.wear.protolayout.material3.ButtonDefaults.filledButtonColors
+import androidx.wear.protolayout.material3.ButtonDefaults.filledTonalButtonColors
+import androidx.wear.protolayout.material3.MaterialScope
+import androidx.wear.protolayout.material3.Typography
+import androidx.wear.protolayout.material3.compactButton
+import androidx.wear.protolayout.material3.materialScope
+import androidx.wear.protolayout.material3.primaryLayout
+import androidx.wear.protolayout.material3.text
+import androidx.wear.protolayout.modifiers.LayoutModifier
+import androidx.wear.protolayout.modifiers.contentDescription
+import androidx.wear.protolayout.types.LayoutString
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
@@ -42,87 +52,80 @@ internal object WearClimateTileRows {
 }
 
 /**
- * A second tile for starting the car's climate. A tile press can only launch the app, so each row launches it with its
- * control key and the app runs it as the face does.
+ * A second tile for starting the car's climate, drawn with the Material 3 tile layouts ([primaryLayout]) like the main
+ * tile. A tile press can only launch the app, so each row launches it with its control key and the app runs it as the
+ * face does.
  */
 class BlooClimateTileService : TileService() {
     private val scope = ioScope()
 
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
-        answerTile(scope, "BlooClimateTile", fallback = { tileOf(messageLayout("Open Bloo")) }) { buildTile(requestParams) }
-
-    private suspend fun buildTile(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile {
-        val car = loadTileCar(this) ?: return tileOf(messageLayout("Add a car in Bloo on your phone"))
-        WearPresets.ensureLoaded(applicationContext)
-        val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail)
-        return tileOf(listLayout(car, rows, requestParams.tileSide(ReferenceFace.value)))
-    }
+        answerTile(scope, "BlooClimateTile", fallback = { tileOf(layoutFor(null, requestParams.deviceConfiguration)) }) {
+            tileOf(layoutFor(loadTileCar(this), requestParams.deviceConfiguration))
+        }
 
     private fun tileOf(layout: LayoutElement): TileBuilders.Tile = tileWithLayout(RESOURCES_VERSION, FRESHNESS_MS, layout)
 
-    // The rows are text on pills; the tile uses no images, so its resources are empty.
+    // The rows are text on buttons; the tile uses no images, so its resources are empty.
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
         CallbackToFutureAdapter.getFuture { completer ->
             completer.set(ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build())
             "BlooClimateTileResources"
         }
 
-    private fun messageLayout(line: String): LayoutElement =
-        tileBox(
-            tileColumn(
-                tileText("Bloo", 22f, WHITE, bold = true),
-                tileText(line, 13f, MUTED),
-                modifiers = tileModifiers(description = "Bloo. $line."),
-            ),
-            modifiers = tileModifiers(clickableId = "open", onClick = tileLaunch(null)),
-        )
-
-    private fun listLayout(car: VehicleSnapshot, rows: List<ClimateTileRow>, side: Float): LayoutElement {
-        val scale = side / ReferenceFace.value
-        // Narrower than the display: on a round face the lower rows' corners would otherwise be cut by the bezel.
-        val rowWidth = side * ROW_WIDTH_FRACTION
-        val rowHeight = ROW_HEIGHT * scale
-        val children = buildList {
-            add(tileText("Climate", 12f, MUTED, bold = true))
-            add(tileSpace(height = 6f * scale))
-            rows.forEachIndexed { index, row ->
-                if (index > 0) add(tileSpace(height = ROW_GAP * scale))
-                add(rowElement(index, row, rowWidth, rowHeight, car))
+    /** The tile's layout: the M3 primary layout, with the climate rows as its buttons. */
+    private fun layoutFor(car: VehicleSnapshot?, device: DeviceParameters): LayoutElement =
+        materialScope(context = this, deviceConfiguration = device) {
+            val open = clickable("open", tileLaunch(null))
+            if (car == null) {
+                primaryLayout(
+                    titleSlot = { text(LayoutString("Bloo"), typography = Typography.TITLE_SMALL) },
+                    mainSlot = {
+                        centered(
+                            text(
+                                LayoutString("Add a car in Bloo on your phone"),
+                                typography = Typography.BODY_MEDIUM,
+                                maxLines = 2,
+                            ),
+                        )
+                    },
+                    onClick = open,
+                )
+            } else {
+                WearPresets.ensureLoaded(applicationContext)
+                val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail)
+                primaryLayout(
+                    titleSlot = { text(LayoutString("Climate"), typography = Typography.TITLE_SMALL) },
+                    mainSlot = { climateRows(rows, car) },
+                    onClick = open,
+                )
             }
         }
-        return tileBox(
-            tileColumn(*children.toTypedArray()),
-            modifiers = tileModifiers(clickableId = "open", onClick = tileLaunch(null)),
-        )
-    }
 
-    private fun rowElement(index: Int, row: ClimateTileRow, width: Float, height: Float, car: VehicleSnapshot): LayoutElement {
-        val text = buildList {
-            add(tileText(row.title, 13f, WHITE, bold = true))
-            row.subtitle?.let { add(tileText(it, 10f, if (row.active) WHITE else MUTED)) }
+    /** Each row as a Material 3 compact button, the running climate lit. */
+    private fun MaterialScope.climateRows(rows: List<ClimateTileRow>, car: VehicleSnapshot): LayoutElement {
+        val column = LayoutElementBuilders.Column.Builder()
+            .setWidth(expand())
+            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
+        rows.forEachIndexed { index, row ->
+            if (index > 0) column.addContent(tileSpace(height = 4f))
+            // One line: a compact button is 32dp tall, so the subtitle joins the title rather than sitting under it.
+            val label = listOfNotNull(row.title, row.subtitle).joinToString(" · ")
+            column.addContent(
+                compactButton(
+                    onClick = clickable("climate_$index", tileLaunch(row.key)),
+                    width = expand(),
+                    colors = if (row.active) filledButtonColors() else filledTonalButtonColors(),
+                    modifier = LayoutModifier.contentDescription(listOfNotNull(row.title, row.subtitle, car.name).joinToString(". ")),
+                    labelContent = { text(LayoutString(label), typography = Typography.LABEL_LARGE, maxLines = 1) },
+                ),
+            )
         }
-        return tileBox(
-            tileColumn(*text.toTypedArray()),
-            width = androidx.wear.protolayout.DimensionBuilders.dp(width),
-            height = androidx.wear.protolayout.DimensionBuilders.dp(height),
-            modifiers = tileModifiers(
-                background = if (row.active) ACTIVE else BUTTON,
-                corner = tileCorner(height / 2f),
-                border = RIM,
-                clickableId = "climate_$index",
-                onClick = tileLaunch(row.key),
-                description = listOfNotNull(row.title, row.subtitle, car.name).joinToString(". "),
-            ),
-        )
+        return column.build()
     }
 
     private companion object {
-        const val RESOURCES_VERSION = "1"
+        const val RESOURCES_VERSION = "2"
         const val FRESHNESS_MS = 120_000L
-        const val ROW_HEIGHT = 46f
-        const val ROW_GAP = 6f
-        const val ROW_WIDTH_FRACTION = 0.64f
-        /** The colour of what is on or in motion (see [WearAccent.active]). */
-        val ACTIVE: Int get() = WearAccent.active
     }
 }
