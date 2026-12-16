@@ -59,6 +59,10 @@ internal fun ringProgress(percent: Int?, limit: Int?): Float {
     return percent.coerceIn(0, 100).toFloat() / target
 }
 
+/** What the ring says aloud: the charge, and the limit it is measured against when there is one. */
+internal fun ringDescription(percent: Int, limit: Int?): String =
+    "Charge $percent percent" + (limit?.takeIf { it in 1..100 }?.let { ", $it percent limit" } ?: "")
+
 /**
  * The watch's Tile, drawn with the Material 3 tile layouts ([primaryLayout]): the car's charge as
  * the edge progress indicator, the value and state in the middle, and the first control the face
@@ -175,7 +179,7 @@ class BlooTileService : TileService() {
                         startAngleDegrees = -90f,
                         strokeWidth = CircularProgressIndicatorDefaults.LARGE_STROKE_WIDTH,
                         colors = filledProgressIndicatorColors().copy(indicatorColor = LayoutColor(level)),
-                        modifier = LayoutModifier.contentDescription("Charge $pct percent"),
+                        modifier = LayoutModifier.contentDescription(ringDescription(pct, car.chargeLimitPct)),
                     ),
                 )
                 addContent(column)

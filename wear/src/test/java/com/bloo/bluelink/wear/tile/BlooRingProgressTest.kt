@@ -28,4 +28,11 @@ class BlooRingProgressTest {
         assertEquals(0.72f, ringProgress(72, 0), 0.001f)
         assertEquals(0.72f, ringProgress(72, 150), 0.001f)
     }
+
+    @Test fun `the ring says the limit it is measured against`() {
+        assertEquals("Charge 72 percent, 80 percent limit", ringDescription(72, 80))
+        assertEquals("Charge 72 percent", ringDescription(72, null))
+        // A nonsense limit is not spoken either, as it is not drawn.
+        assertEquals("Charge 72 percent", ringDescription(72, 0))
+    }
 }
