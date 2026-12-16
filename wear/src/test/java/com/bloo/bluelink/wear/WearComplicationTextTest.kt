@@ -37,4 +37,10 @@ class WearComplicationTextTest {
         // With no charge reading the main value is the lock state, so it is not repeated.
         assertEquals("Locked", complicationLongLine(car(locked = true)))
     }
+
+    @Test fun aMetricWearerSeesKilometres() {
+        // The same line in the other unit: the range converts, the charge and lock do not.
+        assertEquals("80% · 399 km · Locked", complicationLongLine(car(percent = 80, rangeMi = 248, locked = true), metric = true))
+        assertEquals("Locked", complicationLongLine(car(locked = true), metric = true))
+    }
 }
