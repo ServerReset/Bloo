@@ -92,7 +92,7 @@ internal class ClimateFormState(initial: ClimateRequest? = null) {
 /** The levels a seat function really has. The car's API reports only the current seat state, never how many levels the hardware
  * has, so this follows the hardware: the front row steps three each way, and a rear heated seat is a single on (the EV6
  * owner's report, and most cars). What the car [reported] wins when it is higher: the slider must reach the level the car is at. */
-private fun heatSteps(available: Boolean, rear: Boolean, reported: Int?): Int {
+internal fun heatSteps(available: Boolean, rear: Boolean, reported: Int?): Int {
     val assumed = when {
         !available -> 0
         rear -> 1
@@ -101,7 +101,7 @@ private fun heatSteps(available: Boolean, rear: Boolean, reported: Int?): Int {
     return maxOf(assumed, SeatLevel.fromApi(reported).let { if (it.isHeat) SeatScale.stepOf(it) else 0 })
 }
 
-private fun coolSteps(available: Boolean, reported: Int?): Int {
+internal fun coolSteps(available: Boolean, reported: Int?): Int {
     val assumed = if (available) SeatScale.MAX else 0
     return maxOf(assumed, SeatLevel.fromApi(reported).let { if (it.isCool) -SeatScale.stepOf(it) else 0 })
 }
