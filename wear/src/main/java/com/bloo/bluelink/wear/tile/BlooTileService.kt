@@ -29,6 +29,7 @@ import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.bigValue
 import com.bloo.bluelink.data.carStateLine
+import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.staleLabel
 import com.bloo.bluelink.ioScope
 import com.bloo.bluelink.suspendRunCatching
@@ -40,6 +41,13 @@ import com.google.common.util.concurrent.ListenableFuture
  */
 internal fun glanceDetail(value: String, state: String?, next: String?): String =
     listOfNotNull(state, next).filter { it.isNotBlank() && it != value }.distinct().joinToString(" · ")
+
+/**
+ * The tile's big value: charge, else lock, else the range -- a dash only when the car has said nothing at all.
+ * [metric] converts the range, as the rest of the watch shows it.
+ */
+internal fun glanceValue(car: VehicleSnapshot, metric: Boolean): String =
+    car.bigValue().takeUnless { it == "-" } ?: car.rangeLabel(metric) ?: "-"
 
 /**
  * The edge ring's fill: progress toward the charge limit when the car has one (a full ring is at the limit, and
@@ -94,6 +102,8 @@ class BlooTileService : TileService() {
                     onClick = open,
                 )
             } else {
+                // The preset list feeds the bottom action and the watch's unit feeds the range: read both once.
+                WearPresets.ensureLoaded(applicationContext)
                 val stale = car.staleLabel()
                 val action = primaryAction(car)
                 // The bottom slot is one main action: the first control the face's quarters hold.
@@ -119,23 +129,24 @@ class BlooTileService : TileService() {
      * value and the ring.
      */
     private fun MaterialScope.carGlance(car: VehicleSnapshot, stale: String?): LayoutElement {
+        val metric = WearPresets.metricDistance
         val pct = (car.percent ?: 0).coerceIn(0, 100)
         val level = if (stale != null) STALE else BlooColors.levelColor(car.percent, car.charging == true, INK)
         val state = car.carStateLine().split(" · ").filter { it.isNotBlank() }
-        // The one number that matters next: minutes to the limit while charging, else the range.
+        // The one number that matters next: minutes to the limit while charging, else the range (in the watch's unit).
         val next = when {
             car.charging == true && car.chargeMinutes != null -> "${car.chargeMinutes} min left"
-            car.rangeMi != null -> "${car.rangeMi} mi"
-            else -> state.getOrNull(1)
+            else -> car.rangeLabel(metric) ?: state.getOrNull(1)
         }
+        val value = glanceValue(car, metric)
         val column = LayoutElementBuilders.Column.Builder()
             .setWidth(expand())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             // 24sp fits a percentage; a word ("Unlocked") would be cut off, so it is smaller.
             .addContent(
                 text(
-                    LayoutString(car.bigValue()),
-                    typography = if (car.bigValue().length > 4) Typography.TITLE_LARGE else Typography.NUMERAL_EXTRA_LARGE,
+                    LayoutString(value),
+                    typography = if (value.length > 4) Typography.TITLE_LARGE else Typography.NUMERAL_EXTRA_LARGE,
                     color = LayoutColor(level),
                     maxLines = 1,
                 ),
@@ -146,7 +157,7 @@ class BlooTileService : TileService() {
                 } else {
                     // One line, not two: the value takes most of the slot, and a second line under it was
                     // clipped at the ring's edge (seen on the emulator).
-                    val detail = glanceDetail(car.bigValue(), state.firstOrNull(), next)
+                    val detail = glanceDetail(value, state.firstOrNull(), next)
                     if (detail.isNotBlank()) addContent(text(LayoutString(detail), typography = Typography.BODY_MEDIUM, maxLines = 1))
                 }
             }

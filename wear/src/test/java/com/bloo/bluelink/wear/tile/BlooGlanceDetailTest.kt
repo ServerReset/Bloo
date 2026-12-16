@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.bluelink.data.VehicleSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -21,5 +22,21 @@ class BlooGlanceDetailTest {
 
     @Test fun `nothing to say is an empty line`() {
         assertEquals("", glanceDetail("Locked", null, null))
+    }
+
+    @Test fun `with no charge and no lock state the range is the value`() {
+        // Seen on the watch emulator: locked unknown and no percentage showed a bare dash though the car knew its range.
+        val car = VehicleSnapshot(vin = "V", name = "C", model = "M", isEv = true, rangeMi = 181, rangeMiExact = 181.0)
+        assertEquals("181 mi", glanceValue(car, metric = false))
+        assertEquals("291 km", glanceValue(car, metric = true))
+    }
+
+    @Test fun `a known lock state stays the value`() {
+        val car = VehicleSnapshot(vin = "V", name = "C", model = "M", isEv = true, locked = true, rangeMi = 181)
+        assertEquals("Locked", glanceValue(car, metric = false))
+    }
+
+    @Test fun `a car that said nothing is a dash`() {
+        assertEquals("-", glanceValue(VehicleSnapshot(vin = "V", name = "C", model = "M", isEv = true), metric = false))
     }
 }
