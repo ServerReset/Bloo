@@ -323,6 +323,7 @@ internal fun ClimatePebble(
                 sent = lastSent?.takeIf { System.currentTimeMillis() - it.second < CarCatchUpMs }?.first,
                 presetName = presets.firstOrNull { it.id == activePresetId }?.name,
                 fahrenheit = fahrenheit,
+                seats = seats,
             )
         }
     }

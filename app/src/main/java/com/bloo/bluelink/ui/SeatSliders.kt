@@ -78,6 +78,14 @@ internal class SeatSlider(
     val onChange: (SeatLevel) -> Unit,
 )
 
+/** A seat level as a person reads it: Off, On for a seat with one level, else its own name ("Low heat"). */
+internal fun seatReadout(level: SeatLevel, heatSteps: Int, coolSteps: Int): String = when {
+    level == SeatLevel.OFF -> "Off"
+    level.isHeat && heatSteps == 1 -> "On"
+    level.isCool && coolSteps == 1 -> "On"
+    else -> level.label
+}
+
 /**
  * The car's seats, one full-width slider each, in the car's seat order. Each row carries its own name and level, so a seat is read and
  * set in one place rather than squeezed into a grid cell.
@@ -98,12 +106,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
     // instead of jumping there; the stops are the final ones throughout.
     val shownLow by androidx.compose.animation.core.animateFloatAsState(low.toFloat(), androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium), label = "seatLow")
     // A seat with one level is simply on: "Low heat" would claim a choice it does not have.
-    val readout = when {
-        seat.level == SeatLevel.OFF -> "Off"
-        seat.level.isHeat && seat.heatSteps == 1 -> "On"
-        seat.level.isCool && seat.coolSteps == 1 -> "On"
-        else -> seat.level.label
-    }
+    val readout = seatReadout(seat.level, seat.heatSteps, seat.coolSteps)
     Column(
         Modifier
             .fillMaxWidth()

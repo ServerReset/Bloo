@@ -238,13 +238,16 @@ internal fun SavePresetForm(onSave: (String) -> Unit, onCancel: () -> Unit) {
     }
 }
 
+/** One seat as the running summary reads it: its name, the car's raw state, what was sent, and what the hardware offers. */
+private data class SeatReading(val label: String, val fromCar: Int?, val sent: SeatLevel?, val heat: Boolean, val cool: Boolean, val rear: Boolean)
+
 /**
  * What a running climate shows instead of its controls: the set temperature, how long it runs and everything that is on, seats
  * included. The car's own reading wins where it gives one; until then (it lags a command, and many cars never report their seats)
  * the settings just [sent] stand in, so the card shows what is running the moment the command goes.
  */
 @Composable
-internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?, presetName: String?, fahrenheit: Boolean) {
+internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?, presetName: String?, fahrenheit: Boolean, seats: SeatConfig) {
     val setTo = sent?.let { degLabel(it.tempF.toString(), fahrenheit) }
         ?: status?.airTemp?.let { t -> t.value?.let { degLabel(it, fahrenheit, t.unit) } }
     val defrostOn = status?.defrost ?: sent?.defrost
@@ -255,15 +258,19 @@ internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?
         sent?.durationMinutes?.let { add("Runs for" to "$it min") }
         if (defrostOn == true) add("Defrost" to "On")
         if (wheelOn == true) add("Steering wheel" to "On")
-        // Every seat, always: an off seat reads "Off" rather than dropping out of the list. The car's reading where it sends one.
+        // Every seat, always: an off seat reads "Off" rather than dropping out of the list. The car's reading where it sends
+        // one; each seat with its own level counts, so a single-level rear seat reads "On" as its slider does.
         listOf(
-            Triple("Driver", seatsFromCar?.flSeatHeatState, sent?.seatFrontLeft),
-            Triple("Passenger", seatsFromCar?.frSeatHeatState, sent?.seatFrontRight),
-            Triple("Rear left", seatsFromCar?.rlSeatHeatState, sent?.seatRearLeft),
-            Triple("Rear right", seatsFromCar?.rrSeatHeatState, sent?.seatRearRight),
-        ).forEach { (label, fromCar, fromSent) ->
-            val shown = fromCar?.let { seatLevelLabel(it) } ?: fromSent?.let { if (it == SeatLevel.OFF) "Off" else it.label }
-            if (shown != null) add(label to shown)
+            SeatReading("Driver", seatsFromCar?.flSeatHeatState, sent?.seatFrontLeft, seats.driverHeat, seats.driverCool, rear = false),
+            SeatReading("Passenger", seatsFromCar?.frSeatHeatState, sent?.seatFrontRight, seats.passHeat, seats.passCool, rear = false),
+            SeatReading("Rear left", seatsFromCar?.rlSeatHeatState, sent?.seatRearLeft, seats.rearLeftHeat, seats.rearLeftCool, rear = true),
+            SeatReading("Rear right", seatsFromCar?.rrSeatHeatState, sent?.seatRearRight, seats.rearRightHeat, seats.rearRightCool, rear = true),
+        ).forEach { seat ->
+            val heat = heatSteps(seat.heat, seat.rear, seat.fromCar)
+            val cool = coolSteps(seat.cool, seat.fromCar)
+            val shown = seat.fromCar?.let { seatReadout(SeatLevel.fromApi(it), heat, cool) }
+                ?: seat.sent?.let { seatReadout(it, heat, cool) }
+            if (shown != null) add(seat.label to shown)
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {

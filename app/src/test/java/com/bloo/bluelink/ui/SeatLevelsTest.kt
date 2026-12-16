@@ -28,4 +28,12 @@ class SeatLevelsTest {
         assertEquals(1, heatSteps(available = true, rear = true, reported = SeatLevel.HIGH_COOL.apiValue))
         assertEquals(3, coolSteps(available = true, reported = SeatLevel.HIGH_COOL.apiValue))
     }
+
+    @Test fun `a single level seat reads On, not a level it lacks`() {
+        // The slider and the running summary both read a seat through this.
+        assertEquals("On", seatReadout(SeatLevel.LOW_HEAT, heatSteps = 1, coolSteps = 0))
+        assertEquals("Med heat", seatReadout(SeatLevel.MED_HEAT, heatSteps = 3, coolSteps = 3))
+        assertEquals("On", seatReadout(SeatLevel.HIGH_COOL, heatSteps = 3, coolSteps = 1))
+        assertEquals("Off", seatReadout(SeatLevel.OFF, heatSteps = 1, coolSteps = 0))
+    }
 }
