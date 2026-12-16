@@ -66,6 +66,7 @@ import kotlinx.coroutines.flow.first
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.MorphActionButton
 import com.bloo.bluelink.data.ClimatePreset
+import com.bloo.bluelink.data.SeatHeaterVentState
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.content
 import com.bloo.uicommon.tempColor
@@ -98,6 +99,8 @@ internal fun ClimatePanels(
     onUpdatePreset: (id: String, name: String, request: ClimateRequest) -> Unit,
     onSaveAsPreset: () -> Unit,
     onAddSeatCooling: () -> Unit,
+    /** What the car itself reports for its seats, when it reports anything. */
+    reportedSeats: SeatHeaterVentState? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         // Only once a preset exists (none made an empty pill); it folds away with the list so deleting the last animates out.
@@ -128,6 +131,7 @@ internal fun ClimatePanels(
                 onSaveAsPreset = onSaveAsPreset,
                 steeringLevels = steeringLevels,
                 onAddSeatCooling = onAddSeatCooling,
+                reportedSeats = reportedSeats,
             )
         }
     }

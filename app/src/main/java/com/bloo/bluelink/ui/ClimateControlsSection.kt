@@ -28,6 +28,7 @@ import com.bloo.bluelink.data.DEFAULT_CLIMATE_DURATION_MIN
 import com.bloo.bluelink.data.DEFAULT_CLIMATE_TEMP_F
 import com.bloo.bluelink.data.CLIMATE_TEMP_RANGE_F
 import com.bloo.bluelink.data.SeatConfig
+import com.bloo.bluelink.data.SeatHeaterVentState
 import com.bloo.bluelink.data.SeatLevel
 import com.bloo.bluelink.data.WheelHeatLevel
 import com.bloo.bluelink.data.degLabel
@@ -90,14 +91,20 @@ internal class ClimateFormState(initial: ClimateRequest? = null) {
 
 /** The levels a seat function really has. The car's API reports only the current seat state, never how many levels the hardware
  * has, so this follows the hardware: the front row steps three each way, and a rear heated seat is a single on (the EV6
- * owner's report, and most cars). Cooling stays three: only cars with ventilated seats have it, and those are adjustable. */
-private fun heatSteps(available: Boolean, rear: Boolean): Int = when {
-    !available -> 0
-    rear -> 1
-    else -> SeatScale.MAX
+ * owner's report, and most cars). What the car [reported] wins when it is higher: the slider must reach the level the car is at. */
+private fun heatSteps(available: Boolean, rear: Boolean, reported: Int?): Int {
+    val assumed = when {
+        !available -> 0
+        rear -> 1
+        else -> SeatScale.MAX
+    }
+    return maxOf(assumed, SeatLevel.fromApi(reported).let { if (it.isHeat) SeatScale.stepOf(it) else 0 })
 }
 
-private fun coolSteps(available: Boolean): Int = if (available) SeatScale.MAX else 0
+private fun coolSteps(available: Boolean, reported: Int?): Int {
+    val assumed = if (available) SeatScale.MAX else 0
+    return maxOf(assumed, SeatLevel.fromApi(reported).let { if (it.isCool) -SeatScale.stepOf(it) else 0 })
+}
 
 /** A [ClimateFormState] that lives as long as [key] stays the same, starting from [initial]. */
 @Composable
@@ -118,6 +125,8 @@ internal fun ClimateControlsSection(
     steeringLevels: List<WheelHeatLevel> = WheelHeatLevel.entries,
     /** Turns on cooling for the front seats, offered while they can only heat; null offers nothing (the preset editor). */
     onAddSeatCooling: (() -> Unit)? = null,
+    /** What the car itself reports for its seats, when it reports anything: a level it is at is always offered. */
+    reportedSeats: SeatHeaterVentState? = null,
 ) = ClimateControlsSection(
     fahrenheit = fahrenheit,
     tempF = form.tempF, onTempF = { form.tempF = it },
@@ -133,6 +142,7 @@ internal fun ClimateControlsSection(
     rearRight = form.rearRight, onRearRight = { form.rearRight = it },
     onSaveAsPreset = onSaveAsPreset,
     onAddSeatCooling = onAddSeatCooling,
+    reportedSeats = reportedSeats,
 )
 
 /** The climate pebble's controls: temperature, run time, defrost, wheel and seat heat, and Save as preset. */
@@ -161,6 +171,8 @@ internal fun ClimateControlsSection(
     onRearRight: (SeatLevel) -> Unit,
     onSaveAsPreset: (() -> Unit)?,
     onAddSeatCooling: (() -> Unit)? = null,
+    /** What the car itself reports for its seats, when it reports anything: a level it is at is always offered. */
+    reportedSeats: SeatHeaterVentState? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // No "Controls" heading: the pebble is already called Climate.
@@ -217,16 +229,16 @@ internal fun ClimateControlsSection(
                     // row steps three each way, a rear heated seat is a single on -- the EV6 owner's report, and most cars.
                     val rows = buildList {
                         if (seats.driverHeat || seats.driverCool) {
-                            add(SeatSlider("Driver", driver, heatSteps(seats.driverHeat, rear = false), coolSteps(seats.driverCool), onDriver))
+                            add(SeatSlider("Driver", driver, heatSteps(seats.driverHeat, rear = false, reportedSeats?.flSeatHeatState), coolSteps(seats.driverCool, reportedSeats?.flSeatHeatState), onDriver))
                         }
                         if (seats.passHeat || seats.passCool) {
-                            add(SeatSlider("Passenger", passenger, heatSteps(seats.passHeat, rear = false), coolSteps(seats.passCool), onPassenger))
+                            add(SeatSlider("Passenger", passenger, heatSteps(seats.passHeat, rear = false, reportedSeats?.frSeatHeatState), coolSteps(seats.passCool, reportedSeats?.frSeatHeatState), onPassenger))
                         }
                         if (seats.rearLeftHeat || seats.rearLeftCool) {
-                            add(SeatSlider("Rear left", rearLeft, heatSteps(seats.rearLeftHeat, rear = true), coolSteps(seats.rearLeftCool), onRearLeft))
+                            add(SeatSlider("Rear left", rearLeft, heatSteps(seats.rearLeftHeat, rear = true, reportedSeats?.rlSeatHeatState), coolSteps(seats.rearLeftCool, reportedSeats?.rlSeatHeatState), onRearLeft))
                         }
                         if (seats.rearRightHeat || seats.rearRightCool) {
-                            add(SeatSlider("Rear right", rearRight, heatSteps(seats.rearRightHeat, rear = true), coolSteps(seats.rearRightCool), onRearRight))
+                            add(SeatSlider("Rear right", rearRight, heatSteps(seats.rearRightHeat, rear = true, reportedSeats?.rrSeatHeatState), coolSteps(seats.rearRightCool, reportedSeats?.rrSeatHeatState), onRearRight))
                         }
                     }
                     SeatSliders(rows)

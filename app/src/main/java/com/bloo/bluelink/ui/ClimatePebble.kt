@@ -305,6 +305,7 @@ internal fun ClimatePebble(
                     vm.setSeatFlag(v, "dc", true)
                     vm.setSeatFlag(v, "pc", true)
                 },
+                reportedSeats = status?.seatHeaterVentState,
             )
         }
 
