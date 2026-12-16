@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.bloo.bluelink.data.WatchCommandResult
+import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.isStale
 import com.bloo.bluelink.data.updatedLabel
 import kotlinx.coroutines.delay
@@ -93,12 +94,18 @@ internal fun rememberFaceStatus(ui: WearCarUi): FaceStatus? {
         if (recent == r) recent = null
     }
     val shown = recent
-    return when {
-        ui.pending.any { it.startsWith("$vin:") } -> FaceStatus("Sending…")
-        shown != null -> if (shown.ok) FaceStatus("Done") else FaceStatus("Didn't go through", error = true)
-        ui.car.isStale() -> ui.car.updatedLabel()?.let { FaceStatus("Updated $it", error = true) }
-        else -> null
-    }
+    return faceStatusOf(ui.pending, shown, ui.car)
+}
+
+/**
+ * The hub's moment line: "Sending…" while a command is out, its result briefly after, else a stale-reading warning.
+ * Pure, so what a wearer sees in each case is testable.
+ */
+internal fun faceStatusOf(pending: Set<String>, result: WatchCommandResult?, car: VehicleSnapshot): FaceStatus? = when {
+    pending.any { it.startsWith("${car.vin}:") } -> FaceStatus("Sending…")
+    result != null -> if (result.ok) FaceStatus("Done") else FaceStatus("Didn't go through", error = true)
+    car.isStale() -> car.updatedLabel()?.let { FaceStatus("Updated $it", error = true) }
+    else -> null
 }
 
 /** How long a command's result stays in the face's hub. */
