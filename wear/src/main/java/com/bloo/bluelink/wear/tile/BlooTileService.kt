@@ -127,8 +127,10 @@ class BlooTileService : TileService() {
                 if (stale != null) {
                     addContent(text(LayoutString(stale), typography = Typography.LABEL_SMALL, color = LayoutColor(STALE), maxLines = 1))
                 } else {
-                    state.firstOrNull()?.let { addContent(text(LayoutString(it), typography = Typography.BODY_MEDIUM, maxLines = 1)) }
-                    next?.let { addContent(text(LayoutString(it), typography = Typography.BODY_SMALL, maxLines = 1)) }
+                    // One line, not two: the value takes most of the slot, and a second line under it was
+                    // clipped at the ring's edge (seen on the emulator).
+                    val detail = listOfNotNull(state.firstOrNull(), next).distinct().joinToString(" · ")
+                    if (detail.isNotBlank()) addContent(text(LayoutString(detail), typography = Typography.BODY_MEDIUM, maxLines = 1))
                 }
             }
             .build()
