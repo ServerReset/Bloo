@@ -28,16 +28,18 @@ class WearClimateTileRowsTest {
 
     @Test fun anIdleClimateOffersSmartThenThePhonesPresets() {
         val rows = WearClimateTileRows.rows(car(climateOn = false), listOf(preset("1", "Warm"), preset("2", "Cool")), detail)
-        assertEquals(listOf("climate_smart", "preset:1", "preset:2"), rows.map { it.key })
-        assertEquals(listOf("Smart climate", "Warm", "Cool"), rows.map { it.title })
+        assertEquals(listOf("climate_smart", "preset:1"), rows.map { it.key })
+        assertEquals(listOf("Smart climate", "Warm"), rows.map { it.title })
         assertEquals("70°", rows[1].subtitle)
     }
 
     @Test fun onlyAsManyPresetsAsFitAreShown() {
         val presets = (1..6).map { preset("$it", "P$it") }
         val rows = WearClimateTileRows.rows(car(climateOn = null), presets, detail)
+        // Two rows total: the M3 compact buttons' pitch leaves room for the smart row and one preset.
+        assertEquals(2, WearClimateTileRows.MAX_ROWS)
         assertEquals(WearClimateTileRows.MAX_ROWS, rows.size)
-        assertEquals(listOf("climate_smart", "preset:1", "preset:2"), rows.map { it.key })
+        assertEquals(listOf("climate_smart", "preset:1"), rows.map { it.key })
     }
 
     @Test fun aCarWithNoPresetsStillOffersSmartClimate() {

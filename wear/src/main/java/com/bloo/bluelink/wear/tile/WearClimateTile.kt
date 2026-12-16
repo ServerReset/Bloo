@@ -36,7 +36,9 @@ internal data class ClimateTileRow(val key: String, val title: String, val subti
  * as fit. Keys are the face's control keys, so a press runs exactly what a face press would.
  */
 internal object WearClimateTileRows {
-    const val MAX_ROWS = 3
+    // Two, not three: each M3 compact button carries its 8dp accessibility margins, a 52dp pitch, so a third row
+    // starts past the main slot (seen on the watch emulator, clipped away entirely).
+    const val MAX_ROWS = 2
 
     fun rows(car: VehicleSnapshot, presets: List<ClimatePreset>, detail: (ClimateRequest) -> String): List<ClimateTileRow> {
         // An old reading cannot say the climate still runs (a timed session ends by itself), so it offers the starts.
