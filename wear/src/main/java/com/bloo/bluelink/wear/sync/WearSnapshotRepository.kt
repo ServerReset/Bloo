@@ -3,6 +3,7 @@ package com.bloo.bluelink.wear
 import android.content.Context
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.data.WatchCommandResult
 import com.bloo.bluelink.ioScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -102,6 +103,10 @@ internal object WearCommands {
 
     fun key(vin: String, action: String) = "$vin:$action"
 
+    /** Whether [result] answers the [action] sent for [vin], and is new since [before] (the last result when it went out). */
+    internal fun answers(result: WatchCommandResult?, before: WatchCommandResult?, vin: String, action: String): Boolean =
+        result != null && result != before && result.vin == vin && result.action == action
+
     /** Runs [block] (true = it finished on the watch) and keeps [vin]/[action] marked pending meanwhile. */
     suspend fun track(vin: String, action: String, block: suspend () -> Boolean) {
         val k = key(vin, action)
@@ -112,7 +117,8 @@ internal object WearCommands {
             val ranHere = block()
             if (!ranHere) {
                 withTimeoutOrNull(20_000L) {
-                    WearDataLayerSync.lastCommandResult.first { it != before && it?.vin == vin }
+                    // Its own answer only: another command's result for the same car used to clear this one's pending.
+                    WearDataLayerSync.lastCommandResult.first { answers(it, before, vin, action) }
                 }
             }
         } finally {
