@@ -30,23 +30,7 @@ object WearTileActions {
             key = control.key,
             // The fill tracks the CAR's state, the label the tap's verb; otherwise a lit "Unlock" would read as "already unlocked".
             active = control.active(car) || (control.key == "lock" && car.locked == true),
-            glyph = tileGlyph(control.key, car),
         )
-    }
-
-    /**
-     * The tile drawable a control wears (the face's glyph). A name, not a resource id, so this stays testable.
-     */
-    internal fun tileGlyph(key: String, car: VehicleSnapshot): String = when (key) {
-        "lock" -> if (car.locked == true) "unlock" else "lock"
-        "lock_only" -> "lock"
-        "unlock_only" -> "unlock"
-        "climate", "climate_on", "climate_smart" -> "climate"
-        "charge", "charge_on" -> "bolt"
-        "flash" -> "flash"
-        "horn" -> "horn"
-        "refresh" -> "refresh"
-        else -> if (key.startsWith(WearFaceControls.PRESET_PREFIX)) "climate" else "close"
     }
 
     /** A tile button is narrow: a long label ("Climate off", "Stop charge") keeps its first word. */
@@ -54,4 +38,4 @@ object WearTileActions {
 }
 
 /** One action on the watch's Tile: what it says, which command the app runs, and whether it is on. */
-data class WearTileAction(val label: String, val key: String, val active: Boolean, val glyph: String = "")
+data class WearTileAction(val label: String, val key: String, val active: Boolean)
