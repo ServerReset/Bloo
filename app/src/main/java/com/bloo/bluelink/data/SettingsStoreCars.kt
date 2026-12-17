@@ -113,14 +113,18 @@ suspend fun SettingsStore.setAutoPictureDone(vin: String) {
 
 /**
  * Reads the per-seat heat/cool flags for [vin] (e.g. "seat_dh_$vin" for driver-heat), falling back
- * to the older per-axle flags, then a default.
+ * to the older per-axle flags, then to what [carCaps] says the car has, then a default.
  */
 suspend fun SettingsStore.seatConfig(vin: String): SeatConfig =
 
     seatConfig(vin, SettingsSnapshot.read(context))
 
 /** Takes a Preferences: thirteen keys per car would otherwise be thirteen DataStore round trips. */
-fun SettingsStore.seatConfig(vin: String, p: Preferences): SeatConfig {
+fun SettingsStore.seatConfig(vin: String, p: Preferences, carCaps: SeatCapability? = null): SeatConfig =
+    seatConfigFrom(p, vin, carCaps)
+
+/** [seatConfig]'s body, readable without a store, so the fallback order is pinned by a plain test. */
+internal fun seatConfigFrom(p: Preferences, vin: String, carCaps: SeatCapability? = null): SeatConfig {
     fun b(key: String): Boolean? = p[booleanPreferencesKey(key)]
     // Migration: older builds stored grouped front/rear flags.
     val oldFrontHeat = b("seat_fh_$vin")
@@ -128,13 +132,15 @@ fun SettingsStore.seatConfig(vin: String, p: Preferences): SeatConfig {
     val oldRearHeat = b("seat_rh_$vin")
     val oldRearCool = b("seat_rc_$vin")
     return SeatConfig(
-        driverHeat = b("seat_dh_$vin") ?: oldFrontHeat ?: true,
-        driverCool = b("seat_dc_$vin") ?: oldFrontCool ?: false, passHeat = b("seat_ph_$vin") ?: oldFrontHeat ?: true,
-        passCool = b("seat_pc_$vin") ?: oldFrontCool ?: false,
-        rearLeftHeat = b("seat_rlh_$vin") ?: oldRearHeat ?: false,
-        rearLeftCool = b("seat_rlc_$vin") ?: oldRearCool ?: false,
-        rearRightHeat = b("seat_rrh_$vin") ?: oldRearHeat ?: false,
-        rearRightCool = b("seat_rrc_$vin") ?: oldRearCool ?: false, steeringWheel = b("seat_sw_$vin") ?: false,
+        driverHeat = b("seat_dh_$vin") ?: oldFrontHeat ?: carCaps?.driverHeat ?: true,
+        driverCool = b("seat_dc_$vin") ?: oldFrontCool ?: carCaps?.driverCool ?: false,
+        passHeat = b("seat_ph_$vin") ?: oldFrontHeat ?: carCaps?.passHeat ?: true,
+        passCool = b("seat_pc_$vin") ?: oldFrontCool ?: carCaps?.passCool ?: false,
+        rearLeftHeat = b("seat_rlh_$vin") ?: oldRearHeat ?: carCaps?.rearLeftHeat ?: false,
+        rearLeftCool = b("seat_rlc_$vin") ?: oldRearCool ?: carCaps?.rearLeftCool ?: false,
+        rearRightHeat = b("seat_rrh_$vin") ?: oldRearHeat ?: carCaps?.rearRightHeat ?: false,
+        rearRightCool = b("seat_rrc_$vin") ?: oldRearCool ?: carCaps?.rearRightCool ?: false,
+        steeringWheel = b("seat_sw_$vin") ?: carCaps?.wheel ?: false,
     )
 }
 

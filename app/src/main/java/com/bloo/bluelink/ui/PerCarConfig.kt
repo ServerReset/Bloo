@@ -54,7 +54,8 @@ internal suspend fun AppViewModel.perCarConfig(
     vehicles: List<Vehicle>,
     prefs: androidx.datastore.preferences.core.Preferences,
 ): PerCarConfig = withContext(Dispatchers.Default) {
-    val seatConfigs = vehicles.perCarAll { settingsStore.seatConfig(it, prefs) }
+    // What the car's account says it has fills in for what the person hasn't set (Hyundai/Genesis US lists it).
+    val seatConfigs = vehicles.associate { it.vin to settingsStore.seatConfig(it.vin, prefs, it.seatCapability) }
     val powertrains = vehicles.perCar { settingsStore.powertrain(it, prefs) }
     val surroundViews = vehicles.perCar { settingsStore.surroundView(it, prefs) }
     // Only the cars Bluelink refused are in the map; the rest read as not refused.

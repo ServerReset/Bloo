@@ -105,8 +105,10 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
         val root = json.parseToJsonElement(body)
         val parsed = json.decodeFromJsonElement(EnrollmentResponse.serializer(), root)
         val paints = paintByVin(root)
+        val seatCaps = seatCapabilitiesByVin(root)
         val vehicles = parsed.enrolledVehicleDetails.map { it.vehicleDetails.toVehicle(brand) }
             .map { v -> paints[v.vin]?.let { v.copy(model = modelWithName(v.model, it.model), colour = it.colour, trim = it.trim) } ?: v }
+            .map { v -> seatCaps[v.vin]?.let { v.copy(seatCapability = it) } ?: v }
         logVehicleFieldNames(root)
         val decodeMs = System.currentTimeMillis() - decodeStartedAt
         if (decodeMs > 200) {
@@ -413,6 +415,41 @@ private fun paintByVin(root: JsonElement): Map<String, VehiclePaint> = runCatchi
         .mapNotNull { o -> o["vin"]?.let { (it as? JsonPrimitive)?.content }?.let { it to paintOf(o) } }
         .toMap()
 }.getOrDefault(emptyMap())
+
+/** The seat capability each car's details lists, keyed by VIN; empty when none says anything (see [seatCapabilityOf]). */
+private fun seatCapabilitiesByVin(root: JsonElement): Map<String, SeatCapability> = runCatching {
+    val cars = root.jsonObject["enrolledVehicleDetails"]?.jsonArray ?: return emptyMap()
+    cars.mapNotNull { (it as? JsonObject)?.get("vehicleDetails") as? JsonObject }
+        .mapNotNull { o -> o["vin"]?.let { (it as? JsonPrimitive)?.content }?.let { vin -> seatCapabilityOf(o)?.let { vin to it } } }
+        .toMap()
+}.getOrDefault(emptyMap())
+
+/**
+ * What one car's details say about its seats and wheel, or null when it says nothing. Hyundai/Genesis US lists
+ * `seatConfigurations.seatConfigs` entries of {heatingCapable, ventCapable, supportedLevels, seatLocationID} --
+ * locations 1/2 the front pair, 3/4 the rear pair -- plus `steeringWheelHeatCapable`. The supported levels are
+ * the same codes the commands use (6-8 heat, 3-5 cool), so they are read as well as the explicit flags.
+ */
+internal fun seatCapabilityOf(details: JsonObject): SeatCapability? = runCatching {
+    fun text(o: JsonObject, key: String): String? = (o[key] as? JsonPrimitive)?.contentOrNull
+    fun saysYes(o: JsonObject, key: String): Boolean = text(o, key).equals("YES", ignoreCase = true)
+    val configs = ((details["seatConfigurations"] as? JsonObject)?.get("seatConfigs") as? kotlinx.serialization.json.JsonArray)
+        ?.mapNotNull { it as? JsonObject }.orEmpty()
+    val byLocation = configs.mapNotNull { c -> text(c, "seatLocationID")?.trim()?.toIntOrNull()?.let { it to c } }.toMap()
+    fun levels(o: JsonObject): Set<Int> =
+        text(o, "supportedLevels").orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
+    fun heat(loc: Int): Boolean = byLocation[loc]?.let { saysYes(it, "heatingCapable") || levels(it).any { l -> l in 6..8 } } == true
+    fun cool(loc: Int): Boolean = byLocation[loc]?.let { saysYes(it, "ventCapable") || levels(it).any { l -> l in 3..5 } } == true
+    val wheel = saysYes(details, "steeringWheelHeatCapable")
+    if (byLocation.isEmpty() && !wheel) return null
+    SeatCapability(
+        driverHeat = heat(1), driverCool = cool(1),
+        passHeat = heat(2), passCool = cool(2),
+        rearLeftHeat = heat(3), rearLeftCool = cool(3),
+        rearRightHeat = heat(4), rearRightCool = cool(4),
+        wheel = wheel,
+    )
+}.getOrNull()
 
 private val ACCESS_KEY = Regex("(?i)(status|subscri|package|enrol|usertype|shared|owner|role|access|remote|service|plan|category|type|term)")
 private val PRIVATE_KEY = Regex("(?i)(vin|regid|nick|name|email|phone|mobile|address|id$|date|time|number|token|code)")

@@ -62,7 +62,8 @@ Europe).
   (per seat: `heatingCapable`, `ventCapable`, `supportedLevels`, `seatLocationID`),
   plus `steeringWheelHeatCapable` and `sideMirrorHeatCapable`. A captured 2025 Ioniq 5
   had `supportedLevels "2,6,7,8,3,4,5"` for the front seats and `"2,6,8"` for the rear
-  (kia_uvo #1085). Bloo does not read these today.
+  (kia_uvo #1085). Bloo reads these now: `seatCapabilityOf` turns them into the seat
+  controls the person has not set themselves (`seatConfigFrom`).
 
 ### Kia USA -- KiaUsaApi
 

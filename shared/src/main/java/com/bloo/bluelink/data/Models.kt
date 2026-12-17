@@ -57,6 +57,8 @@ data class Vehicle(
     val trim: String? = null,
     /** The model year, when the account lists it. */
     val modelYear: String? = null,
+    /** Which seat functions the account says the car has, when it says (see [SeatCapability]). */
+    val seatCapability: SeatCapability? = null,
 )
 
 // --- Vehicle status -------------------------------------------------------
@@ -122,6 +124,22 @@ data class SeatHeaterVentState(
     val frSeatHeatState: Int? = null,
     val rlSeatHeatState: Int? = null,
     val rrSeatHeatState: Int? = null,
+)
+
+/**
+ * Which seat functions the car's account says it has, when it says: only Hyundai/Genesis US lists
+ * it (see the vehicle details). Most brands know only the current state, never the capability.
+ */
+data class SeatCapability(
+    val driverHeat: Boolean = false,
+    val driverCool: Boolean = false,
+    val passHeat: Boolean = false,
+    val passCool: Boolean = false,
+    val rearLeftHeat: Boolean = false,
+    val rearLeftCool: Boolean = false,
+    val rearRightHeat: Boolean = false,
+    val rearRightCool: Boolean = false,
+    val wheel: Boolean = false,
 )
 
 /** Coarse combined tire-pressure status; per wheel is [TirePressureLamp]. */
