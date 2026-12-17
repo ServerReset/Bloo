@@ -107,14 +107,15 @@ suspend fun CanadaApi.startClimate(
             put("unit", 0)
             put("hvacTempType", if (v.isEv) 1 else 0)
         })
-        // Best-effort heat-only scale (0 off .. 3 high): the per-seat encoding is undocumented in the reference.
+        // The same 0-8 seat codes the car reports (SEAT_STATUS), as kia_uvo passes them through and
+        // BetterBlueKit maps its 1-3 UI levels onto 6-8 heat / 3-5 cool. The old 0-3 heat-only guess
+        // sent "off" for medium heat and "low cool" for high heat, and lost cooling entirely.
         if (anySeat) {
-            fun cmd(level: SeatLevel) = if (level.isHeat) (level.apiValue - 5) else 0
             put("seatHeaterVentCMD", buildJsonObject {
-                put("drvSeatOptCmd", cmd(req.seatFrontLeft))
-                put("astSeatOptCmd", cmd(req.seatFrontRight))
-                put("rlSeatOptCmd", cmd(req.seatRearLeft))
-                put("rrSeatOptCmd", cmd(req.seatRearRight))
+                put("drvSeatOptCmd", canadaSeatCode(req.seatFrontLeft))
+                put("astSeatOptCmd", canadaSeatCode(req.seatFrontRight))
+                put("rlSeatOptCmd", canadaSeatCode(req.seatRearLeft))
+                put("rrSeatOptCmd", canadaSeatCode(req.seatRearRight))
             })
         }
     }
@@ -145,6 +146,12 @@ suspend fun CanadaApi.startClimate(
 
 /** Canada EVs whose climate request is "remoteControl" (model without spaces, upper case). */
 private val REMOTE_CONTROL_CLIMATE_MODELS = setOf("EV5", "EV9", "IONIQ9")
+
+/**
+ * The seat code a Canada climate command carries for [level]: the car's own 0-8 code (the
+ * reference's SEAT_STATUS), never a re-scaled one.
+ */
+internal fun canadaSeatCode(level: SeatLevel): Int = level.apiValue
 
 /** °F to the API's hex index encoding ("0AH"); ported from KiaUvoApiCA get_index_into_hex_temp. */
 internal fun CanadaApi.tempToHex(tempF: Int, modelYear: Int?): String {
