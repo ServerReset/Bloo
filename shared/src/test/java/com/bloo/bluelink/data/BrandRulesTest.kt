@@ -85,28 +85,6 @@ class BrandRulesTest {
         assertFalse(vehicle("V9", "H", "").isGen5W)
     }
 
-    // --- supportsConnectedStore ---------------------------------------------
-
-    @Test
-    fun connectedStore_kiaAlways() {
-        // The rule lives on Vehicle (brand spelling exists; pin the Vehicle one).
-        assertTrue(vehicle("V0", "K", "2").supportsConnectedStore)
-        assertTrue(vehicle("V1", "K", "2").supportsConnectedStore)
-    }
-
-    @Test
-    fun connectedStore_usNonKiaModernOnly() {
-        assertTrue(vehicle("V2", "H", "5").supportsConnectedStore)
-        assertFalse(vehicle("V3", "H", "2").supportsConnectedStore)
-    }
-
-    @Test
-    fun connectedStore_canadaEuropeOut() {
-        assertFalse(vehicle("V4", Brand.KIA_CA.code, "5").supportsConnectedStore)
-        assertFalse(vehicle("V5", Brand.HYUNDAI_CA.code, "5").supportsConnectedStore)
-        assertFalse(vehicle("V6", Brand.HYUNDAI_EU.code, "5").supportsConnectedStore)
-    }
-
     // --- platformOverridable --------------------------------------------------
 
     @Test

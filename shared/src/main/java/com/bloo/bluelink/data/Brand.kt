@@ -329,10 +329,6 @@ val Brand.links: BrandLinks
         )
     } }
 
-/** Whether the head unit supports the connected-car store (Features on Demand). */
-val Vehicle.supportsConnectedStore: Boolean
-    get() = brand == Brand.KIA || (!brand.isCanada && !brand.isEurope && (generation.trim().toIntOrNull() ?: 0) >= 3)
-
 /** An older Gen5W (pre-ccNC) Hyundai/Genesis US head unit (generation < 3); an unknown generation is assumed modern. */
 val Vehicle.isGen5W: Boolean
     get() = brand != Brand.KIA && !brand.isCanada && !brand.isEurope && (generation.trim().toIntOrNull() ?: 3) < 3

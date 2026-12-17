@@ -23,14 +23,14 @@ import kotlin.test.assertTrue
  */
 class VehiclePlatformTest {
     // Hyundai US -- brandIndicator "H" -- the one population isGen5W/
-    // supportsConnectedStore/platformOverridable actually vary for.
+    // platformOverridable actually vary for.
     private fun hyundai(generation: String) = Vehicle(
         vin = "KMHL14JA1PA000001", regId = "reg1", name = "Ioniq",
         model = "Ioniq", generation = generation, brandIndicator = "H", isEv = true,
     )
 
     // Kia US -- brandIndicator "K" -- never reports a generation; isGen5W is
-    // always false for it and supportsConnectedStore is always true.
+    // always false for it.
     private val kia = Vehicle(
         vin = "KNAG241A6P5000001", regId = "reg2", name = "EV6",
         model = "EV6", generation = "", brandIndicator = "K", isEv = true,
