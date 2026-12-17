@@ -218,27 +218,22 @@ internal fun seatStateSource(vs: JsonElement?): JsonObject? {
 /**
  * The seats [seats] reports, as the app's levels. Kia's block is keyed by seat position and holds
  * the same numbers the command sends (type 1 = heat, 2 = cool; level 4 = high .. 2 = low); Hyundai's
- * flat block holds the heat state numbers directly.
+ * flat block holds the heat state numbers directly. Each seat is read from whichever it has, so a
+ * reply carrying both (or changing shape) loses nothing.
  */
-internal fun parsedSeatState(seats: JsonObject): SeatHeaterVentState {
-    if (seats.values.none { it is JsonObject }) {
-        return SeatHeaterVentState(
-            flSeatHeatState = seats.path("flSeatHeatState").int(),
-            frSeatHeatState = seats.path("frSeatHeatState").int(),
-            rlSeatHeatState = seats.path("rlSeatHeatState").int(),
-            rrSeatHeatState = seats.path("rrSeatHeatState").int(),
-        )
-    }
-    fun seat(name: String): Int? = (seats[name] as? JsonObject)?.let {
-        seatLevelFromApi(it.path("heatVentType").int(), it.path("heatVentLevel").int())
-    }
-    return SeatHeaterVentState(
-        flSeatHeatState = seat("driverSeat"),
-        frSeatHeatState = seat("passengerSeat"),
-        rlSeatHeatState = seat("rearLeftSeat"),
-        rrSeatHeatState = seat("rearRightSeat"),
-    )
-}
+internal fun parsedSeatState(seats: JsonObject): SeatHeaterVentState = SeatHeaterVentState(
+    flSeatHeatState = seatReport(seats, "flSeatHeatState", "driverSeat"),
+    frSeatHeatState = seatReport(seats, "frSeatHeatState", "passengerSeat"),
+    rlSeatHeatState = seatReport(seats, "rlSeatHeatState", "rearLeftSeat"),
+    rrSeatHeatState = seatReport(seats, "rrSeatHeatState", "rearRightSeat"),
+)
+
+/** One seat: the flat code where the reply has it, else Kia's {heatVentType, heatVentLevel}. */
+private fun seatReport(seats: JsonObject, flatKey: String, nestedKey: String): Int? =
+    seats.path(flatKey).int()
+        ?: (seats[nestedKey] as? JsonObject)?.let {
+            seatLevelFromApi(it.path("heatVentType").int(), it.path("heatVentLevel").int())
+        }
 
 /** The app's seat level (see [SeatLevel]) from Kia's heat/vent numbers; null when they name nothing known. */
 internal fun seatLevelFromApi(type: Int?, level: Int?): Int? = when (type) {

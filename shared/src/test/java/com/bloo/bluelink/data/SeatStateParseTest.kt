@@ -35,6 +35,16 @@ class SeatStateParseTest {
         assertNull(seatStateSource(null))
     }
 
+    @Test fun `each seat is read from whichever shape the reply has`() {
+        // A mixed reply (Kia adding a flat field beside its own, or a shape change mid-way) loses nothing:
+        // the flat code wins where present, the nested numbers fill the rest.
+        val mixed = obj(
+            """{"flSeatHeatState":1,"driverSeat":{"heatVentType":1,"heatVentLevel":4},
+                "passengerSeat":{"heatVentType":2,"heatVentLevel":3}}""",
+        )
+        assertEquals(SeatHeaterVentState(flSeatHeatState = 1, frSeatHeatState = 4), parsedSeatState(mixed))
+    }
+
     @Test fun `the heat-vent numbers are the request's own encoding`() {
         assertEquals(8, seatLevelFromApi(1, 4))
         assertEquals(7, seatLevelFromApi(1, 3))
