@@ -19,21 +19,13 @@ object LockPolicy {
      * Open doors/windows and an unreported lock state don't stop the lock (locking is harmless); only a running engine does,
      * since someone else may be driving.
      */
-    fun decide(status: VehicleStatus, departedAtMillis: Long? = null): LockDecision {
-        val reportedAt = status.reportedAtMillis()
-        // A report taken before the departure that shows the car in use describes the drive, not the parked car -- and
-        // mid-drive a car is usually LOCKED, which used to read as "Already locked" and silently skip the lock (issue #15,
-        // on EVs, where engine is false while driving so that skip was the only one hit).
-        val fromTheDrive = departedAtMillis != null && reportedAt != null && reportedAt < departedAtMillis &&
-            (status.engine == true || status.isDriving)
-        return when {
-            // The cached status can predate the drive's end (issue #15), so a pre-departure report can't hold the lock back.
-            departedAtMillis != null && !isCurrent(status, departedAtMillis) -> LockDecision.Lock
-            status.doorLock == true && !fromTheDrive -> LockDecision.Skip("Already locked")
-            status.engine == true -> LockDecision.Skip("Engine running")
-            status.isDriving -> LockDecision.Skip("Car is moving")
-            else -> LockDecision.Lock
-        }
+    fun decide(status: VehicleStatus, departedAtMillis: Long? = null): LockDecision = when {
+        // The cached status can predate the drive's end (issue #15), so a pre-departure report can't hold the lock back.
+        departedAtMillis != null && !isCurrent(status, departedAtMillis) -> LockDecision.Lock
+        status.doorLock == true -> LockDecision.Skip("Already locked")
+        status.engine == true -> LockDecision.Skip("Engine running")
+        status.isDriving -> LockDecision.Skip("Car is moving")
+        else -> LockDecision.Lock
     }
 
     /** How long before the Bluetooth disconnect a report can be and still describe the parked car: it reports at key-off. */
