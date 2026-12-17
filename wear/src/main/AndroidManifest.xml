@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The watch reads the SAME on-disk snapshot the phone writes (SnapshotStore),
          via the Wearable Data Layer's data-item surface (see SnapshotSync), and
@@ -110,8 +111,7 @@
                 android:value="300" />
         </service>
 
-        <!-- More complications: lock state, range and climate, as short text or the glyph alone. A tap on lock or climate opens the app on that control. -->
-        <service
+        <!-- More complications: lock state, range and climate, as short text or the glyph alone. A tap on lock or climate opens the app on that control. -->        <service
             android:name=".BlooLockComplicationService"
             android:exported="true"
             android:icon="@drawable/ic_stat_bloo"
@@ -174,6 +174,21 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Disables WorkManager's androidx.startup auto-initializer, as the phone app does: on a watch the
+             startup cost is worse, and [BlooWearApplication] implements Configuration.Provider so WorkManager
+             initializes on demand, when a receiver actually enqueues work. The provider itself STAYS: other
+             merged libraries register their initializers through it. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
 
         <!-- Serves the cached update APK to the system installer (see file_paths.xml). -->
         <provider

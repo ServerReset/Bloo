@@ -185,6 +185,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    // WorkManager for the watch's broadcast receivers (a notification action, the AutoLock alarm): the car call runs
+    // as work, not inside the broadcast, which the system ANRs once the call outlives its timeout. Same version as
+    // the phone app.
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     // Wear Compose (Material 3) for the watch shell, plus the Pager/Foundation
     // scrolling every watch UI leans on for its swipe-between-cars gesture.

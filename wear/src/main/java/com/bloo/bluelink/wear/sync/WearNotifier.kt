@@ -20,8 +20,6 @@ import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.ensureNotificationChannel
 import com.bloo.bluelink.data.privatePrefs
-import com.bloo.bluelink.ioScope
-import kotlinx.coroutines.launch
 import com.bloo.bluelink.data.IntentExtras
 import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.data.WatchAlert
@@ -322,15 +320,9 @@ class WearActionReceiver : BroadcastReceiver() {
         // An alert's action: the alert goes at once (the tap is the answer), and how it went takes its place.
         val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, 0).takeIf { intent.hasExtra(EXTRA_NOTIF_ID) }
         if (notifId != null) runCatching { context.getSystemService(NotificationManager::class.java).cancel(notifId) }
-        val pending = goAsync()
-        ioScope().launch {
-            try {
-                val ok = runWatchCommandChecked(context, vin, action)
-                if (notifId != null) WearNotifier.actionResult(context, notifId, action, intent.getStringExtra(EXTRA_LABEL), ok)
-            } finally {
-                pending.finish()
-            }
-        }
+        // The car call runs as work, not in this broadcast: it can outlive the broadcast's timeout, which the system
+        // answers with an ANR (see WearCommandWorker).
+        WearCommandWorker.enqueue(context.applicationContext, vin, action, notifId, intent.getStringExtra(EXTRA_LABEL))
     }
 
     companion object {
