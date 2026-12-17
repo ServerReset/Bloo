@@ -120,6 +120,9 @@ class PhoneWatchSyncService : WearableListenerService() {
         when (messageEvent.path) {
             WatchSyncProtocol.PATH_CRED_KEY -> WatchSignIn.onKey(messageEvent.sourceNodeId, messageEvent.data)
             WatchSyncProtocol.PATH_CRED_ACK -> WatchSignIn.onAck()
+            // A watch that has nothing yet asks for it now, and keeps asking for a while: the phone may be
+            // open with nothing new to write, so waiting for its next change can mean waiting forever.
+            WatchSyncProtocol.PATH_SYNC_REQUEST -> pushNow(applicationContext)
             // A feel answer from the watch's smart climate: kept with the phone's, and the plan is sent back so both agree.
             WatchSyncProtocol.PATH_CLIMATE_FEEDBACK -> runCatching {
                 json.decodeFromString(WatchClimateFeedback.serializer(), messageEvent.data.decodeToString())

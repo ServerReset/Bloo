@@ -56,11 +56,13 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
         // In sp, like the default: a TextStyle that mixes em and sp cannot be animated, and the hero blends its styles.
         letterSpacing = if (classicHeadings && fontSize.isSpecified) (-0.02f * fontSize.value).sp else letterSpacing,
     )
-    // The biggest things wear a fancy face: the platform cursive, or the classical serif when the
-    // person chose classic headings. Body, panel and title text keep the chosen font.
+    // The biggest wordmark wears a fancy face: the platform cursive, or the classical serif when
+    // the person chose classic headings. Body, panel and title text keep the chosen font, and so
+    // does the charge figure (displayMedium): it is a number, and a device's cursive fallback
+    // draws digits as a serif italic that reads as a different app (issue #23).
     val displayFamily = if (classicHeadings) FontFamily.Serif else FontFamily.Cursive
-    fun TextStyle.display(weight: FontWeight? = null): TextStyle = copy(
-        fontFamily = displayFamily,
+    fun TextStyle.display(weight: FontWeight? = null, fancy: Boolean = true): TextStyle = copy(
+        fontFamily = if (fancy) displayFamily else family,
         fontWeight = weight ?: fontWeight,
         letterSpacing = if (fontSize.isSpecified) (-0.02f * fontSize.value).sp else letterSpacing,
     )
@@ -72,7 +74,7 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
     )
     return base.copy(
         displayLarge = base.displayLarge.display(FontWeight.Black),
-        displayMedium = base.displayMedium.display(FontWeight.Black),
+        displayMedium = base.displayMedium.display(FontWeight.Black, fancy = false),
         // The serif was everywhere a heading was (climate temperatures, card titles, readouts) and lost its weight as a showcase.
         displaySmall = base.displaySmall.bigger(1.0f, FontWeight.ExtraBold),
         headlineLarge = base.headlineLarge.bigger(1.0f, FontWeight.ExtraBold),

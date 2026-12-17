@@ -12,6 +12,8 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - Kia's seat heat/vent state is read from where Kia reports it, the climate block's per-seat heat/vent numbers (the same encoding the command sends). Only Hyundai's flat seat field was read, so a Kia's seats always read as unreported and the app could not show what the car's seats were doing.
 - Canada's climate command sends the car's own 0-8 seat codes again (the reference passes them straight through and other clients map onto the same codes). The old 0-3 heat-only guess sent "off" for medium heat and "low cool" for high heat, and lost cooling entirely.
 - Europe's status now shows the seats and steering-wheel heat that the GSPA cabin tree already carries (Cabin.Seat.Row1/Row2 and Cabin.SteeringWheel); they were never read.
+- The charge percentage keeps the app's own font: it was wearing the decorative display face, which some phones draw as a serif italic (issue #23).
+- A freshly installed watch asks the phone for its data, retrying for a couple of minutes, instead of waiting on "Open Bloo on your phone" until the phone happens to change something.
 
 ### 16 December 2026
 

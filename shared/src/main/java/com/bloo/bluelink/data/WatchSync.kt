@@ -89,6 +89,9 @@ object WatchSyncProtocol {
     const val PATH_SNAPSHOT = "/bloo/snapshot"
     /** Phone → watch, a message: one car alert the phone has just raised, for the watch to raise as its own ([WatchAlert]). */
     const val PATH_ALERT = "/bloo/alert"
+    /** Watch → phone message: "push the snapshot now". A fresh watch install has nothing to seed from, and the
+     *  phone only writes when its own state changes, so without this it can wait on "Open Bloo on your phone" forever. */
+    const val PATH_SYNC_REQUEST = "/bloo/sync_request"
     /** Phone → watch: the watch APK as an asset for an in-watch update (the watch has no network). */
     const val PATH_WATCH_APK = "/bloo/watch_apk"
     /** Phone → watch: a command the watch wants run (see [WatchCommandRequest]). */

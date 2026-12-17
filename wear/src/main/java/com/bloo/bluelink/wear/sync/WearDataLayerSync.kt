@@ -67,21 +67,46 @@ object WearDataLayerSync {
             // registration is untestable off-device, and being wrong means the watch stops hearing the phone.
             Wearable.getDataClient(app).addListener { }
         }
-        // Seed once from anything already on the Data Layer.
-        scope.launch { runCatching { pullAll(app) } }
-    }
-
-    /** Read every current data item the phone has pushed and mirror it. */
-    suspend fun pullAll(context: Context) {
-        val app = context.applicationContext
-        val items = suspendRunCatching { Wearable.getDataClient(app).dataItems.await() }.getOrNull() ?: return
-        for (item in items) {
-            when (item.uri.path) {
-                WatchSyncProtocol.PATH_SNAPSHOT ->
-                    mirrorSnapshot(app, DataMapItem.fromDataItem(item).dataMap.getByteArray(KEY_PAYLOAD))
-            }
+        // Seed once from anything already on the Data Layer; with nothing there, ask the phone for it.
+        scope.launch {
+            val seeded = runCatching { pullAll(app) }.getOrDefault(false)
+            if (!seeded) requestSync(app)
         }
     }
+
+    /** Read every current data item the phone has pushed and mirror it. True when a snapshot was found. */
+    suspend fun pullAll(context: Context): Boolean {
+        val app = context.applicationContext
+        val items = suspendRunCatching { Wearable.getDataClient(app).dataItems.await() }.getOrNull() ?: return false
+        var seeded = false
+        for (item in items) {
+            when (item.uri.path) {
+                WatchSyncProtocol.PATH_SNAPSHOT -> {
+                    mirrorSnapshot(app, DataMapItem.fromDataItem(item).dataMap.getByteArray(KEY_PAYLOAD))
+                    seeded = true
+                }
+            }
+        }
+        return seeded
+    }
+
+    /**
+     * Ask the phone to push its snapshot now. Retried while nothing arrives: the phone only writes when
+     * its own state changes, so a watch installed while the phone is idle would otherwise wait forever on
+     * "Open Bloo on your phone". Stops as soon as a push lands, or when the phone is not in reach.
+     */
+    suspend fun requestSync(context: Context) {
+        val app = context.applicationContext
+        repeat(SYNC_REQUEST_ATTEMPTS) {
+            if (_connected.value) return
+            WearMessages.send(app, WatchSyncProtocol.PATH_SYNC_REQUEST, ByteArray(0))
+            kotlinx.coroutines.delay(SYNC_REQUEST_RETRY_MS)
+        }
+    }
+
+    /** How long the watch waits between asks, and how many it makes, before leaving it to the next app open. */
+    private const val SYNC_REQUEST_RETRY_MS = 20_000L
+    private const val SYNC_REQUEST_ATTEMPTS = 6
 
     /** Apply a snapshot payload: mirror it into SnapshotStore. */
     suspend fun mirrorSnapshot(context: Context, bytes: ByteArray?) {
