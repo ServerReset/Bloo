@@ -14,6 +14,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - Canada's status also reads the newer seatHeaterVentInfo block, so seats show on cars that report them there.
 - Europe's status now shows the seats and steering-wheel heat that the GSPA cabin tree already carries (Cabin.Seat.Row1/Row2 and Cabin.SteeringWheel); they were never read.
 - Europe's status also reports whether the climate is running, from the HVAC blower level, so its running state and the climate shortcut's direction are right there too. No optimistic guess is written for Europe: the read is best effort, and a guess would outlive a car that never reports it.
+- Europe: a car that doesn't speak the newer CCS2 protocol now gets the full legacy climate start (temperature, duration, defrost, seats and wheel heat) instead of a bare start action that dropped every setting.
 - The charge percentage keeps the app's own font: it was wearing the decorative display face, which some phones draw as a serif italic (issue #23).
 - A freshly installed watch asks the phone for its data, retrying for a couple of minutes, instead of waiting on "Open Bloo on your phone" until the phone happens to change something.
 - The watch's notification buttons and AutoLock hand their car call to WorkManager instead of holding the broadcast open, so a slow command can no longer make the watch app "not responding". WorkManager is set up on demand on the watch, not at startup.

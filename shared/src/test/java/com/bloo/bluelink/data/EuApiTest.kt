@@ -137,6 +137,18 @@ class EuApiTest {
         assertEquals(1, status.steerWheelHeat)
     }
 
+    // ---- the legacy (non-CCS2) climate temperature index ----
+
+    @Test
+    fun `the legacy temperature code is the half-degree index in hex`() {
+        assertEquals("00H", euTempCode(14.0), "the lowest step")
+        assertEquals("10H", euTempCode(22.0), "16 steps up from 14.0")
+        assertEquals("23H", euTempCode(31.5), "the highest step")
+        assertEquals("11H", euTempCode(22.3), "snaps to the nearest half degree (22.5)")
+        assertEquals("00H", euTempCode(0.0), "below the range clamps")
+        assertEquals("23H", euTempCode(40.0), "above the range clamps")
+    }
+
     // ---- normalizeBattery12V ----
 
     @Test

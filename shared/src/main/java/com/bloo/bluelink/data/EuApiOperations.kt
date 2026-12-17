@@ -172,7 +172,56 @@ suspend fun EuApi.startClimate(session: EuSession, v: EuVehicleSummary, controlT
         put("tempUnit", "C")
         put("windshieldFrontDefogState", req.defrost)
     }
-    control(session, v, controlToken, "temperature", cmd)
+    // A car without the CCS2 protocol takes the older v1 body (see legacyStartClimate), not this one: the generic
+    // control would strip it to a bare {action, deviceId} and every setting here would be lost.
+    if (v.ccs2 == 0) legacyStartClimate(session, v, req, celsius) else control(session, v, controlToken, "temperature", cmd)
+}
+
+/**
+ * Europe's climate temperature steps: 14.0 °C to 31.5 °C in half degrees, which the legacy body
+ * carries as a hex index (the reference's temperature_range, `x * 0.5 for x in range(28, 64)`).
+ */
+internal const val EU_TEMP_MIN_C = 14.0
+internal const val EU_TEMP_STEPS = 36
+
+/** The temperature index the legacy Europe climate body carries ("0AH"): the nearest half-degree step. */
+internal fun euTempCode(celsius: Double): String {
+    val step = Math.round((celsius - EU_TEMP_MIN_C) * 2).toInt().coerceIn(0, EU_TEMP_STEPS - 1)
+    return Integer.toHexString(step).padStart(2, '0').uppercase(java.util.Locale.US) + "H"
+}
+
+/**
+ * The climate start a car without the CCS2 protocol takes, as the reference sends it: the settings live
+ * under "options" (seats and wheel included) and the temperature is [euTempCode], not a half-degree.
+ */
+private suspend fun EuApi.legacyStartClimate(
+    session: EuSession, v: EuVehicleSummary, req: ClimateRequest, celsius: Double,
+) = withContext(Dispatchers.IO) {
+    val body = buildJsonObject {
+        put("action", "start")
+        put("hvacType", 0)
+        put("options", buildJsonObject {
+            put("defrost", req.defrost)
+            // The bundle selector: 3 is the steering wheel alone (see HEAT_STATUS in the reference).
+            put("heating1", if (req.steeringWheelHeat.isOn) 3 else 0)
+            put("igniOnDuration", req.durationMinutes)
+            put("wheelHeating", req.steeringWheelHeat.apiValue)
+            // The car's own 0-8 seat codes, the same ones Canada's command takes.
+            put("seatHeaterVentCMD", buildJsonObject {
+                put("drvSeatOptCmd", req.seatFrontLeft.apiValue)
+                put("astSeatOptCmd", req.seatFrontRight.apiValue)
+                put("rlSeatOptCmd", req.seatRearLeft.apiValue)
+                put("rrSeatOptCmd", req.seatRearRight.apiValue)
+            })
+        })
+        put("tempCode", euTempCode(celsius))
+        put("unit", "C")
+    }
+    val request = Request.Builder().url(spa + "vehicles/${v.id}/control/temperature")
+        .post(body.toString().toRequestBody(jsonMedia))
+        .authHeaders(session, v.ccs2).build()
+    call(request)
+    Unit
 }
 
 /** Set AC (plugType 1) and DC (plugType 0) targets via the v1 `.../charge/target` endpoint. */
