@@ -119,6 +119,9 @@ Europe).
 
 - **Status pull, CCS2** -- `status.seatHeaterVentState.{fl,fr,rl,rr}SeatHeatState` and
   `status.steerWheelHeat` (reference `ApiImplType1._update_vehicle_properties`).
+  That `status.*` tree belongs to the reference's *non-CCS2* API function; the CCS2
+  reply is the `Vehicle` tree below, which is the one Bloo parses. So these paths are
+  deliberately unread here: they would be dead code for a CCS2 car.
 - **Status pull, GSPA (newer, ccNC)** -- a different tree:
   `Cabin.Seat.Row1.Driver.Climate.State`, `Row1.Passenger`, `Row2.Left`,
   `Row2.Right`, and `Cabin.SteeringWheel.Heat.State` with
