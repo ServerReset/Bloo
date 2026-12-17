@@ -4,6 +4,12 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 
 ## Unreleased
 
+### 17 December 2026
+
+**Fixed**
+- An alert notification's button (Lock, ...) and a scheduled command's alarm ran the whole car call inside the broadcast that started them. A car call can outlive a broadcast's own timeout -- the account-wide command gate may hold it for minutes -- and the system then shows "Bloo isn't responding". Both now hand the command to an expedited worker and return, so the call is bounded by the command's own timeout instead.
+- One HTTP call could hang for many minutes and hold the account-wide command gate the whole time: a field log showed a status request at 544 seconds with every other command queued behind it. Every call now has a whole-call cap (90 seconds; 30 for weather and updates), so a stalled DNS lookup or a trickling server is cut off and the gate is released.
+
 ### 16 December 2026
 
 **Watch**
