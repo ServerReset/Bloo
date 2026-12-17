@@ -16,10 +16,22 @@ class SeatProbeTest {
         assertEquals("vehicleConfig.seatHeatCoolOption.driverSeat=1", line)
     }
 
-    @Test fun `with no seat field the shape is logged, and no value`() {
-        val line = seatProbeLine(info("""{"vehicleConfig":{"heatCoolOption":1,"vehicle":{"trim":"GT"}},"secretField":"SECRET"}"""))
+    @Test fun `a heat-cool option in the config section counts even when Kia doesn't say seat`() {
+        val line = seatProbeLine(info("""{"vehicleConfig":{"heatCoolOption":{"driverHeat":1},"rearVent":0}}"""))
+        assertEquals("vehicleConfig.heatCoolOption.driverHeat=1, vehicleConfig.rearVent=0", line)
+    }
+
+    @Test fun `heat outside the config section is not mistaken for a seat`() {
+        val line = seatProbeLine(info("""{"vehicleStatus":{"climate":{"heatingAccessory":{"steeringWheel":1}}}}"""))
         assertTrue(line.startsWith("no seat-named field; the reply's fields: "), line)
-        assertTrue("vehicleConfig.heatCoolOption" in line, line)
+        assertFalse("steeringWheel=1" in line, "a name may be listed, its value never: $line")
+    }
+
+    @Test fun `with no seat field the shape is logged, and no value`() {
+        // Not a heat/cool/vent name: those count as seat options inside the config section now (see the test above).
+        val line = seatProbeLine(info("""{"vehicleConfig":{"remoteStartOption":1,"vehicle":{"trim":"GT"}},"secretField":"SECRET"}"""))
+        assertTrue(line.startsWith("no seat-named field; the reply's fields: "), line)
+        assertTrue("vehicleConfig.remoteStartOption" in line, line)
         assertTrue("vehicleConfig.vehicle.trim" in line, line)
         // The names are logged, the values never are.
         assertFalse("GT" in line, line)

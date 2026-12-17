@@ -139,7 +139,8 @@ private fun seatProbeLogOnChange(line: String) {
 
 /**
  * Every seat-named field in [info] as "path=value" (at most [limit]), for the seat-config probe: a report then shows
- * exactly what Kia returns for seats, and nothing else. A path counts when any of its segments names a seat.
+ * exactly what Kia returns for seats, and nothing else. A path counts when any of its segments names a seat -- or,
+ * inside the configuration section, names a heat/cool/vent option, since Kia does not have to call it a seat.
  */
 internal fun seatConfigPaths(info: JsonObject, limit: Int = 24): List<String> {
     val out = mutableListOf<String>()
@@ -148,13 +149,19 @@ internal fun seatConfigPaths(info: JsonObject, limit: Int = 24): List<String> {
         when (el) {
             is JsonObject -> el.forEach { (k, v) -> walk(if (path.isEmpty()) k else "$path.$k", v) }
             is JsonArray -> el.forEachIndexed { i, v -> walk("$path[$i]", v) }
-            else -> if (path.split('.').any { it.contains("seat", ignoreCase = true) }) {
-                out += "$path=" + el.toString().take(48)
-            }
+            else -> if (namesASeat(path)) out += "$path=" + el.toString().take(48)
         }
     }
     walk("", info)
     return out
+}
+
+/** Whether [path] names a seat anywhere, or a heat/cool/vent option inside `vehicleConfig` (the capability section). */
+private fun namesASeat(path: String): Boolean {
+    val segments = path.split('.')
+    if (segments.any { it.contains("seat", ignoreCase = true) }) return true
+    if (segments.firstOrNull() != "vehicleConfig") return false
+    return segments.any { s -> listOf("heat", "cool", "vent").any { s.contains(it, ignoreCase = true) } }
 }
 
 /**
