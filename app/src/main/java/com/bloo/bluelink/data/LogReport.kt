@@ -21,6 +21,10 @@ internal object LogReport {
             appendLine("Logging: ${DiagSettings.level}")
             appendLine("Private details: ${if (keepPrivate) "INCLUDED (the sender chose to show them)" else "taken out"}")
             appendLine()
+            // Host names and numbers only: tells a server outage from an app bug at a glance.
+            appendLine("===== Network =====")
+            appendLine(ApiHealth.lines().joinToString("\n").ifBlank { "(no calls this session)" })
+            appendLine()
             appendLine("===== Activity log =====")
             appendLine(ActivityLogFile.readAll().ifBlank { "(empty: logging was off, or nothing has happened yet)" })
             if (DiagSettings.advanced) {

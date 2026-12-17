@@ -35,6 +35,8 @@ object ApiHttp {
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        // Counts what every call got, for the report (host + code, never a path or a value).
+        .addInterceptor(ApiHealth.interceptor)
         .addInterceptor(
             // BASIC: no bodies, so credentials never reach the log; query strings are cut too ([withoutQuery]).
             HttpLoggingInterceptor { line -> AppLog.log(withoutQuery(line)) }.apply { level = HttpLoggingInterceptor.Level.BASIC },

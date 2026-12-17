@@ -14,6 +14,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - Europe's status now shows the seats and steering-wheel heat that the GSPA cabin tree already carries (Cabin.Seat.Row1/Row2 and Cabin.SteeringWheel); they were never read.
 - The charge percentage keeps the app's own font: it was wearing the decorative display face, which some phones draw as a serif italic (issue #23).
 - A freshly installed watch asks the phone for its data, retrying for a couple of minutes, instead of waiting on "Open Bloo on your phone" until the phone happens to change something.
+- Reports now open with a network summary: every host the app called this session, counted by HTTP code or failure kind (a timeout, a DNS failure), so a report tells a car-server outage from an app bug at a glance -- host names and numbers only, no paths or values.
 
 ### 16 December 2026
 
