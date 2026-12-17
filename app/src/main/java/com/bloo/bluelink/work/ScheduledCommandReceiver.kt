@@ -3,14 +3,11 @@ package com.bloo.bluelink.work
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 
 /**
- * Fires when a scheduled command's alarm goes off. It holds the broadcast open (goAsync) until the command has run, so the system does
- * not put the process to sleep half way through the car call.
+ * Fires when a scheduled command's alarm goes off. It only hands the command to
+ * [ScheduledCommandWorker]: a car call can outlive the broadcast's own timeout (the shared
+ * command gate may hold it for minutes), and a broadcast still running then is ANR'd.
  */
 class ScheduledCommandReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -19,13 +16,6 @@ class ScheduledCommandReceiver : BroadcastReceiver() {
         val target = intent.getStringExtra(ScheduledCommands.EXTRA_TARGET) ?: "default"
         // Fired, so it is no longer pending: a reboot must not set it again.
         ScheduledCommands.forget(context, vin, cmd)
-        val pending = goAsync()
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try {
-                ScheduledCommands.execute(context, vin, cmd, target)
-            } finally {
-                pending.finish()
-            }
-        }
+        ScheduledCommandWorker.enqueue(context.applicationContext, vin, cmd, target)
     }
 }
