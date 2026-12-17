@@ -164,7 +164,12 @@ Europe).
 2. What are a Kia's per-seat capabilities? `seatConfigurations`-style data would come
    from the probe's gvi reply.
 3. Is `steeringWheelStep` inverted (Bloo sends 1 for high, 2 for low)? The wheel
-   applies either way on the EV6; the level has never been compared.
+   applies either way on the EV6; the level has never been compared. The sources
+   disagree: the reference (`KiaUvoApiUSA.start_climate`) passes the chosen level
+   straight through -- its service offers Low as 1 and High as 2 -- while Bloo
+   maps high to 1 by analogy with the seat encoding, where step 1 is the highest.
+   Kia's own web capture sent `"undefined"` with the wheel off, which settles
+   nothing. One comparison on a car answers it.
 4. Does a car that ignores seats report them at all? The EV6 reports none to date,
    which is why the parser fix (reading `climate.heatVentSeat`) matters: the next
    report will show what the car actually says after a command.
