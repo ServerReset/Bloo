@@ -22,9 +22,19 @@ object ApiHttp {
         coerceInputValues = true
     }
 
+    /**
+     * The whole call's cap, not just one socket read: connect and read timeouts reset with every
+     * operation, so a stalled DNS lookup or a server trickling bytes can hold a call -- and the
+     * account-wide command gate it runs under -- for many minutes (a field log showed one hung
+     * `ownr/gvl` at 544 s, with every other command queued behind it). Generous next to a normal
+     * reply, short next to the command path's own 3-minute cap.
+     */
+    const val CALL_TIMEOUT_SECONDS = 90L
+
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
+        .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .addInterceptor(
             // BASIC: no bodies, so credentials never reach the log; query strings are cut too ([withoutQuery]).
             HttpLoggingInterceptor { line -> AppLog.log(withoutQuery(line)) }.apply { level = HttpLoggingInterceptor.Level.BASIC },
@@ -35,6 +45,8 @@ object ApiHttp {
     fun shortTimeoutClient(): OkHttpClient = client.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
+        // The whole call stays short too, not just each read: the inherited 90 s cap is for car commands.
+        .callTimeout(30, TimeUnit.SECONDS)
         .build()
 
     /** A logged request or response line with any URL query string cut, so a location or token in a query never reaches the log. */
