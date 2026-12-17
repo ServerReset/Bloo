@@ -321,6 +321,9 @@ class AutoLockService : Service() {
             // that arms the five-second rule, a failed promotion can kill the process.
             if (!context.hasPermission(android.Manifest.permission.BLUETOOTH_CONNECT, Build.VERSION_CODES.S)) {
                 AppLog.log("AutoLock: not starting the progress service - BLUETOOTH_CONNECT is not granted, so it could not be promoted to foreground.")
+                // The same notice the Bluetooth receiver posts: without the permission AutoLock silently does nothing,
+                // and the field reports show people never learn why (issue #15).
+                AutoLockNotices.permissionMissing(context)
                 return false
             }
             val intent = Intent(context, AutoLockService::class.java).putExtra(EXTRA_VIN, vin)

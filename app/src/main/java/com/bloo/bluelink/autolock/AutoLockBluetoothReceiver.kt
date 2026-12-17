@@ -32,17 +32,10 @@ class AutoLockBluetoothReceiver : BroadcastReceiver() {
         // getAddress() needs BLUETOOTH_CONNECT from API 31; this fires for every Bluetooth device, not just cars.
         val deviceMac = device?.let { runCatching { it.address }.getOrNull() }
         if (deviceMac == null) {
-            // Without BLUETOOTH_CONNECT the address is null and nothing can match a car: say so.
+            // Without BLUETOOTH_CONNECT the address is null and nothing can match a car: say so, and tell the person.
             if (!context.hasPermission(android.Manifest.permission.BLUETOOTH_CONNECT, android.os.Build.VERSION_CODES.S)) {
                 AppLog.log("⚠ AutoLock: BLUETOOTH_CONNECT is not granted, so a car's Bluetooth disconnect cannot be matched to a car. Grant it from Settings, then AutoLock can see it.")
-                Notifications.post(
-                    context,
-                    id = PERMISSION_NOTIFICATION_ID,
-                    title = "AutoLock can't see your car's Bluetooth",
-                    text = "Bloo needs the Nearby devices permission to notice when you leave the car. Grant it in Settings.",
-                    clears = false,
-                    channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
-                )
+                AutoLockNotices.permissionMissing(context)
             }
             return
         }
@@ -81,8 +74,5 @@ class AutoLockBluetoothReceiver : BroadcastReceiver() {
         fun bluetoothState(context: Context): Int? = runCatching {
             context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.state
         }.getOrNull()
-
-        /** Fixed, distinct from the per-car ids: a missing permission is about the phone, not one car. */
-        private const val PERMISSION_NOTIFICATION_ID = 90301
     }
 }

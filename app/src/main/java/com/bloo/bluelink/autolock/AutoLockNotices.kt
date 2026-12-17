@@ -28,6 +28,25 @@ internal object AutoLockNotices {
         post(context, vin, 1, "$carName didn't lock", text)
     }
 
+    /**
+     * AutoLock is on but the Nearby devices permission is missing: nothing can see the car's Bluetooth,
+     * so no departure is ever noticed -- the most common reason AutoLock "silently does nothing". One id
+     * for the whole phone (it is not about one car), replaced each time, so it never piles up.
+     */
+    fun permissionMissing(context: Context) {
+        Notifications.post(
+            context,
+            id = PERMISSION_NOTIFICATION_ID,
+            title = "AutoLock can't see your car's Bluetooth",
+            text = "Bloo needs the Nearby devices permission to notice when you leave the car. Grant it in Settings.",
+            clears = false,
+            channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
+        )
+    }
+
+    /** Fixed, distinct from the per-car ids: a missing permission is about the phone, not one car. */
+    private const val PERMISSION_NOTIFICATION_ID = 90301
+
     private fun post(context: Context, vin: String, idOffset: Int, title: String, text: String) {
         Notifications.post(
             context,
