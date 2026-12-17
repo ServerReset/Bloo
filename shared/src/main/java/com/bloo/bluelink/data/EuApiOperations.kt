@@ -117,7 +117,26 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
         tirePressureLamp = (chassis.path("Axle") as? JsonObject)?.let {
             TirePressureLamp(tirePressureLampAll = chassis.path("Axle", "Tire", "PressureLow").intLoose())
         },
+        // The same GSPA cabin tree the doors come from carries the seats and wheel; they were
+        // simply never read, so an EU car's comfort state could not show.
+        seatHeaterVentState = gspaSeatState(cabin),
+        steerWheelHeat = cabin.path("SteeringWheel", "Heat", "State").intLoose(),
     )
+}
+
+/**
+ * The seats a GSPA (ccNC) cabin block reports, as the app's 0-8 codes: Row1 Driver/Passenger and
+ * Row2 Left/Right, each a climate state. The driver's seat is the car's own driver seat, left or
+ * right depending on the market. Null when the car reports none of the four.
+ */
+internal fun gspaSeatState(cabin: JsonObject?): SeatHeaterVentState? {
+    fun seat(row: String, side: String): Int? = cabin.path("Seat", row, side, "Climate", "State").intLoose()
+    val fl = seat("Row1", "Driver")
+    val fr = seat("Row1", "Passenger")
+    val rl = seat("Row2", "Left")
+    val rr = seat("Row2", "Right")
+    if (fl == null && fr == null && rl == null && rr == null) return null
+    return SeatHeaterVentState(fl, fr, rl, rr)
 }
 
 suspend fun EuApi.stopClimate(session: EuSession, v: EuVehicleSummary, controlToken: String) =

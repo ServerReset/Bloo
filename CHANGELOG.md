@@ -11,6 +11,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - One HTTP call could hang for many minutes and hold the account-wide command gate the whole time: a field log showed a status request at 544 seconds with every other command queued behind it. Every call now has a whole-call cap (90 seconds; 30 for weather and updates), so a stalled DNS lookup or a trickling server is cut off and the gate is released.
 - Kia's seat heat/vent state is read from where Kia reports it, the climate block's per-seat heat/vent numbers (the same encoding the command sends). Only Hyundai's flat seat field was read, so a Kia's seats always read as unreported and the app could not show what the car's seats were doing.
 - Canada's climate command sends the car's own 0-8 seat codes again (the reference passes them straight through and other clients map onto the same codes). The old 0-3 heat-only guess sent "off" for medium heat and "low cool" for high heat, and lost cooling entirely.
+- Europe's status now shows the seats and steering-wheel heat that the GSPA cabin tree already carries (Cabin.Seat.Row1/Row2 and Cabin.SteeringWheel); they were never read.
 
 ### 16 December 2026
 
