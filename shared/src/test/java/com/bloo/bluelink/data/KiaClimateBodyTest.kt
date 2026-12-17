@@ -53,6 +53,26 @@ class KiaClimateBodyTest {
         assertEquals(expected(2, 4, 1), seat(seats["passengerSeat"]!!))
     }
 
+    @Test fun `the wheel level goes out as chosen, not inverted`() {
+        fun accessory(level: WheelHeatLevel) = climateStartBody(
+            ClimateRequest(tempF = 72, defrost = false, durationMinutes = 10, steeringWheelHeat = level),
+        )["remoteClimate"]!!.jsonObject["heatingAccessory"]!!.jsonObject
+        // 1 low, 2 high: the four US clients pass the chosen level through (one documents it).
+        assertEquals(0, accessory(WheelHeatLevel.OFF)["steeringWheelStep"]!!.toString().toInt())
+        assertEquals(1, accessory(WheelHeatLevel.LOW)["steeringWheelStep"]!!.toString().toInt())
+        assertEquals(2, accessory(WheelHeatLevel.HIGH)["steeringWheelStep"]!!.toString().toInt())
+        assertEquals(1, accessory(WheelHeatLevel.HIGH)["steeringWheel"]!!.toString().toInt(), "on is still 1")
+    }
+
+    @Test fun `the seat probe also asks for the feature section`() {
+        // Two independent US clients note that Kia returns seat climate data only with BOTH
+        // seatHeatCoolOption and vehicleFeature at "1".
+        assertEquals("0", vehicleConfigRequest(seatProbe = false)["seatHeatCoolOption"]!!.toString().trim('"'))
+        assertEquals("0", vehicleConfigRequest(seatProbe = false)["vehicleFeature"]!!.toString().trim('"'))
+        assertEquals("1", vehicleConfigRequest(seatProbe = true)["seatHeatCoolOption"]!!.toString().trim('"'))
+        assertEquals("1", vehicleConfigRequest(seatProbe = true)["vehicleFeature"]!!.toString().trim('"'))
+    }
+
     @Test fun `the body keeps Kia's climate shape`() {
         val climate = climateStartBody(ClimateRequest(tempF = 90, defrost = true, durationMinutes = 10))["remoteClimate"]!!.jsonObject
         assertEquals("HIGH", climate["airTemp"]!!.jsonObject["value"]!!.toString().trim('"'))

@@ -187,12 +187,7 @@ class KiaUsaApi {
     /** cmm/gvi fetch opting into location + vehicleStatus only; returns vehicleInfoList's first object or null. */
     internal suspend fun fetchInfo(session: KiaSession, vehicle: KiaVehicleSummary): JsonObject? = withContext(Dispatchers.IO) {
         val body = buildJsonObject {
-            put("vehicleConfigReq", buildJsonObject {
-                put("airTempRange", "0"); put("maintenance", "1")
-                // "1" asks for the car's seat heat/cool configuration; the diagnostic probe logs whatever it answers (see DiagSettings.seatProbe).
-                put("seatHeatCoolOption", if (DiagSettings.seatProbe) "1" else "0")
-                put("vehicle", "1"); put("vehicleFeature", "0")
-            })
+            put("vehicleConfigReq", vehicleConfigRequest(seatProbe = DiagSettings.seatProbe))
             put("vehicleInfoReq", buildJsonObject {
                 put("drivingActivty", "0"); put("dtc", "1"); put("enrollment", "1")
                 put("functionalCards", "0"); put("location", "1"); put("vehicleStatus", "1"); put("weather", "0")
@@ -323,4 +318,15 @@ class KiaUsaApi {
         return "${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-" +
             "${hex.substring(16, 20)}-${hex.substring(20, 32)}"
     }
+}
+
+/**
+ * The vehicleConfigReq block of the status request. The seat probe also asks for the feature
+ * section: Kia returns seat climate data only with seatHeatCoolOption AND vehicleFeature at "1"
+ * (noted by two independent US clients), and the probe logs whatever comes back.
+ */
+internal fun vehicleConfigRequest(seatProbe: Boolean): JsonObject = buildJsonObject {
+    put("airTempRange", "0"); put("maintenance", "1")
+    put("seatHeatCoolOption", if (seatProbe) "1" else "0")
+    put("vehicle", "1"); put("vehicleFeature", if (seatProbe) "1" else "0")
 }

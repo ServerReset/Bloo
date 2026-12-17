@@ -275,15 +275,10 @@ internal fun climateStartBody(req: ClimateRequest): JsonObject = buildJsonObject
             put("rearWindow", if (req.defrost) 1 else 0)
             put("sideMirror", if (req.defrost) 1 else 0)
             put("steeringWheel", if (req.steeringWheelHeat.isOn) 1 else 0)
-            // Unverified guess: assumes seatSettings' inverted steps (lower = more heat). If Low/High read swapped, flip this.
-            put(
-                "steeringWheelStep",
-                when (req.steeringWheelHeat) {
-                    WheelHeatLevel.HIGH -> 1
-                    WheelHeatLevel.LOW -> 2
-                    WheelHeatLevel.OFF -> 0
-                },
-            )
+            // The level as chosen: 1 low, 2 high. Four independent US clients pass it through that way
+            // (hyundai_kia_connect_api, BetterBlueKit, ha_kia_hyundai and uniclaw), one documenting the
+            // meaning. The old mapping inverted it by analogy with the seat steps -- an unverified guess.
+            put("steeringWheelStep", req.steeringWheelHeat.apiValue)
         })
         put("ignitionOnDuration", buildJsonObject { put("unit", 4); put("value", req.durationMinutes) })
         put("heatVentSeat", buildJsonObject {
