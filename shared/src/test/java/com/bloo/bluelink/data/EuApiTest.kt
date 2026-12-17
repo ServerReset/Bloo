@@ -140,6 +140,28 @@ class EuApiTest {
     // ---- the legacy (non-CCS2) climate temperature index ----
 
     @Test
+    fun `the legacy climate body carries every setting under options`() {
+        val req = ClimateRequest(
+            tempF = 72, defrost = true, durationMinutes = 15, steeringWheelHeat = WheelHeatLevel.HIGH,
+            seatFrontLeft = SeatLevel.HIGH_HEAT, seatFrontRight = SeatLevel.LOW_COOL,
+            seatRearLeft = SeatLevel.MED_HEAT, seatRearRight = SeatLevel.OFF,
+        )
+        assertEquals(
+            """{"action":"start","hvacType":0,"options":{"defrost":true,"heating1":3,"igniOnDuration":15,""" +
+                """"wheelHeating":2,"seatHeaterVentCMD":{"drvSeatOptCmd":8,"astSeatOptCmd":3,"rlSeatOptCmd":7,"rrSeatOptCmd":0}},""" +
+                """"tempCode":"10H","unit":"C"}""",
+            legacyClimateBody(req, 22.0).toString(),
+        )
+    }
+
+    @Test
+    fun `the legacy climate body leaves the wheel bundle off when the wheel is off`() {
+        val body = legacyClimateBody(ClimateRequest(tempF = 70, defrost = false, durationMinutes = 5), 21.0)
+        assertEquals("""{"defrost":false,"heating1":0,"igniOnDuration":5,"wheelHeating":0,"seatHeaterVentCMD":{"drvSeatOptCmd":0,"astSeatOptCmd":0,"rlSeatOptCmd":0,"rrSeatOptCmd":0}}""", body["options"].toString())
+        assertEquals("\"0EH\"", body["tempCode"].toString())
+    }
+
+    @Test
     fun `the legacy temperature code is the half-degree index in hex`() {
         assertEquals("00H", euTempCode(14.0), "the lowest step")
         assertEquals("10H", euTempCode(22.0), "16 steps up from 14.0")

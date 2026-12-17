@@ -197,31 +197,34 @@ internal fun euTempCode(celsius: Double): String {
 private suspend fun EuApi.legacyStartClimate(
     session: EuSession, v: EuVehicleSummary, req: ClimateRequest, celsius: Double,
 ) = withContext(Dispatchers.IO) {
-    val body = buildJsonObject {
-        put("action", "start")
-        put("hvacType", 0)
-        put("options", buildJsonObject {
-            put("defrost", req.defrost)
-            // The bundle selector: 3 is the steering wheel alone (see HEAT_STATUS in the reference).
-            put("heating1", if (req.steeringWheelHeat.isOn) 3 else 0)
-            put("igniOnDuration", req.durationMinutes)
-            put("wheelHeating", req.steeringWheelHeat.apiValue)
-            // The car's own 0-8 seat codes, the same ones Canada's command takes.
-            put("seatHeaterVentCMD", buildJsonObject {
-                put("drvSeatOptCmd", req.seatFrontLeft.apiValue)
-                put("astSeatOptCmd", req.seatFrontRight.apiValue)
-                put("rlSeatOptCmd", req.seatRearLeft.apiValue)
-                put("rrSeatOptCmd", req.seatRearRight.apiValue)
-            })
-        })
-        put("tempCode", euTempCode(celsius))
-        put("unit", "C")
-    }
+    val body = legacyClimateBody(req, celsius)
     val request = Request.Builder().url(spa + "vehicles/${v.id}/control/temperature")
         .post(body.toString().toRequestBody(jsonMedia))
         .authHeaders(session, v.ccs2).build()
     call(request)
     Unit
+}
+
+/** The legacy Europe climate body, as the reference builds it. Pure, pinned by test. */
+internal fun legacyClimateBody(req: ClimateRequest, celsius: Double): JsonObject = buildJsonObject {
+    put("action", "start")
+    put("hvacType", 0)
+    put("options", buildJsonObject {
+        put("defrost", req.defrost)
+        // The bundle selector: 3 is the steering wheel alone (see HEAT_STATUS in the reference).
+        put("heating1", if (req.steeringWheelHeat.isOn) 3 else 0)
+        put("igniOnDuration", req.durationMinutes)
+        put("wheelHeating", req.steeringWheelHeat.apiValue)
+        // The car's own 0-8 seat codes, the same ones Canada's command takes.
+        put("seatHeaterVentCMD", buildJsonObject {
+            put("drvSeatOptCmd", req.seatFrontLeft.apiValue)
+            put("astSeatOptCmd", req.seatFrontRight.apiValue)
+            put("rlSeatOptCmd", req.seatRearLeft.apiValue)
+            put("rrSeatOptCmd", req.seatRearRight.apiValue)
+        })
+    })
+    put("tempCode", euTempCode(celsius))
+    put("unit", "C")
 }
 
 /** Set AC (plugType 1) and DC (plugType 0) targets via the v1 `.../charge/target` endpoint. */
