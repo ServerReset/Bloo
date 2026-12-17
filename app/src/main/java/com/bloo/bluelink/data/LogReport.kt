@@ -25,6 +25,10 @@ internal object LogReport {
             appendLine("===== Network =====")
             appendLine(ApiHealth.lines().joinToString("\n").ifBlank { "(no calls this session)" })
             appendLine()
+            // What is on, what is blocked and what each car is -- the facts a report is usually sent to explain.
+            appendLine("===== State =====")
+            appendLine(formatReportState(collectReportState(context)))
+            appendLine()
             appendLine("===== Activity log =====")
             appendLine(ActivityLogFile.readAll().ifBlank { "(empty: logging was off, or nothing has happened yet)" })
             if (DiagSettings.advanced) {

@@ -17,6 +17,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - A freshly installed watch asks the phone for its data, retrying for a couple of minutes, instead of waiting on "Open Bloo on your phone" until the phone happens to change something.
 - The watch's notification buttons and AutoLock hand their car call to WorkManager instead of holding the broadcast open, so a slow command can no longer make the watch app "not responding". WorkManager is set up on demand on the watch, not at startup.
 - Reports now open with a network summary: every host the app called this session, counted by HTTP code or failure kind (a timeout, a DNS failure), so a report tells a car-server outage from an app bug at a glance -- host names and numbers only, no paths or values.
+- Reports also carry a State section: the app's permissions (notifications, Bluetooth, activity recognition, background running), whether the watch app is installed, AutoLock's state, and each car's brand, powertrain, head unit and seat capability -- no VIN, car name or place.
 - Hyundai and Genesis US cars fill in their own seat and steering-wheel capability: the account's per-seat seatConfigurations and steeringWheelHeatCapable now decide which seat controls appear, instead of the app guessing. The person's own choices still win.
 
 ### 16 December 2026
