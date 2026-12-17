@@ -133,6 +133,10 @@ Europe).
   psgSeatClimateState, rlSeatClimateState, rrSeatClimateState }` (0-8), and
   `drvSeatLoc` (`L`/`R`) -- the front pair swaps on right-hand-drive cars, the rear
   pair is named by side and never swaps (`EuApiOperations.startClimate`).
+  For GSPA itself there is no separate verified command path: the reference's
+  `GspaApiEU.py` keeps remote control gated off (`GSPA_REMOTE_CONTROL_VERIFIED =
+  False`, "ships per brand only after live verification"), so the CCS2 command is
+  what every client uses.
 - **Command push, legacy** -- `{ action: start, options: { heating1, wheelHeating,
   seatHeaterVentCMD } }` on the same endpoint (kia_uvo #1570).
 
