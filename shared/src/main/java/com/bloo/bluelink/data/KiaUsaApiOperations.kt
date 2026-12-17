@@ -49,8 +49,10 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
     val climate = vs.path("climate")
     val heat = climate.path("heatingAccessory")
     val doors = vs.path("doorStatus")
-    val seats = vs.path("seatHeaterVentState")
-    seatStateLogOnChange(seatStateLog(seats as? JsonObject, vs.path("climate", "heatingAccessory", "steeringWheel").int()))
+    // Kia reports the seats inside the climate block (climate.heatVentSeat, the same numbers the
+    // command sends); the flat seatHeaterVentState is Hyundai's shape, read where a car sends it.
+    val seats = seatStateSource(vs)
+    seatStateLogOnChange(seatStateLog(seats, heat.path("steeringWheel").int()))
     // The seat-config probe (DiagSettings.seatProbe) asked for seat configuration: log exactly the seat-named fields
     // that came back, so a report shows whether Kia sends any, and in what shape.
     if (DiagSettings.seatProbe) {
@@ -103,12 +105,7 @@ internal fun KiaUsaApi.parseStatus(info: JsonObject): VehicleStatus {
         steerWheelHeat = heat.path("steeringWheel").int(),
         sideBackWindowHeat = heat.path("rearWindow").int(),
         sideMirrorHeat = heat.path("sideMirror").int(),
-        seatHeaterVentState = if (seats == null) null else SeatHeaterVentState(
-            flSeatHeatState = seats.path("flSeatHeatState").int(),
-            frSeatHeatState = seats.path("frSeatHeatState").int(),
-            rlSeatHeatState = seats.path("rlSeatHeatState").int(),
-            rrSeatHeatState = seats.path("rrSeatHeatState").int(),
-        ),
+        seatHeaterVentState = seats?.let { parsedSeatState(it) },
         washerFluidStatus = vs.path("washerFluidStatus").flag(),
         breakOilStatus = vs.path("breakOilStatus").flag(),
         smartKeyBatteryWarning = vs.path("smartKeyBatteryWarning").flag(),
@@ -194,7 +191,55 @@ internal fun seatProbeLine(info: JsonObject, limit: Int = 30): String {
 /** What the car reports for its heated/vented seats and wheel, numbers only: whether a Gen 5W car reports them at all, and what a running command did. */
 internal fun seatStateLog(seats: JsonObject?, wheel: Int?): String =
     if (seats == null) "seat states: car reports none; wheel=$wheel"
-    else "seat states: " + seats.entries.joinToString(", ") { (k, v) -> "$k=${v.toString().take(12)}" } + "; wheel=$wheel"
+    else "seat states: " + seats.entries.joinToString(", ") { (k, v) ->
+        // Kia's seats are nested objects ({heatVentType, heatVentLevel, ...}); Hyundai's are one number.
+        val shown = (v as? JsonObject)?.entries?.joinToString(",") { (ik, iv) -> "$ik=${iv.toString().take(6)}" }
+            ?: v.toString().take(12)
+        "$k=$shown"
+    } + "; wheel=$wheel"
+
+/**
+ * The raw seat object a Kia USA reply carries: Kia's own `climate.heatVentSeat`, or Hyundai's flat
+ * `seatHeaterVentState` when a car still sends that. Null when the reply has neither.
+ */
+internal fun seatStateSource(vs: JsonElement?): JsonObject? {
+    val o = vs as? JsonObject ?: return null
+    return (o["seatHeaterVentState"] as? JsonObject)
+        ?: ((o["climate"] as? JsonObject)?.get("heatVentSeat") as? JsonObject)
+}
+
+/**
+ * The seats [seats] reports, as the app's levels. Kia's block is keyed by seat position and holds
+ * the same numbers the command sends (type 1 = heat, 2 = cool; level 4 = high .. 2 = low); Hyundai's
+ * flat block holds the heat state numbers directly.
+ */
+internal fun parsedSeatState(seats: JsonObject): SeatHeaterVentState {
+    if (seats.values.none { it is JsonObject }) {
+        return SeatHeaterVentState(
+            flSeatHeatState = seats.path("flSeatHeatState").int(),
+            frSeatHeatState = seats.path("frSeatHeatState").int(),
+            rlSeatHeatState = seats.path("rlSeatHeatState").int(),
+            rrSeatHeatState = seats.path("rrSeatHeatState").int(),
+        )
+    }
+    fun seat(name: String): Int? = (seats[name] as? JsonObject)?.let {
+        seatLevelFromApi(it.path("heatVentType").int(), it.path("heatVentLevel").int())
+    }
+    return SeatHeaterVentState(
+        flSeatHeatState = seat("driverSeat"),
+        frSeatHeatState = seat("passengerSeat"),
+        rlSeatHeatState = seat("rearLeftSeat"),
+        rrSeatHeatState = seat("rearRightSeat"),
+    )
+}
+
+/** The app's seat level (see [SeatLevel]) from Kia's heat/vent numbers; null when they name nothing known. */
+internal fun seatLevelFromApi(type: Int?, level: Int?): Int? = when (type) {
+    0 -> 0
+    1 -> when (level) { 4 -> 8; 3 -> 7; 2 -> 6; else -> null }
+    2 -> when (level) { 4 -> 5; 3 -> 4; 2 -> 3; else -> null }
+    else -> null
+}
 
 /** Kia's heat/vent seat encoding (type 1 = heat, 2 = cool, 0 = off), as Kia's own app sends it. */
 internal fun seatSettings(level: Int): JsonObject = when (level) {
