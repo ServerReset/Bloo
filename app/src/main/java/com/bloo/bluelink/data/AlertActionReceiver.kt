@@ -4,19 +4,18 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
+import com.bloo.bluelink.work.AlertActionWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Handles an action button tapped on a Bloo alert notification: runs the command via
- * [CarCommandRunner], dismisses the alert, and posts whether it worked (a car may refuse to lock).
+ * Handles an action button tapped on a Bloo alert notification: hands the command to
+ * [AlertActionWorker], which dismisses the alert, runs it via [CarCommandRunner] and posts
+ * whether it worked (a car may refuse to lock). Nothing runs here: a car call can outlive the
+ * broadcast's timeout, and a broadcast still running then is ANR'd.
  */
 class AlertActionReceiver : BroadcastReceiver() {
-    /**
-     * Runs the tapped command under [goAsync] (so the process isn't killed mid-request), replacing the
-     * alert with the outcome; `pending.finish()` always runs in `finally`.
-     */
     override fun onReceive(context: Context, intent: Intent) {
         // Sealed after a phone restart until the user signs in (see BootGate).
         if (BootGate.isLocked(context)) return
@@ -41,29 +40,7 @@ class AlertActionReceiver : BroadcastReceiver() {
         // Where the confirmation goes: notifId for alerts; the live charging bar passes its own, as it owns its id.
         val confirmId = intent.getIntExtra(EXTRA_CONFIRM_ID, notifId)
         val label = intent.getStringExtra(EXTRA_LABEL) ?: "Command"
-        val ctx = context.applicationContext
-
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                // Clear the original alert immediately so the tap feels responsive.
-                if (notifId != -1) runCatching { NotificationManagerCompat.from(ctx).cancel(notifId) }
-                val result = runCatching { CarCommandRunner.execute(ctx, CarCommand(vin, action)) }
-                    .getOrNull()
-                val ok = result?.ok == true
-                val title = if (ok) "$label sent" else "$label failed"
-                val text = if (ok) {
-                    "Bloo sent the command to your car."
-                } else {
-                    result?.message ?: "Couldn't reach the car. Try again from the app."
-                }
-                // Replaces the alert in place; `confirmId` keeps it off the live bar's id, which LiveCharge reposts each poll.
-                // A refused tap sent nothing and the command already in flight is the one that reports, so it says nothing here.
-                if (confirmId != -1 && result?.refused != true) Notifications.post(ctx, confirmId, title, text)
-            } finally {
-                pending.finish()
-            }
-        }
+        AlertActionWorker.enqueue(context.applicationContext, vin, action, notifId, confirmId, label)
     }
 
     companion object {
