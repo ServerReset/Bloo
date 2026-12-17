@@ -150,7 +150,12 @@ enum class Brand(
     /** True for the Europe (CCAPI/CCS2) brands, served by [EuApi]/[EuRepository]. */
     val isEurope: Boolean get() = this == HYUNDAI_EU || this == KIA_EU || this == GENESIS_EU
 
-    /** Whether status reports climate RUNNING (`airCtrlOn`). False for Europe: no CCS2 object maps to it. */
+    /**
+     * Whether an optimistic climate guess may be written for this brand (see [com.bloo.bluelink.data.CarCommandRunner.optimistic]).
+     * False for Europe even though its GSPA status can report the state (the HVAC blower level): that read is best effort, and
+     * [com.bloo.bluelink.data.SnapshotStore] keeps the last value when a field is null -- so on a car that doesn't report it,
+     * an unconfirmable guess would survive forever (a climate button lit permanently).
+     */
     val reportsClimateState: Boolean get() = !isEurope
 
     /** Whether this brand's backend can return trip history at all. */

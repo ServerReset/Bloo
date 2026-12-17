@@ -99,6 +99,44 @@ class EuApiTest {
         }
     }
 
+    // ---- the GSPA cabin tree: climate, seats and wheel ----
+
+    @Test
+    fun `the climate running state comes from the blower level`() {
+        fun cabin(blower: Int?) = buildJsonObject {
+            putJsonObject("Cabin") {
+                putJsonObject("HVAC") {
+                    putJsonObject("Row1") {
+                        putJsonObject("Driver") {
+                            putJsonObject("Blower") { if (blower != null) put("SpeedLevel", blower) }
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(true, api.parseStatus(cabin(3)).airCtrlOn)
+        assertEquals(false, api.parseStatus(cabin(0)).airCtrlOn)
+        assertNull(api.parseStatus(cabin(null)).airCtrlOn, "a car that doesn't send it is unknown, not off")
+    }
+
+    @Test
+    fun `parseStatus carries the cabin tree's seats and wheel`() {
+        val vh = buildJsonObject {
+            putJsonObject("Cabin") {
+                putJsonObject("Seat") {
+                    putJsonObject("Row1") {
+                        putJsonObject("Driver") { putJsonObject("Climate") { put("State", 8) } }
+                        putJsonObject("Passenger") { putJsonObject("Climate") { put("State", 3) } }
+                    }
+                }
+                putJsonObject("SteeringWheel") { putJsonObject("Heat") { put("State", 1) } }
+            }
+        }
+        val status = api.parseStatus(vh)
+        assertEquals(SeatHeaterVentState(flSeatHeatState = 8, frSeatHeatState = 3), status.seatHeaterVentState)
+        assertEquals(1, status.steerWheelHeat)
+    }
+
     // ---- normalizeBattery12V ----
 
     @Test

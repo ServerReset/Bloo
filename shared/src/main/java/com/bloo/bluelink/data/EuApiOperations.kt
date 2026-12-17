@@ -121,6 +121,9 @@ internal fun EuApi.parseStatus(vh: JsonObject): VehicleStatus {
         // simply never read, so an EU car's comfort state could not show.
         seatHeaterVentState = gspaSeatState(cabin),
         steerWheelHeat = cabin.path("SteeringWheel", "Heat", "State").intLoose(),
+        // Climate running: the blower speed is non-zero while it runs (the reference's
+        // air_control_is_on for CCS2). Absent on a car that doesn't send it: unknown, not off.
+        airCtrlOn = cabin.path("HVAC", "Row1", "Driver", "Blower", "SpeedLevel").intLoose()?.let { it > 0 },
     )
 }
 
