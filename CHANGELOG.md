@@ -21,6 +21,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - Reports now open with a network summary: every host the app called this session, counted by HTTP code or failure kind (a timeout, a DNS failure), so a report tells a car-server outage from an app bug at a glance -- host names and numbers only, no paths or values.
 - Reports also carry a State section: the app's permissions (notifications, Bluetooth, activity recognition, background running), whether the watch app is installed, AutoLock's state, and each car's brand, powertrain, head unit and seat capability -- no VIN, car name or place.
 - Hyundai and Genesis US cars fill in their own seat and steering-wheel capability: the account's per-seat seatConfigurations and steeringWheelHeatCapable now decide which seat controls appear, instead of the app guessing. The person's own choices still win.
+- The watch's seat and wheel switches follow the same per-car seat setup as the phone (they were recomputed from saved settings alone, so a car whose seats come from its account showed fewer switches on the watch than on the phone).
 
 ### 16 December 2026
 

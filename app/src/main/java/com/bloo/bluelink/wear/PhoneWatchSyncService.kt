@@ -14,6 +14,8 @@ import com.bloo.bluelink.data.learnComfort
 import com.bloo.bluelink.data.encodeClimateModel
 import com.bloo.bluelink.data.learnClimate
 import com.bloo.bluelink.data.SnapshotStore
+import com.bloo.bluelink.data.SeatConfig
+import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.WatchCommandRequest
 import com.bloo.bluelink.data.WatchCommandResult
 import com.bloo.bluelink.data.WatchAccent
@@ -277,7 +279,7 @@ class PhoneWatchSyncService : WearableListenerService() {
                     type = WatchType(appearance.fontChoice, appearance.classicHeadings),
                     climateFeedback = snapshot.vehicles.associate { it.vin to ClimateChoices.feedback(app, it.vin) }
                         .filterValues { it.isNotEmpty() },
-                    comfortCaps = snapshot.vehicles.associate { it.vin to comfortCapsOf(settings.seatConfig(it.vin, prefs)).encode() },
+                    comfortCaps = watchComfortCaps(snapshot.vehicles) { settings.seatConfig(it, prefs) },
                     comfortModels = snapshot.vehicles.mapNotNull { v ->
                         settings.comfortModel(v.vin, prefs)?.let { v.vin to it.encode() }
                     }.toMap(),
@@ -318,3 +320,11 @@ private fun watchAccentOf(context: Context, appearance: SettingsStore.Appearance
         secondary = scheme.secondary.toArgb(), tertiary = scheme.tertiary.toArgb(),
     )
 }.getOrNull()
+
+/**
+ * The seat/wheel caps the watch gets, per car: the snapshot's own, which are already capability-aware
+ * (a snapshot resolves the person's choice over the car's account, see SnapshotOf), so the watch agrees
+ * with the phone. An older cached snapshot without them falls back to the saved seat settings.
+ */
+internal fun watchComfortCaps(vehicles: List<VehicleSnapshot>, saved: (String) -> SeatConfig): Map<String, String> =
+    vehicles.associate { v -> v.vin to (v.comfortCaps ?: comfortCapsOf(saved(v.vin)).encode()) }
