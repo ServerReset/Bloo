@@ -75,12 +75,7 @@ internal fun CanadaApi.parseStatus(vs: JsonObject, modelYear: Int?): VehicleStat
         steerWheelHeat = vs["steerWheelHeat"].int(),
         sideBackWindowHeat = vs["sideBackWindowHeat"].int(),
         sideMirrorHeat = vs["sideMirrorHeat"].int(),
-        seatHeaterVentState = (vs["seatHeaterVentState"] as? JsonObject)?.let {
-            SeatHeaterVentState(
-                it["flSeatHeatState"].int(), it["frSeatHeatState"].int(),
-                it["rlSeatHeatState"].int(), it["rrSeatHeatState"].int(),
-            )
-        },
+        seatHeaterVentState = seatStateFrom(vs),
         lowFuelLight = vs["lowFuelLight"].flag(),
         washerFluidStatus = vs["washerFluidStatus"].flag(),
         breakOilStatus = vs["breakOilStatus"].flag(),
@@ -142,6 +137,27 @@ suspend fun CanadaApi.startClimate(
         send("remoteControl")
     }
     Unit
+}
+
+/**
+ * The seats a Canada status reports, as the app's 0-8 codes: the flat seatHeaterVentState, or --
+ * on newer cars -- seatHeaterVentInfo keyed driver/assist (the reference reads both, one as the
+ * fallback for the other). Null when the car reports neither.
+ */
+internal fun seatStateFrom(vs: JsonObject): SeatHeaterVentState? {
+    (vs["seatHeaterVentState"] as? JsonObject)?.let {
+        return SeatHeaterVentState(
+            it["flSeatHeatState"].int(), it["frSeatHeatState"].int(),
+            it["rlSeatHeatState"].int(), it["rrSeatHeatState"].int(),
+        )
+    }
+    (vs["seatHeaterVentInfo"] as? JsonObject)?.let {
+        return SeatHeaterVentState(
+            it["drvSeatHeatState"].int(), it["astSeatHeatState"].int(),
+            it["rlSeatHeatState"].int(), it["rrSeatHeatState"].int(),
+        )
+    }
+    return null
 }
 
 /** Canada EVs whose climate request is "remoteControl" (model without spaces, upper case). */
