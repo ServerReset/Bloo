@@ -18,9 +18,11 @@ internal fun authorizeBlocked(finalUrl: String, body: String): Boolean =
     body.contains("abusing", ignoreCase = true) || finalUrl.contains("/error?status=400")
 
 /** Hyundai EU's OneApp/CCI sign-in, the flow that replaces the legacy IDPConnect one. */
+// The reference library's mobile UA: the login server answers a 2012-era UA differently, and only
+// the current one is proven against every Europe brand's authorize endpoint.
 private const val MOZILLA_UA =
-    "Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 " +
-        "(KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
+    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) " +
+        "Chrome/120.0.0.0 Mobile Safari/537.36"
 
 /** The `country` the Europe authorize URL carries, for every account in the region (as hyundai_kia_connect_api sends). */
 private const val EU_LOGIN_COUNTRY = "de"
