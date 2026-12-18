@@ -39,7 +39,7 @@ data class PowerPolicy(
     val batterySaver: Boolean,
     /** Battery Saver on OR the phone throttling: the app runs lean. Every field below follows this. */
     val lean: Boolean,
-    /** Frames are missing their deadline (see [DeviceState.struggling]): blur and ambient motion step aside, nothing else does. */
+    /** Frames are missing their deadline (see [DeviceState.struggling]): ambient motion steps aside, nothing else does. */
     val struggling: Boolean = false,
     /** Mid-range hardware (see [DeviceState.lowTier]): glass drawn flat and ambient motion off, nothing else changes. */
     val lowTier: Boolean = false,

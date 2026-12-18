@@ -14,7 +14,7 @@ import com.bloo.bluelink.data.DeviceStatus
 /**
  * Keeps frames on time on whatever phone this is, in two steps, and never settles below 90 Hz:
  *  1. a 120 Hz screen steps down to a steady 90 Hz while the app's frames cannot keep up with 120, and back up once they can;
- *  2. if frames still miss 90 Hz, the costliest drawing (backdrop blur, ambient motion) steps aside until they recover
+ *  2. if frames still miss 90 Hz, the costliest drawing (ambient motion) steps aside until they recover
  *     ([DeviceStatus.setStruggling]), and for the rest of the run if it has to step aside twice.
  *
  * A steady 90 Hz beats an uneven 120, so the app asks for the rate it can hold rather than the one the panel offers. Light content
