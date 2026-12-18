@@ -183,6 +183,7 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
                     }
                 }
                 val intent = Intent(this, CrashActivity::class.java).apply {
+                    action = Intent.ACTION_MAIN
                     putExtra(CrashActivity.EXTRA_STACK_TRACE, report)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 /** After a restart, asks the person to sign in; after an app update, restarts the AutoLock watcher and relaunches [MainActivity]. */
 class AutoLockBootReceiver : BroadcastReceiver() {
+    @Suppress("UnsafeProtectedBroadcastReceiver") // Only BOOT_COMPLETED and MY_PACKAGE_REPLACED do anything.
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             val ctx = context.applicationContext
@@ -32,6 +33,7 @@ class AutoLockBootReceiver : BroadcastReceiver() {
         if (!com.bloo.bluelink.data.BootGate.isLocked(context.applicationContext)) startWatchIfEnabled(context.applicationContext)
         runCatching {
             val relaunch = Intent(context, MainActivity::class.java).apply {
+                action = Intent.ACTION_MAIN
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
             context.startActivity(relaunch)

@@ -63,11 +63,8 @@ internal fun AppViewModel.tryRunPendingShortcut() {
 private fun AppViewModel.openOemApp(v: Vehicle) {
     val ctx = getApplication<Application>()
     val links = v.brand.links
-    val launch = ctx.packageManager.getLaunchIntentForPackage(links.appPackage)
-        ?: android.content.Intent(
-            android.content.Intent.ACTION_VIEW,
-            links.playStoreUrl.toUri(),
-        )
+    val fallback = android.content.Intent(android.content.Intent.ACTION_VIEW).apply { data = links.playStoreUrl.toUri() }
+    val launch = ctx.packageManager.getLaunchIntentForPackage(links.appPackage) ?: fallback
     runCatching {
         ctx.startActivity(launch.apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) })
     }

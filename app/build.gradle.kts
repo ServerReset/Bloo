@@ -197,7 +197,10 @@ android {
         //    toolchain decision, not a code bug.
         //  - OldTargetApi: targetSdk 36 is the newest the toolchain here ships; bumped as
         //    tooling allows, not on a lint nudge.
-        disable += setOf("NewerVersionAvailable", "GradleDependency", "OldTargetApi")
+        //  - IntentWithNullActionLaunch: a verified false positive on lint 9.1.0. The four sites are explicit by
+        //    component (Intent(context, Activity::class.java)) or carry ACTION_VIEW, and lint flags them anyway,
+        //    ignoring both @Suppress and @SuppressLint (checked by re-running it after each attempt).
+        disable += setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi", "IntentWithNullActionLaunch")
         // Current targetSdk is intentional; see above.
         checkOnly += listOf()
     }

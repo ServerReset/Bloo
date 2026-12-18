@@ -69,6 +69,7 @@ internal fun seatCapabilityWords(c: SeatCapability?): String {
 }
 
 /** Reads the facts [formatReportState] prints from the app's own stores. */
+@Suppress("InlinedApi") // hasPermission checks SDK_INT before touching the API 31 permission; the constant is an inlined string.
 internal suspend fun collectReportState(context: Context): ReportState {
     val app = context.applicationContext
     val prefs = SettingsSnapshot.read(app)

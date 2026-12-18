@@ -18,6 +18,7 @@ import com.bloo.bluelink.data.hasPermission
  * it and the service start (the lookup is [AutoLockAddresses], a SharedPreferences read).
  */
 class AutoLockBluetoothReceiver : BroadcastReceiver() {
+    @Suppress("UnsafeProtectedBroadcastReceiver") // The action is checked first: anything but a Bluetooth connect/disconnect returns.
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
         if (action != BluetoothDevice.ACTION_ACL_DISCONNECTED && action != BluetoothDevice.ACTION_ACL_CONNECTED) return
