@@ -137,15 +137,3 @@ fun DsResultCardColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
     }
 }
 
-/** The inside of a result card: a glyph and [title] on top, then [content], all on the app's card padding and row gap. */
-@Composable
-fun DsDsResultCardColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ButtonIcon(icon)
-            Spacer(Modifier.width(GapRow))
-            TitleSmallText(title)
-        }
-        content()
-    }
-}
