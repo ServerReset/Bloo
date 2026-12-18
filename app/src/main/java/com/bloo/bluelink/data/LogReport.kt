@@ -24,6 +24,7 @@ internal object LogReport {
             // Host names and numbers only: tells a server outage from an app bug at a glance.
             appendLine("===== Network =====")
             appendLine(ApiHealth.lines().joinToString("\n").ifBlank { "(no calls this session)" })
+            ApiHealth.timingLines().takeIf { it.isNotEmpty() }?.let { appendLine(it.joinToString("\n")) }
             appendLine()
             // What is on, what is blocked and what each car is -- the facts a report is usually sent to explain.
             appendLine("===== State =====")

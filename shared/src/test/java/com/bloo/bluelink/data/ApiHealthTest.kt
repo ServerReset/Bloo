@@ -29,6 +29,24 @@ class ApiHealthTest {
     @Test fun `nothing recorded is nothing to say`() {
         ApiHealth.clear()
         assertEquals(emptyList(), ApiHealth.lines())
+        assertEquals(emptyList(), ApiHealth.timingLines())
+    }
+
+    @Test fun `timings aggregate per host - calls, average and worst`() {
+        ApiHealth.clear()
+        ApiHealth.record("api.owners.kia.com", "200", ms = 300)
+        ApiHealth.record("api.owners.kia.com", "200", ms = 500)
+        ApiHealth.record("api.owners.kia.com", "500", ms = 1000)
+        ApiHealth.record("api.telematics.hyundaiusa.com", "200", ms = 40)
+        assertEquals(
+            listOf(
+                "api.owners.kia.com: 3 call(s), avg 600ms, max 1000ms",
+                "api.telematics.hyundaiusa.com: 1 call(s), avg 40ms, max 40ms",
+            ),
+            ApiHealth.timingLines(),
+        )
+        // The outcome counts are separate from the timings and unchanged by them.
+        assertEquals(3, ApiHealth.lines().size)
     }
 
     @Test fun `the counter is installed on the one client, ahead of the log interceptor`() {
