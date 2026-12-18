@@ -11,6 +11,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - The car page's pull-back page-turn follows the same rule: a missed frame no longer turns it off. It still steps aside for Battery Saver, mid-range hardware, reduce motion and the two-column grid.
 - Charge-time summaries no longer print "1 minutes" (or "1 hour 1 minutes"): a count of one reads "1 minute".
 - A 360-camera name outside the four-entry calibration map no longer crashes the surround build: its points are dropped and the rest of the view still builds.
+- The pebble fill-in after a swipe allocates no intermediate lists: the schedule is index pairs computed once, not a copied list chunked per frame.
 
 **Shared code**
 - The shortest-angle formula, inlined four times across the surround code, is now one documented helper (`shortestTurn`), pinned against the old inline formula over a full circle.
