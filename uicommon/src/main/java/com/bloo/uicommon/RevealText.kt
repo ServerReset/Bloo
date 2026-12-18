@@ -60,9 +60,6 @@ import kotlinx.coroutines.launch
 private fun textRevealAllowed(): Boolean =
     !LocalReduceMotion.current && !LocalPowerLean.current
 
-/** How long a changed value takes to fade in. Short: a change is not an entrance. */
-private const val TextChangeMs = 180
-
 /** How long a number-only change keeps its digits as rolling inline content: a little over the roll itself. */
 private const val RollMs = 260L
 
@@ -183,6 +180,8 @@ fun RevealText(
     // a reveal). When only a number changed, just the changed digits roll, drawn as inline content the
     // number's exact size so wrapping doesn't move; [rollFrom] is the previous text while that plays.
     val changeFade = remember { Animatable(1f) }
+    // The theme's expressive effects motion, for the plain fade of a changed text.
+    val changeEffects = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     var seenOnce by remember { mutableStateOf(false) }
     // The previous text, held outside the snapshot so a number-only change can roll on the very frame
     // the text changes. (Written after composition, so `remember(text)` still reads the previous text.)
@@ -210,7 +209,7 @@ fun RevealText(
             rollDone = true
         } else {
             changeFade.snapTo(0f)
-            changeFade.animateTo(1f, tween(TextChangeMs))
+            changeFade.animateTo(1f, changeEffects)
         }
     }
     // Only a text whose number is rolling keeps a measurer (each holds its own layout cache).
