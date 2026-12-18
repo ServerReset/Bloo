@@ -326,8 +326,10 @@ object SurroundBuilder {
     }
 
     internal fun inSector(cam: String, x: Double, y: Double, margin: Double): Boolean {
+        // An unlisted camera name owns no sector: its points are dropped, never a crash mid-build.
+        val sector = SvmCalibration.SECTOR[cam] ?: return false
         val az = Math.toDegrees(atan2(x, y))
-        val d = shortestTurn(az, SvmCalibration.SECTOR.getValue(cam))
+        val d = shortestTurn(az, sector)
         return abs(d) < 45 + margin
     }
 

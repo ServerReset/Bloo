@@ -19,6 +19,11 @@ class InSectorTest {
         return SurroundBuilder.inSector(cam, x, y, margin)
     }
 
+    @Test fun `an unlisted camera owns no sector instead of crashing`() {
+        assertFalse(inside("sideways", 0.0))
+        assertFalse(inside("", 90.0))
+    }
+
     @Test fun `each camera owns its own quarter`() {
         assertTrue(inside("front", 0.0))
         assertTrue(inside("right", 90.0))

@@ -67,7 +67,8 @@ object PaintedSurface {
                 if (c.siblingAzimuths.any { abs(shortestTurn(az, it)) < mine }) continue
                 val px = c.camera.x + ray[0] * t; val py = c.camera.y + ray[1] * t; val pz = c.camera.z + ray[2] * t
                 // ...and to the camera whose side of the car it's on.
-                if (abs(shortestTurn(Math.toDegrees(atan2(px, py)), SvmCalibration.SECTOR.getValue(c.camera.name))) > 50) continue
+                val sectorAz = SvmCalibration.SECTOR[c.camera.name] ?: continue
+                if (abs(shortestTurn(Math.toDegrees(atan2(px, py)), sectorAz)) > 50) continue
                 if (abs(px) < W / 2 + 0.05 && abs(py) < L / 2 + 0.05 && pz < 1.7) continue
                 // Further out the depth is too rough for a surface; the bowl (backdrop) shows it.
                 if (hypot(px, py) > REACH) continue
