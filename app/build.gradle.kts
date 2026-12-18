@@ -434,3 +434,6 @@ dependencies {
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
     implementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
 }
+// conscrypt 16 KB advisory accepted: libadb loads Conscrypt when present (TLS 1.3 below Android 10), and its
+// libconscrypt_jni.so has an unaligned GNU_RELRO (2.5.3 and 2.10.0 alike; LOAD is aligned, so it loads).
+// The warning is for the sideload APK only: the Play build does not include that dependency.
