@@ -12,6 +12,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
+/** Whether the authorize landing means the firewall stopped the sign-in before it began: the WAF's
+ * "abusing" page, or the server's /error?status=400 landing (the two signals the reference library reads). */
+internal fun authorizeBlocked(finalUrl: String, body: String): Boolean =
+    body.contains("abusing", ignoreCase = true) || finalUrl.contains("/error?status=400")
+
 /** Hyundai EU's OneApp/CCI sign-in, the flow that replaces the legacy IDPConnect one. */
 private const val MOZILLA_UA =
     "Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 " +
@@ -52,7 +57,8 @@ internal suspend fun EuApi.loginCci(username: String, password: String, deviceId
         "&lang=en&state=ccsp&country=$EU_LOGIN_COUNTRY"
     follow.newCall(idp(authorizeUrl).get().build()).execute().use { resp ->
         val body = runCatching { resp.body.string() }.getOrDefault("")
-        if (body.contains("abusing", ignoreCase = true)) {
+        if (authorizeBlocked(resp.request.url.toString(), body)) {
+            AppLog.log("Europe authorize blocked, landed on ${resp.request.url.encodedPath}")
             throw BlueLinkException(
                 "Europe sign-in was blocked by the ${Brand.shortLabel(brand)} server's firewall. This is a server-side block, " +
                     "not your credentials - try again later.",

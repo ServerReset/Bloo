@@ -26,6 +26,13 @@ class EuSigninRejectionTest {
     }
 
     @Test
+    fun `a firewall landing at authorize is blocked, not wrong credentials`() {
+        assertTrue(authorizeBlocked("https://idpconnect-eu.kia.com/error?status=400", ""))
+        assertTrue(authorizeBlocked("https://idpconnect-eu.kia.com/auth/api/v2/user/oauth2/authorize", "You are abusing this service"))
+        assertFalse(authorizeBlocked("https://idpconnect-eu.kia.com/auth/api/v2/user/oauth2/authorize?client_id=x", "login form"))
+    }
+
+    @Test
     fun `back to the login page hints at long passwords only when the password is long`() {
         val back = "https://idpconnect-eu.kia.com/auth/api/v2/user/oauth2/authorize?client_id=x"
         assertTrue("20 characters" in kia.signinRejection(back, 24))
