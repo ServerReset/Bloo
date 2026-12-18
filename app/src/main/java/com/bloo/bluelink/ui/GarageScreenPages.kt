@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.roundToInt
+import com.bloo.bluelink.data.PowerPolicy
 import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -209,8 +210,7 @@ internal fun CollapsedGaragePager(
                 // The pull-back (see pageTurn) on a single column only (in the grid every column shares the offset, so it would shrink and
                 // dim the whole screen), and not in a restricted mode: Battery Saver, a hot phone, the mid-range tier, reduce motion.
                 val policy = com.bloo.uicommon.LocalPowerPolicy.current
-                val pullBack = PerfOverrides.pageTurnFx && perPage <= 1 && !com.bloo.uicommon.LocalReduceMotion.current &&
-                    !policy.lean && !policy.lowTier && !policy.struggling
+                val pullBack = pageTurnPullBack(perPage, com.bloo.uicommon.LocalReduceMotion.current, policy)
                 Box(
                     Modifier.fillMaxSize()
                         // A car pulls back and dims as it leaves the centre; read in draw, so a drag never recomposes the page.
@@ -269,3 +269,15 @@ internal fun CollapsedGaragePager(
 
 /** How long after the first car is drawn its neighbours start being built (see the garage pager). */
 private const val NeighbourDelayMs = 600L
+
+/**
+ * Whether a car page pulls back as it leaves the centre: one column, no reduce motion, and real power.
+ * A missed frame never drops it: the glass and the effects stay while swiping (the refresh rate steps
+ * down instead, see DeviceState.struggling).
+ */
+internal fun pageTurnPullBack(
+    perPage: Int,
+    reduceMotion: Boolean,
+    policy: PowerPolicy,
+    fx: Boolean = PerfOverrides.pageTurnFx,
+): Boolean = fx && perPage <= 1 && !reduceMotion && !policy.lean && !policy.lowTier
