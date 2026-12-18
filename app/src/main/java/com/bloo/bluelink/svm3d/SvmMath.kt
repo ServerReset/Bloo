@@ -13,16 +13,18 @@ internal fun percentile(v: DoubleArray, p: Double): Double {
     // this runs inside per-bin / per-fit loops over thousands of samples.
     select(s, i)
     if (i + 1 < s.size) {
-        select(s, i + 1)
+        // Everything from i on is >= s[i] now, so the neighbour statistic lives in s[i + 1..] alone:
+        // selecting it there skips repartitioning the settled prefix.
+        select(s, i + 1, i + 1)
         return s[i] * (1 - f) + s[i + 1] * f
     }
     return s[i]
 }
 
-/** Puts the [k]-th smallest value at [a][k] (all before it <= it, all after >= it). */
-private fun select(a: DoubleArray, k: Int) {
-    var lo = 0
-    var hi = a.size - 1
+/** Puts the [k]-th smallest value at [a][k] (all in [lo0]..k <= it, all after >= it). */
+private fun select(a: DoubleArray, k: Int, lo0: Int = 0, hi0: Int = a.size - 1) {
+    var lo = lo0
+    var hi = hi0
     while (lo < hi) {
         val pivot = a[(lo + hi) ushr 1]
         var i = lo
