@@ -94,7 +94,7 @@ fun Modifier.glassEdgeFocus(): Modifier {
     val fadePx = with(density) { com.bloo.uicommon.BlooGlass.EdgeFadeRows.toPx() }
     val maxBlurPx = with(density) { com.bloo.uicommon.BlooGlass.EdgeBlurRows.toPx() }
     val screenH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
-    // The device's capability here; the pause while the garage moves is read in the layer, so a swipe does not recompose every row.
+    // The device's capability here; the per-frame edge math is read in the layer block below, so a swipe or scroll never recomposes every row.
     val blurOk = blurCapable() && !com.bloo.uicommon.PerfOverrides.noEdgeBlur
 
     /**
