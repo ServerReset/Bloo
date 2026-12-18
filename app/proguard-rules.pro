@@ -101,3 +101,11 @@
 -dontwarn com.google.mlkit.genai.**
 -dontwarn com.google.android.gms.internal.mlkit_genai**
 -dontrepackage
+
+# --- Debug fixture receivers (benchmark build only) ------------------------------
+# The benchmark build compiles src/debug in so adb can seed the sample garage without an
+# account, but nothing references the receivers in code and R8 strips them anyway: the
+# broadcast then dies with ClassNotFoundException on the bench install. Keep them (absent
+# from release, where these rules match nothing).
+-keep class com.bloo.bluelink.DebugFixturesReceiver { <init>(...); *; }
+-keep class com.bloo.bluelink.autolock.AutoLockDebugReceiver { <init>(...); *; }

@@ -175,9 +175,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     sourceSets {
-        // The fixture receivers are debug-only sources, but the benchmark build needs them: it
-        // is not debuggable, so adb has no run-as and no real account is signed in there.
-        getByName("benchmark").java.directories.add("src/debug/java")
+        // The fixture receivers join the benchmark build through androidComponents.onVariants
+        // below: registering the directory here compiled nothing on AGP 9 (verified: no receiver
+        // class in the benchmark output, so the seeding broadcast died ClassNotFound).
     }
     buildFeatures {
         compose = true
@@ -208,6 +208,12 @@ android {
 
 androidComponents {
     onVariants { variant ->
+        // The fixture receivers are debug-only sources, but the benchmark build needs them: it
+        // is not debuggable, so adb has no run-as and no real account is signed in there.
+        if (variant.buildType == "benchmark") {
+            variant.sources.java?.addStaticSourceDirectory("src/debug/java")
+            variant.sources.kotlin?.addStaticSourceDirectory("src/debug/java")
+        }
         val copyPrivacy = tasks.register<CopyPrivacyPolicy>("copy${variant.name.replaceFirstChar { it.uppercase() }}PrivacyPolicy") {
             source.set(rootProject.file("docs/privacy-plain.html"))
         }

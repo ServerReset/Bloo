@@ -12,6 +12,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - Charge-time summaries no longer print "1 minutes" (or "1 hour 1 minutes"): a count of one reads "1 minute".
 - A 360-camera name outside the four-entry calibration map no longer crashes the surround build: its points are dropped and the rest of the view still builds.
 - The pebble fill-in after a swipe allocates no intermediate lists: the schedule is index pairs computed once, not a copied list chunked per frame.
+- The benchmark build can be seeded again: its fixture receivers now actually compile into the variant (the old source-set registration was ineffective on AGP 9) and are kept by R8, instead of the seeding broadcast dying with ClassNotFoundException.
 
 **Shared code**
 - The shortest-angle formula, inlined four times across the surround code, is now one documented helper (`shortestTurn`), pinned against the old inline formula over a full circle.
