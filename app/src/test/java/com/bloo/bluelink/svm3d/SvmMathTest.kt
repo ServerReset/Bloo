@@ -57,4 +57,19 @@ class SvmMathTest {
             for (i in 0 until m) assertEquals(expected[i], actual[i], 1e-9, "coefficient $i")
         }
     }
+
+    @Test
+    fun shortestTurnTakesTheShortWayAcrossNorth() {
+        assertEquals(15.0, shortestTurn(5.0, 350.0), 1e-9)
+        assertEquals(-15.0, shortestTurn(350.0, 5.0), 1e-9)
+        assertEquals(0.0, shortestTurn(42.0, 42.0), 1e-9)
+        assertEquals(-180.0, shortestTurn(0.0, 180.0), 1e-9)
+        // The inlined formula the four call sites used, as the oracle, over a full circle.
+        var a = -720.0
+        while (a < 720.0) {
+            val b = a * 0.37 + 91.0
+            assertEquals(((a - b + 540.0) % 360.0) - 180.0, shortestTurn(a, b), 1e-9)
+            a += 7.5
+        }
+    }
 }

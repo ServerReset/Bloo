@@ -63,11 +63,11 @@ object PaintedSurface {
                 c.ray(i, j, ray)
                 // Each direction belongs to the crop that looks most straight at it.
                 val az = Math.toDegrees(atan2(ray[0], ray[1]))
-                val mine = angle(az, c.view.centerAzimuthDeg)
-                if (c.siblingAzimuths.any { angle(az, it) < mine }) continue
+                val mine = abs(shortestTurn(az, c.view.centerAzimuthDeg))
+                if (c.siblingAzimuths.any { abs(shortestTurn(az, it)) < mine }) continue
                 val px = c.camera.x + ray[0] * t; val py = c.camera.y + ray[1] * t; val pz = c.camera.z + ray[2] * t
                 // ...and to the camera whose side of the car it's on.
-                if (angle(Math.toDegrees(atan2(px, py)), SvmCalibration.SECTOR.getValue(c.camera.name)) > 50) continue
+                if (abs(shortestTurn(Math.toDegrees(atan2(px, py)), SvmCalibration.SECTOR.getValue(c.camera.name))) > 50) continue
                 if (abs(px) < W / 2 + 0.05 && abs(py) < L / 2 + 0.05 && pz < 1.7) continue
                 // Further out the depth is too rough for a surface; the bowl (backdrop) shows it.
                 if (hypot(px, py) > REACH) continue
@@ -169,8 +169,6 @@ object PaintedSurface {
         }
         return PaintedMesh(pos.toArray(), cols.toArray(), idx.toArray())
     }
-
-    private fun angle(a: Double, b: Double) = abs(((a - b + 540) % 360) - 180)
 
     fun srgbToLinear(c: Float): Float = if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).toDouble().pow(2.4).toFloat()
 

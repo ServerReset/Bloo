@@ -41,6 +41,9 @@ private fun select(a: DoubleArray, k: Int) {
 
 internal fun median(v: DoubleArray) = percentile(v, 50.0)
 
+/** The shortest signed turn from [b] to [a] in degrees, in [-180, 180). */
+internal fun shortestTurn(a: Double, b: Double): Double = ((a - b + 540) % 360) - 180
+
 /**
  * Runs [block] for every row in [rows] on the common pool. The block must touch only its own row
  * (or write disjoint indices), so the result is the sequential one.

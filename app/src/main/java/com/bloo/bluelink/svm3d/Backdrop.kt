@@ -141,7 +141,7 @@ class Backdrop(val width: Int, val height: Int, val rgb: IntArray) {
                         var best = 1e9; var depth = Float.NaN
                         for (c in mine[fi]) {
                             if (!c.view.pixelOf(ux, uy, uz, pix)) continue
-                            val off = kotlin.math.abs(((azc - c.view.centerAzimuthDeg + 540) % 360) - 180)
+                            val off = kotlin.math.abs(shortestTurn(azc, c.view.centerAzimuthDeg))
                             if (off >= best) continue
                             val i = pix[0].toInt(); val j = pix[1].toInt()
                             if (i !in 0 until c.n || j !in 0 until c.n) continue

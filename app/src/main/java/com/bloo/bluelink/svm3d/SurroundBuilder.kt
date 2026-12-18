@@ -327,7 +327,7 @@ object SurroundBuilder {
 
     internal fun inSector(cam: String, x: Double, y: Double, margin: Double): Boolean {
         val az = Math.toDegrees(atan2(x, y))
-        val d = ((az - SvmCalibration.SECTOR.getValue(cam) + 540) % 360) - 180
+        val d = shortestTurn(az, SvmCalibration.SECTOR.getValue(cam))
         return abs(d) < 45 + margin
     }
 

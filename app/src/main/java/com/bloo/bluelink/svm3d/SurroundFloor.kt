@@ -59,7 +59,7 @@ object SurroundFloor {
                 var bestOff = 1e9; var visible = false; var decided = false
                 for (c in mine) {
                     if (!c.view.pixelOf(ux, uy, uz, pix)) continue
-                    val off = abs(((az - c.view.centerAzimuthDeg + 540) % 360) - 180)
+                    val off = abs(shortestTurn(az, c.view.centerAzimuthDeg))
                     if (off >= bestOff) continue
                     bestOff = off; decided = true
                     val k = pix[0].toInt() * c.n + pix[1].toInt()
