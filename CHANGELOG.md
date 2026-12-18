@@ -4,6 +4,18 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 
 ## Unreleased
 
+### 18 December 2026
+
+**Fixed**
+- The glass no longer disappears while swiping pages on a loaded phone. When frames missed their deadline the app dropped the backdrop blur -- exactly during a glass-heavy swipe -- and only ambient motion was meant to step aside. The blur now depends only on real power state (Battery Saver/lean or mid-range hardware); the frame governor pays for the glass by stepping the refresh rate down instead.
+- The car page's pull-back page-turn follows the same rule: a missed frame no longer turns it off. It still steps aside for Battery Saver, mid-range hardware, reduce motion and the two-column grid.
+- Charge-time summaries no longer print "1 minutes" (or "1 hour 1 minutes"): a count of one reads "1 minute".
+- A 360-camera name outside the four-entry calibration map no longer crashes the surround build: its points are dropped and the rest of the view still builds.
+
+**Shared code**
+- The shortest-angle formula, inlined four times across the surround code, is now one documented helper (`shortestTurn`), pinned against the old inline formula over a full circle.
+- Android Lint is at zero warnings in app code across all modules: the three boot/Bluetooth receivers, the intent launches and the API-31 permission read were each verified as safe and marked with the reason, rather than hidden under a blanket baseline.
+
 ### 17 December 2026
 
 **Fixed**
