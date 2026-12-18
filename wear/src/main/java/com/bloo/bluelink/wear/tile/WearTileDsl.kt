@@ -30,10 +30,6 @@ import com.bloo.bluelink.suspendRunCatching
         if (height > 0f) setHeight(dp(height))
     }.build()
 
-/** A single radius on every corner, in dp. */
-internal fun tileCorner(radius: Float): ModifiersBuilders.Corner =
-    ModifiersBuilders.Corner.Builder().setRadius(dp(radius)).build()
-
 /** Reads the phone's accent and the tile's snapshot, in that order. Both tiles start here. */
 internal suspend fun loadTileSnapshot(context: Context): SnapshotStore.SnapshotData? {
     // The phone's accent, read before anything is drawn (the tile has no Compose theme to carry it).
