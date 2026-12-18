@@ -63,7 +63,6 @@ object PerfOverrides {
     /** The status-bar strip draws its tint without the blur behind it. */
     var noStatusBlur by androidx.compose.runtime.mutableStateOf(false)
 
-    /** Glass skips drawing its blur (its tint stays) while the car pager is moving: a trial, off unless the Debug card turns it on. */
     /**
      * Light mode: the app's own call, from the power policy (Battery Saver, a hot phone, or a mid-range phone). The costliest extras
      * go off together: shadows, rim lines, text halos, the aurora's scroll lean, and the gradient on a card's fill.
@@ -102,8 +101,7 @@ fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
         androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
         label = "inertFrost",
     )
-    // Without a real blur (older API, battery saver) the fade carries the effect. The garage-moving pause
-    // is read in the layer so a swipe only drops the blur, without recomposing or changing brightness.
+    // Without a real blur (older API, battery saver) the fade carries the effect.
     val canBlur = blurCapable()
     // Driven from the layer block, so the transition re-composites rather than rebuilding the chain.
     return this.graphicsLayer {
