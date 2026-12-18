@@ -1,8 +1,6 @@
 package com.bloo.uicommon
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -25,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntSize
 
 /** The inside of every dialog: optional icon badge, title row, scrolling body, then the buttons. */
 @Composable
@@ -39,10 +38,11 @@ fun DsDialogCard(
     // The card grows to fit, up to the screen; past that the body scrolls and shows a scrollbar.
     val screenHDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val bodyScroll = rememberScrollState()
-    // Animating size so a body that changes grows or shrinks smoothly instead of snapping.
+    // Animating size so a body that changes grows or shrinks smoothly instead of snapping: on the
+    // theme's expressive spatial motion, so a dialog moves like the rest of the app.
     Column(
         Modifier
-            .animateContentSize(spring(dampingRatio = GentleDamping, stiffness = Spring.StiffnessMediumLow))
+            .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>())
             .heightIn(max = (screenHDp * 0.9f))
             .padding(GapBlock),
     ) {
