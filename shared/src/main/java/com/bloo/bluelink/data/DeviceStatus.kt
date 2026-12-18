@@ -23,7 +23,7 @@ data class DeviceState(
     val manualLean: Boolean = false,
     /**
      * The app's own frames cannot keep a 60 Hz deadline on this device (see the phone's AdaptiveFrameRate): only the costliest drawing
-     * (backdrop blur, ambient motion) is cut, until frames recover. Unlike [manualLean], nothing else changes.
+     * (ambient motion) is cut, until frames recover -- the glass stays, since the governor steps the refresh rate down instead. Unlike [manualLean], nothing else changes.
      */
     val struggling: Boolean = false,
     /**
@@ -45,7 +45,7 @@ data class PowerPolicy(
     val lowTier: Boolean = false,
 ) {
     /** Real backdrop blur on glass surfaces (solid tinted fills when lean, struggling or on mid-range hardware). */
-    val blurBackdrops: Boolean get() = !lean && !struggling && !lowTier
+    val blurBackdrops: Boolean get() = !lean && !lowTier
 
     /** Springs and bounces (short plain fades when lean). */
     val bouncySprings: Boolean get() = !lean

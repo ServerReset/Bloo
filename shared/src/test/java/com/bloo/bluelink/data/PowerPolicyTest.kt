@@ -31,11 +31,15 @@ class PowerPolicyTest {
         assertTrue(p.lean); assertFalse(p.batterySaver)
     }
 
-    /** Frames missing 60 Hz cut only the costliest drawing: springs, polling, location and the rest stay as they were. */
-    @Test fun struggling_setsOnlyBlurAndAmbientMotionAside() {
+    /**
+     * Frames missing 60 Hz cut only ambient motion: the glass stays (the governor steps the refresh rate down
+     * instead), and springs, polling, location and the rest stay as they were.
+     */
+    @Test fun struggling_setsOnlyAmbientMotionAside() {
         val p = PowerPolicy.of(DeviceState(struggling = true))
         assertFalse(p.lean); assertTrue(p.struggling)
-        assertFalse(p.blurBackdrops || p.ambientMotion)
+        assertTrue(p.blurBackdrops, "the glass is never dropped for a missed frame")
+        assertFalse(p.ambientMotion)
         assertTrue(p.bouncySprings && p.prefetchMapTiles && p.autoSummarize && p.highAccuracyLocation)
         assertEquals(1, p.pollIntervalMultiplier)
     }

@@ -73,12 +73,6 @@ fun GlassSurface(
     cheap: Boolean = LocalPowerLean.current,
     /** Bare glass (see [appGlassEffect]): the caller passes a transparent [tint] too. */
     clear: Boolean = false,
-    /**
-     * Whether the blur fades out while the garage pager moves and back in when it stops. True for the many surfaces that sit on a page and
-     * move with it. False for chrome that stays put above the pages (the Simple/Advanced tab): it has nothing to smear under it, and
-     * fading it made the glass flicker every time a swipe ended.
-     */
-    followsGarage: Boolean = true,
     content: @Composable () -> Unit = {},
 ) {
     // blurCapable, not canBlurBackdrops: the swipe pause is honoured in draw, so a swipe neither recomposes nor rebuilds the blur.

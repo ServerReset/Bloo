@@ -149,7 +149,6 @@ internal fun SettingsModeTab(
         shape = androidx.compose.foundation.shape.CircleShape,
         modifier = modifier.width(minOf(natural, maxWidth)).height(ChromeBarHeight),
         hazeState = hazeState,
-        followsGarage = false,
         // Near-opaque: it floats over reading text, which must not ghost through the glass.
         tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f),
     ) {
