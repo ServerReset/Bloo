@@ -102,13 +102,16 @@ fun AnimatedValue(
         return
     }
     if (reduceMotion || maxLines > 1 || value.length > RollTokenMaxChars || !hasDigits || value.contains('\n')) {
+        // The theme's expressive effects motion, read here (transitionSpec is not composable).
+        val effects = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        val slide = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<androidx.compose.ui.unit.IntOffset>()
         AnimatedContent(
             targetState = value,
             modifier = modifier,
             transitionSpec = {
                 if (reduceMotion) fadeIn(tween(1)) togetherWith fadeOut(tween(1))
-                else (fadeIn(tween(MotionValueIn)) + slideInVertically(tween(MotionValueIn)) { -it / 3 }) togetherWith
-                    (fadeOut(tween(MotionValueOut)) + slideOutVertically(tween(MotionValueOut)) { it / 3 })
+                else (fadeIn(effects) + slideInVertically(slide) { -it / 3 }) togetherWith
+                    (fadeOut(effects) + slideOutVertically(slide) { it / 3 })
             },
             label = "animVal",
         ) { v -> WiggleText(v, style = style, maxLines = maxLines, reduceMotion = reduceMotion) }
