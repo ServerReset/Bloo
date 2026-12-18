@@ -37,6 +37,7 @@ import com.bloo.uicommon.SeatConfigRow
 
 import com.bloo.uicommon.GapHairline
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -149,11 +150,17 @@ internal fun CarSettingsCard(
                 if (v.platformOverridable) "Read from your car's account. Change it if that's wrong."
                 else "Your car's account doesn't report it. Pick yours.",
             )
-            ChoicePicker(
-                options = listOf(SegmentOption("CCNC", "ccNC", null), SegmentOption("GEN5W", "Gen5W", null)),
-                selectedKey = state.platformOf(v).name,
-                onSelect = { key -> vm.setHeadUnit(v, com.bloo.bluelink.data.VehiclePlatform.valueOf(key)) },
-            )
+            // A binary hardware fact, so the expressive toggle group: the checked one morphs to its larger
+            // shape (its shapes come from the theme's expressive scale), and tapping the current one is a no-op.
+            Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+                listOf(VehiclePlatform.CCNC to "ccNC", VehiclePlatform.GEN5W to "Gen5W").forEach { (platform, label) ->
+                    ToggleButton(
+                        checked = state.platformOf(v) == platform,
+                        onCheckedChange = { checked -> if (checked) vm.setHeadUnit(v, platform) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(label) }
+                }
+            }
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
             if (v.brand.capabilities.surroundView) {
                 DsText("Surround view")
