@@ -55,9 +55,12 @@ fun summaryPrompt(
     }
 
     fun fmtTimeToFull(minutes: Int): String {
-        if (minutes < 60) return "$minutes minutes"
+        if (minutes < 60) return minuteWords(minutes)
         val h = minutes / 60
         val m = minutes % 60
         val hStr = if (h == 1) "1 hour" else "$h hours"
-        return if (m == 0) hStr else "$hStr $m minutes"
+        return if (m == 0) hStr else "$hStr ${minuteWords(m)}"
     }
+
+    /** "1 minute", "2 minutes": a count never prints a bare plural. */
+    private fun minuteWords(n: Int) = if (n == 1) "1 minute" else "$n minutes"
