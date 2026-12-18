@@ -162,6 +162,15 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
                     appendLine()
                     appendLine("--- Stack trace ---")
                     appendLine(trace)
+                    // What the network had been doing: a crash right after a timeout or a 5xx is a different story
+                    // from one on a quiet connection. Synchronous and disk-free, so it is safe here.
+                    appendLine()
+                    appendLine("--- Network (this session) ---")
+                    runCatching {
+                        appendLine(com.bloo.bluelink.data.ApiHealth.lines().joinToString("\n").ifBlank { "(no calls)" })
+                        val timings = com.bloo.bluelink.data.ApiHealth.timingLines()
+                        if (timings.isNotEmpty()) appendLine(timings.joinToString("\n"))
+                    }
                     // The log file's queued lines, written before the process goes.
                     runCatching { com.bloo.bluelink.data.ActivityLogFile.flushNow() }
                     // Newest first, as the app's own log view is.
