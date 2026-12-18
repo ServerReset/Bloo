@@ -44,7 +44,7 @@ data class PowerPolicy(
     /** Mid-range hardware (see [DeviceState.lowTier]): glass drawn flat and ambient motion off, nothing else changes. */
     val lowTier: Boolean = false,
 ) {
-    /** Real backdrop blur on glass surfaces (solid tinted fills when lean, struggling or on mid-range hardware). */
+    /** Real backdrop blur on glass surfaces (solid tinted fills when lean or on mid-range hardware; never dropped for a missed frame). */
     val blurBackdrops: Boolean get() = !lean && !lowTier
 
     /** Springs and bounces (short plain fades when lean). */
