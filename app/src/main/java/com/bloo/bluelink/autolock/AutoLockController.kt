@@ -13,6 +13,7 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.toSnapshot
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.VehicleStatus
+import com.bloo.bluelink.data.reportedAtMillis
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.CarCommand
 import com.bloo.bluelink.data.CarCommandRunner
@@ -319,6 +320,12 @@ object AutoLockController {
                 return@withLock
             }
 
+            // The inputs the decision is made from, so a log can show WHY it skipped (issue #15: a stale
+            // "locked" report from before the drive looked exactly like a fresh one). Epoch numbers only.
+            AppLog.log(
+                "AutoLock: pre-lock check for $vin: car reported at ${status.reportedAtMillis() ?: "unknown"}, " +
+                    "left at $departedAt, lock=${status.doorLock}, engine=${status.engine}, driving=${status.isDriving}.",
+            )
             when (val decision = LockPolicy.decide(status, departedAt)) {
                 is LockDecision.Skip -> {
                     _state.update {
