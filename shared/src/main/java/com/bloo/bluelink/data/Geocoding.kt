@@ -38,11 +38,15 @@ suspend fun reverseGeocode(context: Context, lat: Double, lon: Double): Geocoded
             }
         }
     } else {
-        withContext(Dispatchers.IO) {
-            @Suppress("DEPRECATION")
-            runCatching {
-                geocoder.getFromLocation(lat, lon, 1)?.firstOrNull()?.let { formatPlaceName(it) }
-            }.getOrNull()
+        // The same cap as the async path. The blocking geocoder cannot be interrupted, but the
+        // timeout frees the caller instead of letting a stalled lookup hold it for good.
+        withTimeoutOrNull(GEOCODE_TIMEOUT_MS) {
+            withContext(Dispatchers.IO) {
+                @Suppress("DEPRECATION")
+                runCatching {
+                    geocoder.getFromLocation(lat, lon, 1)?.firstOrNull()?.let { formatPlaceName(it) }
+                }.getOrNull()
+            }
         }
     }
 }
