@@ -9,6 +9,7 @@ import com.bloo.uicommon.ToastKind
 import com.bloo.uicommon.PebbleHeaderAction
 
 import com.bloo.uicommon.LocalPagerIdle
+import com.bloo.uicommon.awaitIdle
 
 
 import com.bloo.uicommon.StandardShape
@@ -268,7 +269,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                         if (!onScreen) {
                             mapReady = false
                         } else if (!mapReady) {
-                            if (cardPagerIdle != null) androidx.compose.runtime.snapshotFlow { cardPagerIdle.value }.first { it }
+                            cardPagerIdle.awaitIdle()
                             mapReady = true
                         }
                     }

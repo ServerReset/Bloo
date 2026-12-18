@@ -14,14 +14,13 @@ import com.bloo.uicommon.LocalHotSeatDrag
 import com.bloo.uicommon.glassEdgeFocus
 
 import com.bloo.uicommon.LocalPagerIdle
+import com.bloo.uicommon.awaitIdle
 
 import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
-import kotlinx.coroutines.flow.first
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -134,7 +133,7 @@ internal fun PebbleList(
         // stopping to the last one filled is logged ("page-fill"), so how long a page takes to complete is read off a report, not felt.
         var startedAt = 0L
         fillPairs(sections.size, eagerCount).forEach { pair ->
-            if (pagerIdle != null && !pagerIdle.value) snapshotFlow { pagerIdle.value }.first { it }
+            pagerIdle.awaitIdle()
             if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
             withFrameNanos { }
             for (i in pair) filledSections.add(sections[i])

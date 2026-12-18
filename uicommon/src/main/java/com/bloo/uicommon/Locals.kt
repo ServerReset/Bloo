@@ -3,7 +3,10 @@ package com.bloo.uicommon
 import androidx.compose.runtime.compositionLocalOf
 import com.bloo.bluelink.data.DeviceState
 import com.bloo.bluelink.data.PowerPolicy
+import androidx.compose.runtime.State
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.flow.first
 
 /**
  * The two device-condition locals the shared components read. Declared here because [RevealText] reads
@@ -44,4 +47,14 @@ fun reduceMotionCached(context: android.content.Context): Boolean =
     }.getOrDefault(false).also { reduceMotionCache = it }
 
 /** The pager's idle state, where a screen wants to pause work during a swipe. */
-val LocalPagerIdle = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.State<Boolean>?> { null }
+val LocalPagerIdle = staticCompositionLocalOf<State<Boolean>?> { null }
+
+/**
+ * Waits until this pager-idle state reads true, so work pauses while a swipe is settling. A null state
+ * (no pager above) and an already-true state return at once: one idiom for every caller, so none of them
+ * starts observing a state that is already idle.
+ */
+suspend fun State<Boolean>?.awaitIdle() {
+    if (this == null || value) return
+    snapshotFlow { value }.first { it }
+}
