@@ -213,13 +213,13 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     Box(
         Modifier.fillMaxSize().observeUserActivity(ambientActivity).appShortcuts(enabled = !locked && a11y.keyboardShortcuts.value, onShortcut = vm::onShortcut),
     ) {
-    // "Content settled": the garage's first composition has finished. Gates two full-screen blurs
-    // (lock blur, Aurora backdrop blur) that dominate cold-start frame cost.
+    // "Content settled": the garage's first composition has finished. Until then the lock screen draws
+    // an opaque backdrop and the full-screen lock blur stays off, so cold start never pays for a
+    // whole-screen blur on its first frames.
     var contentSettled by remember { mutableStateOf(screen == Screen.Garage) }
     LaunchedEffect(screen) {
         if (screen == Screen.Garage) {
-            // Two frames, not a wall-clock delay: fast hardware gets the blur back at once, a struggling device keeps the
-            // cheaper opaque backdrop for as long as it struggles.
+            // Two frames, not a wall-clock delay: the garage has drawn, so the blur can come on.
             withFrameNanos { }
             withFrameNanos { }
             contentSettled = true
