@@ -29,6 +29,7 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 - A dialog's content-size animation now follows the theme's expressive motion scheme instead of a fixed spring, so dialogs move like the rest of the app.
 - The button glyph cross-fade and the one disabled treatment follow the theme's expressive effects motion too, so every button animates on the app's motion scheme rather than a fixed duration.
 - The value transitions of changing numbers follow the theme's expressive effects motion as well.
+- The pebble header's trailing control (the action and its chevron) reveals on that same expressive effects motion.
 - Hyundai and Genesis US cars fill in their own seat and steering-wheel capability: the account's per-seat seatConfigurations and steeringWheelHeatCapable now decide which seat controls appear, instead of the app guessing. The person's own choices still win.
 - The watch's seat and wheel switches follow the same per-car seat setup as the phone (they were recomputed from saved settings alone, so a car whose seats come from its account showed fewer switches on the watch than on the phone).
 - The seat probe now also logs heat/cool/vent-named fields from the car's configuration section, since Kia does not have to call a seat option a seat, so the next report can identify it whatever it is named. It also asks for the vehicle feature section, which Kia needs (alongside the seat option) before it returns seat climate data.

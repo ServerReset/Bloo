@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -140,10 +141,13 @@ fun PebbleHeaderRow(
         }
         // AnimatedVisibility wraps the gap and control together so the trailing area slides/fades
         // as one unit when a single-setting pebble loses its chevron (inlineSettingInSimpleMode).
+        // On the theme's expressive effects motion, like the other shared transitions.
+        val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        val effectsSize = MaterialTheme.motionScheme.defaultEffectsSpec<androidx.compose.ui.unit.IntSize>()
         AnimatedVisibility(
             visible = !forceExpanded && (headerAction != null || canToggle),
-            enter = fadeIn(tween(MotionShort)) + expandHorizontally(tween(MotionShort)),
-            exit = fadeOut(tween(MotionFast)) + shrinkHorizontally(tween(MotionFast)),
+            enter = fadeIn(effects) + expandHorizontally(effectsSize),
+            exit = fadeOut(effects) + shrinkHorizontally(effectsSize),
         ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
         // Gap between the weighted text column and the trailing control.
