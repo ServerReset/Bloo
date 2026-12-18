@@ -55,10 +55,14 @@ object CarCommandRunner {
             return CarCommandResult(command.vin, command.action, ok = false, message = "Already sending that", refused = true)
         }
         try {
+            val startedAt = System.currentTimeMillis()
             // Capped as a whole (lock wait and the car's answer), as the app's own commands are: a stalled one held its gate for good, so
             // the widget's or watch's button stayed busy and every retry was refused as "Already sending that".
-            return kotlinx.coroutines.withTimeoutOrNull(COMMAND_TIMEOUT_MS) { dispatch(context, command) }
+            val result = kotlinx.coroutines.withTimeoutOrNull(COMMAND_TIMEOUT_MS) { dispatch(context, command) }
                 ?: CarCommandResult(command.vin, command.action, ok = false, message = "No answer from the car. It may still have done it; refresh to check.")
+            // How long it took, so a report shows a slow command beside the "another command is running" refusals it causes.
+            AppLog.log("${command.action} finished in ${System.currentTimeMillis() - startedAt}ms (${if (result.ok) "ok" else "failed"}).")
+            return result
         } finally {
             CarCommandGate.end(key)
         }
