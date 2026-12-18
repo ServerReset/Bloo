@@ -114,7 +114,9 @@ private fun MorphButtonGlyph(icon: ImageVector, pending: Boolean, iconSize: Dp, 
         androidx.compose.animation.Crossfade(
             targetState = icon,
             modifier = Modifier.size(iconSize).graphicsLayer { rotationZ = angle.value },
-            animationSpec = tween(MotionShort),
+            // The theme's expressive effects motion, not a fixed duration: every button's glyph
+            // cross-fade follows the app's motion scheme.
+            animationSpec = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
             label = "buttonGlyph",
         ) { glyph ->
             com.bloo.uicommon.BlooIcon(glyph, size = iconSize, tint = LocalContentColor.current)

@@ -1,7 +1,6 @@
 package com.bloo.uicommon
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +95,13 @@ object PerfOverrides {
  */
 @Composable
 fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
-    val amount = animateFloatAsState(if (inert) 1f else 0f, tween(MotionLong), label = "inertFrost")
+    // The theme's expressive effects motion, not a fixed duration: the one disabled treatment moves
+    // like the rest of the app.
+    val amount = animateFloatAsState(
+        if (inert) 1f else 0f,
+        androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+        label = "inertFrost",
+    )
     // Without a real blur (older API, battery saver) the fade carries the effect. The garage-moving pause
     // is read in the layer so a swipe only drops the blur, without recomposing or changing brightness.
     val canBlur = blurCapable()
