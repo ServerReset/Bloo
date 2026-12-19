@@ -131,6 +131,7 @@ class ResolveLanguageTest {
             s.followPhoneOption, s.imperialUnitsOption, s.metricUnitsOption, s.followUnitsOption, s.fahrenheitOption, s.celsiusOption, s.kilometresOption, s.nothingPinnedOption, s.carOrderFirstTitle, s.resetPebbleOrderForTpl, s.collapsePebblesForTpl, s.expandPebblesForTpl, s.chooseNewPhotoForTpl, s.clearPhotoForTpl, s.useMyLocationWeather, s.clearWeatherLocationAction,
             s.installUpdatesSeamlessly, s.reduceMotionLabel, s.seatHeatLabelTpl, s.seatCoolLabelTpl, s.seatHeatForTpl, s.seatCoolForTpl, s.heatedWheelForTpl,
             s.minutesUnlockedLabel, s.minutesDoorLabel, s.minutesRunningLabel,
+            s.cmdStartCharging, s.cmdStopCharging, s.cmdStartClimate, s.cmdSetChargeLimit, s.percentageArgLabel, s.cmdSoundHorn, s.cmdStartEngine, s.cmdStopEngine, s.cmdOpenTrunk, s.cmdLockDesc, s.cmdUnlockDesc, s.cmdStartChargingDesc, s.cmdStopChargingDesc, s.cmdChargeLimitDesc, s.cmdStartClimateDesc, s.cmdStopClimateDesc, s.cmdSmartClimateDesc, s.cmdDefrostDesc, s.cmdFlashLightsDesc, s.cmdSoundHornDesc, s.cmdStartEngineDesc, s.cmdStopEngineDesc, s.cmdOpenTrunkDesc,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

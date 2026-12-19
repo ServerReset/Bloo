@@ -88,9 +88,9 @@ internal fun SettingsSearchResults(
             .map { it.first }
             .let { if (it.size > limit) it.take(limit) else it }
     }
-    val suggestedCommands = remember(query, state.vehicles) {
+    val suggestedCommands = remember(query, state.vehicles, strings) {
         if (query.isNotBlank()) {
-            searchCommands(query, state.vehicles, fuzzy = false).sortedByDescending { usage.count("cmd:${it.id}") }.take(3)
+            searchCommands(query, state.vehicles, fuzzy = false, strings).sortedByDescending { usage.count("cmd:${it.id}") }.take(3)
         } else {
             emptyList()
         }

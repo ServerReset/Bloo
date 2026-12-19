@@ -286,8 +286,8 @@ internal fun SearchSuggestions(
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
-    val actions = remember(state.vehicles) {
-        getAvailableCommands(state.vehicles).filter { !it.requiresArg }.take(if (compact) 3 else 4)
+    val actions = remember(state.vehicles, strings) {
+        getAvailableCommands(state.vehicles, strings).filter { !it.requiresArg }.take(if (compact) 3 else 4)
     }
     val lookups = remember(state.vehicles) {
         buildList {

@@ -34,42 +34,42 @@ internal data class CommandMetadata(
     val isAvailable: (Vehicle) -> Boolean = { true },
 )
 
-/** All available commands in the system, organized for searching and presentation. */
-internal val CommandCatalog = listOf(
+/** All available commands in the system, organized for searching and presentation. Titles/descriptions localized; ids/keywords canonical. */
+internal fun commandCatalog(strings: com.bloo.bluelink.ui.strings.BlooStrings): List<CommandMetadata> = listOf(
     // LOCK COMMANDS
     CommandMetadata(
-        id = CarCommandIds.LOCK, title = "Lock", description = "Lock the car doors", category = CommandCategory.LOCK,
+        id = CarCommandIds.LOCK, title = strings.lockAction, description = strings.cmdLockDesc, category = CommandCategory.LOCK,
         icon = AppIcons.Lock, keywords = "lock secure close",
         aliases = listOf("lock up", "lock the car", "secure the car"),
     ),
     CommandMetadata(
-        id = CarCommandIds.UNLOCK, title = "Unlock", description = "Unlock the car doors", category = CommandCategory.LOCK,
+        id = CarCommandIds.UNLOCK, title = strings.unlockAction, description = strings.cmdUnlockDesc, category = CommandCategory.LOCK,
         icon = AppIcons.Lock, keywords = "unlock open let in",
         aliases = listOf("unlock the car", "open the car", "let me in"),
     ),
 
     // CHARGING COMMANDS
     CommandMetadata(
-        id = CarCommandIds.CHARGE_ON, title = CarLabels.START_CHARGING, description = "Begin charging the battery",
+        id = CarCommandIds.CHARGE_ON, title = strings.cmdStartCharging, description = strings.cmdStartChargingDesc,
         category = CommandCategory.CHARGING, icon = AppIcons.Bolt, keywords = "start charging begin charge on",
         aliases = listOf("start charge", "charge the car", "plug in"),
     ),
     CommandMetadata(
-        id = CarCommandIds.CHARGE_OFF, title = CarLabels.STOP_CHARGING, description = "Stop the battery charging",
+        id = CarCommandIds.CHARGE_OFF, title = strings.cmdStopCharging, description = strings.cmdStopChargingDesc,
         category = CommandCategory.CHARGING, icon = AppIcons.Bolt, keywords = "stop charging end unplug halt",
         aliases = listOf("stop charge", "unplug the car", "cancel charging"),
     ),
     CommandMetadata(
-        id = "charge_limit", title = "Set charge limit", description = "Set the target charge percentage",
+        id = "charge_limit", title = strings.cmdSetChargeLimit, description = strings.cmdChargeLimitDesc,
         category = CommandCategory.CHARGING, icon = AppIcons.Bolt, keywords = "charge limit set target percent",
-        aliases = listOf("charge to", "set charge target"), requiresArg = true, argLabel = "percentage (20-100)",
+        aliases = listOf("charge to", "set charge target"), requiresArg = true, argLabel = strings.percentageArgLabel,
     ),
 
     // CLIMATE COMMANDS
     CommandMetadata(
         id = CarCommandIds.CLIMATE_ON,
-        title = CarLabels.START_CLIMATE,
-        description = "Start the climate control system",
+        title = strings.cmdStartClimate,
+        description = strings.cmdStartClimateDesc,
         category = CommandCategory.CLIMATE,
         icon = Icons.Filled.AcUnit,
         keywords = "start climate ac heat cool",
@@ -79,17 +79,17 @@ internal val CommandCatalog = listOf(
         ),
     ),
     CommandMetadata(
-        id = CarCommandIds.CLIMATE_OFF, title = CarLabels.STOP_CLIMATE, description = "Stop the climate control",
+        id = CarCommandIds.CLIMATE_OFF, title = strings.stopClimate, description = strings.cmdStopClimateDesc,
         category = CommandCategory.CLIMATE, icon = Icons.Filled.AcUnit, keywords = "stop climate ac heat cool off",
         aliases = listOf("stop ac", "turn off climate", "turn off heat"),
     ),
     CommandMetadata(
-        id = CarCommandIds.CLIMATE_SMART, title = CarLabels.SMART_CLIMATE, description = "Start climate based on current weather",
+        id = CarCommandIds.CLIMATE_SMART, title = strings.smartClimate, description = strings.cmdSmartClimateDesc,
         category = CommandCategory.CLIMATE, icon = Icons.Filled.AcUnit, keywords = "smart climate smart ac",
         aliases = listOf("start smart climate", "smart climate on"),
     ),
     CommandMetadata(
-        id = CarCommandIds.DEFROST, title = "Defrost", description = "Clear windows and defrost the windscreen",
+        id = CarCommandIds.DEFROST, title = strings.rowDefrost, description = strings.cmdDefrostDesc,
         category = CommandCategory.CLIMATE, icon = Icons.Filled.AcUnit,
         keywords = "defrost demist clear windscreen deice",
         aliases = listOf("defog windows", "clear ice", "defog the car"),
@@ -97,26 +97,26 @@ internal val CommandCatalog = listOf(
 
     // LIGHTS COMMANDS
     CommandMetadata(
-        id = CarCommandIds.LIGHTS, title = CarLabels.FLASH_LIGHTS, description = "Flash the headlights",
+        id = CarCommandIds.LIGHTS, title = strings.flashLightsDesc, description = strings.cmdFlashLightsDesc,
         category = CommandCategory.LIGHTS, icon = Icons.AutoMirrored.Filled.VolumeUp,
         keywords = "flash lights blink headlights", aliases = listOf("flash headlights", "blink lights", "lights on"),
     ),
 
     // HORN COMMANDS
     CommandMetadata(
-        id = CarCommandIds.HORN, title = "Sound horn", description = "Sound the car horn and flash lights",
+        id = CarCommandIds.HORN, title = strings.cmdSoundHorn, description = strings.cmdSoundHornDesc,
         category = CommandCategory.HORN, icon = Icons.AutoMirrored.Filled.VolumeUp, keywords = "horn honk beep sound",
         aliases = listOf("honk", "beep", "find my car"),
     ),
 
     // ENGINE COMMANDS (future expansion)
     CommandMetadata(
-        id = "engine_start", title = "Start engine", description = "Remote start the engine",
+        id = "engine_start", title = strings.cmdStartEngine, description = strings.cmdStartEngineDesc,
         category = CommandCategory.ENGINE, icon = AppIcons.Bolt, keywords = "start engine begin run fire up",
         aliases = listOf("start the car", "remote start"),
     ),
     CommandMetadata(
-        id = "engine_stop", title = "Stop engine", description = "Stop the running engine",
+        id = "engine_stop", title = strings.cmdStopEngine, description = strings.cmdStopEngineDesc,
         category = CommandCategory.ENGINE, icon = AppIcons.Bolt, keywords = "stop engine kill turn off",
         aliases = listOf("stop the car"),
     ),
@@ -124,8 +124,8 @@ internal val CommandCatalog = listOf(
     // TRUNK COMMANDS (future expansion)
     CommandMetadata(
         id = "trunk_open",
-        title = "Open trunk",
-        description = "Open the trunk/boot",
+        title = strings.cmdOpenTrunk,
+        description = strings.cmdOpenTrunkDesc,
         category = CommandCategory.TRUNK,
         icon = AppIcons.Lock,
         keywords = "open trunk pop boot",
@@ -184,18 +184,18 @@ internal fun commandSearchScore(query: String, command: CommandMetadata, fuzzy: 
 }
 
 /** Commands available on at least one of the given vehicles (or app-wide). */
-internal fun getAvailableCommands(vehicles: List<Vehicle>): List<CommandMetadata> {
+internal fun getAvailableCommands(vehicles: List<Vehicle>, strings: com.bloo.bluelink.ui.strings.BlooStrings): List<CommandMetadata> {
     if (vehicles.isEmpty()) return emptyList()
 
-    return CommandCatalog.filter { command ->
+    return commandCatalog(strings).filter { command ->
         // Available if app-wide or available on at least one vehicle.
         !command.perVehicle || vehicles.any { command.isAvailable(it) }
     }
 }
 
 /** Get commands that match the query, sorted by relevance. */
-internal fun searchCommands(query: String, vehicles: List<Vehicle>, fuzzy: Boolean = false): List<CommandMetadata> {
-    val available = getAvailableCommands(vehicles)
+internal fun searchCommands(query: String, vehicles: List<Vehicle>, fuzzy: Boolean = false, strings: com.bloo.bluelink.ui.strings.BlooStrings): List<CommandMetadata> {
+    val available = getAvailableCommands(vehicles, strings)
     val tokens = searchTokens(query)
 
     if (tokens.isEmpty()) return available

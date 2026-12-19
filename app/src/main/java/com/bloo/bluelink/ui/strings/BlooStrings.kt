@@ -355,7 +355,30 @@ data class PanelsStrings(
     val heatedWheelForTpl: String,
     val minutesUnlockedLabel: String,
     val minutesDoorLabel: String,
-    val minutesRunningLabel: String
+    val minutesRunningLabel: String,
+    val cmdStartCharging: String,
+    val cmdStopCharging: String,
+    val cmdStartClimate: String,
+    val cmdSetChargeLimit: String,
+    val percentageArgLabel: String,
+    val cmdSoundHorn: String,
+    val cmdStartEngine: String,
+    val cmdStopEngine: String,
+    val cmdOpenTrunk: String,
+    val cmdLockDesc: String,
+    val cmdUnlockDesc: String,
+    val cmdStartChargingDesc: String,
+    val cmdStopChargingDesc: String,
+    val cmdChargeLimitDesc: String,
+    val cmdStartClimateDesc: String,
+    val cmdStopClimateDesc: String,
+    val cmdSmartClimateDesc: String,
+    val cmdDefrostDesc: String,
+    val cmdFlashLightsDesc: String,
+    val cmdSoundHornDesc: String,
+    val cmdStartEngineDesc: String,
+    val cmdStopEngineDesc: String,
+    val cmdOpenTrunkDesc: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1381,6 +1404,29 @@ data class BlooStrings(
     val minutesUnlockedLabel: String get() = panels.minutesUnlockedLabel
     val minutesDoorLabel: String get() = panels.minutesDoorLabel
     val minutesRunningLabel: String get() = panels.minutesRunningLabel
+    val cmdStartCharging: String get() = panels.cmdStartCharging
+    val cmdStopCharging: String get() = panels.cmdStopCharging
+    val cmdStartClimate: String get() = panels.cmdStartClimate
+    val cmdSetChargeLimit: String get() = panels.cmdSetChargeLimit
+    val percentageArgLabel: String get() = panels.percentageArgLabel
+    val cmdSoundHorn: String get() = panels.cmdSoundHorn
+    val cmdStartEngine: String get() = panels.cmdStartEngine
+    val cmdStopEngine: String get() = panels.cmdStopEngine
+    val cmdOpenTrunk: String get() = panels.cmdOpenTrunk
+    val cmdLockDesc: String get() = panels.cmdLockDesc
+    val cmdUnlockDesc: String get() = panels.cmdUnlockDesc
+    val cmdStartChargingDesc: String get() = panels.cmdStartChargingDesc
+    val cmdStopChargingDesc: String get() = panels.cmdStopChargingDesc
+    val cmdChargeLimitDesc: String get() = panels.cmdChargeLimitDesc
+    val cmdStartClimateDesc: String get() = panels.cmdStartClimateDesc
+    val cmdStopClimateDesc: String get() = panels.cmdStopClimateDesc
+    val cmdSmartClimateDesc: String get() = panels.cmdSmartClimateDesc
+    val cmdDefrostDesc: String get() = panels.cmdDefrostDesc
+    val cmdFlashLightsDesc: String get() = panels.cmdFlashLightsDesc
+    val cmdSoundHornDesc: String get() = panels.cmdSoundHornDesc
+    val cmdStartEngineDesc: String get() = panels.cmdStartEngineDesc
+    val cmdStopEngineDesc: String get() = panels.cmdStopEngineDesc
+    val cmdOpenTrunkDesc: String get() = panels.cmdOpenTrunkDesc
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3055,6 +3101,29 @@ val StringsEn = BlooStrings(
         minutesUnlockedLabel = "Left unlocked: minutes before alerting",
         minutesDoorLabel = "Door left open: minutes before alerting",
         minutesRunningLabel = "Car left running: minutes before alerting",
+        cmdStartCharging = "Start charging",
+        cmdStopCharging = "Stop charging",
+        cmdStartClimate = "Start climate",
+        cmdSetChargeLimit = "Set charge limit",
+        percentageArgLabel = "percentage (20-100)",
+        cmdSoundHorn = "Sound horn",
+        cmdStartEngine = "Start engine",
+        cmdStopEngine = "Stop engine",
+        cmdOpenTrunk = "Open trunk",
+        cmdLockDesc = "Lock the car doors",
+        cmdUnlockDesc = "Unlock the car doors",
+        cmdStartChargingDesc = "Begin charging the battery",
+        cmdStopChargingDesc = "Stop the battery charging",
+        cmdChargeLimitDesc = "Set the target charge percentage",
+        cmdStartClimateDesc = "Start the climate control system",
+        cmdStopClimateDesc = "Stop the climate control",
+        cmdSmartClimateDesc = "Start climate based on current weather",
+        cmdDefrostDesc = "Clear windows and defrost the windscreen",
+        cmdFlashLightsDesc = "Flash the headlights",
+        cmdSoundHornDesc = "Sound the car horn and flash lights",
+        cmdStartEngineDesc = "Remote start the engine",
+        cmdStopEngineDesc = "Stop the running engine",
+        cmdOpenTrunkDesc = "Open the trunk/boot",
     )
 )
 
@@ -4059,6 +4128,29 @@ val StringsEs = BlooStrings(
         minutesUnlockedLabel = "Sin bloquear: minutos antes de alertar",
         minutesDoorLabel = "Puerta abierta: minutos antes de alertar",
         minutesRunningLabel = "Vehículo en marcha: minutos antes de alertar",
+        cmdStartCharging = "Iniciar carga",
+        cmdStopCharging = "Detener carga",
+        cmdStartClimate = "Iniciar climatización",
+        cmdSetChargeLimit = "Fijar límite de carga",
+        percentageArgLabel = "porcentaje (20-100)",
+        cmdSoundHorn = "Tocar la bocina",
+        cmdStartEngine = "Encender el motor",
+        cmdStopEngine = "Apagar el motor",
+        cmdOpenTrunk = "Abrir el maletero",
+        cmdLockDesc = "Bloquear las puertas del vehículo",
+        cmdUnlockDesc = "Desbloquear las puertas del vehículo",
+        cmdStartChargingDesc = "Iniciar la carga de la batería",
+        cmdStopChargingDesc = "Detener la carga de la batería",
+        cmdChargeLimitDesc = "Fijar el porcentaje de carga objetivo",
+        cmdStartClimateDesc = "Iniciar el sistema de climatización",
+        cmdStopClimateDesc = "Detener la climatización",
+        cmdSmartClimateDesc = "Iniciar la climatización según el clima actual",
+        cmdDefrostDesc = "Desempañar los cristales y el parabrisas",
+        cmdFlashLightsDesc = "Destellar los faros",
+        cmdSoundHornDesc = "Tocar la bocina y destellar las luces",
+        cmdStartEngineDesc = "Encender el motor a distancia",
+        cmdStopEngineDesc = "Apagar el motor en marcha",
+        cmdOpenTrunkDesc = "Abrir el maletero",
     )
 )
 
