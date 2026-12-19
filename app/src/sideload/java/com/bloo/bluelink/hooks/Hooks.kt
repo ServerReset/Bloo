@@ -12,6 +12,8 @@ import android.view.View
 import android.view.ViewGroup
 import com.bloo.bluelink.MainActivity
 import com.bloo.bluelink.data.AppLog
+import com.bloo.bluelink.data.SettingsStore
+import com.bloo.bluelink.data.setLanguage
 import com.bloo.bluelink.data.UpdateApi
 import com.bloo.bluelink.perf.PerfBench
 import com.bloo.bluelink.perf.PerfMonitor
@@ -92,6 +94,8 @@ internal object Hooks {
         if (extras.containsKey("pagerBeyond")) PerfOverrides.pagerBeyond = extras.getInt("pagerBeyond", 0)
         if (extras.containsKey("pageTurnFx")) PerfOverrides.pageTurnFx = extras.getBoolean("pageTurnFx", true)
         if (extras.containsKey("eager")) PerfOverrides.eagerPebbles = extras.getInt("eager", 3)
+        // Language preference (system/en/es), for exercising the selector from the shell.
+        if (extras.containsKey("lang")) SettingsStore(context).setLanguage(extras.getString("lang").orEmpty())
         if (extras.containsKey("sweeps")) PerfBench.autoSweeps = extras.getInt("sweeps", 0)
         for (key in extras.keySet()) {
             // Bundle.get: the value may be of any type, and non-booleans are skipped.
