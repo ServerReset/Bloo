@@ -123,6 +123,7 @@ class ResolveLanguageTest {
             s.deviceLocationStatus, s.followsDeviceCaption, s.weatherPlaceSubtitle, s.cityOrPlaceLabel, s.setPlaceAction, s.myLocationAction,
             s.pickCarPicture, s.carPictureTitle, s.noBundledPictures, s.chooseModelPaint, s.pictureInColourTpl, s.choosePhotoAction, s.changePhotoAction,
             s.atPlaceTpl, s.drivingWord, s.runningWord, s.parkedWord, s.batteryWord, s.chargeSpokenTpl, s.rangeSpokenTpl, s.fuelSpokenTpl,
+            s.noPlaceFoundTpl, s.noRouteToTpl, s.tripPlanFailed, s.tripPlannerIntro, s.destinationLabel, s.searchingLabel, s.navigateGoogleMaps, s.chargingStopsOneTpl, s.chargingStopsManyTpl, s.routeUnreachableNote, s.arriveWithTpl, s.arriveSocTpl, s.leaveSocTpl, s.aboutMinutesTpl,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

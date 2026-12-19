@@ -59,6 +59,7 @@ private data class Place(val name: String, val lat: Double, val lon: Double)
  */
 @Composable
 internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var query by remember(v.vin) { mutableStateOf("") }
@@ -78,7 +79,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
                 suspendRunCatching { findPlaces(context, q) }.getOrElse { emptyList() }
             }
             places = found
-            if (found.isEmpty()) note = "No place found for \"$q\"."
+            if (found.isEmpty()) note = strings.noPlaceFoundTpl.replace("%1\$s", q)
             searching = false
         }
     }
@@ -94,26 +95,26 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
             }
                 .onSuccess { result ->
                     plan = result
-                    if (result.status != 0 || result.routes.isEmpty()) note = "Bluelink found no route to ${p.name}."
+                    if (result.status != 0 || result.routes.isEmpty()) note = strings.noRouteToTpl.replace("%1\$s", p.name)
                 }
-                .onFailure { note = it.message ?: "Bluelink wouldn't plan the trip." }
+                .onFailure { note = it.message ?: strings.tripPlanFailed }
             planning = false
         }
     }
 
-    FullScreenDialog(title = "Plan a trip", onDismiss = onDismiss) {
-        DsNote("From the car's last position. The stops are where it charges on the way.")
+    FullScreenDialog(title = strings.planTrip, onDismiss = onDismiss) {
+        DsNote(strings.tripPlannerIntro)
         BlooTextField(
             value = query,
             onValueChange = { query = it },
-            label = { DsText("Destination") },
+            label = { DsText(strings.destinationLabel) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { search() }),
             modifier = Modifier.fillMaxWidth(),
         )
         MorphTextButton(
-            text = if (searching) "Searching…" else "Search",
+            text = if (searching) strings.searchingLabel else strings.searchWord,
             onClick = { search() },
             modifier = Modifier.fillMaxWidth().padding(vertical = GapRow),
             enabled = !searching && query.isNotBlank(),
@@ -130,7 +131,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
             if (result != null && dest != null) {
                 result.routes.forEach { RouteCard(it) }
                 MorphTextButton(
-                    text = "Navigate in Google Maps",
+                    text = strings.navigateGoogleMaps,
                     onClick = { openDirections(context, dest) },
                     modifier = Modifier.fillMaxWidth(),
                     icon = AppIcons.ArrowForward,
@@ -144,19 +145,20 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
 /** One route: its distance, time and stops, then each charging stop with how long it charges there. */
 @Composable
 private fun RouteCard(r: TripRoute) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val metric = LocalAppearance.current.metricDistance
     SheetRow(
         title = "${formatKmDistance(r.distanceM / 1000.0, metric, decimals = 0)} · ${fmtMinutes(r.minutes)} · " +
-            "${r.stops.size} charging stop${if (r.stops.size == 1) "" else "s"}",
+            (if (r.stops.size == 1) strings.chargingStopsOneTpl else strings.chargingStopsManyTpl).replace("%1\$s", r.stops.size.toString()),
         lines = buildList {
-            if (!r.reachable) add("Bluelink says this route can't be reached on the charge.")
-            r.arriveSoc?.let { add("Arrive with about $it%") }
+            if (!r.reachable) add(strings.routeUnreachableNote)
+            r.arriveSoc?.let { add(strings.arriveWithTpl.replace("%1\$s", it.toString())) }
             r.stops.forEach { s ->
                 val detail = listOfNotNull(
                     s.network,
-                    s.arriveSoc?.let { "arrive $it%" },
-                    s.targetSoc?.let { "leave $it%" },
-                    s.chargeMinutes?.let { "about ${com.bloo.bluelink.data.fmtMinutes(it)}" },
+                    s.arriveSoc?.let { strings.arriveSocTpl.replace("%1\$s", it.toString()) },
+                    s.targetSoc?.let { strings.leaveSocTpl.replace("%1\$s", it.toString()) },
+                    s.chargeMinutes?.let { strings.aboutMinutesTpl.replace("%1\$s", com.bloo.bluelink.data.fmtMinutes(it)) },
                     s.powerKw?.let { "$it kW" },
                 ).joinToString(" · ")
                 add(if (detail.isBlank()) s.name else "${s.name}: $detail")

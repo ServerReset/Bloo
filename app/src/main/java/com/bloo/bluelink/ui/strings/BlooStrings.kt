@@ -268,7 +268,21 @@ data class SettingsStrings(
     val batteryWord: String,
     val chargeSpokenTpl: String,
     val rangeSpokenTpl: String,
-    val fuelSpokenTpl: String
+    val fuelSpokenTpl: String,
+    val noPlaceFoundTpl: String,
+    val noRouteToTpl: String,
+    val tripPlanFailed: String,
+    val tripPlannerIntro: String,
+    val destinationLabel: String,
+    val searchingLabel: String,
+    val navigateGoogleMaps: String,
+    val chargingStopsOneTpl: String,
+    val chargingStopsManyTpl: String,
+    val routeUnreachableNote: String,
+    val arriveWithTpl: String,
+    val arriveSocTpl: String,
+    val leaveSocTpl: String,
+    val aboutMinutesTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1200,6 +1214,20 @@ data class BlooStrings(
     val chargeSpokenTpl: String get() = settings.chargeSpokenTpl
     val rangeSpokenTpl: String get() = settings.rangeSpokenTpl
     val fuelSpokenTpl: String get() = settings.fuelSpokenTpl
+    val noPlaceFoundTpl: String get() = settings.noPlaceFoundTpl
+    val noRouteToTpl: String get() = settings.noRouteToTpl
+    val tripPlanFailed: String get() = settings.tripPlanFailed
+    val tripPlannerIntro: String get() = settings.tripPlannerIntro
+    val destinationLabel: String get() = settings.destinationLabel
+    val searchingLabel: String get() = settings.searchingLabel
+    val navigateGoogleMaps: String get() = settings.navigateGoogleMaps
+    val chargingStopsOneTpl: String get() = settings.chargingStopsOneTpl
+    val chargingStopsManyTpl: String get() = settings.chargingStopsManyTpl
+    val routeUnreachableNote: String get() = settings.routeUnreachableNote
+    val arriveWithTpl: String get() = settings.arriveWithTpl
+    val arriveSocTpl: String get() = settings.arriveSocTpl
+    val leaveSocTpl: String get() = settings.leaveSocTpl
+    val aboutMinutesTpl: String get() = settings.aboutMinutesTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2434,6 +2462,20 @@ val StringsEn = BlooStrings(
         chargeSpokenTpl = "%1\$s charge",
         rangeSpokenTpl = "%1\$s range",
         fuelSpokenTpl = "%1\$s fuel",
+        noPlaceFoundTpl = "No place found for \"%1\$s\".",
+        noRouteToTpl = "Bluelink found no route to %1\$s.",
+        tripPlanFailed = "Bluelink wouldn't plan the trip.",
+        tripPlannerIntro = "From the car's last position. The stops are where it charges on the way.",
+        destinationLabel = "Destination",
+        searchingLabel = "Searching…",
+        navigateGoogleMaps = "Navigate in Google Maps",
+        chargingStopsOneTpl = "%1\$s charging stop",
+        chargingStopsManyTpl = "%1\$s charging stops",
+        routeUnreachableNote = "Bluelink says this route can't be reached on the charge.",
+        arriveWithTpl = "Arrive with about %1\$s%",
+        arriveSocTpl = "arrive %1\$s%",
+        leaveSocTpl = "leave %1\$s%",
+        aboutMinutesTpl = "about %1\$s",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3343,6 +3385,20 @@ val StringsEs = BlooStrings(
         chargeSpokenTpl = "carga: %1\$s",
         rangeSpokenTpl = "autonomía: %1\$s",
         fuelSpokenTpl = "combustible: %1\$s",
+        noPlaceFoundTpl = "No se encontró ningún lugar para «%1\$s».",
+        noRouteToTpl = "Bluelink no encontró una ruta hacia %1\$s.",
+        tripPlanFailed = "Bluelink no pudo planificar el viaje.",
+        tripPlannerIntro = "Desde la última posición del vehículo. Las paradas son donde carga en el camino.",
+        destinationLabel = "Destino",
+        searchingLabel = "Buscando…",
+        navigateGoogleMaps = "Navegar en Google Maps",
+        chargingStopsOneTpl = "%1\$s parada de carga",
+        chargingStopsManyTpl = "%1\$s paradas de carga",
+        routeUnreachableNote = "Bluelink dice que esta ruta no es alcanzable con la carga.",
+        arriveWithTpl = "Llegarás con alrededor del %1\$s%",
+        arriveSocTpl = "llegada %1\$s%",
+        leaveSocTpl = "salida %1\$s%",
+        aboutMinutesTpl = "unos %1\$s",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
