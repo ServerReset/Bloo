@@ -63,8 +63,8 @@ internal fun OnboardingSetupCard(
             subtitle = body,
             trailing = {
                 when {
-                    done -> StatusChip("On", scheme.primary)
-                    required -> StatusChip("Required", scheme.tertiary)
+                    done -> StatusChip(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.chipOn, scheme.primary)
+                    required -> StatusChip(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.chipRequired, scheme.tertiary)
                 }
             },
         )

@@ -267,12 +267,12 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
     }
     OnboardingSetupCard(
         icon = Icons.Filled.CloudSync,
-        title = "Restore from sync",
-        body = "From another device? Pick its sync file.",
+        title = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.restoreTitle,
+        body = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.restoreBody,
         done = false,
     ) {
         MorphActionButton(
-            label = "Choose sync file",
+            label = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.restoreButton,
             icon = Icons.Filled.Cloud,
             onClick = { restoreLauncher.launch(arrayOf("application/json")) },
             modifier = Modifier.fillMaxWidth(),
@@ -281,7 +281,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
         )
     }
     // This card is in the deck's button section, where the pager can't be swiped.
-    DsSubtle("New here? Tap Next to set up fresh.")
+    DsSubtle(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.restoreNewHere)
 }
 
 /**
@@ -293,7 +293,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
 internal fun OnboardingLookPage(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     ThemeModeSegmentedRow(appearance) { vm.setThemeMode(it) }
     UnitSystemRow(appearance, vm)
-    DsSubtle("Both live in Settings as well.")
+    DsSubtle(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lookBothInSettings)
 }
 
 /**
@@ -305,11 +305,12 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
     // No intro line: the card's own summary already says it.
     // innerGlassPanel(GapSection): the app's one inner-glass panel for groups in a card, so insets match the setup cards.
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsToggle("Live charging updates", notif.charging, description = "Progress and a Stop button while a car charges.") { vm.setNotifyCharging(it) }
-        DsToggle("Charge complete", notif.chargeComplete) { vm.setNotifyChargeComplete(it) }
-        DsToggle("Left unlocked", notif.unlocked) { vm.persist { setNotifyUnlocked(it) } }
-        DsToggle("Door left open", notif.doorOpen) { vm.persist { setNotifyDoor(it) } }
-        DsToggle("Service due", notif.service) { vm.persist { setNotifyService(it) } }
+        val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+        DsToggle(strings.alertsLiveTitle, notif.charging, description = strings.alertsLiveDesc) { vm.setNotifyCharging(it) }
+        DsToggle(strings.alertsChargeComplete, notif.chargeComplete) { vm.setNotifyChargeComplete(it) }
+        DsToggle(strings.alertsLeftUnlocked, notif.unlocked) { vm.persist { setNotifyUnlocked(it) } }
+        DsToggle(strings.alertsDoorOpen, notif.doorOpen) { vm.persist { setNotifyDoor(it) } }
+        DsToggle(strings.alertsServiceDue, notif.service) { vm.persist { setNotifyService(it) } }
     }
 }
 
@@ -320,9 +321,10 @@ internal fun OnboardingAlertsPage(notif: SettingsStore.NotificationPrefs, vm: Ap
 @Composable
 internal fun OnboardingWatchPage() {
     var show by remember { mutableStateOf(false) }
-    DsCaption("Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.")
-    DsButton("Set up your watch", onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
-    DsSubtle("No watch? Swipe on. Set one up later in Settings.")
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    DsCaption(strings.watchCaption)
+    DsButton(strings.watchButton, onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
+    DsSubtle(strings.watchNoWatch)
     if (show) SetupWatchDialog(phoneName = "this phone", onDismiss = { show = false })
 }
 
@@ -349,7 +351,7 @@ internal fun OnboardingPebbleDemo() {
             verticalArrangement = Arrangement.spacedBy(GapRow),
         ) {
             com.bloo.uicommon.TitleRow(
-                "Charge",
+                com.bloo.bluelink.ui.strings.LocalBlooStrings.current.demoChargeTitle,
                 color = scheme.onSurface,
                 leading = { IconBadge(AppIcons.Bolt, tint = scheme.primary, badge = com.bloo.uicommon.BadgeSize.Small) },
                 // The app's one expand chevron, turning as the card opens.
@@ -357,7 +359,7 @@ internal fun OnboardingPebbleDemo() {
             )
             AnimatedVisibility(visible = open) {
                 DsText(
-                    "Tap a pebble for details. Hold to reorder.",
+                    com.bloo.bluelink.ui.strings.LocalBlooStrings.current.tipTapDesc,
                     role = DsTextRole.Secondary,
                     color = scheme.onSurfaceVariant,
                 )
