@@ -42,6 +42,7 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
     val busy = v.vin in aiNow.busy
     val summary = aiNow.summaries[v.vin]
     val scheme = MaterialTheme.colorScheme
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val dark = LocalIsDarkTheme.current
     // Ink chosen for the tile's own colour, not a theme role (a "tertiary container" pair went dim purple on purple).
     val ink = if (dark) Color(com.bloo.bluelink.data.BlooColors.aiInkDark) else Color(com.bloo.bluelink.data.BlooColors.aiInkLight)
@@ -50,9 +51,9 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
         v, "ai", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleAi, AppIcons.AutoAwesome, state, onToggle = { vm.togglePebble(v, "ai") }, modifier,
         // What the tile tells you, not what engine it runs on; the engine is named in the body copy.
         summary = when {
-            busy -> "Summarizing…"
-            summary != null -> "Summary ready"
-            else -> "On demand"
+            busy -> strings.aiSummarizing
+            summary != null -> strings.aiSummaryReady
+            else -> strings.aiOnDemand
         },
         containerColor = aiTone(scheme.tertiaryContainer, dark, 0.45f),
         // The one pebble whose subject is not part of the car: a gradient marks "generated" rather than measured.
@@ -72,7 +73,7 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
             Spacer(Modifier.matchParentSize().background(brush))
         },
         headerAction = PebbleHeaderAction(
-            label = "Summarize",
+            label = strings.summarize,
             icon = AppIcons.AutoAwesome,
             onClick = { vm.summarizeCar(v) },
             pending = busy,
@@ -91,9 +92,9 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
                 }
             }
         } else {
-            DsText("Summarizes this car's latest status, on your device.", role = DsTextRole.Muted)
+            DsText(strings.aiBody, role = DsTextRole.Muted)
         }
-        DsText("Reflects the last refresh. Tap Summarize to update.", role = DsTextRole.Muted)
+        DsText(strings.aiReflectsTpl.replace("%1\$s", strings.summarize), role = DsTextRole.Muted)
     }
     }
 }

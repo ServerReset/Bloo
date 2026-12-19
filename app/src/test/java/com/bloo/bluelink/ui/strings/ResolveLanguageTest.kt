@@ -87,6 +87,7 @@ class ResolveLanguageTest {
             s.surround3d, s.scheduleService, s.manuals, s.roadside, s.digitalKey,
             s.ownerGroupAppAccount, s.ownerGroupService, s.ownerGroupDigitalKey,
             s.onRunning, s.start, s.stop, s.climateEngineWarn,
+            s.aiSummarizing, s.aiSummaryReady, s.aiOnDemand, s.summarize, s.aiBody, s.aiReflectsTpl,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
