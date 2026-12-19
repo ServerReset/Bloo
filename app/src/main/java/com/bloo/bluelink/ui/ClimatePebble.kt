@@ -211,7 +211,7 @@ internal fun ClimatePebble(
     }
 
     DsPebble(
-        v, "climate", "Climate", Icons.Filled.AcUnit, state, onToggle = { vm.togglePebble(v, "climate") }, modifier,
+        v, "climate", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleClimate, Icons.Filled.AcUnit, state, onToggle = { vm.togglePebble(v, "climate") }, modifier,
         summary = when {
             climateOn && running -> "On · running"
             climateOn -> "On"

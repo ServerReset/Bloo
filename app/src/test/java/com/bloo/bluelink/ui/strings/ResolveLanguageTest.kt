@@ -68,6 +68,8 @@ class ResolveLanguageTest {
             s.watchSendToWatch, s.watchPairButton, s.watchInstallButton,
             s.watchStatusPairing, s.watchStatusConnecting, s.watchStatusInstalling, s.watchStatusTurningOff,
             s.somethingWrong,
+            s.pebbleAi, s.pebbleClimate, s.pebbleDiagnostics, s.pebbleCharge, s.pebbleFuel,
+            s.pebbleCarInfo, s.pebbleLocation, s.pebbleTrips,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

@@ -179,7 +179,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     // Show the place name (or a hint) in the header so it's visible even collapsed.
     val summary = place ?: if (location != null) "Located" else "Not located yet"
     DsPebble(
-        v, "location", "Location", Icons.Filled.LocationOn, state, onToggle = { vm.togglePebble(v, "location") }, modifier, summary = summary,
+        v, "location", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleLocation, Icons.Filled.LocationOn, state, onToggle = { vm.togglePebble(v, "location") }, modifier, summary = summary,
         headerAction = PebbleHeaderAction(
             label = "Locate",
             icon = Icons.Filled.LocationOn,

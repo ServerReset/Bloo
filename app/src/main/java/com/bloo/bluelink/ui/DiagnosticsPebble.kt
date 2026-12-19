@@ -130,7 +130,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
         }
     }
     DsPebble(
-        v, "diagnostics", "Diagnostics", Icons.Filled.ErrorOutline, state, onToggle = { vm.togglePebble(v, "diagnostics") }, modifier,
+        v, "diagnostics", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleDiagnostics, Icons.Filled.ErrorOutline, state, onToggle = { vm.togglePebble(v, "diagnostics") }, modifier,
         summary = diagSummary,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         headerAction = if (hasWarning) PebbleHeaderAction(
