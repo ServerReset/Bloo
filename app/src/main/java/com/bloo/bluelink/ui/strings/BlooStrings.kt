@@ -352,7 +352,22 @@ data class AccountStrings(
     val waitingFirstReading: String,
     val stoppingLabel: String,
     val stopChargeButton: String,
-    val chargeDidntStop: String
+    val chargeDidntStop: String,
+    val surround3dDownloadingModels: String,
+    val surround3dBuildFailed: String,
+    val surround3dOutOfMemory: String,
+    val surround3dAskPhotosFirst: String,
+    val surround3dModelsNoteTpl: String,
+    val downloadAndBuild: String,
+    val building3dView: String,
+    val showSimpleView: String,
+    val showPaintedView: String,
+    val build3dView: String,
+    val surround3dReadingPhotos: String,
+    val surround3dMissingViews: String,
+    val surround3dWrongSize: String,
+    val surround3dPaintingFloor: String,
+    val surround3dStitching: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -1024,6 +1039,21 @@ data class BlooStrings(
     val stoppingLabel: String get() = account.stoppingLabel
     val stopChargeButton: String get() = account.stopChargeButton
     val chargeDidntStop: String get() = account.chargeDidntStop
+    val surround3dDownloadingModels: String get() = account.surround3dDownloadingModels
+    val surround3dBuildFailed: String get() = account.surround3dBuildFailed
+    val surround3dOutOfMemory: String get() = account.surround3dOutOfMemory
+    val surround3dAskPhotosFirst: String get() = account.surround3dAskPhotosFirst
+    val surround3dModelsNoteTpl: String get() = account.surround3dModelsNoteTpl
+    val downloadAndBuild: String get() = account.downloadAndBuild
+    val building3dView: String get() = account.building3dView
+    val showSimpleView: String get() = account.showSimpleView
+    val showPaintedView: String get() = account.showPaintedView
+    val build3dView: String get() = account.build3dView
+    val surround3dReadingPhotos: String get() = account.surround3dReadingPhotos
+    val surround3dMissingViews: String get() = account.surround3dMissingViews
+    val surround3dWrongSize: String get() = account.surround3dWrongSize
+    val surround3dPaintingFloor: String get() = account.surround3dPaintingFloor
+    val surround3dStitching: String get() = account.surround3dStitching
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -2009,6 +2039,21 @@ val StringsEn = BlooStrings(
         stoppingLabel = "Stopping…",
         stopChargeButton = "Stop charge",
         chargeDidntStop = "The charge didn't stop. Try again.",
+        surround3dDownloadingModels = "Downloading the models",
+        surround3dBuildFailed = "Couldn't build the 3D view.",
+        surround3dOutOfMemory = "The phone ran out of memory building the 3D view.",
+        surround3dAskPhotosFirst = "Ask the car for surround-view photos first, then come back here.",
+        surround3dModelsNoteTpl = "The 3D view needs three models, about %1\$s MB, downloaded once from their makers' GitHub pages. Best on Wi-Fi.",
+        downloadAndBuild = "Download and build",
+        building3dView = "Building the 3D view",
+        showSimpleView = "Show the simple view",
+        showPaintedView = "Show the painted view",
+        build3dView = "Build the 3D view",
+        surround3dReadingPhotos = "Reading the photos",
+        surround3dMissingViews = "These photos don't have all four camera views.",
+        surround3dWrongSize = "These photos are a different size from the ones the cameras were calibrated with.",
+        surround3dPaintingFloor = "Painting in the floor the cameras couldn't see",
+        surround3dStitching = "Stitching the far surroundings",
     )
 )
 
@@ -2665,6 +2710,21 @@ val StringsEs = BlooStrings(
         stoppingLabel = "Deteniendo…",
         stopChargeButton = "Detener carga",
         chargeDidntStop = "La carga no se detuvo. Inténtalo de nuevo.",
+        surround3dDownloadingModels = "Descargando los modelos",
+        surround3dBuildFailed = "No se pudo construir la vista 3D.",
+        surround3dOutOfMemory = "El teléfono se quedó sin memoria al construir la vista 3D.",
+        surround3dAskPhotosFirst = "Pide primero las fotos envolventes al vehículo y vuelve aquí.",
+        surround3dModelsNoteTpl = "La vista 3D necesita tres modelos, unos %1\$s MB, descargados una sola vez desde las páginas de GitHub de sus creadores. Mejor con Wi-Fi.",
+        downloadAndBuild = "Descargar y construir",
+        building3dView = "Construyendo la vista 3D",
+        showSimpleView = "Mostrar la vista simple",
+        showPaintedView = "Mostrar la vista pintada",
+        build3dView = "Construir la vista 3D",
+        surround3dReadingPhotos = "Leyendo las fotos",
+        surround3dMissingViews = "Estas fotos no tienen las cuatro vistas de cámara.",
+        surround3dWrongSize = "Estas fotos tienen un tamaño distinto al de calibración de las cámaras.",
+        surround3dPaintingFloor = "Pintando el suelo que las cámaras no vieron",
+        surround3dStitching = "Uniendo los alrededores lejanos",
     )
 )
 

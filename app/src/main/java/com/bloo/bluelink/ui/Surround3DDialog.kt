@@ -57,6 +57,7 @@ private class SurroundScene(val glb: ByteArray, val vehicles: List<com.bloo.blue
  */
 @Composable
 internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // The newest stored set, read off the main thread (photos on disk); [loaded] tells "still reading" from "there are none".
@@ -99,42 +100,41 @@ internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
             needsDownload = false
             try {
                 if (!models.ready) {
-                    report("Downloading the models", 0f)
-                    withContext(Dispatchers.IO) { models.download { f -> report("Downloading the models", f * 0.99f) } }
+                    report(strings.surround3dDownloadingModels, 0f)
+                    withContext(Dispatchers.IO) { models.download { f -> report(strings.surround3dDownloadingModels, f * 0.99f) } }
                 }
                 val built = withContext(Dispatchers.Default) {
-                    buildScene(models, SvmShot.of(shot), cacheBase) { s, f -> report(s, f) }
+                    buildScene(models, SvmShot.of(shot), cacheBase, strings) { s, f -> report(s, f) }
                 }
                 scene = built
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                error = e.message ?: "Couldn't build the 3D view."
+                error = e.message ?: strings.surround3dBuildFailed
             } catch (e: OutOfMemoryError) {
-                error = "The phone ran out of memory building the 3D view."
+                error = strings.surround3dOutOfMemory
             }
             busy = false
         }
     }
 
-    FullScreenDialog(title = "3D surroundings", onDismiss = onDismiss) {
+    FullScreenDialog(title = strings.surround3d, onDismiss = onDismiss) {
         val current = scene
         when {
             !loaded -> SheetLoading()
-            newest == null -> SurroundNote("Ask the car for surround-view photos first, then come back here.")
+            newest == null -> SurroundNote(strings.surround3dAskPhotosFirst)
             needsDownload -> Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                 DsNote(
-                    "The 3D view needs three models, about ${ModelStore.TOTAL_BYTES / 1_000_000} MB, downloaded once from their " +
-                        "makers' GitHub pages. Best on Wi-Fi.",
+                    strings.surround3dModelsNoteTpl.replace("%1\$s", (ModelStore.TOTAL_BYTES / 1_000_000).toString()),
                 )
                 MorphTextButton(
-                    "Download and build",
+                    strings.downloadAndBuild,
                     onClick = { start(downloadFirst = true) },
                     modifier = Modifier.fillMaxWidth(),
                     emphasis = ButtonEmphasis.Confirm,
                 )
             }
             busy -> Column(verticalArrangement = Arrangement.spacedBy(GapRow), modifier = Modifier.padding(vertical = GapRow)) {
-                DsNote(stage.ifBlank { "Building the 3D view" })
+                DsNote(stage.ifBlank { strings.building3dView })
                 ProgressBar(progress)
             }
             current != null -> {
@@ -149,14 +149,14 @@ internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
                 )
                 if (hasPainted) {
                     MorphTextButton(
-                        if (painted) "Show the simple view" else "Show the painted view",
+                        if (painted) strings.showSimpleView else strings.showPaintedView,
                         onClick = { painted = !painted },
                         modifier = Modifier.fillMaxWidth().padding(top = GapRow),
                     )
                 }
             }
             else -> MorphTextButton(
-                "Build the 3D view",
+                strings.build3dView,
                 onClick = { start(downloadFirst = false) },
                 modifier = Modifier.fillMaxWidth(),
                 emphasis = ButtonEmphasis.Confirm,
@@ -167,8 +167,8 @@ internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
 }
 
 /** Builds the scene from one surround set: the cameras, the depth and cars, the floor and the far surroundings. Blocking; run it off the main thread. */
-private fun buildScene(models: ModelStore, shot: SvmShot, cacheBase: File, report: (String, Float) -> Unit): SurroundScene {
-    report("Reading the photos", 0f)
+private fun buildScene(models: ModelStore, shot: SvmShot, cacheBase: File, strings: com.bloo.bluelink.ui.strings.BlooStrings, report: (String, Float) -> Unit): SurroundScene {
+    report(strings.surround3dReadingPhotos, 0f)
     val cams = mapOf("Front" to SvmCalibration.FRONT, "Rear" to SvmCalibration.REAR, "Left" to SvmCalibration.LEFT, "Right" to SvmCalibration.RIGHT)
     val frames = shot.views().mapNotNull { (name, bmp) ->
         val cam = cams[name] ?: return@mapNotNull null
@@ -177,9 +177,9 @@ private fun buildScene(models: ModelStore, shot: SvmShot, cacheBase: File, repor
         for (i in px.indices) px[i] = px[i] and 0xFFFFFF
         Fisheye(cam, bmp.width, bmp.height, px)
     }
-    if (frames.size < 4) error("These photos don't have all four camera views.")
+    if (frames.size < 4) error(strings.surround3dMissingViews)
     if (frames.any { it.width != SvmCalibration.FRAME_WIDTH || it.height != SvmCalibration.FRAME_HEIGHT }) {
-        error("These photos are a different size from the ones the cameras were calibrated with.")
+        error(strings.surround3dWrongSize)
     }
     val depth = OnnxDepth(models.file(ModelStore.DEPTH))
     val detector = runCatching { OnnxVehicles(models.file(ModelStore.DETECTOR)) }.getOrNull()
@@ -194,12 +194,12 @@ private fun buildScene(models: ModelStore, shot: SvmShot, cacheBase: File, repor
     val lama = if (models.has(ModelStore.INPAINT)) runCatching { OnnxInpaint(models.file(ModelStore.INPAINT)) }.getOrNull() else null
     try {
         if (lama != null) {
-            report("Painting in the floor the cameras couldn't see", 0.8f)
-            runCatching { FloorFill.fill(scene, lama) { f -> report("Painting in the floor the cameras couldn't see", 0.8f + 0.1f * f) } }
+            report(strings.surround3dPaintingFloor, 0.8f)
+            runCatching { FloorFill.fill(scene, lama) { f -> report(strings.surround3dPaintingFloor, 0.8f + 0.1f * f) } }
                 .onSuccess { ground = it }
         }
-        report("Stitching the far surroundings", 0.9f)
-        backdrop = runCatching { Backdrop.build(frames, scene.backdropBlocked, lama) { f -> report("Stitching the far surroundings", 0.9f + 0.08f * f) } }.getOrNull()
+        report(strings.surround3dStitching, 0.9f)
+        backdrop = runCatching { Backdrop.build(frames, scene.backdropBlocked, lama) { f -> report(strings.surround3dStitching, 0.9f + 0.08f * f) } }.getOrNull()
     } finally {
         lama?.close()
     }
