@@ -64,6 +64,7 @@ internal fun ClimatePebble(
     vm: AppViewModel,
     modifier: Modifier,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
     // Weather from its own flow: this pebble reads it in three places and re-read the aggregate each time.
     val weatherNow by vm.weatherSlices.collectAsStateWithLifecycle()
@@ -98,7 +99,7 @@ internal fun ClimatePebble(
     // slider keeps the sent value instead of snapping to the stale reading.
     var lastSent by remember(v.vin) { mutableStateOf<Pair<ClimateRequest, Long>?>(null) }
     val startClimateWithEngineCheck: (ClimateRequest) -> Unit = { req ->
-        if (status?.engine == true) vm.reportInfo("Changes may be rejected while the car runs.")
+        if (status?.engine == true) vm.reportInfo(strings.climateEngineWarn)
         lastSent = req to System.currentTimeMillis()
         vm.startClimate(v, req)
     }
@@ -213,15 +214,15 @@ internal fun ClimatePebble(
     DsPebble(
         v, "climate", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleClimate, Icons.Filled.AcUnit, state, onToggle = { vm.togglePebble(v, "climate") }, modifier,
         summary = when {
-            climateOn && running -> "On · running"
-            climateOn -> "On"
-            else -> "Off"
+            climateOn && running -> strings.onRunning
+            climateOn -> strings.on
+            else -> strings.off
         },
         headerAction = PebbleHeaderAction(
             label = when {
-                climateOn && running -> "On"
-                climateOn -> "Stop"
-                else -> "Start"
+                climateOn && running -> strings.on
+                climateOn -> strings.stop
+                else -> strings.start
             },
             icon = Icons.Filled.AcUnit,
             onClick = {

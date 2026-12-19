@@ -255,6 +255,11 @@ data class BlooStrings(
     val ownerGroupAppAccount: String,
     val ownerGroupService: String,
     val ownerGroupDigitalKey: String,
+    // Climate pebble header
+    val onRunning: String,
+    val start: String,
+    val stop: String,
+    val climateEngineWarn: String,
     // Settings: language
     val languageTitle: String,
     val languageSystem: String,
@@ -476,6 +481,10 @@ val StringsEn = BlooStrings(
     ownerGroupAppAccount = "App & account",
     ownerGroupService = "Service",
     ownerGroupDigitalKey = "Digital Car Key",
+    onRunning = "On · running",
+    start = "Start",
+    stop = "Stop",
+    climateEngineWarn = "Changes may be rejected while the car runs.",
     languageTitle = "Language",
     languageSystem = "System",
 )
@@ -696,6 +705,10 @@ val StringsEs = BlooStrings(
     ownerGroupAppAccount = "App y cuenta",
     ownerGroupService = "Servicio",
     ownerGroupDigitalKey = "Llave digital del vehículo",
+    onRunning = "Activado · en marcha",
+    start = "Iniciar",
+    stop = "Detener",
+    climateEngineWarn = "Los cambios pueden rechazarse mientras el vehículo está en marcha.",
     languageTitle = "Idioma",
     languageSystem = "Sistema",
 )
