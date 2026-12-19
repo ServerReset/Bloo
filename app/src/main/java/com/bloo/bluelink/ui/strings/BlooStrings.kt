@@ -345,7 +345,14 @@ data class PanelsStrings(
     val chooseNewPhotoForTpl: String,
     val clearPhotoForTpl: String,
     val useMyLocationWeather: String,
-    val clearWeatherLocationAction: String
+    val clearWeatherLocationAction: String,
+    val installUpdatesSeamlessly: String,
+    val reduceMotionLabel: String,
+    val seatHeatLabelTpl: String,
+    val seatCoolLabelTpl: String,
+    val seatHeatForTpl: String,
+    val seatCoolForTpl: String,
+    val heatedWheelForTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1361,6 +1368,13 @@ data class BlooStrings(
     val clearPhotoForTpl: String get() = panels.clearPhotoForTpl
     val useMyLocationWeather: String get() = panels.useMyLocationWeather
     val clearWeatherLocationAction: String get() = panels.clearWeatherLocationAction
+    val installUpdatesSeamlessly: String get() = panels.installUpdatesSeamlessly
+    val reduceMotionLabel: String get() = panels.reduceMotionLabel
+    val seatHeatLabelTpl: String get() = panels.seatHeatLabelTpl
+    val seatCoolLabelTpl: String get() = panels.seatCoolLabelTpl
+    val seatHeatForTpl: String get() = panels.seatHeatForTpl
+    val seatCoolForTpl: String get() = panels.seatCoolForTpl
+    val heatedWheelForTpl: String get() = panels.heatedWheelForTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3025,6 +3039,13 @@ val StringsEn = BlooStrings(
         clearPhotoForTpl = "Clear photo · %1\$s",
         useMyLocationWeather = "Use my location for weather",
         clearWeatherLocationAction = "Clear weather location",
+        installUpdatesSeamlessly = "Install updates seamlessly (Shizuku)",
+        reduceMotionLabel = "Reduce motion",
+        seatHeatLabelTpl = "%1\$s seat heat",
+        seatCoolLabelTpl = "%1\$s seat cool",
+        seatHeatForTpl = "%1\$s seat heat · %2\$s",
+        seatCoolForTpl = "%1\$s seat cool · %2\$s",
+        heatedWheelForTpl = "Heated steering wheel · %1\$s",
     )
 )
 
@@ -4019,6 +4040,13 @@ val StringsEs = BlooStrings(
         clearPhotoForTpl = "Borrar foto · %1\$s",
         useMyLocationWeather = "Usar mi ubicación para el clima",
         clearWeatherLocationAction = "Borrar ubicación del clima",
+        installUpdatesSeamlessly = "Instalar actualizaciones sin interrupciones (Shizuku)",
+        reduceMotionLabel = "Reducir movimiento",
+        seatHeatLabelTpl = "Calefacción (%1\$s)",
+        seatCoolLabelTpl = "Refrigeración (%1\$s)",
+        seatHeatForTpl = "Calefacción (%1\$s) · %2\$s",
+        seatCoolForTpl = "Refrigeración (%1\$s) · %2\$s",
+        heatedWheelForTpl = "Volante calefactado · %1\$s",
     )
 )
 

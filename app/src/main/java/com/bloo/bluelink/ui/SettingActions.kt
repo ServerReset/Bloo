@@ -95,7 +95,7 @@ private fun range(
  * ranges mirror [ChoiceSettings] and [RangeSettings], which draw the controls for the same settings.
  */
 internal fun settingActions(strings: com.bloo.bluelink.ui.strings.BlooStrings): List<SettingAction> = buildList {
-    ToggleSettings.forEachIndexed { i, spec ->
+    toggleSettings(strings).forEachIndexed { i, spec ->
         add(
             SettingAction(
                 id = "t$i", title = spec.title, hint = "${spec.keywords} ${spec.phrases}".trim(),

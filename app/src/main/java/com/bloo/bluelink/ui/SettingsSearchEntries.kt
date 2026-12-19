@@ -75,7 +75,7 @@ internal fun buildSettingsSearchEntries(
 
     // --- App-wide settings ---
     // Every plain toggle in ToggleSettings renders itself here with no per-toggle code.
-    ToggleSettings.forEach { spec ->
+    toggleSettings(strings).forEach { spec ->
         if (!spec.visible(state)) return@forEach
         // Additional mode filter for ToggleSettings
         if (!isSettingAvailableInMode(spec.title, settingsMode)) return@forEach
@@ -142,7 +142,7 @@ internal fun buildSettingsSearchEntries(
             }
         }
         // Every seat heat/cool flag, the steering wheel and hideable sections for THIS car, from VehicleToggleSettings.
-        VehicleToggleSettings.forEach { spec ->
+        vehicleToggleSettings(strings).forEach { spec ->
             if (!spec.visible(v, state)) return@forEach
             add(spec.title(v), spec.keywords(v)) {
                 val seatsNow by vm.seatConfigs.collectAsStateWithLifecycle()

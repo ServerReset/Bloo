@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import kotlin.test.Test
+import com.bloo.bluelink.ui.strings.StringsEn
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -36,7 +37,7 @@ class NaturalQueryTest {
 
     @Test
     fun registriesHaveNoDuplicateTitles() {
-        val titles = ToggleSettings.map { it.title } + RangeSettings.map { it.title } + ChoiceSettings.map { it.title }
+        val titles = toggleSettings(StringsEn).map { it.title } + RangeSettings.map { it.title } + ChoiceSettings.map { it.title }
         assertEquals(titles.size, titles.toSet().size, "duplicate title across the settings registries: $titles")
     }
 

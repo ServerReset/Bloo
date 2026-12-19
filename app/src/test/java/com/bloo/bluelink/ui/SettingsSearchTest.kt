@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.UiState
+import com.bloo.bluelink.ui.strings.StringsEn
 
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.Vehicle
@@ -172,13 +173,13 @@ class SettingsSearchTest {
 
     @Test
     fun toggleSettings_hasNoDuplicateTitles() {
-        val titles = ToggleSettings.map { it.title }
+        val titles = toggleSettings(StringsEn).map { it.title }
         assertEquals(titles.size, titles.toSet().size, "duplicate title in ToggleSettings: $titles")
     }
 
     @Test
     fun toggleSettings_gatedEntriesRespectVisibility() {
-        val aiSpec = ToggleSettings.first { it.title == "On-device AI" }
+        val aiSpec = toggleSettings(StringsEn).first { it.title == "On-device AI" }
         assertFalse(aiSpec.visible(UiState(aiSupported = false)))
         assertTrue(aiSpec.visible(UiState(aiSupported = true)))
     }
@@ -189,19 +190,19 @@ class SettingsSearchTest {
     fun vehicleToggleSettings_coversEverySeatPositionHeatAndColdPlusSteering() {
         // 4 seat positions x (heat, cool) + steering wheel.
         val expected = SeatPositions.size * 2 + 1
-        assertEquals(expected, VehicleToggleSettings.size)
+        assertEquals(expected, vehicleToggleSettings(StringsEn).size)
     }
 
     @Test
     fun vehicleToggleSettings_titlesIncludeTheVehicleName() {
-        VehicleToggleSettings.forEach { spec ->
+        vehicleToggleSettings(StringsEn).forEach { spec ->
             assertTrue(spec.title(civic).endsWith(civic.name), "expected \"${spec.title(civic)}\" to end with ${civic.name}")
         }
     }
 
     @Test
     fun vehicleToggleSettings_seatHeatChecksThatVehiclesSeatConfig() {
-        val driverHeat = VehicleToggleSettings.first { it.label == "Driver seat heat" }
+        val driverHeat = vehicleToggleSettings(StringsEn).first { it.label == "Driver seat heat" }
         val seatsOn = mapOf(civic.vin to com.bloo.bluelink.data.SeatConfig(driverHeat = true))
         val seatsOff = mapOf(civic.vin to com.bloo.bluelink.data.SeatConfig(driverHeat = false))
         assertTrue(driverHeat.checked(civic, UiState(), seatsOn))

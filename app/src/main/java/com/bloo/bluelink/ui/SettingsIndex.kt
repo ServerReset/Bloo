@@ -64,7 +64,7 @@ internal class ToggleSpec(
  * not a new `add(...)` call in [SettingsSearchResults] -- and it is searchable with no other
  * change.
  */
-internal val ToggleSettings = listOf(
+internal fun toggleSettings(strings: com.bloo.bluelink.ui.strings.BlooStrings): List<ToggleSpec> = listOf(
     ToggleSpec(
         key = PrefKeys.HAPTICS_ENABLED,
         checked = { a, _, _ -> a.hapticsEnabled }, onToggle = { vm, v -> vm.persist { setHapticsEnabled(v) } },
@@ -115,7 +115,7 @@ internal val ToggleSettings = listOf(
         checked = { a, _, _ -> a.showSmartClimate }, onToggle = { vm, v -> vm.setShowSmartClimate(v) },
     ),
     ToggleSpec(
-        key = PrefKeys.DYNAMIC_COLOR, label = "Dynamic colour (Material You)",
+        key = PrefKeys.DYNAMIC_COLOR, label = strings.dynamicColor,
         checked = { a, _, _ -> a.dynamicColor }, onToggle = { vm, v -> vm.setDynamicColor(v) },
     ),
     ToggleSpec(
@@ -125,7 +125,7 @@ internal val ToggleSettings = listOf(
     ),
     // Same gate as the AI card: these only mean anything on a device Gemini Nano supports.
     ToggleSpec(
-        key = PrefKeys.AI_ENABLED, label = "On-device AI (Gemini Nano)",
+        key = PrefKeys.AI_ENABLED, label = strings.onDeviceAiLabel,
         visible = { it.aiSupported }, checked = { _, _, s -> s.aiEnabled }, onToggle = { vm, v -> vm.setAiEnabled(v) },
     ),
     ToggleSpec(
@@ -135,21 +135,21 @@ internal val ToggleSettings = listOf(
     ),
     // Gated like the Backup & sync row: needs Shizuku installed and running.
     ToggleSpec(
-        key = PrefKeys.SEAMLESS_INSTALL_SHIZUKU, label = "Install updates seamlessly (Shizuku)",
+        key = PrefKeys.SEAMLESS_INSTALL_SHIZUKU, label = strings.installUpdatesSeamlessly,
         visible = { it.shizukuAvailable }, checked = { a, _, _ -> a.seamlessInstallShizuku }, onToggle = { vm, v -> vm.setSeamlessInstallShizuku(v) },
     ),
     ToggleSpec(
-        key = PrefKeys.CLASSIC_HEADINGS, label = "Classic headings",
+        key = PrefKeys.CLASSIC_HEADINGS, label = strings.classicHeadings,
         phrases = "serif font classical titles headings elegant old style letters",
         checked = { a, _, _ -> a.classicHeadings }, onToggle = { vm, v -> vm.setClassicHeadings(v) },
     ),
     ToggleSpec(
-        key = PrefKeys.REDUCE_MOTION, label = "Reduce motion",
+        key = PrefKeys.REDUCE_MOTION, label = strings.reduceMotionLabel,
         phrases = "less movement stop the bouncing calm things down motion sickness accessibility battery saver",
         checked = { a, _, _ -> a.reduceMotion }, onToggle = { vm, v -> vm.setReduceMotion(v) },
     ),
     ToggleSpec(
-        key = PrefKeys.KEYBOARD_SHORTCUTS, label = "Keyboard shortcuts",
+        key = PrefKeys.KEYBOARD_SHORTCUTS, label = strings.keyboardShortcutsTitle,
         phrases = "hotkeys ctrl keys desktop keyboard navigate without touch",
         checked = { a, _, _ -> a.keyboardShortcuts }, onToggle = { vm, v -> vm.setKeyboardShortcuts(v) },
     ),
@@ -172,22 +172,23 @@ internal class VehicleToggleSpec(
  * Every plain per-car toggle: each seat position's heat and cool flags plus the heated steering
  * wheel. Built from [SeatPositions] (Screens.kt), the same list [CarSettingsCard] uses.
  */
-internal val VehicleToggleSettings: List<VehicleToggleSpec> = buildList {
+internal fun vehicleToggleSettings(strings: com.bloo.bluelink.ui.strings.BlooStrings): List<VehicleToggleSpec> = buildList {
     SeatPositions.forEach { pos ->
+        val seatName = seatPositionLabel(pos, strings)
         add(
             VehicleToggleSpec(
-                title = { v -> "${pos.label} seat heat · ${v.name}" },
+                title = { v -> strings.seatHeatForTpl.replace("%1\$s", seatName).replace("%2\$s", v.name) },
                 keywords = { v -> "seat heat warm climate ${v.name}" },
-                label = "${pos.label} seat heat",
+                label = strings.seatHeatLabelTpl.replace("%1\$s", seatName),
                 checked = { v, _, seats -> pos.heat(seats[v.vin] ?: SeatConfig()) },
                 onToggle = { vm, v, value -> vm.setSeatFlag(v, pos.heatKey, value) },
             ),
         )
         add(
             VehicleToggleSpec(
-                title = { v -> "${pos.label} seat cool · ${v.name}" },
+                title = { v -> strings.seatCoolForTpl.replace("%1\$s", seatName).replace("%2\$s", v.name) },
                 keywords = { v -> "seat cool ventilated climate ${v.name}" },
-                label = "${pos.label} seat cool",
+                label = strings.seatCoolLabelTpl.replace("%1\$s", seatName),
                 checked = { v, _, seats -> pos.cool(seats[v.vin] ?: SeatConfig()) },
                 onToggle = { vm, v, value -> vm.setSeatFlag(v, pos.coolKey, value) },
             ),
@@ -195,9 +196,9 @@ internal val VehicleToggleSettings: List<VehicleToggleSpec> = buildList {
     }
     add(
         VehicleToggleSpec(
-            title = { v -> "Heated steering wheel · ${v.name}" },
+            title = { v -> strings.heatedWheelForTpl.replace("%1\$s", v.name) },
             keywords = { v -> "steering wheel heat climate ${v.name}" },
-            label = "Heated steering wheel",
+            label = strings.heatedSteeringWheel,
             checked = { v, _, seats -> (seats[v.vin] ?: SeatConfig()).steeringWheel },
             onToggle = { vm, v, value -> vm.setSeatFlag(v, "sw", value) },
         ),
