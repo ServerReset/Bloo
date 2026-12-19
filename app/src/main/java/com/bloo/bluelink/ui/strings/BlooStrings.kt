@@ -148,7 +148,30 @@ data class CoreStrings(
     val powertrainPhev: String,
     val powertrainEv: String,
     val surroundLimitedTrims: String,
-    val surroundAlways: String
+    val surroundAlways: String,
+    val photoGroup: String,
+    val floatingPhoto: String,
+    val floatingPhotoDesc: String,
+    val carGroup: String,
+    val powertrainLabel: String,
+    val headUnitLabel: String,
+    val headUnitReadCaption: String,
+    val headUnitPickCaption: String,
+    val surroundViewCaption: String,
+    val surroundNeedsCcNc: String,
+    val surroundRefusedRetry: String,
+    val climateGroupDesc: String,
+    val heatedSteeringWheel: String,
+    val startRunsLabel: String,
+    val smartOption: String,
+    val smartClimatePanel: String,
+    val serviceGroup: String,
+    val lastServiceMi: String,
+    val intervalMi: String,
+    val licencePlateLabel: String,
+    val frontPassenger: String,
+    val heatChip: String,
+    val coolChip: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -609,6 +632,29 @@ data class BlooStrings(
     val powertrainEv: String get() = core.powertrainEv
     val surroundLimitedTrims: String get() = core.surroundLimitedTrims
     val surroundAlways: String get() = core.surroundAlways
+    val photoGroup: String get() = core.photoGroup
+    val floatingPhoto: String get() = core.floatingPhoto
+    val floatingPhotoDesc: String get() = core.floatingPhotoDesc
+    val carGroup: String get() = core.carGroup
+    val powertrainLabel: String get() = core.powertrainLabel
+    val headUnitLabel: String get() = core.headUnitLabel
+    val headUnitReadCaption: String get() = core.headUnitReadCaption
+    val headUnitPickCaption: String get() = core.headUnitPickCaption
+    val surroundViewCaption: String get() = core.surroundViewCaption
+    val surroundNeedsCcNc: String get() = core.surroundNeedsCcNc
+    val surroundRefusedRetry: String get() = core.surroundRefusedRetry
+    val climateGroupDesc: String get() = core.climateGroupDesc
+    val heatedSteeringWheel: String get() = core.heatedSteeringWheel
+    val startRunsLabel: String get() = core.startRunsLabel
+    val smartOption: String get() = core.smartOption
+    val smartClimatePanel: String get() = core.smartClimatePanel
+    val serviceGroup: String get() = core.serviceGroup
+    val lastServiceMi: String get() = core.lastServiceMi
+    val intervalMi: String get() = core.intervalMi
+    val licencePlateLabel: String get() = core.licencePlateLabel
+    val frontPassenger: String get() = core.frontPassenger
+    val heatChip: String get() = core.heatChip
+    val coolChip: String get() = core.coolChip
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1043,6 +1089,29 @@ val StringsEn = BlooStrings(
         powertrainEv = "EV",
         surroundLimitedTrims = "Limited trims",
         surroundAlways = "Always",
+        photoGroup = "Photo",
+        floatingPhoto = "Floating photo",
+        floatingPhotoDesc = "Name and charge sit around the photo, not over it.",
+        carGroup = "Car",
+        powertrainLabel = "Powertrain",
+        headUnitLabel = "Head unit",
+        headUnitReadCaption = "Read from your car's account. Change it if that's wrong.",
+        headUnitPickCaption = "Your car's account doesn't report it. Pick yours.",
+        surroundViewCaption = "Limited: ccNC limited trims. Always: every ccNC car. Off: hidden.",
+        surroundNeedsCcNc = "Needs a ccNC head unit. This car is Gen5W, so it stays hidden.",
+        surroundRefusedRetry = "Bluelink refused this car's photo request, so it is hidden. Choose a setting to try again.",
+        climateGroupDesc = "Which seats heat or cool.",
+        heatedSteeringWheel = "Heated steering wheel",
+        startRunsLabel = "Start runs",
+        smartOption = "Smart",
+        smartClimatePanel = "Smart climate panel",
+        serviceGroup = "Service",
+        lastServiceMi = "Last service (mi)",
+        intervalMi = "Interval (mi)",
+        licencePlateLabel = "Licence plate",
+        frontPassenger = "Front passenger",
+        heatChip = "Heat",
+        coolChip = "Cool",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1486,6 +1555,29 @@ val StringsEs = BlooStrings(
         powertrainEv = "EV",
         surroundLimitedTrims = "Modelos limitados",
         surroundAlways = "Siempre",
+        photoGroup = "Foto",
+        floatingPhoto = "Foto flotante",
+        floatingPhotoDesc = "El nombre y la carga rodean la foto, no van sobre ella.",
+        carGroup = "Vehículo",
+        powertrainLabel = "Tren motriz",
+        headUnitLabel = "Unidad principal",
+        headUnitReadCaption = "Leído de la cuenta de tu vehículo. Cámbialo si está mal.",
+        headUnitPickCaption = "La cuenta de tu vehículo no lo indica. Elige la tuya.",
+        surroundViewCaption = "Limitado: modelos ccNC limitados. Siempre: todos los vehículos ccNC. Desactivado: oculto.",
+        surroundNeedsCcNc = "Necesita una unidad ccNC. Este vehículo es Gen5W, así que permanece oculta.",
+        surroundRefusedRetry = "Bluelink rechazó la solicitud de fotos de este vehículo, así que está oculta. Elige un ajuste para intentarlo de nuevo.",
+        climateGroupDesc = "Qué asientos calientan o enfrían.",
+        heatedSteeringWheel = "Volante calefactado",
+        startRunsLabel = "El inicio ejecuta",
+        smartOption = "Inteligente",
+        smartClimatePanel = "Panel de climatización inteligente",
+        serviceGroup = "Servicio",
+        lastServiceMi = "Último servicio (mi)",
+        intervalMi = "Intervalo (mi)",
+        licencePlateLabel = "Placa",
+        frontPassenger = "Pasajero delantero",
+        heatChip = "Calor",
+        coolChip = "Frío",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",

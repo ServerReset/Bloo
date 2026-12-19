@@ -31,13 +31,13 @@ fun MorphToggleTrack(checked: Boolean) {
 
 /** One seat's heat + cool capability toggles, shown as two compact filter chips. */
 @Composable
-fun SeatConfigRow(label: String, heat: Boolean, cool: Boolean, onHeat: (Boolean) -> Unit, onCool: (Boolean) -> Unit) {
+fun SeatConfigRow(label: String, heat: Boolean, cool: Boolean, onHeat: (Boolean) -> Unit, onCool: (Boolean) -> Unit, heatLabel: String = "Heat", coolLabel: String = "Cool") {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         RevealText(label, Modifier.weight(1f), style = SecondaryTextStyle(), maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(GapRow))
         ExpressiveButtonGroup(spacing = GapRow) {
-            MorphChip(selected = heat, onClick = { onHeat(!heat) }, label = "Heat")
-            MorphChip(selected = cool, onClick = { onCool(!cool) }, label = "Cool")
+            MorphChip(selected = heat, onClick = { onHeat(!heat) }, label = heatLabel)
+            MorphChip(selected = cool, onClick = { onCool(!cool) }, label = coolLabel)
         }
     }
 }
