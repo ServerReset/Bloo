@@ -72,6 +72,14 @@ class ResolveLanguageTest {
             s.pebbleCarInfo, s.pebbleLocation, s.pebbleTrips,
             s.loading, s.noRecentTrips, s.recentCountTpl, s.fetchingHistory, s.noTripData,
             s.noRecentTripsBody, s.statTime, s.statIdle, s.statAvg, s.statMax, s.statUsed, s.statRegen,
+            s.on, s.off, s.open, s.unlockedWhileParked,
+            s.statDoors, s.statRange, s.statOdometer, s.sectionStatus,
+            s.rowEngine, s.rowDoorsOpen, s.rowWindowsOpen, s.rowTrunk, s.rowHood, s.rowAccessoryPower,
+            s.rowRunning, s.rowDefrost, s.rowSetpoint, s.rowSteeringWheelHeat, s.rowMirrorHeat, s.rowRearDefroster,
+            s.sectionBatteryCharging, s.section12v, s.rowTimeToFull, s.rowCharger, s.rowChargeLimit,
+            s.rowParkedAt, s.rowLastRefreshed, s.sectionServiceIdentity, s.rowVin, s.rowLicencePlate,
+            s.rowLastServiceAt, s.rowNextServiceDue, s.serviceToGoTpl, s.serviceOverdueTpl,
+            s.serviceSetInSettings, s.ownersSectionTpl,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

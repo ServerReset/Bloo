@@ -118,6 +118,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     // A null summary is omitted, so the header shows no lock word until known rather than asserting a state.
     val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     DsPebble(v, "info", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleCarInfo, AppIcons.Info, state, onToggle = { vm.togglePebble(v, "info") }, modifier, summary = infoSummary) {
         PebbleStatusGate(status, refreshing) { status ->
             val hasBattery = batteryOf(v, powerNow)
@@ -127,48 +128,48 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                 status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("windows open: ${it.joinToString(", ")}") }
                 if (status.trunkOpen == true) add("trunk open")
                 if (status.hoodOpen == true) add("hood open")
-                if (status.doorLock == false && status.engine != true) add("unlocked while parked")
+                if (status.doorLock == false && status.engine != true) add(strings.unlockedWhileParked)
             }
             if (attention.isNotEmpty()) Notice(attention.joinToString(" · ").replaceFirstChar { it.uppercase() }, PanelTone.Alert, icon = AppIcons.Warning)
             // The figures that matter most, large: locks, charge or fuel, range, odometer.
             com.bloo.uicommon.StatTiles(
                 listOfNotNull(
-                    doorLockLabel(status.doorLock)?.let { com.bloo.uicommon.StatTile("Doors", it, alert = status.doorLock == false) },
-                    status.percentFor(hasBattery)?.let { com.bloo.uicommon.StatTile(if (hasBattery) "Charge" else "Fuel", "$it%", alert = it <= 15) },
-                    status.rangeMiFor(hasBattery)?.let { com.bloo.uicommon.StatTile("Range", formatDistance(it, metric)) },
-                    odoInt?.let { com.bloo.uicommon.StatTile("Odometer", formatDistance(it, metric)) },
+                    doorLockLabel(status.doorLock)?.let { com.bloo.uicommon.StatTile(strings.statDoors, it, alert = status.doorLock == false) },
+                    status.percentFor(hasBattery)?.let { com.bloo.uicommon.StatTile(if (hasBattery) strings.pebbleCharge else strings.pebbleFuel, "$it%", alert = it <= 15) },
+                    status.rangeMiFor(hasBattery)?.let { com.bloo.uicommon.StatTile(strings.statRange, formatDistance(it, metric)) },
+                    odoInt?.let { com.bloo.uicommon.StatTile(strings.statOdometer, formatDistance(it, metric)) },
                 ),
             )
-            PebbleSection("Status", AppIcons.Info) {
+            PebbleSection(strings.sectionStatus, AppIcons.Info) {
                 // The lock state is the first tile above; the rest of the car's state is here.
-                status.engine?.let { StatusRow("Engine", if (it) "On" else "Off") }
+                status.engine?.let { StatusRow(strings.rowEngine, if (it) strings.on else strings.off) }
                 status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }
-                    ?.let { StatusRow("Doors open", it.joinToString(", ")) }
+                    ?.let { StatusRow(strings.rowDoorsOpen, it.joinToString(", ")) }
                 status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }
-                    ?.let { StatusRow("Windows open", it.joinToString(", ")) }
-                if (status.trunkOpen == true) StatusRow("Trunk", "Open")
-                if (status.hoodOpen == true) StatusRow("Hood", "Open")
-                if (status.acc == true) StatusRow("Accessory power", "On")
+                    ?.let { StatusRow(strings.rowWindowsOpen, it.joinToString(", ")) }
+                if (status.trunkOpen == true) StatusRow(strings.rowTrunk, strings.open)
+                if (status.hoodOpen == true) StatusRow(strings.rowHood, strings.open)
+                if (status.acc == true) StatusRow(strings.rowAccessoryPower, strings.on)
             }
-            PebbleSection("Climate", AppIcons.Climate) {
-                status.airCtrlOn?.let { StatusRow("Running", if (it) "On" else "Off") }
-                if (status.defrost == true) StatusRow("Defrost", "On")
+            PebbleSection(strings.pebbleClimate, AppIcons.Climate) {
+                status.airCtrlOn?.let { StatusRow(strings.rowRunning, if (it) strings.on else strings.off) }
+                if (status.defrost == true) StatusRow(strings.rowDefrost, strings.on)
                 status.airTemp?.let { t ->
-                    t.value?.let { StatusRow("Setpoint", degLabel(it, appearance.useFahrenheit, t.unit)) }
+                    t.value?.let { StatusRow(strings.rowSetpoint, degLabel(it, appearance.useFahrenheit, t.unit)) }
                 }
                 // Comfort heaters (read-only; mirror/rear-window heat track defrost).
-                status.steerWheelHeat?.takeIf { it != 0 }?.let { StatusRow("Steering wheel heat", "On") }
-                status.sideMirrorHeat?.takeIf { it != 0 }?.let { StatusRow("Mirror heat", "On") }
-                status.sideBackWindowHeat?.takeIf { it != 0 }?.let { StatusRow("Rear defroster", "On") }
+                status.steerWheelHeat?.takeIf { it != 0 }?.let { StatusRow(strings.rowSteeringWheelHeat, strings.on) }
+                status.sideMirrorHeat?.takeIf { it != 0 }?.let { StatusRow(strings.rowMirrorHeat, strings.on) }
+                status.sideBackWindowHeat?.takeIf { it != 0 }?.let { StatusRow(strings.rowRearDefroster, strings.on) }
             }
-            if (status.battery?.level != null || plugged) PebbleSection(if (hasBattery) "Battery & charging" else "12V battery", AppIcons.Bolt) {
+            if (status.battery?.level != null || plugged) PebbleSection(if (hasBattery) strings.sectionBatteryCharging else strings.section12v, AppIcons.Bolt) {
                 // Charge or fuel and range are tiles above; the 12V and the charging detail are here.
-                status.battery?.level?.let { StatusRow("12V battery", "$it%") }
+                status.battery?.level?.let { StatusRow(strings.section12v, "$it%") }
                 // Only while plugged: what the charge is doing, in the same group as the charge itself.
                 if (plugged) {
-                    ev?.minutesToFull?.let { StatusRow("Time to full", fmtMinutes(it)) }
-                    chargerLabel(ev?.batteryPlugin)?.let { StatusRow("Charger", it) }
-                    ev?.targetForCurrentPlug()?.let { StatusRow("Charge limit", "$it%") }
+                    ev?.minutesToFull?.let { StatusRow(strings.rowTimeToFull, fmtMinutes(it)) }
+                    chargerLabel(ev?.batteryPlugin)?.let { StatusRow(strings.rowCharger, it) }
+                    ev?.targetForCurrentPlug()?.let { StatusRow(strings.rowChargeLimit, "$it%") }
                 }
             }
             // Phone keeps the long form, which has the room for it.
@@ -178,35 +179,35 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
             val fetchedAt by vm.lastFetched.collectAsStateWithLifecycle()
             val refreshed = rememberRelativeTime(fetchedAt[v.vin])
             if (place != null || refreshed != null) {
-                PebbleSection("Location", Icons.Filled.Place) {
+                PebbleSection(strings.pebbleLocation, Icons.Filled.Place) {
                     // The address is long: it gets its own line under the label rather than the squeezed half of a row.
-                    place?.let { StackedRow("Parked at", it) }
-                    refreshed?.let { StatusRow("Last refreshed", it) }
+                    place?.let { StackedRow(strings.rowParkedAt, it) }
+                    refreshed?.let { StatusRow(strings.rowLastRefreshed, it) }
                 }
             }
         }
 
         // Service/identity and owner links are lookup surfaces with no glance value, and they overflow a glance tile.
         if (glance) {
-            odoInt?.let { StatusRow("Odometer", formatDistance(it, metric)) }
+            odoInt?.let { StatusRow(strings.statOdometer, formatDistance(it, metric)) }
         } else {
-            PebbleSection("Service & identity", Icons.Filled.Build) {
-                SelectionContainer { StatusRow("VIN", v.vin, valueMono = true) }
-                if (!plate.isNullOrBlank()) StatusRow("Licence plate", plate)
-                odoInt?.let { StatusRow("Odometer", formatDistance(it, metric)) }
-                lastSvc?.let { StatusRow("Last service at", formatDistance(it, metric)) }
+            PebbleSection(strings.sectionServiceIdentity, Icons.Filled.Build) {
+                SelectionContainer { StatusRow(strings.rowVin, v.vin, valueMono = true) }
+                if (!plate.isNullOrBlank()) StatusRow(strings.rowLicencePlate, plate)
+                odoInt?.let { StatusRow(strings.statOdometer, formatDistance(it, metric)) }
+                lastSvc?.let { StatusRow(strings.rowLastServiceAt, formatDistance(it, metric)) }
                 nextDue?.let {
                     val note = remaining?.let { r ->
-                        if (r >= 0) " · ${formatDistance(r, metric)} to go" else " · overdue ${formatDistance(-r, metric)}"
+                        if (r >= 0) strings.serviceToGoTpl.replace("%1\$s", formatDistance(r, metric)) else strings.serviceOverdueTpl.replace("%1\$s", formatDistance(-r, metric))
                     } ?: ""
-                    StatusRow("Next service due", "${formatDistance(it, metric)}$note")
+                    StatusRow(strings.rowNextServiceDue, "${formatDistance(it, metric)}$note")
                 }
                 if (lastSvc == null || interval == null) {
-                    DsText("Set service mileage in Settings.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DsText(strings.serviceSetInSettings, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            PebbleSection("${v.brand.label} owners", Icons.Filled.Person, panel = false) {
+            PebbleSection(strings.ownersSectionTpl.replace("%1\$s", v.brand.label), Icons.Filled.Person, panel = false) {
                 OwnerLinks(v, state, context, vm)
             }
         }
