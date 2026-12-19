@@ -128,8 +128,8 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
             val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
             val attention = buildList {
-                status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add(strings.openTpl.replace("%1\$s", it.joinToString(", "))) }
-                status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add(strings.windowsOpenTpl.replace("%1\$s", it.joinToString(", "))) }
+                status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add(strings.openTpl.replace("%1\$s", localizedOpenLabels(it, strings))) }
+                status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add(strings.windowsOpenTpl.replace("%1\$s", localizedOpenLabels(it, strings))) }
                 if (status.trunkOpen == true) add(strings.trunkOpen)
                 if (status.hoodOpen == true) add(strings.hoodOpen)
                 if (status.doorLock == false && status.engine != true) add(strings.unlockedWhileParked)
@@ -148,9 +148,9 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                 // The lock state is the first tile above; the rest of the car's state is here.
                 status.engine?.let { StatusRow(strings.rowEngine, if (it) strings.on else strings.off) }
                 status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }
-                    ?.let { StatusRow(strings.rowDoorsOpen, it.joinToString(", ")) }
+                    ?.let { StatusRow(strings.rowDoorsOpen, localizedOpenLabels(it, strings)) }
                 status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }
-                    ?.let { StatusRow(strings.rowWindowsOpen, it.joinToString(", ")) }
+                    ?.let { StatusRow(strings.rowWindowsOpen, localizedOpenLabels(it, strings)) }
                 if (status.trunkOpen == true) StatusRow(strings.rowTrunk, strings.open)
                 if (status.hoodOpen == true) StatusRow(strings.rowHood, strings.open)
                 if (status.acc == true) StatusRow(strings.rowAccessoryPower, strings.on)
@@ -305,3 +305,15 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     if (showLimits) ChargeLimitsSetOnlyDialog(vm, v) { showLimits = false }
     if (show3DSurround) Surround3DDialog(v) { show3DSurround = false }
 }
+
+/** Open-position tokens ("front-left") in the active language; the shared tokens stay canonical data. */
+private fun localizedOpenLabels(labels: List<String>, strings: com.bloo.bluelink.ui.strings.BlooStrings): String =
+    labels.joinToString(", ") { token ->
+        when (token) {
+            "front-left" -> strings.posFrontLeft
+            "front-right" -> strings.posFrontRight
+            "rear-left" -> strings.posRearLeft
+            "rear-right" -> strings.posRearRight
+            else -> token
+        }
+    }
