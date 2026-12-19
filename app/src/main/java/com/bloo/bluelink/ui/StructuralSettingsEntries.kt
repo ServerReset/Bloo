@@ -195,8 +195,9 @@ private fun CarPhotoControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 @Composable
 internal fun CarPhotoButtons(hasPhoto: Boolean, onPick: () -> Unit, onClear: () -> Unit) {
     // A group, not a plain Row: the buttons share the row's width and press against each other.
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     ExpressiveButtonGroup(spacing = GapRow) {
-        DsButton(if (hasPhoto) "Change photo" else "Choose photo", onClick = onPick)
-        if (hasPhoto) DsButton("Clear", onClick = onClear, tone = DsButtonTone.Deny)
+        DsButton(if (hasPhoto) strings.changePhotoAction else strings.choosePhotoAction, onClick = onPick)
+        if (hasPhoto) DsButton(strings.clearDesc, onClick = onClear, tone = DsButtonTone.Deny)
     }
 }

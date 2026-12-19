@@ -139,13 +139,15 @@ internal fun isCutoutPhoto(url: String): Boolean =
 /** The button that opens the picture chooser for [v], and the chooser itself. */
 @Composable
 internal fun CarPictureButton(v: Vehicle, current: String?, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var open by remember { mutableStateOf(false) }
-    DsButton("Pick a Bloo car picture", onClick = { open = true })
+    DsButton(strings.pickCarPicture, onClick = { open = true })
     if (open) CarPictureDialog(v, current, onPick = { vm.setVehicleImage(v.vin, it); open = false }, onDismiss = { open = false })
 }
 
 @Composable
 private fun CarPictureDialog(v: Vehicle, current: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val pictures = remember { CarPictures.all(context) }
     val groups = remember(pictures) { pictures.map { it.group }.distinct() }
@@ -155,12 +157,12 @@ private fun CarPictureDialog(v: Vehicle, current: String?, onPick: (String) -> U
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = AppIcons.DirectionsCar,
-        title = "Car picture",
+        title = strings.carPictureTitle,
         text = {
-            if (pictures.isEmpty()) BodyMediumText("No pictures are bundled with this build.")
+            if (pictures.isEmpty()) BodyMediumText(strings.noBundledPictures)
             else CarPictureGrid(pictures, groups, group, current, { group = it }, onPick)
         },
-        buttons = { DialogButton("Close", onDismiss) },
+        buttons = { DialogButton(strings.close, onDismiss) },
     )
 }
 
@@ -173,8 +175,9 @@ private fun CarPictureGrid(
     onGroup: (String) -> Unit,
     onPick: (String) -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsCaption("Choose your model, then your paint colour.")
+        DsCaption(strings.chooseModelPaint)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             groups.forEach { g ->
                 DsButton(g, onClick = { onGroup(g) }, tone = if (g == group) DsButtonTone.Confirm else DsButtonTone.Tonal)
@@ -192,7 +195,7 @@ private fun CarPictureGrid(
                     Modifier.clip(StandardShape).selectable(selected = p.url == current, role = Role.RadioButton) { onPick(p.url) },
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    AsyncImage(model = p.url, contentDescription = "${p.group} in ${p.colour}", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(70.dp))
+                    AsyncImage(model = p.url, contentDescription = strings.pictureInColourTpl.replace("%1\$s", p.group).replace("%2\$s", p.colour), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(70.dp))
                     DsCaption(p.colour + if (p.url == current) " ✓" else "")
                 }
             }

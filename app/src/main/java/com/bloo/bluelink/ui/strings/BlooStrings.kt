@@ -253,7 +253,14 @@ data class SettingsStrings(
     val weatherPlaceSubtitle: String,
     val cityOrPlaceLabel: String,
     val setPlaceAction: String,
-    val myLocationAction: String
+    val myLocationAction: String,
+    val pickCarPicture: String,
+    val carPictureTitle: String,
+    val noBundledPictures: String,
+    val chooseModelPaint: String,
+    val pictureInColourTpl: String,
+    val choosePhotoAction: String,
+    val changePhotoAction: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1170,6 +1177,13 @@ data class BlooStrings(
     val cityOrPlaceLabel: String get() = settings.cityOrPlaceLabel
     val setPlaceAction: String get() = settings.setPlaceAction
     val myLocationAction: String get() = settings.myLocationAction
+    val pickCarPicture: String get() = settings.pickCarPicture
+    val carPictureTitle: String get() = settings.carPictureTitle
+    val noBundledPictures: String get() = settings.noBundledPictures
+    val chooseModelPaint: String get() = settings.chooseModelPaint
+    val pictureInColourTpl: String get() = settings.pictureInColourTpl
+    val choosePhotoAction: String get() = settings.choosePhotoAction
+    val changePhotoAction: String get() = settings.changePhotoAction
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2389,6 +2403,13 @@ val StringsEn = BlooStrings(
         cityOrPlaceLabel = "City or place",
         setPlaceAction = "Set place",
         myLocationAction = "My location",
+        pickCarPicture = "Pick a Bloo car picture",
+        carPictureTitle = "Car picture",
+        noBundledPictures = "No pictures are bundled with this build.",
+        chooseModelPaint = "Choose your model, then your paint colour.",
+        pictureInColourTpl = "%1\$s in %2\$s",
+        choosePhotoAction = "Choose photo",
+        changePhotoAction = "Change photo",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3283,6 +3304,13 @@ val StringsEs = BlooStrings(
         cityOrPlaceLabel = "Ciudad o lugar",
         setPlaceAction = "Fijar lugar",
         myLocationAction = "Mi ubicación",
+        pickCarPicture = "Elegir una foto de vehículo Bloo",
+        carPictureTitle = "Foto del vehículo",
+        noBundledPictures = "Esta compilación no incluye fotos.",
+        chooseModelPaint = "Elige tu modelo y luego el color de la pintura.",
+        pictureInColourTpl = "%1\$s en %2\$s",
+        choosePhotoAction = "Elegir foto",
+        changePhotoAction = "Cambiar foto",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

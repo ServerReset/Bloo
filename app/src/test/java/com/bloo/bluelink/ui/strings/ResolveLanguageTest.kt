@@ -121,6 +121,7 @@ class ResolveLanguageTest {
             s.surroundNoPhotosStored, s.surroundFetchFailed, s.surroundDialogIntro, s.askCarForPhotos, s.askedCarForPhotos, s.surroundRequestFailed, s.surroundRefusedNoteTpl, s.refreshButton, s.surroundNoPhotosOnPhone, s.couldntSavePhoto, s.photosWord, s.surroundPhotoDesc,
             s.accountsTitle, s.noAccountsStatus, s.oneAccountStatus, s.accountsCountTpl, s.notSignedIn, s.signInButton, s.wrongPinCaption, s.updatePinAction, s.tapAgainConfirm, s.signOutAction, s.addAnotherAccount,
             s.deviceLocationStatus, s.followsDeviceCaption, s.weatherPlaceSubtitle, s.cityOrPlaceLabel, s.setPlaceAction, s.myLocationAction,
+            s.pickCarPicture, s.carPictureTitle, s.noBundledPictures, s.chooseModelPaint, s.pictureInColourTpl, s.choosePhotoAction, s.changePhotoAction,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
