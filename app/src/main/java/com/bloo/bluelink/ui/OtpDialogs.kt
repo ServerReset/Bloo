@@ -31,18 +31,19 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun KiaOtpDialog(otp: KiaOtpUi, loading: Boolean, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var code by remember(otp.sentTo) { mutableStateOf("") }
     // Shared GlassAlertDialog shell with stacked full-width buttons.
     GlassAlertDialog(
         onDismissRequest = { if (!loading) vm.kiaCancelOtp() },
         icon = AppIcons.Lock,
-        title = if (otp.sentTo == null) "Verify it's you" else "Enter your code",
+        title = if (otp.sentTo == null) strings.verifyItsYou else strings.enterYourCode,
         text = {
             if (otp.sentTo == null) {
-                DsText("Kia needs a one-time code. Where should it go?")
+                DsText(strings.kiaOtpWhere)
                 if (otp.challenge.hasEmail) {
                     MorphTextButton(
-                        text = "Email" + (otp.challenge.email?.let { " · $it" } ?: ""),
+                        text = strings.emailOption + (otp.challenge.email?.let { " · $it" } ?: ""),
                         onClick = { vm.kiaSendOtp("EMAIL") },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !loading,
@@ -50,7 +51,7 @@ internal fun KiaOtpDialog(otp: KiaOtpUi, loading: Boolean, vm: AppViewModel) {
                 }
                 if (otp.challenge.hasSms) {
                     MorphTextButton(
-                        text = "Text message" + (otp.challenge.sms?.let { " · $it" } ?: ""),
+                        text = strings.textMessageOption + (otp.challenge.sms?.let { " · $it" } ?: ""),
                         onClick = { vm.kiaSendOtp("SMS") },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !loading,
@@ -58,8 +59,8 @@ internal fun KiaOtpDialog(otp: KiaOtpUi, loading: Boolean, vm: AppViewModel) {
                 }
             } else {
                 DsText(
-                    if (otp.sentTo == "SMS") "We texted you a one-time code."
-                    else "We emailed you a one-time code.",
+                    if (otp.sentTo == "SMS") strings.otpTexted
+                    else strings.otpEmailed,
                 )
                 OtpCodeField(code) { code = it }
             }
@@ -78,15 +79,16 @@ internal fun KiaOtpDialog(otp: KiaOtpUi, loading: Boolean, vm: AppViewModel) {
  */
 @Composable
 internal fun CanadaOtpDialog(otp: CanadaOtpUi, loading: Boolean, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var code by remember(otp.challenge) { mutableStateOf("") }
     GlassAlertDialog(
         onDismissRequest = { if (!loading) vm.canadaCancelOtp() },
         icon = AppIcons.Lock,
-        title = "Enter your code",
+        title = strings.enterYourCode,
         text = {
             DsText(
-                "We emailed a one-time code" +
-                    (otp.challenge.email?.let { " to $it" } ?: "") + " to verify this sign-in.",
+                otp.challenge.email?.let { strings.otpCanadaEmailedToTpl.replace("%1\$s", it) }
+                    ?: strings.otpCanadaEmailed,
             )
             OtpCodeField(code) { code = it }
         },
@@ -102,17 +104,18 @@ internal fun CanadaOtpDialog(otp: CanadaOtpUi, loading: Boolean, vm: AppViewMode
  */
 @Composable
 internal fun OtpCodeField(code: String, onCodeChange: (String) -> Unit) {
-    LabeledField(code, onCodeChange, "Code", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+    LabeledField(code, onCodeChange, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.codeLabel, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
 }
 
 /** The one-time-code dialog's buttons, stacked full-width with the primary on top: Verify (once a code was sent) and Cancel. */
 @Composable
 private fun OtpButtons(loading: Boolean, code: String, showVerify: Boolean, onVerify: () -> Unit, onCancel: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     if (showVerify) {
         MorphTextButton(
-            text = "Verify", onClick = onVerify, modifier = Modifier.fillMaxWidth(),
+            text = strings.verifyButton, onClick = onVerify, modifier = Modifier.fillMaxWidth(),
             enabled = !loading && code.isNotBlank(), pending = loading, emphasis = ButtonEmphasis.Confirm,
         )
     }
-    MorphTextButton("Cancel", onCancel, enabled = !loading, modifier = Modifier.fillMaxWidth())
+    MorphTextButton(strings.cancel, onCancel, enabled = !loading, modifier = Modifier.fillMaxWidth())
 }
