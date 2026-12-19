@@ -147,8 +147,11 @@ internal fun PebbleList(
     val displayed = rememberDisplayedItems(sections, v.vin)
     // False until the column has composed once: rows that arrive after that (simple to advanced mode)
     // grow in, rows of the first composition simply are there.
-    var columnSettled by remember(v.vin) { mutableStateOf(false) }
-    LaunchedEffect(v.vin) { columnSettled = true }
+    // A plain cell, not snapshot state: rows read it only to seed their transition state, and a
+    // state flip here invalidated every row's scope, recomposing the whole stack inside the
+    // arriving page's first measure (Perfetto, launch + landing frames).
+    val columnSettled = remember(v.vin) { booleanArrayOf(false) }
+    LaunchedEffect(v.vin) { columnSettled[0] = true }
     ReorderableRows(
         items = displayed,
         keyOf = { it },
@@ -211,7 +214,7 @@ internal fun PebbleList(
             }).glassEdgeFocus().cullOffscreenDraw(),
         ) {
             val rowVisible = section in sections && (section !in pinned || hotDrag?.returning == section)
-            val rowState = remember(section) { MutableTransitionState(!columnSettled && rowVisible) }
+            val rowState = remember(section) { MutableTransitionState(!columnSettled[0] && rowVisible) }
             rowState.targetState = rowVisible
             AnimatedVisibility(
                 visibleState = rowState,
