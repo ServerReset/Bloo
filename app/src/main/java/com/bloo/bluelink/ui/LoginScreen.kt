@@ -416,7 +416,7 @@ internal fun LoginScreen(
                         ) {
                             LoginHero(modifier = Modifier.fillMaxWidth(), large = true)
                             DsText(
-                                "Your Hyundai, Genesis or Kia, from your phone. Sign in with the account you use in your car brand's own app.",
+                                strings.loginHeroSubtitle,
                                 role = DsTextRole.Intro,
                                 color = scheme.onSurfaceVariant,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,

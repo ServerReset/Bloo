@@ -355,7 +355,11 @@ data class PanelsStrings(
     val heatedWheelForTpl: String,
     val minutesUnlockedLabel: String,
     val minutesDoorLabel: String,
-    val minutesRunningLabel: String,
+    val minutesRunningLabel: String
+)
+
+// Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
+data class FlowStrings(
     val cmdStartCharging: String,
     val cmdStopCharging: String,
     val cmdStartClimate: String,
@@ -474,7 +478,24 @@ data class PanelsStrings(
     val installGuideIntro: String,
     val installGuideStep1: String,
     val installGuideStep2: String,
-    val installGuideStep3: String
+    val installGuideStep3: String,
+    val loginHeroSubtitle: String,
+    val garageNotSignedInBody: String,
+    val garageNoConnectionTitle: String,
+    val garageNoConnectionBody: String,
+    val garageLoadFailedTitle: String,
+    val pullToRetryTpl: String,
+    val garageNoCarsTitle: String,
+    val garageNoCarsBody: String,
+    val chargeHistoryFetchFailed: String,
+    val paidSessionsMonthTpl: String,
+    val noPaidSessions: String,
+    val sessionsCountOneTpl: String,
+    val sessionsCountManyTpl: String,
+    val chargingSessionFallback: String,
+    val remoteLockUnavailableCaption: String,
+    val scheduledAtTpl: String,
+    val scheduledLateSuffix: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1185,7 +1206,8 @@ data class BlooStrings(
     val settings: SettingsStrings,
     val account: AccountStrings,
     val autolock: AutoLockStrings,
-    val panels: PanelsStrings
+    val panels: PanelsStrings,
+    val flow: FlowStrings
 ) {
     // Flat accessors: every string also reads as strings.<field> regardless of group.
     val welcomeTitle: String get() = core.welcomeTitle
@@ -1500,125 +1522,142 @@ data class BlooStrings(
     val minutesUnlockedLabel: String get() = panels.minutesUnlockedLabel
     val minutesDoorLabel: String get() = panels.minutesDoorLabel
     val minutesRunningLabel: String get() = panels.minutesRunningLabel
-    val cmdStartCharging: String get() = panels.cmdStartCharging
-    val cmdStopCharging: String get() = panels.cmdStopCharging
-    val cmdStartClimate: String get() = panels.cmdStartClimate
-    val cmdSetChargeLimit: String get() = panels.cmdSetChargeLimit
-    val percentageArgLabel: String get() = panels.percentageArgLabel
-    val cmdSoundHorn: String get() = panels.cmdSoundHorn
-    val cmdStartEngine: String get() = panels.cmdStartEngine
-    val cmdStopEngine: String get() = panels.cmdStopEngine
-    val cmdOpenTrunk: String get() = panels.cmdOpenTrunk
-    val cmdLockDesc: String get() = panels.cmdLockDesc
-    val cmdUnlockDesc: String get() = panels.cmdUnlockDesc
-    val cmdStartChargingDesc: String get() = panels.cmdStartChargingDesc
-    val cmdStopChargingDesc: String get() = panels.cmdStopChargingDesc
-    val cmdChargeLimitDesc: String get() = panels.cmdChargeLimitDesc
-    val cmdStartClimateDesc: String get() = panels.cmdStartClimateDesc
-    val cmdStopClimateDesc: String get() = panels.cmdStopClimateDesc
-    val cmdSmartClimateDesc: String get() = panels.cmdSmartClimateDesc
-    val cmdDefrostDesc: String get() = panels.cmdDefrostDesc
-    val cmdFlashLightsDesc: String get() = panels.cmdFlashLightsDesc
-    val cmdSoundHornDesc: String get() = panels.cmdSoundHornDesc
-    val cmdStartEngineDesc: String get() = panels.cmdStartEngineDesc
-    val cmdStopEngineDesc: String get() = panels.cmdStopEngineDesc
-    val cmdOpenTrunkDesc: String get() = panels.cmdOpenTrunkDesc
-    val climateOffWord: String get() = panels.climateOffWord
-    val climateOnTpl: String get() = panels.climateOnTpl
-    val lightsFlashing: String get() = panels.lightsFlashing
-    val chargingStopped: String get() = panels.chargingStopped
-    val chargeLimitsSetTpl: String get() = panels.chargeLimitsSetTpl
-    val carDidntLock: String get() = panels.carDidntLock
-    val carDidntUnlock: String get() = panels.carDidntUnlock
-    val locationUpdated: String get() = panels.locationUpdated
-    val showingLastKnownLocation: String get() = panels.showingLastKnownLocation
-    val couldntGetLocation: String get() = panels.couldntGetLocation
-    val smartClimateNeedsLocation: String get() = panels.smartClimateNeedsLocation
-    val sentWord: String get() = panels.sentWord
-    val successWord: String get() = panels.successWord
-    val failedWord: String get() = panels.failedWord
-    val noAnswerMinutesTpl: String get() = panels.noAnswerMinutesTpl
-    val backupPrepareFailed: String get() = panels.backupPrepareFailed
-    val blooSettingsBackupSubject: String get() = panels.blooSettingsBackupSubject
-    val exportSettingsChooser: String get() = panels.exportSettingsChooser
-    val shareSheetFailed: String get() = panels.shareSheetFailed
-    val couldntReadFile: String get() = panels.couldntReadFile
-    val settingsRestored: String get() = panels.settingsRestored
-    val couldntKeepAccess: String get() = panels.couldntKeepAccess
-    val autoSyncEnabledMsg: String get() = panels.autoSyncEnabledMsg
-    val syncedWithDrive: String get() = panels.syncedWithDrive
-    val syncFailedTpl: String get() = panels.syncFailedTpl
-    val pulledLatestSettings: String get() = panels.pulledLatestSettings
-    val couldntPullTpl: String get() = panels.couldntPullTpl
-    val aiOnScreenOnly: String get() = panels.aiOnScreenOnly
-    val aiBusyTpl: String get() = panels.aiBusyTpl
-    val couldntSummarizeTpl: String get() = panels.couldntSummarizeTpl
-    val refreshBeforeSummarizeTpl: String get() = panels.refreshBeforeSummarizeTpl
-    val couldntAnswerTryAgain: String get() = panels.couldntAnswerTryAgain
-    val emailPasswordPinRequired: String get() = panels.emailPasswordPinRequired
-    val emailPasswordRequired: String get() = panels.emailPasswordRequired
-    val enterReceivedCode: String get() = panels.enterReceivedCode
-    val pinUpdatedTpl: String get() = panels.pinUpdatedTpl
-    val dataMayBeStale: String get() = panels.dataMayBeStale
-    val detailsDontMatch: String get() = panels.detailsDontMatch
-    val couldntAskPhoneLock: String get() = panels.couldntAskPhoneLock
-    val setScreenLockMsg: String get() = panels.setScreenLockMsg
-    val unlockBlooTitle: String get() = panels.unlockBlooTitle
-    val confirmItsYouSubtitle: String get() = panels.confirmItsYouSubtitle
-    val signInAgainConfirmed: String get() = panels.signInAgainConfirmed
-    val aiToggleDesc: String get() = panels.aiToggleDesc
-    val summarizeOnOpenTitle: String get() = panels.summarizeOnOpenTitle
-    val summarizeOnOpenDesc: String get() = panels.summarizeOnOpenDesc
-    val shortcutsIntroCaption: String get() = panels.shortcutsIntroCaption
-    val watchWaitingText: String get() = panels.watchWaitingText
-    val watchCodeMatchQ: String get() = panels.watchCodeMatchQ
-    val watchAccountsEncrypted: String get() = panels.watchAccountsEncrypted
-    val sendingSecurely: String get() = panels.sendingSecurely
-    val watchSignedInText: String get() = panels.watchSignedInText
-    val theyMatchButton: String get() = panels.theyMatchButton
-    val setScreenLockStatus: String get() = panels.setScreenLockStatus
-    val lockedStatusTpl: String get() = panels.lockedStatusTpl
-    val notLockedStatus: String get() = panels.notLockedStatus
-    val usesPhoneLockCaption: String get() = panels.usesPhoneLockCaption
-    val signInAfterRestart: String get() = panels.signInAfterRestart
-    val signInAfterRestartDesc: String get() = panels.signInAfterRestartDesc
-    val askPhoneLockLabel: String get() = panels.askPhoneLockLabel
-    val lockTimingOff: String get() = panels.lockTimingOff
-    val lockTimingScreenOff: String get() = panels.lockTimingScreenOff
-    val lockTimingImmediate: String get() = panels.lockTimingImmediate
-    val appBuildLabel: String get() = panels.appBuildLabel
-    val buildNumberLabel: String get() = panels.buildNumberLabel
-    val buildTypeLabel: String get() = panels.buildTypeLabel
-    val deviceModelLabel: String get() = panels.deviceModelLabel
-    val manufacturerLabel: String get() = panels.manufacturerLabel
-    val osVersionLabel: String get() = panels.osVersionLabel
-    val apiLevelLabel: String get() = panels.apiLevelLabel
-    val javaRuntimeLabel: String get() = panels.javaRuntimeLabel
-    val kotlinRuntimeLabel: String get() = panels.kotlinRuntimeLabel
-    val shareOnlyWhenAsked: String get() = panels.shareOnlyWhenAsked
-    val fontSystemDefault: String get() = panels.fontSystemDefault
-    val paletteBloo: String get() = panels.paletteBloo
-    val paletteViolet: String get() = panels.paletteViolet
-    val paletteTeal: String get() = panels.paletteTeal
-    val paletteForest: String get() = panels.paletteForest
-    val paletteAmber: String get() = panels.paletteAmber
-    val paletteRose: String get() = panels.paletteRose
-    val shareTakePhotoOrSettings: String get() = panels.shareTakePhotoOrSettings
-    val signInFirstShare: String get() = panels.signInFirstShare
-    val importSettingsTitle: String get() = panels.importSettingsTitle
-    val importSettingsBody: String get() = panels.importSettingsBody
-    val importButton: String get() = panels.importButton
-    val usePhotoForTitle: String get() = panels.usePhotoForTitle
-    val pickCarForPhoto: String get() = panels.pickCarForPhoto
-    val noMatchesTpl: String get() = panels.noMatchesTpl
-    val noMatchesHint: String get() = panels.noMatchesHint
-    val fromYourCarsTpl: String get() = panels.fromYourCarsTpl
-    val fromYourCars: String get() = panels.fromYourCars
-    val installGuideTitle: String get() = panels.installGuideTitle
-    val installGuideIntro: String get() = panels.installGuideIntro
-    val installGuideStep1: String get() = panels.installGuideStep1
-    val installGuideStep2: String get() = panels.installGuideStep2
-    val installGuideStep3: String get() = panels.installGuideStep3
+    val cmdStartCharging: String get() = flow.cmdStartCharging
+    val cmdStopCharging: String get() = flow.cmdStopCharging
+    val cmdStartClimate: String get() = flow.cmdStartClimate
+    val cmdSetChargeLimit: String get() = flow.cmdSetChargeLimit
+    val percentageArgLabel: String get() = flow.percentageArgLabel
+    val cmdSoundHorn: String get() = flow.cmdSoundHorn
+    val cmdStartEngine: String get() = flow.cmdStartEngine
+    val cmdStopEngine: String get() = flow.cmdStopEngine
+    val cmdOpenTrunk: String get() = flow.cmdOpenTrunk
+    val cmdLockDesc: String get() = flow.cmdLockDesc
+    val cmdUnlockDesc: String get() = flow.cmdUnlockDesc
+    val cmdStartChargingDesc: String get() = flow.cmdStartChargingDesc
+    val cmdStopChargingDesc: String get() = flow.cmdStopChargingDesc
+    val cmdChargeLimitDesc: String get() = flow.cmdChargeLimitDesc
+    val cmdStartClimateDesc: String get() = flow.cmdStartClimateDesc
+    val cmdStopClimateDesc: String get() = flow.cmdStopClimateDesc
+    val cmdSmartClimateDesc: String get() = flow.cmdSmartClimateDesc
+    val cmdDefrostDesc: String get() = flow.cmdDefrostDesc
+    val cmdFlashLightsDesc: String get() = flow.cmdFlashLightsDesc
+    val cmdSoundHornDesc: String get() = flow.cmdSoundHornDesc
+    val cmdStartEngineDesc: String get() = flow.cmdStartEngineDesc
+    val cmdStopEngineDesc: String get() = flow.cmdStopEngineDesc
+    val cmdOpenTrunkDesc: String get() = flow.cmdOpenTrunkDesc
+    val climateOffWord: String get() = flow.climateOffWord
+    val climateOnTpl: String get() = flow.climateOnTpl
+    val lightsFlashing: String get() = flow.lightsFlashing
+    val chargingStopped: String get() = flow.chargingStopped
+    val chargeLimitsSetTpl: String get() = flow.chargeLimitsSetTpl
+    val carDidntLock: String get() = flow.carDidntLock
+    val carDidntUnlock: String get() = flow.carDidntUnlock
+    val locationUpdated: String get() = flow.locationUpdated
+    val showingLastKnownLocation: String get() = flow.showingLastKnownLocation
+    val couldntGetLocation: String get() = flow.couldntGetLocation
+    val smartClimateNeedsLocation: String get() = flow.smartClimateNeedsLocation
+    val sentWord: String get() = flow.sentWord
+    val successWord: String get() = flow.successWord
+    val failedWord: String get() = flow.failedWord
+    val noAnswerMinutesTpl: String get() = flow.noAnswerMinutesTpl
+    val backupPrepareFailed: String get() = flow.backupPrepareFailed
+    val blooSettingsBackupSubject: String get() = flow.blooSettingsBackupSubject
+    val exportSettingsChooser: String get() = flow.exportSettingsChooser
+    val shareSheetFailed: String get() = flow.shareSheetFailed
+    val couldntReadFile: String get() = flow.couldntReadFile
+    val settingsRestored: String get() = flow.settingsRestored
+    val couldntKeepAccess: String get() = flow.couldntKeepAccess
+    val autoSyncEnabledMsg: String get() = flow.autoSyncEnabledMsg
+    val syncedWithDrive: String get() = flow.syncedWithDrive
+    val syncFailedTpl: String get() = flow.syncFailedTpl
+    val pulledLatestSettings: String get() = flow.pulledLatestSettings
+    val couldntPullTpl: String get() = flow.couldntPullTpl
+    val aiOnScreenOnly: String get() = flow.aiOnScreenOnly
+    val aiBusyTpl: String get() = flow.aiBusyTpl
+    val couldntSummarizeTpl: String get() = flow.couldntSummarizeTpl
+    val refreshBeforeSummarizeTpl: String get() = flow.refreshBeforeSummarizeTpl
+    val couldntAnswerTryAgain: String get() = flow.couldntAnswerTryAgain
+    val emailPasswordPinRequired: String get() = flow.emailPasswordPinRequired
+    val emailPasswordRequired: String get() = flow.emailPasswordRequired
+    val enterReceivedCode: String get() = flow.enterReceivedCode
+    val pinUpdatedTpl: String get() = flow.pinUpdatedTpl
+    val dataMayBeStale: String get() = flow.dataMayBeStale
+    val detailsDontMatch: String get() = flow.detailsDontMatch
+    val couldntAskPhoneLock: String get() = flow.couldntAskPhoneLock
+    val setScreenLockMsg: String get() = flow.setScreenLockMsg
+    val unlockBlooTitle: String get() = flow.unlockBlooTitle
+    val confirmItsYouSubtitle: String get() = flow.confirmItsYouSubtitle
+    val signInAgainConfirmed: String get() = flow.signInAgainConfirmed
+    val aiToggleDesc: String get() = flow.aiToggleDesc
+    val summarizeOnOpenTitle: String get() = flow.summarizeOnOpenTitle
+    val summarizeOnOpenDesc: String get() = flow.summarizeOnOpenDesc
+    val shortcutsIntroCaption: String get() = flow.shortcutsIntroCaption
+    val watchWaitingText: String get() = flow.watchWaitingText
+    val watchCodeMatchQ: String get() = flow.watchCodeMatchQ
+    val watchAccountsEncrypted: String get() = flow.watchAccountsEncrypted
+    val sendingSecurely: String get() = flow.sendingSecurely
+    val watchSignedInText: String get() = flow.watchSignedInText
+    val theyMatchButton: String get() = flow.theyMatchButton
+    val setScreenLockStatus: String get() = flow.setScreenLockStatus
+    val lockedStatusTpl: String get() = flow.lockedStatusTpl
+    val notLockedStatus: String get() = flow.notLockedStatus
+    val usesPhoneLockCaption: String get() = flow.usesPhoneLockCaption
+    val signInAfterRestart: String get() = flow.signInAfterRestart
+    val signInAfterRestartDesc: String get() = flow.signInAfterRestartDesc
+    val askPhoneLockLabel: String get() = flow.askPhoneLockLabel
+    val lockTimingOff: String get() = flow.lockTimingOff
+    val lockTimingScreenOff: String get() = flow.lockTimingScreenOff
+    val lockTimingImmediate: String get() = flow.lockTimingImmediate
+    val appBuildLabel: String get() = flow.appBuildLabel
+    val buildNumberLabel: String get() = flow.buildNumberLabel
+    val buildTypeLabel: String get() = flow.buildTypeLabel
+    val deviceModelLabel: String get() = flow.deviceModelLabel
+    val manufacturerLabel: String get() = flow.manufacturerLabel
+    val osVersionLabel: String get() = flow.osVersionLabel
+    val apiLevelLabel: String get() = flow.apiLevelLabel
+    val javaRuntimeLabel: String get() = flow.javaRuntimeLabel
+    val kotlinRuntimeLabel: String get() = flow.kotlinRuntimeLabel
+    val shareOnlyWhenAsked: String get() = flow.shareOnlyWhenAsked
+    val fontSystemDefault: String get() = flow.fontSystemDefault
+    val paletteBloo: String get() = flow.paletteBloo
+    val paletteViolet: String get() = flow.paletteViolet
+    val paletteTeal: String get() = flow.paletteTeal
+    val paletteForest: String get() = flow.paletteForest
+    val paletteAmber: String get() = flow.paletteAmber
+    val paletteRose: String get() = flow.paletteRose
+    val shareTakePhotoOrSettings: String get() = flow.shareTakePhotoOrSettings
+    val signInFirstShare: String get() = flow.signInFirstShare
+    val importSettingsTitle: String get() = flow.importSettingsTitle
+    val importSettingsBody: String get() = flow.importSettingsBody
+    val importButton: String get() = flow.importButton
+    val usePhotoForTitle: String get() = flow.usePhotoForTitle
+    val pickCarForPhoto: String get() = flow.pickCarForPhoto
+    val noMatchesTpl: String get() = flow.noMatchesTpl
+    val noMatchesHint: String get() = flow.noMatchesHint
+    val fromYourCarsTpl: String get() = flow.fromYourCarsTpl
+    val fromYourCars: String get() = flow.fromYourCars
+    val installGuideTitle: String get() = flow.installGuideTitle
+    val installGuideIntro: String get() = flow.installGuideIntro
+    val installGuideStep1: String get() = flow.installGuideStep1
+    val installGuideStep2: String get() = flow.installGuideStep2
+    val installGuideStep3: String get() = flow.installGuideStep3
+    val loginHeroSubtitle: String get() = flow.loginHeroSubtitle
+    val garageNotSignedInBody: String get() = flow.garageNotSignedInBody
+    val garageNoConnectionTitle: String get() = flow.garageNoConnectionTitle
+    val garageNoConnectionBody: String get() = flow.garageNoConnectionBody
+    val garageLoadFailedTitle: String get() = flow.garageLoadFailedTitle
+    val pullToRetryTpl: String get() = flow.pullToRetryTpl
+    val garageNoCarsTitle: String get() = flow.garageNoCarsTitle
+    val garageNoCarsBody: String get() = flow.garageNoCarsBody
+    val chargeHistoryFetchFailed: String get() = flow.chargeHistoryFetchFailed
+    val paidSessionsMonthTpl: String get() = flow.paidSessionsMonthTpl
+    val noPaidSessions: String get() = flow.noPaidSessions
+    val sessionsCountOneTpl: String get() = flow.sessionsCountOneTpl
+    val sessionsCountManyTpl: String get() = flow.sessionsCountManyTpl
+    val chargingSessionFallback: String get() = flow.chargingSessionFallback
+    val remoteLockUnavailableCaption: String get() = flow.remoteLockUnavailableCaption
+    val scheduledAtTpl: String get() = flow.scheduledAtTpl
+    val scheduledLateSuffix: String get() = flow.scheduledLateSuffix
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3293,6 +3332,8 @@ val StringsEn = BlooStrings(
         minutesUnlockedLabel = "Left unlocked: minutes before alerting",
         minutesDoorLabel = "Door left open: minutes before alerting",
         minutesRunningLabel = "Car left running: minutes before alerting",
+    ),
+    flow = FlowStrings(
         cmdStartCharging = "Start charging",
         cmdStopCharging = "Stop charging",
         cmdStartClimate = "Start climate",
@@ -3412,6 +3453,23 @@ val StringsEn = BlooStrings(
         installGuideStep1 = "1. Tap \"Install\" on the system sheet.",
         installGuideStep2 = "2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".",
         installGuideStep3 = "3. Confirm with your PIN, password or biometrics.",
+        loginHeroSubtitle = "Your Hyundai, Genesis or Kia, from your phone. Sign in with the account you use in your car brand's own app.",
+        garageNotSignedInBody = "Sign in to your Hyundai, Kia or Genesis account.",
+        garageNoConnectionTitle = "No connection",
+        garageNoConnectionBody = "No internet. You're still signed in.",
+        garageLoadFailedTitle = "Couldn't load your cars",
+        pullToRetryTpl = "%1\$s\n\nPull down to try again.",
+        garageNoCarsTitle = "No cars found",
+        garageNoCarsBody = "No cars found on this account.\n\nRegister your car in the BlueLink / UVO app, then pull to reload.",
+        chargeHistoryFetchFailed = "Bluelink wouldn't give the charging history for this car.",
+        paidSessionsMonthTpl = "Paid sessions this month (%1\$s %2\$s).",
+        noPaidSessions = "No paid charging sessions this month.",
+        sessionsCountOneTpl = "%1\$s session",
+        sessionsCountManyTpl = "%1\$s sessions",
+        chargingSessionFallback = "Charging session",
+        remoteLockUnavailableCaption = "Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.",
+        scheduledAtTpl = "%1\$s %2\$s at %3\$s",
+        scheduledLateSuffix = " (may run a few minutes late: allow exact alarms for Bloo in system settings)",
     )
 )
 
@@ -4416,6 +4474,8 @@ val StringsEs = BlooStrings(
         minutesUnlockedLabel = "Sin bloquear: minutos antes de alertar",
         minutesDoorLabel = "Puerta abierta: minutos antes de alertar",
         minutesRunningLabel = "Vehículo en marcha: minutos antes de alertar",
+    ),
+    flow = FlowStrings(
         cmdStartCharging = "Iniciar carga",
         cmdStopCharging = "Detener carga",
         cmdStartClimate = "Iniciar climatización",
@@ -4535,6 +4595,23 @@ val StringsEs = BlooStrings(
         installGuideStep1 = "1. Toca «Instalar» en la hoja del sistema.",
         installGuideStep2 = "2. Si Play Protect lo bloquea, toca «Más detalles» y luego «Instalar de todos modos».",
         installGuideStep3 = "3. Confirma con tu PIN, contraseña o datos biométricos.",
+        loginHeroSubtitle = "Tu Hyundai, Genesis o Kia, desde tu teléfono. Inicia sesión con la cuenta que usas en la app de tu marca.",
+        garageNotSignedInBody = "Inicia sesión en tu cuenta Hyundai, Kia o Genesis.",
+        garageNoConnectionTitle = "Sin conexión",
+        garageNoConnectionBody = "Sin internet. Sigues con sesión iniciada.",
+        garageLoadFailedTitle = "No se pudieron cargar tus vehículos",
+        pullToRetryTpl = "%1\$s\n\nDesliza para intentarlo de nuevo.",
+        garageNoCarsTitle = "Sin vehículos",
+        garageNoCarsBody = "No se encontraron vehículos en esta cuenta.\n\nRegistra tu vehículo en la app BlueLink / UVO y luego desliza para recargar.",
+        chargeHistoryFetchFailed = "Bluelink no entregó el historial de carga de este vehículo.",
+        paidSessionsMonthTpl = "Sesiones pagadas este mes (%1\$s %2\$s).",
+        noPaidSessions = "No hay sesiones de carga pagadas este mes.",
+        sessionsCountOneTpl = "%1\$s sesión",
+        sessionsCountManyTpl = "%1\$s sesiones",
+        chargingSessionFallback = "Sesión de carga",
+        remoteLockUnavailableCaption = "El bloqueo remoto no está disponible en esta cuenta: el vehículo no aceptó comandos de bloqueo. El propietario puede necesitar acceso remoto o una suscripción.",
+        scheduledAtTpl = "%1\$s %2\$s a las %3\$s",
+        scheduledLateSuffix = " (puede ejecutarse unos minutos tarde: permite alarmas exactas para Bloo en los ajustes del sistema)",
     )
 )
 

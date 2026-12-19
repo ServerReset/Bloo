@@ -70,6 +70,7 @@ import com.bloo.uicommon.MorphTextButton
 /** The garage pager's page shown in place of a car when there are none, like Settings after it. */
 @Composable
 internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState: HazeState? = null) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // Derived reads of the fields it draws, so other UiState emissions do not recompose this page.
     val accounts by vm.accounts.collectAsStateWithLifecycle()
     val garageLoadError by remember { derivedStateOf { state.value.garageLoadError } }
@@ -84,23 +85,23 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
     val (icon, headline, body) = when {
         accounts.isEmpty() -> Triple(
             Icons.Filled.CloudOff,
-            "Not signed in",
-            "Sign in to your Hyundai, Kia or Genesis account.",
+            strings.notSignedIn,
+            strings.garageNotSignedInBody,
         )
         offline -> Triple(
             Icons.Filled.WifiOff,
-            "No connection",
-            "No internet. You're still signed in.",
+            strings.garageNoConnectionTitle,
+            strings.garageNoConnectionBody,
         )
         loadFailed -> Triple(
             Icons.Filled.WifiOff,
-            "Couldn't load your cars",
-            "${garageLoadError}\n\nPull down to try again.",
+            strings.garageLoadFailedTitle,
+            strings.pullToRetryTpl.replace("%1\$s", garageLoadError.orEmpty()),
         )
         else -> Triple(
             AppIcons.DirectionsCar,
-            "No cars found",
-            "No cars found on this account.\n\nRegister your car in the BlueLink / UVO app, then pull to reload.",
+            strings.garageNoCarsTitle,
+            strings.garageNoCarsBody,
         )
     }
 
@@ -169,7 +170,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                     // The body says "pull down to try again"; this makes the retry a visible control too.
                     if (loadFailed) {
                         DsButton(
-                            "Try again",
+                            strings.tryAgainButton,
                             onClick = { vm.loadGarage() },
                             tone = DsButtonTone.Confirm,
                         )

@@ -224,7 +224,7 @@ internal fun CommandActionResult(
         if (targetVehicle != null && !commandExecuted) {
             if (command.atMinute != null) {
                 // A timed request (a lock or unlock at a time) is queued for its minute, not run now.
-                actionResult = scheduleFromSearch(ctx, targetVehicle, command)
+                actionResult = scheduleFromSearch(ctx, targetVehicle, command, strings)
                 commandExecuted = true
             } else if (command.cmd == "open_app") {
                 // Not a car command: launches the OEM companion app (as OwnerLinks does).

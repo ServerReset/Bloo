@@ -202,9 +202,13 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalHaptics provides haptics,
         // Provided once so pebbles read LocalAppearance.current instead of each collecting.
         LocalAppearance provides appearance,
-        // The active language's strings (Settings, Visuals): resolved from the preference, system locale as fallback.
+        // The active language's strings: resolved from the preference, else the Configuration locale
+        // (which follows a per-app language pick; Locale.getDefault() stays at the device default).
         com.bloo.bluelink.ui.strings.LocalBlooStrings provides com.bloo.bluelink.ui.strings.stringsFor(
-            com.bloo.bluelink.ui.strings.resolveLanguage(appearance.language, java.util.Locale.getDefault().language),
+            com.bloo.bluelink.ui.strings.resolveLanguage(
+                appearance.language,
+                androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: java.util.Locale.getDefault().language,
+            ),
         ),
         // The shared components read the glass choices through this, not through LocalAppearance.
         com.bloo.uicommon.LocalGlassSettings provides com.bloo.uicommon.GlassSettings(
