@@ -116,6 +116,7 @@ internal fun DebugCardContent(
     clipboard: Clipboard,
     aiAvailability: AiAvailability? = null,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // The log is read only while this card is composed, not at the Settings root, where it re-copied on every log line.
     val logsVersion by vm.logsVersion.collectAsStateWithLifecycle()
     // Newest first: the latest line is the first thing seen.
@@ -133,13 +134,13 @@ internal fun DebugCardContent(
         keepPrivateNext = false
         scope.launch { deliver(LogReport.build(context, keepPrivate = keep)) }
     }
-    DsCard("Logs & reports", Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) "Logging off" else "${logs.size} log lines") {
+    DsCard(strings.logsReportsTitle, Icons.Filled.BugReport, vm, status = if (level == LogLevel.OFF) strings.loggingOffStatus else strings.logLinesTpl.replace("%1\$s", logs.size.toString())) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            DsGroup("Logging", description = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.") {
+            DsGroup(strings.loggingGroup, description = strings.loggingGroupDesc) {
                 EnumSegmented(
                     entries = LogLevel.entries,
                     selected = level,
-                    label = { when (it) { LogLevel.OFF -> "Off"; LogLevel.SIMPLE -> "Simple"; LogLevel.ADVANCED -> "Advanced" } },
+                    label = { when (it) { LogLevel.OFF -> strings.off; LogLevel.SIMPLE -> strings.logLevelSimple; LogLevel.ADVANCED -> strings.logLevelAdvanced } },
                     onSelect = { choice -> vm.setLogLevel(choice); level = choice },
                 )
                 // Asks Kia for the car's seat configuration and logs it: a diagnostic that changes the request, so it is its own switch.
@@ -149,94 +150,94 @@ internal fun DebugCardContent(
                         DiagSettings.setSeatProbe(context, !seatProbe)
                         seatProbe = !seatProbe
                     },
-                    label = "Seat config probe",
+                    label = strings.seatConfigProbe,
                 )
-                DsCaption("Asks Kia for each seat's heat/cool configuration and logs it. Only for a report about seats.")
+                DsCaption(strings.seatProbeCaption)
             }
-            DsGroup("Send a report") {
+            DsGroup(strings.sendReportGroup) {
                 DsCaption(
-                    if (keepPrivateNext) "The next report includes your VINs, car names, email and places."
-                    else "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
+                    if (keepPrivateNext) strings.reportIncludesPrivate
+                    else strings.reportStripsPrivate,
                 )
                 DsActionList(actions = buildList {
-                    add(UiAction("Save to Downloads", emphasis = ButtonEmphasis.Confirm, onClick = {
+                    add(UiAction(strings.saveToDownloads, emphasis = ButtonEmphasis.Confirm, onClick = {
                             withReport { text ->
                                 val where = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                     saveToDownloads(context, "bloo-report-${fileStamp()}.txt", text)
                                 }
-                                vm.reportInfo(if (where != null) "Saved to $where" else "Couldn't save the report")
+                                vm.reportInfo(if (where != null) strings.savedToTpl.replace("%1\$s", where) else strings.couldntSaveReport)
                             }
                         }))
-                    add(UiAction("Copy", onClick = {
+                    add(UiAction(strings.copyActionReport, onClick = {
                         withReport { text ->
-                            val whole = clipboard.copyText("Bloo report", text)
-                            vm.reportInfo(if (whole) "Report copied" else "Report copied, shortened: Save to Downloads has all of it")
+                            val whole = clipboard.copyText(strings.blooReport, text)
+                            vm.reportInfo(if (whole) strings.reportCopied else strings.reportCopiedShort)
                         }
                     }))
-                    add(UiAction("Share", onClick = {
+                    add(UiAction(strings.shareAction, onClick = {
                         withReport { text ->
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(android.content.Intent.EXTRA_SUBJECT, "Bloo report")
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, strings.blooReport)
                                 putExtra(android.content.Intent.EXTRA_TEXT, text)
                             }
-                            context.startActivity(android.content.Intent.createChooser(send, "Send the report"))
+                            context.startActivity(android.content.Intent.createChooser(send, strings.sendTheReport))
                         }
                     }))
                 })
                 if (keepPrivateNext) {
-                    MorphTextButton("Take private details out again", onClick = { keepPrivateNext = false })
+                    MorphTextButton(strings.takePrivateOutAgain, onClick = { keepPrivateNext = false })
                 } else {
-                    MorphTextButton("Include private details…", onClick = { privateStep = 1 }, emphasis = ButtonEmphasis.Deny)
+                    MorphTextButton(strings.includePrivateDetails, onClick = { privateStep = 1 }, emphasis = ButtonEmphasis.Deny)
                 }
             }
-            DsGroup("How to send a log on GitHub") {
-                LogGuideStep(1, "Turn logging on above: Simple for a problem, Advanced for slowness.")
-                LogGuideStep(2, "Make it happen again. For slowness, use the app for a minute or run the benchmark under More tools.")
-                LogGuideStep(3, "Tap Open issue with log: it opens filled in with your build, phone and the newest log lines, private details removed. The whole report is copied too, to paste if needed.")
-                LogGuideStep(4, "Say what you did and what happened, and submit. Or Save to Downloads above and attach the file.")
+            DsGroup(strings.howToSendLogGroup) {
+                LogGuideStep(1, strings.logGuideStep1)
+                LogGuideStep(2, strings.logGuideStep2)
+                LogGuideStep(3, strings.logGuideStep3)
+                LogGuideStep(4, strings.logGuideStep4)
                 DsActionList(actions = 
                     listOf(
-                        UiAction("Open issue with log", Icons.Filled.BugReport, ButtonEmphasis.Confirm) {
+                        UiAction(strings.openIssueWithLog, Icons.Filled.BugReport, ButtonEmphasis.Confirm) {
                             val keep = keepPrivateNext
                             keepPrivateNext = false
                             scope.launch {
                                 val report = LogReport.build(context, keepPrivate = keep)
-                                clipboard.copyText("Bloo report", report)
+                                clipboard.copyText(strings.blooReport, report)
                                 openUrl(context, GitHubIssue.url(withLog = report))
-                                vm.reportInfo("The whole report is copied too: paste it into the issue if more is needed")
+                                vm.reportInfo(strings.wholeReportCopiedMsg)
                             }
                         },
-                        UiAction("Open a GitHub issue") { openUrl(context, GitHubIssue.url(withLog = null)) },
+                        UiAction(strings.openGithubIssue) { openUrl(context, GitHubIssue.url(withLog = null)) },
                     ),
                 )
             }
             var toolsOpen by remember { mutableStateOf(false) }
-            MorphTextButton(if (toolsOpen) "Hide tools" else "More tools", onClick = { toolsOpen = !toolsOpen })
+            MorphTextButton(if (toolsOpen) strings.hideTools else strings.moreTools, onClick = { toolsOpen = !toolsOpen })
             ExpandVisibility(toolsOpen) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                    DsGroup("Performance", description = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.") {
+                    DsGroup(strings.performanceGroup, description = strings.performanceGroupDesc) {
                         DsActionList(actions = buildList {
-                            add(UiAction("Run effects benchmark", emphasis = ButtonEmphasis.Confirm, onClick = {
+                            add(UiAction(strings.runEffectsBenchmark, emphasis = ButtonEmphasis.Confirm, onClick = {
                                     PerfMonitor.reset()
                                     com.bloo.bluelink.perf.PerfBench.pending = true
                                     AppLog.log("Effects benchmark: waiting for a car page")
-                                    vm.reportInfo("Go back to a car's page: the benchmark starts there")
+                                    vm.reportInfo(strings.benchmarkWaitingHint)
                                 }))
-                            add(UiAction("Record 10 s trace", onClick = { PerfMonitor.recordTrace(context) }))
-                            add(UiAction("Reset timings", onClick = { PerfMonitor.reset() }))
+                            add(UiAction(strings.recordTrace10s, onClick = { PerfMonitor.recordTrace(context) }))
+                            add(UiAction(strings.resetTimings, onClick = { PerfMonitor.reset() }))
                         })
                     }
-                    DsGroup("This device") {
+                    DsGroup(strings.thisDevice) {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
                             clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text)) }
                         })
-                        StatusRow("On-device AI (Gemini Nano)", aiAvailability?.describe() ?: "Checking…")
-                        MorphTextButton("Check again", onClick = { vm.reprobeAi() })
+                        StatusRow(strings.onDeviceAiLabel, aiAvailability?.describe() ?: strings.checking)
+                        MorphTextButton(strings.checkAgainButton, onClick = { vm.reprobeAi() })
                     }
-                    DsGroup("Recent activity", description = "The newest lines. The full report has every line, private details removed.") {
+                    DsGroup(strings.recentActivityGroup, description = strings.recentActivityDesc) {
                         if (logs.isEmpty()) {
-                            DsCaption("No activity yet.")
+                            DsCaption(strings.noActivityYet)
                         } else {
                             val logStyle = SecondaryTextStyle()
                             SelectionContainer {
@@ -250,7 +251,7 @@ internal fun DebugCardContent(
                                 }
                             }
                         }
-                        MorphTextButton("Clear the log", onClick = { vm.clearLogs() }, emphasis = ButtonEmphasis.Deny)
+                        MorphTextButton(strings.clearLogButton, onClick = { vm.clearLogs() }, emphasis = ButtonEmphasis.Deny)
                     }
                 }
             }
@@ -260,23 +261,24 @@ internal fun DebugCardContent(
     if (privateStep == 1) {
         GlassAlertDialog(
             onDismissRequest = { privateStep = 0 },
-            title = "Include private details?",
+            title = strings.includePrivateTitle,
             icon = AppIcons.Warning,
-            text = { DsCaption("The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.") },
-            buttons = { ConfirmCancelButtons("Continue", onConfirm = { privateStep = 2 }, onCancel = { privateStep = 0 }, confirmEmphasis = ButtonEmphasis.Deny) },
+            text = { DsCaption(strings.includePrivateBody) },
+            buttons = { ConfirmCancelButtons(strings.continueButton, onConfirm = { privateStep = 2 }, onCancel = { privateStep = 0 }, confirmEmphasis = ButtonEmphasis.Deny, cancel = strings.cancel) },
         )
     } else if (privateStep == 2) {
         GlassAlertDialog(
             onDismissRequest = { privateStep = 0 },
-            title = "Are you sure?",
+            title = strings.areYouSureTitle,
             icon = AppIcons.Warning,
-            text = { DsCaption("Anyone who sees the report can read these details (on GitHub, everyone). Next report only.") },
+            text = { DsCaption(strings.areYouSureBody) },
             buttons = {
                 ConfirmCancelButtons(
-                    "Include them",
+                    strings.includeThemButton,
                     onConfirm = { keepPrivateNext = true; privateStep = 0; AppLog.log("The next report will include private details (confirmed twice)") },
                     onCancel = { privateStep = 0 },
                     confirmEmphasis = ButtonEmphasis.Deny,
+                    cancel = strings.cancel,
                 )
             },
         )
@@ -295,61 +297,62 @@ private fun LogGuideStep(n: Int, text: String) {
 /** "Credits" card content -- see the call site in [SettingsScreen] for context. */
 @Composable
 internal fun CreditsCardContent(vm: AppViewModel) {
-                DsCard("Credits", AppIcons.Info, vm) {
+                DsCard(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.creditsTitle, AppIcons.Info, vm) {
                     Column {
-                        val credits = remember {
+                        val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+                        val credits = remember(strings) {
                             listOf(
                                 CreditEntry(
                                     "Coil",
-                                    "Image loading throughout the app: car photos, map tiles, everything.",
+                                    strings.creditCoilDesc,
                                     "https://github.com/coil-kt/coil",
                                     Icons.Filled.Image,
                                 ),
                                 CreditEntry(
                                     "Haze",
-                                    "Real backdrop blur behind the status bar and the full-screen map sheet.",
+                                    strings.creditHazeDesc,
                                     "https://github.com/chrisbanes/haze",
                                     Icons.Filled.BlurOn,
                                 ),
                                 CreditEntry(
                                     "i5-AutoLock",
-                                    "AutoLock ported from Vel-San's original reference implementation.",
+                                    strings.creditAutoLockDesc,
                                     "https://github.com/Vel-San/i5-AutoLock",
                                     AppIcons.Lock,
                                 ),
                                 CreditEntry(
                                     "Jetpack Compose",
-                                    "The Compose toolkit the whole app is built with.",
+                                    strings.creditComposeDesc,
                                     "https://developer.android.com/jetpack/compose",
                                     Icons.Filled.Widgets,
                                 ),
                                 CreditEntry(
                                     "Kotlin",
-                                    "The language everything here, front to back, is written in.",
+                                    strings.creditKotlinDesc,
                                     "https://kotlinlang.org",
                                     Icons.Filled.Code,
                                 ),
                                 CreditEntry(
                                     "kotlinx.serialization",
-                                    "Every persisted setting and cached response.",
+                                    strings.creditSerializationDesc,
                                     "https://github.com/Kotlin/kotlinx.serialization",
                                     Icons.Filled.DataObject,
                                 ),
                                 CreditEntry(
                                     "OkHttp",
-                                    "Every network request this app makes.",
+                                    strings.creditOkHttpDesc,
                                     "https://square.github.io/okhttp",
                                     Icons.Filled.Language,
                                 ),
                                 CreditEntry(
                                     "OpenStreetMap",
-                                    "Map tiles: © OpenStreetMap contributors.",
+                                    strings.creditOsmDesc,
                                     "https://www.openstreetmap.org/copyright",
                                     Icons.Filled.Map,
                                 ),
                                 CreditEntry(
                                     "Shizuku",
-                                    "Optional silent-install path for updates, skipping the manual \"Install anyway\" prompt.",
+                                    strings.creditShizukuDesc,
                                     "https://github.com/RikkaApps/Shizuku",
                                     Icons.Filled.AdminPanelSettings,
                                 ),
@@ -401,7 +404,7 @@ private fun CreditRow(entry: CreditEntry) {
                     color = MaterialTheme.colorScheme.primary,
                     textDecoration = TextDecoration.Underline,
                 )
-                com.bloo.uicommon.BlooIcon(Icons.AutoMirrored.Filled.OpenInNew, size = com.bloo.uicommon.IconSize.Chip, tint = MaterialTheme.colorScheme.primary, description = "Open link")
+                com.bloo.uicommon.BlooIcon(Icons.AutoMirrored.Filled.OpenInNew, size = com.bloo.uicommon.IconSize.Chip, tint = MaterialTheme.colorScheme.primary, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.openLinkDesc)
             }
         }
     }

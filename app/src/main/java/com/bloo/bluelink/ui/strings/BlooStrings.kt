@@ -175,7 +175,68 @@ data class SettingsStrings(
     val licencePlateLabel: String,
     val frontPassenger: String,
     val heatChip: String,
-    val coolChip: String
+    val coolChip: String,
+    val logsReportsTitle: String,
+    val loggingOffStatus: String,
+    val logLinesTpl: String,
+    val loggingGroup: String,
+    val loggingGroupDesc: String,
+    val logLevelSimple: String,
+    val logLevelAdvanced: String,
+    val seatConfigProbe: String,
+    val seatProbeCaption: String,
+    val sendReportGroup: String,
+    val reportIncludesPrivate: String,
+    val reportStripsPrivate: String,
+    val saveToDownloads: String,
+    val savedToTpl: String,
+    val couldntSaveReport: String,
+    val copyActionReport: String,
+    val reportCopied: String,
+    val reportCopiedShort: String,
+    val shareAction: String,
+    val sendTheReport: String,
+    val takePrivateOutAgain: String,
+    val includePrivateDetails: String,
+    val howToSendLogGroup: String,
+    val logGuideStep1: String,
+    val logGuideStep2: String,
+    val logGuideStep3: String,
+    val logGuideStep4: String,
+    val openIssueWithLog: String,
+    val wholeReportCopiedMsg: String,
+    val openGithubIssue: String,
+    val hideTools: String,
+    val moreTools: String,
+    val performanceGroup: String,
+    val performanceGroupDesc: String,
+    val runEffectsBenchmark: String,
+    val benchmarkWaitingHint: String,
+    val recordTrace10s: String,
+    val resetTimings: String,
+    val onDeviceAiLabel: String,
+    val checkAgainButton: String,
+    val recentActivityGroup: String,
+    val recentActivityDesc: String,
+    val noActivityYet: String,
+    val clearLogButton: String,
+    val includePrivateTitle: String,
+    val includePrivateBody: String,
+    val continueButton: String,
+    val areYouSureTitle: String,
+    val areYouSureBody: String,
+    val includeThemButton: String,
+    val creditsTitle: String,
+    val creditCoilDesc: String,
+    val creditHazeDesc: String,
+    val creditAutoLockDesc: String,
+    val creditComposeDesc: String,
+    val creditKotlinDesc: String,
+    val creditSerializationDesc: String,
+    val creditOkHttpDesc: String,
+    val creditOsmDesc: String,
+    val creditShizukuDesc: String,
+    val openLinkDesc: String
 )
 
 // Account surfaces: synced devices, Backup & sync, Notifications, and sign-in OTP.
@@ -910,6 +971,67 @@ data class BlooStrings(
     val frontPassenger: String get() = settings.frontPassenger
     val heatChip: String get() = settings.heatChip
     val coolChip: String get() = settings.coolChip
+    val logsReportsTitle: String get() = settings.logsReportsTitle
+    val loggingOffStatus: String get() = settings.loggingOffStatus
+    val logLinesTpl: String get() = settings.logLinesTpl
+    val loggingGroup: String get() = settings.loggingGroup
+    val loggingGroupDesc: String get() = settings.loggingGroupDesc
+    val logLevelSimple: String get() = settings.logLevelSimple
+    val logLevelAdvanced: String get() = settings.logLevelAdvanced
+    val seatConfigProbe: String get() = settings.seatConfigProbe
+    val seatProbeCaption: String get() = settings.seatProbeCaption
+    val sendReportGroup: String get() = settings.sendReportGroup
+    val reportIncludesPrivate: String get() = settings.reportIncludesPrivate
+    val reportStripsPrivate: String get() = settings.reportStripsPrivate
+    val saveToDownloads: String get() = settings.saveToDownloads
+    val savedToTpl: String get() = settings.savedToTpl
+    val couldntSaveReport: String get() = settings.couldntSaveReport
+    val copyActionReport: String get() = settings.copyActionReport
+    val reportCopied: String get() = settings.reportCopied
+    val reportCopiedShort: String get() = settings.reportCopiedShort
+    val shareAction: String get() = settings.shareAction
+    val sendTheReport: String get() = settings.sendTheReport
+    val takePrivateOutAgain: String get() = settings.takePrivateOutAgain
+    val includePrivateDetails: String get() = settings.includePrivateDetails
+    val howToSendLogGroup: String get() = settings.howToSendLogGroup
+    val logGuideStep1: String get() = settings.logGuideStep1
+    val logGuideStep2: String get() = settings.logGuideStep2
+    val logGuideStep3: String get() = settings.logGuideStep3
+    val logGuideStep4: String get() = settings.logGuideStep4
+    val openIssueWithLog: String get() = settings.openIssueWithLog
+    val wholeReportCopiedMsg: String get() = settings.wholeReportCopiedMsg
+    val openGithubIssue: String get() = settings.openGithubIssue
+    val hideTools: String get() = settings.hideTools
+    val moreTools: String get() = settings.moreTools
+    val performanceGroup: String get() = settings.performanceGroup
+    val performanceGroupDesc: String get() = settings.performanceGroupDesc
+    val runEffectsBenchmark: String get() = settings.runEffectsBenchmark
+    val benchmarkWaitingHint: String get() = settings.benchmarkWaitingHint
+    val recordTrace10s: String get() = settings.recordTrace10s
+    val resetTimings: String get() = settings.resetTimings
+    val onDeviceAiLabel: String get() = settings.onDeviceAiLabel
+    val checkAgainButton: String get() = settings.checkAgainButton
+    val recentActivityGroup: String get() = settings.recentActivityGroup
+    val recentActivityDesc: String get() = settings.recentActivityDesc
+    val noActivityYet: String get() = settings.noActivityYet
+    val clearLogButton: String get() = settings.clearLogButton
+    val includePrivateTitle: String get() = settings.includePrivateTitle
+    val includePrivateBody: String get() = settings.includePrivateBody
+    val continueButton: String get() = settings.continueButton
+    val areYouSureTitle: String get() = settings.areYouSureTitle
+    val areYouSureBody: String get() = settings.areYouSureBody
+    val includeThemButton: String get() = settings.includeThemButton
+    val creditsTitle: String get() = settings.creditsTitle
+    val creditCoilDesc: String get() = settings.creditCoilDesc
+    val creditHazeDesc: String get() = settings.creditHazeDesc
+    val creditAutoLockDesc: String get() = settings.creditAutoLockDesc
+    val creditComposeDesc: String get() = settings.creditComposeDesc
+    val creditKotlinDesc: String get() = settings.creditKotlinDesc
+    val creditSerializationDesc: String get() = settings.creditSerializationDesc
+    val creditOkHttpDesc: String get() = settings.creditOkHttpDesc
+    val creditOsmDesc: String get() = settings.creditOsmDesc
+    val creditShizukuDesc: String get() = settings.creditShizukuDesc
+    val openLinkDesc: String get() = settings.openLinkDesc
     val syncedDevicesGroup: String get() = account.syncedDevicesGroup
     val signWatchInTpl: String get() = account.signWatchInTpl
     val watchNameFallback: String get() = account.watchNameFallback
@@ -1952,6 +2074,67 @@ val StringsEn = BlooStrings(
         frontPassenger = "Front passenger",
         heatChip = "Heat",
         coolChip = "Cool",
+        logsReportsTitle = "Logs & reports",
+        loggingOffStatus = "Logging off",
+        logLinesTpl = "%1\$s log lines",
+        loggingGroup = "Logging",
+        loggingGroupDesc = "Simple logs what the app does. Advanced also times every frame (a little slower). Off logs nothing.",
+        logLevelSimple = "Simple",
+        logLevelAdvanced = "Advanced",
+        seatConfigProbe = "Seat config probe",
+        seatProbeCaption = "Asks Kia for each seat's heat/cool configuration and logs it. Only for a report about seats.",
+        sendReportGroup = "Send a report",
+        reportIncludesPrivate = "The next report includes your VINs, car names, email and places.",
+        reportStripsPrivate = "One file with everything needed. VINs, names, emails, places and tokens are taken out.",
+        saveToDownloads = "Save to Downloads",
+        savedToTpl = "Saved to %1\$s",
+        couldntSaveReport = "Couldn't save the report",
+        copyActionReport = "Copy",
+        reportCopied = "Report copied",
+        reportCopiedShort = "Report copied, shortened: Save to Downloads has all of it",
+        shareAction = "Share",
+        sendTheReport = "Send the report",
+        takePrivateOutAgain = "Take private details out again",
+        includePrivateDetails = "Include private details…",
+        howToSendLogGroup = "How to send a log on GitHub",
+        logGuideStep1 = "Turn logging on above: Simple for a problem, Advanced for slowness.",
+        logGuideStep2 = "Make it happen again. For slowness, use the app for a minute or run the benchmark under More tools.",
+        logGuideStep3 = "Tap Open issue with log: it opens filled in with your build, phone and the newest log lines, private details removed. The whole report is copied too, to paste if needed.",
+        logGuideStep4 = "Say what you did and what happened, and submit. Or Save to Downloads above and attach the file.",
+        openIssueWithLog = "Open issue with log",
+        wholeReportCopiedMsg = "The whole report is copied too: paste it into the issue if more is needed",
+        openGithubIssue = "Open a GitHub issue",
+        hideTools = "Hide tools",
+        moreTools = "More tools",
+        performanceGroup = "Performance",
+        performanceGroupDesc = "The benchmark scrolls and swipes by itself with each effect on and off (about two minutes: don't touch the phone). Its report saves to Downloads. A trace records every thread for ten seconds.",
+        runEffectsBenchmark = "Run effects benchmark",
+        benchmarkWaitingHint = "Go back to a car's page: the benchmark starts there",
+        recordTrace10s = "Record 10 s trace",
+        resetTimings = "Reset timings",
+        onDeviceAiLabel = "On-device AI (Gemini Nano)",
+        checkAgainButton = "Check again",
+        recentActivityGroup = "Recent activity",
+        recentActivityDesc = "The newest lines. The full report has every line, private details removed.",
+        noActivityYet = "No activity yet.",
+        clearLogButton = "Clear the log",
+        includePrivateTitle = "Include private details?",
+        includePrivateBody = "The next report would include your cars' VINs and names, your email address and where your cars have been. Only do this if the person fixing the problem asks for it.",
+        continueButton = "Continue",
+        areYouSureTitle = "Are you sure?",
+        areYouSureBody = "Anyone who sees the report can read these details (on GitHub, everyone). Next report only.",
+        includeThemButton = "Include them",
+        creditsTitle = "Credits",
+        creditCoilDesc = "Image loading throughout the app: car photos, map tiles, everything.",
+        creditHazeDesc = "Real backdrop blur behind the status bar and the full-screen map sheet.",
+        creditAutoLockDesc = "AutoLock ported from Vel-San's original reference implementation.",
+        creditComposeDesc = "The Compose toolkit the whole app is built with.",
+        creditKotlinDesc = "The language everything here, front to back, is written in.",
+        creditSerializationDesc = "Every persisted setting and cached response.",
+        creditOkHttpDesc = "Every network request this app makes.",
+        creditOsmDesc = "Map tiles: © OpenStreetMap contributors.",
+        creditShizukuDesc = "Optional silent-install path for updates, skipping the manual \"Install anyway\" prompt.",
+        openLinkDesc = "Open link",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -2667,6 +2850,67 @@ val StringsEs = BlooStrings(
         frontPassenger = "Pasajero delantero",
         heatChip = "Calor",
         coolChip = "Frío",
+        logsReportsTitle = "Registros e informes",
+        loggingOffStatus = "Registro desactivado",
+        logLinesTpl = "%1\$s líneas de registro",
+        loggingGroup = "Registro",
+        loggingGroupDesc = "Simple registra lo que hace la app. Avanzado también mide cada fotograma (un poco más lento). Desactivado no registra nada.",
+        logLevelSimple = "Simple",
+        logLevelAdvanced = "Avanzado",
+        seatConfigProbe = "Sonda de configuración de asientos",
+        seatProbeCaption = "Pregunta a Kia la configuración de calor/frío de cada asiento y la registra. Solo para informes sobre asientos.",
+        sendReportGroup = "Enviar un informe",
+        reportIncludesPrivate = "El próximo informe incluye tus VIN, nombres de vehículos, correo y lugares.",
+        reportStripsPrivate = "Un archivo con todo lo necesario. Se eliminan VIN, nombres, correos, lugares y tokens.",
+        saveToDownloads = "Guardar en Descargas",
+        savedToTpl = "Guardado en %1\$s",
+        couldntSaveReport = "No se pudo guardar el informe",
+        copyActionReport = "Copiar",
+        reportCopied = "Informe copiado",
+        reportCopiedShort = "Informe copiado, acortado: Guardar en Descargas lo tiene completo",
+        shareAction = "Compartir",
+        sendTheReport = "Enviar el informe",
+        takePrivateOutAgain = "Quitar los datos privados otra vez",
+        includePrivateDetails = "Incluir datos privados…",
+        howToSendLogGroup = "Cómo enviar un registro en GitHub",
+        logGuideStep1 = "Activa el registro arriba: Simple para un problema, Avanzado para lentitud.",
+        logGuideStep2 = "Haz que ocurra de nuevo. Para lentitud, usa la app un minuto o ejecuta la referencia en Más herramientas.",
+        logGuideStep3 = "Toca «Abrir incidencia con registro»: se abre con tu compilación, teléfono y las líneas más recientes, sin datos privados. También se copia el informe completo, por si necesitas pegarlo.",
+        logGuideStep4 = "Di qué hiciste y qué pasó, y envíalo. O guarda en Descargas arriba y adjunta el archivo.",
+        openIssueWithLog = "Abrir incidencia con registro",
+        wholeReportCopiedMsg = "El informe completo también se copió: pégalo en la incidencia si hace falta más",
+        openGithubIssue = "Abrir una incidencia en GitHub",
+        hideTools = "Ocultar herramientas",
+        moreTools = "Más herramientas",
+        performanceGroup = "Rendimiento",
+        performanceGroupDesc = "La referencia se desplaza y desliza sola con cada efecto activado y desactivado (unos dos minutos: no toques el teléfono). Su informe se guarda en Descargas. Un rastreo registra todos los hilos durante diez segundos.",
+        runEffectsBenchmark = "Ejecutar referencia de efectos",
+        benchmarkWaitingHint = "Vuelve a la página de un vehículo: la referencia inicia ahí",
+        recordTrace10s = "Grabar rastreo de 10 s",
+        resetTimings = "Restablecer tiempos",
+        onDeviceAiLabel = "IA en el dispositivo (Gemini Nano)",
+        checkAgainButton = "Comprobar de nuevo",
+        recentActivityGroup = "Actividad reciente",
+        recentActivityDesc = "Las líneas más recientes. El informe completo tiene todas, sin datos privados.",
+        noActivityYet = "Aún no hay actividad.",
+        clearLogButton = "Borrar el registro",
+        includePrivateTitle = "¿Incluir datos privados?",
+        includePrivateBody = "El próximo informe incluiría los VIN y nombres de tus vehículos, tu correo y dónde han estado. Hazlo solo si quien arregla el problema lo pide.",
+        continueButton = "Continuar",
+        areYouSureTitle = "¿Estás seguro?",
+        areYouSureBody = "Cualquiera que vea el informe puede leer estos datos (en GitHub, todos). Solo el próximo informe.",
+        includeThemButton = "Incluirlos",
+        creditsTitle = "Créditos",
+        creditCoilDesc = "Carga de imágenes en toda la app: fotos de vehículos, mosaicos de mapas, todo.",
+        creditHazeDesc = "Desenfoque real del fondo tras la barra de estado y la hoja del mapa a pantalla completa.",
+        creditAutoLockDesc = "AutoLock portado desde la implementación original de referencia de Vel-San.",
+        creditComposeDesc = "El kit de Compose con el que está creada toda la app.",
+        creditKotlinDesc = "El lenguaje en el que está escrito todo esto, de principio a fin.",
+        creditSerializationDesc = "Cada ajuste guardado y respuesta en caché.",
+        creditOkHttpDesc = "Cada solicitud de red que hace esta app.",
+        creditOsmDesc = "Mosaicos del mapa: © colaboradores de OpenStreetMap.",
+        creditShizukuDesc = "Ruta opcional de instalación silenciosa para actualizaciones, sin el aviso manual de «Instalar de todos modos».",
+        openLinkDesc = "Abrir enlace",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
