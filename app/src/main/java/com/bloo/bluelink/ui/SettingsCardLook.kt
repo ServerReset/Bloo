@@ -70,6 +70,7 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             // SIMPLE, not advanced: Atkinson Hyperlegible is a low-vision typeface; those who need it shouldn't have to dig.
             FontGroup(appearance, vm)
             SettingsGroup {
+                com.bloo.bluelink.ui.strings.LanguagePicker(preference = appearance.language) { vm.setLanguage(it) }
                 UnitSystemRow(appearance, vm)
                 PopVisible(visible = advanced) {
                     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {

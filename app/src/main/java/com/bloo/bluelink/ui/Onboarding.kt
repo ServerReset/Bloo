@@ -290,11 +290,11 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                         if (step != null) {
                             val vehicle = step.vin?.let { vin -> state.vehicles.firstOrNull { it.vin == vin } }
                             OnboardingStepCard(
-                                spec = onboardingCardSpec(step.kind, vehicle?.name, newCar = mode is OnboardingMode.NewCars),
+                                spec = onboardingCardSpec(step.kind, vehicle?.name, newCar = mode is OnboardingMode.NewCars, strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current),
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                                     when (step.kind) {
-                                        OnboardingStepKind.WELCOME -> OnboardingWelcomePage()
+                                        OnboardingStepKind.WELCOME -> OnboardingWelcomePage(vm)
                                         OnboardingStepKind.RESTORE -> OnboardingRestorePage(vm)
                                         OnboardingStepKind.SETUP -> OnboardingSetupPage(vm, state, context, canBio, appearance.biometricLock, notifGranted) { notifGranted = it }
                                         OnboardingStepKind.LOOK -> OnboardingLookPage(appearance, vm)
@@ -338,11 +338,11 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                         onBack = if (pageIndex > 0 || mode == OnboardingMode.Replay) ({ goBack() }) else null,
                         onNext = { goNext() },
                         nextLabel = when {
-                            isLast && mode == OnboardingMode.Replay -> "Dismiss"
-                            isLast && mode is OnboardingMode.NewCars -> "Done"
-                            isLast -> "Enter Bloo"
-                            firstRun && pageIndex == 0 -> "Get started"
-                            else -> "Next"
+                            isLast && mode == OnboardingMode.Replay -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.nextDismiss
+                            isLast && mode is OnboardingMode.NewCars -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.nextDone
+                            isLast -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.nextEnter
+                            firstRun && pageIndex == 0 -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.nextGetStarted
+                            else -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.nextNext
                         },
                         nextIcon = if (isLast) AppIcons.CheckCircle else AppIcons.Check,
                         nextEnabled = blockedHere == null,

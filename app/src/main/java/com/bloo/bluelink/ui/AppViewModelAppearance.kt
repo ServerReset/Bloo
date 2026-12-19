@@ -17,6 +17,7 @@ import com.bloo.bluelink.data.setGlassClarity
 import com.bloo.bluelink.data.setSeamlessInstallShizuku
 import com.bloo.bluelink.data.setSearchBubblePosition
 import com.bloo.bluelink.data.setThemeMode
+import com.bloo.bluelink.data.setLanguage
 import com.bloo.bluelink.data.setUiScale
 import com.bloo.bluelink.data.setKeyboardShortcuts
 import com.bloo.bluelink.data.setClassicHeadings
@@ -35,6 +36,9 @@ import kotlinx.coroutines.launch
 
 fun AppViewModel.setThemeMode(mode: ThemeMode) = viewModelScope.launch {
     settingsStore.setThemeMode(mode)
+}
+fun AppViewModel.setLanguage(preference: String) = viewModelScope.launch {
+    settingsStore.setLanguage(preference)
 }
 fun AppViewModel.setDynamicColor(enabled: Boolean) = viewModelScope.launch { settingsStore.setDynamicColor(enabled); pushPaletteToWatch() }
 fun AppViewModel.setColorPalette(palette: ColorPalette) = viewModelScope.launch { settingsStore.setColorPalette(palette); pushPaletteToWatch() }

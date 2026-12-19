@@ -66,10 +66,10 @@ import com.bloo.uicommon.GapHairline
 /** What an onboarding card's header says: the same icon / title / summary a pebble carries. */
 internal data class OnboardingCardSpec(val icon: ImageVector, val title: String, val summary: String)
 
-internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newCar: Boolean = false): OnboardingCardSpec = when (kind) {
+internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newCar: Boolean = false, strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn): OnboardingCardSpec = when (kind) {
     OnboardingStepKind.WELCOME -> OnboardingCardSpec(
-        Icons.Filled.WavingHand, "Welcome to Bloo",
-        "Lock, climate and charge for your car.",
+        Icons.Filled.WavingHand, strings.welcomeTitle,
+        strings.welcomeSubtitle,
     )
     OnboardingStepKind.RESTORE -> OnboardingCardSpec(
         Icons.Filled.CloudSync, "Restore a setup",

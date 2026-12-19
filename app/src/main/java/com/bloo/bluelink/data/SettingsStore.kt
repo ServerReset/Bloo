@@ -59,6 +59,7 @@ class SettingsStore(internal val context: Context) {
         val HAND_MODE = stringPreferencesKey(PrefKeys.HAND_MODE)
         val DISTANCE_UNIT = stringPreferencesKey(PrefKeys.DISTANCE_UNIT)
         val LAST_VIN = stringPreferencesKey(PrefKeys.LAST_VEHICLE_VIN)
+        val LANGUAGE = stringPreferencesKey(PrefKeys.LANGUAGE)
         val ORDER = stringPreferencesKey(PrefKeys.VEHICLE_ORDER)
         val SETTINGS_MODE = stringPreferencesKey(PrefKeys.SETTINGS_MODE)
         /** Per-VIN default climate preset ID for the one-tap Start button in advanced mode. */
@@ -123,6 +124,8 @@ class SettingsStore(internal val context: Context) {
         val ultraGlass: Boolean = false,
         /** Unit system: "imperial" (miles, mph, F) or "metric" (km, km/h, C). */
         val unitSystem: String = "imperial",
+        /** UI language preference: "system", "en" or "es" (see ui.strings.Language). */
+        val language: String = "system",
         /** Haptic feedback across the UI. */
         val hapticsEnabled: Boolean = true,
         /**
@@ -157,7 +160,7 @@ class SettingsStore(internal val context: Context) {
         mix(p[Keys.UI_SCALE]); mix(p[Keys.VIBRANCY]); mix(p[Keys.GLASS_CLARITY]); mix(p[Keys.ULTRA_GLASS])
         mix(p[Keys.HAPTICS]); mix(p[Keys.UNIT_SYSTEM]); mix(p[Keys.TEMP_UNIT]); mix(p[Keys.HAND_MODE]); mix(p[Keys.DISTANCE_UNIT])
         mix(p[Keys.SEAMLESS_INSTALL_SHIZUKU]); mix(p[Keys.CLASSIC_HEADINGS]); mix(p[Keys.REDUCE_MOTION])
-        mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE])
+        mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE]); mix(p[Keys.LANGUAGE])
         return h
     }
 
@@ -201,6 +204,7 @@ class SettingsStore(internal val context: Context) {
             ultraGlass = prefs.flag(Keys.ULTRA_GLASS, false),
             hapticsEnabled = prefs.flag(Keys.HAPTICS, true),
             unitSystem = prefs[Keys.UNIT_SYSTEM] ?: "imperial",
+            language = prefs[Keys.LANGUAGE] ?: "system",
             // Shared rule (FormatUtils.useFahrenheit); per-measurement overrides apply only in Advanced mode.
             useFahrenheit = resolveFahrenheit(prefs[Keys.UNIT_SYSTEM], prefs[Keys.TEMP_UNIT].takeIf { prefs[Keys.SETTINGS_MODE] == "advanced" }),
             metricDistance = resolveMetricDistance(prefs[Keys.UNIT_SYSTEM], prefs[Keys.DISTANCE_UNIT].takeIf { prefs[Keys.SETTINGS_MODE] == "advanced" }),

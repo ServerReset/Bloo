@@ -22,6 +22,12 @@ suspend fun SettingsStore.setKeyboardShortcuts(value: Boolean) {
     putFlag(SettingsStore.Keys.KEYBOARD_SHORTCUTS, value)
 }
 
+/** Stores the language preference ("system"/"en"/"es"); anything else is ignored. */
+suspend fun SettingsStore.setLanguage(value: String) {
+    if (value !in setOf("system", "en", "es")) return
+    editTracked { it[SettingsStore.Keys.LANGUAGE] = value }
+}
+
 suspend fun SettingsStore.setShowSmartClimate(show: Boolean) {
     putFlag(SettingsStore.Keys.SHOW_SMART_CLIMATE, show)
 }

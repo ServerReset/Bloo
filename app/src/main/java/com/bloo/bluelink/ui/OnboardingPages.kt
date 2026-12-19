@@ -100,15 +100,18 @@ import com.bloo.uicommon.content
  * per-item entrance animation).
  */
 @Composable
-internal fun OnboardingWelcomePage() {
+internal fun OnboardingWelcomePage(vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    // The language picker leads the welcome step so the whole setup can follow it.
+    com.bloo.bluelink.ui.strings.LanguagePicker(preference = vm.appearance.value.language) { vm.setLanguage(it) }
     OnboardingTipListPage(
         tips = listOf(
-            Triple(AppIcons.Bolt, "Live status", "Charge, range, locks and trips, from the car."),
-            Triple(Icons.Filled.Thermostat, "Remote climate", "Start climate with a preset or smart climate."),
-            Triple(Icons.Filled.Lock, "Lock and unlock", "Lock, unlock and check doors from anywhere."),
-            Triple(Icons.Filled.Map, "Find your car", "A map with your car and your phone."),
-            Triple(Icons.Filled.Widgets, "Widgets and a watch", "Home-screen widgets and a Wear OS watch."),
-            Triple(Icons.Filled.SwapHoriz, "Several cars", "Several accounts, every car in one place."),
+            Triple(AppIcons.Bolt, strings.tipLiveStatusTitle, strings.tipLiveStatusDesc),
+            Triple(Icons.Filled.Thermostat, strings.tipClimateTitle, strings.tipClimateDesc),
+            Triple(Icons.Filled.Lock, strings.tipLockTitle, strings.tipLockDesc),
+            Triple(Icons.Filled.Map, strings.tipFindTitle, strings.tipFindDesc),
+            Triple(Icons.Filled.Widgets, strings.tipWidgetsTitle, strings.tipWidgetsDesc),
+            Triple(Icons.Filled.SwapHoriz, strings.tipCarsTitle, strings.tipCarsDesc),
         ),
     )
 }
