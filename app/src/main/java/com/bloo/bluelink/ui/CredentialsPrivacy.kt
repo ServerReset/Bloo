@@ -59,20 +59,21 @@ import com.bloo.uicommon.SecondaryTextStyle
  */
 @Composable
 internal fun CredentialsPrivacyNote(brandLabel: String?, modifier: Modifier = Modifier) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
     var reading by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         com.bloo.uicommon.TitleRow(
-            "Your password never leaves this phone, except to sign in",
+            strings.privacyTitle,
             color = scheme.onSurface,
             leading = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Button, tint = scheme.primary) },
         )
-        DsCaption("Your password and service PIN are encrypted on this phone. Only ${brandLabel ?: "your manufacturer"} gets them, to sign in and send commands.")
+        DsCaption(strings.privacyCaptionTpl.replace("%1\$s", brandLabel ?: strings.yourManufacturer))
         com.bloo.uicommon.DsActionList(actions = 
             listOf(
-                com.bloo.uicommon.UiAction("Read the privacy policy", AppIcons.Lock) { reading = true },
-                com.bloo.uicommon.UiAction("Open in browser", Icons.AutoMirrored.Filled.OpenInNew, quiet = true) { openPrivacyPage(context, styled = true) },
+                com.bloo.uicommon.UiAction(strings.readPrivacyPolicy, AppIcons.Lock) { reading = true },
+                com.bloo.uicommon.UiAction(strings.openInBrowser, Icons.AutoMirrored.Filled.OpenInNew, quiet = true) { openPrivacyPage(context, styled = true) },
             ),
         )
     }
@@ -108,6 +109,7 @@ internal fun openPrivacyPage(context: Context, styled: Boolean) {
  */
 @Composable
 internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     var html by remember { mutableStateOf(PrivacyCopy.local(context)) }
@@ -120,12 +122,12 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
         Surface(Modifier.fillMaxSize(), color = scheme.surface) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 com.bloo.uicommon.TitleRow(
-                    "Privacy policy",
+                    strings.privacyPolicyTitle,
                     modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
                     style = MaterialTheme.typography.titleLarge,
                     color = scheme.onSurface,
                 ) {
-                    com.bloo.uicommon.MorphIconButton(onClick = onClose, description = "Close") {
+                    com.bloo.uicommon.MorphIconButton(onClick = onClose, description = strings.close) {
                         com.bloo.uicommon.BlooIcon(Icons.Filled.Close, size = com.bloo.uicommon.IconSize.Feature)
                     }
                 }
@@ -147,7 +149,7 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
                     },
                 )
                 com.bloo.uicommon.DsActionList(actions = 
-                    listOf(com.bloo.uicommon.UiAction("Open in browser", Icons.AutoMirrored.Filled.OpenInNew) { openPrivacyPage(context, styled = true) }),
+                    listOf(com.bloo.uicommon.UiAction(strings.openInBrowser, Icons.AutoMirrored.Filled.OpenInNew) { openPrivacyPage(context, styled = true) }),
                     modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
                 )
             }

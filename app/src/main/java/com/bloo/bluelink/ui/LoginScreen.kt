@@ -148,6 +148,7 @@ internal fun LoginScreen(
     onInfo: (String) -> Unit = {},
 ) {
     TrackRecompositions("LoginScreen")
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
@@ -212,7 +213,7 @@ internal fun LoginScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (e: NoCredentialException) {
-            if (!quiet) savedNote = "No saved sign-in yet."
+            if (!quiet) savedNote = strings.noSavedSignIn
             return
         } catch (e: Exception) {
             return
@@ -233,9 +234,9 @@ internal fun LoginScreen(
 
     // Brand-specific copy
     val emailLabel = when (brand) {
-        Brand.HYUNDAI, Brand.HYUNDAI_CA, Brand.HYUNDAI_EU -> "Bluelink email"
-        Brand.GENESIS, Brand.GENESIS_CA, Brand.GENESIS_EU -> "Genesis account email"
-        Brand.KIA, Brand.KIA_CA, Brand.KIA_EU -> "Kia Connect email"
+        Brand.HYUNDAI, Brand.HYUNDAI_CA, Brand.HYUNDAI_EU -> strings.bluelinkEmail
+        Brand.GENESIS, Brand.GENESIS_CA, Brand.GENESIS_EU -> strings.genesisEmail
+        Brand.KIA, Brand.KIA_CA, Brand.KIA_EU -> strings.kiaConnectEmail
     }
 
     // One screen, no scrolling: the sign-in form fits on a normal phone. Only a very short window scrolls, so nothing is cut off.
@@ -271,7 +272,7 @@ internal fun LoginScreen(
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             DsSegmented(
-                                options = segmentsOf("US" to "United States", "CA" to "Canada", "EU" to "Europe"),
+                                options = segmentsOf("US" to strings.regionUS, "CA" to strings.regionCA, "EU" to strings.regionEU),
                                 selectedKey = region,
                                 onSelect = { key ->
                                     region = key
@@ -292,7 +293,7 @@ internal fun LoginScreen(
                         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             onFingerprint?.let { unlock ->
                                 DsButton(
-                                    label = "Unlock with fingerprint",
+                                    label = strings.unlockFingerprint,
                                     onClick = unlock,
                                     modifier = Modifier.fillMaxWidth(),
                                     icon = Icons.Filled.Fingerprint,
@@ -317,10 +318,10 @@ internal fun LoginScreen(
                             BlooTextField(
                                 value = password,
                                 onValueChange = { password = it },
-                                label = { DsText("Password") },
+                                label = { DsText(strings.passwordLabel) },
                                 singleLine = true,
                                 leadingIcon = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Row) },
-                                trailingIcon = { RevealToggle(showPassword, "password") { showPassword = !showPassword } },
+                                trailingIcon = { RevealToggle(showPassword, strings.passwordLabel) { showPassword = !showPassword } },
                                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                                 // Next to the PIN when the brand has one, else Go signs in from the keyboard.
                                 keyboardOptions = KeyboardOptions(
@@ -339,22 +340,22 @@ internal fun LoginScreen(
                                     PinField(
                                         value = pin,
                                         onValueChange = { pin = it },
-                                        label = if (brand.pinRequiredToSignIn) "Service PIN" else "Service PIN (optional)",
+                                        label = if (brand.pinRequiredToSignIn) strings.servicePin else strings.servicePinOptional,
                                         digitsOnly = false,
                                         revealed = showPin,
                                         // An icon like the email and password above, so the three fields' text lines up.
                                         leadingIcon = { com.bloo.uicommon.BlooIcon(Icons.Filled.VpnKey, size = com.bloo.uicommon.IconSize.Row) },
-                                        trailingIcon = { RevealToggle(showPin, "service PIN") { showPin = !showPin } },
+                                        trailingIcon = { RevealToggle(showPin, strings.servicePin) { showPin = !showPin } },
                                         onDone = { submit() },
                                     )
                                     if (!brand.pinRequiredToSignIn) {
-                                        DsCaption("Only needed for remote commands. Leave blank if unsure.")
+                                        DsCaption(strings.servicePinCaption)
                                     }
                                 }
                             }
 
                             DsButton(
-                                label = "Sign in to ${brand.label}",
+                                label = strings.signInToTpl.replace("%1\$s", brand.label),
                                 onClick = { submit() },
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !loading,
@@ -373,22 +374,22 @@ internal fun LoginScreen(
                 val quietActions: @Composable () -> Unit = {
                     // The quiet things last, on one row.
                     DsActionList(actions = buildList {
-                        add(UiAction("Forgot password?") { openUrl(context, brand.forgotPasswordUrl) })
-                        add(UiAction("Saved sign-in", Icons.Filled.VpnKey) { scope.launch { fillFromManager(quiet = false) } })
+                        add(UiAction(strings.forgotPassword) { openUrl(context, brand.forgotPasswordUrl) })
+                        add(UiAction(strings.savedSignIn, Icons.Filled.VpnKey) { scope.launch { fillFromManager(quiet = false) } })
                         // Private details stay out (keepPrivate = false): this copy is for someone who cannot sign in to send a log.
-                        add(UiAction("Copy logs", quiet = true) {
+                        add(UiAction(strings.copyLogs, quiet = true) {
                             scope.launch {
-                                val whole = clipboard.copyText("Bloo report", LogReport.build(context, keepPrivate = false))
-                                onInfo(if (whole) "Logs copied" else "Logs copied, shortened to fit")
+                                val whole = clipboard.copyText(strings.blooReport, LogReport.build(context, keepPrivate = false))
+                                onInfo(if (whole) strings.logsCopied else strings.logsCopiedShort)
                             }
                         })
-                        if (onCancel != null) add(UiAction("Cancel", onClick = onCancel))
+                        if (onCancel != null) add(UiAction(strings.cancel, onClick = onCancel))
                         add(
                             UiAction(
                                 label = when {
-                                    updateChecking -> "Checking…"
-                                    updateAvailableUrl != null -> "Update available"
-                                    else -> "Check for updates"
+                                    updateChecking -> strings.checking
+                                    updateAvailableUrl != null -> strings.updateAvailable
+                                    else -> strings.checkForUpdates
                                 },
                                 icon = if (updateAvailableUrl != null) Icons.AutoMirrored.Filled.OpenInNew else Icons.Filled.SystemUpdate,
                                 enabled = !updateChecking,

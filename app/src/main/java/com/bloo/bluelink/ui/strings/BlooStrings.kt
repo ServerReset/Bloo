@@ -56,7 +56,35 @@ data class CoreStrings(
     val nextGetStarted: String,
     val nextNext: String,
     val languageTitle: String,
-    val languageSystem: String
+    val languageSystem: String,
+    val noSavedSignIn: String,
+    val bluelinkEmail: String,
+    val genesisEmail: String,
+    val kiaConnectEmail: String,
+    val regionUS: String,
+    val regionCA: String,
+    val regionEU: String,
+    val unlockFingerprint: String,
+    val passwordLabel: String,
+    val servicePin: String,
+    val servicePinOptional: String,
+    val servicePinCaption: String,
+    val signInToTpl: String,
+    val forgotPassword: String,
+    val savedSignIn: String,
+    val copyLogs: String,
+    val blooReport: String,
+    val logsCopied: String,
+    val logsCopiedShort: String,
+    val checking: String,
+    val updateAvailable: String,
+    val checkForUpdates: String,
+    val privacyTitle: String,
+    val privacyCaptionTpl: String,
+    val yourManufacturer: String,
+    val readPrivacyPolicy: String,
+    val openInBrowser: String,
+    val privacyPolicyTitle: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -425,6 +453,34 @@ data class BlooStrings(
     val nextNext: String get() = core.nextNext
     val languageTitle: String get() = core.languageTitle
     val languageSystem: String get() = core.languageSystem
+    val noSavedSignIn: String get() = core.noSavedSignIn
+    val bluelinkEmail: String get() = core.bluelinkEmail
+    val genesisEmail: String get() = core.genesisEmail
+    val kiaConnectEmail: String get() = core.kiaConnectEmail
+    val regionUS: String get() = core.regionUS
+    val regionCA: String get() = core.regionCA
+    val regionEU: String get() = core.regionEU
+    val unlockFingerprint: String get() = core.unlockFingerprint
+    val passwordLabel: String get() = core.passwordLabel
+    val servicePin: String get() = core.servicePin
+    val servicePinOptional: String get() = core.servicePinOptional
+    val servicePinCaption: String get() = core.servicePinCaption
+    val signInToTpl: String get() = core.signInToTpl
+    val forgotPassword: String get() = core.forgotPassword
+    val savedSignIn: String get() = core.savedSignIn
+    val copyLogs: String get() = core.copyLogs
+    val blooReport: String get() = core.blooReport
+    val logsCopied: String get() = core.logsCopied
+    val logsCopiedShort: String get() = core.logsCopiedShort
+    val checking: String get() = core.checking
+    val updateAvailable: String get() = core.updateAvailable
+    val checkForUpdates: String get() = core.checkForUpdates
+    val privacyTitle: String get() = core.privacyTitle
+    val privacyCaptionTpl: String get() = core.privacyCaptionTpl
+    val yourManufacturer: String get() = core.yourManufacturer
+    val readPrivacyPolicy: String get() = core.readPrivacyPolicy
+    val openInBrowser: String get() = core.openInBrowser
+    val privacyPolicyTitle: String get() = core.privacyPolicyTitle
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -767,6 +823,34 @@ val StringsEn = BlooStrings(
         nextNext = "Next",
         languageTitle = "Language",
         languageSystem = "System",
+        noSavedSignIn = "No saved sign-in yet.",
+        bluelinkEmail = "Bluelink email",
+        genesisEmail = "Genesis account email",
+        kiaConnectEmail = "Kia Connect email",
+        regionUS = "United States",
+        regionCA = "Canada",
+        regionEU = "Europe",
+        unlockFingerprint = "Unlock with fingerprint",
+        passwordLabel = "Password",
+        servicePin = "Service PIN",
+        servicePinOptional = "Service PIN (optional)",
+        servicePinCaption = "Only needed for remote commands. Leave blank if unsure.",
+        signInToTpl = "Sign in to %1\$s",
+        forgotPassword = "Forgot password?",
+        savedSignIn = "Saved sign-in",
+        copyLogs = "Copy logs",
+        blooReport = "Bloo report",
+        logsCopied = "Logs copied",
+        logsCopiedShort = "Logs copied, shortened to fit",
+        checking = "Checking…",
+        updateAvailable = "Update available",
+        checkForUpdates = "Check for updates",
+        privacyTitle = "Your password never leaves this phone, except to sign in",
+        privacyCaptionTpl = "Your password and service PIN are encrypted on this phone. Only %1\$s gets them, to sign in and send commands.",
+        yourManufacturer = "your manufacturer",
+        readPrivacyPolicy = "Read the privacy policy",
+        openInBrowser = "Open in browser",
+        privacyPolicyTitle = "Privacy policy",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1118,6 +1202,34 @@ val StringsEs = BlooStrings(
         nextNext = "Siguiente",
         languageTitle = "Idioma",
         languageSystem = "Sistema",
+        noSavedSignIn = "Aún no hay un inicio guardado.",
+        bluelinkEmail = "Correo de Bluelink",
+        genesisEmail = "Correo de la cuenta Genesis",
+        kiaConnectEmail = "Correo de Kia Connect",
+        regionUS = "Estados Unidos",
+        regionCA = "Canadá",
+        regionEU = "Europa",
+        unlockFingerprint = "Desbloquear con huella",
+        passwordLabel = "Contraseña",
+        servicePin = "PIN de servicio",
+        servicePinOptional = "PIN de servicio (opcional)",
+        servicePinCaption = "Solo se necesita para comandos remotos. Déjalo en blanco si no estás seguro.",
+        signInToTpl = "Iniciar sesión en %1\$s",
+        forgotPassword = "¿Olvidaste tu contraseña?",
+        savedSignIn = "Inicio guardado",
+        copyLogs = "Copiar registros",
+        blooReport = "Informe de Bloo",
+        logsCopied = "Registros copiados",
+        logsCopiedShort = "Registros copiados, acortados para caber",
+        checking = "Comprobando…",
+        updateAvailable = "Actualización disponible",
+        checkForUpdates = "Buscar actualizaciones",
+        privacyTitle = "Tu contraseña nunca sale de este teléfono, excepto para iniciar sesión",
+        privacyCaptionTpl = "Tu contraseña y tu PIN de servicio están cifrados en este teléfono. Solo %1\$s los recibe, para iniciar sesión y enviar comandos.",
+        yourManufacturer = "tu fabricante",
+        readPrivacyPolicy = "Leer la política de privacidad",
+        openInBrowser = "Abrir en el navegador",
+        privacyPolicyTitle = "Política de privacidad",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",
