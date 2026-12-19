@@ -32,11 +32,12 @@ internal fun WearFacePage(
     ScreenScaffold(timeText = { TimeText() }) {
         // Rebuilt only when what the quarters show changes; a tap reads the latest state when it happens, so nothing is stale.
         val latest by rememberUpdatedState(ui)
-        val actions = remember(slotKeys, v, ui.pending, onChooseClimate, onConfirm) {
+        val strings = LocalWearStrings.current
+        val actions = remember(slotKeys, v, ui.pending, onChooseClimate, onConfirm, strings) {
             slotKeys.mapIndexed { slot, key ->
-                val control = WearFaceControls.byKey(key)?.takeIf { it.available(v) } ?: return@mapIndexed null
+                val control = WearFaceControls.byKey(key, strings)?.takeIf { it.available(v) } ?: return@mapIndexed null
                 WearQuickAction(
-                    control.label(v), control.icon(v),
+                    control.label(v, strings), control.icon(v),
                     active = control.active(v),
                     pending = ui.isPending(control.action),
                 ) {

@@ -31,7 +31,7 @@ internal data class FaceControl(
     /** The name in the chooser (the quarter's own label may change with the car's state). */
     val choice: String,
     /** The word on the quarter, from the car's state ("Lock" or "Unlock"). */
-    val label: (VehicleSnapshot) -> String,
+    val label: (VehicleSnapshot, WearStrings) -> String,
     val icon: (VehicleSnapshot) -> ImageVector,
     /** The command it sends, as the app's own action name. */
     val action: String,
@@ -53,69 +53,69 @@ internal data class FaceControl(
 internal object WearFaceControls {
     const val NONE = "none"
 
-    val all: List<FaceControl> = listOf(
+    fun all(strings: WearStrings): List<FaceControl> = listOf(
         FaceControl(
-            key = "lock", group = FaceGroup.Doors, hint = "Locks, or unlocks (asks first)", choice = "Lock / unlock",
-            label = { if (it.locked == true) "Unlock" else "Lock" },
+            key = "lock", group = FaceGroup.Doors, hint = strings.lockHint, choice = strings.lockUnlockChoice,
+            label = { car, s -> if (car.locked == true) s.unlockWord else s.lockWord },
             icon = { if (it.locked == true) AppIcons.LockOpen else AppIcons.Lock },
             action = CarAction.TOGGLE_LOCK,
             confirm = { it.locked == true },
         ),
         FaceControl(
-            key = "lock_only", group = FaceGroup.Doors, hint = "Always locks", choice = "Lock", label = { "Lock" }, icon = { AppIcons.Lock },
+            key = "lock_only", group = FaceGroup.Doors, hint = strings.lockOnlyHint, choice = strings.lockWord, label = { _, s -> s.lockWord }, icon = { AppIcons.Lock },
             action = CarAction.LOCK, active = { it.locked == true },
         ),
         FaceControl(
-            key = "unlock_only", group = FaceGroup.Doors, hint = "Asks first, then unlocks", choice = "Unlock", label = { "Unlock" }, icon = { AppIcons.LockOpen },
+            key = "unlock_only", group = FaceGroup.Doors, hint = strings.unlockOnlyHint, choice = strings.unlockWord, label = { _, s -> s.unlockWord }, icon = { AppIcons.LockOpen },
             action = CarAction.UNLOCK, confirm = { true },
         ),
         FaceControl(
-            key = "climate", group = FaceGroup.Climate, hint = "Starts or stops it", choice = "Climate on / off",
-            label = { if (it.climateOn == true) "Climate off" else "Climate" },
+            key = "climate", group = FaceGroup.Climate, hint = strings.climateStopHint, choice = strings.climateToggleChoice,
+            label = { car, s -> if (car.climateOn == true) s.climateOffWord else s.climateWord },
             icon = { AppIcons.Climate }, action = CarAction.TOGGLE_CLIMATE, active = { it.climateOn == true },
         ),
         FaceControl(
-            key = "climate_on", group = FaceGroup.Climate, hint = "Starts it on the usual settings", choice = CarLabels.START_CLIMATE, label = { "Climate on" }, icon = { AppIcons.Climate },
+            key = "climate_on", group = FaceGroup.Climate, hint = strings.climateOnHint, choice = strings.climateOnWord, label = { _, s -> s.climateOnWord }, icon = { AppIcons.Climate },
             action = CarAction.CLIMATE_ON, active = { it.climateOn == true },
         ),
         FaceControl(
-            key = "climate_off", group = FaceGroup.Climate, hint = "Stops it", choice = CarLabels.STOP_CLIMATE, label = { "Climate off" }, icon = { AppIcons.Close },
+            key = "climate_off", group = FaceGroup.Climate, hint = strings.climateStopHint, choice = strings.climateOffWord, label = { _, s -> s.climateOffWord }, icon = { AppIcons.Close },
             action = CarAction.CLIMATE_OFF,
         ),
         FaceControl(
-            key = "climate_smart", group = FaceGroup.Climate, hint = "For the weather at the car", choice = CarLabels.SMART_CLIMATE,
-            label = { if (it.climateOn == true) "Climate off" else CarLabels.SMART_CLIMATE },
+            key = "climate_smart", group = FaceGroup.Climate, hint = strings.smartClimateHint, choice = strings.smartClimateWord,
+            label = { car, s -> if (car.climateOn == true) s.climateOffWord else s.smartClimateWord },
             icon = { AppIcons.SmartClimate }, action = CarAction.CLIMATE_SMART, active = { it.climateOn == true },
         ),
         // Opens the climate preset list and the quarter then holds the pick; stored as itself only before that.
         FaceControl(
-            key = CLIMATE_PICK, group = FaceGroup.Climate, hint = "A saved preset, or smart climate", choice = "Climate preset…", label = { "Climate" }, icon = { AppIcons.Thermostat },
+            key = CLIMATE_PICK, group = FaceGroup.Climate, hint = strings.climatePresetHint, choice = strings.climatePresetChoice, label = { _, s -> s.climateWord }, icon = { AppIcons.Thermostat },
             action = CarAction.CLIMATE_ON, active = { it.climateOn == true }, needsChoice = { true },
         ),
         FaceControl(
-            key = "charge", group = FaceGroup.Charging, hint = "Starts or stops it", choice = "Charge on / off",
-            label = { if (it.charging == true) "Stop charge" else "Charge" },
+            key = "charge", group = FaceGroup.Charging, hint = strings.climateStopHint, choice = strings.chargeToggleChoice,
+            label = { car, s -> if (car.charging == true) s.stopChargeWord else s.chargeWord },
             icon = { AppIcons.Bolt }, action = CarAction.TOGGLE_CHARGE,
             available = { it.hasBattery }, active = { it.charging == true },
         ),
         FaceControl(
-            key = "charge_on", group = FaceGroup.Charging, hint = "Starts charging", choice = CarLabels.START_CHARGING, label = { "Charge" }, icon = { AppIcons.Bolt },
+            key = "charge_on", group = FaceGroup.Charging, hint = strings.chargeOnHint, choice = strings.chargeWord, label = { _, s -> s.chargeWord }, icon = { AppIcons.Bolt },
             action = CarAction.CHARGE_ON, available = { it.hasBattery }, active = { it.charging == true },
         ),
         FaceControl(
-            key = "charge_off", group = FaceGroup.Charging, hint = "Stops charging", choice = CarLabels.STOP_CHARGING, label = { "Stop charge" }, icon = { AppIcons.Close },
+            key = "charge_off", group = FaceGroup.Charging, hint = strings.chargeOffHint, choice = strings.stopChargeWord, label = { _, s -> s.stopChargeWord }, icon = { AppIcons.Close },
             action = CarAction.CHARGE_OFF, available = { it.hasBattery },
         ),
         FaceControl(
-            key = "flash", group = FaceGroup.LightsAndHorn, hint = "Flashes the lights", choice = CarLabels.FLASH_LIGHTS, label = { "Flash" }, icon = { AppIcons.Flash },
+            key = "flash", group = FaceGroup.LightsAndHorn, hint = strings.flashHint, choice = strings.flashWord, label = { _, s -> s.flashWord }, icon = { AppIcons.Flash },
             action = CarAction.FLASH_LIGHTS, available = { it.toVehicle().supportsHornLights },
         ),
         FaceControl(
-            key = "horn", group = FaceGroup.LightsAndHorn, hint = "Sounds the horn and flashes", choice = "Horn and lights", label = { "Horn" }, icon = { AppIcons.Notifications },
+            key = "horn", group = FaceGroup.LightsAndHorn, hint = strings.hornHint, choice = strings.hornChoice, label = { _, s -> s.hornWord }, icon = { AppIcons.Notifications },
             action = CarAction.HORN_AND_LIGHTS, available = { it.toVehicle().supportsHornLights },
         ),
         FaceControl(
-            key = "refresh", group = FaceGroup.Car, hint = "Reads its latest status", choice = "Refresh status", label = { "Refresh" }, icon = { AppIcons.Refresh },
+            key = "refresh", group = FaceGroup.Car, hint = strings.refreshHint, choice = strings.refreshChoice, label = { _, s -> s.refreshWord }, icon = { AppIcons.Refresh },
             action = CarAction.REFRESH,
         ),
     )
@@ -136,11 +136,11 @@ internal object WearFaceControls {
      * Starts one saved climate preset ([WearPresets]), built on demand from the stored id since presets belong to
      * the phone. A missing one asks which to use ([FaceControl.needsChoice]) instead of failing.
      */
-    private fun presetControl(id: String) = FaceControl(
+    private fun presetControl(id: String, strings: WearStrings) = FaceControl(
         key = PRESET_PREFIX + id,
         group = FaceGroup.Climate,
-        choice = "Preset: " + (WearPresets.findAny(id)?.name ?: "Climate"),
-        label = { WearPresets.find(it.vin, id)?.name ?: "Climate" },
+        choice = strings.presetChoiceTpl.replace("%1\$s", WearPresets.findAny(id)?.name ?: strings.climateWord),
+        label = { car, s -> WearPresets.find(car.vin, id)?.name ?: s.climateWord },
         icon = { AppIcons.Thermostat },
         action = CarAction.CLIMATE_ON,
         active = { it.climateOn == true },
@@ -148,16 +148,26 @@ internal object WearFaceControls {
         needsChoice = { WearPresets.find(it.vin, id) == null },
     )
 
-    fun byKey(key: String): FaceControl? =
-        all.firstOrNull { it.key == key }
-            ?: key.takeIf { it.startsWith(PRESET_PREFIX) && it.length > PRESET_PREFIX.length }?.let { presetControl(it.removePrefix(PRESET_PREFIX)) }
+    fun byKey(key: String, strings: WearStrings = WearStringsEn): FaceControl? =
+        all(strings).firstOrNull { it.key == key }
+            ?: key.takeIf { it.startsWith(PRESET_PREFIX) && it.length > PRESET_PREFIX.length }?.let { presetControl(it.removePrefix(PRESET_PREFIX), strings) }
 
     /**
      * The fixed controls this car can do. Presets aren't listed individually: "Climate preset…" opens their own list.
      */
-    fun choicesFor(car: VehicleSnapshot): List<FaceControl> =
-        all.filter { it.available(car) && it.key != CLIMATE_SMART_KEY }
+    fun choicesFor(car: VehicleSnapshot, strings: WearStrings): List<FaceControl> =
+        all(strings).filter { it.available(car) && it.key != CLIMATE_SMART_KEY }
 
     /** Whether a stored key is one of the climate ones that the "Climate preset…" entry stands for. */
     fun isClimatePick(key: String) = key == CLIMATE_PICK || key == CLIMATE_SMART_KEY || key.startsWith(PRESET_PREFIX)
+}
+
+
+/** A face group's heading in [strings] (the enum titles stay canonical data). */
+internal fun faceGroupTitle(group: FaceGroup, strings: WearStrings): String = when (group) {
+    FaceGroup.Doors -> strings.groupDoors
+    FaceGroup.Climate -> strings.groupClimate
+    FaceGroup.Charging -> strings.groupCharging
+    FaceGroup.LightsAndHorn -> strings.groupLightsHorn
+    FaceGroup.Car -> strings.groupCar
 }

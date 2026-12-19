@@ -29,8 +29,9 @@ internal fun WearControlPicker(
     onBack: () -> Unit,
 ) {
     // A quarter holding a climate preset (or smart climate) selects the "Climate preset..." entry that leads to them.
+    val strings = LocalWearStrings.current
     val selected = if (WearFaceControls.isClimatePick(current)) WearFaceControls.CLIMATE_PICK else current
-    val groups = remember(car) { WearFaceControls.choicesFor(car).groupBy { it.group } }
+    val groups = remember(car, strings) { WearFaceControls.choicesFor(car, strings).groupBy { it.group } }
     // Swiping right (or the back button) returns to the editor it was opened from.
     WearBackable(onBack) {
         WearListScreen {
@@ -41,7 +42,7 @@ internal fun WearControlPicker(
             }
             item(key = "hint") {
                 Text(
-                    "What should this quarter do?",
+                    strings.controlPickerHint,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -51,7 +52,7 @@ internal fun WearControlPicker(
             FaceGroup.entries.forEach { group ->
                 val controls = groups[group].orEmpty()
                 if (controls.isEmpty()) return@forEach
-                item(key = "header-${group.name}") { ListHeader { Text(group.title) } }
+                item(key = "header-${group.name}") { ListHeader { Text(faceGroupTitle(group, strings)) } }
                 controls.forEach { control ->
                     item(key = control.key) {
                         RadioButton(
@@ -64,13 +65,13 @@ internal fun WearControlPicker(
                     }
                 }
             }
-            item(key = "empty-header") { ListHeader { Text("Nothing") } }
+            item(key = "empty-header") { ListHeader { Text(strings.nothingWord) } }
             item(key = "empty") {
                 RadioButton(
                     selected = selected == WearFaceControls.NONE,
                     onSelect = { onPick(WearFaceControls.NONE) },
-                    label = { Text("Leave empty") },
-                    secondaryLabel = { Text("A quiet quarter") },
+                    label = { Text(strings.leaveEmpty) },
+                    secondaryLabel = { Text(strings.quietQuarter) },
                     icon = { Icon(AppIcons.Close, contentDescription = null) },
                 )
             }

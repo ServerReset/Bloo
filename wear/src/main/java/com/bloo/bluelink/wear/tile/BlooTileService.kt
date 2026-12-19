@@ -222,7 +222,7 @@ class BlooTileService : TileService() {
     private fun primaryAction(car: VehicleSnapshot): TileAction? {
         // The presets a quarter may start live in prefs the app fills; the tile can run without the app having opened.
         WearPresets.ensureLoaded(applicationContext)
-        val slots = WearTileActions.forSlots(car, WearFacePrefs.load(applicationContext))
+        val slots = WearTileActions.forSlots(car, WearFacePrefs.load(applicationContext), wearStringsFor(applicationContext.resources.configuration.locales[0]?.language))
         return slots.withIndex().firstOrNull { it.value != null }?.let { TileAction(it.value!!, it.index) }
     }
 

@@ -64,6 +64,7 @@ internal fun WearCarPage(
     val refreshing by repo.refreshing.collectAsStateWithLifecycle(initialValue = false)
     val slotKeys by WearFacePrefs.flow(context).collectAsStateWithLifecycle()
     // Remembered on what it reads, so the pages and their children skip when none of it changed.
+    val strings = LocalWearStrings.current
     val ui = remember(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy) {
         WearCarUi(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy)
     }
@@ -85,7 +86,7 @@ internal fun WearCarPage(
     // A tile-chosen action runs exactly as a tap on the face would (same pending state and haptic).
     LaunchedEffect(tileRequest) {
         val key = tileRequest?.key ?: return@LaunchedEffect
-        WearFaceControls.byKey(key)?.takeIf { it.available(car) }?.let { control ->
+        WearFaceControls.byKey(key, strings)?.takeIf { it.available(car) }?.let { control ->
             when {
                 // A climate quarter whose preset has gone: ask which to use (for that quarter), as a press on the face does.
                 control.needsChoice(car) -> climateAsk = ClimateAsk(tileRequest.slot.takeIf { it in 0..3 } ?: slotKeys.indexOf(key), run = true)
@@ -173,7 +174,7 @@ internal fun WearCarPage(
                 climateAsk = null
                 // The quarter now holds this one; a press runs it right away.
                 if (ask.slot in slotKeys.indices) setQuarter(ask.slot, key)
-                if (ask.run) WearFaceControls.byKey(key)?.let(ui::run)
+                if (ask.run) WearFaceControls.byKey(key, strings)?.let(ui::run)
             },
             onBack = { climateAsk = null },
         )

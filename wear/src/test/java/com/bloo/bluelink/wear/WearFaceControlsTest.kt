@@ -21,11 +21,11 @@ class WearFaceControlsTest {
         )
 
     @Test fun `there are at least ten controls to choose from`() {
-        assertTrue(WearFaceControls.all.size >= 10, "only ${WearFaceControls.all.size}")
+        assertTrue(WearFaceControls.all(WearStringsEn).size >= 10, "only ${WearFaceControls.all(WearStringsEn).size}")
     }
 
     @Test fun `keys are unique and never the empty marker`() {
-        val keys = WearFaceControls.all.map { it.key }
+        val keys = WearFaceControls.all(WearStringsEn).map { it.key }
         assertEquals(keys.size, keys.toSet().size)
         assertFalse(WearFaceControls.NONE in keys)
     }
@@ -37,8 +37,8 @@ class WearFaceControlsTest {
 
     @Test fun `the lock label says what a tap does`() {
         val lock = WearFaceControls.byKey("lock")!!
-        assertEquals("Unlock", lock.label(car(locked = true)))
-        assertEquals("Lock", lock.label(car(locked = false)))
+        assertEquals("Unlock", lock.label(car(locked = true), WearStringsEn))
+        assertEquals("Lock", lock.label(car(locked = false), WearStringsEn))
         assertTrue(lock.confirm(car(locked = true)), "unlocking asks first")
         assertFalse(lock.confirm(car(locked = false)))
     }
@@ -65,7 +65,7 @@ class WearFaceControlsTest {
     }
 
     @Test fun `the chooser offers one climate preset entry, not every preset`() {
-        val keys = WearFaceControls.choicesFor(car()).map { it.key }
+        val keys = WearFaceControls.choicesFor(car(), WearStringsEn).map { it.key }
         assertTrue(WearFaceControls.CLIMATE_PICK in keys)
         assertFalse(WearFaceControls.CLIMATE_SMART_KEY in keys, "smart climate is picked from the preset list")
         assertFalse(keys.any { it.startsWith(WearFaceControls.PRESET_PREFIX) })
@@ -83,7 +83,7 @@ class WearFaceControlsTest {
         val gone = WearFaceControls.byKey("preset:no-such-preset")!!
         assertTrue(gone.available(car()), "its quarter stays live")
         assertTrue(gone.needsChoice(car()), "a press must ask")
-        assertEquals("Climate", gone.label(car()))
+        assertEquals("Climate", gone.label(car(), WearStringsEn))
         assertTrue(WearFaceControls.byKey(WearFaceControls.CLIMATE_PICK)!!.needsChoice(car()))
         assertFalse(WearFaceControls.byKey("lock")!!.needsChoice(car()))
     }

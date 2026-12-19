@@ -94,17 +94,17 @@ internal fun rememberFaceStatus(ui: WearCarUi): FaceStatus? {
         if (recent == r) recent = null
     }
     val shown = recent
-    return faceStatusOf(ui.pending, shown, ui.car)
+    return faceStatusOf(ui.pending, shown, ui.car, LocalWearStrings.current)
 }
 
 /**
  * The hub's moment line: "Sending…" while a command is out, its result briefly after, else a stale-reading warning.
  * Pure, so what a wearer sees in each case is testable.
  */
-internal fun faceStatusOf(pending: Set<String>, result: WatchCommandResult?, car: VehicleSnapshot): FaceStatus? = when {
-    pending.any { it.startsWith("${car.vin}:") } -> FaceStatus("Sending…")
-    result != null -> if (result.ok) FaceStatus("Done") else FaceStatus("Didn't go through", error = true)
-    car.isStale() -> car.updatedLabel()?.let { FaceStatus("Updated $it", error = true) }
+internal fun faceStatusOf(pending: Set<String>, result: WatchCommandResult?, car: VehicleSnapshot, strings: WearStrings): FaceStatus? = when {
+    pending.any { it.startsWith("${car.vin}:") } -> FaceStatus(strings.sendingWord)
+    result != null -> if (result.ok) FaceStatus(strings.doneWord) else FaceStatus(strings.didntGoThrough, error = true)
+    car.isStale() -> car.updatedLabel()?.let { FaceStatus(strings.updatedAgoTpl.replace("%1\$s", it), error = true) }
     else -> null
 }
 

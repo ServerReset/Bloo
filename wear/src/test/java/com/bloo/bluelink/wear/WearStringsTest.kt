@@ -1,0 +1,28 @@
+package com.bloo.bluelink.wear
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class WearStringsTest {
+    @Test
+    fun spanishTagsGetSpanishRestGetEnglish() {
+        assertEquals(WearStringsEs, wearStringsFor("es"))
+        assertEquals(WearStringsEs, wearStringsFor("es-US"))
+        assertEquals(WearStringsEn, wearStringsFor("en"))
+        assertEquals(WearStringsEn, wearStringsFor(null))
+        assertEquals(WearStringsEn, wearStringsFor(""))
+    }
+
+    @Test
+    fun everyFieldShipsNonBlankInBothLanguages() {
+        // Every data-class component is a String field: a missing translation must fail here, not on the wrist.
+        fun fields(s: WearStrings): List<String> =
+            WearStrings::class.java.declaredMethods
+                .filter { it.name.startsWith("component") }
+                .map { it.invoke(s) as String }
+        assertTrue(fields(WearStringsEn).all { it.isNotBlank() })
+        assertTrue(fields(WearStringsEs).all { it.isNotBlank() })
+        assertEquals(fields(WearStringsEn).size, fields(WearStringsEs).size)
+    }
+}

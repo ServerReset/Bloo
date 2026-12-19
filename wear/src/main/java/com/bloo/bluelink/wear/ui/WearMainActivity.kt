@@ -44,6 +44,10 @@ class WearMainActivity : ComponentActivity() {
         // Only on a fresh start: a recreated activity is handed the SAME intent and would run the action again.
         if (savedInstanceState == null) readTileRequest(intent)
         setContent {
+            // The watch follows its Configuration locale (a per-app pick applies); there is no wrist setting.
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalWearStrings provides wearStringsFor(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language),
+            ) {
             WearTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     // The plain background behind every screen.
@@ -62,6 +66,7 @@ class WearMainActivity : ComponentActivity() {
                         )
                     }
                 }
+            }
             }
         }
     }

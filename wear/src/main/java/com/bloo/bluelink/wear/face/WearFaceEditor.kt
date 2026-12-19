@@ -45,7 +45,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                     Column(Modifier.padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(face)) {
                             val actions = (0 until 4).map { i ->
-                                val control = slots.getOrNull(i)?.let { WearFaceControls.byKey(it) }?.takeIf { it.available(car) }
+                                val control = slots.getOrNull(i)?.let { WearFaceControls.byKey(it, LocalWearStrings.current) }?.takeIf { it.available(car) }
                                 WearQuickAction(
                                     label = control?.choice ?: "Empty",
                                     icon = control?.icon?.invoke(car) ?: AppIcons.Add,

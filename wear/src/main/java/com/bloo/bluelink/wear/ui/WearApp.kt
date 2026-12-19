@@ -39,6 +39,7 @@ fun WearApp(
     /** Debug builds only: show a dummy car, so the car pages can be exercised on an emulator with no phone paired. */
     demoCar: Boolean = false,
 ) {
+    val strings = LocalWearStrings.current
     val vehicles by repo.vehicles.collectAsStateWithLifecycle(initialValue = emptyList())
     // Debug builds only: the dummy car stands in for the phone's push, and never exists in a release build.
     val shown = remember(demoCar, vehicles) { if (demoCar && BuildConfig.DEBUG && vehicles.isEmpty()) listOf(WearDemoCar) else vehicles }
@@ -52,8 +53,8 @@ fun WearApp(
             signInCode != null -> SignInCode(signInCode.orEmpty())
             shown.isEmpty() -> WearMessageScreen(
                 icon = if (connected) AppIcons.DirectionsCar else AppIcons.PhoneAndroid,
-                title = if (connected) "No cars yet" else "Waiting for your phone",
-                detail = if (connected) "Add a car in Bloo on your phone." else "Open Bloo on your phone.",
+                title = if (connected) strings.noCarsYet else strings.waitingForPhone,
+                detail = if (connected) strings.addCarOnPhone else strings.openBlooOnPhone,
             )
             else -> Cars(repo, shown, CarPageActions(send, tileRequest, onTileRequestHandled))
         }

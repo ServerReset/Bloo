@@ -12,21 +12,21 @@ object WearTileActions {
      * The tile's buttons: the wearer's face controls ([slots], in order), each only if this car can do it, so the
      * tile never carries a button that would fail.
      */
-    fun forCar(car: VehicleSnapshot, slots: List<String> = WearFaceControls.defaults): List<WearTileAction> =
-        slots.mapNotNull { key -> actionFor(key, car) }
+    fun forCar(car: VehicleSnapshot, strings: WearStrings, slots: List<String> = WearFaceControls.defaults): List<WearTileAction> =
+        slots.mapNotNull { key -> actionFor(key, car, strings) }
 
     /**
      * The four quarters in the face's positions: the chosen control, or null where none or unsupported. Positions are
      * kept, unlike [forCar], so the tile matches the face.
      */
-    fun forSlots(car: VehicleSnapshot, slots: List<String>): List<WearTileAction?> =
-        (0 until 4).map { i -> slots.getOrNull(i)?.let { actionFor(it, car) } }
+    fun forSlots(car: VehicleSnapshot, slots: List<String>, strings: WearStrings): List<WearTileAction?> =
+        (0 until 4).map { i -> slots.getOrNull(i)?.let { actionFor(it, car, strings) } }
 
     /** The button for control [key] on [car], or null when there is no such control or this car cannot do it. */
-    private fun actionFor(key: String, car: VehicleSnapshot): WearTileAction? {
-        val control = WearFaceControls.byKey(key)?.takeIf { it.available(car) } ?: return null
+    private fun actionFor(key: String, car: VehicleSnapshot, strings: WearStrings): WearTileAction? {
+        val control = WearFaceControls.byKey(key, strings)?.takeIf { it.available(car) } ?: return null
         return WearTileAction(
-            label = tileLabel(control.label(car)),
+            label = tileLabel(control.label(car, strings)),
             key = control.key,
             // The fill tracks the CAR's state, the label the tap's verb; otherwise a lit "Unlock" would read as "already unlocked".
             active = control.active(car) || (control.key == "lock" && car.locked == true),
