@@ -118,6 +118,7 @@ class ResolveLanguageTest {
             s.autolockForTpl, s.autolockNotSetupDescTpl, s.autolockOffUntilSetup, s.autolockGroupCaptionTpl, s.enabledWord, s.autolockEnabledOnTpl, s.autolockEnabledOffTpl, s.carBluetoothDevice, s.backgroundNeededCaption, s.silentWithoutCaption, s.androidConfirmsCaption, s.gracePeriodLabel, s.locksRightAfter, s.thenWaitsTpl, s.gen5wSlowCaption, s.waitForWalkTitle, s.waitForWalkOnDesc, s.waitForWalkOffDesc, s.dryRunTitle, s.dryRunOnDesc, s.dryRunOffDesc, s.simulateLeaving,
             s.searchPlaceholder, s.clearDesc, s.searchWord, s.askAnything, s.suggestionsActionsHeading, s.suggestionsLookUpHeading, s.suggestionsSettingsHeading, s.suggestionBatteryLevel, s.suggestionRange, s.suggestionOdometer, s.suggestionWhereIsMyCar,
             s.dragToReorderDesc, s.unnamedDevice, s.primaryTag, s.activeNow, s.neverSyncedDevice, s.staleSyncCaption, s.removeFromSyncedTpl, s.thisDeviceLower,
+            s.surroundNoPhotosStored, s.surroundFetchFailed, s.surroundDialogIntro, s.askCarForPhotos, s.askedCarForPhotos, s.surroundRequestFailed, s.surroundRefusedNoteTpl, s.refreshButton, s.surroundNoPhotosOnPhone, s.couldntSavePhoto, s.photosWord, s.surroundPhotoDesc,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

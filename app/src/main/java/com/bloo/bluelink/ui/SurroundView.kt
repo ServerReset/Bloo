@@ -62,6 +62,7 @@ internal fun SurroundNote(text: String, emphasised: Boolean = false) {
  */
 @Composable
 internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     // What is already on the phone shows first (read off the main thread: it is several photos); a refresh adds whatever the car has
     // sent since.
@@ -82,11 +83,11 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
                         SurroundHistory.load(context, v.vin)
                     }
                     noteIsError = false
-                    note = if (captures.isNullOrEmpty()) "No photos stored for this car yet." else null
+                    note = if (captures.isNullOrEmpty()) strings.surroundNoPhotosStored else null
                 }
                 .onFailure {
                     noteIsError = true
-                    note = it.message ?: "Bluelink wouldn't give the photos."
+                    note = it.message ?: strings.surroundFetchFailed
                 }
             busy = false
         }
@@ -97,27 +98,27 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
         refresh()
     }
 
-    FullScreenDialog(title = "Surround view", onDismiss = onDismiss) {
-        DsNote("Photos the car took of its surroundings. Asking takes a little while; Refresh reads what Bluelink has stored.")
+    FullScreenDialog(title = strings.surroundView, onDismiss = onDismiss) {
+        DsNote(strings.surroundDialogIntro)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             DsButton(
-                label = "Ask the car for photos",
+                label = strings.askCarForPhotos,
                 onClick = {
                     busy = true
                     scope.launch {
                         suspendRunCatching { repo.requestSurroundView(v) }
                             .onSuccess {
                                 noteIsError = false
-                                note = "Asked the car for new photos. Tap Refresh in a minute or two."
+                                note = strings.askedCarForPhotos
                             }
                             .onFailure {
                                 // A refusal from Bluelink means this car cannot take surround-view photos: hide the feature for it.
-                                val raw = it.message ?: "Bluelink didn't take the request."
+                                val raw = it.message ?: strings.surroundRequestFailed
                                 val refused = raw.contains("HTTP 4") || raw.contains("HTTP 5") || raw.contains("errorMessage")
                                 if (refused) vm.setSurroundRefused(v, true)
                                 noteIsError = true
                                 note = if (refused) {
-                                    "This car doesn't take surround-view photos, so Bloo hides the feature for it. Details: $raw"
+                                    strings.surroundRefusedNoteTpl.replace("%1\$s", raw)
                                 } else {
                                     raw
                                 }
@@ -129,7 +130,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
                 enabled = !busy,
                 tone = DsButtonTone.Confirm,
             )
-            DsButton("Refresh", onClick = { refresh() }, enabled = !busy, pending = busy)
+            DsButton(strings.refreshButton, onClick = { refresh() }, enabled = !busy, pending = busy)
         }
         if (busy) ProgressBar(null, Modifier.padding(vertical = GapRow))
         note?.let { SurroundNote(it, emphasised = noteIsError) }
@@ -139,7 +140,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
             verticalArrangement = Arrangement.spacedBy(GapGroup),
         ) {
             if (list.isEmpty() && !busy) {
-                item { SurroundNote("No photos on this phone yet. Ask the car for photos, then tap Refresh in a minute or two.") }
+                item { SurroundNote(strings.surroundNoPhotosOnPhone) }
             }
             items(list) { c ->
                 SurroundCard(c) {
@@ -147,7 +148,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
                     scope.launch {
                         val where = withContext(Dispatchers.IO) { saveSurroundPhoto(context, surroundPhotoName(c.utcTime), c.jpeg) }
                         noteIsError = where == null
-                        note = if (where != null) "Saved to $where" else "Couldn't save that photo."
+                        note = if (where != null) strings.savedToTpl.replace("%1\$s", where) else strings.couldntSavePhoto
                     }
                 }
             }
@@ -161,11 +162,12 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
  */
 @Composable
 private fun SurroundCard(c: SurroundCapture, onSave: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsTitleRow(c.utcTime ?: "Photos", style = MaterialTheme.typography.titleSmall) { DsButton("Save", onSave) }
+        DsTitleRow(c.utcTime ?: strings.photosWord, style = MaterialTheme.typography.titleSmall) { DsButton(strings.save, onSave) }
         AsyncImage(
             model = c.jpeg,
-            contentDescription = "Surround-view photo",
+            contentDescription = strings.surroundPhotoDesc,
             contentScale = ContentScale.FillWidth,
             modifier = Modifier.fillMaxWidth().clip(SmallShape),
         )
