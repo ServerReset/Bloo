@@ -80,6 +80,12 @@ class ResolveLanguageTest {
             s.rowParkedAt, s.rowLastRefreshed, s.sectionServiceIdentity, s.rowVin, s.rowLicencePlate,
             s.rowLastServiceAt, s.rowNextServiceDue, s.serviceToGoTpl, s.serviceOverdueTpl,
             s.serviceSetInSettings, s.ownersSectionTpl,
+            s.locked, s.unlocked, s.openTpl, s.windowsOpenTpl, s.trunkOpen, s.hoodOpen,
+            s.ownersAppTpl, s.ownersSite, s.carStore, s.chargingHistory, s.chargersNearby,
+            s.planTrip, s.chargeLimits, s.openChargePort, s.closeChargePort,
+            s.preconditionBattery, s.stopPreconditioning, s.surroundView, s.surroundRefused,
+            s.surround3d, s.scheduleService, s.manuals, s.roadside, s.digitalKey,
+            s.ownerGroupAppAccount, s.ownerGroupService, s.ownerGroupDigitalKey,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

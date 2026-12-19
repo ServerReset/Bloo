@@ -66,7 +66,6 @@ import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.chargerLabel
 import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.degLabel
-import com.bloo.bluelink.data.doorLockLabel
 import com.bloo.bluelink.data.fmtMinutes
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.isGen5W
@@ -115,26 +114,31 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     val ev = status?.evStatus
     val plugged = ev.isPluggedOrCharging
 
-    // A null summary is omitted, so the header shows no lock word until known rather than asserting a state.
-    val infoSummary = doorLockLabel(status?.doorLock)
     val glance = LocalForceExpanded.current
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    // A null summary is omitted, so the header shows no lock word until known rather than asserting a state.
+    // Localized at this layer: the shared doorLockLabel helper also serves the widget/watch, which keep canonical English.
+    val infoSummary = when (status?.doorLock) {
+        true -> strings.locked
+        false -> strings.unlocked
+        null -> null
+    }
     DsPebble(v, "info", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleCarInfo, AppIcons.Info, state, onToggle = { vm.togglePebble(v, "info") }, modifier, summary = infoSummary) {
         PebbleStatusGate(status, refreshing) { status ->
             val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
             val attention = buildList {
-                status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("${it.joinToString(", ")} open") }
-                status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add("windows open: ${it.joinToString(", ")}") }
-                if (status.trunkOpen == true) add("trunk open")
-                if (status.hoodOpen == true) add("hood open")
+                status.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add(strings.openTpl.replace("%1\$s", it.joinToString(", "))) }
+                status.windowOpen?.openLabels()?.takeIf { it.isNotEmpty() }?.let { add(strings.windowsOpenTpl.replace("%1\$s", it.joinToString(", "))) }
+                if (status.trunkOpen == true) add(strings.trunkOpen)
+                if (status.hoodOpen == true) add(strings.hoodOpen)
                 if (status.doorLock == false && status.engine != true) add(strings.unlockedWhileParked)
             }
             if (attention.isNotEmpty()) Notice(attention.joinToString(" · ").replaceFirstChar { it.uppercase() }, PanelTone.Alert, icon = AppIcons.Warning)
             // The figures that matter most, large: locks, charge or fuel, range, odometer.
             com.bloo.uicommon.StatTiles(
                 listOfNotNull(
-                    doorLockLabel(status.doorLock)?.let { com.bloo.uicommon.StatTile(strings.statDoors, it, alert = status.doorLock == false) },
+                    (when (status.doorLock) { true -> strings.locked; false -> strings.unlocked; null -> null })?.let { com.bloo.uicommon.StatTile(strings.statDoors, it, alert = status.doorLock == false) },
                     status.percentFor(hasBattery)?.let { com.bloo.uicommon.StatTile(if (hasBattery) strings.pebbleCharge else strings.pebbleFuel, "$it%", alert = it <= 15) },
                     status.rangeMiFor(hasBattery)?.let { com.bloo.uicommon.StatTile(strings.statRange, formatDistance(it, metric)) },
                     odoInt?.let { com.bloo.uicommon.StatTile(strings.statOdometer, formatDistance(it, metric)) },
@@ -217,6 +221,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
 /** Owner/assistance links as compact labelled buttons, 2+ per row where they fit; the phone icon dials. */
 @Composable
 internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val links = v.brand.links
     var showCarStore by remember { mutableStateOf(false) }
     var showChargeHistory by remember { mutableStateOf(false) }
@@ -237,37 +242,37 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     val isGen5W = state.isGen5WEffective(v, headUnitsNow)
     // Each group is a list of what can be done; ActionButtons lays it out. A link that does not apply to this car is left out.
     val appAndAccount = buildList {
-        add(UiAction("${links.appName} app", Icons.AutoMirrored.Filled.OpenInNew) { openApp(context, listOf(links.appPackage), links.playStoreUrl) })
-        add(UiAction("Owners site", Icons.Filled.Person) { openUrl(context, links.ownersUrl) })
+        add(UiAction(strings.ownersAppTpl.replace("%1\$s", links.appName), Icons.AutoMirrored.Filled.OpenInNew) { openApp(context, listOf(links.appPackage), links.playStoreUrl) })
+        add(UiAction(strings.ownersSite, Icons.Filled.Person) { openUrl(context, links.ownersUrl) })
         // Features-on-Demand store, offered for every car: in the app (with its token) where it can open there, else the brand's site.
-        add(UiAction("Car store", Icons.Filled.Storefront) { if (caps.store) showCarStore = true else openUrl(context, links.storeUrl) })
-        if (caps.inAppCharging) add(UiAction("Charging history", AppIcons.Bolt) { showChargeHistory = true })
+        add(UiAction(strings.carStore, Icons.Filled.Storefront) { if (caps.store) showCarStore = true else openUrl(context, links.storeUrl) })
+        if (caps.inAppCharging) add(UiAction(strings.chargingHistory, AppIcons.Bolt) { showChargeHistory = true })
         if (caps.inAppCharging && at != null) {
-            add(UiAction("Chargers nearby", AppIcons.Bolt) { showChargers = true })
-            add(UiAction("Plan a trip", AppIcons.Bolt) { showTrip = true })
+            add(UiAction(strings.chargersNearby, AppIcons.Bolt) { showChargers = true })
+            add(UiAction(strings.planTrip, AppIcons.Bolt) { showTrip = true })
         }
         // Charge limits and the charge port, for electric cars whose brand has them (see BrandCapabilities).
-        if (caps.chargeLimitsSetOnly && v.isEv) add(UiAction("Charge limits", AppIcons.Bolt) { showLimits = true })
+        if (caps.chargeLimitsSetOnly && v.isEv) add(UiAction(strings.chargeLimits, AppIcons.Bolt) { showLimits = true })
         if (caps.chargePortAndPreconditioning && v.isEv) {
-            add(UiAction("Open charge port", AppIcons.Bolt) { vm.setChargePort(v, true) })
-            add(UiAction("Close charge port", AppIcons.Bolt) { vm.setChargePort(v, false) })
-            add(UiAction("Precondition battery", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, true) })
-            add(UiAction("Stop preconditioning", AppIcons.Bolt) { vm.setBatteryPreconditioning(v, false) })
+            add(UiAction(strings.openChargePort, AppIcons.Bolt) { vm.setChargePort(v, true) })
+            add(UiAction(strings.closeChargePort, AppIcons.Bolt) { vm.setChargePort(v, false) })
+            add(UiAction(strings.preconditionBattery, AppIcons.Bolt) { vm.setBatteryPreconditioning(v, true) })
+            add(UiAction(strings.stopPreconditioning, AppIcons.Bolt) { vm.setBatteryPreconditioning(v, false) })
         }
         if (surroundOnFor(v, caps.surroundView, headUnitsNow, surroundNow)) {
-            add(UiAction("Surround view", AppIcons.Bolt) { showSurround = true })
+            add(UiAction(strings.surroundView, AppIcons.Bolt) { showSurround = true })
         } else if (caps.surroundView && surroundNow.refused[v.vin] == true) {
             // Bluelink refused this account's photo request: greyed with the reason, not hidden.
-            add(UiAction("Surround view", AppIcons.Bolt, enabled = false, unavailableReason = "Bluelink refused this car's photos on this account") {})
+            add(UiAction(strings.surroundView, AppIcons.Bolt, enabled = false, unavailableReason = strings.surroundRefused) {})
         }
         // The 3D surroundings are built from the newest surround-view set, so they are offered where that set can be had.
-        if (surroundOnFor(v, caps.surround3D, headUnitsNow, surroundNow)) add(UiAction("3D surroundings", AppIcons.DirectionsCar) { show3DSurround = true })
+        if (surroundOnFor(v, caps.surround3D, headUnitsNow, surroundNow)) add(UiAction(strings.surround3d, AppIcons.DirectionsCar) { show3DSurround = true })
     }
     val service = listOf(
-        UiAction("Schedule service", Icons.Filled.Build) { openUrl(context, links.serviceScheduleUrl) },
+        UiAction(strings.scheduleService, Icons.Filled.Build) { openUrl(context, links.serviceScheduleUrl) },
         UiAction(links.dealerLabel, Icons.Filled.Place) { openUrl(context, links.dealerUrl) },
-        UiAction("Manuals", Icons.AutoMirrored.Filled.MenuBook) { openUrl(context, links.manualsUrl) },
-        UiAction("Roadside", Icons.Filled.Call) { dial(context, links.roadsidePhone) },
+        UiAction(strings.manuals, Icons.AutoMirrored.Filled.MenuBook) { openUrl(context, links.manualsUrl) },
+        UiAction(strings.roadside, Icons.Filled.Call) { dial(context, links.roadsidePhone) },
     )
     // Digital Key: Gen5W head units use DK1 (the brand's own BLE/NFC app, US Hyundai and Genesis only); Gen3+ and all Kia use DK2
     // (UWB, through the phone's wallet). Kia has no gen field, so isGen5W is always false there.
@@ -278,19 +283,19 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
                 Brand.GENESIS -> "com.genesisusa.genesis.digitalcarkey"
                 Brand.KIA, Brand.HYUNDAI_CA, Brand.GENESIS_CA, Brand.KIA_CA, Brand.HYUNDAI_EU, Brand.KIA_EU, Brand.GENESIS_EU -> null
             }
-            if (keyApp != null) add(UiAction("Digital Key", Icons.Filled.VpnKey) { openApp(context, listOf(keyApp), "https://play.google.com/store/apps/details?id=$keyApp") })
+            if (keyApp != null) add(UiAction(strings.digitalKey, Icons.Filled.VpnKey) { openApp(context, listOf(keyApp), "https://play.google.com/store/apps/details?id=$keyApp") })
         } else if (isSamsung) {
-            add(UiAction("Digital Key", Icons.Filled.CreditCard) { openApp(context, listOf("com.samsung.android.spay"), "https://www.samsung.com/us/samsung-wallet/") })
+            add(UiAction(strings.digitalKey, Icons.Filled.CreditCard) { openApp(context, listOf("com.samsung.android.spay"), "https://www.samsung.com/us/samsung-wallet/") })
         } else {
-            add(UiAction("Digital Key", Icons.Filled.AccountBalanceWallet) {
+            add(UiAction(strings.digitalKey, Icons.Filled.AccountBalanceWallet) {
                 openApp(context, listOf("com.google.android.apps.walletnfcrel", "com.google.android.apps.wallet"), "https://pay.google.com/")
             })
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsActionList(appAndAccount, title = "App & account")
-        DsActionList(service, title = "Service")
-        DsActionList(digitalKey, title = "Digital Car Key")
+        DsActionList(appAndAccount, title = strings.ownerGroupAppAccount)
+        DsActionList(service, title = strings.ownerGroupService)
+        DsActionList(digitalKey, title = strings.ownerGroupDigitalKey)
     }
     if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
     if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }
