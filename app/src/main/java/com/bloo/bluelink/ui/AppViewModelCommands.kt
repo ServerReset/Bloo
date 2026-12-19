@@ -100,7 +100,7 @@ fun AppViewModel.ensureLiveDeviceLocation() {
     beginLiveDeviceLocation(restart = true)
 }
 
-fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "Location updated", optimistic = null) {
+fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, strings().locationUpdated, optimistic = null) {
     // "Locate" also refreshes the device's own position. Fire-and-forget: a slow device fix must not delay the car locate.
     refreshDeviceLocation()
     // GPS rides along with a status refresh; prefer it over the rate-limited findMyCar.
@@ -126,9 +126,9 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
             // persistCache() only writes the phone's status cache; snapshot surfaces (widget, watch) read SnapshotStore.
             persistSnapshots()
         }
-        hadCached -> reportInfo("Showing last known location.")
+        hadCached -> reportInfo(strings().showingLastKnownLocation)
         else -> throw BlueLinkException(
-            "Couldn't get the car's location.",
+            strings().couldntGetLocation,
         )
     }
 }
@@ -139,17 +139,17 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, "L
 
 // Lock/unlock share the "doors" key, so one in flight blocks the other rather than racing through the API.
 fun AppViewModel.lock(v: Vehicle) =
-    runCommand(v.vin, "doors", "Locked", { it.copy(doorLock = true) }, confirm = { it.doorLock == true }, notDone = "The car didn't lock") { repoFor(v).lock(v) }
+    runCommand(v.vin, "doors", strings().locked, { it.copy(doorLock = true) }, confirm = { it.doorLock == true }, notDone = strings().carDidntLock) { repoFor(v).lock(v) }
 fun AppViewModel.unlock(v: Vehicle) =
-    runCommand(v.vin, "doors", "Unlocked", { it.copy(doorLock = false) }, confirm = { it.doorLock == false }, notDone = "The car didn't unlock") { repoFor(v).unlock(v) }
+    runCommand(v.vin, "doors", strings().unlocked, { it.copy(doorLock = false) }, confirm = { it.doorLock == false }, notDone = strings().carDidntUnlock) { repoFor(v).unlock(v) }
 
 // Both share the "hornLights" key. Momentary, with no state to flip, so no optimistic patch: only the spinner.
-fun AppViewModel.flashLights(v: Vehicle) = runCommand(v.vin, "hornLights", "Lights flashing", null) { repoFor(v).flashLights(v) }
-fun AppViewModel.hornAndLights(v: Vehicle) = runCommand(v.vin, "hornLights", "Horn & lights", null) { repoFor(v).hornAndLights(v) }
+fun AppViewModel.flashLights(v: Vehicle) = runCommand(v.vin, "hornLights", strings().lightsFlashing, null) { repoFor(v).flashLights(v) }
+fun AppViewModel.hornAndLights(v: Vehicle) = runCommand(v.vin, "hornLights", strings().hornLightsDesc, null) { repoFor(v).hornAndLights(v) }
 
 /** Turn climate off; optimistically flips [VehicleStatus.airCtrlOn]. */
 fun AppViewModel.stopClimate(v: Vehicle) =
-    runCommand(v.vin, "climate", "Climate off", { it.copy(airCtrlOn = false) }, confirm = { it.airCtrlOn == false }) {
+    runCommand(v.vin, "climate", strings().climateOffWord, { it.copy(airCtrlOn = false) }, confirm = { it.airCtrlOn == false }) {
         repoFor(v).stopClimate(v)
     }
 
@@ -165,10 +165,10 @@ private fun AppViewModel.startClimateSent(v: Vehicle, req: ClimateRequest) =
     runCommand(
         v.vin,
         "climate",
-        "Climate on (${com.bloo.bluelink.data.degLabel(
+        strings().climateOnTpl.replace("%1\$s", com.bloo.bluelink.data.degLabel(
             req.tempF.toString(),
             fahrenheit = appearance.value.useFahrenheit,
-        )})",
+        )),
         { it.copy(airCtrlOn = true) },
         confirm = { it.airCtrlOn == true },
     ) {
@@ -182,7 +182,7 @@ private fun AppViewModel.startClimateSent(v: Vehicle, req: ClimateRequest) =
 /** Begin charging; optimistically sets [VehicleStatus.evStatus]'s batteryCharge to true. */
 fun AppViewModel.startCharge(v: Vehicle) =
     runCommand(
-        v.vin, "charge", "Charging", { it.copy(evStatus = it.evStatus?.copy(batteryCharge = true)) },
+        v.vin, "charge", strings().charging, { it.copy(evStatus = it.evStatus?.copy(batteryCharge = true)) },
         confirm = { it.evStatus?.batteryCharge == true },
     ) {
         repoFor(v).startCharge(electric(v, _state.value))
@@ -191,7 +191,7 @@ fun AppViewModel.startCharge(v: Vehicle) =
 /** Stop charging; optimistic mirror of [startCharge]. Shares the "charge" key. */
 fun AppViewModel.stopCharge(v: Vehicle) =
     runCommand(
-        v.vin, "charge", "Charging stopped", { it.copy(evStatus = it.evStatus?.copy(batteryCharge = false)) },
+        v.vin, "charge", strings().chargingStopped, { it.copy(evStatus = it.evStatus?.copy(batteryCharge = false)) },
         confirm = { it.evStatus?.batteryCharge == false },
     ) {
         repoFor(v).stopCharge(electric(v, _state.value))
@@ -200,7 +200,7 @@ fun AppViewModel.stopCharge(v: Vehicle) =
 /** Sets AC (L2) and DC (fast) charge targets. Own "chargeLimit" key so it does not block start/stop. */
 fun AppViewModel.setChargeLimits(v: Vehicle, acPercent: Int, dcPercent: Int) =
     runCommand(
-        v.vin, "chargeLimit", "Charge limits set (AC $acPercent% / DC $dcPercent%)",
+        v.vin, "chargeLimit", strings().chargeLimitsSetTpl.replace("%1\$s", acPercent.toString()).replace("%2\$s", dcPercent.toString()),
         // Optimistic: the limit is the seam in the hero's charge bar and notification; runCommand reverts on refusal.
         { st ->
             val ev = st.evStatus
@@ -232,7 +232,7 @@ fun AppViewModel.startSmartClimate(v: Vehicle, onResolved: (ClimateRequest) -> U
     viewModelScope.launch {
         val request = smartClimateRequestFor(getApplication(), v.vin)
         if (request == null) {
-            showError("Smart climate needs the car's location.")
+            showError(strings().smartClimateNeedsLocation)
             return@launch
         }
         // Told before the start goes out, so the sliders can bounce to what it sets.
@@ -278,11 +278,11 @@ internal fun AppViewModel.runCommand(
             // Null from withTimeoutOrNull is the cap, turned into an ordinary failure (a timeout's own exception is a cancellation).
             withTimeoutOrNull(COMMAND_TIMEOUT_MS) { statusMutex.withLock { block() }; Unit }
                 ?: throw com.bloo.bluelink.data.BlueLinkException(
-                    "No answer from the car after ${COMMAND_TIMEOUT_MS / 60_000} minutes. It may still have done it; refresh to check.",
+                    strings().noAnswerMinutesTpl.replace("%1\$s", (COMMAND_TIMEOUT_MS / 60_000).toString()),
                 )
             AppLog.log("$success: accepted by the server" + if (confirm != null) ", waiting for the car" else "")
             // Watched commands are only "sent" until the car shows them; unwatched ones have nothing more to wait for.
-            recordRemoteAction(vin, success, status = if (confirm != null) "Sent" else "Success")
+            recordRemoteAction(vin, success, status = if (confirm != null) strings().sentWord else strings().successWord)
             // Confirm the optimistic state (or reapply if it wasn't set above).
             if (optimistic != null) {
                 _statuses.update { m -> m[vin]?.let { held -> m + (vin to optimistic(held)) } ?: m }
@@ -296,8 +296,8 @@ internal fun AppViewModel.runCommand(
             _vehicles.value.firstOrNull { it.vin == vin }?.let { autoSummarize(it) }
         } catch (e: Exception) {
             rethrowIfCancellation(e)
-            val msg = e.message ?: "Command failed"
-            recordRemoteAction(vin, success, status = "Failed", details = msg)
+            val msg = e.message ?: strings().commandFailed
+            recordRemoteAction(vin, success, status = strings().failedWord, details = msg)
             // The server said the car did not do it: that counts toward learning the account cannot (see noteDoorCommand).
             if ((e as? com.bloo.bluelink.data.BlueLinkException)?.carRefused == true) noteDoorCommand(vin, key, done = false)
             reportError(msg)

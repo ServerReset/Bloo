@@ -378,7 +378,22 @@ data class PanelsStrings(
     val cmdSoundHornDesc: String,
     val cmdStartEngineDesc: String,
     val cmdStopEngineDesc: String,
-    val cmdOpenTrunkDesc: String
+    val cmdOpenTrunkDesc: String,
+    val climateOffWord: String,
+    val climateOnTpl: String,
+    val lightsFlashing: String,
+    val chargingStopped: String,
+    val chargeLimitsSetTpl: String,
+    val carDidntLock: String,
+    val carDidntUnlock: String,
+    val locationUpdated: String,
+    val showingLastKnownLocation: String,
+    val couldntGetLocation: String,
+    val smartClimateNeedsLocation: String,
+    val sentWord: String,
+    val successWord: String,
+    val failedWord: String,
+    val noAnswerMinutesTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1427,6 +1442,21 @@ data class BlooStrings(
     val cmdStartEngineDesc: String get() = panels.cmdStartEngineDesc
     val cmdStopEngineDesc: String get() = panels.cmdStopEngineDesc
     val cmdOpenTrunkDesc: String get() = panels.cmdOpenTrunkDesc
+    val climateOffWord: String get() = panels.climateOffWord
+    val climateOnTpl: String get() = panels.climateOnTpl
+    val lightsFlashing: String get() = panels.lightsFlashing
+    val chargingStopped: String get() = panels.chargingStopped
+    val chargeLimitsSetTpl: String get() = panels.chargeLimitsSetTpl
+    val carDidntLock: String get() = panels.carDidntLock
+    val carDidntUnlock: String get() = panels.carDidntUnlock
+    val locationUpdated: String get() = panels.locationUpdated
+    val showingLastKnownLocation: String get() = panels.showingLastKnownLocation
+    val couldntGetLocation: String get() = panels.couldntGetLocation
+    val smartClimateNeedsLocation: String get() = panels.smartClimateNeedsLocation
+    val sentWord: String get() = panels.sentWord
+    val successWord: String get() = panels.successWord
+    val failedWord: String get() = panels.failedWord
+    val noAnswerMinutesTpl: String get() = panels.noAnswerMinutesTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3124,6 +3154,21 @@ val StringsEn = BlooStrings(
         cmdStartEngineDesc = "Remote start the engine",
         cmdStopEngineDesc = "Stop the running engine",
         cmdOpenTrunkDesc = "Open the trunk/boot",
+        climateOffWord = "Climate off",
+        climateOnTpl = "Climate on (%1\$s)",
+        lightsFlashing = "Lights flashing",
+        chargingStopped = "Charging stopped",
+        chargeLimitsSetTpl = "Charge limits set (AC %1\$s%% / DC %2\$s%%)",
+        carDidntLock = "The car didn't lock",
+        carDidntUnlock = "The car didn't unlock",
+        locationUpdated = "Location updated",
+        showingLastKnownLocation = "Showing last known location.",
+        couldntGetLocation = "Couldn't get the car's location.",
+        smartClimateNeedsLocation = "Smart climate needs the car's location.",
+        sentWord = "Sent",
+        successWord = "Success",
+        failedWord = "Failed",
+        noAnswerMinutesTpl = "No answer from the car after %1\$s minutes. It may still have done it; refresh to check.",
     )
 )
 
@@ -4151,6 +4196,21 @@ val StringsEs = BlooStrings(
         cmdStartEngineDesc = "Encender el motor a distancia",
         cmdStopEngineDesc = "Apagar el motor en marcha",
         cmdOpenTrunkDesc = "Abrir el maletero",
+        climateOffWord = "Climatización desactivada",
+        climateOnTpl = "Climatización activada (%1\$s)",
+        lightsFlashing = "Luces destellando",
+        chargingStopped = "Carga detenida",
+        chargeLimitsSetTpl = "Límites de carga fijados (CA %1\$s% / CC %2\$s%)",
+        carDidntLock = "El vehículo no se bloqueó",
+        carDidntUnlock = "El vehículo no se desbloqueó",
+        locationUpdated = "Ubicación actualizada",
+        showingLastKnownLocation = "Mostrando la última ubicación conocida.",
+        couldntGetLocation = "No se pudo obtener la ubicación del vehículo.",
+        smartClimateNeedsLocation = "La climatización inteligente necesita la ubicación del vehículo.",
+        sentWord = "Enviado",
+        successWord = "Correcto",
+        failedWord = "Falló",
+        noAnswerMinutesTpl = "Sin respuesta del vehículo tras %1\$s minutos. Puede que lo haya hecho; actualiza para comprobar.",
     )
 )
 

@@ -511,6 +511,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val appearance: StateFlow<SettingsStore.Appearance> =
         settingsStore.appearance.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsStore.Appearance())
 
+    /** The active language's strings for reports made outside composition (command results, toasts). */
+    internal fun strings(): com.bloo.bluelink.ui.strings.BlooStrings =
+        com.bloo.bluelink.ui.strings.stringsFor(
+            com.bloo.bluelink.ui.strings.resolveLanguage(appearance.value.language, java.util.Locale.getDefault().language),
+        )
+
     /** True once the saved appearance has been read: until then [appearance] is the defaults, not the person's palette. */
     val appearanceReady: StateFlow<Boolean> =
         settingsStore.appearance.map { true }.stateIn(viewModelScope, SharingStarted.Eagerly, false)

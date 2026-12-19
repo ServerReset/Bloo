@@ -132,6 +132,7 @@ class ResolveLanguageTest {
             s.installUpdatesSeamlessly, s.reduceMotionLabel, s.seatHeatLabelTpl, s.seatCoolLabelTpl, s.seatHeatForTpl, s.seatCoolForTpl, s.heatedWheelForTpl,
             s.minutesUnlockedLabel, s.minutesDoorLabel, s.minutesRunningLabel,
             s.cmdStartCharging, s.cmdStopCharging, s.cmdStartClimate, s.cmdSetChargeLimit, s.percentageArgLabel, s.cmdSoundHorn, s.cmdStartEngine, s.cmdStopEngine, s.cmdOpenTrunk, s.cmdLockDesc, s.cmdUnlockDesc, s.cmdStartChargingDesc, s.cmdStopChargingDesc, s.cmdChargeLimitDesc, s.cmdStartClimateDesc, s.cmdStopClimateDesc, s.cmdSmartClimateDesc, s.cmdDefrostDesc, s.cmdFlashLightsDesc, s.cmdSoundHornDesc, s.cmdStartEngineDesc, s.cmdStopEngineDesc, s.cmdOpenTrunkDesc,
+            s.climateOffWord, s.climateOnTpl, s.lightsFlashing, s.chargingStopped, s.chargeLimitsSetTpl, s.carDidntLock, s.carDidntUnlock, s.locationUpdated, s.showingLastKnownLocation, s.couldntGetLocation, s.smartClimateNeedsLocation, s.sentWord, s.successWord, s.failedWord, s.noAnswerMinutesTpl,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
