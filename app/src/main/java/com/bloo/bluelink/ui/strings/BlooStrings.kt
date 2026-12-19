@@ -193,7 +193,33 @@ data class CoreStrings(
     val renameDeviceTitle: String,
     val renameDeviceBody: String,
     val deviceNameLabel: String,
-    val thisDevice: String
+    val thisDevice: String,
+    val backupSyncTitle: String,
+    val syncNotSetUp: String,
+    val syncFailed: String,
+    val syncedAgoTpl: String,
+    val syncActive: String,
+    val driveSyncTitle: String,
+    val driveSyncCaption: String,
+    val setUpAutoSync: String,
+    val syncNow: String,
+    val driveFileGroup: String,
+    val syncOverLabel: String,
+    val wifiOnlyOption: String,
+    val anyNetworkOption: String,
+    val changeDriveFile: String,
+    val tapAgainDisable: String,
+    val disableSync: String,
+    val hideDiagnostics: String,
+    val lastSyncedRow: String,
+    val neverSynced: String,
+    val fileIdRow: String,
+    val testSyncAction: String,
+    val pullFromPrimary: String,
+    val manualBackupGroup: String,
+    val manualBackupDesc: String,
+    val exportAction: String,
+    val restoreAction: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -699,6 +725,32 @@ data class BlooStrings(
     val renameDeviceBody: String get() = core.renameDeviceBody
     val deviceNameLabel: String get() = core.deviceNameLabel
     val thisDevice: String get() = core.thisDevice
+    val backupSyncTitle: String get() = core.backupSyncTitle
+    val syncNotSetUp: String get() = core.syncNotSetUp
+    val syncFailed: String get() = core.syncFailed
+    val syncedAgoTpl: String get() = core.syncedAgoTpl
+    val syncActive: String get() = core.syncActive
+    val driveSyncTitle: String get() = core.driveSyncTitle
+    val driveSyncCaption: String get() = core.driveSyncCaption
+    val setUpAutoSync: String get() = core.setUpAutoSync
+    val syncNow: String get() = core.syncNow
+    val driveFileGroup: String get() = core.driveFileGroup
+    val syncOverLabel: String get() = core.syncOverLabel
+    val wifiOnlyOption: String get() = core.wifiOnlyOption
+    val anyNetworkOption: String get() = core.anyNetworkOption
+    val changeDriveFile: String get() = core.changeDriveFile
+    val tapAgainDisable: String get() = core.tapAgainDisable
+    val disableSync: String get() = core.disableSync
+    val hideDiagnostics: String get() = core.hideDiagnostics
+    val lastSyncedRow: String get() = core.lastSyncedRow
+    val neverSynced: String get() = core.neverSynced
+    val fileIdRow: String get() = core.fileIdRow
+    val testSyncAction: String get() = core.testSyncAction
+    val pullFromPrimary: String get() = core.pullFromPrimary
+    val manualBackupGroup: String get() = core.manualBackupGroup
+    val manualBackupDesc: String get() = core.manualBackupDesc
+    val exportAction: String get() = core.exportAction
+    val restoreAction: String get() = core.restoreAction
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1178,6 +1230,32 @@ val StringsEn = BlooStrings(
         renameDeviceBody = "Shown in the devices list on all your synced devices.",
         deviceNameLabel = "Device name",
         thisDevice = "This device",
+        backupSyncTitle = "Backup & sync",
+        syncNotSetUp = "Not set up",
+        syncFailed = "Sync failed",
+        syncedAgoTpl = "Synced %1\$s",
+        syncActive = "Active",
+        driveSyncTitle = "Drive sync",
+        driveSyncCaption = "One file in your Google Drive, shared by every device.",
+        setUpAutoSync = "Set up auto-sync",
+        syncNow = "Sync now",
+        driveFileGroup = "Drive file",
+        syncOverLabel = "Sync over",
+        wifiOnlyOption = "Wi-Fi only",
+        anyNetworkOption = "Any network",
+        changeDriveFile = "Change Drive file",
+        tapAgainDisable = "Tap again to disable",
+        disableSync = "Disable",
+        hideDiagnostics = "Hide diagnostics",
+        lastSyncedRow = "Last synced",
+        neverSynced = "Never",
+        fileIdRow = "File ID",
+        testSyncAction = "Test sync",
+        pullFromPrimary = "Pull from primary",
+        manualBackupGroup = "Manual backup",
+        manualBackupDesc = "A one-time snapshot file. Credentials are never included.",
+        exportAction = "Export",
+        restoreAction = "Restore",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1666,6 +1744,32 @@ val StringsEs = BlooStrings(
         renameDeviceBody = "Se muestra en la lista de dispositivos en todos tus dispositivos sincronizados.",
         deviceNameLabel = "Nombre del dispositivo",
         thisDevice = "Este dispositivo",
+        backupSyncTitle = "Respaldo y sincronización",
+        syncNotSetUp = "Sin configurar",
+        syncFailed = "Error de sincronización",
+        syncedAgoTpl = "Sincronizado %1\$s",
+        syncActive = "Activo",
+        driveSyncTitle = "Sincronización con Drive",
+        driveSyncCaption = "Un solo archivo en tu Google Drive, compartido por todos los dispositivos.",
+        setUpAutoSync = "Configurar sincronización automática",
+        syncNow = "Sincronizar ahora",
+        driveFileGroup = "Archivo de Drive",
+        syncOverLabel = "Sincronizar por",
+        wifiOnlyOption = "Solo Wi-Fi",
+        anyNetworkOption = "Cualquier red",
+        changeDriveFile = "Cambiar archivo de Drive",
+        tapAgainDisable = "Toca de nuevo para desactivar",
+        disableSync = "Desactivar",
+        hideDiagnostics = "Ocultar diagnósticos",
+        lastSyncedRow = "Última sincronización",
+        neverSynced = "Nunca",
+        fileIdRow = "ID del archivo",
+        testSyncAction = "Probar sincronización",
+        pullFromPrimary = "Tomar del dispositivo principal",
+        manualBackupGroup = "Respaldo manual",
+        manualBackupDesc = "Un archivo de respaldo único. Nunca incluye credenciales.",
+        exportAction = "Exportar",
+        restoreAction = "Restaurar",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",

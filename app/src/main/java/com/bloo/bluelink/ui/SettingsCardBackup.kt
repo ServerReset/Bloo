@@ -75,13 +75,14 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Context, advanced: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val syncDevicesNow by vm.syncDevices.collectAsStateWithLifecycle()
     val configured = state.syncUri != null
     val failed = configured && state.syncError != null
     val status = when {
-        !configured -> "Not set up"
-        failed -> "Sync failed"
-        else -> relativeLabel(state.lastSyncMs).takeIf { it.isNotBlank() }?.let { "Synced $it" } ?: "Active"
+        !configured -> strings.syncNotSetUp
+        failed -> strings.syncFailed
+        else -> relativeLabel(state.lastSyncMs).takeIf { it.isNotBlank() }?.let { strings.syncedAgoTpl.replace("%1\$s", it) } ?: strings.syncActive
     }
     var showDriveDialog by remember { mutableStateOf(false) }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -101,7 +102,7 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
         )
     }
 
-    DsCard("Backup & sync", Icons.Filled.CloudSync, vm, status = status) {
+    DsCard(strings.backupSyncTitle, Icons.Filled.CloudSync, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             StatusHeaderRow(
                 icon = when {
@@ -114,29 +115,29 @@ internal fun BackupSyncCardContent(state: UiState, vm: AppViewModel, context: Co
                     configured -> MaterialTheme.colorScheme.tertiary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                title = "Drive sync",
+                title = strings.driveSyncTitle,
                 status = status,
             )
 
             if (!configured) {
-                DsCaption("One file in your Google Drive, shared by every device.")
-                DsButton("Set up auto-sync", onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
+                DsCaption(strings.driveSyncCaption)
+                DsButton(strings.setUpAutoSync, onClick = { showDriveDialog = true }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 WatchSetupEntry()
             } else {
-                DsButton("Sync now", onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
+                DsButton(strings.syncNow, onClick = { vm.syncNow() }, icon = Icons.Filled.CloudSync, tone = DsButtonTone.Confirm)
                 state.syncError?.let { SyncErrorBanner(it) }
                 SyncDevicesSection(state = state, vm = vm)
-                DsGroup("Drive file") {
+                DsGroup(strings.driveFileGroup) {
                     SettingsSegmentedRow(
-                        label = "Sync over",
-                        options = segmentsOf("wifi" to "Wi-Fi only", "any" to "Any network"),
+                        label = strings.syncOverLabel,
+                        options = segmentsOf("wifi" to strings.wifiOnlyOption, "any" to strings.anyNetworkOption),
                         selectedKey = if (state.syncWifiOnly) "wifi" else "any",
                         onSelect = { vm.setSyncWifiOnly(it == "wifi") },
                     )
                     val disable = rememberConfirmArm()
                     DsActionList(actions = buildList {
-                        add(UiAction("Change Drive file", onClick = { showDriveDialog = true }))
-                        add(UiAction(if (disable.armed) "Tap again to disable" else "Disable", emphasis = ButtonEmphasis.Deny, onClick = { if (disable.armed) vm.clearSyncUri() else disable.arm() }))
+                        add(UiAction(strings.changeDriveFile, onClick = { showDriveDialog = true }))
+                        add(UiAction(if (disable.armed) strings.tapAgainDisable else strings.disableSync, emphasis = ButtonEmphasis.Deny, onClick = { if (disable.armed) vm.clearSyncUri() else disable.arm() }))
                     })
                 }
                 SyncDiagnostics(state, vm)
@@ -163,23 +164,24 @@ private fun SyncErrorBanner(message: String) {
  */
 @Composable
 private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val syncIdentityNow by vm.syncIdentity.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
-    DsButton(if (open) "Hide diagnostics" else "Diagnostics", onClick = { open = !open })
+    DsButton(if (open) strings.hideDiagnostics else strings.pebbleDiagnostics, onClick = { open = !open })
     ExpandVisibility(open, from = Alignment.Bottom) {
-        DsGroup("Diagnostics") {
+        DsGroup(strings.pebbleDiagnostics) {
             val lastSync = relativeLabel(state.lastSyncMs)
-            StatusRow("Last synced", lastSync.ifBlank { "Never" })
+            StatusRow(strings.lastSyncedRow, lastSync.ifBlank { strings.neverSynced })
             // Two phones truly on the SAME Drive file show the same code. If they differ they
             // picked different files (Drive allows duplicate names), the usual reason sync doesn't
             // converge.
-            state.syncFileFingerprint?.let { StatusRow("File ID", it, valueMono = true) }
+            state.syncFileFingerprint?.let { StatusRow(strings.fileIdRow, it, valueMono = true) }
             DsActionList(actions = buildList {
                 // A non-destructive round trip through the real provider, to confirm sync works.
-                add(UiAction("Test sync", onClick = { vm.testSync() }))
+                add(UiAction(strings.testSyncAction, onClick = { vm.testSync() }))
                 // Adopt the primary's full settings -- only when a primary exists and it isn't this
                 // device (pulling from yourself is a no-op).
-                if (syncIdentityNow.primaryId != null && syncIdentityNow.primaryId != syncIdentityNow.deviceId) add(UiAction("Pull from primary", onClick = { vm.pullFromPrimary() }))
+                if (syncIdentityNow.primaryId != null && syncIdentityNow.primaryId != syncIdentityNow.deviceId) add(UiAction(strings.pullFromPrimary, onClick = { vm.pullFromPrimary() }))
             })
         }
     }
@@ -188,13 +190,14 @@ private fun SyncDiagnostics(state: UiState, vm: AppViewModel) {
 /** A one-time snapshot file, outside Drive. Credentials are never in it. */
 @Composable
 private fun ManualBackup(vm: AppViewModel, context: Context) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { vm.importSettings(context, it) }
     }
-    DsGroup("Manual backup", description = "A one-time snapshot file. Credentials are never included.") {
+    DsGroup(strings.manualBackupGroup, description = strings.manualBackupDesc) {
         DsActionList(actions = buildList {
-            add(UiAction("Export", onClick = { vm.exportSettings(context) }))
-            add(UiAction("Restore", emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))
+            add(UiAction(strings.exportAction, onClick = { vm.exportSettings(context) }))
+            add(UiAction(strings.restoreAction, emphasis = ButtonEmphasis.Confirm, onClick = { importLauncher.launch("application/json") }))
         })
     }
 }
