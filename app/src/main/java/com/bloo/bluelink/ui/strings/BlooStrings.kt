@@ -320,7 +320,12 @@ data class SettingsStrings(
     val collapseAllButton: String,
     val expandAllButton: String,
     val customPhotoSet: String,
-    val usingDefaultPhoto: String
+    val usingDefaultPhoto: String,
+    val climatePresetDetail: String,
+    val pluggedInWord: String,
+    val minutesToFullTpl: String,
+    val limitPercentTpl: String,
+    val setToDetailTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1314,6 +1319,11 @@ data class BlooStrings(
     val expandAllButton: String get() = settings.expandAllButton
     val customPhotoSet: String get() = settings.customPhotoSet
     val usingDefaultPhoto: String get() = settings.usingDefaultPhoto
+    val climatePresetDetail: String get() = settings.climatePresetDetail
+    val pluggedInWord: String get() = settings.pluggedInWord
+    val minutesToFullTpl: String get() = settings.minutesToFullTpl
+    val limitPercentTpl: String get() = settings.limitPercentTpl
+    val setToDetailTpl: String get() = settings.setToDetailTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2620,6 +2630,11 @@ val StringsEn = BlooStrings(
         expandAllButton = "Expand all",
         customPhotoSet = "Custom photo set",
         usingDefaultPhoto = "Using the default",
+        climatePresetDetail = "Climate preset",
+        pluggedInWord = "Plugged in",
+        minutesToFullTpl = "%1\$s to full",
+        limitPercentTpl = "limit %1\$s%",
+        setToDetailTpl = "set to %1\$s",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3591,6 +3606,11 @@ val StringsEs = BlooStrings(
         expandAllButton = "Expandir todas",
         customPhotoSet = "Foto personalizada",
         usingDefaultPhoto = "Usando la predeterminada",
+        climatePresetDetail = "Preajuste de clima",
+        pluggedInWord = "Conectado",
+        minutesToFullTpl = "%1\$s para completar",
+        limitPercentTpl = "límite %1\$s%",
+        setToDetailTpl = "ajustada a %1\$s",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

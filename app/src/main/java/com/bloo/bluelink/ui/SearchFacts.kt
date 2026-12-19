@@ -52,16 +52,16 @@ internal class CarFact(
 }
 
 /** Every fact the loaded cars can answer, from the status the garage already holds. Cars with no reading yet answer nothing. */
-internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance, statuses: Map<String, VehicleStatus>): List<CarFact> = buildList {
+internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance, statuses: Map<String, VehicleStatus>, strings: com.bloo.bluelink.ui.strings.BlooStrings): List<CarFact> = buildList {
     // What the person SAVED for each car needs no live reading, so it is found even before the car has reported: its climate presets
     // (by name, with the temperature each sets).
     state.vehicles.forEach { v ->
         state.climatePresets[v.vin].orEmpty().forEach { p ->
-            add(CarFact(v.vin, FactTopic.CLIMATE, v.name, p.name, "Climate preset", degLabel(p.request.tempF.toString(), fahrenheit = appearance.useFahrenheit), AppIcons.Thermostat, "preset saved climate start"))
+            add(CarFact(v.vin, FactTopic.CLIMATE, v.name, p.name, strings.climatePresetDetail, degLabel(p.request.tempF.toString(), fahrenheit = appearance.useFahrenheit), AppIcons.Thermostat, "preset saved climate start"))
         }
         // Each pebble on the car's page is found by its name, so "trips" or "diagnostics" finds that card of this car.
         state.sectionsFor(v).forEach { section ->
-            add(CarFact(v.vin, FactTopic.PEBBLE, v.name, sectionLabel(section), "Pebble", null, AppIcons.DirectionsCar, "pebble section card panel page $section"))
+            add(CarFact(v.vin, FactTopic.PEBBLE, v.name, sectionLabel(section, strings), strings.pebbleWord, null, AppIcons.DirectionsCar, "pebble section card panel page $section"))
         }
     }
     state.vehicles.forEach { v ->
@@ -75,41 +75,48 @@ internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance, stat
         st.percentFor(hasBattery)?.let { pct ->
             val detail = if (hasBattery) {
                 listOfNotNull(
-                    if (ev?.batteryCharge == true) "Charging" else if (ev?.isPluggedIn == true) "Plugged in" else null,
-                    ev?.minutesToFull?.let { "${fmtMinutes(it)} to full" },
-                    ev?.displayChargeLimit()?.let { "limit $it%" },
+                    if (ev?.batteryCharge == true) strings.charging else if (ev?.isPluggedIn == true) strings.pluggedInWord else null,
+                    ev?.minutesToFull?.let { strings.minutesToFullTpl.replace("%1\$s", fmtMinutes(it)) },
+                    ev?.displayChargeLimit()?.let { strings.limitPercentTpl.replace("%1\$s", it.toString()) },
                 ).joinToString(" · ")
             } else {
                 null
             }
             if (hasBattery) {
-                fact(FactTopic.CHARGE, "Battery", "$pct%", detail, AppIcons.BatteryFull, "battery charge charging soc percent level ev plug plugged limit")
+                fact(FactTopic.CHARGE, strings.batteryWord, "$pct%", detail, AppIcons.BatteryFull, "battery charge charging soc percent level ev plug plugged limit")
             } else {
-                fact(FactTopic.CHARGE, "Fuel", "$pct%", null, AppIcons.Bolt, "fuel gas tank percent level petrol")
+                fact(FactTopic.CHARGE, strings.pebbleFuel, "$pct%", null, AppIcons.Bolt, "fuel gas tank percent level petrol")
             }
         }
         if (hasBattery) {
-            st.fuelLevel?.let { fact(FactTopic.CHARGE, "Fuel", "$it%", null, AppIcons.Bolt, "fuel gas tank percent level petrol") }
+            st.fuelLevel?.let { fact(FactTopic.CHARGE, strings.pebbleFuel, "$it%", null, AppIcons.Bolt, "fuel gas tank percent level petrol") }
         }
-        st.rangeMiFor(hasBattery)?.let { fact(FactTopic.CHARGE, "Range", formatDistance(it, appearance.metricDistance), null, Icons.Filled.Speed, "range distance dte empty left") }
-        st.battery?.level?.let { fact(FactTopic.TWELVE_VOLT, "12V battery", "$it%", st.battery?.health, AppIcons.BatteryAlert, "battery 12v 12 volt auxiliary accessory starter health") }
-        doorLockLabel(st.doorLock)?.let { fact(FactTopic.DOORS, "Doors", it, null, AppIcons.Lock, "door doors lock locked unlock unlocked secure") }
+        st.rangeMiFor(hasBattery)?.let { fact(FactTopic.CHARGE, strings.statRange, formatDistance(it, appearance.metricDistance), null, Icons.Filled.Speed, "range distance dte empty left") }
+        st.battery?.level?.let { fact(FactTopic.TWELVE_VOLT, strings.section12v, "$it%", st.battery?.health, AppIcons.BatteryAlert, "battery 12v 12 volt auxiliary accessory starter health") }
+        (when (st.doorLock) { true -> strings.locked; false -> strings.unlocked; null -> null })?.let { fact(FactTopic.DOORS, strings.statDoors, it, null, AppIcons.Lock, "door doors lock locked unlock unlocked secure") }
+        fun posLabel(token: String): String = when (token) {
+            "front-left" -> strings.posFrontLeft
+            "front-right" -> strings.posFrontRight
+            "rear-left" -> strings.posRearLeft
+            "rear-right" -> strings.posRearRight
+            else -> token
+        }
         val open = buildList {
-            st.doorOpen?.openLabels()?.forEach { add("$it door") }
-            st.windowOpen?.openLabels()?.forEach { add("$it window") }
-            if (st.trunkOpen == true) add(CarCommandIds.TRUNK)
-            if (st.hoodOpen == true) add("hood")
+            st.doorOpen?.openLabels()?.forEach { add(strings.doorTpl.replace("%1\$s", posLabel(it))) }
+            st.windowOpen?.openLabels()?.forEach { add(strings.windowTpl.replace("%1\$s", posLabel(it))) }
+            if (st.trunkOpen == true) add(strings.trunkWord)
+            if (st.hoodOpen == true) add(strings.hoodWord)
         }
         if (st.doorOpen != null || st.windowOpen != null) {
-            fact(FactTopic.DOORS, "Open", if (open.isEmpty()) "All closed" else open.joinToString(", "), null, AppIcons.DirectionsCar, "open door doors window windows trunk hood closed ajar")
+            fact(FactTopic.DOORS, strings.open, if (open.isEmpty()) strings.allClosed else open.joinToString(", "), null, AppIcons.DirectionsCar, "open door doors window windows trunk hood closed ajar")
         }
         st.airCtrlOn?.let { on ->
             val setpoint = st.airTemp?.value?.let { degLabel(it, appearance.useFahrenheit, st.airTemp?.unit) }
-            fact(FactTopic.CLIMATE, "Climate", if (on) "On" else "Off", setpoint?.let { "set to $it" }, AppIcons.Climate, "climate ac heat heater cool air conditioning temperature defrost")
+            fact(FactTopic.CLIMATE, strings.pebbleClimate, if (on) strings.on else strings.off, setpoint?.let { strings.setToDetailTpl.replace("%1\$s", it) }, AppIcons.Climate, "climate ac heat heater cool air conditioning temperature defrost")
         }
-        engineLabel(st.engine)?.let { fact(FactTopic.ENGINE, "Engine", it, null, AppIcons.DirectionsCar, "engine running parked ignition on off") }
-        parseOdometerMiles(v.odometer)?.let { fact(FactTopic.ODOMETER, "Odometer", formatDistance(it, appearance.metricDistance), null, Icons.Filled.Speed, "odometer mileage miles km distance driven") }
-        (state.placeNames[v.vin] ?: state.locations[v.vin]?.coordString(4))?.let { fact(FactTopic.LOCATION, "Location", it, null, Icons.Filled.Place, "location where parked place gps address map") }
+        st.engine?.let { fact(FactTopic.ENGINE, strings.rowEngine, if (it) strings.runningWord else strings.parkedWord, null, AppIcons.DirectionsCar, "engine running parked ignition on off") }
+        parseOdometerMiles(v.odometer)?.let { fact(FactTopic.ODOMETER, strings.statOdometer, formatDistance(it, appearance.metricDistance), null, Icons.Filled.Speed, "odometer mileage miles km distance driven") }
+        (state.placeNames[v.vin] ?: state.locations[v.vin]?.coordString(4))?.let { fact(FactTopic.LOCATION, strings.pebbleLocation, it, null, Icons.Filled.Place, "location where parked place gps address map") }
     }
 }
 

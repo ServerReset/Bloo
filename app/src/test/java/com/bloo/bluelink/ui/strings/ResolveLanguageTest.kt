@@ -127,6 +127,7 @@ class ResolveLanguageTest {
             s.featureAutolockDesc, s.featureLiveDesc, s.justAskTitle, s.justAskDesc, s.syncDriveTitle, s.syncDriveDesc, s.passwordStaysTitle, s.passwordStaysDesc, s.aiSummariesTitle, s.aiSummariesDesc, s.aiCardTitle, s.appShortcutsTitle, s.securityTitle,
             s.appLockEntryTitle, s.licencePlateForTpl, s.vinForTpl, s.lastRefreshedForTpl, s.powertrainForTpl, s.surroundForTpl, s.lastServiceForTpl, s.serviceIntervalForTpl, s.autolockOnDescTpl, s.autolockSetupHintTpl, s.autolockGraceForTpl, s.shortcutForTpl, s.dryRunForTpl, s.dryRunSearchTitle, s.dryRunSearchDescTpl,
             s.carOrderTitle, s.weatherLocationTitle, s.pinnedPebbleForTpl, s.pebbleOrderForTpl, s.collapsedPebblesForTpl, s.carPhotoForTpl, s.heroCardWord, s.controlsWord, s.moveCarUpTpl, s.moveCarDownTpl, s.noCustomPalettesYet, s.builtinPaletteOption, s.noneOption, s.resetDefaultOrder, s.openPebblesRow, s.openCountTpl, s.collapseAllButton, s.expandAllButton, s.customPhotoSet, s.usingDefaultPhoto,
+            s.climatePresetDetail, s.pluggedInWord, s.minutesToFullTpl, s.limitPercentTpl, s.setToDetailTpl,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
