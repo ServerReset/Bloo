@@ -81,19 +81,19 @@ internal fun shortcutFor(key: Key, ctrl: Boolean, shift: Boolean): Shortcut? = w
     else -> null
 }
 
-/** What the help pop-up lists: the keys, and what they do. */
-internal val ShortcutHelp: List<Pair<String, String>> = listOf(
-    "Ctrl + /   or   F1" to "Show these shortcuts",
-    "Ctrl + K   or   Ctrl + F" to "Search settings",
-    "Ctrl + R   or   F5" to "Refresh the car",
-    "Ctrl + PageDown   or   Ctrl + Tab" to "Next car",
-    "Ctrl + PageUp   or   Ctrl + Shift + Tab" to "Previous car",
-    "Ctrl + 1 to 9" to "Go to that car",
-    "Ctrl + ," to "Open settings",
-    "Ctrl + L" to "Lock the car",
-    "Ctrl + Shift + U" to "Unlock the car",
-    "Ctrl + Shift + C" to "Start or stop the climate",
-    "Esc" to "Go back or close",
+/** What the help pop-up lists: the keys (canonical), and what they do in the active language. */
+internal fun shortcutHelp(strings: com.bloo.bluelink.ui.strings.BlooStrings): List<Pair<String, String>> = listOf(
+    "Ctrl + /   or   F1" to strings.shortcutShowThese,
+    "Ctrl + K   or   Ctrl + F" to strings.shortcutSearchSettings,
+    "Ctrl + R   or   F5" to strings.shortcutRefreshCar,
+    "Ctrl + PageDown   or   Ctrl + Tab" to strings.shortcutNextCar,
+    "Ctrl + PageUp   or   Ctrl + Shift + Tab" to strings.shortcutPreviousCar,
+    "Ctrl + 1 to 9" to strings.shortcutGoToCar,
+    "Ctrl + ," to strings.shortcutOpenSettings,
+    "Ctrl + L" to strings.shortcutLockCar,
+    "Ctrl + Shift + U" to strings.shortcutUnlockCar,
+    "Ctrl + Shift + C" to strings.shortcutClimate,
+    "Esc" to strings.shortcutGoBack,
 )
 
 /**
@@ -132,16 +132,17 @@ internal fun rememberBackAction(): () -> Unit {
 /** The keyboard shortcuts pop-up. */
 @Composable
 internal fun ShortcutsDialog(onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = Icons.Filled.Keyboard,
-        title = "Keyboard shortcuts",
+        title = strings.keyboardShortcutsTitle,
         text = {
             Column(
                 Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(GapRow),
             ) {
-                ShortcutHelp.forEach { (keys, what) ->
+                shortcutHelp(strings).forEach { (keys, what) ->
                     Column(Modifier.semantics(mergeDescendants = true) {}) {
                         BodyMediumText(what)
                         Row { DsCaption(keys, color = MaterialTheme.colorScheme.primary) }
@@ -149,6 +150,6 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
                 }
             }
         },
-        buttons = { DialogButton("Close", onDismiss, ButtonEmphasis.Confirm) },
+        buttons = { DialogButton(strings.close, onDismiss, ButtonEmphasis.Confirm) },
     )
 }

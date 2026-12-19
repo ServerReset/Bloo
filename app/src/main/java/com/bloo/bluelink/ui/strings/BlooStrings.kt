@@ -367,7 +367,19 @@ data class AccountStrings(
     val surround3dMissingViews: String,
     val surround3dWrongSize: String,
     val surround3dPaintingFloor: String,
-    val surround3dStitching: String
+    val surround3dStitching: String,
+    val shortcutShowThese: String,
+    val shortcutSearchSettings: String,
+    val shortcutRefreshCar: String,
+    val shortcutNextCar: String,
+    val shortcutPreviousCar: String,
+    val shortcutGoToCar: String,
+    val shortcutOpenSettings: String,
+    val shortcutLockCar: String,
+    val shortcutUnlockCar: String,
+    val shortcutClimate: String,
+    val shortcutGoBack: String,
+    val keyboardShortcutsTitle: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -1054,6 +1066,18 @@ data class BlooStrings(
     val surround3dWrongSize: String get() = account.surround3dWrongSize
     val surround3dPaintingFloor: String get() = account.surround3dPaintingFloor
     val surround3dStitching: String get() = account.surround3dStitching
+    val shortcutShowThese: String get() = account.shortcutShowThese
+    val shortcutSearchSettings: String get() = account.shortcutSearchSettings
+    val shortcutRefreshCar: String get() = account.shortcutRefreshCar
+    val shortcutNextCar: String get() = account.shortcutNextCar
+    val shortcutPreviousCar: String get() = account.shortcutPreviousCar
+    val shortcutGoToCar: String get() = account.shortcutGoToCar
+    val shortcutOpenSettings: String get() = account.shortcutOpenSettings
+    val shortcutLockCar: String get() = account.shortcutLockCar
+    val shortcutUnlockCar: String get() = account.shortcutUnlockCar
+    val shortcutClimate: String get() = account.shortcutClimate
+    val shortcutGoBack: String get() = account.shortcutGoBack
+    val keyboardShortcutsTitle: String get() = account.keyboardShortcutsTitle
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -2054,6 +2078,18 @@ val StringsEn = BlooStrings(
         surround3dWrongSize = "These photos are a different size from the ones the cameras were calibrated with.",
         surround3dPaintingFloor = "Painting in the floor the cameras couldn't see",
         surround3dStitching = "Stitching the far surroundings",
+        shortcutShowThese = "Show these shortcuts",
+        shortcutSearchSettings = "Search settings",
+        shortcutRefreshCar = "Refresh the car",
+        shortcutNextCar = "Next car",
+        shortcutPreviousCar = "Previous car",
+        shortcutGoToCar = "Go to that car",
+        shortcutOpenSettings = "Open settings",
+        shortcutLockCar = "Lock the car",
+        shortcutUnlockCar = "Unlock the car",
+        shortcutClimate = "Start or stop the climate",
+        shortcutGoBack = "Go back or close",
+        keyboardShortcutsTitle = "Keyboard shortcuts",
     )
 )
 
@@ -2725,6 +2761,18 @@ val StringsEs = BlooStrings(
         surround3dWrongSize = "Estas fotos tienen un tamaño distinto al de calibración de las cámaras.",
         surround3dPaintingFloor = "Pintando el suelo que las cámaras no vieron",
         surround3dStitching = "Uniendo los alrededores lejanos",
+        shortcutShowThese = "Mostrar estos atajos",
+        shortcutSearchSettings = "Buscar en ajustes",
+        shortcutRefreshCar = "Actualizar el vehículo",
+        shortcutNextCar = "Vehículo siguiente",
+        shortcutPreviousCar = "Vehículo anterior",
+        shortcutGoToCar = "Ir a ese vehículo",
+        shortcutOpenSettings = "Abrir ajustes",
+        shortcutLockCar = "Bloquear el vehículo",
+        shortcutUnlockCar = "Desbloquear el vehículo",
+        shortcutClimate = "Iniciar o detener la climatización",
+        shortcutGoBack = "Volver o cerrar",
+        keyboardShortcutsTitle = "Atajos de teclado",
     )
 )
 
