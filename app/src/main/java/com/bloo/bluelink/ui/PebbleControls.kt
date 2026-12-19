@@ -143,6 +143,7 @@ internal fun CriticalContent(
  */
 @Composable
 internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // Recent remote commands, revealed by pressing the card's background. Deliberately has no
     // visible affordance; per-car and not saved, so reopening lands on the plain lock control.
     var showHistory by remember(v.vin) { mutableStateOf(false) }
@@ -167,7 +168,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             .semantics {
                 customActions = listOf(
                     CustomAccessibilityAction(
-                        if (showHistory) "Hide recent remote actions" else "Show recent remote actions",
+                        if (showHistory) strings.hideRecentActions else strings.showRecentActions,
                     ) { showHistory = !showHistory; true },
                 )
             }
@@ -215,6 +216,7 @@ internal fun PrimaryActions(
     vm: AppViewModel,
     contentPadding: PaddingValues = PaddingValues(start = 26.dp, end = 8.dp),
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val status = vm.statuses.collectAsStateWithLifecycle().value[v.vin]
     val locked = status?.doorLock
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
@@ -227,8 +229,9 @@ internal fun PrimaryActions(
     // reads red then too. Locked is the calm default.
     val highlighted = locked == false
     val stateText = when {
-        pending -> "Sending…"
-        else -> doorLockLabel(locked) ?: "Unknown"
+        pending -> strings.sendingLabel
+        // Localized at this layer; the shared helper also serves widget/watch in canonical English.
+        else -> (when (locked) { true -> strings.locked; false -> strings.unlocked; null -> null }) ?: strings.unknownState
     }
     val stateColor = when {
         locked == false -> scheme.error
@@ -275,9 +278,9 @@ internal fun PrimaryActions(
         val lockContent: @Composable RowScope.() -> Unit = {
             Box(contentAlignment = Alignment.Center) {
                 val buttonIcon = if (locked == true) Icons.Filled.LockOpen else AppIcons.Lock
-                MorphButtonLabel(buttonIcon, if (locked == true) "Unlock" else "Lock", pending)
+                MorphButtonLabel(buttonIcon, if (locked == true) strings.unlockAction else strings.lockAction, pending)
                 // Reserves the width of the longer label so the button doesn't jump on the flip.
-                Box(Modifier.alpha(0f)) { MorphButtonLabel(AppIcons.Lock, "Unlock", false) }
+                Box(Modifier.alpha(0f)) { MorphButtonLabel(AppIcons.Lock, strings.unlockAction, false) }
             }
         }
         ButtonCluster(
@@ -288,14 +291,14 @@ internal fun PrimaryActions(
                             onClick = { vm.flashLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(0.dp),
-                        ) { com.bloo.uicommon.BlooIcon(AppIcons.Flash, size = com.bloo.uicommon.IconSize.Feature, description = "Flash lights") },
+                        ) { com.bloo.uicommon.BlooIcon(AppIcons.Flash, size = com.bloo.uicommon.IconSize.Feature, description = strings.flashLightsDesc) },
                     )
                     add(
                         ClusterButton(
                             onClick = { vm.hornAndLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(0.dp),
-                        ) { com.bloo.uicommon.BlooIcon(Icons.Filled.Campaign, size = com.bloo.uicommon.IconSize.Feature, description = "Horn & lights") },
+                        ) { com.bloo.uicommon.BlooIcon(Icons.Filled.Campaign, size = com.bloo.uicommon.IconSize.Feature, description = strings.hornLightsDesc) },
                     )
                 }
                 add(
@@ -326,7 +329,7 @@ internal fun PrimaryActions(
             verticalArrangement = Arrangement.spacedBy(GapHairline),
         ) {
             DsText("Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.", role = DsTextRole.Muted)
-            DsButton("Try again", onClick = { vm.retryRemoteLock(v.vin) })
+            DsButton(strings.tryAgainButton, onClick = { vm.retryRemoteLock(v.vin) })
         }
     }
     }

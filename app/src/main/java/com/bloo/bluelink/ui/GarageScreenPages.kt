@@ -231,14 +231,15 @@ internal fun CollapsedGaragePager(
                         // The car reflows to two columns when its page is wide enough. In the grid its hero swaps the expand chevron for the
                         // full-screen button; on a single column there is nothing to open.
                         // Remembered on its inputs, so the car page sees the same instance and can skip.
-                        val heroAction = remember(multiColumn, fullScreen, real, onToggleFullScreen) {
+                        val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+                        val heroAction = remember(multiColumn, fullScreen, real, onToggleFullScreen, strings) {
                             if (multiColumn || fullScreen) {
                                 PebbleHeaderAction(
                                     label = "",
                                     icon = if (fullScreen) AppIcons.FullscreenExit else AppIcons.Fullscreen,
                                     onClick = { onToggleFullScreen(real) },
                                     active = fullScreen,
-                                    contentDescription = if (fullScreen) "Exit full screen" else "Full screen",
+                                    contentDescription = if (fullScreen) strings.exitFullScreenDesc else strings.fullScreenDesc,
                                 )
                             } else {
                                 null

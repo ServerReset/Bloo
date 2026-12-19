@@ -111,6 +111,7 @@ class ResolveLanguageTest {
             s.chargersFetchFailed, s.chargersNearbyNoteTpl, s.chargersEmptyTpl, s.freeCountTpl, s.upToKwTpl, s.chargePriceFailed, s.startPaidChargeTitle, s.chargedToTpl, s.spendsMoneyCaption, s.startingLabel, s.chargeDidntStart, s.chargingAtTpl, s.waitingFirstReading, s.stoppingLabel, s.stopChargeButton, s.chargeDidntStop,
             s.surround3dDownloadingModels, s.surround3dBuildFailed, s.surround3dOutOfMemory, s.surround3dAskPhotosFirst, s.surround3dModelsNoteTpl, s.downloadAndBuild, s.building3dView, s.showSimpleView, s.showPaintedView, s.build3dView, s.surround3dReadingPhotos, s.surround3dMissingViews, s.surround3dWrongSize, s.surround3dPaintingFloor, s.surround3dStitching,
             s.shortcutShowThese, s.shortcutSearchSettings, s.shortcutRefreshCar, s.shortcutNextCar, s.shortcutPreviousCar, s.shortcutGoToCar, s.shortcutOpenSettings, s.shortcutLockCar, s.shortcutUnlockCar, s.shortcutClimate, s.shortcutGoBack, s.keyboardShortcutsTitle,
+            s.showRecentActions, s.hideRecentActions, s.sendingLabel, s.unknownState, s.unlockAction, s.lockAction, s.flashLightsDesc, s.hornLightsDesc, s.tryAgainButton, s.fullScreenDesc, s.exitFullScreenDesc, s.yearRow, s.trimRow, s.modelRow,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

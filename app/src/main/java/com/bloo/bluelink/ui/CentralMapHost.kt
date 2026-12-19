@@ -113,7 +113,8 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
     val metric = appearance.metricDistance
     // Value-compared, so the bar rebuilds only when a car's name, photo, charge or range changes.
     val statusesNow by vm.statuses.collectAsStateWithLifecycle()
-    val barItems by remember(metric) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val barItems by remember(metric, strings) {
         derivedStateOf(structuralEqualityPolicy()) {
             val s = state.value
             s.vehicles.map { v ->
@@ -125,11 +126,11 @@ internal fun CentralMapHost(state: State<UiState>, vm: AppViewModel, centralMap:
                     charge = pct,
                     range = range,
                     details = buildList {
-                        v.modelYear?.let { add("Year" to it) }
-                        v.trim?.let { add("Trim" to it) }
-                        add("Model" to v.model)
-                        pct?.let { add("Charge" to it) }
-                        range?.let { add("Range" to it) }
+                        v.modelYear?.let { add(strings.yearRow to it) }
+                        v.trim?.let { add(strings.trimRow to it) }
+                        add(strings.modelRow to v.model)
+                        pct?.let { add(strings.pebbleCharge to it) }
+                        range?.let { add(strings.statRange to it) }
                     },
                 )
             }

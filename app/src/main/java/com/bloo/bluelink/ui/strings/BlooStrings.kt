@@ -379,7 +379,21 @@ data class AccountStrings(
     val shortcutUnlockCar: String,
     val shortcutClimate: String,
     val shortcutGoBack: String,
-    val keyboardShortcutsTitle: String
+    val keyboardShortcutsTitle: String,
+    val showRecentActions: String,
+    val hideRecentActions: String,
+    val sendingLabel: String,
+    val unknownState: String,
+    val unlockAction: String,
+    val lockAction: String,
+    val flashLightsDesc: String,
+    val hornLightsDesc: String,
+    val tryAgainButton: String,
+    val fullScreenDesc: String,
+    val exitFullScreenDesc: String,
+    val yearRow: String,
+    val trimRow: String,
+    val modelRow: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -1078,6 +1092,20 @@ data class BlooStrings(
     val shortcutClimate: String get() = account.shortcutClimate
     val shortcutGoBack: String get() = account.shortcutGoBack
     val keyboardShortcutsTitle: String get() = account.keyboardShortcutsTitle
+    val showRecentActions: String get() = account.showRecentActions
+    val hideRecentActions: String get() = account.hideRecentActions
+    val sendingLabel: String get() = account.sendingLabel
+    val unknownState: String get() = account.unknownState
+    val unlockAction: String get() = account.unlockAction
+    val lockAction: String get() = account.lockAction
+    val flashLightsDesc: String get() = account.flashLightsDesc
+    val hornLightsDesc: String get() = account.hornLightsDesc
+    val tryAgainButton: String get() = account.tryAgainButton
+    val fullScreenDesc: String get() = account.fullScreenDesc
+    val exitFullScreenDesc: String get() = account.exitFullScreenDesc
+    val yearRow: String get() = account.yearRow
+    val trimRow: String get() = account.trimRow
+    val modelRow: String get() = account.modelRow
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -2090,6 +2118,20 @@ val StringsEn = BlooStrings(
         shortcutClimate = "Start or stop the climate",
         shortcutGoBack = "Go back or close",
         keyboardShortcutsTitle = "Keyboard shortcuts",
+        showRecentActions = "Show recent remote actions",
+        hideRecentActions = "Hide recent remote actions",
+        sendingLabel = "Sending…",
+        unknownState = "Unknown",
+        unlockAction = "Unlock",
+        lockAction = "Lock",
+        flashLightsDesc = "Flash lights",
+        hornLightsDesc = "Horn & lights",
+        tryAgainButton = "Try again",
+        fullScreenDesc = "Full screen",
+        exitFullScreenDesc = "Exit full screen",
+        yearRow = "Year",
+        trimRow = "Trim",
+        modelRow = "Model",
     )
 )
 
@@ -2773,6 +2815,20 @@ val StringsEs = BlooStrings(
         shortcutClimate = "Iniciar o detener la climatización",
         shortcutGoBack = "Volver o cerrar",
         keyboardShortcutsTitle = "Atajos de teclado",
+        showRecentActions = "Mostrar acciones remotas recientes",
+        hideRecentActions = "Ocultar acciones remotas recientes",
+        sendingLabel = "Enviando…",
+        unknownState = "Desconocido",
+        unlockAction = "Desbloquear",
+        lockAction = "Bloquear",
+        flashLightsDesc = "Destellar luces",
+        hornLightsDesc = "Bocina y luces",
+        tryAgainButton = "Reintentar",
+        fullScreenDesc = "Pantalla completa",
+        exitFullScreenDesc = "Salir de pantalla completa",
+        yearRow = "Año",
+        trimRow = "Versión",
+        modelRow = "Modelo",
     )
 )
 
