@@ -469,7 +469,12 @@ data class PanelsStrings(
     val noMatchesTpl: String,
     val noMatchesHint: String,
     val fromYourCarsTpl: String,
-    val fromYourCars: String
+    val fromYourCars: String,
+    val installGuideTitle: String,
+    val installGuideIntro: String,
+    val installGuideStep1: String,
+    val installGuideStep2: String,
+    val installGuideStep3: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1609,6 +1614,11 @@ data class BlooStrings(
     val noMatchesHint: String get() = panels.noMatchesHint
     val fromYourCarsTpl: String get() = panels.fromYourCarsTpl
     val fromYourCars: String get() = panels.fromYourCars
+    val installGuideTitle: String get() = panels.installGuideTitle
+    val installGuideIntro: String get() = panels.installGuideIntro
+    val installGuideStep1: String get() = panels.installGuideStep1
+    val installGuideStep2: String get() = panels.installGuideStep2
+    val installGuideStep3: String get() = panels.installGuideStep3
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3397,6 +3407,11 @@ val StringsEn = BlooStrings(
         noMatchesHint = "Try a car name, a setting, or a command like \"lock my car\".",
         fromYourCarsTpl = "From your cars · %1\$s",
         fromYourCars = "From your cars",
+        installGuideTitle = "Install the update",
+        installGuideIntro = "Android opens its installer.",
+        installGuideStep1 = "1. Tap \"Install\" on the system sheet.",
+        installGuideStep2 = "2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".",
+        installGuideStep3 = "3. Confirm with your PIN, password or biometrics.",
     )
 )
 
@@ -4515,6 +4530,11 @@ val StringsEs = BlooStrings(
         noMatchesHint = "Prueba un nombre de vehículo, un ajuste o un comando como «lock my car».",
         fromYourCarsTpl = "De tus vehículos · %1\$s",
         fromYourCars = "De tus vehículos",
+        installGuideTitle = "Instalar la actualización",
+        installGuideIntro = "Android abre su instalador.",
+        installGuideStep1 = "1. Toca «Instalar» en la hoja del sistema.",
+        installGuideStep2 = "2. Si Play Protect lo bloquea, toca «Más detalles» y luego «Instalar de todos modos».",
+        installGuideStep3 = "3. Confirma con tu PIN, contraseña o datos biométricos.",
     )
 )
 

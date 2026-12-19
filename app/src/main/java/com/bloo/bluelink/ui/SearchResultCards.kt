@@ -251,17 +251,19 @@ internal fun CommandActionResult(
             }
         }
     }
+    // The parser's label is canonical matching data; the catalog title is the localized display word.
+    val commandTitle = commandCatalog(strings).firstOrNull { it.id == command.cmd }?.title ?: command.label
     DsResultCard(hazeState) {
         DsResultCardColumn(AppIcons.Bolt, strings.actionCardTitle) {
             DsText(
                 when {
                     targetVehicle == null -> {
                         val example = state.vehicles.firstOrNull()?.name ?: strings.whichCarExample
-                        strings.whichCarTpl.replace("%1\$s", command.label).replace("%2\$s", example)
+                        strings.whichCarTpl.replace("%1\$s", commandTitle).replace("%2\$s", example)
                     }
-                    actionRunning -> "${command.label} ${targetVehicle.name}…"
-                    actionResult != null -> actionResult ?: "${command.label} ${targetVehicle.name}"
-                    else -> "${command.label} ${targetVehicle.name}"
+                    actionRunning -> "$commandTitle ${targetVehicle.name}…"
+                    actionResult != null -> actionResult ?: "$commandTitle ${targetVehicle.name}"
+                    else -> "$commandTitle ${targetVehicle.name}"
                 },
                 role = DsTextRole.Secondary,
             )

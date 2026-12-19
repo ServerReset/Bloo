@@ -36,23 +36,24 @@ import com.bloo.uicommon.SecondaryTextStyle
  */
 @Composable
 internal fun UpdateInstallGuideDialog(onDismiss: () -> Unit, onContinue: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     GlassAlertDialog(
         onDismissRequest = onDismiss,
-        title = "Install the update",
+        title = strings.installGuideTitle,
         icon = Icons.Filled.SystemUpdate,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                DsText("Android opens its installer.", role = DsTextRole.Secondary)
-                DsText("1. Tap \"Install\" on the system sheet.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                DsText("2. If Play Protect blocks it, tap \"More details\", then \"Install anyway\".", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                DsText("3. Confirm with your PIN, password or biometrics.", role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText(strings.installGuideIntro, role = DsTextRole.Secondary)
+                DsText(strings.installGuideStep1, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText(strings.installGuideStep2, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText(strings.installGuideStep3, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         buttons = {
             DsActionList(actions = 
                 listOf(
-                    UiAction("Cancel", onClick = onDismiss),
-                    UiAction("Continue", AppIcons.Check, ButtonEmphasis.Confirm, onClick = onContinue),
+                    UiAction(strings.cancel, onClick = onDismiss),
+                    UiAction(strings.continueButton, AppIcons.Check, ButtonEmphasis.Confirm, onClick = onContinue),
                 ),
             )
         },
