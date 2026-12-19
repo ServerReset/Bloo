@@ -86,12 +86,12 @@ internal fun AppViewModel.summarizeMissingOnForeground() {
  * A sentence for why the on-device model could not answer, with plain fixes for the common causes: app not on screen
  * (code 30) or busy/out of quota (code 9, 27).
  */
-internal fun aiFailureMessage(e: Throwable, carName: String): String {
+internal fun aiFailureMessage(e: Throwable, carName: String, strings: com.bloo.bluelink.ui.strings.BlooStrings): String {
     val text = e.message.orEmpty()
     return when {
-        "code 30" in text -> "The AI runs only while Bloo is on screen."
-        "code 9" in text || "code 27" in text -> "The AI is busy. Try $carName again in a minute."
-        else -> "Couldn't summarize $carName right now."
+        "code 30" in text -> strings.aiOnScreenOnly
+        "code 9" in text || "code 27" in text -> strings.aiBusyTpl.replace("%1\$s", carName)
+        else -> strings.couldntSummarizeTpl.replace("%1\$s", carName)
     }
 }
 
@@ -99,7 +99,7 @@ internal fun aiFailureMessage(e: Throwable, carName: String): String {
 fun AppViewModel.summarizeCar(v: Vehicle) {
     if (v.vin in _ai.value.busy) return
     val status = _statuses.value[v.vin] ?: run {
-        reportInfo("Refresh ${v.name} first, then summarize.")
+        reportInfo(strings().refreshBeforeSummarizeTpl.replace("%1\$s", v.name))
         return
     }
     _ai.update { it.copy(busy = it.busy + v.vin) }
@@ -110,7 +110,7 @@ fun AppViewModel.summarizeCar(v: Vehicle) {
         result.exceptionOrNull()?.let { e ->
             // The exception text is AICore detail: log it, show the user a sentence.
             AppLog.log("⚠ AI summary: ${e.message}")
-            postMessage(aiFailureMessage(e, v.name))
+            postMessage(aiFailureMessage(e, v.name, strings()))
         }
         result.onSuccess { sum -> _ai.update { it.copy(busy = it.busy - v.vin, summaries = it.summaries + (v.vin to sum)) } }
         result.onFailure { _ai.update { it.copy(busy = it.busy - v.vin) } }
@@ -129,7 +129,7 @@ fun AppViewModel.askAi(query: String) {
             ai.summarize("Answer this question using only the data below.\nQuestion: $query\n\nData:\n$data")
         }.onFailure { AppLog.log("⚠ AI search: ${it.message}") }.getOrNull()
         // On failure the card would silently vanish (it renders on `thinking || reply != null`), so say something.
-        if (reply == null) postMessage("Couldn't answer that. Try again.")
+        if (reply == null) postMessage(strings().couldntAnswerTryAgain)
         _ai.update { it.copy(busy = it.busy - "search", reply = reply) }
     }
 }

@@ -36,7 +36,7 @@ fun AppViewModel.updatePin(brand: Brand, pin: String) {
         store.updatePin(brand, pin.trim())
         credentialStore.updatePin(brand, pin.trim())
         _accounts.value = credentialStore.loadAll()
-        postMessage("PIN updated for ${brand.label}.", ToastKind.SUCCESS)
+        postMessage(strings().pinUpdatedTpl.replace("%1\$s", brand.label), ToastKind.SUCCESS)
         AppLog.log("Updated PIN for ${brand.label}")
     }
 }
@@ -98,7 +98,7 @@ fun AppViewModel.maybeRelock(backgroundedAtMs: Long, screenTurnedOff: Boolean = 
     // Prompt to refresh if data is stale after returning from background.
     if (backgroundedAtMs > 0 && android.os.SystemClock.elapsedRealtime() - backgroundedAtMs > STALE_STATUS_MS) {
         val anyStale = _lastFetched.value.values.any { System.currentTimeMillis() - it > STALE_STATUS_MS }
-        if (anyStale) reportInfo("Data may be stale, pull down to refresh")
+        if (anyStale) reportInfo(strings().dataMayBeStale)
     }
 }
 
@@ -143,7 +143,7 @@ fun AppViewModel.reauthAfterRestart(
         }
         when (BootReauthPolicy.afterDetails(ok, vaultLocked, appLockArmed, canPrompt = canUseBiometrics() && activity != null)) {
             BootReauthPolicy.Step.Reject -> {
-                if (!replaceSavedAccountAfterRestart(username, password, pin, brand)) reportError("Those details don't match.")
+                if (!replaceSavedAccountAfterRestart(username, password, pin, brand)) reportError(strings().detailsDontMatch)
                 return@launch
             }
             BootReauthPolicy.Step.Open -> {
@@ -151,21 +151,21 @@ fun AppViewModel.reauthAfterRestart(
                 return@launch
             }
             BootReauthPolicy.Step.CannotPrompt -> {
-                reportError(if (activity == null) "Couldn't ask for your phone's lock. Try again." else "Set a screen lock to sign in.")
+                reportError(if (activity == null) strings().couldntAskPhoneLock else strings().setScreenLockMsg)
                 return@launch
             }
             BootReauthPolicy.Step.Prompt -> Unit
         }
         activity ?: return@launch
-        val passed = awaitBiometricPrompt(activity, title = "Unlock Bloo", subtitle = "Confirm it's you to finish signing in", strong = true)
+        val passed = awaitBiometricPrompt(activity, title = strings().unlockBlooTitle, subtitle = strings().confirmItsYouSubtitle, strong = true)
         if (!passed) {
-            reportInfo("Sign in again once your phone's lock is confirmed.")
+            reportInfo(strings().signInAgainConfirmed)
             return@launch
         }
         // The secrets were sealed: now that the prompt has opened them, the details can be checked.
         if (vaultLocked) ok = matches()
         if (!BootReauthPolicy.opensAfterPrompt(passed, ok)) {
-            if (!replaceSavedAccountAfterRestart(username, password, pin, brand)) reportError("Those details don't match.")
+            if (!replaceSavedAccountAfterRestart(username, password, pin, brand)) reportError(strings().detailsDontMatch)
             return@launch
         }
         openAfterBootReauth()

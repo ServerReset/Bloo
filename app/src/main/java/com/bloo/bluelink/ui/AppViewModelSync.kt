@@ -46,23 +46,23 @@ fun AppViewModel.exportSettings(context: android.content.Context) = viewModelSco
         }.getOrNull()
     }
     if (uri == null) {
-        postMessage("Couldn't prepare the backup file.")
+        postMessage(strings().backupPrepareFailed)
         return@launch
     }
     runCatching {
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "application/json"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-            putExtra(android.content.Intent.EXTRA_SUBJECT, "Bloo settings backup")
+            putExtra(android.content.Intent.EXTRA_SUBJECT, strings().blooSettingsBackupSubject)
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(
-            android.content.Intent.createChooser(intent, "Export settings")
+            android.content.Intent.createChooser(intent, strings().exportSettingsChooser)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         AppLog.log("Settings exported")
-    }.onFailure { postMessage("Couldn't open the share sheet.") }
+    }.onFailure { postMessage(strings().shareSheetFailed) }
 }
 
 /** Restore a full settings backup from a user-picked JSON file. */
@@ -71,13 +71,13 @@ fun AppViewModel.importSettings(context: android.content.Context, uri: android.n
         context.readUriText(uri)
     }
     if (json == null) {
-        postMessage("Couldn't read that file.")
+        postMessage(strings().couldntReadFile)
         AppLog.log("⚠ Settings import: could not read file")
         return@launch
     }
     val error = settingsStore.importSettingsJson(json)
     AppLog.log(if (error == null) "Settings imported from backup" else "⚠ Settings import: $error")
-    postMessage(error ?: "Settings restored", if (error == null) ToastKind.SUCCESS else ToastKind.ERROR)
+    postMessage(error ?: strings().settingsRestored, if (error == null) ToastKind.SUCCESS else ToastKind.ERROR)
     if (error == null) {
         // Refresh loaded cars' local config so the restore shows immediately.
         refreshLocalCarConfig()
@@ -97,7 +97,7 @@ private fun AppViewModel.persistSyncUriOrReport(uri: android.net.Uri): Boolean {
     }.isSuccess
     if (!granted) {
         AppLog.log("⚠ Drive sync: couldn't get persistent access to that file")
-        showError("Couldn't keep access. Pick the file again.")
+        showError(strings().couldntKeepAccess)
     }
     return granted
 }
@@ -143,7 +143,7 @@ internal suspend fun AppViewModel.importSettingsAndSyncSuspend(context: android.
     settingsStore.resetSyncStateForNewFile()
     settingsStore.setSyncUri(uri.toString())
     _syncStatus.update { cur -> cur.copy(uri = uri.toString()) }
-    postMessage("Auto-sync enabled.", ToastKind.SUCCESS)
+    postMessage(strings().autoSyncEnabledMsg, ToastKind.SUCCESS)
     runDriveSyncNow()
     if (_syncStatus.value.error == null) refreshLocalCarConfig()
     return true
@@ -162,7 +162,7 @@ fun AppViewModel.syncNow() {
     viewModelScope.launch {
         runDriveSyncNow()
         val err = _syncStatus.value.error
-        if (err == null) reportInfo("Synced with Drive") else reportError("Sync failed: $err")
+        if (err == null) reportInfo(strings().syncedWithDrive) else reportError(strings().syncFailedTpl.replace("%1\$s", err))
     }
 }
 
@@ -183,7 +183,7 @@ fun AppViewModel.pullFromPrimary() {
         settingsStore.requestPullFromPrimary()
         runDriveSyncNow()
         val err = _syncStatus.value.error
-        if (err == null) reportInfo("Pulled the latest settings") else reportError("Couldn't pull: $err")
+        if (err == null) reportInfo(strings().pulledLatestSettings) else reportError(strings().couldntPullTpl.replace("%1\$s", err))
     }
 }
 

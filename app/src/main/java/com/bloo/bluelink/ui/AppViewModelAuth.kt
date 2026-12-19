@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 /** Sign in (or add another account). Multiple brands can be active at once. */
 fun AppViewModel.login(username: String, password: String, pin: String, brand: Brand) {
     if (username.isBlank() || password.isBlank() || (pin.isBlank() && brand.pinRequiredToSignIn)) {
-        postMessage(if (brand.pinRequiredToSignIn) "Email, password and PIN are all required" else "Email and password are required")
+        postMessage(if (brand.pinRequiredToSignIn) strings().emailPasswordPinRequired else strings().emailPasswordRequired)
         return
     }
     if (brand == Brand.KIA) {
@@ -176,6 +176,6 @@ internal fun AppViewModel.finishSignIn() {
 
 /** The one-time code as typed, or null (after saying so) when it is blank. */
 private fun AppViewModel.codeOrComplain(code: String): String? = code.trim().ifBlank {
-    showError("Enter the code you received.")
+    showError(strings().enterReceivedCode)
     null
 }

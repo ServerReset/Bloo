@@ -393,7 +393,35 @@ data class PanelsStrings(
     val sentWord: String,
     val successWord: String,
     val failedWord: String,
-    val noAnswerMinutesTpl: String
+    val noAnswerMinutesTpl: String,
+    val backupPrepareFailed: String,
+    val blooSettingsBackupSubject: String,
+    val exportSettingsChooser: String,
+    val shareSheetFailed: String,
+    val couldntReadFile: String,
+    val settingsRestored: String,
+    val couldntKeepAccess: String,
+    val autoSyncEnabledMsg: String,
+    val syncedWithDrive: String,
+    val syncFailedTpl: String,
+    val pulledLatestSettings: String,
+    val couldntPullTpl: String,
+    val aiOnScreenOnly: String,
+    val aiBusyTpl: String,
+    val couldntSummarizeTpl: String,
+    val refreshBeforeSummarizeTpl: String,
+    val couldntAnswerTryAgain: String,
+    val emailPasswordPinRequired: String,
+    val emailPasswordRequired: String,
+    val enterReceivedCode: String,
+    val pinUpdatedTpl: String,
+    val dataMayBeStale: String,
+    val detailsDontMatch: String,
+    val couldntAskPhoneLock: String,
+    val setScreenLockMsg: String,
+    val unlockBlooTitle: String,
+    val confirmItsYouSubtitle: String,
+    val signInAgainConfirmed: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1457,6 +1485,34 @@ data class BlooStrings(
     val successWord: String get() = panels.successWord
     val failedWord: String get() = panels.failedWord
     val noAnswerMinutesTpl: String get() = panels.noAnswerMinutesTpl
+    val backupPrepareFailed: String get() = panels.backupPrepareFailed
+    val blooSettingsBackupSubject: String get() = panels.blooSettingsBackupSubject
+    val exportSettingsChooser: String get() = panels.exportSettingsChooser
+    val shareSheetFailed: String get() = panels.shareSheetFailed
+    val couldntReadFile: String get() = panels.couldntReadFile
+    val settingsRestored: String get() = panels.settingsRestored
+    val couldntKeepAccess: String get() = panels.couldntKeepAccess
+    val autoSyncEnabledMsg: String get() = panels.autoSyncEnabledMsg
+    val syncedWithDrive: String get() = panels.syncedWithDrive
+    val syncFailedTpl: String get() = panels.syncFailedTpl
+    val pulledLatestSettings: String get() = panels.pulledLatestSettings
+    val couldntPullTpl: String get() = panels.couldntPullTpl
+    val aiOnScreenOnly: String get() = panels.aiOnScreenOnly
+    val aiBusyTpl: String get() = panels.aiBusyTpl
+    val couldntSummarizeTpl: String get() = panels.couldntSummarizeTpl
+    val refreshBeforeSummarizeTpl: String get() = panels.refreshBeforeSummarizeTpl
+    val couldntAnswerTryAgain: String get() = panels.couldntAnswerTryAgain
+    val emailPasswordPinRequired: String get() = panels.emailPasswordPinRequired
+    val emailPasswordRequired: String get() = panels.emailPasswordRequired
+    val enterReceivedCode: String get() = panels.enterReceivedCode
+    val pinUpdatedTpl: String get() = panels.pinUpdatedTpl
+    val dataMayBeStale: String get() = panels.dataMayBeStale
+    val detailsDontMatch: String get() = panels.detailsDontMatch
+    val couldntAskPhoneLock: String get() = panels.couldntAskPhoneLock
+    val setScreenLockMsg: String get() = panels.setScreenLockMsg
+    val unlockBlooTitle: String get() = panels.unlockBlooTitle
+    val confirmItsYouSubtitle: String get() = panels.confirmItsYouSubtitle
+    val signInAgainConfirmed: String get() = panels.signInAgainConfirmed
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3169,6 +3225,34 @@ val StringsEn = BlooStrings(
         successWord = "Success",
         failedWord = "Failed",
         noAnswerMinutesTpl = "No answer from the car after %1\$s minutes. It may still have done it; refresh to check.",
+        backupPrepareFailed = "Couldn't prepare the backup file.",
+        blooSettingsBackupSubject = "Bloo settings backup",
+        exportSettingsChooser = "Export settings",
+        shareSheetFailed = "Couldn't open the share sheet.",
+        couldntReadFile = "Couldn't read that file.",
+        settingsRestored = "Settings restored",
+        couldntKeepAccess = "Couldn't keep access. Pick the file again.",
+        autoSyncEnabledMsg = "Auto-sync enabled.",
+        syncedWithDrive = "Synced with Drive",
+        syncFailedTpl = "Sync failed: %1\$s",
+        pulledLatestSettings = "Pulled the latest settings",
+        couldntPullTpl = "Couldn't pull: %1\$s",
+        aiOnScreenOnly = "The AI runs only while Bloo is on screen.",
+        aiBusyTpl = "The AI is busy. Try %1\$s again in a minute.",
+        couldntSummarizeTpl = "Couldn't summarize %1\$s right now.",
+        refreshBeforeSummarizeTpl = "Refresh %1\$s first, then summarize.",
+        couldntAnswerTryAgain = "Couldn't answer that. Try again.",
+        emailPasswordPinRequired = "Email, password and PIN are all required",
+        emailPasswordRequired = "Email and password are required",
+        enterReceivedCode = "Enter the code you received.",
+        pinUpdatedTpl = "PIN updated for %1\$s.",
+        dataMayBeStale = "Data may be stale, pull down to refresh",
+        detailsDontMatch = "Those details don't match.",
+        couldntAskPhoneLock = "Couldn't ask for your phone's lock. Try again.",
+        setScreenLockMsg = "Set a screen lock to sign in.",
+        unlockBlooTitle = "Unlock Bloo",
+        confirmItsYouSubtitle = "Confirm it's you to finish signing in",
+        signInAgainConfirmed = "Sign in again once your phone's lock is confirmed.",
     )
 )
 
@@ -4211,6 +4295,34 @@ val StringsEs = BlooStrings(
         successWord = "Correcto",
         failedWord = "Falló",
         noAnswerMinutesTpl = "Sin respuesta del vehículo tras %1\$s minutos. Puede que lo haya hecho; actualiza para comprobar.",
+        backupPrepareFailed = "No se pudo preparar el archivo de respaldo.",
+        blooSettingsBackupSubject = "Respaldo de ajustes de Bloo",
+        exportSettingsChooser = "Exportar ajustes",
+        shareSheetFailed = "No se pudo abrir la hoja para compartir.",
+        couldntReadFile = "No se pudo leer ese archivo.",
+        settingsRestored = "Ajustes restaurados",
+        couldntKeepAccess = "No se pudo mantener el acceso. Elige el archivo de nuevo.",
+        autoSyncEnabledMsg = "Sincronización automática activada.",
+        syncedWithDrive = "Sincronizado con Drive",
+        syncFailedTpl = "Error de sincronización: %1\$s",
+        pulledLatestSettings = "Ajustes más recientes obtenidos",
+        couldntPullTpl = "No se pudo obtener: %1\$s",
+        aiOnScreenOnly = "La IA solo funciona mientras Bloo está en pantalla.",
+        aiBusyTpl = "La IA está ocupada. Intenta con %1\$s de nuevo en un minuto.",
+        couldntSummarizeTpl = "No se pudo resumir %1\$s ahora.",
+        refreshBeforeSummarizeTpl = "Actualiza %1\$s primero y luego resume.",
+        couldntAnswerTryAgain = "No se pudo responder eso. Inténtalo de nuevo.",
+        emailPasswordPinRequired = "Se requieren correo, contraseña y PIN",
+        emailPasswordRequired = "Se requieren correo y contraseña",
+        enterReceivedCode = "Ingresa el código que recibiste.",
+        pinUpdatedTpl = "PIN actualizado para %1\$s.",
+        dataMayBeStale = "Los datos pueden estar desactualizados; desliza para actualizar",
+        detailsDontMatch = "Esos datos no coinciden.",
+        couldntAskPhoneLock = "No se pudo pedir el bloqueo de tu teléfono. Inténtalo de nuevo.",
+        setScreenLockMsg = "Configura un bloqueo de pantalla para iniciar sesión.",
+        unlockBlooTitle = "Desbloquear Bloo",
+        confirmItsYouSubtitle = "Confirma tu identidad para terminar de iniciar sesión",
+        signInAgainConfirmed = "Inicia sesión de nuevo cuando se confirme el bloqueo de tu teléfono.",
     )
 )
 
