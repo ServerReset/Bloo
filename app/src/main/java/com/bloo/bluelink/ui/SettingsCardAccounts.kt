@@ -46,21 +46,22 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun AccountsCardContent(state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val accounts by vm.accounts.collectAsStateWithLifecycle()
     val status = when (accounts.size) {
-        0 -> "No accounts"
-        1 -> "1 account"
-        else -> "${accounts.size} accounts"
+        0 -> strings.noAccountsStatus
+        1 -> strings.oneAccountStatus
+        else -> strings.accountsCountTpl.replace("%1\$s", accounts.size.toString())
     }
-    DsCard("Accounts", Icons.Filled.Person, vm, status = status) {
+    DsCard(strings.accountsTitle, Icons.Filled.Person, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            if (accounts.isEmpty()) DsText("Not signed in", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (accounts.isEmpty()) DsText(strings.notSignedIn, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // "Add another account" rides in the LAST account's button row, next to its Sign out.
             accounts.forEachIndexed { i, creds -> AccountPanel(creds, vm, addAnother = i == accounts.lastIndex) }
             if (accounts.isEmpty()) {
-                DsButton("Sign in", onClick = { vm.beginAddAccount() }, icon = Icons.Filled.PersonAdd, tone = DsButtonTone.Confirm)
+                DsButton(strings.signInButton, onClick = { vm.beginAddAccount() }, icon = Icons.Filled.PersonAdd, tone = DsButtonTone.Confirm)
             }
-            if (accounts.any { it.brand.requiresPin }) DsText("Wrong-PIN attempts lock it for a few minutes.", role = DsTextRole.Caption)
+            if (accounts.any { it.brand.requiresPin }) DsText(strings.wrongPinCaption, role = DsTextRole.Caption)
             // The promise about where the password lives, said here too, so it is found where the accounts are.
             CredentialsPrivacyNote(brandLabel = null)
         }
@@ -70,6 +71,7 @@ internal fun AccountsCardContent(state: UiState, vm: AppViewModel) {
 /** One signed-in account: who it is, its password and service PIN, and signing it out. */
 @Composable
 private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val signOut = rememberConfirmArm()
     Column(Modifier.fillMaxWidth().outlinedPanel(14.dp), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         IconLeadRow(
@@ -78,16 +80,16 @@ private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boole
             title = creds.brand.label,
             subtitle = creds.email,
         )
-        SecretRow("Password", creds.password)
+        SecretRow(strings.passwordLabel, creds.password)
         // Kia US has no service PIN; its commands are session-keyed.
         var pin by remember(creds.brand, creds.pin) { mutableStateOf(creds.pin) }
         if (creds.brand.requiresPin) {
-            PinField(pin, { pin = it }, label = "Service PIN", digitsOnly = false)
+            PinField(pin, { pin = it }, label = strings.servicePin, digitsOnly = false)
         }
         DsActionList(actions = buildList {
-            if (creds.brand.requiresPin && pin.isNotBlank() && pin != creds.pin) add(UiAction("Update PIN", emphasis = ButtonEmphasis.Confirm, onClick = { vm.updatePin(creds.brand, pin) }))
-            add(UiAction(if (signOut.armed) "Tap again to confirm" else "Sign out", emphasis = ButtonEmphasis.Deny, onClick = { if (signOut.armed) vm.logout(creds.brand) else signOut.arm() }))
-            if (addAnother) add(UiAction("Add another account", icon = Icons.Filled.PersonAdd, onClick = { vm.beginAddAccount() }))
+            if (creds.brand.requiresPin && pin.isNotBlank() && pin != creds.pin) add(UiAction(strings.updatePinAction, emphasis = ButtonEmphasis.Confirm, onClick = { vm.updatePin(creds.brand, pin) }))
+            add(UiAction(if (signOut.armed) strings.tapAgainConfirm else strings.signOutAction, emphasis = ButtonEmphasis.Deny, onClick = { if (signOut.armed) vm.logout(creds.brand) else signOut.arm() }))
+            if (addAnother) add(UiAction(strings.addAnotherAccount, icon = Icons.Filled.PersonAdd, onClick = { vm.beginAddAccount() }))
         })
     }
 }

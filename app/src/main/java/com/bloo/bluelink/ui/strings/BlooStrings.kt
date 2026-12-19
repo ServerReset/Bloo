@@ -236,7 +236,18 @@ data class SettingsStrings(
     val creditOkHttpDesc: String,
     val creditOsmDesc: String,
     val creditShizukuDesc: String,
-    val openLinkDesc: String
+    val openLinkDesc: String,
+    val accountsTitle: String,
+    val noAccountsStatus: String,
+    val oneAccountStatus: String,
+    val accountsCountTpl: String,
+    val notSignedIn: String,
+    val signInButton: String,
+    val wrongPinCaption: String,
+    val updatePinAction: String,
+    val tapAgainConfirm: String,
+    val signOutAction: String,
+    val addAnotherAccount: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1136,6 +1147,17 @@ data class BlooStrings(
     val creditOsmDesc: String get() = settings.creditOsmDesc
     val creditShizukuDesc: String get() = settings.creditShizukuDesc
     val openLinkDesc: String get() = settings.openLinkDesc
+    val accountsTitle: String get() = settings.accountsTitle
+    val noAccountsStatus: String get() = settings.noAccountsStatus
+    val oneAccountStatus: String get() = settings.oneAccountStatus
+    val accountsCountTpl: String get() = settings.accountsCountTpl
+    val notSignedIn: String get() = settings.notSignedIn
+    val signInButton: String get() = settings.signInButton
+    val wrongPinCaption: String get() = settings.wrongPinCaption
+    val updatePinAction: String get() = settings.updatePinAction
+    val tapAgainConfirm: String get() = settings.tapAgainConfirm
+    val signOutAction: String get() = settings.signOutAction
+    val addAnotherAccount: String get() = settings.addAnotherAccount
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2338,6 +2360,17 @@ val StringsEn = BlooStrings(
         creditOsmDesc = "Map tiles: © OpenStreetMap contributors.",
         creditShizukuDesc = "Optional silent-install path for updates, skipping the manual \"Install anyway\" prompt.",
         openLinkDesc = "Open link",
+        accountsTitle = "Accounts",
+        noAccountsStatus = "No accounts",
+        oneAccountStatus = "1 account",
+        accountsCountTpl = "%1\$s accounts",
+        notSignedIn = "Not signed in",
+        signInButton = "Sign in",
+        wrongPinCaption = "Wrong-PIN attempts lock it for a few minutes.",
+        updatePinAction = "Update PIN",
+        tapAgainConfirm = "Tap again to confirm",
+        signOutAction = "Sign out",
+        addAnotherAccount = "Add another account",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3215,6 +3248,17 @@ val StringsEs = BlooStrings(
         creditOsmDesc = "Mosaicos del mapa: © colaboradores de OpenStreetMap.",
         creditShizukuDesc = "Ruta opcional de instalación silenciosa para actualizaciones, sin el aviso manual de «Instalar de todos modos».",
         openLinkDesc = "Abrir enlace",
+        accountsTitle = "Cuentas",
+        noAccountsStatus = "Sin cuentas",
+        oneAccountStatus = "1 cuenta",
+        accountsCountTpl = "%1\$s cuentas",
+        notSignedIn = "Sin sesión iniciada",
+        signInButton = "Iniciar sesión",
+        wrongPinCaption = "Los intentos con PIN incorrecto lo bloquean por unos minutos.",
+        updatePinAction = "Actualizar PIN",
+        tapAgainConfirm = "Toca de nuevo para confirmar",
+        signOutAction = "Cerrar sesión",
+        addAnotherAccount = "Añadir otra cuenta",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
