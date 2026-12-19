@@ -65,14 +65,15 @@ internal fun OnboardingTipsPage() {
  */
 @Composable
 internal fun OnboardingFeaturesPage(state: UiState) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val tips = buildList<Triple<ImageVector, String, String>> {
-        add(Triple(AppIcons.Lock, "AutoLock", "Locks your car when you walk away. Per car in Settings."))
-        add(Triple(AppIcons.Bolt, "Live charging updates", "Follow an EV's charge from the notification shade."))
-        add(Triple(AppIcons.Search, "Just ask", "Search \"lock my car\" or \"start climate at 70\" and run it from the bar"))
-        add(Triple(Icons.Filled.CloudSync, "Sync through your Drive", "Settings follow you to your phones, via Google Drive."))
-        add(Triple(Icons.Filled.Security, "Your password stays on the phone", "Encrypted on this phone. Bloo has no server."))
+        add(Triple(AppIcons.Lock, strings.autolockTitle, strings.featureAutolockDesc))
+        add(Triple(AppIcons.Bolt, strings.alertsLiveTitle, strings.featureLiveDesc))
+        add(Triple(AppIcons.Search, strings.justAskTitle, strings.justAskDesc))
+        add(Triple(Icons.Filled.CloudSync, strings.syncDriveTitle, strings.syncDriveDesc))
+        add(Triple(Icons.Filled.Security, strings.passwordStaysTitle, strings.passwordStaysDesc))
         if (state.aiSupported) {
-            add(Triple(AppIcons.AutoAwesome, "On-device AI summaries", "Status summaries, made on your phone."))
+            add(Triple(AppIcons.AutoAwesome, strings.aiSummariesTitle, strings.aiSummariesDesc))
         }
     }
     OnboardingTipListPage(tips = tips)

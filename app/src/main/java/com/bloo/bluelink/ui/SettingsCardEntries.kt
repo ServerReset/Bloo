@@ -28,28 +28,29 @@ internal fun addCardEntries(
     vm: AppViewModel,
     canBio: Boolean,
     settingsMode: String,
+    strings: com.bloo.bluelink.ui.strings.BlooStrings,
 ) {
     val advanced = settingsMode == "advanced"
     val cards = buildList {
-        add(CardSpec("Accounts", "account accounts sign in sign out login log out password pin service pin hyundai kia genesis brand add another account email region") {
+        add(CardSpec(strings.accountsTitle, "account accounts sign in sign out login log out password pin service pin hyundai kia genesis brand add another account email region") {
             AccountsCardContent(state, vm)
         })
-        if (state.aiSupported) add(CardSpec("AI", "ai gemini nano assistant on-device summary smart answers") { AiCardContent(state, vm) })
-        add(CardSpec("App shortcuts", "launcher icon long press home screen shortcuts quick actions", advancedOnly = true) { AppShortcutsCardContent(state, vm) })
-        add(CardSpec("Backup & sync", "backup sync restore export import drive google drive devices wifi only transfer move phone new phone") {
+        if (state.aiSupported) add(CardSpec(strings.aiCardTitle, "ai gemini nano assistant on-device summary smart answers") { AiCardContent(state, vm) })
+        add(CardSpec(strings.appShortcutsTitle, "launcher icon long press home screen shortcuts quick actions", advancedOnly = true) { AppShortcutsCardContent(state, vm) })
+        add(CardSpec(strings.backupSyncTitle, "backup sync restore export import drive google drive devices wifi only transfer move phone new phone") {
             BackupSyncCardContent(state, vm, LocalContext.current, advanced)
         })
-        add(CardSpec("Visuals", "visuals look appearance theme dark light colour color palette font text size scale units metric imperial glass blur hand left handed right handed mirror layout flip welcome cards accessibility motion") {
+        add(CardSpec(strings.visualsTitle, "visuals look appearance theme dark light colour color palette font text size scale units metric imperial glass blur hand left handed right handed mirror layout flip welcome cards accessibility motion") {
             VisualsCardContent(appearance, advanced, vm)
         })
-        add(CardSpec("Location", "location weather place city gps my location device temperature forecast") { LocationCardContent(appearance, vm) })
-        add(CardSpec("Notifications", "notifications alerts push charge complete door unlocked running service reminders sounds quiet") {
+        add(CardSpec(strings.pebbleLocation, "location weather place city gps my location device temperature forecast") { LocationCardContent(appearance, vm) })
+        add(CardSpec(strings.setupNotifTitle, "notifications alerts push charge complete door unlocked running service reminders sounds quiet") {
             NotificationsCardContent(notif, state, advanced, vm)
         })
-        add(CardSpec("Security", "security privacy app lock biometric fingerprint face pin screen capture screenshots timing") {
+        add(CardSpec(strings.securityTitle, "security privacy app lock biometric fingerprint face pin screen capture screenshots timing") {
             SecurityCardContent(vm, canBio, LocalContext.current, appearance)
         })
-        add(CardSpec("Sounds & vibration", "sound sounds vibration vibrate haptics haptic feedback buzz tick") { SoundsVibrationCardContent(appearance, vm) })
+        add(CardSpec(strings.soundsVibrationTitle, "sound sounds vibration vibrate haptics haptic feedback buzz tick") { SoundsVibrationCardContent(appearance, vm) })
     }
     cards.forEach { c ->
         if (c.advancedOnly && !advanced) return@forEach

@@ -63,6 +63,7 @@ internal fun buildSettingsSearchEntries(
     service: ServiceInfo,
     /** Every stored preference, so settings with no control of their own can still be found and read. */
     prefs: Map<String, Any> = emptyMap(),
+    strings: com.bloo.bluelink.ui.strings.BlooStrings,
 ): List<SearchEntry> {
     val entries = ArrayList<SearchEntry>()
     fun add(title: String, keywords: String, content: @Composable () -> Unit) {
@@ -175,7 +176,7 @@ internal fun buildSettingsSearchEntries(
     // The rest of the store: every searchable setting the catalog knows that has no control above,
     // read straight from the same preferences Drive sync carries, so what syncs is what can be found.
     addStructuralEntries(entries, state, appearance, vm, settingsMode)
-    addCardEntries(entries, state, appearance, notif, vm, canBio, settingsMode)
+    addCardEntries(entries, state, appearance, notif, vm, canBio, settingsMode, strings)
     addCatalogReadOnlyEntries(entries, state, prefs, settingsMode)
     return entries
 }

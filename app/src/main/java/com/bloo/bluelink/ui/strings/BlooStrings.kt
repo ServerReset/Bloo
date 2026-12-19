@@ -282,7 +282,10 @@ data class SettingsStrings(
     val arriveWithTpl: String,
     val arriveSocTpl: String,
     val leaveSocTpl: String,
-    val aboutMinutesTpl: String
+    val aboutMinutesTpl: String,
+    val aiCardTitle: String,
+    val appShortcutsTitle: String,
+    val securityTitle: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -671,7 +674,17 @@ data class OnboardingSetupStrings(
     val watchNoWatch: String,
     val chipOn: String,
     val chipRequired: String,
-    val demoChargeTitle: String
+    val demoChargeTitle: String,
+    val featureAutolockDesc: String,
+    val featureLiveDesc: String,
+    val justAskTitle: String,
+    val justAskDesc: String,
+    val syncDriveTitle: String,
+    val syncDriveDesc: String,
+    val passwordStaysTitle: String,
+    val passwordStaysDesc: String,
+    val aiSummariesTitle: String,
+    val aiSummariesDesc: String
 )
 
 // Onboarding deck card headers (car pages interpolate the car name before the suffix).
@@ -1228,6 +1241,9 @@ data class BlooStrings(
     val arriveSocTpl: String get() = settings.arriveSocTpl
     val leaveSocTpl: String get() = settings.leaveSocTpl
     val aboutMinutesTpl: String get() = settings.aboutMinutesTpl
+    val aiCardTitle: String get() = settings.aiCardTitle
+    val appShortcutsTitle: String get() = settings.appShortcutsTitle
+    val securityTitle: String get() = settings.securityTitle
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -1605,6 +1621,16 @@ data class BlooStrings(
     val chipOn: String get() = onboardingSetup.chipOn
     val chipRequired: String get() = onboardingSetup.chipRequired
     val demoChargeTitle: String get() = onboardingSetup.demoChargeTitle
+    val featureAutolockDesc: String get() = onboardingSetup.featureAutolockDesc
+    val featureLiveDesc: String get() = onboardingSetup.featureLiveDesc
+    val justAskTitle: String get() = onboardingSetup.justAskTitle
+    val justAskDesc: String get() = onboardingSetup.justAskDesc
+    val syncDriveTitle: String get() = onboardingSetup.syncDriveTitle
+    val syncDriveDesc: String get() = onboardingSetup.syncDriveDesc
+    val passwordStaysTitle: String get() = onboardingSetup.passwordStaysTitle
+    val passwordStaysDesc: String get() = onboardingSetup.passwordStaysDesc
+    val aiSummariesTitle: String get() = onboardingSetup.aiSummariesTitle
+    val aiSummariesDesc: String get() = onboardingSetup.aiSummariesDesc
     val restoreCardTitle: String get() = onboardingDeck.restoreCardTitle
     val restoreCardSummary: String get() = onboardingDeck.restoreCardSummary
     val setupCardTitle: String get() = onboardingDeck.setupCardTitle
@@ -1990,6 +2016,16 @@ val StringsEn = BlooStrings(
         chipOn = "On",
         chipRequired = "Required",
         demoChargeTitle = "Charge",
+        featureAutolockDesc = "Locks your car when you walk away. Per car in Settings.",
+        featureLiveDesc = "Follow an EV's charge from the notification shade.",
+        justAskTitle = "Just ask",
+        justAskDesc = "Search \"lock my car\" or \"start climate at 70\" and run it from the bar",
+        syncDriveTitle = "Sync through your Drive",
+        syncDriveDesc = "Settings follow you to your phones, via Google Drive.",
+        passwordStaysTitle = "Your password stays on the phone",
+        passwordStaysDesc = "Encrypted on this phone. Bloo has no server.",
+        aiSummariesTitle = "On-device AI summaries",
+        aiSummariesDesc = "Status summaries, made on your phone.",
     ),
     onboardingDeck = OnboardingDeckStrings(
         restoreCardTitle = "Restore a setup",
@@ -2476,6 +2512,9 @@ val StringsEn = BlooStrings(
         arriveSocTpl = "arrive %1\$s%",
         leaveSocTpl = "leave %1\$s%",
         aboutMinutesTpl = "about %1\$s",
+        aiCardTitle = "AI",
+        appShortcutsTitle = "App shortcuts",
+        securityTitle = "Security",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -2913,6 +2952,16 @@ val StringsEs = BlooStrings(
         chipOn = "Activado",
         chipRequired = "Obligatorio",
         demoChargeTitle = "Carga",
+        featureAutolockDesc = "Bloquea tu vehículo cuando te alejas. Por vehículo en Ajustes.",
+        featureLiveDesc = "Sigue la carga de un eléctrico desde la bandeja de notificaciones.",
+        justAskTitle = "Solo pregunta",
+        justAskDesc = "Busca «lock my car» o «start climate at 70» y ejecútalo desde la barra",
+        syncDriveTitle = "Sincronízate con tu Drive",
+        syncDriveDesc = "Los ajustes te siguen a tus teléfonos, vía Google Drive.",
+        passwordStaysTitle = "Tu contraseña se queda en el teléfono",
+        passwordStaysDesc = "Cifrada en este teléfono. Bloo no tiene servidor.",
+        aiSummariesTitle = "Resúmenes de IA en el dispositivo",
+        aiSummariesDesc = "Resúmenes de estado, hechos en tu teléfono.",
     ),
     onboardingDeck = OnboardingDeckStrings(
         restoreCardTitle = "Restaurar una configuración",
@@ -3399,6 +3448,9 @@ val StringsEs = BlooStrings(
         arriveSocTpl = "llegada %1\$s%",
         leaveSocTpl = "salida %1\$s%",
         aboutMinutesTpl = "unos %1\$s",
+        aiCardTitle = "IA",
+        appShortcutsTitle = "Accesos directos",
+        securityTitle = "Seguridad",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
