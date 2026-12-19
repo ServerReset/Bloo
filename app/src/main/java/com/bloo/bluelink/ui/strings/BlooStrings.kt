@@ -352,7 +352,10 @@ data class PanelsStrings(
     val seatCoolLabelTpl: String,
     val seatHeatForTpl: String,
     val seatCoolForTpl: String,
-    val heatedWheelForTpl: String
+    val heatedWheelForTpl: String,
+    val minutesUnlockedLabel: String,
+    val minutesDoorLabel: String,
+    val minutesRunningLabel: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1375,6 +1378,9 @@ data class BlooStrings(
     val seatHeatForTpl: String get() = panels.seatHeatForTpl
     val seatCoolForTpl: String get() = panels.seatCoolForTpl
     val heatedWheelForTpl: String get() = panels.heatedWheelForTpl
+    val minutesUnlockedLabel: String get() = panels.minutesUnlockedLabel
+    val minutesDoorLabel: String get() = panels.minutesDoorLabel
+    val minutesRunningLabel: String get() = panels.minutesRunningLabel
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3046,6 +3052,9 @@ val StringsEn = BlooStrings(
         seatHeatForTpl = "%1\$s seat heat · %2\$s",
         seatCoolForTpl = "%1\$s seat cool · %2\$s",
         heatedWheelForTpl = "Heated steering wheel · %1\$s",
+        minutesUnlockedLabel = "Left unlocked: minutes before alerting",
+        minutesDoorLabel = "Door left open: minutes before alerting",
+        minutesRunningLabel = "Car left running: minutes before alerting",
     )
 )
 
@@ -4047,6 +4056,9 @@ val StringsEs = BlooStrings(
         seatHeatForTpl = "Calefacción (%1\$s) · %2\$s",
         seatCoolForTpl = "Refrigeración (%1\$s) · %2\$s",
         heatedWheelForTpl = "Volante calefactado · %1\$s",
+        minutesUnlockedLabel = "Sin bloquear: minutos antes de alertar",
+        minutesDoorLabel = "Puerta abierta: minutos antes de alertar",
+        minutesRunningLabel = "Vehículo en marcha: minutos antes de alertar",
     )
 )
 

@@ -60,15 +60,15 @@ internal val RangeSettings: List<SettingSpec> = listOf(
     SettingSpec(
         key = AlertKeys.UNLOCKED_MINUTES, kind = SettingKind.Range,
         phrases = "how long before it warns me the car is unlocked",
-    ) { _, n, _, vm -> MinutesField(n.unlockedMinutes, "Left unlocked: minutes before alerting", { vm.persist { setUnlockedMinutes(it) } }) },
+    ) { _, n, _, vm -> MinutesField(n.unlockedMinutes, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.minutesUnlockedLabel, { vm.persist { setUnlockedMinutes(it) } }) },
     SettingSpec(
         key = AlertKeys.DOOR_MINUTES, kind = SettingKind.Range,
         phrases = "how long before it warns me a door is open",
-    ) { _, n, _, vm -> MinutesField(n.doorOpenMinutes, "Door left open: minutes before alerting", { vm.persist { setDoorOpenMinutes(it) } }) },
+    ) { _, n, _, vm -> MinutesField(n.doorOpenMinutes, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.minutesDoorLabel, { vm.persist { setDoorOpenMinutes(it) } }) },
     SettingSpec(
         key = AlertKeys.RUNNING_MINUTES, kind = SettingKind.Range,
         phrases = "how long before it warns me the car is still running",
-    ) { _, n, _, vm -> MinutesField(n.runningMinutes, "Car left running: minutes before alerting", { vm.persist { setRunningMinutes(it) } }) },
+    ) { _, n, _, vm -> MinutesField(n.runningMinutes, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.minutesRunningLabel, { vm.persist { setRunningMinutes(it) } }) },
 )
 
 /** Every app-wide picker: one choice out of a few. */
@@ -99,8 +99,8 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
     ) { _, _, s, vm ->
         val mode by vm.settingsMode.collectAsStateWithLifecycle()
         SettingsSegmentedRow(
-            label = "Settings",
-            options = segmentsOf("simple" to "Simple", "advanced" to "Advanced"),
+            label = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.suggestionsSettingsHeading,
+            options = segmentsOf("simple" to com.bloo.bluelink.ui.strings.LocalBlooStrings.current.logLevelSimple, "advanced" to com.bloo.bluelink.ui.strings.LocalBlooStrings.current.logLevelAdvanced),
             selectedKey = mode,
             onSelect = { vm.setSettingsMode(it) },
         )
