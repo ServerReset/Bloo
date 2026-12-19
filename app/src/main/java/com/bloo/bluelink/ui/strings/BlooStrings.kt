@@ -141,7 +141,14 @@ data class CoreStrings(
     val vibrancyNormal: String,
     val vibrancyVivid: String,
     val scaleLabel: String,
-    val textLayoutScale: String
+    val textLayoutScale: String,
+    val appearanceLabel: String,
+    val powertrainGas: String,
+    val powertrainHybrid: String,
+    val powertrainPhev: String,
+    val powertrainEv: String,
+    val surroundLimitedTrims: String,
+    val surroundAlways: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -595,6 +602,13 @@ data class BlooStrings(
     val vibrancyVivid: String get() = core.vibrancyVivid
     val scaleLabel: String get() = core.scaleLabel
     val textLayoutScale: String get() = core.textLayoutScale
+    val appearanceLabel: String get() = core.appearanceLabel
+    val powertrainGas: String get() = core.powertrainGas
+    val powertrainHybrid: String get() = core.powertrainHybrid
+    val powertrainPhev: String get() = core.powertrainPhev
+    val powertrainEv: String get() = core.powertrainEv
+    val surroundLimitedTrims: String get() = core.surroundLimitedTrims
+    val surroundAlways: String get() = core.surroundAlways
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1022,6 +1036,13 @@ val StringsEn = BlooStrings(
         vibrancyVivid = "Vivid",
         scaleLabel = "Scale",
         textLayoutScale = "Text & layout scale",
+        appearanceLabel = "Appearance",
+        powertrainGas = "Gas",
+        powertrainHybrid = "Hybrid",
+        powertrainPhev = "PHEV",
+        powertrainEv = "EV",
+        surroundLimitedTrims = "Limited trims",
+        surroundAlways = "Always",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1458,6 +1479,13 @@ val StringsEs = BlooStrings(
         vibrancyVivid = "Vívido",
         scaleLabel = "Escala",
         textLayoutScale = "Escala de texto y diseño",
+        appearanceLabel = "Apariencia",
+        powertrainGas = "Gasolina",
+        powertrainHybrid = "Híbrido",
+        powertrainPhev = "PHEV",
+        powertrainEv = "EV",
+        surroundLimitedTrims = "Modelos limitados",
+        surroundAlways = "Siempre",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",
