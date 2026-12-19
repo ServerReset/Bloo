@@ -248,7 +248,50 @@ data class PebbleCoreStrings(
     val openTpl: String,
     val windowsOpenTpl: String,
     val trunkOpen: String,
-    val hoodOpen: String
+    val hoodOpen: String,
+    val tirePressure: String,
+    val warning: String,
+    val ok: String,
+    val tireFrontLeft: String,
+    val tireFrontRight: String,
+    val tireRearLeft: String,
+    val tireRearRight: String,
+    val driveBattery: String,
+    val climateSetpoint: String,
+    val lowFuel: String,
+    val washerFluid: String,
+    val low: String,
+    val brakeFluid: String,
+    val check: String,
+    val keyFobBattery: String,
+    val keyFob: String,
+    val seatHeatVentActive: String,
+    val plug: String,
+    val lockRow: String,
+    val carUnlockedParked: String,
+    val noData: String,
+    val allSystemsOk: String,
+    val oneIssue: String,
+    val issuesTpl: String,
+    val diagWarningTitle: String,
+    val noDiagnosticsYet: String,
+    val issueTirePressure: String,
+    val issueLowFuel: String,
+    val issueWasherLow: String,
+    val issueBrakeFluid: String,
+    val issueKeyFobLow: String,
+    val diagSectionTires: String,
+    val diagSectionDoorsAlerts: String,
+    val diagSectionFluidsKey: String,
+    val diagSectionBatteryRange: String,
+    val diagSectionClimateComfort: String,
+    val fromTheCar: String,
+    val yes: String,
+    val no: String,
+    val seatDriver: String,
+    val seatPassenger: String,
+    val seatRearLeft: String,
+    val seatRearRight: String
 )
 
 // Pebble actions and remaining bodies: owner links, climate header, AI summary, energy, location.
@@ -513,6 +556,49 @@ data class BlooStrings(
     val windowsOpenTpl: String get() = pebbleCore.windowsOpenTpl
     val trunkOpen: String get() = pebbleCore.trunkOpen
     val hoodOpen: String get() = pebbleCore.hoodOpen
+    val tirePressure: String get() = pebbleCore.tirePressure
+    val warning: String get() = pebbleCore.warning
+    val ok: String get() = pebbleCore.ok
+    val tireFrontLeft: String get() = pebbleCore.tireFrontLeft
+    val tireFrontRight: String get() = pebbleCore.tireFrontRight
+    val tireRearLeft: String get() = pebbleCore.tireRearLeft
+    val tireRearRight: String get() = pebbleCore.tireRearRight
+    val driveBattery: String get() = pebbleCore.driveBattery
+    val climateSetpoint: String get() = pebbleCore.climateSetpoint
+    val lowFuel: String get() = pebbleCore.lowFuel
+    val washerFluid: String get() = pebbleCore.washerFluid
+    val low: String get() = pebbleCore.low
+    val brakeFluid: String get() = pebbleCore.brakeFluid
+    val check: String get() = pebbleCore.check
+    val keyFobBattery: String get() = pebbleCore.keyFobBattery
+    val keyFob: String get() = pebbleCore.keyFob
+    val seatHeatVentActive: String get() = pebbleCore.seatHeatVentActive
+    val plug: String get() = pebbleCore.plug
+    val lockRow: String get() = pebbleCore.lockRow
+    val carUnlockedParked: String get() = pebbleCore.carUnlockedParked
+    val noData: String get() = pebbleCore.noData
+    val allSystemsOk: String get() = pebbleCore.allSystemsOk
+    val oneIssue: String get() = pebbleCore.oneIssue
+    val issuesTpl: String get() = pebbleCore.issuesTpl
+    val diagWarningTitle: String get() = pebbleCore.diagWarningTitle
+    val noDiagnosticsYet: String get() = pebbleCore.noDiagnosticsYet
+    val issueTirePressure: String get() = pebbleCore.issueTirePressure
+    val issueLowFuel: String get() = pebbleCore.issueLowFuel
+    val issueWasherLow: String get() = pebbleCore.issueWasherLow
+    val issueBrakeFluid: String get() = pebbleCore.issueBrakeFluid
+    val issueKeyFobLow: String get() = pebbleCore.issueKeyFobLow
+    val diagSectionTires: String get() = pebbleCore.diagSectionTires
+    val diagSectionDoorsAlerts: String get() = pebbleCore.diagSectionDoorsAlerts
+    val diagSectionFluidsKey: String get() = pebbleCore.diagSectionFluidsKey
+    val diagSectionBatteryRange: String get() = pebbleCore.diagSectionBatteryRange
+    val diagSectionClimateComfort: String get() = pebbleCore.diagSectionClimateComfort
+    val fromTheCar: String get() = pebbleCore.fromTheCar
+    val yes: String get() = pebbleCore.yes
+    val no: String get() = pebbleCore.no
+    val seatDriver: String get() = pebbleCore.seatDriver
+    val seatPassenger: String get() = pebbleCore.seatPassenger
+    val seatRearLeft: String get() = pebbleCore.seatRearLeft
+    val seatRearRight: String get() = pebbleCore.seatRearRight
     val ownersAppTpl: String get() = pebbleActions.ownersAppTpl
     val ownersSite: String get() = pebbleActions.ownersSite
     val carStore: String get() = pebbleActions.carStore
@@ -776,6 +862,49 @@ val StringsEn = BlooStrings(
         windowsOpenTpl = "windows open: %1\$s",
         trunkOpen = "trunk open",
         hoodOpen = "hood open",
+        tirePressure = "Tire pressure",
+        warning = "Warning",
+        ok = "OK",
+        tireFrontLeft = "Front left",
+        tireFrontRight = "Front right",
+        tireRearLeft = "Rear left",
+        tireRearRight = "Rear right",
+        driveBattery = "Drive battery",
+        climateSetpoint = "Climate setpoint",
+        lowFuel = "Low fuel",
+        washerFluid = "Washer fluid",
+        low = "Low",
+        brakeFluid = "Brake fluid",
+        check = "Check",
+        keyFobBattery = "Key fob battery",
+        keyFob = "Key fob",
+        seatHeatVentActive = "Seat heat/vent active",
+        plug = "Plug",
+        lockRow = "Lock",
+        carUnlockedParked = "Car is unlocked while parked",
+        noData = "No data",
+        allSystemsOk = "All systems OK",
+        oneIssue = "1 issue",
+        issuesTpl = "%1\$s issues",
+        diagWarningTitle = "Diagnostics warning",
+        noDiagnosticsYet = "No diagnostics yet.",
+        issueTirePressure = "tire pressure warning",
+        issueLowFuel = "low fuel",
+        issueWasherLow = "washer fluid low",
+        issueBrakeFluid = "check brake fluid",
+        issueKeyFobLow = "key fob battery low",
+        diagSectionTires = "Tires",
+        diagSectionDoorsAlerts = "Doors & alerts",
+        diagSectionFluidsKey = "Fluids & key",
+        diagSectionBatteryRange = "Battery & range",
+        diagSectionClimateComfort = "Climate & comfort",
+        fromTheCar = "From the car",
+        yes = "Yes",
+        no = "No",
+        seatDriver = "Driver",
+        seatPassenger = "Passenger",
+        seatRearLeft = "Rear-left",
+        seatRearRight = "Rear-right",
     ),
     pebbleActions = PebbleActionsStrings(
         ownersAppTpl = "%1\$s app",
@@ -1040,6 +1169,49 @@ val StringsEs = BlooStrings(
         windowsOpenTpl = "ventanas abiertas: %1\$s",
         trunkOpen = "maletero abierto",
         hoodOpen = "capó abierto",
+        tirePressure = "Presión de neumáticos",
+        warning = "Advertencia",
+        ok = "OK",
+        tireFrontLeft = "Delantero izquierdo",
+        tireFrontRight = "Delantero derecho",
+        tireRearLeft = "Trasero izquierdo",
+        tireRearRight = "Trasero derecho",
+        driveBattery = "Batería de tracción",
+        climateSetpoint = "Temperatura de climatización",
+        lowFuel = "Combustible bajo",
+        washerFluid = "Líquido limpiaparabrisas",
+        low = "Bajo",
+        brakeFluid = "Líquido de frenos",
+        check = "Revisar",
+        keyFobBattery = "Batería del mando",
+        keyFob = "Mando",
+        seatHeatVentActive = "Asiento con calor/ventilación activo",
+        plug = "Conector",
+        lockRow = "Bloqueo",
+        carUnlockedParked = "El vehículo está desbloqueado y estacionado",
+        noData = "Sin datos",
+        allSystemsOk = "Todo correcto",
+        oneIssue = "1 problema",
+        issuesTpl = "%1\$s problemas",
+        diagWarningTitle = "Advertencia de diagnósticos",
+        noDiagnosticsYet = "Aún no hay diagnósticos.",
+        issueTirePressure = "advertencia de presión de neumáticos",
+        issueLowFuel = "combustible bajo",
+        issueWasherLow = "líquido limpiaparabrisas bajo",
+        issueBrakeFluid = "revisar líquido de frenos",
+        issueKeyFobLow = "batería del mando baja",
+        diagSectionTires = "Neumáticos",
+        diagSectionDoorsAlerts = "Puertas y alertas",
+        diagSectionFluidsKey = "Fluidos y mando",
+        diagSectionBatteryRange = "Batería y autonomía",
+        diagSectionClimateComfort = "Clima y confort",
+        fromTheCar = "Del vehículo",
+        yes = "Sí",
+        no = "No",
+        seatDriver = "Conductor",
+        seatPassenger = "Pasajero",
+        seatRearLeft = "Trasero izquierdo",
+        seatRearRight = "Trasero derecho",
     ),
     pebbleActions = PebbleActionsStrings(
         ownersAppTpl = "App de %1\$s",

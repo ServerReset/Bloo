@@ -52,7 +52,7 @@ internal fun WheelGrid(wheels: List<DiagRow>, modifier: Modifier = Modifier) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         com.bloo.uicommon.DsLabel(wheel.value,
-                            color = if (wheel.value == "OK") MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                            color = if (wheel.value == com.bloo.bluelink.ui.strings.LocalBlooStrings.current.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                             maxLines = 1,
                         )
                     }
