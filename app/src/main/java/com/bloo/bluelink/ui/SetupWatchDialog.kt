@@ -73,6 +73,7 @@ private enum class WatchSetupStep { Prepare, Pair, Install, Done }
  */
 @Composable
 internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     // The Play build ships no phone-side installer (no ADB library or permissions): on Play the watch gets Bloo from
     // the Play Store itself, and the sideload-signed APK could not replace a Play-signed watch app.
@@ -80,13 +81,12 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
         GlassAlertDialog(
             onDismissRequest = onDismiss,
             icon = Icons.Filled.Watch,
-            title = "Set up watch",
+            title = strings.setupWatchTitle,
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                    BodyMediumText("Google Play installs Bloo on your watch.")
+                    BodyMediumText(strings.watchPlayBody)
                     DsCaption(
-                        "Pair the watch in the Wear OS app first, then install Bloo on it from the Play " +
-                            "Store. On this phone it will appear under \"Apps on your devices\".",
+                        strings.watchPlayHowTo,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -94,7 +94,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
             buttons = {
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                     PlayStoreLinks()
-                    ActionRow(spacing = GapGroup) { DsButton("Close", onClick = onDismiss) }
+                    ActionRow(spacing = GapGroup) { DsButton(strings.close, onClick = onDismiss) }
                 }
             },
         )
@@ -162,71 +162,68 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
     fun report(result: Result<Unit>, ok: () -> Unit) {
         busy = false
         failed = result.isFailure
-        status = result.exceptionOrNull()?.let { it.message ?: "Something went wrong" }
+        status = result.exceptionOrNull()?.let { it.message ?: strings.somethingWrong }
         if (result.isSuccess) ok()
     }
 
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = Icons.Filled.Watch,
-        title = "Set up watch",
+        title = strings.setupWatchTitle,
         text = {
             when (step) {
                 WatchSetupStep.Prepare -> {
                     if (watch != null) {
-                        BodyMediumText("${watch?.name?.ifBlank { "Your watch" }} is already connected to $phoneName. Bloo can send the latest watch app straight to it.")
+                        BodyMediumText(strings.watchConnectedTpl.replace("%1\$s", watch?.name?.ifBlank { strings.yourWatch } ?: strings.yourWatch).replace("%2\$s", phoneName))
                     } else {
-                        BodyMediumText("On this copy, installed from a file, the watch app doesn't come from Google Play, so $phoneName installs it over the watch's own Wireless debugging. Do this on the watch:")
-                        BodyMediumText("1. Swipe down from the watch face → tap the gear (Settings).")
-                        BodyMediumText("2. Settings → System → About → tap \"Build number\" 7 times, until it says you're a developer.")
-                        BodyMediumText("3. Go back → Developer options → turn on \"Wireless debugging\".")
-                        BodyMediumText("4. Check the watch is on the same Wi-Fi as this phone (Settings → Connectivity → Wi-Fi).")
-                        BodyMediumText("Tick all three below when they're done:")
+                        BodyMediumText(strings.watchSideloadIntroTpl.replace("%1\$s", phoneName))
+                        BodyMediumText(strings.watchStep1)
+                        BodyMediumText(strings.watchStep2)
+                        BodyMediumText(strings.watchStep3)
+                        BodyMediumText(strings.watchStep4)
+                        BodyMediumText(strings.watchTickAllThree)
                         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-                            DsToggle("Same Wi-Fi as the phone", checkedWifi) { checkedWifi = it }
-                            DsToggle("Developer options are on", checkedDebug) { checkedDebug = it }
-                            DsToggle("Wireless debugging is on", checkedPair) { checkedPair = it }
+                            DsToggle(strings.watchCheckWifi, checkedWifi) { checkedWifi = it }
+                            DsToggle(strings.watchCheckDebug, checkedDebug) { checkedDebug = it }
+                            DsToggle(strings.watchCheckPair, checkedPair) { checkedPair = it }
                         }
                     }
                 }
                 WatchSetupStep.Pair -> {
-                    BodyMediumText("Open \"Pair new device\" on the watch and type in what it shows.")
-                    SetupField(host, { host = it }, "Watch IP address", KeyboardType.Uri)
+                    BodyMediumText(strings.watchPairOpen)
+                    SetupField(host, { host = it }, strings.watchFieldIp, KeyboardType.Uri)
                     Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                        SetupField(pairPort, { pairPort = it.filter(Char::isDigit) }, "Pairing port", KeyboardType.Number, Modifier.weight(1f))
-                        SetupField(code, { code = it.filter(Char::isDigit).take(6) }, "Wi-Fi pairing code", KeyboardType.Number, Modifier.weight(1f))
+                        SetupField(pairPort, { pairPort = it.filter(Char::isDigit) }, strings.watchFieldPairingPort, KeyboardType.Number, Modifier.weight(1f))
+                        SetupField(code, { code = it.filter(Char::isDigit).take(6) }, strings.watchFieldPairingCode, KeyboardType.Number, Modifier.weight(1f))
                     }
                     DsCaption(
-                        "That code is six digits. The pairing port is the one next to it, not the port on " +
-                            "the Wireless debugging screen behind it.",
+                        strings.watchPairCodeHint,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 WatchSetupStep.Install -> {
-                    BodyMediumText("Back on the watch's main Wireless debugging screen, type the port shown under the IP address (not the pairing port).")
-                    SetupField(connectPort, { connectPort = it.filter(Char::isDigit) }, "Connection port", KeyboardType.Number)
+                    BodyMediumText(strings.watchInstallBackBody)
+                    SetupField(connectPort, { connectPort = it.filter(Char::isDigit) }, strings.watchFieldConnectionPort, KeyboardType.Number)
                     if (downloadError != null) {
-                        DsCaption("Couldn't fetch the watch app: $downloadError", color = MaterialTheme.colorScheme.error)
+                        DsCaption(strings.watchDownloadFailedTpl.replace("%1\$s", downloadError ?: ""), color = MaterialTheme.colorScheme.error)
                     } else if (busy) {
                         // The install itself streams several MB over ADB, which is the slow part; show
                         // a bar so it does not look hung.
                         ProgressBar(if (installProgress in 0.01f..0.99f) installProgress else 1f)
                     } else if (apk == null) {
-                        DsCaption(downloadLabel(downloadProgress, "Fetching the watch app…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        DsCaption(downloadLabel(downloadProgress, strings.watchFetching), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         ProgressBar(downloadProgress)
                     }
                     DsCaption(
-                        "Keep the watch's Wireless debugging screen open the whole time (the port changes " +
-                            "when you leave it), and stay on the same Wi-Fi.",
+                        strings.watchInstallKeepOpen,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 WatchSetupStep.Done -> {
-                    BodyMediumText("Bloo is installed on the watch. Open it there and it will connect to $phoneName.")
+                    BodyMediumText(strings.watchDoneInstalledTpl.replace("%1\$s", phoneName))
                     // The security nudge, now that the flow switches it off for the user where it can.
                     DsCaption(
-                        "Wireless debugging was turned off on the watch. If it still shows as on, turn it " +
-                            "off yourself (Developer options) so its debug port is not left open.",
+                        strings.watchDoneSecurityNote,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -244,7 +241,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
             when (step) {
                 WatchSetupStep.Prepare -> if (watch != null && apkUrl != null) {
                     MorphActionButton(
-                        label = "Send to watch",
+                        label = strings.watchSendToWatch,
                         icon = Icons.Filled.Watch,
                         onClick = {
                             PhoneWatchSyncService.pushWatchApk(context, apkUrl)
@@ -255,7 +252,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                     )
                 } else if (watch == null) {
                     MorphActionButton(
-                        label = "Wireless debugging is on",
+                        label = strings.watchCheckPair,
                         icon = Icons.Filled.Watch,
                         onClick = { step = WatchSetupStep.Pair },
                         modifier = Modifier.fillMaxWidth(),
@@ -263,14 +260,14 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                     )
                 }
                 WatchSetupStep.Pair -> MorphActionButton(
-                    label = "Pair",
+                    label = strings.watchPairButton,
                     icon = Icons.Filled.Watch,
                     enabled = ready && host.isNotBlank() && pairPort.isNotBlank() && code.length == 6,
                     pending = busy,
                     onClick = {
                         val held = installer ?: return@MorphActionButton
                         busy = true
-                        status = "Pairing…"
+                        status = strings.watchStatusPairing
                         failed = false
                         scope.launch {
                             report(held.pairWith(host, pairPort.toInt(), code)) { step = WatchSetupStep.Install; status = null }
@@ -280,7 +277,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                     emphasis = ButtonEmphasis.Confirm,
                 )
                 WatchSetupStep.Install -> MorphActionButton(
-                    label = "Install Bloo",
+                    label = strings.watchInstallButton,
                     icon = Icons.Filled.Watch,
                     enabled = ready && connectPort.isNotBlank() && apk != null,
                     pending = busy,
@@ -291,19 +288,19 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                         failed = false
                         installProgress = 0.15f
                         scope.launch {
-                            status = "Connecting…"
+                            status = strings.watchStatusConnecting
                             val connected = held.connectTo(host, connectPort.toInt()).let { primary ->
                                 if (primary.isSuccess || pairPort.isBlank() || pairPort == connectPort) primary
                                 else held.connectTo(host, pairPort.toInt())
                             }
                             if (connected.isFailure) return@launch report(connected) {}
-                            status = "Installing on the watch…"
+                            status = strings.watchStatusInstalling
                             installProgress = 0.55f
                             val installed = held.install(bytes)
                             if (installed.isSuccess) {
                                 // Best effort: switch the watch's Wireless debugging back off for the
                                 // user; the Done step still reminds them in case it no-op'd.
-                                status = "Turning Wireless debugging off…"
+                                status = strings.watchStatusTurningOff
                                 held.disableWirelessDebugging()
                             }
                             report(installed) { step = WatchSetupStep.Done; status = null; apk = null }
@@ -315,7 +312,7 @@ internal fun SetupWatchDialog(phoneName: String, onDismiss: () -> Unit) {
                 WatchSetupStep.Done -> Unit
             }
             DsButton(
-                label = if (step == WatchSetupStep.Done) "Done" else "Close",
+                label = if (step == WatchSetupStep.Done) strings.nextDone else strings.close,
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
             )

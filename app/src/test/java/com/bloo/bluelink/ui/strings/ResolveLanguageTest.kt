@@ -57,6 +57,17 @@ class ResolveLanguageTest {
             s.tipsCardTitle, s.tipsCardSummary, s.featuresCardTitle, s.featuresCardSummary,
             s.driveTitle, s.driveBody, s.driveOpenTitle, s.driveOpenSubtitle, s.driveWarnText,
             s.driveStartNew, s.driveReplaces, s.driveSaveToDrive, s.driveStartFresh, s.cancel,
+            s.setupWatchTitle, s.watchPlayBody, s.watchPlayHowTo, s.close, s.yourWatch,
+            s.watchConnectedTpl, s.watchSideloadIntroTpl,
+            s.watchStep1, s.watchStep2, s.watchStep3, s.watchStep4, s.watchTickAllThree,
+            s.watchCheckWifi, s.watchCheckDebug, s.watchCheckPair,
+            s.watchPairOpen, s.watchFieldIp, s.watchFieldPairingPort, s.watchFieldPairingCode,
+            s.watchPairCodeHint, s.watchInstallBackBody, s.watchFieldConnectionPort,
+            s.watchDownloadFailedTpl, s.watchFetching, s.watchInstallKeepOpen,
+            s.watchDoneInstalledTpl, s.watchDoneSecurityNote,
+            s.watchSendToWatch, s.watchPairButton, s.watchInstallButton,
+            s.watchStatusPairing, s.watchStatusConnecting, s.watchStatusInstalling, s.watchStatusTurningOff,
+            s.somethingWrong,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
