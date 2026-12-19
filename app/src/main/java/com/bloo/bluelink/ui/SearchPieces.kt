@@ -57,15 +57,15 @@ import androidx.compose.material.icons.filled.Map
  */
 
 /** The tag and glyph a topic's piece carries: where in the app it was lifted from. */
-private fun FactTopic.origin(): Pair<String, ImageVector> = when (this) {
-    FactTopic.CHARGE -> "Battery & range" to AppIcons.BatteryFull
-    FactTopic.TWELVE_VOLT -> "12V battery" to AppIcons.BatteryAlert
-    FactTopic.DOORS -> "Doors & lock" to AppIcons.Lock
-    FactTopic.CLIMATE -> "Climate" to AppIcons.Climate
-    FactTopic.ENGINE -> "Engine" to AppIcons.DirectionsCar
-    FactTopic.ODOMETER -> "Odometer" to Icons.Filled.Speed
-    FactTopic.LOCATION -> "Location" to Icons.Filled.Place
-    FactTopic.PEBBLE -> "Pebble" to AppIcons.DirectionsCar
+private fun FactTopic.origin(strings: com.bloo.bluelink.ui.strings.BlooStrings): Pair<String, ImageVector> = when (this) {
+    FactTopic.CHARGE -> strings.diagSectionBatteryRange to AppIcons.BatteryFull
+    FactTopic.TWELVE_VOLT -> strings.section12v to AppIcons.BatteryAlert
+    FactTopic.DOORS -> strings.doorsAndLock to AppIcons.Lock
+    FactTopic.CLIMATE -> strings.pebbleClimate to AppIcons.Climate
+    FactTopic.ENGINE -> strings.rowEngine to AppIcons.DirectionsCar
+    FactTopic.ODOMETER -> strings.statOdometer to Icons.Filled.Speed
+    FactTopic.LOCATION -> strings.pebbleLocation to Icons.Filled.Place
+    FactTopic.PEBBLE -> strings.pebbleWord to AppIcons.DirectionsCar
 }
 
 /** One lifted piece for [piece], or nothing when the car or its reading has gone. */
@@ -80,20 +80,21 @@ internal fun SearchPieceView(
     val v = state.vehicles.firstOrNull { it.vin == piece.vin } ?: return
     val statusesNow by vm.statuses.collectAsStateWithLifecycle()
     val status = statusesNow[v.vin] ?: return
-    val (origin, icon) = piece.topic.origin()
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val (origin, icon) = piece.topic.origin(strings)
     LiftedPiece("$origin · ${v.name}", icon, "${piece.vin}:${piece.topic}:${piece.label}", hazeState) {
         when (piece.topic) {
             FactTopic.CHARGE -> ChargePiece(v, status, state, appearance)
             FactTopic.TWELVE_VOLT -> status.battery?.let { b ->
-                b.level?.let { StatusRow("12V battery", "$it%") }
-                b.health?.let { StatusRow("Health", it) }
+                b.level?.let { StatusRow(strings.section12v, "$it%") }
+                b.health?.let { StatusRow(strings.healthRow, it) }
             }
             FactTopic.DOORS -> DoorsPiece(v, status, state, vm)
             FactTopic.CLIMATE -> ClimatePiece(v, status, state, vm, appearance)
-            FactTopic.ENGINE -> engineLabel(status.engine)?.let { StatusRow("Engine", it) }
-            FactTopic.ODOMETER -> parseOdometerMiles(v.odometer)?.let { StatusRow("Odometer", formatDistance(it, appearance.metricDistance)) }
+            FactTopic.ENGINE -> engineLabel(status.engine)?.let { StatusRow(strings.rowEngine, it) }
+            FactTopic.ODOMETER -> parseOdometerMiles(v.odometer)?.let { StatusRow(strings.statOdometer, formatDistance(it, appearance.metricDistance)) }
             FactTopic.LOCATION -> LocationPiece(v, state)
-            FactTopic.PEBBLE -> StatusRow("Section", piece.label)
+            FactTopic.PEBBLE -> StatusRow(strings.sectionRow, piece.label)
         }
     }
 }
@@ -123,15 +124,24 @@ private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appea
 /** The lock and horn/lights buttons the car's page has, working from here, and what is open. */
 @Composable
 private fun DoorsPiece(v: Vehicle, status: VehicleStatus, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     PrimaryActions(v, state, vm)
-    val open = buildList {
-        status.doorOpen?.openLabels()?.forEach { add("$it door") }
-        status.windowOpen?.openLabels()?.forEach { add("$it window") }
-        if (status.trunkOpen == true) add(CarCommandIds.TRUNK)
-        if (status.hoodOpen == true) add("hood")
+    // The shared position tokens ("front-left") are canonical data; mapped here so the words read naturally.
+    fun posLabel(token: String): String = when (token) {
+        "front-left" -> strings.posFrontLeft
+        "front-right" -> strings.posFrontRight
+        "rear-left" -> strings.posRearLeft
+        "rear-right" -> strings.posRearRight
+        else -> token
     }
-    if (status.doorOpen != null || status.windowOpen != null) StatusRow("Open", if (open.isEmpty()) "All closed" else open.joinToString(", "))
-    doorLockLabel(status.doorLock)?.let { StatusRow("Doors", it) }
+    val open = buildList {
+        status.doorOpen?.openLabels()?.forEach { add(strings.doorTpl.replace("%1\$s", posLabel(it))) }
+        status.windowOpen?.openLabels()?.forEach { add(strings.windowTpl.replace("%1\$s", posLabel(it))) }
+        if (status.trunkOpen == true) add(strings.trunkWord)
+        if (status.hoodOpen == true) add(strings.hoodWord)
+    }
+    if (status.doorOpen != null || status.windowOpen != null) StatusRow(strings.open, if (open.isEmpty()) strings.allClosed else open.joinToString(", "))
+    (when (status.doorLock) { true -> strings.locked; false -> strings.unlocked; null -> null })?.let { StatusRow(strings.statDoors, it) }
 }
 
 /** The climate state and the one control that matters: stop it while it runs, start it smart when it does not. */
@@ -154,11 +164,12 @@ private fun ClimatePiece(v: Vehicle, status: VehicleStatus, state: UiState, vm: 
 /** The map the Location pebble draws, and where it is as words. */
 @Composable
 private fun LocationPiece(v: Vehicle, state: UiState) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val loc = state.locations[v.vin]
     if (loc != null) {
         // The map is the app's one map: this opens it on the car, rather than drawing another.
         val central = LocalCentralMap.current
-        MorphActionButton("Show on map", Icons.Filled.Map, { central?.open(v.vin) }, Modifier.fillMaxWidth())
+        MorphActionButton(strings.showOnMap, Icons.Filled.Map, { central?.open(v.vin) }, Modifier.fillMaxWidth())
     }
-    (state.placeNames[v.vin] ?: loc?.coordString(4))?.let { StackedRow("Parked at", it) }
+    (state.placeNames[v.vin] ?: loc?.coordString(4))?.let { StackedRow(strings.rowParkedAt, it) }
 }

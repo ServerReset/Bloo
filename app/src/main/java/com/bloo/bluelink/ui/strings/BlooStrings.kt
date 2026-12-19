@@ -263,7 +263,21 @@ data class CoreStrings(
     val troubleshootStep3: String,
     val troubleshootStep4: String,
     val troubleshootStep5: String,
-    val openDeveloperOptions: String
+    val openDeveloperOptions: String,
+    val doorsAndLock: String,
+    val pebbleWord: String,
+    val healthRow: String,
+    val sectionRow: String,
+    val posFrontLeft: String,
+    val posFrontRight: String,
+    val posRearLeft: String,
+    val posRearRight: String,
+    val doorTpl: String,
+    val windowTpl: String,
+    val trunkWord: String,
+    val hoodWord: String,
+    val allClosed: String,
+    val showOnMap: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -839,6 +853,20 @@ data class BlooStrings(
     val troubleshootStep4: String get() = core.troubleshootStep4
     val troubleshootStep5: String get() = core.troubleshootStep5
     val openDeveloperOptions: String get() = core.openDeveloperOptions
+    val doorsAndLock: String get() = core.doorsAndLock
+    val pebbleWord: String get() = core.pebbleWord
+    val healthRow: String get() = core.healthRow
+    val sectionRow: String get() = core.sectionRow
+    val posFrontLeft: String get() = core.posFrontLeft
+    val posFrontRight: String get() = core.posFrontRight
+    val posRearLeft: String get() = core.posRearLeft
+    val posRearRight: String get() = core.posRearRight
+    val doorTpl: String get() = core.doorTpl
+    val windowTpl: String get() = core.windowTpl
+    val trunkWord: String get() = core.trunkWord
+    val hoodWord: String get() = core.hoodWord
+    val allClosed: String get() = core.allClosed
+    val showOnMap: String get() = core.showOnMap
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1388,6 +1416,20 @@ val StringsEn = BlooStrings(
         troubleshootStep4 = "On Android 16+, tap \"Tap to fix\" above to allow Live Updates.",
         troubleshootStep5 = "Samsung also has a separate \"Live notifications\" switch in Settings → Developer options.",
         openDeveloperOptions = "Open Developer options",
+        doorsAndLock = "Doors & lock",
+        pebbleWord = "Pebble",
+        healthRow = "Health",
+        sectionRow = "Section",
+        posFrontLeft = "front-left",
+        posFrontRight = "front-right",
+        posRearLeft = "rear-left",
+        posRearRight = "rear-right",
+        doorTpl = "%1\$s door",
+        windowTpl = "%1\$s window",
+        trunkWord = "trunk",
+        hoodWord = "hood",
+        allClosed = "All closed",
+        showOnMap = "Show on map",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1946,6 +1988,20 @@ val StringsEs = BlooStrings(
         troubleshootStep4 = "En Android 16+, toca «Toca para corregir» arriba para permitir las actualizaciones en vivo.",
         troubleshootStep5 = "Samsung también tiene un interruptor aparte de «Notificaciones en vivo» en Ajustes → Opciones para desarrolladores.",
         openDeveloperOptions = "Abrir opciones para desarrolladores",
+        doorsAndLock = "Puertas y bloqueo",
+        pebbleWord = "Tarjeta",
+        healthRow = "Estado",
+        sectionRow = "Sección",
+        posFrontLeft = "delantera izquierda",
+        posFrontRight = "delantera derecha",
+        posRearLeft = "trasera izquierda",
+        posRearRight = "trasera derecha",
+        doorTpl = "puerta %1\$s",
+        windowTpl = "ventana %1\$s",
+        trunkWord = "maletero",
+        hoodWord = "capó",
+        allClosed = "Todo cerrado",
+        showOnMap = "Mostrar en el mapa",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",
