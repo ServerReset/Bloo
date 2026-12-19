@@ -84,7 +84,34 @@ data class CoreStrings(
     val yourManufacturer: String,
     val readPrivacyPolicy: String,
     val openInBrowser: String,
-    val privacyPolicyTitle: String
+    val privacyPolicyTitle: String,
+    val visualsTitle: String,
+    val unitsAutoNote: String,
+    val sizeGroup: String,
+    val welcomeCardsGroup: String,
+    val showWelcomeCards: String,
+    val handGroup: String,
+    val handGroupDesc: String,
+    val keyboardGroup: String,
+    val keyboardGroupDesc: String,
+    val showKeyboardShortcuts: String,
+    val themeSystem: String,
+    val themeLight: String,
+    val themeDark: String,
+    val unitMetric: String,
+    val unitImperial: String,
+    val fontGroup: String,
+    val classicHeadings: String,
+    val classicHeadingsDesc: String,
+    val soundsVibrationTitle: String,
+    val modeGroup: String,
+    val dynamicColor: String,
+    val dynamicColorDesc: String,
+    val styleGroup: String,
+    val builtInPalettes: String,
+    val customPalettes: String,
+    val newCustomPalette: String,
+    val newItem: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -481,6 +508,33 @@ data class BlooStrings(
     val readPrivacyPolicy: String get() = core.readPrivacyPolicy
     val openInBrowser: String get() = core.openInBrowser
     val privacyPolicyTitle: String get() = core.privacyPolicyTitle
+    val visualsTitle: String get() = core.visualsTitle
+    val unitsAutoNote: String get() = core.unitsAutoNote
+    val sizeGroup: String get() = core.sizeGroup
+    val welcomeCardsGroup: String get() = core.welcomeCardsGroup
+    val showWelcomeCards: String get() = core.showWelcomeCards
+    val handGroup: String get() = core.handGroup
+    val handGroupDesc: String get() = core.handGroupDesc
+    val keyboardGroup: String get() = core.keyboardGroup
+    val keyboardGroupDesc: String get() = core.keyboardGroupDesc
+    val showKeyboardShortcuts: String get() = core.showKeyboardShortcuts
+    val themeSystem: String get() = core.themeSystem
+    val themeLight: String get() = core.themeLight
+    val themeDark: String get() = core.themeDark
+    val unitMetric: String get() = core.unitMetric
+    val unitImperial: String get() = core.unitImperial
+    val fontGroup: String get() = core.fontGroup
+    val classicHeadings: String get() = core.classicHeadings
+    val classicHeadingsDesc: String get() = core.classicHeadingsDesc
+    val soundsVibrationTitle: String get() = core.soundsVibrationTitle
+    val modeGroup: String get() = core.modeGroup
+    val dynamicColor: String get() = core.dynamicColor
+    val dynamicColorDesc: String get() = core.dynamicColorDesc
+    val styleGroup: String get() = core.styleGroup
+    val builtInPalettes: String get() = core.builtInPalettes
+    val customPalettes: String get() = core.customPalettes
+    val newCustomPalette: String get() = core.newCustomPalette
+    val newItem: String get() = core.newItem
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -851,6 +905,33 @@ val StringsEn = BlooStrings(
         readPrivacyPolicy = "Read the privacy policy",
         openInBrowser = "Open in browser",
         privacyPolicyTitle = "Privacy policy",
+        visualsTitle = "Visuals",
+        unitsAutoNote = "Auto follows the system default. Units mix freely.",
+        sizeGroup = "Size",
+        welcomeCardsGroup = "Welcome cards",
+        showWelcomeCards = "Show welcome cards",
+        handGroup = "Hand",
+        handGroupDesc = "Right puts the main controls on the right; Left mirrors the whole app for one-handed use. Auto follows the language direction.",
+        keyboardGroup = "Keyboard",
+        keyboardGroupDesc = "Keyboard shortcuts. Press F1 to see them.",
+        showKeyboardShortcuts = "Show keyboard shortcuts",
+        themeSystem = "System",
+        themeLight = "Light",
+        themeDark = "Dark",
+        unitMetric = "Metric",
+        unitImperial = "Imperial",
+        fontGroup = "Font",
+        classicHeadings = "Classic headings",
+        classicHeadingsDesc = "Serif titles and headings.",
+        soundsVibrationTitle = "Sounds & vibration",
+        modeGroup = "Mode",
+        dynamicColor = "Dynamic colour (Material You)",
+        dynamicColorDesc = "Bloo uses your wallpaper's palette (Android 12+).",
+        styleGroup = "Style",
+        builtInPalettes = "Built-in palettes",
+        customPalettes = "Custom palettes",
+        newCustomPalette = "New custom palette",
+        newItem = "New",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1230,6 +1311,33 @@ val StringsEs = BlooStrings(
         readPrivacyPolicy = "Leer la política de privacidad",
         openInBrowser = "Abrir en el navegador",
         privacyPolicyTitle = "Política de privacidad",
+        visualsTitle = "Visual",
+        unitsAutoNote = "Automático sigue el valor del sistema. Las unidades se combinan libremente.",
+        sizeGroup = "Tamaño",
+        welcomeCardsGroup = "Tarjetas de bienvenida",
+        showWelcomeCards = "Mostrar tarjetas de bienvenida",
+        handGroup = "Mano",
+        handGroupDesc = "Derecha pone los controles principales a la derecha; Izquierda refleja toda la app para usarla con una mano. Automático sigue la dirección del idioma.",
+        keyboardGroup = "Teclado",
+        keyboardGroupDesc = "Atajos de teclado. Pulsa F1 para verlos.",
+        showKeyboardShortcuts = "Mostrar atajos de teclado",
+        themeSystem = "Sistema",
+        themeLight = "Claro",
+        themeDark = "Oscuro",
+        unitMetric = "Métrico",
+        unitImperial = "Imperial",
+        fontGroup = "Fuente",
+        classicHeadings = "Títulos clásicos",
+        classicHeadingsDesc = "Títulos y encabezados con serif.",
+        soundsVibrationTitle = "Sonidos y vibración",
+        modeGroup = "Modo",
+        dynamicColor = "Color dinámico (Material You)",
+        dynamicColorDesc = "Bloo usa la paleta de tu fondo de pantalla (Android 12+).",
+        styleGroup = "Estilo",
+        builtInPalettes = "Paletas integradas",
+        customPalettes = "Paletas personalizadas",
+        newCustomPalette = "Nueva paleta personalizada",
+        newItem = "Nueva",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",

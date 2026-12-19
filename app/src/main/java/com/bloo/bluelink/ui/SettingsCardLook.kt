@@ -64,7 +64,8 @@ import com.bloo.uicommon.MorphTextButton
  */
 @Composable
 internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: Boolean, vm: AppViewModel) {
-    DsCard("Visuals", Icons.Filled.Palette, vm, status = displayStatus(appearance)) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    DsCard(strings.visualsTitle, Icons.Filled.Palette, vm, status = displayStatus(appearance, strings)) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             ThemeGroups(appearance, advanced, vm)
             // SIMPLE, not advanced: Atkinson Hyperlegible is a low-vision typeface; those who need it shouldn't have to dig.
@@ -76,51 +77,52 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
                     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                         TempUnitRow(appearance, vm)
                         DistanceUnitRow(appearance, vm)
-                        DsText("Auto follows the system default. Units mix freely.")
+                        DsText(strings.unitsAutoNote)
                     }
                 }
             }
             // A knob you set once, so advanced only.
             PopVisible(visible = advanced) {
-                DsGroup("Size") { UiScaleSlider(appearance, vm) }
+                DsGroup(strings.sizeGroup) { UiScaleSlider(appearance, vm) }
             }
-            DsGroup("Welcome cards") {
-                DsButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
+            DsGroup(strings.welcomeCardsGroup) {
+                DsButton(strings.showWelcomeCards, onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
-            SettingsGroup("Hand", description = "Right puts the main controls on the right; Left mirrors the whole app for one-handed use. Auto follows the language direction.") {
+            SettingsGroup(strings.handGroup, description = strings.handGroupDesc) {
                 HandModeRow(appearance, vm)
             }
             AccessibilityGroup({ vm.setReduceMotion(it) }, { vm.setKeyboardShortcuts(it) })
-            DsGroup("Keyboard", description = "Keyboard shortcuts. Press F1 to see them.") {
-                DsButton("Show keyboard shortcuts", onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
+            DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
+                DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
             }
         }
     }
 }
 
 /** "Dark · Aurora · Metric": the Display card's one-line summary. */
-private fun displayStatus(appearance: SettingsStore.Appearance): String = listOfNotNull(
+private fun displayStatus(appearance: SettingsStore.Appearance, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = listOfNotNull(
     when (appearance.themeMode) {
-        ThemeMode.SYSTEM -> "System"
-        ThemeMode.LIGHT -> "Light"
-        ThemeMode.DARK -> "Dark"
+        ThemeMode.SYSTEM -> strings.themeSystem
+        ThemeMode.LIGHT -> strings.themeLight
+        ThemeMode.DARK -> strings.themeDark
     },
-    if (appearance.unitSystem == "metric") "Metric" else "Imperial",
+    if (appearance.unitSystem == "metric") strings.unitMetric else strings.unitImperial,
 ).joinToString(" · ")
 
 /** The "Font" group of the Visuals card: which typeface the app is set in. */
 @Composable
 private fun FontGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
-    DsGroup("Font") {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    DsGroup(strings.fontGroup) {
         ChoicePicker(
             options = FontChoice.entries.map { SegmentOption(it.name, it.label, null) },
             selectedKey = appearance.fontChoice.name,
             onSelect = { key -> vm.persist { setFontChoice(FontChoice.valueOf(key)) } },
         )
         DsToggle(
-            "Classic headings",
+            strings.classicHeadings,
             appearance.classicHeadings,
-            description = "Serif titles and headings.",
+            description = strings.classicHeadingsDesc,
         ) { vm.setClassicHeadings(it) }
     }
 }
@@ -129,7 +131,7 @@ private fun FontGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
 @Composable
 internal fun SoundsVibrationCardContent(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     DsCard(
-        "Sounds & vibration",
+        com.bloo.bluelink.ui.strings.LocalBlooStrings.current.soundsVibrationTitle,
         Icons.Filled.Vibration,
         vm,
         inlineSetting = { InlineToggle(appearance.hapticsEnabled) { vm.persist { setHapticsEnabled(it) } } },
@@ -142,22 +144,23 @@ internal fun SoundsVibrationCardContent(appearance: SettingsStore.Appearance, vm
  */
 @Composable
 private fun ThemeGroups(appearance: SettingsStore.Appearance, advanced: Boolean, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            DsGroup("Mode") {
+            DsGroup(strings.modeGroup) {
                 ThemeModeSegmentedRow(appearance) { vm.setThemeMode(it) }
             }
             PopVisible(visible = advanced) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                     SettingsGroup {
                         DsToggle(
-                            "Dynamic colour (Material You)",
+                            strings.dynamicColor,
                             appearance.dynamicColor,
-                            description = "Bloo uses your wallpaper's palette (Android 12+).",
+                            description = strings.dynamicColorDesc,
                         ) { vm.setDynamicColor(it) }
                         PopVisible(visible = !appearance.dynamicColor) { PaletteChooser(appearance, vm) }
                         VibrancySlider(appearance, vm)
                     }
-                    DsGroup("Style") {
+                    DsGroup(strings.styleGroup) {
                         GlassClaritySlider(appearance, vm)
                     }
                 }
@@ -168,10 +171,11 @@ private fun ThemeGroups(appearance: SettingsStore.Appearance, advanced: Boolean,
 /** Built-in and custom colour palettes, and the editor for the custom ones. */
 @Composable
 private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var editing by remember { mutableStateOf<CustomPaletteData?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsCaption("Built-in palettes")
+        DsCaption(strings.builtInPalettes)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalArrangement = Arrangement.spacedBy(GapRow)) {
             ColorPalette.entries.forEach { palette ->
                 PaletteSwatch(
@@ -181,7 +185,7 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
                 )
             }
         }
-        DsCaption("Custom palettes")
+        DsCaption(strings.customPalettes)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalArrangement = Arrangement.spacedBy(GapRow)) {
             appearance.customPalettes.forEach { palette ->
                 CustomPaletteSwatch(
@@ -192,10 +196,10 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                MorphIconButton(onClick = { editing = null; showEditor = true }, description = "New custom palette") {
-                    com.bloo.uicommon.BlooIcon(Icons.Filled.Add, size = com.bloo.uicommon.IconSize.Standard, description = "New custom palette")
+                MorphIconButton(onClick = { editing = null; showEditor = true }, description = strings.newCustomPalette) {
+                    com.bloo.uicommon.BlooIcon(Icons.Filled.Add, size = com.bloo.uicommon.IconSize.Standard, description = strings.newCustomPalette)
                 }
-                DsText("New")
+                DsText(strings.newItem)
             }
         }
     }
