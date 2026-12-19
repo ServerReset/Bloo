@@ -58,11 +58,11 @@ internal fun WearClimatePebble(
     val saved = presets[v.vin].orEmpty()
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ListHeader { Text("Climate") }
+        ListHeader { Text(LocalWearStrings.current.groupClimate) }
         if (v.climateOn == true) {
             Button(
                 onClick = { requestCommand { repo.command(v.vin, CarAction.CLIMATE_OFF) } },
-                label = { Text(CarLabels.STOP_CLIMATE) },
+                label = { Text(LocalWearStrings.current.stopClimateWord) },
                 icon = { Icon(AppIcons.Close, contentDescription = null) },
             )
             return@Column
@@ -101,9 +101,9 @@ internal fun WearClimatePebble(
             var seatsOn by remember(hint.targetF, hint.mode, c) { mutableStateOf(c?.anySeatOn == true) }
             var wheelOn by remember(hint.targetF, hint.mode, c) { mutableStateOf(c?.wheel?.isOn == true) }
             var defrostOn by remember(hint.targetF, hint.mode, c) { mutableStateOf(c?.defrost == true) }
-            if (caps.hasSeats) ComfortSwitch("Seats", seatsOn) { seatsOn = it }
-            if (caps.wheel) ComfortSwitch("Wheel", wheelOn) { wheelOn = it }
-            ComfortSwitch("Defrost", defrostOn) { defrostOn = it }
+            if (caps.hasSeats) ComfortSwitch(LocalWearStrings.current.seatsWord, seatsOn) { seatsOn = it }
+            if (caps.wheel) ComfortSwitch(LocalWearStrings.current.wheelWord, wheelOn) { wheelOn = it }
+            ComfortSwitch(LocalWearStrings.current.defrostWord, defrostOn) { defrostOn = it }
 
             Button(
                 onClick = {
@@ -122,7 +122,7 @@ internal fun WearClimatePebble(
                     requestCommand { repo.command(v.vin, CarAction.CLIMATE_ON, request) }
                 },
                 enabled = !busy(CarAction.CLIMATE_ON),
-                label = { Text("Set") },
+                label = { Text(LocalWearStrings.current.setWord) },
                 icon = { Icon(AppIcons.SmartClimate, contentDescription = null) },
             )
         }
@@ -165,7 +165,7 @@ internal fun WearClimateRows(
     }
     if (saved.isEmpty()) {
         Text(
-            "Presets from your phone show here.",
+            LocalWearStrings.current.presetsFromPhoneNote,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
             style = if (smallCaption) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

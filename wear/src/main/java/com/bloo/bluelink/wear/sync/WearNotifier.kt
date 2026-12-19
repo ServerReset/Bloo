@@ -65,6 +65,10 @@ class WearNotificationPrefs(context: Context) {
  * [WEAR_LOW_PERCENT] when not charging.
  */
 object WearNotifier {
+    /** The strings for [context]'s locale (notifications are built outside composition). */
+    private fun strings(context: Context): WearStrings =
+        wearStringsFor(context.applicationContext.resources.configuration.locales[0]?.language)
+
     private const val CHANNEL_CHARGING = "watch_charging"
     private const val CHANNEL_ALERTS = "watch_alerts"
     private const val CHANNEL_LIVE = "watch_live"
@@ -72,6 +76,7 @@ object WearNotifier {
     /** Compare [old] with [new] and raise/clear whatever changed. [old] empty means first sight: no alerts. */
     fun onVehicles(context: Context, old: List<VehicleSnapshot>, new: List<VehicleSnapshot>) {
         val app = context.applicationContext
+        val s = strings(app)
         // The unit choice lives with the presets, which the process warms on another thread: read them before an
         // alert formats a range (the same guard the complication path takes).
         WearPresets.ensureLoaded(app)
@@ -79,22 +84,22 @@ object WearNotifier {
         if (old != new) WearSurfaces.refresh(app)
         if (!canPost(app)) return
         val prefs = WearNotificationPrefs(app)
-        ensureChannels(app)
+        ensureChannels(app, s)
         val manager = app.getSystemService(NotificationManager::class.java)
         new.forEach { now ->
             val before = old.firstOrNull { it.vin == now.vin }
             val plan = planWearAlerts(before, now, prefs.current())
             val pct = now.percent
             val cardId = idFor(now.vin, "charging")
-            if (plan.chargingCard) manager.notify(cardId, chargingCard(app, now)) else manager.cancel(cardId)
+            if (plan.chargingCard) manager.notify(cardId, chargingCard(app, now, s)) else manager.cancel(cardId)
             // Climate running is a live activity too, with its own Stop, so the car's climate is visible and can be ended from the watch.
             val climateId = idFor(now.vin, "climate")
-            if (now.climateOn == true) manager.notify(climateId, climateCard(app, now)) else manager.cancel(climateId)
+            if (now.climateOn == true) manager.notify(climateId, climateCard(app, now, s)) else manager.cancel(climateId)
             if (plan.chargeComplete) {
-                manager.notify(idFor(now.vin, "complete"), alert(app, "${now.name} is charged", "Battery at $pct%"))
+                manager.notify(idFor(now.vin, "complete"), alert(app, s.chargedTitleTpl.replace("%1\$s", now.name), s.batteryAtTpl.replace("%1\$s", pct.toString())))
             }
             if (plan.lowBattery) {
-                manager.notify(idFor(now.vin, "low"), alert(app, "${now.name} battery is low", "$pct% left" + (now.rangeLabel(com.bloo.bluelink.wear.WearPresets.metricDistance)?.let { " · $it" } ?: "")))
+                manager.notify(idFor(now.vin, "low"), alert(app, s.batteryLowTitleTpl.replace("%1\$s", now.name), s.percentLeftTpl.replace("%1\$s", pct.toString()) + (now.rangeLabel(com.bloo.bluelink.wear.WearPresets.metricDistance)?.let { " · $it" } ?: "")))
             }
         }
     }
@@ -109,32 +114,32 @@ object WearNotifier {
      * The live charging card: an ongoing notification plus ongoing activity, so the charge shows on the watch
      * face and in Recents. Rebuilt on each state change; stopping the charge cancels it.
      */
-    private fun chargingCard(app: Context, v: VehicleSnapshot): Notification = ongoingCard(
+    private fun chargingCard(app: Context, v: VehicleSnapshot, s: WearStrings): Notification = ongoingCard(
         app, v, kind = "charging", channel = CHANNEL_CHARGING, category = NotificationCompat.CATEGORY_PROGRESS,
-        title = "${v.name} charging",
+        title = s.chargingTitleTpl.replace("%1\$s", v.name),
         status = Status.Builder()
             .addTemplate("#what# #level#")
-            .addPart("what", Status.TextPart("Charging"))
+            .addPart("what", Status.TextPart(s.notifChargingWord))
             .addPart("level", Status.TextPart(v.percent?.let { "$it%" } ?: ""))
             .build(),
     ) {
         setContentText(listOfNotNull(v.percent?.let { "$it%" }, v.rangeLabel(com.bloo.bluelink.wear.WearPresets.metricDistance)).joinToString(" · "))
         v.percent?.let { setProgress(100, it.coerceIn(0, 100), false) }
-        addAction(0, "Stop", actionIntent(app, v.vin, CarAction.CHARGE_OFF))
+        addAction(0, s.stopWord, actionIntent(app, v.vin, CarAction.CHARGE_OFF))
     }
 
     /**
      * The live climate card: an ongoing notification and activity while the car's climate runs, with a Stop. Same shape as the charging card.
      */
-    private fun climateCard(app: Context, v: VehicleSnapshot): Notification = ongoingCard(
+    private fun climateCard(app: Context, v: VehicleSnapshot, s: WearStrings): Notification = ongoingCard(
         app, v, kind = "climate", channel = CHANNEL_LIVE, category = NotificationCompat.CATEGORY_STATUS,
-        title = "${v.name} climate on",
+        title = s.climateOnTitleTpl.replace("%1\$s", v.name),
         status = Status.Builder()
             .addTemplate("#what#")
             .addPart("what", Status.TextPart(com.bloo.bluelink.data.climateLabel(true)))
             .build(),
     ) {
-        addAction(0, "Stop", actionIntent(app, v.vin, CarAction.CLIMATE_OFF))
+        addAction(0, s.stopWord, actionIntent(app, v.vin, CarAction.CLIMATE_OFF))
     }
 
     /**
@@ -175,12 +180,13 @@ object WearNotifier {
      */
     fun autoLockResult(context: Context, vin: String, carName: String, ok: Boolean?) {
         val app = context.applicationContext
+        val s = strings(app)
         if (!canPost(app) || !WearNotificationPrefs(app).autoLock) return
-        ensureChannels(app)
+        ensureChannels(app, s)
         val (title, text) = when (ok) {
-            true -> "Locked $carName" to "Auto lock locked it after you walked away."
-            null -> "Locking $carName" to "Auto lock asked your phone to lock it."
-            false -> "Couldn't lock $carName" to "Auto lock tried and it did not go through."
+            true -> s.autolockLockedTitleTpl.replace("%1\$s", carName) to s.autolockLockedText
+            null -> s.autolockLockingTitleTpl.replace("%1\$s", carName) to s.autolockLockingText
+            false -> s.autolockCouldntTitleTpl.replace("%1\$s", carName) to s.autolockCouldntText
         }
         app.getSystemService(NotificationManager::class.java).notify(idFor(vin, "autolock"), alert(app, title, text))
     }
@@ -191,9 +197,10 @@ object WearNotifier {
      */
     fun phoneAlert(context: Context, bytes: ByteArray) {
         val app = context.applicationContext
+        val s = strings(app)
         val alert = runCatching { Json.decodeFromString(WatchAlert.serializer(), bytes.decodeToString()) }.getOrNull() ?: return
         if (!canPost(app)) return
-        ensureChannels(app)
+        ensureChannels(app, s)
         val id = phoneAlertId(alert.id)
         val vin = alert.vin
         val action = alert.action
@@ -201,7 +208,7 @@ object WearNotifier {
         val builder = alertBuilder(app, alert.title, alert.text, NotificationCompat.CATEGORY_REMINDER, run ?: openApp(app))
             .setStyle(NotificationCompat.BigTextStyle().bigText(alert.text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-        if (run != null) builder.addAction(0, alert.actionLabel ?: "Run", run)
+        if (run != null) builder.addAction(0, alert.actionLabel ?: s.runWord, run)
         if (!alert.lasting) builder.clearsAfterAWhile()
         app.getSystemService(NotificationManager::class.java).notify(id, builder.build())
     }
@@ -212,18 +219,19 @@ object WearNotifier {
     /** After an alert's action ran from the watch: how it went, in place of the alert. [ok] null means it was handed to the phone. */
     internal fun actionResult(context: Context, notifId: Int, action: String, label: String?, ok: Boolean?) {
         val app = context.applicationContext
+        val s = strings(app)
         if (!canPost(app)) return
         val done = when (action) {
-            CarAction.LOCK -> "Locked"
-            CarAction.UNLOCK -> "Unlocked"
-            CarAction.CLIMATE_OFF -> "Climate off"
-            CarAction.CHARGE_OFF -> "Charging stopped"
-            else -> "${label ?: "Command"} done"
+            CarAction.LOCK -> s.lockedWord
+            CarAction.UNLOCK -> s.unlockedWord
+            CarAction.CLIMATE_OFF -> s.climateOffWord
+            CarAction.CHARGE_OFF -> s.chargingStoppedWord
+            else -> s.commandDoneTpl.replace("%1\$s", label ?: s.commandWord)
         }
         val (title, text) = when (ok) {
-            true -> done to "From your watch."
-            null -> "${label ?: "Command"} sent" to "Your phone is sending it to the car."
-            false -> "Couldn't ${(label ?: "do that").lowercase()}" to "It did not go through. Try again from the app."
+            true -> done to s.fromYourWatch
+            null -> s.commandSentTpl.replace("%1\$s", label ?: s.commandWord) to s.phoneSendingText
+            false -> (label?.let { s.couldntDoTpl.replace("%1\$s", it.lowercase()) } ?: s.couldntDoThat) to s.didntGoThroughTryAgain
         }
         app.getSystemService(NotificationManager::class.java).notify(notifId, alert(app, title, text))
     }
@@ -247,18 +255,19 @@ object WearNotifier {
      */
     fun autoLockCountdown(context: Context, seconds: Int) {
         val app = context.applicationContext
+        val s = strings(app)
         if (!canPost(app)) return
-        ensureChannels(app)
+        ensureChannels(app, s)
         val cancel = PendingIntent.getBroadcast(
             app, AUTOLOCK_COUNTDOWN_ID,
             Intent(app, WearAutoLockReceiver::class.java).setAction(WearAutoLock.ACTION_CANCEL),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = alertBuilder(app, "Auto lock in ${seconds}s", "You set off, so your car will lock. Cancel if you're heading to it.",
+        val n = alertBuilder(app, s.autolockCountdownTitleTpl.replace("%1\$s", seconds.toString()), s.autolockCountdownText,
             NotificationCompat.CATEGORY_REMINDER, openApp(app))
             .setAutoCancel(false)
             .setTimeoutAfter(seconds * 1000L + 5_000L)
-            .addAction(0, "Cancel", cancel)
+            .addAction(0, s.cancelWord, cancel)
             .build()
         app.getSystemService(NotificationManager::class.java).notify(AUTOLOCK_COUNTDOWN_ID, n)
     }
@@ -298,10 +307,10 @@ object WearNotifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    private fun ensureChannels(app: Context) {
-        ensureNotificationChannel(app, CHANNEL_CHARGING, "Charging", NotificationManager.IMPORTANCE_LOW, "Live charge progress", showBadge = false)
-        ensureNotificationChannel(app, CHANNEL_LIVE, "Live car status", NotificationManager.IMPORTANCE_LOW, "Climate and other running states", showBadge = false)
-        ensureNotificationChannel(app, CHANNEL_ALERTS, "Car alerts", NotificationManager.IMPORTANCE_DEFAULT, "Charge complete, low battery and Auto lock")
+    private fun ensureChannels(app: Context, s: WearStrings) {
+        ensureNotificationChannel(app, CHANNEL_CHARGING, s.notifChargingWord, NotificationManager.IMPORTANCE_LOW, s.channelChargingDesc, showBadge = false)
+        ensureNotificationChannel(app, CHANNEL_LIVE, s.channelLiveName, NotificationManager.IMPORTANCE_LOW, s.channelLiveDesc, showBadge = false)
+        ensureNotificationChannel(app, CHANNEL_ALERTS, s.channelAlertsName, NotificationManager.IMPORTANCE_DEFAULT, s.channelAlertsDesc)
     }
 
     /** Notifications need a runtime grant from Android 13 (watches included). */

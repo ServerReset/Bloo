@@ -47,7 +47,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                             val actions = (0 until 4).map { i ->
                                 val control = slots.getOrNull(i)?.let { WearFaceControls.byKey(it, LocalWearStrings.current) }?.takeIf { it.available(car) }
                                 WearQuickAction(
-                                    label = control?.choice ?: "Empty",
+                                    label = control?.choice ?: LocalWearStrings.current.emptyQuarterLabel,
                                     icon = control?.icon?.invoke(car) ?: AppIcons.Add,
                                 ) {
                                     haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
@@ -57,7 +57,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                             WearQuadrantGrid(actions, Modifier.fillMaxSize())
                             WearRoundButton(
                                 size = face * 0.27f,
-                                description = "Done",
+                                description = LocalWearStrings.current.doneWord,
                                 color = scheme.background,
                                 modifier = Modifier.align(Alignment.Center),
                                 onClick = {
@@ -69,7 +69,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                             }
                         }
                         RevealText(
-                            "Tap a quarter to change it",
+                            LocalWearStrings.current.tapQuarterHint,
                             modifier = Modifier.padding(top = 8.dp, start = 28.dp, end = 28.dp).fitRound(),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
