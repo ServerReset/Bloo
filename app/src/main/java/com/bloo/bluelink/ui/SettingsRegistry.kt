@@ -111,7 +111,7 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
     ) { a, _, _, vm ->
         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
             ChoicePicker(
-                options = ColorPalette.entries.map { SegmentOption(it.name, it.label, null) },
+                options = ColorPalette.entries.map { SegmentOption(it.name, paletteLabel(it, com.bloo.bluelink.ui.strings.LocalBlooStrings.current), null) },
                 selectedKey = a.colorPalette.name,
                 onSelect = { key -> vm.setColorPalette(ColorPalette.valueOf(key)) },
             )
@@ -123,7 +123,7 @@ internal val ChoiceSettings: List<SettingSpec> = listOf(
     ) { a, _, _, vm ->
         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
             ChoicePicker(
-                options = FontChoice.entries.map { SegmentOption(it.name, it.label, null) },
+                options = FontChoice.entries.map { SegmentOption(it.name, fontChoiceLabel(it, com.bloo.bluelink.ui.strings.LocalBlooStrings.current), null) },
                 selectedKey = a.fontChoice.name,
                 onSelect = { key -> vm.persist { setFontChoice(FontChoice.valueOf(key)) } },
             )

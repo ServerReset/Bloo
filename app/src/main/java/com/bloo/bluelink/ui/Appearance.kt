@@ -109,10 +109,11 @@ private fun SwatchDisc(color: Color, selected: Boolean, description: String, onC
 /** A built-in palette in the picker: its seed colour and name. */
 @Composable
 internal fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: () -> Unit) {
+    val label = paletteLabel(palette, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        SwatchDisc(palette.swatch, selected, palette.label, onClick)
+        SwatchDisc(palette.swatch, selected, label, onClick)
         Spacer(Modifier.height(GapHairline))
-        DsText(palette.label, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
+        DsText(label, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
     }
 }
 

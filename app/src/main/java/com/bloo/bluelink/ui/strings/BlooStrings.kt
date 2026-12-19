@@ -451,7 +451,25 @@ data class PanelsStrings(
     val apiLevelLabel: String,
     val javaRuntimeLabel: String,
     val kotlinRuntimeLabel: String,
-    val shareOnlyWhenAsked: String
+    val shareOnlyWhenAsked: String,
+    val fontSystemDefault: String,
+    val paletteBloo: String,
+    val paletteViolet: String,
+    val paletteTeal: String,
+    val paletteForest: String,
+    val paletteAmber: String,
+    val paletteRose: String,
+    val shareTakePhotoOrSettings: String,
+    val signInFirstShare: String,
+    val importSettingsTitle: String,
+    val importSettingsBody: String,
+    val importButton: String,
+    val usePhotoForTitle: String,
+    val pickCarForPhoto: String,
+    val noMatchesTpl: String,
+    val noMatchesHint: String,
+    val fromYourCarsTpl: String,
+    val fromYourCars: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1573,6 +1591,24 @@ data class BlooStrings(
     val javaRuntimeLabel: String get() = panels.javaRuntimeLabel
     val kotlinRuntimeLabel: String get() = panels.kotlinRuntimeLabel
     val shareOnlyWhenAsked: String get() = panels.shareOnlyWhenAsked
+    val fontSystemDefault: String get() = panels.fontSystemDefault
+    val paletteBloo: String get() = panels.paletteBloo
+    val paletteViolet: String get() = panels.paletteViolet
+    val paletteTeal: String get() = panels.paletteTeal
+    val paletteForest: String get() = panels.paletteForest
+    val paletteAmber: String get() = panels.paletteAmber
+    val paletteRose: String get() = panels.paletteRose
+    val shareTakePhotoOrSettings: String get() = panels.shareTakePhotoOrSettings
+    val signInFirstShare: String get() = panels.signInFirstShare
+    val importSettingsTitle: String get() = panels.importSettingsTitle
+    val importSettingsBody: String get() = panels.importSettingsBody
+    val importButton: String get() = panels.importButton
+    val usePhotoForTitle: String get() = panels.usePhotoForTitle
+    val pickCarForPhoto: String get() = panels.pickCarForPhoto
+    val noMatchesTpl: String get() = panels.noMatchesTpl
+    val noMatchesHint: String get() = panels.noMatchesHint
+    val fromYourCarsTpl: String get() = panels.fromYourCarsTpl
+    val fromYourCars: String get() = panels.fromYourCars
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3343,6 +3379,24 @@ val StringsEn = BlooStrings(
         javaRuntimeLabel = "Java Runtime",
         kotlinRuntimeLabel = "Kotlin Runtime",
         shareOnlyWhenAsked = "Share only when support asks.",
+        fontSystemDefault = "System default",
+        paletteBloo = "Bloo",
+        paletteViolet = "Violet",
+        paletteTeal = "Teal",
+        paletteForest = "Forest",
+        paletteAmber = "Amber",
+        paletteRose = "Rose",
+        shareTakePhotoOrSettings = "Bloo can take a photo or a settings file (.json).",
+        signInFirstShare = "Sign in to a car first, then share the photo again.",
+        importSettingsTitle = "Import these settings?",
+        importSettingsBody = "This replaces the matching settings on this phone with the ones in the file. Your car sign-in is never in a settings file, so it stays as it is.",
+        importButton = "Import",
+        usePhotoForTitle = "Use this photo for",
+        pickCarForPhoto = "Pick the car for this photo.",
+        noMatchesTpl = "No matches for \"%1\$s\"",
+        noMatchesHint = "Try a car name, a setting, or a command like \"lock my car\".",
+        fromYourCarsTpl = "From your cars · %1\$s",
+        fromYourCars = "From your cars",
     )
 )
 
@@ -4443,6 +4497,24 @@ val StringsEs = BlooStrings(
         javaRuntimeLabel = "Entorno Java",
         kotlinRuntimeLabel = "Entorno Kotlin",
         shareOnlyWhenAsked = "Comparte solo cuando lo pida soporte.",
+        fontSystemDefault = "Predeterminado del sistema",
+        paletteBloo = "Bloo",
+        paletteViolet = "Violeta",
+        paletteTeal = "Verde azulado",
+        paletteForest = "Bosque",
+        paletteAmber = "Ámbar",
+        paletteRose = "Rosa",
+        shareTakePhotoOrSettings = "Bloo puede recibir una foto o un archivo de ajustes (.json).",
+        signInFirstShare = "Inicia sesión en un vehículo primero y luego comparte la foto de nuevo.",
+        importSettingsTitle = "¿Importar estos ajustes?",
+        importSettingsBody = "Esto reemplaza los ajustes coincidentes de este teléfono por los del archivo. Tu sesión del vehículo nunca está en un archivo de ajustes, así que se mantiene.",
+        importButton = "Importar",
+        usePhotoForTitle = "Usar esta foto para",
+        pickCarForPhoto = "Elige el vehículo para esta foto.",
+        noMatchesTpl = "Sin resultados para «%1\$s»",
+        noMatchesHint = "Prueba un nombre de vehículo, un ajuste o un comando como «lock my car».",
+        fromYourCarsTpl = "De tus vehículos · %1\$s",
+        fromYourCars = "De tus vehículos",
     )
 )
 

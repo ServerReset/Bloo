@@ -121,16 +121,16 @@ internal fun SettingsSearchResults(
             if (pieces.isEmpty() && settings.isEmpty() && suggestedCommands.isEmpty()) {
                 pillItem("none", listState) {
                     // Not a dead end: point at the kinds of thing the bar understands.
-                    MessagePill("No matches for \"$query\"", "Try a car name, a setting, or a command like \"lock my car\".", hazeState)
+                    MessagePill(strings.noMatchesTpl.replace("%1\$s", query), strings.noMatchesHint, hazeState)
                 }
             }
             if (pieces.isNotEmpty()) {
-                pillItem("head:cars", listState) { SearchHeading(if (pieces.size > 1) "From your cars · ${pieces.size}" else "From your cars", hazeState) }
+                pillItem("head:cars", listState) { SearchHeading(if (pieces.size > 1) strings.fromYourCarsTpl.replace("%1\$s", pieces.size.toString()) else strings.fromYourCars, hazeState) }
                 // Pieces of the car's own page, lifted out: the charge bar, the lock buttons, the climate switch, the map.
                 pieces.forEach { p -> pillItem(pieceKey(p.vin, p.topic, p.label), listState) { SearchPieceView(p, state, vm, appearance, hazeState) } }
             }
             if (suggestedCommands.isNotEmpty()) {
-                pillItem("head:actions", listState) { SearchHeading("Actions", hazeState) }
+                pillItem("head:actions", listState) { SearchHeading(strings.suggestionsActionsHeading, hazeState) }
                 suggestedCommands.forEach { cmd ->
                     pillItem("cmd:${cmd.id}", listState) {
                         // Runs it, unless it needs a value first ("set charge limit"): then it just fills the box.

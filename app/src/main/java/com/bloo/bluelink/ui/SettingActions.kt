@@ -140,7 +140,7 @@ internal fun settingActions(strings: com.bloo.bluelink.ui.strings.BlooStrings): 
     add(
         choice(
             "c_font", "font_choice", "atkinson hyperlegible google sans dyslexia",
-            FontChoice.entries.map { Option(it.name.lowercase(), it.label) },
+            FontChoice.entries.map { Option(it.name.lowercase(), fontChoiceLabel(it, strings)) },
             { it.appearance.fontChoice.name.lowercase() },
             { vm, v -> vm.persist { setFontChoice(FontChoice.valueOf(v.uppercase())) } },
         ),
@@ -148,7 +148,7 @@ internal fun settingActions(strings: com.bloo.bluelink.ui.strings.BlooStrings): 
     add(
         choice(
             "c_palette", "color_palette", "",
-            ColorPalette.entries.map { Option(it.name.lowercase(), it.label) },
+            ColorPalette.entries.map { Option(it.name.lowercase(), paletteLabel(it, strings)) },
             { it.appearance.colorPalette.name.lowercase() },
             { vm, v -> vm.setColorPalette(ColorPalette.valueOf(v.uppercase())) },
         ),

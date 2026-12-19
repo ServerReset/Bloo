@@ -115,7 +115,7 @@ private fun FontGroup(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     DsGroup(strings.fontGroup) {
         ChoicePicker(
-            options = FontChoice.entries.map { SegmentOption(it.name, it.label, null) },
+            options = FontChoice.entries.map { SegmentOption(it.name, fontChoiceLabel(it, strings), null) },
             selectedKey = appearance.fontChoice.name,
             onSelect = { key -> vm.persist { setFontChoice(FontChoice.valueOf(key)) } },
         )

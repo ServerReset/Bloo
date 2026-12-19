@@ -55,7 +55,7 @@ fun AppViewModel.offerSharedFile(uri: Uri, mime: String?) {
             val json = withContext(Dispatchers.IO) {
                 getApplication<android.app.Application>().readUriText(uri)
             }
-            val problem = if (json == null) "Couldn't read that file." else settingsStore.settingsBackupProblem(json)
+            val problem = if (json == null) strings().couldntReadFile else settingsStore.settingsBackupProblem(json)
             if (problem != null) {
                 AppLog.log("⚠ Shared settings file refused: $problem")
                 showError(problem)
@@ -63,7 +63,7 @@ fun AppViewModel.offerSharedFile(uri: Uri, mime: String?) {
             }
             _state.update { it.copy(sharedSettingsUri = uri.toString()) }
         }
-        else -> showError("Bloo can take a photo or a settings file (.json).")
+        else -> showError(strings().shareTakePhotoOrSettings)
     }
 }
 
@@ -81,6 +81,7 @@ internal fun AppViewModel.endSharedSettings() = _state.update { it.copy(sharedSe
  */
 @Composable
 internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val imageUri by remember { derivedStateOf { stateHolder.value.sharedImageUri } }
     val imageVin by remember { derivedStateOf { stateHolder.value.sharedImageVin } }
@@ -93,7 +94,7 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
         when {
             vehicles.isEmpty() -> {
                 vm.endSharedImage()
-                vm.showError("Sign in to a car first, then share the photo again.")
+                vm.showError(strings.signInFirstShare)
             }
             imageVin == null && vehicles.size == 1 -> vm.chooseSharedImageCar(vehicles.first().vin)
         }
@@ -129,15 +130,15 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
         GlassAlertDialog(
             onDismissRequest = { vm.endSharedSettings() },
             icon = AppIcons.Settings,
-            title = "Import these settings?",
+            title = strings.importSettingsTitle,
             text = {
                 BodyMediumText(
-                    "This replaces the matching settings on this phone with the ones in the file. Your car sign-in is never in a settings file, so it stays as it is.",
+                    strings.importSettingsBody,
                 )
             },
             buttons = {
                 ConfirmCancelButtons(
-                    "Import",
+                    strings.importButton,
                     onConfirm = {
                         vm.endSharedSettings()
                         vm.importSettings(context, settings.toUri())
@@ -156,12 +157,13 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
  */
 @Composable
 private fun SharedCarChooser(vehicles: List<Vehicle>, onPick: (Vehicle) -> Unit, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = AppIcons.DirectionsCar,
-        title = "Use this photo for",
+        title = strings.usePhotoForTitle,
         text = {
-            DsCaption("Pick the car for this photo.")
+            DsCaption(strings.pickCarForPhoto)
             vehicles.forEach { v ->
                 ListButton(
                     title = v.name.ifBlank { v.model },
@@ -171,6 +173,6 @@ private fun SharedCarChooser(vehicles: List<Vehicle>, onPick: (Vehicle) -> Unit,
                 )
             }
         },
-        buttons = { DialogButton("Cancel", onDismiss) },
+        buttons = { DialogButton(strings.cancel, onDismiss) },
     )
 }

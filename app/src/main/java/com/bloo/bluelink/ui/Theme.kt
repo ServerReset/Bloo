@@ -22,13 +22,22 @@ import kotlinx.serialization.Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 
-/** The human label for each [FontChoice], shared by the Visuals card and the settings search. */
-val FontChoice.label: String
-    get() = when (this) {
-        FontChoice.SYSTEM -> "System default"
-        FontChoice.ATKINSON -> "Atkinson Hyperlegible"
-        FontChoice.GOOGLE_SANS -> "Google Sans"
-    }
+/** The human label for each [FontChoice] in [strings], shared by the Visuals card and the settings search. */
+internal fun fontChoiceLabel(choice: FontChoice, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (choice) {
+    FontChoice.SYSTEM -> strings.fontSystemDefault
+    FontChoice.ATKINSON -> "Atkinson Hyperlegible"
+    FontChoice.GOOGLE_SANS -> "Google Sans"
+}
+
+/** A built-in palette's name in [strings] (the enum label stays canonical data). */
+internal fun paletteLabel(palette: ColorPalette, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (palette) {
+    ColorPalette.BLUE -> strings.paletteBloo
+    ColorPalette.VIOLET -> strings.paletteViolet
+    ColorPalette.TEAL -> strings.paletteTeal
+    ColorPalette.GREEN -> strings.paletteForest
+    ColorPalette.AMBER -> strings.paletteAmber
+    ColorPalette.ROSE -> strings.paletteRose
+}
 
 /** Built-in colour palettes the user can pick from when dynamic colour (Material You) is off. */
 enum class ColorPalette(val label: String, val swatch: Color, internal val hue: Float) {
