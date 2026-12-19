@@ -69,6 +69,7 @@ private const val GraceMaxSeconds = 30
  */
 @Composable
 internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean = false) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     var config by remember(v.vin) { mutableStateOf<AutoLockConfig?>(null) }
     // Whether this is the app's first AutoLock car (setup flow vs settings), read from the store so a second car is never
@@ -144,14 +145,14 @@ internal fun AutoLockSettingsGroup(v: Vehicle, vm: AppViewModel, gen5w: Boolean 
         SettingsGroup {
             if (current.enabled) {
                 DsToggle(
-                    "AutoLock for ${v.name}",
+                    strings.autolockForTpl.replace("%1\$s", v.name),
                     true,
-                    description = "On, but not fully set up. Turn it off and it never locks ${v.name} by itself.",
+                    description = strings.autolockNotSetupDescTpl.replace("%1\$s", v.name),
                     onChange = { update(current.copy(enabled = it)) },
                 )
             } else {
-                StatusRow("AutoLock for ${v.name}", "Off")
-                DsCaption("Off until you set it up below.")
+                StatusRow(strings.autolockForTpl.replace("%1\$s", v.name), strings.off)
+                DsCaption(strings.autolockOffUntilSetup)
             }
         }
         AutoLockSetup(
@@ -202,32 +203,33 @@ private fun AutoLockSettings(
     backgroundOk: Boolean,
     update: (AutoLockConfig) -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     var showDevicePicker by remember { mutableStateOf(false) }
     // Drags locally and persists once on settle, not a DataStore write per frame.
     var grace by remember(current.graceSeconds) { mutableFloatStateOf(current.graceSeconds.toFloat()) }
     val notificationsOk = context.hasPermission(Manifest.permission.POST_NOTIFICATIONS, Build.VERSION_CODES.TIRAMISU)
 
-    DsGroup("AutoLock") {
+    DsGroup(strings.autolockTitle) {
         DsCaption(
-            "Locks ${v.name} when you walk away, using the car's Bluetooth to tell you've left.",
+            strings.autolockGroupCaptionTpl.replace("%1\$s", v.name),
         )
         DsToggle(
-            "Enabled",
+            strings.enabledWord,
             current.enabled,
             description = if (current.enabled) {
-                "On: locks ${v.name} when you walk away."
+                strings.autolockEnabledOnTpl.replace("%1\$s", v.name)
             } else {
-                "Off: never locks ${v.name} by itself."
+                strings.autolockEnabledOffTpl.replace("%1\$s", v.name)
             },
             onChange = { update(current.copy(enabled = it)) },
         )
 
         // AutoLock's notification controls live in Settings -> Notifications, next to every other alert reason.
         if (current.enabled) {
-            StatusRow("Car Bluetooth device", current.deviceName ?: "Not set")
+            StatusRow(strings.carBluetoothDevice, current.deviceName ?: strings.notSetWord)
             MorphTextButton(
-                "Change device",
+                strings.changeDevice,
                 onClick = { showDevicePicker = true },
             )
 
@@ -235,24 +237,24 @@ private fun AutoLockSettings(
             // permission makes every step silent.
             if (!backgroundOk) {
                 DsCaption(
-                    "Needed so it can lock after you walk away.",
+                    strings.backgroundNeededCaption,
                 )
                 MorphTextButton(
-                    "Allow background activity",
+                    strings.allowBackgroundActivity,
                     onClick = { LiveCharge.requestBackgroundUnrestricted(context) },
                 )
             } else if (!notificationsOk) {
                 DsCaption(
-                    "Without it, locking happens silently.",
+                    strings.silentWithoutCaption,
                 )
             }
 
             // Spelled out because the grace period is additional to Android's own walk-away confirmation (usually 10-20 s).
             DsCaption(
-                "Android confirms you've left first: usually 10 to 15 seconds.",
+                strings.androidConfirmsCaption,
             )
             BlooSlider(
-                label = "Grace period",
+                label = strings.gracePeriodLabel,
                 readout = { "${it.roundToInt()}s" },
                 value = grace,
                 valueRange = GraceMinSeconds.toFloat()..GraceMaxSeconds.toFloat(),
@@ -264,43 +266,43 @@ private fun AutoLockSettings(
             val graceNow = grace.roundToInt()
             DsCaption(
                 if (graceNow == 0) {
-                    "Locks right after that."
+                    strings.locksRightAfter
                 } else {
-                    "Then it waits ${graceNow}s more."
+                    strings.thenWaitsTpl.replace("%1\$s", graceNow.toString())
                 },
             )
             if (gen5w) {
                 DsCaption(
-                    "Gen 5W head units are slow to lock, so most of the delay is theirs. Lower the grace period to lock sooner.",
+                    strings.gen5wSlowCaption,
                 )
             }
 
             AutoLockBesideCarRow(v.name)
 
             DsToggle(
-                "Wait for a walk",
+                strings.waitForWalkTitle,
                 current.requireWalk,
                 description = if (current.requireWalk) {
-                    "On: locks only once your phone senses you walking away."
+                    strings.waitForWalkOnDesc
                 } else {
-                    "Off: locks when the car's Bluetooth disconnects, after the countdown."
+                    strings.waitForWalkOffDesc
                 },
             ) { update(current.copy(requireWalk = it)) }
 
             DsToggle(
-                "Dry run (testing mode)",
+                strings.dryRunTitle,
                 current.dryRun,
                 description = if (current.dryRun) {
-                    "On: runs everything, never locks."
+                    strings.dryRunOnDesc
                 } else {
-                    "Off: locks for real."
+                    strings.dryRunOffDesc
                 },
             ) { update(current.copy(dryRun = it)) }
 
             // Trying it out lives with the settings it exercises.
             SectionDivider()
             MorphTextButton(
-                "Simulate leaving",
+                strings.simulateLeaving,
                 enabled = current.isUsable,
                 onClick = { vm.simulateAutoLockLeaving(v) },
             )
@@ -309,7 +311,7 @@ private fun AutoLockSettings(
             val evalStates by vm.autoLockState.collectAsStateWithLifecycle()
             evalStates[v.vin]?.takeIf { it.detection != DetectionState.IDLE }?.let { s ->
                 StatusChip(
-                    text = "${s.detection.label()}" +
+                    text = s.detection.label(strings) +
                         if (s.detection == DetectionState.GRACE && s.graceRemaining > 0) " · ${s.graceRemaining}s" else "",
                     tint = MaterialTheme.colorScheme.primary,
                 )

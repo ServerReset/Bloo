@@ -70,37 +70,38 @@ internal fun AutoLockSetup(
     onChooseDevice: () -> Unit,
     onHideWatcher: () -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val permissionsOk = bluetoothOk && notificationsOk
-    DsGroup("AutoLock", description = "Locks $carName when you walk away.") {
+    DsGroup(strings.autolockTitle, description = strings.autolockGroupDescTpl.replace("%1\$s", carName)) {
         DsCaption(
-            "Finish these four steps to turn it on.",
+            strings.autolockFinishSteps,
         )
         SectionDivider()
 
-        StepRow("1. Bluetooth permission", if (bluetoothOk) "Granted" else "Not granted")
-        DsCaption("Lets Bloo see the car disconnect.")
+        StepRow(strings.stepBluetoothPermission, if (bluetoothOk) strings.grantedWord else strings.notGrantedWord)
+        DsCaption(strings.bluetoothCaption)
         MorphTextButton(
-            if (bluetoothOk) "Granted" else "Allow Bluetooth",
+            if (bluetoothOk) strings.grantedWord else strings.allowBluetooth,
             enabled = !bluetoothOk,
             onClick = onRequestPermissions,
         )
 
-        StepRow("2. Notifications", if (notificationsOk) "Allowed" else "Not allowed")
-        DsCaption("Shows progress. Optional.")
+        StepRow(strings.stepNotifications, if (notificationsOk) strings.allowedWord else strings.notAllowedWord)
+        DsCaption(strings.notificationsCaption)
         MorphTextButton(
-            if (notificationsOk) "Allowed" else "Allow notifications",
+            if (notificationsOk) strings.allowedWord else strings.allowNotifications,
             enabled = !notificationsOk,
             onClick = onRequestPermissions,
         )
 
-        StepRow("3. Background activity", if (backgroundOk) "Unrestricted" else "Restricted")
-        DsCaption("Stops Android pausing AutoLock.")
-        MorphTextButton("Allow background activity", enabled = !backgroundOk, onClick = onAllowBackground)
+        StepRow(strings.stepBackgroundActivity, if (backgroundOk) strings.unrestrictedWord else strings.restrictedWord)
+        DsCaption(strings.backgroundCaption)
+        MorphTextButton(strings.allowBackgroundActivity, enabled = !backgroundOk, onClick = onAllowBackground)
 
-        StepRow("4. Car Bluetooth device", deviceName ?: "Not set")
-        DsCaption("Pick the car's head unit, not your phone.")
+        StepRow(strings.stepCarBluetooth, deviceName ?: strings.notSetWord)
+        DsCaption(strings.pickHeadUnitCaption)
         MorphTextButton(
-            if (deviceName == null) "Choose device" else "Change device",
+            if (deviceName == null) strings.chooseDevice else strings.changeDevice,
             enabled = permissionsOk && backgroundOk,
             onClick = onChooseDevice,
         )
@@ -108,10 +109,10 @@ internal fun AutoLockSetup(
         SectionDivider()
 
         // Optional and last: the watcher notification is the only sign AutoLock runs, so hiding it is the user's call.
-        StepRow("Watcher notification", if (watcherHidden) "Hidden" else "Showing")
-        DsCaption("A quiet notification while AutoLock runs.")
+        StepRow(strings.stepWatcherNotification, if (watcherHidden) strings.hiddenWord else strings.showingWord)
+        DsCaption(strings.watcherCaption)
         MorphTextButton(
-            "Hide watcher notification",
+            strings.hideWatcherNotification,
             enabled = !watcherHidden,
             onClick = onHideWatcher,
             icon = Icons.Filled.NotificationsOff,
@@ -122,16 +123,17 @@ internal fun AutoLockSetup(
 /** The paired Bluetooth devices as a dialog, to choose the one that is the car's; [onPick] gets the chosen device. */
 @Composable
 internal fun BluetoothDevicePicker(vm: AppViewModel, onPick: (PairedDevice) -> Unit, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val devices = remember { vm.pairedBluetoothDevices() }
     // GlassAlertDialog (Ambient.kt), like every other dialog.
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = Icons.Filled.Bluetooth,
-        title = "Choose the car's Bluetooth device",
+        title = strings.chooseCarBluetoothTitle,
         text = {
             if (devices.isEmpty()) {
                 DsText(
-                    "No paired Bluetooth devices. Pair your car first.",
+                    strings.noPairedDevices,
                     role = DsTextRole.Secondary,
                 )
             } else {
@@ -141,21 +143,21 @@ internal fun BluetoothDevicePicker(vm: AppViewModel, onPick: (PairedDevice) -> U
                 }
             }
         },
-        buttons = { DialogButton("Close", onDismiss) },
+        buttons = { DialogButton(strings.close, onDismiss) },
     )
 }
 
-internal fun DetectionState.label(): String = when (this) {
-    DetectionState.IDLE -> "Idle"
-    DetectionState.ARMED -> "Watching for you to leave"
-    DetectionState.CONFIRMING -> "Confirming you left"
-    DetectionState.GRACE -> "Locking soon"
-    DetectionState.VERIFYING -> "Checking the car"
-    DetectionState.LOCKING -> "Locking"
-    DetectionState.LOCKED -> "Locked"
-    DetectionState.SKIPPED -> "Skipped"
-    DetectionState.ABORTED -> "Cancelled"
-    DetectionState.ERROR -> "Error"
+internal fun DetectionState.label(strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (this) {
+    DetectionState.IDLE -> strings.detectionIdle
+    DetectionState.ARMED -> strings.detectionArmed
+    DetectionState.CONFIRMING -> strings.detectionConfirming
+    DetectionState.GRACE -> strings.detectionGrace
+    DetectionState.VERIFYING -> strings.detectionVerifying
+    DetectionState.LOCKING -> strings.detectionLocking
+    DetectionState.LOCKED -> strings.locked
+    DetectionState.SKIPPED -> strings.detectionSkipped
+    DetectionState.ABORTED -> strings.detectionCancelled
+    DetectionState.ERROR -> strings.detectionError
 }
 
 /**
@@ -165,6 +167,7 @@ internal fun DetectionState.label(): String = when (this) {
  */
 @Composable
 internal fun AutoLockBesideCarRow(carName: String) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     var recheck by remember { mutableIntStateOf(0) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -196,42 +199,40 @@ internal fun AutoLockBesideCarRow(carName: String) {
 
     SectionDivider()
     if (!declared) {
-        StatusRow("Stay unlocked while you're beside it", "Coming soon")
-        DsCaption("Will hold the lock while you're still next to $carName. Not in this version yet.")
+        StatusRow(strings.besideCarTitle, strings.comingSoonWord)
+        DsCaption(strings.besideCarCaptionTpl.replace("%1\$s", carName))
         return
     }
-    StatusRow("Stay unlocked while you're beside it", if (fineOk && backgroundOk) "On" else "Off")
+    StatusRow(strings.besideCarTitle, if (fineOk && backgroundOk) strings.on else strings.off)
     DsCaption(
         if (fineOk && backgroundOk) {
-            "If you're still next to $carName when the countdown ends, it waits until you step away."
+            strings.besideCarOnCaptionTpl.replace("%1\$s", carName)
         } else {
-            "Needs your location all the time, so AutoLock can tell you're still next to $carName (unloading, children getting out)."
+            strings.besideCarOffCaptionTpl.replace("%1\$s", carName)
         },
     )
     if (!(fineOk && backgroundOk)) {
-        MorphTextButton("Turn on", onClick = { showDisclosure = true })
+        MorphTextButton(strings.turnOnButton, onClick = { showDisclosure = true })
     }
 
     if (showDisclosure) {
         GlassAlertDialog(
             onDismissRequest = { showDisclosure = false },
             icon = AppIcons.Info,
-            title = "Use your location for AutoLock?",
+            title = strings.locationDisclosureTitle,
             text = {
                 DsText(
-                    "Bloo collects your phone's location to hold AutoLock back while you're still beside $carName, even when " +
-                        "Bloo is closed or not in use.",
+                    strings.locationDisclosureBody1Tpl.replace("%1\$s", carName),
                     role = DsTextRole.Secondary,
                 )
                 Spacer(Modifier.height(GapGroup))
                 DsText(
-                    "It reads it once, only after you've walked away from the car, compares it with where the car is, and keeps " +
-                        "nothing. It is never shared or sent anywhere. Android will ask you to allow location \"all the time\".",
+                    strings.locationDisclosureBody2,
                     role = DsTextRole.Secondary,
                 )
             },
             buttons = {
-                DialogButton("Continue", {
+                DialogButton(strings.continueButton, {
                     showDisclosure = false
                     if (!fineOk) {
                         fineLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -239,7 +240,7 @@ internal fun AutoLockBesideCarRow(carName: String) {
                         backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                     }
                 }, ButtonEmphasis.Confirm)
-                DialogButton("Not now", { showDisclosure = false })
+                DialogButton(strings.notNow, { showDisclosure = false })
             },
         )
     }

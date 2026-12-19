@@ -236,7 +236,75 @@ data class SettingsStrings(
     val creditOkHttpDesc: String,
     val creditOsmDesc: String,
     val creditShizukuDesc: String,
-    val openLinkDesc: String
+    val openLinkDesc: String,
+    val autolockTitle: String,
+    val autolockGroupDescTpl: String,
+    val autolockFinishSteps: String,
+    val stepBluetoothPermission: String,
+    val grantedWord: String,
+    val notGrantedWord: String,
+    val bluetoothCaption: String,
+    val allowBluetooth: String,
+    val stepNotifications: String,
+    val allowedWord: String,
+    val notAllowedWord: String,
+    val notificationsCaption: String,
+    val allowNotifications: String,
+    val stepBackgroundActivity: String,
+    val unrestrictedWord: String,
+    val restrictedWord: String,
+    val backgroundCaption: String,
+    val stepCarBluetooth: String,
+    val notSetWord: String,
+    val pickHeadUnitCaption: String,
+    val chooseDevice: String,
+    val changeDevice: String,
+    val stepWatcherNotification: String,
+    val hiddenWord: String,
+    val showingWord: String,
+    val watcherCaption: String,
+    val chooseCarBluetoothTitle: String,
+    val noPairedDevices: String,
+    val detectionIdle: String,
+    val detectionArmed: String,
+    val detectionConfirming: String,
+    val detectionGrace: String,
+    val detectionVerifying: String,
+    val detectionLocking: String,
+    val detectionSkipped: String,
+    val detectionCancelled: String,
+    val detectionError: String,
+    val besideCarTitle: String,
+    val comingSoonWord: String,
+    val besideCarCaptionTpl: String,
+    val besideCarOnCaptionTpl: String,
+    val besideCarOffCaptionTpl: String,
+    val turnOnButton: String,
+    val locationDisclosureTitle: String,
+    val locationDisclosureBody1Tpl: String,
+    val locationDisclosureBody2: String,
+    val autolockForTpl: String,
+    val autolockNotSetupDescTpl: String,
+    val autolockOffUntilSetup: String,
+    val autolockGroupCaptionTpl: String,
+    val enabledWord: String,
+    val autolockEnabledOnTpl: String,
+    val autolockEnabledOffTpl: String,
+    val carBluetoothDevice: String,
+    val backgroundNeededCaption: String,
+    val silentWithoutCaption: String,
+    val androidConfirmsCaption: String,
+    val gracePeriodLabel: String,
+    val locksRightAfter: String,
+    val thenWaitsTpl: String,
+    val gen5wSlowCaption: String,
+    val waitForWalkTitle: String,
+    val waitForWalkOnDesc: String,
+    val waitForWalkOffDesc: String,
+    val dryRunTitle: String,
+    val dryRunOnDesc: String,
+    val dryRunOffDesc: String,
+    val simulateLeaving: String
 )
 
 // Account surfaces: synced devices, Backup & sync, Notifications, and sign-in OTP.
@@ -1032,6 +1100,74 @@ data class BlooStrings(
     val creditOsmDesc: String get() = settings.creditOsmDesc
     val creditShizukuDesc: String get() = settings.creditShizukuDesc
     val openLinkDesc: String get() = settings.openLinkDesc
+    val autolockTitle: String get() = settings.autolockTitle
+    val autolockGroupDescTpl: String get() = settings.autolockGroupDescTpl
+    val autolockFinishSteps: String get() = settings.autolockFinishSteps
+    val stepBluetoothPermission: String get() = settings.stepBluetoothPermission
+    val grantedWord: String get() = settings.grantedWord
+    val notGrantedWord: String get() = settings.notGrantedWord
+    val bluetoothCaption: String get() = settings.bluetoothCaption
+    val allowBluetooth: String get() = settings.allowBluetooth
+    val stepNotifications: String get() = settings.stepNotifications
+    val allowedWord: String get() = settings.allowedWord
+    val notAllowedWord: String get() = settings.notAllowedWord
+    val notificationsCaption: String get() = settings.notificationsCaption
+    val allowNotifications: String get() = settings.allowNotifications
+    val stepBackgroundActivity: String get() = settings.stepBackgroundActivity
+    val unrestrictedWord: String get() = settings.unrestrictedWord
+    val restrictedWord: String get() = settings.restrictedWord
+    val backgroundCaption: String get() = settings.backgroundCaption
+    val stepCarBluetooth: String get() = settings.stepCarBluetooth
+    val notSetWord: String get() = settings.notSetWord
+    val pickHeadUnitCaption: String get() = settings.pickHeadUnitCaption
+    val chooseDevice: String get() = settings.chooseDevice
+    val changeDevice: String get() = settings.changeDevice
+    val stepWatcherNotification: String get() = settings.stepWatcherNotification
+    val hiddenWord: String get() = settings.hiddenWord
+    val showingWord: String get() = settings.showingWord
+    val watcherCaption: String get() = settings.watcherCaption
+    val chooseCarBluetoothTitle: String get() = settings.chooseCarBluetoothTitle
+    val noPairedDevices: String get() = settings.noPairedDevices
+    val detectionIdle: String get() = settings.detectionIdle
+    val detectionArmed: String get() = settings.detectionArmed
+    val detectionConfirming: String get() = settings.detectionConfirming
+    val detectionGrace: String get() = settings.detectionGrace
+    val detectionVerifying: String get() = settings.detectionVerifying
+    val detectionLocking: String get() = settings.detectionLocking
+    val detectionSkipped: String get() = settings.detectionSkipped
+    val detectionCancelled: String get() = settings.detectionCancelled
+    val detectionError: String get() = settings.detectionError
+    val besideCarTitle: String get() = settings.besideCarTitle
+    val comingSoonWord: String get() = settings.comingSoonWord
+    val besideCarCaptionTpl: String get() = settings.besideCarCaptionTpl
+    val besideCarOnCaptionTpl: String get() = settings.besideCarOnCaptionTpl
+    val besideCarOffCaptionTpl: String get() = settings.besideCarOffCaptionTpl
+    val turnOnButton: String get() = settings.turnOnButton
+    val locationDisclosureTitle: String get() = settings.locationDisclosureTitle
+    val locationDisclosureBody1Tpl: String get() = settings.locationDisclosureBody1Tpl
+    val locationDisclosureBody2: String get() = settings.locationDisclosureBody2
+    val autolockForTpl: String get() = settings.autolockForTpl
+    val autolockNotSetupDescTpl: String get() = settings.autolockNotSetupDescTpl
+    val autolockOffUntilSetup: String get() = settings.autolockOffUntilSetup
+    val autolockGroupCaptionTpl: String get() = settings.autolockGroupCaptionTpl
+    val enabledWord: String get() = settings.enabledWord
+    val autolockEnabledOnTpl: String get() = settings.autolockEnabledOnTpl
+    val autolockEnabledOffTpl: String get() = settings.autolockEnabledOffTpl
+    val carBluetoothDevice: String get() = settings.carBluetoothDevice
+    val backgroundNeededCaption: String get() = settings.backgroundNeededCaption
+    val silentWithoutCaption: String get() = settings.silentWithoutCaption
+    val androidConfirmsCaption: String get() = settings.androidConfirmsCaption
+    val gracePeriodLabel: String get() = settings.gracePeriodLabel
+    val locksRightAfter: String get() = settings.locksRightAfter
+    val thenWaitsTpl: String get() = settings.thenWaitsTpl
+    val gen5wSlowCaption: String get() = settings.gen5wSlowCaption
+    val waitForWalkTitle: String get() = settings.waitForWalkTitle
+    val waitForWalkOnDesc: String get() = settings.waitForWalkOnDesc
+    val waitForWalkOffDesc: String get() = settings.waitForWalkOffDesc
+    val dryRunTitle: String get() = settings.dryRunTitle
+    val dryRunOnDesc: String get() = settings.dryRunOnDesc
+    val dryRunOffDesc: String get() = settings.dryRunOffDesc
+    val simulateLeaving: String get() = settings.simulateLeaving
     val syncedDevicesGroup: String get() = account.syncedDevicesGroup
     val signWatchInTpl: String get() = account.signWatchInTpl
     val watchNameFallback: String get() = account.watchNameFallback
@@ -2135,6 +2271,74 @@ val StringsEn = BlooStrings(
         creditOsmDesc = "Map tiles: © OpenStreetMap contributors.",
         creditShizukuDesc = "Optional silent-install path for updates, skipping the manual \"Install anyway\" prompt.",
         openLinkDesc = "Open link",
+        autolockTitle = "AutoLock",
+        autolockGroupDescTpl = "Locks %1\$s when you walk away.",
+        autolockFinishSteps = "Finish these four steps to turn it on.",
+        stepBluetoothPermission = "1. Bluetooth permission",
+        grantedWord = "Granted",
+        notGrantedWord = "Not granted",
+        bluetoothCaption = "Lets Bloo see the car disconnect.",
+        allowBluetooth = "Allow Bluetooth",
+        stepNotifications = "2. Notifications",
+        allowedWord = "Allowed",
+        notAllowedWord = "Not allowed",
+        notificationsCaption = "Shows progress. Optional.",
+        allowNotifications = "Allow notifications",
+        stepBackgroundActivity = "3. Background activity",
+        unrestrictedWord = "Unrestricted",
+        restrictedWord = "Restricted",
+        backgroundCaption = "Stops Android pausing AutoLock.",
+        stepCarBluetooth = "4. Car Bluetooth device",
+        notSetWord = "Not set",
+        pickHeadUnitCaption = "Pick the car's head unit, not your phone.",
+        chooseDevice = "Choose device",
+        changeDevice = "Change device",
+        stepWatcherNotification = "Watcher notification",
+        hiddenWord = "Hidden",
+        showingWord = "Showing",
+        watcherCaption = "A quiet notification while AutoLock runs.",
+        chooseCarBluetoothTitle = "Choose the car's Bluetooth device",
+        noPairedDevices = "No paired Bluetooth devices. Pair your car first.",
+        detectionIdle = "Idle",
+        detectionArmed = "Watching for you to leave",
+        detectionConfirming = "Confirming you left",
+        detectionGrace = "Locking soon",
+        detectionVerifying = "Checking the car",
+        detectionLocking = "Locking",
+        detectionSkipped = "Skipped",
+        detectionCancelled = "Cancelled",
+        detectionError = "Error",
+        besideCarTitle = "Stay unlocked while you're beside it",
+        comingSoonWord = "Coming soon",
+        besideCarCaptionTpl = "Will hold the lock while you're still next to %1\$s. Not in this version yet.",
+        besideCarOnCaptionTpl = "If you're still next to %1\$s when the countdown ends, it waits until you step away.",
+        besideCarOffCaptionTpl = "Needs your location all the time, so AutoLock can tell you're still next to %1\$s (unloading, children getting out).",
+        turnOnButton = "Turn on",
+        locationDisclosureTitle = "Use your location for AutoLock?",
+        locationDisclosureBody1Tpl = "Bloo collects your phone's location to hold AutoLock back while you're still beside %1\$s, even when Bloo is closed or not in use.",
+        locationDisclosureBody2 = "It reads it once, only after you've walked away from the car, compares it with where the car is, and keeps nothing. It is never shared or sent anywhere. Android will ask you to allow location \"all the time\".",
+        autolockForTpl = "AutoLock for %1\$s",
+        autolockNotSetupDescTpl = "On, but not fully set up. Turn it off and it never locks %1\$s by itself.",
+        autolockOffUntilSetup = "Off until you set it up below.",
+        autolockGroupCaptionTpl = "Locks %1\$s when you walk away, using the car's Bluetooth to tell you've left.",
+        enabledWord = "Enabled",
+        autolockEnabledOnTpl = "On: locks %1\$s when you walk away.",
+        autolockEnabledOffTpl = "Off: never locks %1\$s by itself.",
+        carBluetoothDevice = "Car Bluetooth device",
+        backgroundNeededCaption = "Needed so it can lock after you walk away.",
+        silentWithoutCaption = "Without it, locking happens silently.",
+        androidConfirmsCaption = "Android confirms you've left first: usually 10 to 15 seconds.",
+        gracePeriodLabel = "Grace period",
+        locksRightAfter = "Locks right after that.",
+        thenWaitsTpl = "Then it waits %1\$ss more.",
+        gen5wSlowCaption = "Gen 5W head units are slow to lock, so most of the delay is theirs. Lower the grace period to lock sooner.",
+        waitForWalkTitle = "Wait for a walk",
+        waitForWalkOnDesc = "On: locks only once your phone senses you walking away.",
+        waitForWalkOffDesc = "Off: locks when the car's Bluetooth disconnects, after the countdown.",
+        dryRunTitle = "Dry run (testing mode)",
+        dryRunOnDesc = "On: runs everything, never locks.",
+        dryRunOffDesc = "Off: locks for real.",
+        simulateLeaving = "Simulate leaving",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -2911,6 +3115,74 @@ val StringsEs = BlooStrings(
         creditOsmDesc = "Mosaicos del mapa: © colaboradores de OpenStreetMap.",
         creditShizukuDesc = "Ruta opcional de instalación silenciosa para actualizaciones, sin el aviso manual de «Instalar de todos modos».",
         openLinkDesc = "Abrir enlace",
+        autolockTitle = "AutoLock",
+        autolockGroupDescTpl = "Bloquea %1\$s cuando te alejas.",
+        autolockFinishSteps = "Completa estos cuatro pasos para activarlo.",
+        stepBluetoothPermission = "1. Permiso de Bluetooth",
+        grantedWord = "Concedido",
+        notGrantedWord = "No concedido",
+        bluetoothCaption = "Permite que Bloo detecte la desconexión del vehículo.",
+        allowBluetooth = "Permitir Bluetooth",
+        stepNotifications = "2. Notificaciones",
+        allowedWord = "Permitido",
+        notAllowedWord = "No permitido",
+        notificationsCaption = "Muestra el progreso. Opcional.",
+        allowNotifications = "Permitir notificaciones",
+        stepBackgroundActivity = "3. Actividad en segundo plano",
+        unrestrictedWord = "Sin restricciones",
+        restrictedWord = "Restringido",
+        backgroundCaption = "Evita que Android pause AutoLock.",
+        stepCarBluetooth = "4. Dispositivo Bluetooth del vehículo",
+        notSetWord = "Sin configurar",
+        pickHeadUnitCaption = "Elige la unidad principal del vehículo, no tu teléfono.",
+        chooseDevice = "Elegir dispositivo",
+        changeDevice = "Cambiar dispositivo",
+        stepWatcherNotification = "Notificación de vigilancia",
+        hiddenWord = "Oculta",
+        showingWord = "Visible",
+        watcherCaption = "Una notificación discreta mientras AutoLock funciona.",
+        chooseCarBluetoothTitle = "Elige el dispositivo Bluetooth del vehículo",
+        noPairedDevices = "No hay dispositivos Bluetooth emparejados. Empareja primero tu vehículo.",
+        detectionIdle = "En reposo",
+        detectionArmed = "Vigilando tu salida",
+        detectionConfirming = "Confirmando tu salida",
+        detectionGrace = "Bloqueando pronto",
+        detectionVerifying = "Comprobando el vehículo",
+        detectionLocking = "Bloqueando",
+        detectionSkipped = "Omitido",
+        detectionCancelled = "Cancelado",
+        detectionError = "Error",
+        besideCarTitle = "Seguir desbloqueado junto al vehículo",
+        comingSoonWord = "Próximamente",
+        besideCarCaptionTpl = "Retendrá el bloqueo mientras sigas junto a %1\$s. Aún no en esta versión.",
+        besideCarOnCaptionTpl = "Si sigues junto a %1\$s al terminar la cuenta atrás, espera hasta que te alejes.",
+        besideCarOffCaptionTpl = "Necesita tu ubicación todo el tiempo, para que AutoLock sepa que sigues junto a %1\$s (descargando, niños bajando).",
+        turnOnButton = "Activar",
+        locationDisclosureTitle = "¿Usar tu ubicación para AutoLock?",
+        locationDisclosureBody1Tpl = "Bloo recoge la ubicación de tu teléfono para retener AutoLock mientras sigues junto a %1\$s, incluso con Bloo cerrado o sin usar.",
+        locationDisclosureBody2 = "La lee una sola vez, solo después de que te hayas alejado del vehículo, la compara con la posición del vehículo y no guarda nada. Nunca se comparte ni se envía a ningún sitio. Android te pedirá permitir la ubicación «todo el tiempo».",
+        autolockForTpl = "AutoLock para %1\$s",
+        autolockNotSetupDescTpl = "Activado, pero sin terminar de configurar. Si lo desactivas, nunca bloqueará %1\$s por sí solo.",
+        autolockOffUntilSetup = "Desactivado hasta que lo configures abajo.",
+        autolockGroupCaptionTpl = "Bloquea %1\$s cuando te alejas, usando el Bluetooth del vehículo para saber que te fuiste.",
+        enabledWord = "Activado",
+        autolockEnabledOnTpl = "Activado: bloquea %1\$s cuando te alejas.",
+        autolockEnabledOffTpl = "Desactivado: nunca bloquea %1\$s por sí solo.",
+        carBluetoothDevice = "Dispositivo Bluetooth del vehículo",
+        backgroundNeededCaption = "Necesario para que pueda bloquear cuando te alejas.",
+        silentWithoutCaption = "Sin esto, el bloqueo ocurre en silencio.",
+        androidConfirmsCaption = "Android confirma primero que te fuiste: normalmente de 10 a 15 segundos.",
+        gracePeriodLabel = "Periodo de gracia",
+        locksRightAfter = "Bloquea justo después.",
+        thenWaitsTpl = "Luego espera %1\$ss más.",
+        gen5wSlowCaption = "Las unidades Gen 5W tardan en bloquear, así que la mayor parte del retraso es suya. Reduce el periodo de gracia para bloquear antes.",
+        waitForWalkTitle = "Esperar a que camines",
+        waitForWalkOnDesc = "Activado: bloquea solo cuando tu teléfono detecta que caminas alejándote.",
+        waitForWalkOffDesc = "Desactivado: bloquea cuando el Bluetooth del vehículo se desconecta, tras la cuenta atrás.",
+        dryRunTitle = "Simulacro (modo de prueba)",
+        dryRunOnDesc = "Activado: ejecuta todo, nunca bloquea.",
+        dryRunOffDesc = "Desactivado: bloquea de verdad.",
+        simulateLeaving = "Simular salida",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
