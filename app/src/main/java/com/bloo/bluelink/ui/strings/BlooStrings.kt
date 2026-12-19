@@ -381,7 +381,18 @@ data class PebbleActionsStrings(
     val seatMedHeat: String,
     val seatHighHeat: String,
     val sliderCool: String,
-    val sliderHeat: String
+    val sliderHeat: String,
+    val temperature: String,
+    val durationLabel: String,
+    val seatTemperatures: String,
+    val ventilatedSeatsAddCooling: String,
+    val saveAsPreset: String,
+    val presetsLabel: String,
+    val editPreset: String,
+    val editTpl: String,
+    val deleteTpl: String,
+    val wheelLow: String,
+    val wheelHigh: String
 )
 
 data class BlooStrings(
@@ -718,6 +729,17 @@ data class BlooStrings(
     val seatHighHeat: String get() = pebbleActions.seatHighHeat
     val sliderCool: String get() = pebbleActions.sliderCool
     val sliderHeat: String get() = pebbleActions.sliderHeat
+    val temperature: String get() = pebbleActions.temperature
+    val durationLabel: String get() = pebbleActions.durationLabel
+    val seatTemperatures: String get() = pebbleActions.seatTemperatures
+    val ventilatedSeatsAddCooling: String get() = pebbleActions.ventilatedSeatsAddCooling
+    val saveAsPreset: String get() = pebbleActions.saveAsPreset
+    val presetsLabel: String get() = pebbleActions.presetsLabel
+    val editPreset: String get() = pebbleActions.editPreset
+    val editTpl: String get() = pebbleActions.editTpl
+    val deleteTpl: String get() = pebbleActions.deleteTpl
+    val wheelLow: String get() = pebbleActions.wheelLow
+    val wheelHigh: String get() = pebbleActions.wheelHigh
 }
 
 // Flat accessors: every string also reads as `strings.<field>` regardless of its group.
@@ -1059,6 +1081,17 @@ val StringsEn = BlooStrings(
         seatHighHeat = "High heat",
         sliderCool = "Cool",
         sliderHeat = "Heat",
+        temperature = "Temperature",
+        durationLabel = "Duration",
+        seatTemperatures = "Seat temperatures",
+        ventilatedSeatsAddCooling = "Ventilated seats? Add cooling",
+        saveAsPreset = "Save as preset",
+        presetsLabel = "Presets",
+        editPreset = "Edit preset",
+        editTpl = "Edit %1\$s",
+        deleteTpl = "Delete %1\$s",
+        wheelLow = "Low",
+        wheelHigh = "High",
     )
 )
 
@@ -1399,6 +1432,17 @@ val StringsEs = BlooStrings(
         seatHighHeat = "Calefacción alta",
         sliderCool = "Frío",
         sliderHeat = "Calor",
+        temperature = "Temperatura",
+        durationLabel = "Duración",
+        seatTemperatures = "Temperatura de los asientos",
+        ventilatedSeatsAddCooling = "¿Asientos ventilados? Añade refrigeración",
+        saveAsPreset = "Guardar como preajuste",
+        presetsLabel = "Preajustes",
+        editPreset = "Editar preajuste",
+        editTpl = "Editar %1\$s",
+        deleteTpl = "Eliminar %1\$s",
+        wheelLow = "Bajo",
+        wheelHigh = "Alto",
     )
 )
 

@@ -140,7 +140,7 @@ internal fun ClimatePresetSection(
     ExpandVisibility(presets.isNotEmpty(), from = Alignment.Bottom) {
         Column(modifier = Modifier.fillMaxWidth()) {
             // Inside the visibility gate, so an empty section has no heading and it animates away with the last preset.
-            SectionLabel("Presets")
+            SectionLabel(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.presetsLabel)
             Spacer(Modifier.height(GapHairline))
             // Full-width reorderable rows: drag handle to re-rank, tap to apply.
             ReorderableRows(
@@ -213,26 +213,28 @@ private fun PresetEditor(
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         // Delete sits in the editor's header; opening the editor is the deliberate step, so it does not arm.
-        com.bloo.uicommon.TitleRow("Edit preset") {
+        val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+        com.bloo.uicommon.TitleRow(strings.editPreset) {
             MorphIconButton(
                 onClick = onDelete,
-                description = "Delete ${preset.name}",
+                description = strings.deleteTpl.replace("%1\$s", preset.name),
                 emphasis = ButtonEmphasis.Deny,
             ) {
-                ButtonIcon(Icons.Filled.Delete, "Delete ${preset.name}")
+                ButtonIcon(Icons.Filled.Delete, strings.deleteTpl.replace("%1\$s", preset.name))
             }
         }
-        LabeledField(name, { name = it }, "Name")
+        LabeledField(name, { name = it }, strings.nameLabel)
         // What the preset does: the same controls the climate section uses, with its save button left out.
         ClimateControlsSection(
             form = form, fahrenheit = fahrenheit, seats = seats, showSeats = showSeats,
             onSaveAsPreset = null, steeringLevels = steeringLevels,
         )
         ConfirmCancelButtons(
-            "Save",
+            strings.save,
             onConfirm = { if (name.isNotBlank()) onSave(name.trim(), form.toRequest()) },
             onCancel = onCancel,
             enabled = name.isNotBlank(),
+            cancel = strings.cancel,
         )
     }
 }
@@ -277,7 +279,7 @@ internal fun PresetPill(
             ),
             ClusterButton(
                 onClick = { haptics?.tick(); onEdit() },
-                content = { ButtonIcon(Icons.Filled.Edit, "Edit $name") },
+                content = { ButtonIcon(Icons.Filled.Edit, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editTpl.replace("%1\$s", name)) },
             ),
         ),
         // The same standard button height as the lock and unlock buttons beside it, not the height of its own text.

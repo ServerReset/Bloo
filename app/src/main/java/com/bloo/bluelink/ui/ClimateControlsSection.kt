@@ -174,6 +174,7 @@ internal fun ClimateControlsSection(
     /** What the car itself reports for its seats, when it reports anything: a level it is at is always offered. */
     reportedSeats: SeatHeaterVentState? = null,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // No "Controls" heading: the pebble is already called Climate.
 
@@ -181,7 +182,7 @@ internal fun ClimateControlsSection(
         val tempColor = tempColor(tempF, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat())
         ClimateStepper(
             value = degLabel(tempF.toString(), fahrenheit),
-            caption = "Temperature",
+            caption = strings.temperature,
             big = true,
             current = tempF,
             range = CLIMATE_TEMP_RANGE_F,
@@ -191,8 +192,8 @@ internal fun ClimateControlsSection(
             nextValue = { c, d -> stepTempF(c.roundToInt(), d, fahrenheit).toFloat() },
         )
         ClimateStepper(
-            value = "$duration min",
-            caption = "Duration",
+            value = strings.minutesTpl.replace("%1\$s", duration.toString()),
+            caption = strings.durationLabel,
             big = false,
             current = duration,
             range = CLIMATE_DURATION_RANGE,
@@ -204,17 +205,21 @@ internal fun ClimateControlsSection(
         val hasSeats = showSeats && (seats.driverHeat || seats.driverCool || seats.passHeat || seats.passCool ||
             seats.rearLeftHeat || seats.rearLeftCool || seats.rearRightHeat || seats.rearRightCool)
         val tiles = buildList {
-            add(ClimateTile("Defrost", Icons.Filled.Air, active = defrost, detail = if (defrost) "On" else "Off") { onDefrost(!defrost) })
+            add(ClimateTile(strings.rowDefrost, Icons.Filled.Air, active = defrost, detail = if (defrost) strings.on else strings.off) { onDefrost(!defrost) })
             if (seats.steeringWheel) {
-                val wheelDetail = if (steeringLevels.size == 2) (if (steeringHeat.isOn) "On" else "Off") else steeringHeat.label
-                add(ClimateTile("Steering wheel", Icons.Filled.Adjust, active = steeringHeat.isOn, detail = wheelDetail) {
+                val wheelDetail = if (steeringLevels.size == 2) (if (steeringHeat.isOn) strings.on else strings.off) else when (steeringHeat) {
+                    WheelHeatLevel.OFF -> strings.off
+                    WheelHeatLevel.LOW -> strings.wheelLow
+                    WheelHeatLevel.HIGH -> strings.wheelHigh
+                }
+                add(ClimateTile(strings.steeringWheel, Icons.Filled.Adjust, active = steeringHeat.isOn, detail = wheelDetail) {
                     // Off, then each level in turn, then Off again: one tap per step, the way the car's own button steps.
                     val at = steeringLevels.indexOf(steeringHeat).coerceAtLeast(0)
                     onSteeringHeat(steeringLevels[(at + 1) % steeringLevels.size])
                 })
             }
             if (hasSeats) {
-                add(ClimateTile("Seat temperatures", Icons.Filled.Thermostat, active = seatsOpen, detail = null) { seatsOpen = !seatsOpen })
+                add(ClimateTile(strings.seatTemperatures, Icons.Filled.Thermostat, active = seatsOpen, detail = null) { seatsOpen = !seatsOpen })
             }
         }
         ClimateTileGrid(tiles)
@@ -229,16 +234,16 @@ internal fun ClimateControlsSection(
                     // row steps three each way, a rear heated seat is a single on -- the EV6 owner's report, and most cars.
                     val rows = buildList {
                         if (seats.driverHeat || seats.driverCool) {
-                            add(SeatSlider("Driver", driver, heatSteps(seats.driverHeat, rear = false, reportedSeats?.flSeatHeatState), coolSteps(seats.driverCool, reportedSeats?.flSeatHeatState), onDriver))
+                            add(SeatSlider(strings.seatDriver, driver, heatSteps(seats.driverHeat, rear = false, reportedSeats?.flSeatHeatState), coolSteps(seats.driverCool, reportedSeats?.flSeatHeatState), onDriver))
                         }
                         if (seats.passHeat || seats.passCool) {
-                            add(SeatSlider("Passenger", passenger, heatSteps(seats.passHeat, rear = false, reportedSeats?.frSeatHeatState), coolSteps(seats.passCool, reportedSeats?.frSeatHeatState), onPassenger))
+                            add(SeatSlider(strings.seatPassenger, passenger, heatSteps(seats.passHeat, rear = false, reportedSeats?.frSeatHeatState), coolSteps(seats.passCool, reportedSeats?.frSeatHeatState), onPassenger))
                         }
                         if (seats.rearLeftHeat || seats.rearLeftCool) {
-                            add(SeatSlider("Rear left", rearLeft, heatSteps(seats.rearLeftHeat, rear = true, reportedSeats?.rlSeatHeatState), coolSteps(seats.rearLeftCool, reportedSeats?.rlSeatHeatState), onRearLeft))
+                            add(SeatSlider(strings.rearLeft, rearLeft, heatSteps(seats.rearLeftHeat, rear = true, reportedSeats?.rlSeatHeatState), coolSteps(seats.rearLeftCool, reportedSeats?.rlSeatHeatState), onRearLeft))
                         }
                         if (seats.rearRightHeat || seats.rearRightCool) {
-                            add(SeatSlider("Rear right", rearRight, heatSteps(seats.rearRightHeat, rear = true, reportedSeats?.rrSeatHeatState), coolSteps(seats.rearRightCool, reportedSeats?.rrSeatHeatState), onRearRight))
+                            add(SeatSlider(strings.rearRight, rearRight, heatSteps(seats.rearRightHeat, rear = true, reportedSeats?.rrSeatHeatState), coolSteps(seats.rearRightCool, reportedSeats?.rrSeatHeatState), onRearRight))
                         }
                     }
                     SeatSliders(rows)
@@ -246,7 +251,7 @@ internal fun ClimateControlsSection(
                     // is looked for, not only in the car's settings (GitHub issue #17). It folds away once cooling is added.
                     ExpandVisibility(onAddSeatCooling != null && !seats.driverCool && !seats.passCool) {
                         MorphTextButton(
-                            text = "Ventilated seats? Add cooling", onClick = { onAddSeatCooling?.invoke() },
+                            text = strings.ventilatedSeatsAddCooling, onClick = { onAddSeatCooling?.invoke() },
                             modifier = Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Tonal,
                         )
                     }
@@ -257,7 +262,7 @@ internal fun ClimateControlsSection(
         // No "Save" heading: the button says it. The preset editor passes no save; it has its own.
         if (onSaveAsPreset != null) {
             MorphTextButton(
-                text = "Save as preset", onClick = onSaveAsPreset, modifier = Modifier.fillMaxWidth(),
+                text = strings.saveAsPreset, onClick = onSaveAsPreset, modifier = Modifier.fillMaxWidth(),
                 emphasis = ButtonEmphasis.Confirm,
             )
         }
