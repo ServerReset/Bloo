@@ -125,6 +125,7 @@ class ResolveLanguageTest {
             s.atPlaceTpl, s.drivingWord, s.runningWord, s.parkedWord, s.batteryWord, s.chargeSpokenTpl, s.rangeSpokenTpl, s.fuelSpokenTpl,
             s.noPlaceFoundTpl, s.noRouteToTpl, s.tripPlanFailed, s.tripPlannerIntro, s.destinationLabel, s.searchingLabel, s.navigateGoogleMaps, s.chargingStopsOneTpl, s.chargingStopsManyTpl, s.routeUnreachableNote, s.arriveWithTpl, s.arriveSocTpl, s.leaveSocTpl, s.aboutMinutesTpl,
             s.featureAutolockDesc, s.featureLiveDesc, s.justAskTitle, s.justAskDesc, s.syncDriveTitle, s.syncDriveDesc, s.passwordStaysTitle, s.passwordStaysDesc, s.aiSummariesTitle, s.aiSummariesDesc, s.aiCardTitle, s.appShortcutsTitle, s.securityTitle,
+            s.appLockEntryTitle, s.licencePlateForTpl, s.vinForTpl, s.lastRefreshedForTpl, s.powertrainForTpl, s.surroundForTpl, s.lastServiceForTpl, s.serviceIntervalForTpl, s.autolockOnDescTpl, s.autolockSetupHintTpl, s.autolockGraceForTpl, s.shortcutForTpl, s.dryRunForTpl, s.dryRunSearchTitle, s.dryRunSearchDescTpl,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

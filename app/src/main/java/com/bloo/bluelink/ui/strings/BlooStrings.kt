@@ -285,7 +285,22 @@ data class SettingsStrings(
     val aboutMinutesTpl: String,
     val aiCardTitle: String,
     val appShortcutsTitle: String,
-    val securityTitle: String
+    val securityTitle: String,
+    val appLockEntryTitle: String,
+    val licencePlateForTpl: String,
+    val vinForTpl: String,
+    val lastRefreshedForTpl: String,
+    val powertrainForTpl: String,
+    val surroundForTpl: String,
+    val lastServiceForTpl: String,
+    val serviceIntervalForTpl: String,
+    val autolockOnDescTpl: String,
+    val autolockSetupHintTpl: String,
+    val autolockGraceForTpl: String,
+    val shortcutForTpl: String,
+    val dryRunForTpl: String,
+    val dryRunSearchTitle: String,
+    val dryRunSearchDescTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1244,6 +1259,21 @@ data class BlooStrings(
     val aiCardTitle: String get() = settings.aiCardTitle
     val appShortcutsTitle: String get() = settings.appShortcutsTitle
     val securityTitle: String get() = settings.securityTitle
+    val appLockEntryTitle: String get() = settings.appLockEntryTitle
+    val licencePlateForTpl: String get() = settings.licencePlateForTpl
+    val vinForTpl: String get() = settings.vinForTpl
+    val lastRefreshedForTpl: String get() = settings.lastRefreshedForTpl
+    val powertrainForTpl: String get() = settings.powertrainForTpl
+    val surroundForTpl: String get() = settings.surroundForTpl
+    val lastServiceForTpl: String get() = settings.lastServiceForTpl
+    val serviceIntervalForTpl: String get() = settings.serviceIntervalForTpl
+    val autolockOnDescTpl: String get() = settings.autolockOnDescTpl
+    val autolockSetupHintTpl: String get() = settings.autolockSetupHintTpl
+    val autolockGraceForTpl: String get() = settings.autolockGraceForTpl
+    val shortcutForTpl: String get() = settings.shortcutForTpl
+    val dryRunForTpl: String get() = settings.dryRunForTpl
+    val dryRunSearchTitle: String get() = settings.dryRunSearchTitle
+    val dryRunSearchDescTpl: String get() = settings.dryRunSearchDescTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2515,6 +2545,21 @@ val StringsEn = BlooStrings(
         aiCardTitle = "AI",
         appShortcutsTitle = "App shortcuts",
         securityTitle = "Security",
+        appLockEntryTitle = "App lock",
+        licencePlateForTpl = "Licence plate · %1\$s",
+        vinForTpl = "VIN · %1\$s",
+        lastRefreshedForTpl = "Last refreshed · %1\$s",
+        powertrainForTpl = "Powertrain · %1\$s",
+        surroundForTpl = "Surround view · %1\$s",
+        lastServiceForTpl = "Last service · %1\$s",
+        serviceIntervalForTpl = "Service interval · %1\$s",
+        autolockOnDescTpl = "On: locks %1\$s when you walk away from it. Off: never locks it by itself.",
+        autolockSetupHintTpl = "Off: never locks %1\$s by itself. Set it up in Settings, under %1\$s, to use it.",
+        autolockGraceForTpl = "AutoLock grace period · %1\$s",
+        shortcutForTpl = "Shortcut: %1\$s · %2\$s",
+        dryRunForTpl = "AutoLock dry run · %1\$s",
+        dryRunSearchTitle = "Dry run (testing)",
+        dryRunSearchDescTpl = "For trying AutoLock out: it goes through everything and tells you when it would have locked %1\$s, but never sends the lock. Only matters while AutoLock is on.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3451,6 +3496,21 @@ val StringsEs = BlooStrings(
         aiCardTitle = "IA",
         appShortcutsTitle = "Accesos directos",
         securityTitle = "Seguridad",
+        appLockEntryTitle = "Bloqueo de la app",
+        licencePlateForTpl = "Placa · %1\$s",
+        vinForTpl = "VIN · %1\$s",
+        lastRefreshedForTpl = "Actualizado · %1\$s",
+        powertrainForTpl = "Tren motriz · %1\$s",
+        surroundForTpl = "Vista envolvente · %1\$s",
+        lastServiceForTpl = "Último servicio · %1\$s",
+        serviceIntervalForTpl = "Intervalo de servicio · %1\$s",
+        autolockOnDescTpl = "Activado: bloquea %1\$s cuando te alejas. Desactivado: nunca lo bloquea por sí solo.",
+        autolockSetupHintTpl = "Desactivado: nunca bloquea %1\$s por sí solo. Configúralo en Ajustes, en %1\$s, para usarlo.",
+        autolockGraceForTpl = "Periodo de gracia de AutoLock · %1\$s",
+        shortcutForTpl = "Acceso directo: %1\$s · %2\$s",
+        dryRunForTpl = "Simulacro de AutoLock · %1\$s",
+        dryRunSearchTitle = "Simulacro (prueba)",
+        dryRunSearchDescTpl = "Para probar AutoLock: ejecuta todo y te dice cuándo habría bloqueado %1\$s, pero nunca envía el bloqueo. Solo importa con AutoLock activado.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

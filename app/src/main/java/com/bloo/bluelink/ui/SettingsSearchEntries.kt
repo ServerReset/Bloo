@@ -66,9 +66,10 @@ internal fun buildSettingsSearchEntries(
     strings: com.bloo.bluelink.ui.strings.BlooStrings,
 ): List<SearchEntry> {
     val entries = ArrayList<SearchEntry>()
-    fun add(title: String, keywords: String, content: @Composable () -> Unit) {
-        // Filter by mode: don't add advanced-only settings when in simple mode
-        if (!isSettingAvailableInMode(title, settingsMode)) return
+    fun add(title: String, keywords: String, modeKey: String = title, content: @Composable () -> Unit) {
+        // Filter by mode: don't add advanced-only settings when in simple mode. The mode key is the
+        // canonical (English) title where the display title is localized, so filtering never depends on language.
+        if (!isSettingAvailableInMode(modeKey, settingsMode)) return
         entries.add(SearchEntry(title, "$title $keywords".lowercase(), content))
     }
 
@@ -84,13 +85,13 @@ internal fun buildSettingsSearchEntries(
     }
     // Security's own biometric and lock controls; those are exactly the words someone would type.
     if (canBio) {
-        add("App lock", "biometric biometrics fingerprint face lock security app unlock require timing grace re-lock screen off immediate") {
+        add(strings.appLockEntryTitle, "biometric biometrics fingerprint face lock security app unlock require timing grace re-lock screen off immediate") {
             AppLockRow(appearance, vm, LocalContext.current)
         }
     }
     // SettingsCardLook draws this button by hand, so unlike registry-driven settings it needs its own entry.
-    add("Show welcome cards", "welcome cards onboarding intro tour replay walkthrough tips tutorial bring back show visuals") {
-        DsButton("Show welcome cards", onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
+    add(strings.showWelcomeCards, "welcome cards onboarding intro tour replay walkthrough tips tutorial bring back show visuals") {
+        DsButton(strings.showWelcomeCards, onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
     }
     // Every range and every picker, straight from the registry: no per-setting code here.
     (RangeSettings + ChoiceSettings).forEach { spec ->
@@ -102,41 +103,41 @@ internal fun buildSettingsSearchEntries(
     // settings; only the settings and controls belong in this index.
     state.vehicles.forEach { v ->
         val plate = service.plates[v.vin] ?: ""
-        add("Licence plate · ${v.name}", "plate licence registration ${v.name} $plate") {
+        add(strings.licencePlateForTpl.replace("%1\$s", v.name), "plate licence registration ${v.name} $plate", modeKey = "Licence plate · ${v.name}") {
             BlooTextField(
                 value = plate,
                 onValueChange = { vm.setLicensePlate(v.vin, it) },
-                label = { DsText("Licence plate") },
+                label = { DsText(strings.licencePlateLabel) },
                 singleLine = true, shape = FieldShape, modifier = Modifier.fillMaxWidth(),
             )
         }
         // The last six digits as their own word: that is how a VIN is usually quoted.
-        add("VIN · ${v.name}", "vin identification ${v.name} ${v.vin} ${v.vin.takeLast(6)}") {
-            SelectionContainer { StatusRow("VIN", v.vin) }
+        add(strings.vinForTpl.replace("%1\$s", v.name), "vin identification ${v.name} ${v.vin} ${v.vin.takeLast(6)}", modeKey = "VIN · ${v.name}") {
+            SelectionContainer { StatusRow(strings.rowVin, v.vin) }
         }
         // rememberRelativeTime must stay inside the entry's @Composable content: it ticks, so it can't be captured here.
         if (vm.lastFetched.value[v.vin] != null) {
-            add("Last refreshed · ${v.name}", "updated refreshed time ${v.name}") {
+            add(strings.lastRefreshedForTpl.replace("%1\$s", v.name), "updated refreshed time ${v.name}") {
                 val at = vm.lastFetched.collectAsStateWithLifecycle().value[v.vin]
-                rememberRelativeTime(at)?.let { rel -> StatusRow("Last refreshed", rel) }
+                rememberRelativeTime(at)?.let { rel -> StatusRow(strings.rowLastRefreshed, rel) }
             }
         }
-        add("Powertrain · ${v.name}", "powertrain ev gas hybrid phev ${v.name}") {
+        add(strings.powertrainForTpl.replace("%1\$s", v.name), "powertrain ev gas hybrid phev ${v.name}") {
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
         }
         if (v.brand.capabilities.surroundView) {
-            add("Surround view · ${v.name}", "surround view 360 cameras photos limited trims always off ${v.name}") {
+            add(strings.surroundForTpl.replace("%1\$s", v.name), "surround view 360 cameras photos limited trims always off ${v.name}") {
                 SurroundViewPicker(current = state.surroundAccessOf(v)) { a -> vm.setSurroundView(v, a) }
             }
         }
-        add("Last service · ${v.name}", "service maintenance mileage ${v.name}") {
-            MilesField(service.lastService[v.vin], "Last service (mi)", Modifier.fillMaxWidth()) {
+        add(strings.lastServiceForTpl.replace("%1\$s", v.name), "service maintenance mileage ${v.name}") {
+            MilesField(service.lastService[v.vin], strings.lastServiceMi, Modifier.fillMaxWidth()) {
                 vm.setLastServiceMiles(v.vin, it)
             }
         }
         // The service interval, searchable alongside "Last service" above.
-        add("Service interval · ${v.name}", "service interval maintenance mileage due ${v.name}") {
-            MilesField(service.interval[v.vin], "Interval (mi)", Modifier.fillMaxWidth()) {
+        add(strings.serviceIntervalForTpl.replace("%1\$s", v.name), "service interval maintenance mileage due ${v.name}") {
+            MilesField(service.interval[v.vin], strings.intervalMi, Modifier.fillMaxWidth()) {
                 vm.setServiceIntervalMiles(v.vin, it)
             }
         }
@@ -150,26 +151,25 @@ internal fun buildSettingsSearchEntries(
         }
         // AutoLock's own toggles, one entry each. Not via VehicleToggleSpec: AutoLockConfig lives in SettingsStore's
         // DataStore, not UiState, so there is nothing synchronous to read.
-        add("AutoLock · ${v.name}", "autolock automatic lock leave walk away bluetooth disconnect ${v.name}") {
-            AutoLockSearchToggle(v, vm, "AutoLock for ${v.name}", { it.enabled }, { c, x -> c.copy(enabled = x) }) {
-                if (it.enabled) "On: locks ${v.name} when you walk away from it. Off: never locks it by itself."
-                else "Off: never locks ${v.name} by itself. Set it up in Settings, under ${v.name}, to use it."
+        add(strings.autolockForTpl.replace("%1\$s", v.name), "autolock automatic lock leave walk away bluetooth disconnect ${v.name}") {
+            AutoLockSearchToggle(v, vm, strings.autolockForTpl.replace("%1\$s", v.name), { it.enabled }, { c, x -> c.copy(enabled = x) }) {
+                if (it.enabled) strings.autolockOnDescTpl.replace("%1\$s", v.name)
+                else strings.autolockSetupHintTpl.replace("%1\$s", v.name)
             }
         }
-        add("AutoLock grace period · ${v.name}", "autolock grace period seconds wait delay countdown before locking ${v.name} how long before it locks") {
+        add(strings.autolockGraceForTpl.replace("%1\$s", v.name), "autolock grace period seconds wait delay countdown before locking ${v.name} how long before it locks") {
             AutoLockGraceSearchRow(v, vm)
         }
         Shortcuts.ACTIONS.forEach { cmd ->
             val action = Shortcuts.actionLabel(cmd)
-            add("Shortcut: $action · ${v.name}", "app shortcut launcher icon long press quick action $action ${v.name}") {
+            add(strings.shortcutForTpl.replace("%1\$s", action).replace("%2\$s", v.name), "app shortcut launcher icon long press quick action $action ${v.name}") {
                 val sc by vm.shortcutSet.collectAsStateWithLifecycle()
                 DsToggle(action, sc.isShortcutEnabled(v.vin, cmd)) { vm.setShortcutEnabled(v.vin, cmd, it) }
             }
         }
-        add("AutoLock dry run · ${v.name}", "autolock dry run test simulate safety ${v.name}") {
-            AutoLockSearchToggle(v, vm, "Dry run (testing)", { it.dryRun }, { c, x -> c.copy(dryRun = x) }) {
-                "For trying AutoLock out: it goes through everything and tells you when it would have locked ${v.name}, but never " +
-                    "sends the lock. Only matters while AutoLock is on."
+        add(strings.dryRunForTpl.replace("%1\$s", v.name), "autolock dry run test simulate safety ${v.name}") {
+            AutoLockSearchToggle(v, vm, strings.dryRunSearchTitle, { it.dryRun }, { c, x -> c.copy(dryRun = x) }) {
+                strings.dryRunSearchDescTpl.replace("%1\$s", v.name)
             }
         }
     }
