@@ -185,6 +185,7 @@ internal fun HeroForeground(
     /** What a screen reader offers on the readout beyond reading it (refresh, lock or unlock). */
     actions: List<CustomAccessibilityAction> = emptyList(),
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val from = collapsedNumbers.value ?: expandedNumbers.value
     val to = expandedNumbers.value ?: collapsedNumbers.value
     if (hoisted && from != null && to != null) {
@@ -195,7 +196,7 @@ internal fun HeroForeground(
             Modifier
                 .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 // The one copy a screen reader hears, as a sentence.
-                .clearAndSetSemantics { contentDescription = readout.spoken(); customActions = actions },
+                .clearAndSetSemantics { contentDescription = readout.spoken(strings); customActions = actions },
         ) {
             val tone = LocalHeroTone.current
             CompositionLocalProvider(

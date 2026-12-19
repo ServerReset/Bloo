@@ -260,7 +260,15 @@ data class SettingsStrings(
     val chooseModelPaint: String,
     val pictureInColourTpl: String,
     val choosePhotoAction: String,
-    val changePhotoAction: String
+    val changePhotoAction: String,
+    val atPlaceTpl: String,
+    val drivingWord: String,
+    val runningWord: String,
+    val parkedWord: String,
+    val batteryWord: String,
+    val chargeSpokenTpl: String,
+    val rangeSpokenTpl: String,
+    val fuelSpokenTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1184,6 +1192,14 @@ data class BlooStrings(
     val pictureInColourTpl: String get() = settings.pictureInColourTpl
     val choosePhotoAction: String get() = settings.choosePhotoAction
     val changePhotoAction: String get() = settings.changePhotoAction
+    val atPlaceTpl: String get() = settings.atPlaceTpl
+    val drivingWord: String get() = settings.drivingWord
+    val runningWord: String get() = settings.runningWord
+    val parkedWord: String get() = settings.parkedWord
+    val batteryWord: String get() = settings.batteryWord
+    val chargeSpokenTpl: String get() = settings.chargeSpokenTpl
+    val rangeSpokenTpl: String get() = settings.rangeSpokenTpl
+    val fuelSpokenTpl: String get() = settings.fuelSpokenTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2410,6 +2426,14 @@ val StringsEn = BlooStrings(
         pictureInColourTpl = "%1\$s in %2\$s",
         choosePhotoAction = "Choose photo",
         changePhotoAction = "Change photo",
+        atPlaceTpl = " at %1\$s",
+        drivingWord = "Driving",
+        runningWord = "Running",
+        parkedWord = "Parked",
+        batteryWord = "Battery",
+        chargeSpokenTpl = "%1\$s charge",
+        rangeSpokenTpl = "%1\$s range",
+        fuelSpokenTpl = "%1\$s fuel",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3311,6 +3335,14 @@ val StringsEs = BlooStrings(
         pictureInColourTpl = "%1\$s en %2\$s",
         choosePhotoAction = "Elegir foto",
         changePhotoAction = "Cambiar foto",
+        atPlaceTpl = " en %1\$s",
+        drivingWord = "Conduciendo",
+        runningWord = "En marcha",
+        parkedWord = "Estacionado",
+        batteryWord = "Batería",
+        chargeSpokenTpl = "carga: %1\$s",
+        rangeSpokenTpl = "autonomía: %1\$s",
+        fuelSpokenTpl = "combustible: %1\$s",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

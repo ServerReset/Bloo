@@ -62,10 +62,10 @@ import com.bloo.uicommon.ColdStartWindow
 import androidx.compose.ui.unit.Constraints
 
 /** What a screen reader says for the readout: the charge, the range and the state, in one sentence instead of three loose numbers. */
-internal fun ChargeReadout.spoken(): String = listOfNotNull(
-    pctText.takeIf { it.any(Char::isDigit) }?.let { "$it charge" },
-    rangeText?.takeIf { it.any(Char::isDigit) }?.let { "$it range" },
-    fuelPct?.let { "$it% fuel" },
+internal fun ChargeReadout.spoken(strings: com.bloo.bluelink.ui.strings.BlooStrings): String = listOfNotNull(
+    pctText.takeIf { it.any(Char::isDigit) }?.let { strings.chargeSpokenTpl.replace("%1\$s", it) },
+    rangeText?.takeIf { it.any(Char::isDigit) }?.let { strings.rangeSpokenTpl.replace("%1\$s", it) },
+    fuelPct?.let { strings.fuelSpokenTpl.replace("%1\$s", "$it%") },
     statusLine.takeIf { it.isNotBlank() }?.replace(" · ", ", "),
 ).joinToString(", ")
 
@@ -105,6 +105,7 @@ internal fun chargeReadoutOf(
     /** Where the car is, when it is charging: "Charging at <place>" reads the charger's place straight from the car. */
     place: String? = null,
 ): ChargeReadout {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val pct = status?.percentFor(hasBattery)
     val range = status?.rangeMiFor(hasBattery)
     val charging = hasBattery && status?.evStatus?.batteryCharge == true
@@ -120,13 +121,20 @@ internal fun chargeReadoutOf(
         // State line: charging (time/type), then driving/parked, then a plain battery/fuel descriptor.
         statusLine = when {
             charging -> buildString {
-                append(CHARGING_WORD)
-                place?.let { append(" at $it") }
+                // Localized at this layer; the shared CHARGING_WORD also serves widget/watch in canonical English.
+                append(strings.charging)
+                place?.let { append(strings.atPlaceTpl.replace("%1\$s", it)) }
                 chargeMinutes?.let { append(" · ${fmtMinutes(it)}") }
                 chargeType?.let { append(" · $it") }
             }
-            drivingLabel != null -> drivingLabel
-            else -> if (hasBattery) "Battery" else "Fuel"
+            // The driving label arrives as canonical data ("Parked"); mapped here, compared canonically below.
+            drivingLabel != null -> when (drivingLabel) {
+                "Driving" -> strings.drivingWord
+                "Running" -> strings.runningWord
+                "Parked" -> strings.parkedWord
+                else -> drivingLabel
+            }
+            else -> if (hasBattery) strings.batteryWord else strings.pebbleFuel
         },
         statusColor = when {
             charging -> ChargeGreen
