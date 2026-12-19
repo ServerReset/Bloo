@@ -48,13 +48,14 @@ internal fun OnboardingTipListPage(tips: List<Triple<ImageVector, String, String
 internal fun OnboardingTipsPage() {
     // A real, tappable pebble first, then the written tips.
     OnboardingPebbleDemo()
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     OnboardingTipListPage(
         tips = listOf(
-            Triple(Icons.Filled.SwapHoriz, "Swipe between cars", "Swipe the top row or hero card to change cars."),
-            Triple(Icons.Filled.DragHandle, "Tap to expand, hold to reorder", "Tap a pebble for details. Hold to rearrange."),
-            Triple(Icons.Filled.Refresh, "Hold to refresh", "Hold refresh to pull the latest status."),
-            Triple(Icons.Filled.Keyboard, "Keyboard shortcuts", "Ctrl + / lists keyboard shortcuts."),
-            Triple(Icons.Filled.Tune, "Tune it anytime", "Car setup is in Settings, per car."),
+            Triple(Icons.Filled.SwapHoriz, strings.tipSwipeTitle, strings.tipSwipeDesc),
+            Triple(Icons.Filled.DragHandle, strings.tipTapTitle, strings.tipTapDesc),
+            Triple(Icons.Filled.Refresh, strings.tipRefreshTitle, strings.tipRefreshDesc),
+            Triple(Icons.Filled.Keyboard, strings.tipKeyboardTitle, strings.tipKeyboardDesc),
+            Triple(Icons.Filled.Tune, strings.tipTuneTitle, strings.tipTuneDesc),
         ),
     )
 }

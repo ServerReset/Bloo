@@ -131,6 +131,7 @@ internal fun OnboardingSetupPage(
     onNotifResult: (Boolean) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         // After a refusal the system dialog may never show again (a second denial, or "don't ask again", answers
         // instantly), and this step blocks Next: so the button then opens the app's notification settings, the one place
@@ -142,13 +143,13 @@ internal fun OnboardingSetupPage(
         OnboardingStagger(0) {
         OnboardingSetupCard(
             icon = Icons.Filled.Notifications,
-            title = "Notifications",
-            body = "Charge status, car alerts and app updates need this.",
+            title = strings.setupNotifTitle,
+            body = strings.setupNotifBody,
             done = notifGranted,
             required = true,
         ) {
             MorphActionButton(
-                label = if (denied) "Open notification settings" else "Turn on notifications",
+                label = if (denied) strings.setupNotifOpenSettings else strings.setupNotifTurnOn,
                 icon = Icons.Filled.Notifications,
                 onClick = {
                     if (denied) {
@@ -176,20 +177,20 @@ internal fun OnboardingSetupPage(
         val bioEnabled = biometricLock
         OnboardingSetupCard(
             icon = Icons.Filled.Fingerprint,
-            title = "Biometric lock",
-            body = "Require your biometrics to open Bloo.",
+            title = strings.setupBioTitle,
+            body = strings.setupBioBody,
             done = bioEnabled,
             required = true,
         ) {
             MorphActionButton(
-                label = "Turn on biometric lock",
+                label = strings.setupBioTurnOn,
                 icon = Icons.Filled.Fingerprint,
                 onClick = {
                     context.findFragmentActivity()?.let { activity ->
                         showBiometricPrompt(
                             activity = activity,
-                            title = BiometricLockWording.ENABLE_TITLE,
-                            subtitle = BiometricLockWording.ENABLE_SUBTITLE,
+                            title = strings.bioPromptTitle,
+                            subtitle = strings.bioPromptSubtitle,
                             onSuccess = { vm.setBiometricLock(true) },
                             onError = {},
                         )
@@ -204,8 +205,8 @@ internal fun OnboardingSetupPage(
         // and does not block Next.
         OnboardingSetupCard(
             icon = AppIcons.Lock,
-            title = "Screen lock",
-            body = "Set a screen lock on your phone. Bloo uses it.",
+            title = strings.setupScreenLockTitle,
+            body = strings.setupScreenLockBody,
             done = false,
             required = false,
         ) {}
@@ -231,16 +232,16 @@ internal fun OnboardingSetupPage(
     OnboardingStagger(2) {
     OnboardingSetupCard(
         icon = Icons.Filled.CloudSync,
-        title = "Sync across devices",
+        title = strings.setupSyncTitle,
         body = if (syncEnabled) {
-            "Settings and photos back up to Google Drive."
+            strings.setupSyncBodyOn
         } else {
-            "Keep settings and photos the same on every device."
+            strings.setupSyncBodyOff
         },
         done = syncEnabled,
     ) {
         MorphActionButton(
-            label = "Set up Drive sync",
+            label = strings.setupSyncButton,
             icon = Icons.Filled.Cloud,
             onClick = { showDriveDialog = true },
             modifier = Modifier.fillMaxWidth(),

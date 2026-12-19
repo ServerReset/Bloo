@@ -34,6 +34,15 @@ class ResolveLanguageTest {
             s.tipLockTitle, s.tipLockDesc, s.tipFindTitle, s.tipFindDesc,
             s.tipWidgetsTitle, s.tipWidgetsDesc, s.tipCarsTitle, s.tipCarsDesc,
             s.nextDismiss, s.nextDone, s.nextEnter, s.nextGetStarted, s.nextNext,
+            s.setupNotifTitle, s.setupNotifBody, s.setupNotifOpenSettings, s.setupNotifTurnOn,
+            s.setupBioTitle, s.setupBioBody, s.setupBioTurnOn,
+            s.setupScreenLockTitle, s.setupScreenLockBody,
+            s.setupSyncTitle, s.setupSyncBodyOn, s.setupSyncBodyOff, s.setupSyncButton,
+            s.bioPromptTitle, s.bioPromptSubtitle, s.bioPromptOffTitle, s.bioPromptOffSubtitle,
+            s.bioVerifyFailedStillOn, s.bioVerifyFailedNotOn,
+            s.tipSwipeTitle, s.tipSwipeDesc, s.tipTapTitle, s.tipTapDesc,
+            s.tipRefreshTitle, s.tipRefreshDesc, s.tipKeyboardTitle, s.tipKeyboardDesc,
+            s.tipTuneTitle, s.tipTuneDesc,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

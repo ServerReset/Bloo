@@ -75,6 +75,7 @@ internal fun SecurityCardContent(
  */
 @Composable
 internal fun AppLockRow(appearance: SettingsStore.Appearance, vm: AppViewModel, context: Context) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val lockOn = appearance.biometricLock
     SettingsSegmentedRow(
         label = "Ask for your phone's lock",
@@ -88,12 +89,12 @@ internal fun AppLockRow(appearance: SettingsStore.Appearance, vm: AppViewModel, 
             val activity = context.findFragmentActivity()
             if (key == "off") {
                 if (activity == null) {
-                    vm.reportInfo("Couldn't verify it's you. The lock is still on.")
+                    vm.reportInfo(strings.bioVerifyFailedStillOn)
                 } else {
                     showBiometricPrompt(
                         activity = activity,
-                        title = "Turn off app lock",
-                        subtitle = "Confirm to stop requiring it",
+                        title = strings.bioPromptOffTitle,
+                        subtitle = strings.bioPromptOffSubtitle,
                         onSuccess = { vm.setBiometricLock(false) },
                         onError = { },
                     )
@@ -103,12 +104,12 @@ internal fun AppLockRow(appearance: SettingsStore.Appearance, vm: AppViewModel, 
                 if (lockOn) {
                     vm.setLockTiming(timing)
                 } else if (activity == null) {
-                    vm.reportInfo("Couldn't verify it's you. The lock wasn't turned on.")
+                    vm.reportInfo(strings.bioVerifyFailedNotOn)
                 } else {
                     showBiometricPrompt(
                         activity = activity,
-                        title = BiometricLockWording.ENABLE_TITLE,
-                        subtitle = BiometricLockWording.ENABLE_SUBTITLE,
+                        title = strings.bioPromptTitle,
+                        subtitle = strings.bioPromptSubtitle,
                         onSuccess = {
                             vm.setBiometricLock(true)
                             vm.setLockTiming(timing)
@@ -122,7 +123,3 @@ internal fun AppLockRow(appearance: SettingsStore.Appearance, vm: AppViewModel, 
 }
 
 /** The words of the app-lock prompt that turns the lock on, said the same way in onboarding and in Settings. */
-internal object BiometricLockWording {
-    const val ENABLE_TITLE = "Enable app lock"
-    const val ENABLE_SUBTITLE = "Confirm to require your phone's lock when opening Bloo"
-}
