@@ -304,7 +304,18 @@ data class SettingsStrings(
     val dryRunTitle: String,
     val dryRunOnDesc: String,
     val dryRunOffDesc: String,
-    val simulateLeaving: String
+    val simulateLeaving: String,
+    val searchPlaceholder: String,
+    val clearDesc: String,
+    val searchWord: String,
+    val askAnything: String,
+    val suggestionsActionsHeading: String,
+    val suggestionsLookUpHeading: String,
+    val suggestionsSettingsHeading: String,
+    val suggestionBatteryLevel: String,
+    val suggestionRange: String,
+    val suggestionOdometer: String,
+    val suggestionWhereIsMyCar: String
 )
 
 // Account surfaces: synced devices, Backup & sync, Notifications, and sign-in OTP.
@@ -1168,6 +1179,17 @@ data class BlooStrings(
     val dryRunOnDesc: String get() = settings.dryRunOnDesc
     val dryRunOffDesc: String get() = settings.dryRunOffDesc
     val simulateLeaving: String get() = settings.simulateLeaving
+    val searchPlaceholder: String get() = settings.searchPlaceholder
+    val clearDesc: String get() = settings.clearDesc
+    val searchWord: String get() = settings.searchWord
+    val askAnything: String get() = settings.askAnything
+    val suggestionsActionsHeading: String get() = settings.suggestionsActionsHeading
+    val suggestionsLookUpHeading: String get() = settings.suggestionsLookUpHeading
+    val suggestionsSettingsHeading: String get() = settings.suggestionsSettingsHeading
+    val suggestionBatteryLevel: String get() = settings.suggestionBatteryLevel
+    val suggestionRange: String get() = settings.suggestionRange
+    val suggestionOdometer: String get() = settings.suggestionOdometer
+    val suggestionWhereIsMyCar: String get() = settings.suggestionWhereIsMyCar
     val syncedDevicesGroup: String get() = account.syncedDevicesGroup
     val signWatchInTpl: String get() = account.signWatchInTpl
     val watchNameFallback: String get() = account.watchNameFallback
@@ -2339,6 +2361,17 @@ val StringsEn = BlooStrings(
         dryRunOnDesc = "On: runs everything, never locks.",
         dryRunOffDesc = "Off: locks for real.",
         simulateLeaving = "Simulate leaving",
+        searchPlaceholder = "Search settings, commands & data",
+        clearDesc = "Clear",
+        searchWord = "Search",
+        askAnything = "Ask for anything",
+        suggestionsActionsHeading = "Actions",
+        suggestionsLookUpHeading = "Look up",
+        suggestionsSettingsHeading = "Settings",
+        suggestionBatteryLevel = "Battery level",
+        suggestionRange = "Range",
+        suggestionOdometer = "Odometer",
+        suggestionWhereIsMyCar = "Where is my car",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3183,6 +3216,17 @@ val StringsEs = BlooStrings(
         dryRunOnDesc = "Activado: ejecuta todo, nunca bloquea.",
         dryRunOffDesc = "Desactivado: bloquea de verdad.",
         simulateLeaving = "Simular salida",
+        searchPlaceholder = "Buscar ajustes, comandos y datos",
+        clearDesc = "Borrar",
+        searchWord = "Buscar",
+        askAnything = "Pregunta lo que sea",
+        suggestionsActionsHeading = "Acciones",
+        suggestionsLookUpHeading = "Consultar",
+        suggestionsSettingsHeading = "Ajustes",
+        suggestionBatteryLevel = "Nivel de batería",
+        suggestionRange = "Autonomía",
+        suggestionOdometer = "Odómetro",
+        suggestionWhereIsMyCar = "¿Dónde está mi vehículo?",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

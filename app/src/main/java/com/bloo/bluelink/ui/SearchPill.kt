@@ -113,6 +113,7 @@ internal fun SearchPill(
     /** A near-opaque fill, for where the pill floats over reading text (the Settings bottom row). */
     dense: Boolean = false,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
     val focusRequester = remember { FocusRequester() }
     val expanded = focused || query.isNotEmpty()
@@ -231,7 +232,7 @@ internal fun SearchPill(
                                 decorationBox = { inner ->
                                     if (query.isEmpty()) {
                                         DsText(
-                                            "Search settings, commands & data",
+                                            strings.searchPlaceholder,
                                             role = DsTextRole.Body,
                                             color = scheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -244,9 +245,9 @@ internal fun SearchPill(
                         }
                         MorphIconButton(
                             onClick = { if (query.isNotEmpty()) onQueryChange("") else onFocusChange(false) },
-                            description = if (query.isNotEmpty()) "Clear" else "Close",
+                            description = if (query.isNotEmpty()) strings.clearDesc else strings.close,
                         ) {
-                            com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard, description = if (query.isNotEmpty()) "Clear" else "Close")
+                            com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard, description = if (query.isNotEmpty()) strings.clearDesc else strings.close)
                         }
                     }
                     // Closed PILL (Settings): the icon plus the word, centred.
@@ -257,13 +258,13 @@ internal fun SearchPill(
                     ) {
                         com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
                         Spacer(Modifier.width(GapGroup))
-                        DsText("Search", role = DsTextRole.Body, maxLines = 1)
+                        DsText(strings.searchWord, role = DsTextRole.Body, maxLines = 1)
                     }
                     // Closed BUBBLE: the glyph alone; contentDescription is on the icon since there
                     // is no label.
                     else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         // 18dp in a 40dp circle left an oversized empty ring.
-                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Feature, description = "Search")
+                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Feature, description = strings.searchWord)
                     }
                 }
             }
@@ -283,6 +284,7 @@ internal fun SearchSuggestions(
     hazeState: HazeState? = null,
     onPick: (String, Boolean) -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
     val actions = remember(state.vehicles) {
         getAvailableCommands(state.vehicles).filter { !it.requiresArg }.take(if (compact) 3 else 4)
@@ -297,21 +299,29 @@ internal fun SearchSuggestions(
     }
     val listState = rememberLazyListState()
     SearchPillList(modifier, listState) {
-        pillItem("hello", listState) { MessagePill("Ask for anything", null, hazeState) }
+        pillItem("hello", listState) { MessagePill(strings.askAnything, null, hazeState) }
         if (actions.isNotEmpty()) {
-            pillItem("head:actions", listState) { SearchHeading("Actions", hazeState) }
+            pillItem("head:actions", listState) { SearchHeading(strings.suggestionsActionsHeading, hazeState) }
             actions.forEach { cmd ->
                 pillItem("cmd:${cmd.id}", listState) {
                     ActionPill(cmd.icon, cmd.title, if (compact) null else cmd.description, scheme.secondary, hazeState) { onPick(cmd.title, true) }
                 }
             }
         }
-        pillItem("head:lookup", listState) { SearchHeading("Look up", hazeState) }
+        pillItem("head:lookup", listState) { SearchHeading(strings.suggestionsLookUpHeading, hazeState) }
         lookups.forEach { (label, icon) ->
-            pillItem("look:$label", listState) { ActionPill(icon, label, null, scheme.primary, hazeState) { onPick(label, true) } }
+            // Display localized; the picked text stays the canonical query the parser understands.
+            val shown = when (label) {
+                "Battery level" -> strings.suggestionBatteryLevel
+                "Range" -> strings.suggestionRange
+                "Odometer" -> strings.suggestionOdometer
+                "Where is my car" -> strings.suggestionWhereIsMyCar
+                else -> label
+            }
+            pillItem("look:$label", listState) { ActionPill(icon, shown, null, scheme.primary, hazeState) { onPick(label, true) } }
         }
         if (!compact) {
-            pillItem("head:settings", listState) { SearchHeading("Settings", hazeState) }
+            pillItem("head:settings", listState) { SearchHeading(strings.suggestionsSettingsHeading, hazeState) }
             // Titles read from the catalog, never typed here, so each suggestion finds itself (a unit test checks every one).
             SuggestedSettingKeys.mapNotNull { SettingsCatalog.titleOf(it) }.forEach { label ->
                 pillItem("set:$label", listState) { ActionPill(AppIcons.Settings, label, null, scheme.primary, hazeState) { onPick(label, false) } }
