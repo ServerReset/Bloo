@@ -33,6 +33,7 @@ import com.bloo.uicommon.ToggleRow
 import com.bloo.uicommon.ExpandChevronIcon
 import com.bloo.uicommon.rememberChevronSpin
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Map
 import android.content.Context
@@ -102,8 +103,9 @@ import com.bloo.uicommon.content
 @Composable
 internal fun OnboardingWelcomePage(vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val appearance by vm.appearance.collectAsStateWithLifecycle()
     // The language picker leads the welcome step so the whole setup can follow it.
-    com.bloo.bluelink.ui.strings.LanguagePicker(preference = vm.appearance.value.language) { vm.setLanguage(it) }
+    com.bloo.bluelink.ui.strings.LanguagePicker(preference = appearance.language) { vm.setLanguage(it) }
     OnboardingTipListPage(
         tips = listOf(
             Triple(AppIcons.Bolt, strings.tipLiveStatusTitle, strings.tipLiveStatusDesc),

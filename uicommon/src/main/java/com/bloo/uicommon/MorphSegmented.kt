@@ -100,7 +100,8 @@ fun MorphSegmented(
     val currentOnSelect by rememberUpdatedState(onSelect)
     val currentOnTick by rememberUpdatedState(onTick)
     val currentOptions by rememberUpdatedState(options)
-    val trackShape = RoundedCornerShape(BlooShape.SegmentTrack)
+    // A full pill, like the segments inside it (and like the slider's track ends).
+    val trackShape = RoundedCornerShape(percent = 50)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     // The segment the finger is over mid-drag, or the committed one; -1 when none should light up.
@@ -115,6 +116,7 @@ fun MorphSegmented(
         }
     }
     val visualIndex = dragIndex ?: pendingIndex ?: selectedIndex
+    val reduceMotion = LocalReduceMotion.current
 
     // ONE spring (the highlight's fractional position) drives everything; segment widths and the
     // highlight derive from it each frame, so they never animate separately.
@@ -123,16 +125,19 @@ fun MorphSegmented(
     val shown = remember(n) { Animatable(if (visualIndex >= 0) 1f else 0f) }
     LaunchedEffect(visualIndex, n) {
         if (visualIndex >= 0) {
-            launch { shown.animateTo(1f, spring(stiffness = Spring.StiffnessMedium)) }
-            pos.animateTo(visualIndex.toFloat(), spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMediumLow))
+            launch {
+                if (reduceMotion) shown.snapTo(1f) else shown.animateTo(1f, spring(stiffness = Spring.StiffnessMedium))
+            }
+            // The slider's settle spring: damped, no bounce, so a tap or programmatic change lands cleanly.
+            if (reduceMotion) pos.snapTo(visualIndex.toFloat())
+            else pos.animateTo(visualIndex.toFloat(), spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
         } else {
-            shown.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
+            if (reduceMotion) shown.snapTo(0f) else shown.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
         }
     }
     // While a finger is down the highlight is the finger's: [dragFrac] is its fractional position
-    // (NaN = no drag) and [lag] is how far it still trails the finger after the initial resistance.
+    // (NaN = no drag), following it directly like the slider's thumb does.
     var dragFrac by remember { mutableFloatStateOf(Float.NaN) }
-    val lag = remember { Animatable(0f) }
     // Equal widths while dragging, so the highlight is the same size under the finger all the way
     // along; the stretch springs back in on release.
     val stretch = remember { Animatable(1f) }
@@ -142,7 +147,7 @@ fun MorphSegmented(
     // Past either end the highlight rubber-bands under the finger; on release the settle spring
     // carries it back with a little overshoot.
     fun posNow(): Float {
-        val raw = if (dragFrac.isNaN()) pos.value else (dragFrac - lag.value)
+        val raw = if (dragFrac.isNaN()) pos.value else dragFrac
         return when {
             raw < 0f -> -rubberBand(-raw, edgeOver)
             raw > (n - 1).toFloat() -> (n - 1).toFloat() + rubberBand(raw - (n - 1).toFloat(), edgeOver)
@@ -203,12 +208,9 @@ fun MorphSegmented(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val slop = viewConfiguration.touchSlop
                         var claimedHere = false
-                        var crossed = false
                         var startFrac = 0f
                         var last = -1
                         val stepPx = widths.sum() / n + gapPx
-                        // The first few dp of a drag are held back (it resists), then it lets go and catches up to the finger.
-                        val resistPx = 18.dp.toPx()
                         try {
                             awaitTapOrHorizontalDrag(
                                 down = down,
@@ -225,22 +227,12 @@ fun MorphSegmented(
                                     claimedHere = true
                                     startFrac = pos.value
                                     dragFrac = startFrac
-                                    scope.launch { lag.snapTo(0f); stretch.animateTo(0f, spring(stiffness = Spring.StiffnessHigh)) }
+                                    scope.launch { stretch.animateTo(0f, spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium)) }
                                     currentOnTick()
                                 },
                                 onDrag = { change ->
                                     val dxPx = change.position.x - down.position.x
-                                    val target = startFrac + dxPx / stepPx
-                                    if (!crossed && abs(dxPx) < resistPx) {
-                                        dragFrac = startFrac + dxPx * 0.3f / stepPx
-                                    } else {
-                                        if (!crossed) {
-                                            crossed = true
-                                            val heldAt = startFrac + (if (dxPx > 0) 1f else -1f) * resistPx * 0.3f / stepPx
-                                            scope.launch { lag.snapTo(target - heldAt); lag.animateTo(0f, spring(SettleDamping, Spring.StiffnessMedium)) }
-                                        }
-                                        dragFrac = target
-                                    }
+                                    dragFrac = startFrac + dxPx / stepPx
                                     val idx = Math.round(posNow()).coerceIn(0, n - 1)
                                     dragIndex = idx
                                     if (idx != last) { last = idx; currentOnTick() }
@@ -257,13 +249,14 @@ fun MorphSegmented(
                             val land = Math.round(from).coerceIn(0, n - 1)
                             dragIndex = null
                             if (claimedHere) {
-                                // Hand the highlight back to its spring from where the finger left it.
+                                // Hand the highlight back to its spring from where the finger left it, settling
+                                // with the slider's release spring (or snapping under reduced motion).
                                 scope.launch {
                                     pos.snapTo(from)
                                     dragFrac = Float.NaN
-                                    lag.snapTo(0f)
                                     launch { stretch.animateTo(1f, spring(SettleDamping, Spring.StiffnessMediumLow)) }
-                                    pos.animateTo(land.toFloat(), spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMediumLow))
+                                    if (reduceMotion) pos.snapTo(land.toFloat())
+                                    else pos.animateTo(land.toFloat(), spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
                                 }
                             }
                         }

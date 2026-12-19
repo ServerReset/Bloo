@@ -89,6 +89,9 @@ fun BlooApp(vm: AppViewModel) {
     DebugSeatPreview()
 }
 
+// The locale read below is safe unobserved: a locale change recreates the activity (fresh composition
+// reads the new Configuration), and in-app language picks flow reactively through appearance state.
+@android.annotation.SuppressLint("NonObservableLocale")
 @Composable
 private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // Cold-start trace: first composition vs first produced frame separates slow compose from a late frame clock.
