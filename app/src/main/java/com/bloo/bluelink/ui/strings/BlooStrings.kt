@@ -247,7 +247,13 @@ data class SettingsStrings(
     val updatePinAction: String,
     val tapAgainConfirm: String,
     val signOutAction: String,
-    val addAnotherAccount: String
+    val addAnotherAccount: String,
+    val deviceLocationStatus: String,
+    val followsDeviceCaption: String,
+    val weatherPlaceSubtitle: String,
+    val cityOrPlaceLabel: String,
+    val setPlaceAction: String,
+    val myLocationAction: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1158,6 +1164,12 @@ data class BlooStrings(
     val tapAgainConfirm: String get() = settings.tapAgainConfirm
     val signOutAction: String get() = settings.signOutAction
     val addAnotherAccount: String get() = settings.addAnotherAccount
+    val deviceLocationStatus: String get() = settings.deviceLocationStatus
+    val followsDeviceCaption: String get() = settings.followsDeviceCaption
+    val weatherPlaceSubtitle: String get() = settings.weatherPlaceSubtitle
+    val cityOrPlaceLabel: String get() = settings.cityOrPlaceLabel
+    val setPlaceAction: String get() = settings.setPlaceAction
+    val myLocationAction: String get() = settings.myLocationAction
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2371,6 +2383,12 @@ val StringsEn = BlooStrings(
         tapAgainConfirm = "Tap again to confirm",
         signOutAction = "Sign out",
         addAnotherAccount = "Add another account",
+        deviceLocationStatus = "Device location",
+        followsDeviceCaption = "Follows your device until you set a place below.",
+        weatherPlaceSubtitle = "Weather and the map use this place",
+        cityOrPlaceLabel = "City or place",
+        setPlaceAction = "Set place",
+        myLocationAction = "My location",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3259,6 +3277,12 @@ val StringsEs = BlooStrings(
         tapAgainConfirm = "Toca de nuevo para confirmar",
         signOutAction = "Cerrar sesión",
         addAnotherAccount = "Añadir otra cuenta",
+        deviceLocationStatus = "Ubicación del dispositivo",
+        followsDeviceCaption = "Sigue a tu dispositivo hasta que configures un lugar abajo.",
+        weatherPlaceSubtitle = "El clima y el mapa usan este lugar",
+        cityOrPlaceLabel = "Ciudad o lugar",
+        setPlaceAction = "Fijar lugar",
+        myLocationAction = "Mi ubicación",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
