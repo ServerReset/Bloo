@@ -48,7 +48,7 @@ internal val RangeSettings: List<SettingSpec> = listOf(
     SettingSpec(
         key = PrefKeys.UI_SCALE, kind = SettingKind.Range,
         phrases = "make the text bigger make everything smaller text is too small can't read",
-    ) { a, _, _, vm -> UiScaleSlider(a, vm, label = "Scale") },
+    ) { a, _, _, vm -> UiScaleSlider(a, vm, label = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.scaleLabel) },
     SettingSpec(
         key = PrefKeys.GLASS_CLARITY, kind = SettingKind.Range,
         phrases = "make it see through make the glass clearer more transparent less blurry stronger glass edge",

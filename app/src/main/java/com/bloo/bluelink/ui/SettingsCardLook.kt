@@ -83,7 +83,7 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             }
             // A knob you set once, so advanced only.
             PopVisible(visible = advanced) {
-                DsGroup(strings.sizeGroup) { UiScaleSlider(appearance, vm) }
+                DsGroup(strings.sizeGroup) { UiScaleSlider(appearance, vm, label = strings.textLayoutScale) }
             }
             DsGroup(strings.welcomeCardsGroup) {
                 DsButton(strings.showWelcomeCards, onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)

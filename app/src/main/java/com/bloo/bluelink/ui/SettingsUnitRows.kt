@@ -11,9 +11,10 @@ import com.bloo.bluelink.data.SettingsStore
 /** The unit pickers, defined once for the Look card and for Settings search. */
 @Composable
 internal fun UnitSystemRow(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     SettingsSegmentedRow(
-        label = "Units",
-        options = segmentsOf("imperial" to "Imperial", "metric" to "Metric"),
+        label = strings.unitsLabel,
+        options = segmentsOf("imperial" to strings.unitImperial, "metric" to strings.unitMetric),
         selectedKey = appearance.unitSystem,
         onSelect = { vm.persist { setUnitSystem(it) } },
     )
@@ -21,9 +22,10 @@ internal fun UnitSystemRow(appearance: SettingsStore.Appearance, vm: AppViewMode
 
 @Composable
 internal fun HandModeRow(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     SettingsSegmentedRow(
-        label = "Phone hand",
-        options = segmentsOf("auto" to "Auto", "right" to "Right", "left" to "Left"),
+        label = strings.phoneHandLabel,
+        options = segmentsOf("auto" to strings.autoOption, "right" to strings.handRight, "left" to strings.handLeft),
         selectedKey = appearance.handMode,
         onSelect = { vm.persist { setHandMode(it) } },
     )
@@ -31,9 +33,10 @@ internal fun HandModeRow(appearance: SettingsStore.Appearance, vm: AppViewModel)
 
 @Composable
 internal fun TempUnitRow(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     SettingsSegmentedRow(
-        label = "Temperature",
-        options = segmentsOf("auto" to "Auto", "f" to "°F", "c" to "°C"),
+        label = strings.temperature,
+        options = segmentsOf("auto" to strings.autoOption, "f" to "°F", "c" to "°C"),
         selectedKey = appearance.tempUnit,
         onSelect = { vm.persist { setTempUnit(it) } },
     )
@@ -41,9 +44,10 @@ internal fun TempUnitRow(appearance: SettingsStore.Appearance, vm: AppViewModel)
 
 @Composable
 internal fun DistanceUnitRow(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     SettingsSegmentedRow(
-        label = "Distance and mileage",
-        options = segmentsOf("auto" to "Auto", "mi" to "Miles", "km" to "Km"),
+        label = strings.distanceMileageLabel,
+        options = segmentsOf("auto" to strings.autoOption, "mi" to strings.milesOption, "km" to strings.kmOption),
         selectedKey = appearance.distanceUnit,
         onSelect = { vm.persist { setDistanceUnit(it) } },
     )

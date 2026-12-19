@@ -51,8 +51,9 @@ internal fun PaletteEditorDialog(
     onDelete: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val paletteId = remember(editing) { editing?.id ?: UUID.randomUUID().toString() }
-    var name by remember(editing) { mutableStateOf(editing?.name ?: "Custom") }
+    var name by remember(editing) { mutableStateOf(editing?.name ?: strings.customPaletteName) }
     var primaryColor by remember(editing) {
         mutableStateOf(editing?.primaryArgb?.let { Color(it.toLong() and 0xFFFFFFFFL) } ?: ColorPalette.BLUE.swatch)
     }
@@ -67,7 +68,7 @@ internal fun PaletteEditorDialog(
     // No leading icon (title-led); delete rides titleTrailing; the shell scrolls its body, so no inner verticalScroll.
     GlassAlertDialog(
         onDismissRequest = onDismiss,
-        title = if (editing == null) "New palette" else "Edit \"${editing.name}\"",
+        title = if (editing == null) strings.newPaletteTitle else strings.editPaletteTpl.replace("%1\$s", editing.name),
         titleTrailing = if (editing != null) {
             {
                 ArmedDeleteButton(name = editing.name, onConfirm = { onDelete(paletteId); onDismiss() })
@@ -77,32 +78,32 @@ internal fun PaletteEditorDialog(
                 BlooTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { DsText("Name") },
+                    label = { DsText(strings.nameLabel) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
 
-                ColorPickerSection("Primary colour", primaryColor) { primaryColor = it }
+                ColorPickerSection(strings.primaryColour, primaryColor) { primaryColor = it }
                 // Optional accents use ToggleRow (not a hand-rolled label + Switch): the same layout, plus the morph track,
                 // haptics and single-focus-stop TalkBack semantics every other boolean setting has.
-                DsToggle("Custom secondary", useSecondary) { useSecondary = it }
+                DsToggle(strings.customSecondary, useSecondary) { useSecondary = it }
                 ExpandVisibility(useSecondary) {
-                    ColorPickerSection("Secondary colour", secondaryColor) { secondaryColor = it }
+                    ColorPickerSection(strings.secondaryColour, secondaryColor) { secondaryColor = it }
                 }
-                DsToggle("Custom tertiary", useTertiary) { useTertiary = it }
+                DsToggle(strings.customTertiary, useTertiary) { useTertiary = it }
                 ExpandVisibility(useTertiary) {
-                    ColorPickerSection("Tertiary colour", tertiaryColor) { tertiaryColor = it }
+                    ColorPickerSection(strings.tertiaryColour, tertiaryColor) { tertiaryColor = it }
                 }
         },
         buttons = {
             MorphActionButton(
-                label = "Save",
+                label = strings.save,
                 icon = AppIcons.Check,
                 onClick = {
                     onSave(
                         CustomPaletteData(
                             id = paletteId,
-                            name = name.ifBlank { "Custom" },
+                            name = name.ifBlank { strings.customPaletteName },
                             primaryArgb = primaryColor.toArgb(),
                             secondaryArgb = if (useSecondary) secondaryColor.toArgb() else null,
                             tertiaryArgb = if (useTertiary) tertiaryColor.toArgb() else null,
@@ -114,7 +115,7 @@ internal fun PaletteEditorDialog(
                 emphasis = ButtonEmphasis.Confirm,
             )
             DsButton(
-                "Cancel",
+                strings.cancel,
                 onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -123,8 +124,6 @@ internal fun PaletteEditorDialog(
 }
 
 internal val VibrancySteps = floatArrayOf(0.5f, 1f, 1.6f)
-
-internal val VibrancyLabels = listOf("Muted", "Normal", "Vivid")
 
 internal fun vibrancyIndexFor(v: Float): Int =
 
@@ -136,19 +135,21 @@ internal fun vibrancyIndexFor(v: Float): Int =
  */
 @Composable
 internal fun VibrancySlider(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val vibrancyLabels = listOf(strings.vibrancyMuted, strings.vibrancyNormal, strings.vibrancyVivid)
     BlooSlider(
-        label = "Vibrancy",
+        label = strings.vibrancyLabel,
         value = vibrancyIndexFor(appearance.vibrancy).toFloat(),
         valueRange = 0f..2f,
         steps = 1,
-        readout = { VibrancyLabels[it.roundToInt().coerceIn(0, 2)] },
+        readout = { vibrancyLabels[it.roundToInt().coerceIn(0, 2)] },
         snap = { it.roundToInt().coerceIn(0, 2).toFloat() },
         onValueSettled = { vm.setVibrancySoon(VibrancySteps[it.roundToInt()]) },
     )
 }
 
 @Composable
-internal fun UiScaleSlider(appearance: SettingsStore.Appearance, vm: AppViewModel, label: String = "Text & layout scale") {
+internal fun UiScaleSlider(appearance: SettingsStore.Appearance, vm: AppViewModel, label: String) {
     BlooSlider(
         label = label,
         value = appearance.uiScale,

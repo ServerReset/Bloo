@@ -111,7 +111,37 @@ data class CoreStrings(
     val builtInPalettes: String,
     val customPalettes: String,
     val newCustomPalette: String,
-    val newItem: String
+    val newItem: String,
+    val unitsLabel: String,
+    val phoneHandLabel: String,
+    val autoOption: String,
+    val handRight: String,
+    val handLeft: String,
+    val distanceMileageLabel: String,
+    val milesOption: String,
+    val kmOption: String,
+    val glassLabel: String,
+    val glassUltraCaption: String,
+    val glassFrosted: String,
+    val glassMedium: String,
+    val glassSoftClear: String,
+    val glassClear: String,
+    val glassCrystal: String,
+    val glassUltra: String,
+    val customPaletteName: String,
+    val newPaletteTitle: String,
+    val editPaletteTpl: String,
+    val primaryColour: String,
+    val customSecondary: String,
+    val secondaryColour: String,
+    val customTertiary: String,
+    val tertiaryColour: String,
+    val vibrancyLabel: String,
+    val vibrancyMuted: String,
+    val vibrancyNormal: String,
+    val vibrancyVivid: String,
+    val scaleLabel: String,
+    val textLayoutScale: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -535,6 +565,36 @@ data class BlooStrings(
     val customPalettes: String get() = core.customPalettes
     val newCustomPalette: String get() = core.newCustomPalette
     val newItem: String get() = core.newItem
+    val unitsLabel: String get() = core.unitsLabel
+    val phoneHandLabel: String get() = core.phoneHandLabel
+    val autoOption: String get() = core.autoOption
+    val handRight: String get() = core.handRight
+    val handLeft: String get() = core.handLeft
+    val distanceMileageLabel: String get() = core.distanceMileageLabel
+    val milesOption: String get() = core.milesOption
+    val kmOption: String get() = core.kmOption
+    val glassLabel: String get() = core.glassLabel
+    val glassUltraCaption: String get() = core.glassUltraCaption
+    val glassFrosted: String get() = core.glassFrosted
+    val glassMedium: String get() = core.glassMedium
+    val glassSoftClear: String get() = core.glassSoftClear
+    val glassClear: String get() = core.glassClear
+    val glassCrystal: String get() = core.glassCrystal
+    val glassUltra: String get() = core.glassUltra
+    val customPaletteName: String get() = core.customPaletteName
+    val newPaletteTitle: String get() = core.newPaletteTitle
+    val editPaletteTpl: String get() = core.editPaletteTpl
+    val primaryColour: String get() = core.primaryColour
+    val customSecondary: String get() = core.customSecondary
+    val secondaryColour: String get() = core.secondaryColour
+    val customTertiary: String get() = core.customTertiary
+    val tertiaryColour: String get() = core.tertiaryColour
+    val vibrancyLabel: String get() = core.vibrancyLabel
+    val vibrancyMuted: String get() = core.vibrancyMuted
+    val vibrancyNormal: String get() = core.vibrancyNormal
+    val vibrancyVivid: String get() = core.vibrancyVivid
+    val scaleLabel: String get() = core.scaleLabel
+    val textLayoutScale: String get() = core.textLayoutScale
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -932,6 +992,36 @@ val StringsEn = BlooStrings(
         customPalettes = "Custom palettes",
         newCustomPalette = "New custom palette",
         newItem = "New",
+        unitsLabel = "Units",
+        phoneHandLabel = "Phone hand",
+        autoOption = "Auto",
+        handRight = "Right",
+        handLeft = "Left",
+        distanceMileageLabel = "Distance and mileage",
+        milesOption = "Miles",
+        kmOption = "Km",
+        glassLabel = "Glass",
+        glassUltraCaption = "Ultra puts glass on every card. Heavy on older phones.",
+        glassFrosted = "Frosted",
+        glassMedium = "Medium",
+        glassSoftClear = "Soft clear",
+        glassClear = "Clear",
+        glassCrystal = "Crystal",
+        glassUltra = "Ultra",
+        customPaletteName = "Custom",
+        newPaletteTitle = "New palette",
+        editPaletteTpl = "Edit \"%1\$s\"",
+        primaryColour = "Primary colour",
+        customSecondary = "Custom secondary",
+        secondaryColour = "Secondary colour",
+        customTertiary = "Custom tertiary",
+        tertiaryColour = "Tertiary colour",
+        vibrancyLabel = "Vibrancy",
+        vibrancyMuted = "Muted",
+        vibrancyNormal = "Normal",
+        vibrancyVivid = "Vivid",
+        scaleLabel = "Scale",
+        textLayoutScale = "Text & layout scale",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1338,6 +1428,36 @@ val StringsEs = BlooStrings(
         customPalettes = "Paletas personalizadas",
         newCustomPalette = "Nueva paleta personalizada",
         newItem = "Nueva",
+        unitsLabel = "Unidades",
+        phoneHandLabel = "Mano del teléfono",
+        autoOption = "Automático",
+        handRight = "Derecha",
+        handLeft = "Izquierda",
+        distanceMileageLabel = "Distancia y kilometraje",
+        milesOption = "Millas",
+        kmOption = "Km",
+        glassLabel = "Cristal",
+        glassUltraCaption = "Ultra pone cristal en cada tarjeta. Pesado en teléfonos antiguos.",
+        glassFrosted = "Esmerilado",
+        glassMedium = "Medio",
+        glassSoftClear = "Suave transparente",
+        glassClear = "Transparente",
+        glassCrystal = "Cristal",
+        glassUltra = "Ultra",
+        customPaletteName = "Personalizada",
+        newPaletteTitle = "Nueva paleta",
+        editPaletteTpl = "Editar \"%1\$s\"",
+        primaryColour = "Color primario",
+        customSecondary = "Secundario personalizado",
+        secondaryColour = "Color secundario",
+        customTertiary = "Terciario personalizado",
+        tertiaryColour = "Color terciario",
+        vibrancyLabel = "Vibración",
+        vibrancyMuted = "Atenuado",
+        vibrancyNormal = "Normal",
+        vibrancyVivid = "Vívido",
+        scaleLabel = "Escala",
+        textLayoutScale = "Escala de texto y diseño",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",

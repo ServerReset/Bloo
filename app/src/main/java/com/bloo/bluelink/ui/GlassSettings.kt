@@ -17,13 +17,16 @@ import kotlin.math.roundToInt
 /** How clear the liquid glass is, frosted to nearly clear; one slider shared by the Display card and Settings search. */
 @Composable
 internal fun GlassClaritySlider(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    // Localized stop names by index; the shared GlassStops names stay canonical for the watch.
+    val stopLabels = listOf(strings.glassFrosted, strings.glassMedium, strings.glassSoftClear, strings.glassClear, strings.glassCrystal, strings.glassUltra)
     // The last stop, Ultra, turns every glass effect past maximum everywhere; the rest set floating-glass transparency.
     BlooSlider(
-        label = "Glass",
+        label = strings.glassLabel,
         value = (if (appearance.ultraGlass) GlassStops.lastIndex else nearestGlassStop(appearance.glassClarity)).toFloat(),
         valueRange = 0f..GlassStops.lastIndex.toFloat(),
         steps = GlassStops.size - 2,
-        readout = { GlassStops[it.roundToInt().coerceIn(0, GlassStops.lastIndex)].name },
+        readout = { stopLabels[it.roundToInt().coerceIn(0, GlassStops.lastIndex)] },
         snap = { it.roundToInt().coerceIn(0, GlassStops.lastIndex).toFloat() },
         onValueSettled = {
             val picked = GlassStops[it.roundToInt()]
@@ -31,7 +34,7 @@ internal fun GlassClaritySlider(appearance: SettingsStore.Appearance, vm: AppVie
             vm.setUltraGlass(picked.ultra)
         },
     )
-    DsCaption("Ultra puts glass on every card. Heavy on older phones.")
+    DsCaption(strings.glassUltraCaption)
 }
 
 
