@@ -393,7 +393,25 @@ data class AccountStrings(
     val exitFullScreenDesc: String,
     val yearRow: String,
     val trimRow: String,
-    val modelRow: String
+    val modelRow: String,
+    val aiAnswerTitle: String,
+    val aiThinking: String,
+    val didYouMean: String,
+    val aiCommandFallbackName: String,
+    val aiWorking: String,
+    val runItButton: String,
+    val commandFailed: String,
+    val locationDeniedMsg: String,
+    val setSettingTextTpl: String,
+    val turnSettingTpl: String,
+    val setSettingToTpl: String,
+    val alreadySetSuffix: String,
+    val runButton: String,
+    val applyButton: String,
+    val openingAppTpl: String,
+    val actionCardTitle: String,
+    val whichCarExample: String,
+    val whichCarTpl: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -1106,6 +1124,24 @@ data class BlooStrings(
     val yearRow: String get() = account.yearRow
     val trimRow: String get() = account.trimRow
     val modelRow: String get() = account.modelRow
+    val aiAnswerTitle: String get() = account.aiAnswerTitle
+    val aiThinking: String get() = account.aiThinking
+    val didYouMean: String get() = account.didYouMean
+    val aiCommandFallbackName: String get() = account.aiCommandFallbackName
+    val aiWorking: String get() = account.aiWorking
+    val runItButton: String get() = account.runItButton
+    val commandFailed: String get() = account.commandFailed
+    val locationDeniedMsg: String get() = account.locationDeniedMsg
+    val setSettingTextTpl: String get() = account.setSettingTextTpl
+    val turnSettingTpl: String get() = account.turnSettingTpl
+    val setSettingToTpl: String get() = account.setSettingToTpl
+    val alreadySetSuffix: String get() = account.alreadySetSuffix
+    val runButton: String get() = account.runButton
+    val applyButton: String get() = account.applyButton
+    val openingAppTpl: String get() = account.openingAppTpl
+    val actionCardTitle: String get() = account.actionCardTitle
+    val whichCarExample: String get() = account.whichCarExample
+    val whichCarTpl: String get() = account.whichCarTpl
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -2132,6 +2168,24 @@ val StringsEn = BlooStrings(
         yearRow = "Year",
         trimRow = "Trim",
         modelRow = "Model",
+        aiAnswerTitle = "AI answer",
+        aiThinking = "Thinking…",
+        didYouMean = "Did you mean?",
+        aiCommandFallbackName = "your car",
+        aiWorking = "Working…",
+        runItButton = "Run it",
+        commandFailed = "Command failed",
+        locationDeniedMsg = "Location permission denied. Type a place instead.",
+        setSettingTextTpl = "Set %1\$s to \"%2\$s\"",
+        turnSettingTpl = "Turn %1\$s %2\$s",
+        setSettingToTpl = "Set %1\$s to %2\$s",
+        alreadySetSuffix = " (already set)",
+        runButton = "Run",
+        applyButton = "Apply",
+        openingAppTpl = "Opening %1\$s",
+        actionCardTitle = "Action",
+        whichCarExample = "car",
+        whichCarTpl = "Which car? Mention its name, e.g. \"%1\$s my %2\$s\".",
     )
 )
 
@@ -2829,6 +2883,24 @@ val StringsEs = BlooStrings(
         yearRow = "Año",
         trimRow = "Versión",
         modelRow = "Modelo",
+        aiAnswerTitle = "Respuesta de la IA",
+        aiThinking = "Pensando…",
+        didYouMean = "¿Quisiste decir?",
+        aiCommandFallbackName = "tu vehículo",
+        aiWorking = "Trabajando…",
+        runItButton = "Ejecutar",
+        commandFailed = "El comando falló",
+        locationDeniedMsg = "Permiso de ubicación denegado. Escribe un lugar.",
+        setSettingTextTpl = "Ajustar %1\$s a «%2\$s»",
+        turnSettingTpl = "Cambiar %1\$s a %2\$s",
+        setSettingToTpl = "Ajustar %1\$s a %2\$s",
+        alreadySetSuffix = " (ya ajustado)",
+        runButton = "Ejecutar",
+        applyButton = "Aplicar",
+        openingAppTpl = "Abriendo %1\$s",
+        actionCardTitle = "Acción",
+        whichCarExample = "vehículo",
+        whichCarTpl = "¿Qué vehículo? Menciona su nombre, p. ej. «%1\$s my %2\$s».",
     )
 )
 

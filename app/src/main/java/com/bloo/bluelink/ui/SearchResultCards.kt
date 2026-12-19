@@ -73,13 +73,14 @@ internal fun AiAnswer(state: UiState, vm: AppViewModel, submittedQuery: String, 
             vm.clearAiReply()
         }
     }
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val aiNow by vm.aiSlices.collectAsStateWithLifecycle()
     val thinking = "search" in aiNow.busy
     val reply = aiNow.reply
     ExpandVisibility(thinking || reply != null, from = Alignment.Bottom) {
         SearchGlassPill(hazeState) {
-            DsResultCardColumn(AppIcons.AutoAwesome, "AI answer") {
-                if (reply != null) DsText(reply, role = DsTextRole.Secondary) else DsSubtle("Thinking…")
+            DsResultCardColumn(AppIcons.AutoAwesome, strings.aiAnswerTitle) {
+                if (reply != null) DsText(reply, role = DsTextRole.Secondary) else DsSubtle(strings.aiThinking)
             }
         }
     }
@@ -93,6 +94,7 @@ internal fun AiCommandProposal(
     vm: AppViewModel,
     hazeState: dev.chrisbanes.haze.HazeState?,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val ctx = LocalContext.current
     var proposal by remember(submittedQuery) { mutableStateOf<Pair<String, String>?>(null) }
     var ran by remember(submittedQuery) { mutableStateOf<String?>(null) }
@@ -102,23 +104,23 @@ internal fun AiCommandProposal(
     if (p != null) {
         val car = state.vehicles.firstOrNull { it.vin == p.second }
         DsResultCard(hazeState) {
-            DsResultCardColumn(AppIcons.Bolt, "Did you mean?") {
+            DsResultCardColumn(AppIcons.Bolt, strings.didYouMean) {
                 DsText(
-                    ran ?: "${aiCommandLabel(p.first)} ${car?.name ?: "your car"}",
+                    ran ?: "${aiCommandLabel(p.first)} ${car?.name ?: strings.aiCommandFallbackName}",
                     role = DsTextRole.Secondary,
                 )
                 if (ran == null && car != null) {
                     val scope = rememberCoroutineScope()
                     // MorphTextButton, not a bare Button, so it morphs and fires the click haptic like every other button.
                     DsButton(
-                        label = if (running) "Working…" else "Run it",
+                        label = if (running) strings.aiWorking else strings.runItButton,
                         onClick = {
                             running = true
                             scope.launch {
                                 val r = com.bloo.bluelink.suspendRunCatching {
                                     VehicleCommandRunner.run(ctx, car.vin, p.first, "default")
                                 }.getOrNull()
-                                ran = r?.message ?: "Command failed"
+                                ran = r?.message ?: strings.commandFailed
                                 running = false
                                 vm.refreshStatus(car)
                             }
@@ -146,6 +148,7 @@ internal fun AiSettingProposal(
     vm: AppViewModel,
     hazeState: dev.chrisbanes.haze.HazeState?,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
     val ctx = remember(appearance, notif, state, settingsModeNow) { SettingContext(appearance, notif, state, settingsModeNow) }
     val actions = remember(state.aiSupported, state.aiEnabled, settingsModeNow, state.shizukuAvailable, state.vehicles, appearance.customPalettes) {
@@ -164,22 +167,22 @@ internal fun AiSettingProposal(
     val locationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) { action.write(vm, p.value); applied = true } else vm.reportError("Location permission denied. Type a place instead.")
+        if (granted) { action.write(vm, p.value); applied = true } else vm.reportError(strings.locationDeniedMsg)
     }
     DsResultCard(hazeState) {
-        DsResultCardColumn(AppIcons.AutoAwesome, "Did you mean?") {
+        DsResultCardColumn(AppIcons.AutoAwesome, strings.didYouMean) {
             DsText(
                 when {
                     action.isAction -> action.title
-                    action.text -> "Set ${action.title} to \"${p.value}\""
-                    action.options.isEmpty() && action.min == null -> "Turn ${action.title} $target"
-                    else -> "Set ${action.title} to $target"
-                } + if (already && !action.isAction) " (already set)" else "",
+                    action.text -> strings.setSettingTextTpl.replace("%1\$s", action.title).replace("%2\$s", p.value)
+                    action.options.isEmpty() && action.min == null -> strings.turnSettingTpl.replace("%1\$s", action.title).replace("%2\$s", target)
+                    else -> strings.setSettingToTpl.replace("%1\$s", action.title).replace("%2\$s", target)
+                } + if (already && !action.isAction) strings.alreadySetSuffix else "",
                 role = DsTextRole.Secondary,
             )
             if (!already) {
                 DsButton(
-                    label = if (applied) "Done" else if (action.isAction) "Run" else "Apply",
+                    label = if (applied) strings.nextDone else if (action.isAction) strings.runButton else strings.applyButton,
                     onClick = {
                         if (action.needsLocationPermission) {
                             locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -209,6 +212,7 @@ internal fun CommandActionResult(
     vm: AppViewModel,
     hazeState: dev.chrisbanes.haze.HazeState?,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val ctx = LocalContext.current
     val targetVehicle = remember(submittedQuery, state.vehicles) { resolveCommandTarget(submittedQuery, state.vehicles) }
     var actionResult by rememberSaveable(submittedQuery) { mutableStateOf<String?>(null) }
@@ -226,7 +230,7 @@ internal fun CommandActionResult(
                 // Not a car command: launches the OEM companion app (as OwnerLinks does).
                 val links = targetVehicle.brand.links
                 openApp(ctx, listOf(links.appPackage), links.playStoreUrl)
-                actionResult = "Opening ${links.appName}"
+                actionResult = strings.openingAppTpl.replace("%1\$s", links.appName)
                 commandExecuted = true
             } else {
                 actionRunning = true
@@ -234,7 +238,7 @@ internal fun CommandActionResult(
                 // suspendRunCatching, not runCatching: the latter swallowed the cancellation of a screen going away.
                 commandExecuted = true
                 val result = com.bloo.bluelink.suspendRunCatching { VehicleCommandRunner.run(ctx, targetVehicle.vin, command.cmd, command.climateTarget) }.getOrNull()
-                actionResult = result?.message ?: "Command failed"
+                actionResult = result?.message ?: strings.commandFailed
                 actionRunning = false
                 vm.refreshStatus(targetVehicle)
             }
@@ -248,12 +252,12 @@ internal fun CommandActionResult(
         }
     }
     DsResultCard(hazeState) {
-        DsResultCardColumn(AppIcons.Bolt, "Action") {
+        DsResultCardColumn(AppIcons.Bolt, strings.actionCardTitle) {
             DsText(
                 when {
                     targetVehicle == null -> {
-                        val example = state.vehicles.firstOrNull()?.name ?: "car"
-                        "Which car? Mention its name, e.g. \"${command.label} my $example\"."
+                        val example = state.vehicles.firstOrNull()?.name ?: strings.whichCarExample
+                        strings.whichCarTpl.replace("%1\$s", command.label).replace("%2\$s", example)
                     }
                     actionRunning -> "${command.label} ${targetVehicle.name}…"
                     actionResult != null -> actionResult ?: "${command.label} ${targetVehicle.name}"
