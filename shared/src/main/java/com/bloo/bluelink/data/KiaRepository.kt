@@ -91,12 +91,13 @@ class KiaRepository(
         regId = key,
         name = name,
         model = model,
-        generation = "",
+        generation = generation.orEmpty(),
         brandIndicator = Brand.KIA.code,
         isEv = isEv,
         colour = colour,
         trim = trim,
         odometer = odometer,
+        modelYear = year?.toString(),
     )
 
     override fun SessionStore.Session.toSession() =

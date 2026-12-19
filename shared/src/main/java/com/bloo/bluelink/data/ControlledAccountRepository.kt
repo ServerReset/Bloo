@@ -66,6 +66,11 @@ data class ControlVehicle(
     val key: String = "",
     /** The odometer as the account lists it (Kia US: the car summary's mileage), or null where the account sends none. */
     val odometer: String? = null,
+    /** Head-unit descriptors as the account lists them (Kia US: generation/genType/headUnitType/headUnitName). */
+    val generation: String? = null,
+    val genType: String? = null,
+    val headUnitType: String? = null,
+    val headUnitName: String? = null,
 ) : AccountVehicle
 
 typealias CanadaVehicleSummary = ControlVehicle

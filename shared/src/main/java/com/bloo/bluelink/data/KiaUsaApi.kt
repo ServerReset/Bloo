@@ -148,19 +148,12 @@ class KiaUsaApi {
             val o = e.obj() ?: return@mapNotNull null
             val id = o["vehicleIdentifier"]?.str() ?: return@mapNotNull null
             logAccountCar(o)
-            // The odometer: Kia lists it as the summary's mileage (it was never read, so Kia drivers saw no odometer at all).
-            val mileage = (o["mileage"] ?: o["odometer"])?.str()?.takeIf { it.isNotBlank() && it != "0" }
-            AppLog.log("Kia car summary: mileage ${if (mileage != null) "found" else "not sent"}")
-            KiaVehicleSummary(
-                id = id,
-                name = vehicleDisplayName(o["nickName"]?.str(), o["modelName"]?.str(), id),
-                model = o["modelName"]?.str()?.takeIf { it.isNotBlank() } ?: "Kia",
-                key = o["vehicleKey"]?.str().orEmpty(),
-                isEv = o["fuelType"]?.int() == 4,
-                colour = paintOf(o).colour,
-                trim = paintOf(o).trim,
-                odometer = mileage,
-            )
+            val parsed = parseKiaVehicleSummary(o) ?: return@mapNotNull null
+            AppLog.log("Kia car summary: mileage ${if (parsed.odometer != null) "found" else "not sent"}")
+            // Head-unit descriptors (GitHub #20): trim-level values, like the paint line; they also ride
+            // the Vehicle slice logs via generation/modelYear once carried onto the Vehicle.
+            AppLog.log("Kia head unit: genType=${parsed.genType ?: "none"}, generation=${parsed.generation ?: "none"}, headUnitType=${parsed.headUnitType ?: "none"}, headUnitName=${parsed.headUnitName ?: "none"}, modelYear=${parsed.year ?: "none"}")
+            parsed
         }
     }
 
@@ -325,6 +318,31 @@ class KiaUsaApi {
  * section: Kia returns seat climate data only with seatHeatCoolOption AND vehicleFeature at "1"
  * (noted by two independent US clients), and the probe logs whatever comes back.
  */
+/**
+ * One Kia account vehicle summary to the app's record, or null without an id. Pure, so the field
+ * mapping is unit-testable (the head-unit descriptors came from a real account payload, #20).
+ */
+internal fun parseKiaVehicleSummary(o: JsonObject): KiaVehicleSummary? {
+    val id = o["vehicleIdentifier"]?.str() ?: return null
+    // The odometer: Kia lists it as the summary's mileage (it was never read, so Kia drivers saw no odometer at all).
+    val mileage = (o["mileage"] ?: o["odometer"])?.str()?.takeIf { it.isNotBlank() && it != "0" }
+    return KiaVehicleSummary(
+        id = id,
+        name = vehicleDisplayName(o["nickName"]?.str(), o["modelName"]?.str(), id),
+        model = o["modelName"]?.str()?.takeIf { it.isNotBlank() } ?: "Kia",
+        key = o["vehicleKey"]?.str().orEmpty(),
+        isEv = o["fuelType"]?.int() == 4,
+        colour = paintOf(o).colour,
+        trim = paintOf(o).trim,
+        odometer = mileage,
+        year = o["modelYear"]?.str()?.toIntOrNull(),
+        generation = o["generation"]?.str()?.takeIf { it.isNotBlank() },
+        genType = o["genType"]?.str()?.takeIf { it.isNotBlank() },
+        headUnitType = o["headUnitType"]?.str()?.takeIf { it.isNotBlank() },
+        headUnitName = o["headUnitName"]?.str()?.takeIf { it.isNotBlank() },
+    )
+}
+
 internal fun vehicleConfigRequest(seatProbe: Boolean): JsonObject = buildJsonObject {
     put("airTempRange", "0"); put("maintenance", "1")
     put("seatHeatCoolOption", if (seatProbe) "1" else "0")
