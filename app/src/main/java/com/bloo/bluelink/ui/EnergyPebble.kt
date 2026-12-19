@@ -37,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.onClick
-import com.bloo.bluelink.data.CHARGING_WORD
 import com.bloo.bluelink.data.DEFAULT_AC_CHARGE_LIMIT_PCT
 import com.bloo.bluelink.data.DEFAULT_DC_CHARGE_LIMIT_PCT
 import com.bloo.bluelink.data.Vehicle
@@ -54,6 +53,7 @@ import com.bloo.uicommon.content
 /** Charge pebble: collapsed shows the charge start/stop control; expand to set the charge limits. */
 @Composable
 internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, state: UiState, vm: AppViewModel, modifier: Modifier) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // From the powertrain flow: the pebble's slice key no longer watches it.
     val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val ev = status?.evStatus
@@ -64,10 +64,11 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
     val limitPending = pendingNow.isPending(v.vin, "chargeLimit")
     // The car rejects charge commands while it is running, so every charge control greys out.
     val running = state.isRunning(v)
+    // Localized at this layer; the shared CHARGING_WORD also serves widget/watch in canonical English.
     val summary = when {
-        charging -> CHARGING_WORD
-        plugged -> "Plugged in · idle"
-        else -> "Not plugged in"
+        charging -> strings.charging
+        plugged -> strings.pluggedIdle
+        else -> strings.notPlugged
     }
 
     // AC (level-2) and DC (fast) targets, seeded from the defaults until the car's load. "Set" sends both as a pair.
@@ -97,7 +98,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         v, "charge", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleCharge, AppIcons.Bolt, state, onToggle = { vm.togglePebble(v, "charge") }, modifier,
         summary = summary,
         headerAction = PebbleHeaderAction(
-            label = if (charging) "Stop" else "Start",
+            label = if (charging) strings.stop else strings.start,
             icon = AppIcons.Bolt,
             onClick = { if (charging) vm.stopCharge(v) else vm.startCharge(v) },
             enabled = plugged && !running,
@@ -108,7 +109,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
             activeContent = denyTone().content,
         ),
     ) {
-        if (running) DsText("Unavailable while the car is running.", role = DsTextRole.Muted)
+        if (running) DsText(strings.unavailableRunning, role = DsTextRole.Muted)
         // Limits are editable via the AC/DC pills; ChargeFuelBar renders only when forced open for a brand that cannot report
         // limits (Canada), which otherwise has nothing to show.
         if (LocalForceExpanded.current && !v.brand.capabilities.chargeLimits) {
@@ -122,13 +123,13 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         }
         // Its own PopVisible: the row comes and goes live as the car is plugged or unplugged.
         PopVisible(visible = plugged) {
-            chargerLabel(ev?.batteryPlugin)?.let { StatusRow("Charger", it) }
+            chargerLabel(ev?.batteryPlugin)?.let { StatusRow(strings.rowCharger, it) }
         }
         // Only for brands that report targets: elsewhere the sliders sit on display defaults and "Set" would push a value the
         // user never chose. See Brand.capabilities.chargeLimits.
         if (v.brand.capabilities.chargeLimits) {
             ChargeLimitPill(
-                label = "AC (home) limit",
+                label = strings.acHomeLimit,
                 icon = Icons.Filled.Power,
                 limit = acLimit,
                 pending = limitPending,
@@ -137,7 +138,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
                 onApply = { vm.setChargeLimits(v, acLimit, dcLimit) },
             )
             ChargeLimitPill(
-                label = "DC (fast) limit",
+                label = strings.dcFastLimit,
                 icon = AppIcons.Bolt,
                 limit = dcLimit,
                 pending = limitPending,
@@ -152,6 +153,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
 /** The energy pebble for a gas/hybrid car: fuel and range, no charge UI. Uses the "charge" slot so order/collapse carry over. */
 @Composable
 internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val metric = LocalAppearance.current.metricDistance
     val fuelPct = status?.fuelLevel
@@ -165,9 +167,9 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     DsPebble(v, "fuel", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleFuel, Icons.Filled.LocalGasStation, state, onToggle = { vm.togglePebble(v, "fuel") }, modifier, summary = summary) {
         // The two StatusRows carry the detail; no hero repeating the summary.
         PebbleStatusGate(status, refreshing) { status ->
-            fuelPct?.let { StatusRow("Fuel level", "$it%") }
-            range?.let { StatusRow("Range (distance to empty)", formatDistance(it, metric)) }
-            if (fuelPct == null && range == null) DsText("No fuel data reported.", role = DsTextRole.Caption)
+            fuelPct?.let { StatusRow(strings.fuelLevel, "$it%") }
+            range?.let { StatusRow(strings.rangeDte, formatDistance(it, metric)) }
+            if (fuelPct == null && range == null) DsText(strings.noFuelData, role = DsTextRole.Caption)
         }
     }
 }

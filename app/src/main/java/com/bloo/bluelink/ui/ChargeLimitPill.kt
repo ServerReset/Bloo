@@ -69,6 +69,7 @@ internal fun ChargeLimitPill(
     onValueChange: (Int) -> Unit,
     onApply: () -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val haptics = LocalHaptics.current
     val step = { onValueChange(if (limit >= 100) 50 else limit + 10) }
     val valueStyle = PrimaryTextStyle()
@@ -89,8 +90,8 @@ internal fun ChargeLimitPill(
                     weight = 1f,
                     // TalkBack hears both the value and that this half is itself a stepper, distinct from "Set".
                     modifier = Modifier.semantics(mergeDescendants = true) {
-                        contentDescription = "$label, $limit percent"
-                        onClick(label = "Increase by 10 percent") { step(); true }
+                        contentDescription = strings.chargeLimitDescTpl.replace("%1\$s", label).replace("%2\$s", limit.toString())
+                        onClick(label = strings.increaseBy10) { step(); true }
                     },
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -112,7 +113,7 @@ internal fun ChargeLimitPill(
                     contentPadding = PaddingValues(horizontal = ButtonPaddingH),
                 ) {
                     if (pending) LoadingIndicator(Modifier.size(ButtonIconSize))
-                    else DsText("Set", weight = FontWeight.Bold, role = DsTextRole.Body)
+                    else DsText(strings.set, weight = FontWeight.Bold, role = DsTextRole.Body)
                 }
             ),
             // The standard target height (the content padding alone fell a few dp short).

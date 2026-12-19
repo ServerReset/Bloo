@@ -88,6 +88,9 @@ class ResolveLanguageTest {
             s.ownerGroupAppAccount, s.ownerGroupService, s.ownerGroupDigitalKey,
             s.onRunning, s.start, s.stop, s.climateEngineWarn,
             s.aiSummarizing, s.aiSummaryReady, s.aiOnDemand, s.summarize, s.aiBody, s.aiReflectsTpl,
+            s.charging, s.pluggedIdle, s.notPlugged, s.unavailableRunning,
+            s.acHomeLimit, s.dcFastLimit, s.fuelLevel, s.rangeDte, s.noFuelData,
+            s.set, s.chargeLimitDescTpl, s.increaseBy10,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
