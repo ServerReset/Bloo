@@ -70,6 +70,8 @@ class ResolveLanguageTest {
             s.somethingWrong,
             s.pebbleAi, s.pebbleClimate, s.pebbleDiagnostics, s.pebbleCharge, s.pebbleFuel,
             s.pebbleCarInfo, s.pebbleLocation, s.pebbleTrips,
+            s.loading, s.noRecentTrips, s.recentCountTpl, s.fetchingHistory, s.noTripData,
+            s.noRecentTripsBody, s.statTime, s.statIdle, s.statAvg, s.statMax, s.statUsed, s.statRegen,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

@@ -73,15 +73,16 @@ internal fun TripsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier:
     LaunchedEffect(v.vin) {
         if (trips == null && !loading) vm.loadTrips(v)
     }
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val summary = when {
-        trips == null -> if (loading) "Loading…" else null
-        trips.isEmpty() -> "No recent trips"
-        else -> "${trips.size} recent"
+        trips == null -> if (loading) strings.loading else null
+        trips.isEmpty() -> strings.noRecentTrips
+        else -> strings.recentCountTpl.replace("%1\$s", trips.size.toString())
     }
     DsPebble(v, "trips", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleTrips, Icons.Filled.Route, state, onToggle = { vm.togglePebble(v, "trips") }, modifier, summary = summary) {
         when {
-            trips == null -> DsText(if (loading) "Fetching trip history…" else "No trip data yet.", role = DsTextRole.Caption)
-            trips.isEmpty() -> DsText("No recent trips reported by this car.", role = DsTextRole.Caption)
+            trips == null -> DsText(if (loading) strings.fetchingHistory else strings.noTripData, role = DsTextRole.Caption)
+            trips.isEmpty() -> DsText(strings.noRecentTripsBody, role = DsTextRole.Caption)
             else -> {
                 val tMetric = LocalAppearance.current.metricDistance
                 // In a forced-open/glance context (LocalForceExpanded) only the 3 most recent trips
@@ -106,14 +107,15 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
     }
     // The trips pop in one after another, and within a trip the panel pops first and then every text in it, one at a time.
     val clock = rememberPopClock(delayMs = index * TripStaggerMs)
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val stats = listOfNotNull(
-        trip.driveMinutes?.let { "Time" to fmtMinutes(it) },
-        trip.idleMinutes?.takeIf { it > 0 }?.let { "Idle" to fmtMinutes(it) },
+        trip.driveMinutes?.let { strings.statTime to fmtMinutes(it) },
+        trip.idleMinutes?.takeIf { it > 0 }?.let { strings.statIdle to fmtMinutes(it) },
         // formatSpeedMph, not formatSpeed: these values are mph and formatSpeed takes km/h.
-        trip.avgspeed?.value?.let { "Avg" to formatSpeedMph(it, metric) },
-        trip.maxspeed?.value?.let { "Max" to formatSpeedMph(it, metric) },
-        trip.usedKwh?.let { "Used" to "$it kWh" },
-        trip.regenKwh?.takeIf { it > 0 }?.let { "Regen" to "$it kWh" },
+        trip.avgspeed?.value?.let { strings.statAvg to formatSpeedMph(it, metric) },
+        trip.maxspeed?.value?.let { strings.statMax to formatSpeedMph(it, metric) },
+        trip.usedKwh?.let { strings.statUsed to "$it kWh" },
+        trip.regenKwh?.takeIf { it > 0 }?.let { strings.statRegen to "$it kWh" },
     )
     // Slots: the panel, the date, the distance, then a label and a value for each stat.
     val slots = 3 + 2 * stats.size
