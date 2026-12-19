@@ -219,7 +219,51 @@ data class CoreStrings(
     val manualBackupGroup: String,
     val manualBackupDesc: String,
     val exportAction: String,
-    val restoreAction: String
+    val restoreAction: String,
+    val alertsAllOff: String,
+    val alertsOnTpl: String,
+    val chargingGroup: String,
+    val liveChargingDesc: String,
+    val liveNotShowing: String,
+    val chargeCompleteDesc: String,
+    val battery12VLow: String,
+    val battery12VLowDesc: String,
+    val tyrePressureWarning: String,
+    val tyrePressureDesc: String,
+    val watchLowBatteryTitle: String,
+    val watchLowBatteryDesc: String,
+    val carAlertsGroup: String,
+    val unlockedOverTpl: String,
+    val minutesBeforeAlerting: String,
+    val doorOpenOverTpl: String,
+    val carLeftRunning: String,
+    val runningOverTpl: String,
+    val carStartedTitle: String,
+    val carStartedDesc: String,
+    val alertsCadenceNote: String,
+    val serviceDueDesc: String,
+    val autolockAlertsTitle: String,
+    val autolockAlertsDesc: String,
+    val watcherHideCaption: String,
+    val hideWatcherNotification: String,
+    val needsAttentionGroup: String,
+    val attentionBackgroundTitle: String,
+    val allowBackgroundActivity: String,
+    val attentionActivityTitle: String,
+    val allowPhysicalActivity: String,
+    val attentionAlarmsTitle: String,
+    val allowAlarmsReminders: String,
+    val attentionChipTitle: String,
+    val openSystemSettings: String,
+    val liveUpdateNotShowing: String,
+    val troubleshootIntro: String,
+    val troubleshootStep1: String,
+    val troubleshootStep1Samsung: String,
+    val troubleshootStep2: String,
+    val troubleshootStep3: String,
+    val troubleshootStep4: String,
+    val troubleshootStep5: String,
+    val openDeveloperOptions: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -751,6 +795,50 @@ data class BlooStrings(
     val manualBackupDesc: String get() = core.manualBackupDesc
     val exportAction: String get() = core.exportAction
     val restoreAction: String get() = core.restoreAction
+    val alertsAllOff: String get() = core.alertsAllOff
+    val alertsOnTpl: String get() = core.alertsOnTpl
+    val chargingGroup: String get() = core.chargingGroup
+    val liveChargingDesc: String get() = core.liveChargingDesc
+    val liveNotShowing: String get() = core.liveNotShowing
+    val chargeCompleteDesc: String get() = core.chargeCompleteDesc
+    val battery12VLow: String get() = core.battery12VLow
+    val battery12VLowDesc: String get() = core.battery12VLowDesc
+    val tyrePressureWarning: String get() = core.tyrePressureWarning
+    val tyrePressureDesc: String get() = core.tyrePressureDesc
+    val watchLowBatteryTitle: String get() = core.watchLowBatteryTitle
+    val watchLowBatteryDesc: String get() = core.watchLowBatteryDesc
+    val carAlertsGroup: String get() = core.carAlertsGroup
+    val unlockedOverTpl: String get() = core.unlockedOverTpl
+    val minutesBeforeAlerting: String get() = core.minutesBeforeAlerting
+    val doorOpenOverTpl: String get() = core.doorOpenOverTpl
+    val carLeftRunning: String get() = core.carLeftRunning
+    val runningOverTpl: String get() = core.runningOverTpl
+    val carStartedTitle: String get() = core.carStartedTitle
+    val carStartedDesc: String get() = core.carStartedDesc
+    val alertsCadenceNote: String get() = core.alertsCadenceNote
+    val serviceDueDesc: String get() = core.serviceDueDesc
+    val autolockAlertsTitle: String get() = core.autolockAlertsTitle
+    val autolockAlertsDesc: String get() = core.autolockAlertsDesc
+    val watcherHideCaption: String get() = core.watcherHideCaption
+    val hideWatcherNotification: String get() = core.hideWatcherNotification
+    val needsAttentionGroup: String get() = core.needsAttentionGroup
+    val attentionBackgroundTitle: String get() = core.attentionBackgroundTitle
+    val allowBackgroundActivity: String get() = core.allowBackgroundActivity
+    val attentionActivityTitle: String get() = core.attentionActivityTitle
+    val allowPhysicalActivity: String get() = core.allowPhysicalActivity
+    val attentionAlarmsTitle: String get() = core.attentionAlarmsTitle
+    val allowAlarmsReminders: String get() = core.allowAlarmsReminders
+    val attentionChipTitle: String get() = core.attentionChipTitle
+    val openSystemSettings: String get() = core.openSystemSettings
+    val liveUpdateNotShowing: String get() = core.liveUpdateNotShowing
+    val troubleshootIntro: String get() = core.troubleshootIntro
+    val troubleshootStep1: String get() = core.troubleshootStep1
+    val troubleshootStep1Samsung: String get() = core.troubleshootStep1Samsung
+    val troubleshootStep2: String get() = core.troubleshootStep2
+    val troubleshootStep3: String get() = core.troubleshootStep3
+    val troubleshootStep4: String get() = core.troubleshootStep4
+    val troubleshootStep5: String get() = core.troubleshootStep5
+    val openDeveloperOptions: String get() = core.openDeveloperOptions
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1256,6 +1344,50 @@ val StringsEn = BlooStrings(
         manualBackupDesc = "A one-time snapshot file. Credentials are never included.",
         exportAction = "Export",
         restoreAction = "Restore",
+        alertsAllOff = "All off",
+        alertsOnTpl = "%1\$s of %2\$s on",
+        chargingGroup = "Charging",
+        liveChargingDesc = "Progress, the charge limit and a Stop button.",
+        liveNotShowing = "Live notification not showing?",
+        chargeCompleteDesc = "When a charge session finishes.",
+        battery12VLow = "12V battery low",
+        battery12VLowDesc = "When the car's 12V battery drops under 30%.",
+        tyrePressureWarning = "Tyre pressure warning",
+        tyrePressureDesc = "When the car shows a tyre-pressure warning.",
+        watchLowBatteryTitle = "Low battery on watch",
+        watchLowBatteryDesc = "Your watch warns you under 20%, not charging.",
+        carAlertsGroup = "Car alerts",
+        unlockedOverTpl = "Unlocked for over %1\$s min.",
+        minutesBeforeAlerting = "Minutes before alerting",
+        doorOpenOverTpl = "Open for over %1\$s min.",
+        carLeftRunning = "Car left running",
+        runningOverTpl = "Running for over %1\$s min.",
+        carStartedTitle = "Car started",
+        carStartedDesc = "Each time the engine starts.",
+        alertsCadenceNote = "About every 30 minutes, and never while a car is driving.",
+        serviceDueDesc = "When the odometer passes the service interval.",
+        autolockAlertsTitle = "AutoLock alerts",
+        autolockAlertsDesc = "When AutoLock locks the car, or would have.",
+        watcherHideCaption = "AutoLock's watcher notification can be hidden in Android's settings.",
+        hideWatcherNotification = "Hide watcher notification",
+        needsAttentionGroup = "Needs attention",
+        attentionBackgroundTitle = "Alerts may not arrive with the app closed",
+        allowBackgroundActivity = "Allow background activity",
+        attentionActivityTitle = "AutoLock can't tell you've walked away",
+        allowPhysicalActivity = "Allow physical activity",
+        attentionAlarmsTitle = "AutoLock may lock late",
+        allowAlarmsReminders = "Allow alarms & reminders",
+        attentionChipTitle = "Charging bar isn't reaching the status bar",
+        openSystemSettings = "Open system settings",
+        liveUpdateNotShowing = "Live update not showing?",
+        troubleshootIntro = "A few things to check, in order:",
+        troubleshootStep1 = "Not reliable after charging starts? Tap \"Tap to fix\" above.",
+        troubleshootStep1Samsung = " Samsung: also allow Bloo under Settings → Battery.",
+        troubleshootStep2 = "Check \"Live charging updates\" is on and the car is charging.",
+        troubleshootStep3 = "Below Android 16 only the shade progress bar shows.",
+        troubleshootStep4 = "On Android 16+, tap \"Tap to fix\" above to allow Live Updates.",
+        troubleshootStep5 = "Samsung also has a separate \"Live notifications\" switch in Settings → Developer options.",
+        openDeveloperOptions = "Open Developer options",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1770,6 +1902,50 @@ val StringsEs = BlooStrings(
         manualBackupDesc = "Un archivo de respaldo único. Nunca incluye credenciales.",
         exportAction = "Exportar",
         restoreAction = "Restaurar",
+        alertsAllOff = "Todo desactivado",
+        alertsOnTpl = "%1\$s de %2\$s activadas",
+        chargingGroup = "Carga",
+        liveChargingDesc = "Progreso, el límite de carga y un botón Detener.",
+        liveNotShowing = "¿No aparece la notificación en vivo?",
+        chargeCompleteDesc = "Cuando termina una sesión de carga.",
+        battery12VLow = "Batería de 12V baja",
+        battery12VLowDesc = "Cuando la batería de 12V del vehículo baja del 30%.",
+        tyrePressureWarning = "Advertencia de presión de neumáticos",
+        tyrePressureDesc = "Cuando el vehículo muestra una advertencia de presión de neumáticos.",
+        watchLowBatteryTitle = "Batería baja en el reloj",
+        watchLowBatteryDesc = "Tu reloj avisa por debajo del 20%, sin cargar.",
+        carAlertsGroup = "Alertas del vehículo",
+        unlockedOverTpl = "Desbloqueado por más de %1\$s min.",
+        minutesBeforeAlerting = "Minutos antes de alertar",
+        doorOpenOverTpl = "Abierta por más de %1\$s min.",
+        carLeftRunning = "Vehículo en marcha",
+        runningOverTpl = "En marcha por más de %1\$s min.",
+        carStartedTitle = "Vehículo encendido",
+        carStartedDesc = "Cada vez que arranca el motor.",
+        alertsCadenceNote = "Aproximadamente cada 30 minutos, y nunca mientras un vehículo conduce.",
+        serviceDueDesc = "Cuando el odómetro supera el intervalo de servicio.",
+        autolockAlertsTitle = "Alertas de AutoLock",
+        autolockAlertsDesc = "Cuando AutoLock bloquea el vehículo, o lo haría.",
+        watcherHideCaption = "La notificación de vigilancia de AutoLock puede ocultarse en los ajustes de Android.",
+        hideWatcherNotification = "Ocultar notificación de vigilancia",
+        needsAttentionGroup = "Requiere atención",
+        attentionBackgroundTitle = "Las alertas pueden no llegar con la app cerrada",
+        allowBackgroundActivity = "Permitir actividad en segundo plano",
+        attentionActivityTitle = "AutoLock no puede saber que te alejaste",
+        allowPhysicalActivity = "Permitir actividad física",
+        attentionAlarmsTitle = "AutoLock puede bloquear tarde",
+        allowAlarmsReminders = "Permitir alarmas y recordatorios",
+        attentionChipTitle = "La barra de carga no llega a la barra de estado",
+        openSystemSettings = "Abrir ajustes del sistema",
+        liveUpdateNotShowing = "¿No aparece la actualización en vivo?",
+        troubleshootIntro = "Algunas cosas para revisar, en orden:",
+        troubleshootStep1 = "¿No es confiable tras iniciar la carga? Toca «Toca para corregir» arriba.",
+        troubleshootStep1Samsung = " Samsung: permite también Bloo en Ajustes → Batería.",
+        troubleshootStep2 = "Comprueba que «Actualizaciones de carga en vivo» esté activado y que el vehículo esté cargando.",
+        troubleshootStep3 = "En Android 16 e inferior solo se muestra la barra de progreso en la bandeja.",
+        troubleshootStep4 = "En Android 16+, toca «Toca para corregir» arriba para permitir las actualizaciones en vivo.",
+        troubleshootStep5 = "Samsung también tiene un interruptor aparte de «Notificaciones en vivo» en Ajustes → Opciones para desarrolladores.",
+        openDeveloperOptions = "Abrir opciones para desarrolladores",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",

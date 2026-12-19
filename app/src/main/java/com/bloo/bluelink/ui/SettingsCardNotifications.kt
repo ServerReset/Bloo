@@ -75,6 +75,7 @@ internal fun NotificationsCardContent(
     advanced: Boolean,
     vm: AppViewModel,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     // AutoLock is configured per car and read asynchronously, so "is it on for anyone" is resolved
     // here once per garage change rather than asked of every row.
@@ -91,93 +92,93 @@ internal fun NotificationsCardContent(
         notif.running, notif.carStarted, notif.autoLockAlerts,
     )
     val alertsOn = toggles.count { it }
-    val status = if (alertsOn == 0) "All off" else "$alertsOn of ${toggles.size} on"
+    val status = if (alertsOn == 0) strings.alertsAllOff else strings.alertsOnTpl.replace("%1\$s", alertsOn.toString()).replace("%2\$s", toggles.size.toString())
 
-    DsCard("Notifications", Icons.Filled.Notifications, vm, status = status) {
+    DsCard(strings.setupNotifTitle, Icons.Filled.Notifications, vm, status = status) {
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-        DsGroup("Charging") {
+        DsGroup(strings.chargingGroup) {
             // First: every other switch here is an alert the user hopes never fires, while this is
             // a live surface they watch on purpose while the car charges.
             DsToggle(
-                "Live charging updates",
+                strings.alertsLiveTitle,
                 notif.charging,
-                description = "Progress, the charge limit and a Stop button.",
+                description = strings.liveChargingDesc,
             ) { vm.setNotifyCharging(it) }
             // The troubleshooting sits with the live notification it is about, under its toggle in the Charging group.
             PopVisible(visible = notif.charging) {
                 var showTroubleshoot by remember { mutableStateOf(false) }
                 MorphTextButton(
-                    "Live notification not showing?",
+                    strings.liveNotShowing,
                     onClick = { showTroubleshoot = true },
                     icon = AppIcons.Info,
                 )
                 if (showTroubleshoot) LiveUpdateTroubleshootDialog(onDismiss = { showTroubleshoot = false })
             }
             DsToggle(
-                "Charge complete",
+                strings.alertsChargeComplete,
                 notif.chargeComplete,
-                description = "When a charge session finishes.",
+                description = strings.chargeCompleteDesc,
             ) { vm.setNotifyChargeComplete(it) }
             DsToggle(
-                "12V battery low",
+                strings.battery12VLow,
                 notif.low12V,
-                description = "When the car's 12V battery drops under 30%.",
+                description = strings.battery12VLowDesc,
             ) { vm.setNotifyLow12V(it) }
             DsToggle(
-                "Tyre pressure warning",
+                strings.tyrePressureWarning,
                 notif.tirePressure,
-                description = "When the car shows a tyre-pressure warning.",
+                description = strings.tyrePressureDesc,
             ) { vm.setNotifyTirePressure(it) }
             val hasWatchApp by WatchPresence.hasApp.collectAsStateWithLifecycle()
             PopVisible(visible = hasWatchApp) {
                 DsToggle(
-                    "Low battery on watch",
+                    strings.watchLowBatteryTitle,
                     notif.watchLowBattery,
-                    description = "Your watch warns you under 20%, not charging.",
+                    description = strings.watchLowBatteryDesc,
                 ) { vm.setNotifyWatchLowBattery(it) }
             }
         }
 
-        DsGroup("Car alerts") {
+        DsGroup(strings.carAlertsGroup) {
             DsToggle(
-                "Left unlocked",
+                strings.alertsLeftUnlocked,
                 notif.unlocked,
-                description = "Unlocked for over ${notif.unlockedMinutes} min.",
+                description = strings.unlockedOverTpl.replace("%1\$s", notif.unlockedMinutes.toString()),
             ) { vm.persist { setNotifyUnlocked(it) } }
             PopVisible(visible = notif.unlocked && advanced) {
-                MinutesField(notif.unlockedMinutes, "Minutes before alerting", { vm.persist { setUnlockedMinutes(it) } })
+                MinutesField(notif.unlockedMinutes, strings.minutesBeforeAlerting, { vm.persist { setUnlockedMinutes(it) } })
             }
             DsToggle(
-                "Door left open",
+                strings.alertsDoorOpen,
                 notif.doorOpen,
-                description = "Open for over ${notif.doorOpenMinutes} min.",
+                description = strings.doorOpenOverTpl.replace("%1\$s", notif.doorOpenMinutes.toString()),
             ) { vm.persist { setNotifyDoor(it) } }
             PopVisible(visible = notif.doorOpen && advanced) {
-                MinutesField(notif.doorOpenMinutes, "Minutes before alerting", { vm.persist { setDoorOpenMinutes(it) } })
+                MinutesField(notif.doorOpenMinutes, strings.minutesBeforeAlerting, { vm.persist { setDoorOpenMinutes(it) } })
             }
             DsToggle(
-                "Service due",
+                strings.alertsServiceDue,
                 notif.service,
-                description = "When the odometer passes the service interval.",
+                description = strings.serviceDueDesc,
             ) { vm.persist { setNotifyService(it) } }
             PopVisible(visible = advanced) {
                 Column {
                     DsToggle(
-                        "Car left running",
+                        strings.carLeftRunning,
                         notif.running,
-                        description = "Running for over ${notif.runningMinutes} min.",
+                        description = strings.runningOverTpl.replace("%1\$s", notif.runningMinutes.toString()),
                     ) { vm.persist { setNotifyRunning(it) } }
                     PopVisible(visible = notif.running) {
-                        MinutesField(notif.runningMinutes, "Minutes before alerting", { vm.persist { setRunningMinutes(it) } })
+                        MinutesField(notif.runningMinutes, strings.minutesBeforeAlerting, { vm.persist { setRunningMinutes(it) } })
                     }
                     DsToggle(
-                        "Car started",
+                        strings.carStartedTitle,
                         notif.carStarted,
-                        description = "Each time the engine starts.",
+                        description = strings.carStartedDesc,
                     ) { vm.persist { setNotifyCarStarted(it) } }
                 }
             }
-            DsText("About every 30 minutes, and never while a car is driving.")
+            DsText(strings.alertsCadenceNote)
         }
 
         // Only worth a line for someone using AutoLock; in advanced mode it is always listed so the
@@ -186,18 +187,18 @@ internal fun NotificationsCardContent(
             Column {
                 SettingsGroup {
                     DsToggle(
-                        "AutoLock alerts",
+                        strings.autolockAlertsTitle,
                         notif.autoLockAlerts,
-                        description = "When AutoLock locks the car, or would have.",
+                        description = strings.autolockAlertsDesc,
                     ) { vm.persist { setNotifyAutoLock(it) } }
                     PopVisible(visible = autoLockOn) {
                         Column {
                             SettingsCaption(
-                                "AutoLock's watcher notification can be hidden in Android's settings.",
+                                strings.watcherHideCaption,
                                 bottomGap = GapHairline,
                             )
                             MorphTextButton(
-                                "Hide watcher notification",
+                                strings.hideWatcherNotification,
                                 onClick = { context.openChannelSettings(AutoLockNotification.CHANNEL_ID) },
                                 // The tonal emphasis already pairs the container with its own legible on-colour.
                                 icon = Icons.Filled.NotificationsOff,
@@ -218,19 +219,19 @@ internal fun NotificationsCardContent(
         val chipBlocked = notif.charging && Build.VERSION.SDK_INT >= 36 &&
             !LiveCharge.isPromotable(context)
         if (ignored >= 0 && (backgroundBlocked || activityBlocked || alarmsBlocked || chipBlocked)) {
-            DsGroup("Needs attention") {
+            DsGroup(strings.needsAttentionGroup) {
                 if (backgroundBlocked) {
-                    AttentionRow("Alerts may not arrive with the app closed", "Allow background activity") {
+                    AttentionRow(strings.attentionBackgroundTitle, strings.allowBackgroundActivity) {
                         LiveCharge.requestBackgroundUnrestricted(context)
                     }
                 }
                 if (activityBlocked) {
-                    AttentionRow("AutoLock can't tell you've walked away", "Allow physical activity") {
+                    AttentionRow(strings.attentionActivityTitle, strings.allowPhysicalActivity) {
                         activityPermission.launch(Manifest.permission.ACTIVITY_RECOGNITION)
                     }
                 }
                 if (alarmsBlocked) {
-                    AttentionRow("AutoLock may lock late", "Allow alarms & reminders") {
+                    AttentionRow(strings.attentionAlarmsTitle, strings.allowAlarmsReminders) {
                         context.tryStart(
                             Intent(
                                 android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
@@ -240,7 +241,7 @@ internal fun NotificationsCardContent(
                     }
                 }
                 if (chipBlocked) {
-                    AttentionRow("Charging bar isn't reaching the status bar", "Open system settings") {
+                    AttentionRow(strings.attentionChipTitle, strings.openSystemSettings) {
                         LiveCharge.openLiveUpdateSettings(context)
                     }
                 }

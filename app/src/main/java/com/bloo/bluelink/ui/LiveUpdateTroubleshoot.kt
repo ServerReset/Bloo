@@ -38,34 +38,35 @@ import com.bloo.uicommon.SecondaryTextStyle
  */
 @Composable
 internal fun LiveUpdateTroubleshootDialog(onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val isSamsung = remember { Build.MANUFACTURER.lowercase() == "samsung" }
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = AppIcons.Info,
-        title = "Live update not showing?",
+        title = strings.liveUpdateNotShowing,
         text = {
-            DsText("A few things to check, in order:", role = DsTextRole.Secondary)
+            DsText(strings.troubleshootIntro, role = DsTextRole.Secondary)
             Spacer(Modifier.height(GapGroup))
             TroubleshootStep(
                 1,
-                "Not reliable after charging starts? Tap \"Tap to fix\" above." +
-                    if (isSamsung) " Samsung: also allow Bloo under Settings → Battery." else "",
+                strings.troubleshootStep1 +
+                    if (isSamsung) strings.troubleshootStep1Samsung else "",
             )
-            TroubleshootStep(2, "Check \"Live charging updates\" is on and the car is charging.")
-            TroubleshootStep(3, "Below Android 16 only the shade progress bar shows.")
-            TroubleshootStep(4, "On Android 16+, tap \"Tap to fix\" above to allow Live Updates.")
+            TroubleshootStep(2, strings.troubleshootStep2)
+            TroubleshootStep(3, strings.troubleshootStep3)
+            TroubleshootStep(4, strings.troubleshootStep4)
             if (isSamsung) {
                 TroubleshootStep(
                     5,
-                    "Samsung also has a separate \"Live notifications\" switch in Settings → Developer options.",
+                    strings.troubleshootStep5,
                 )
             }
         },
         buttons = {
-            DialogButton("Allow background activity", { LiveCharge.requestBackgroundUnrestricted(context) }, ButtonEmphasis.Confirm)
-            if (isSamsung) DialogButton("Open Developer options", { LiveCharge.openDeveloperOptions(context) })
-            DialogButton("Close", onDismiss)
+            DialogButton(strings.allowBackgroundActivity, { LiveCharge.requestBackgroundUnrestricted(context) }, ButtonEmphasis.Confirm)
+            if (isSamsung) DialogButton(strings.openDeveloperOptions, { LiveCharge.openDeveloperOptions(context) })
+            DialogButton(strings.close, onDismiss)
         },
     )
 }
