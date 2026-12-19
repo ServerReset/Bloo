@@ -348,7 +348,40 @@ data class PebbleActionsStrings(
     val expand: String,
     val openInMaps: String,
     val rowDistance: String,
-    val atTheCar: String
+    val atTheCar: String,
+    val climateCantStartRunning: String,
+    val climateOnAtCarReadOnly: String,
+    val setTo: String,
+    val driverSeat: String,
+    val passengerSeat: String,
+    val rearLeftSeat: String,
+    val rearRightSeat: String,
+    val smartClimate: String,
+    val stopClimate: String,
+    val outsideTpl: String,
+    val startSmartClimate: String,
+    val colder: String,
+    val hotter: String,
+    val startAtTpl: String,
+    val whyBtn: String,
+    val hideWhy: String,
+    val nameLabel: String,
+    val save: String,
+    val presetWord: String,
+    val runsFor: String,
+    val minutesTpl: String,
+    val steeringWheel: String,
+    val rearLeft: String,
+    val rearRight: String,
+    val nothingElseOn: String,
+    val seatHighCool: String,
+    val seatMedCool: String,
+    val seatLowCool: String,
+    val seatLowHeat: String,
+    val seatMedHeat: String,
+    val seatHighHeat: String,
+    val sliderCool: String,
+    val sliderHeat: String
 )
 
 data class BlooStrings(
@@ -652,6 +685,39 @@ data class BlooStrings(
     val openInMaps: String get() = pebbleActions.openInMaps
     val rowDistance: String get() = pebbleActions.rowDistance
     val atTheCar: String get() = pebbleActions.atTheCar
+    val climateCantStartRunning: String get() = pebbleActions.climateCantStartRunning
+    val climateOnAtCarReadOnly: String get() = pebbleActions.climateOnAtCarReadOnly
+    val setTo: String get() = pebbleActions.setTo
+    val driverSeat: String get() = pebbleActions.driverSeat
+    val passengerSeat: String get() = pebbleActions.passengerSeat
+    val rearLeftSeat: String get() = pebbleActions.rearLeftSeat
+    val rearRightSeat: String get() = pebbleActions.rearRightSeat
+    val smartClimate: String get() = pebbleActions.smartClimate
+    val stopClimate: String get() = pebbleActions.stopClimate
+    val outsideTpl: String get() = pebbleActions.outsideTpl
+    val startSmartClimate: String get() = pebbleActions.startSmartClimate
+    val colder: String get() = pebbleActions.colder
+    val hotter: String get() = pebbleActions.hotter
+    val startAtTpl: String get() = pebbleActions.startAtTpl
+    val whyBtn: String get() = pebbleActions.whyBtn
+    val hideWhy: String get() = pebbleActions.hideWhy
+    val nameLabel: String get() = pebbleActions.nameLabel
+    val save: String get() = pebbleActions.save
+    val presetWord: String get() = pebbleActions.presetWord
+    val runsFor: String get() = pebbleActions.runsFor
+    val minutesTpl: String get() = pebbleActions.minutesTpl
+    val steeringWheel: String get() = pebbleActions.steeringWheel
+    val rearLeft: String get() = pebbleActions.rearLeft
+    val rearRight: String get() = pebbleActions.rearRight
+    val nothingElseOn: String get() = pebbleActions.nothingElseOn
+    val seatHighCool: String get() = pebbleActions.seatHighCool
+    val seatMedCool: String get() = pebbleActions.seatMedCool
+    val seatLowCool: String get() = pebbleActions.seatLowCool
+    val seatLowHeat: String get() = pebbleActions.seatLowHeat
+    val seatMedHeat: String get() = pebbleActions.seatMedHeat
+    val seatHighHeat: String get() = pebbleActions.seatHighHeat
+    val sliderCool: String get() = pebbleActions.sliderCool
+    val sliderHeat: String get() = pebbleActions.sliderHeat
 }
 
 // Flat accessors: every string also reads as `strings.<field>` regardless of its group.
@@ -960,6 +1026,39 @@ val StringsEn = BlooStrings(
         openInMaps = "Open in Maps",
         rowDistance = "Distance",
         atTheCar = "At the car",
+        climateCantStartRunning = "Climate can't be started while the car is running.",
+        climateOnAtCarReadOnly = "On at the car. Read-only while the car is running.",
+        setTo = "Set to",
+        driverSeat = "Driver seat",
+        passengerSeat = "Passenger seat",
+        rearLeftSeat = "Rear left seat",
+        rearRightSeat = "Rear right seat",
+        smartClimate = "Smart climate",
+        stopClimate = "Stop climate",
+        outsideTpl = "%1\$s outside",
+        startSmartClimate = "Start smart climate",
+        colder = "Colder",
+        hotter = "Hotter",
+        startAtTpl = "Start at %1\$s",
+        whyBtn = "Why?",
+        hideWhy = "Hide why",
+        nameLabel = "Name",
+        save = "Save",
+        presetWord = "Preset",
+        runsFor = "Runs for",
+        minutesTpl = "%1\$s min",
+        steeringWheel = "Steering wheel",
+        rearLeft = "Rear left",
+        rearRight = "Rear right",
+        nothingElseOn = "Nothing else is on.",
+        seatHighCool = "High cool",
+        seatMedCool = "Med cool",
+        seatLowCool = "Low cool",
+        seatLowHeat = "Low heat",
+        seatMedHeat = "Med heat",
+        seatHighHeat = "High heat",
+        sliderCool = "Cool",
+        sliderHeat = "Heat",
     )
 )
 
@@ -1267,6 +1366,39 @@ val StringsEs = BlooStrings(
         openInMaps = "Abrir en Mapas",
         rowDistance = "Distancia",
         atTheCar = "En el vehículo",
+        climateCantStartRunning = "La climatización no puede iniciarse mientras el vehículo está en marcha.",
+        climateOnAtCarReadOnly = "Activada en el vehículo. Solo lectura mientras está en marcha.",
+        setTo = "Ajustada a",
+        driverSeat = "Asiento del conductor",
+        passengerSeat = "Asiento del pasajero",
+        rearLeftSeat = "Asiento trasero izquierdo",
+        rearRightSeat = "Asiento trasero derecho",
+        smartClimate = "Climatización inteligente",
+        stopClimate = "Detener climatización",
+        outsideTpl = "%1\$s fuera",
+        startSmartClimate = "Iniciar climatización inteligente",
+        colder = "Más frío",
+        hotter = "Más caliente",
+        startAtTpl = "Iniciar a %1\$s",
+        whyBtn = "¿Por qué?",
+        hideWhy = "Ocultar motivo",
+        nameLabel = "Nombre",
+        save = "Guardar",
+        presetWord = "Preajuste",
+        runsFor = "Funciona durante",
+        minutesTpl = "%1\$s min",
+        steeringWheel = "Volante",
+        rearLeft = "Trasero izquierdo",
+        rearRight = "Trasero derecho",
+        nothingElseOn = "No hay nada más activado.",
+        seatHighCool = "Ventilación alta",
+        seatMedCool = "Ventilación media",
+        seatLowCool = "Ventilación baja",
+        seatLowHeat = "Calefacción baja",
+        seatMedHeat = "Calefacción media",
+        seatHighHeat = "Calefacción alta",
+        sliderCool = "Frío",
+        sliderHeat = "Calor",
     )
 )
 

@@ -94,6 +94,7 @@ class ResolveLanguageTest {
             s.locate, s.locationOffToast, s.located, s.notLocatedYet, s.tapLocateTpl,
             s.mapOfCarTpl, s.expand, s.openInMaps, s.rowDistance, s.atTheCar,
             s.tirePressure, s.warning, s.ok, s.tireFrontLeft, s.tireFrontRight, s.tireRearLeft, s.tireRearRight, s.driveBattery, s.climateSetpoint, s.lowFuel, s.washerFluid, s.low, s.brakeFluid, s.check, s.keyFobBattery, s.keyFob, s.seatHeatVentActive, s.plug, s.lockRow, s.carUnlockedParked, s.noData, s.allSystemsOk, s.oneIssue, s.issuesTpl, s.diagWarningTitle, s.noDiagnosticsYet, s.issueTirePressure, s.issueLowFuel, s.issueWasherLow, s.issueBrakeFluid, s.issueKeyFobLow, s.diagSectionTires, s.diagSectionDoorsAlerts, s.diagSectionFluidsKey, s.diagSectionBatteryRange, s.diagSectionClimateComfort, s.fromTheCar, s.yes, s.no, s.seatDriver, s.seatPassenger, s.seatRearLeft, s.seatRearRight,
+            s.climateCantStartRunning, s.climateOnAtCarReadOnly, s.setTo, s.driverSeat, s.passengerSeat, s.rearLeftSeat, s.rearRightSeat, s.smartClimate, s.stopClimate, s.outsideTpl, s.startSmartClimate, s.colder, s.hotter, s.startAtTpl, s.whyBtn, s.hideWhy, s.nameLabel, s.save, s.presetWord, s.runsFor, s.minutesTpl, s.steeringWheel, s.rearLeft, s.rearRight, s.nothingElseOn, s.seatHighCool, s.seatMedCool, s.seatLowCool, s.seatLowHeat, s.seatMedHeat, s.seatHighHeat, s.sliderCool, s.sliderHeat,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

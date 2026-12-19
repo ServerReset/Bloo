@@ -140,24 +140,25 @@ internal fun ClimatePanels(
 /** The climate card while the car runs and refuses remote commands: what it reports if climate is on, else why it cannot start. */
 @Composable
 internal fun ClimateWhileRunning(status: VehicleStatus?, fahrenheit: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     if (status == null) {
-        DsText("Climate can't be started while the car is running.", role = DsTextRole.Muted)
+        DsText(strings.climateCantStartRunning, role = DsTextRole.Muted)
         return
     }
-    DsText("On at the car. Read-only while the car is running.", role = DsTextRole.Muted)
+    DsText(strings.climateOnAtCarReadOnly, role = DsTextRole.Muted)
     status.airTemp?.let { t ->
-        t.value?.let { StatusRow("Set to", degLabel(it, fahrenheit, t.unit)) }
+        t.value?.let { StatusRow(strings.setTo, degLabel(it, fahrenheit, t.unit)) }
     }
-    status.defrost?.let { StatusRow("Defrost", if (it) "On" else "Off") }
-    status.steerWheelHeat?.let { StatusRow("Steering wheel heat", onOff(it)) }
+    status.defrost?.let { StatusRow(strings.rowDefrost, if (it) strings.on else strings.off) }
+    status.steerWheelHeat?.let { StatusRow(strings.rowSteeringWheelHeat, if (it == 0) strings.off else strings.on) }
     status.seatHeaterVentState?.let { s ->
         listOf(
-            "Driver seat" to s.flSeatHeatState,
-            "Passenger seat" to s.frSeatHeatState,
-            "Rear left seat" to s.rlSeatHeatState,
-            "Rear right seat" to s.rrSeatHeatState,
+            strings.driverSeat to s.flSeatHeatState,
+            strings.passengerSeat to s.frSeatHeatState,
+            strings.rearLeftSeat to s.rlSeatHeatState,
+            strings.rearRightSeat to s.rrSeatHeatState,
         ).forEach { (label, level) ->
-            if (level != null) StatusRow(label, seatLevelLabel(level))
+            if (level != null) StatusRow(label, seatLevelText(SeatLevel.fromApi(level), strings))
         }
     }
 }
@@ -176,16 +177,17 @@ internal fun SmartClimateSection(
     onSubmitFeel: (Int) -> Unit,
     onStartUnread: () -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // The label and the outside temperature share one line; the target is the card's one big number.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(CarLabels.SMART_CLIMATE)
+            SectionLabel(strings.smartClimate)
             androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            if (ambientF != null) DsText("${degLabel(ambientF.toString(), fahrenheit)} outside", role = DsTextRole.Muted)
+            if (ambientF != null) DsText(strings.outsideTpl.replace("%1\$s", degLabel(ambientF.toString(), fahrenheit)), role = DsTextRole.Muted)
         }
         if (plan == null || ambientF == null) {
             // Not the section's name again (the heading says it). The button reads the weather and starts.
-            MorphActionButton(label = "Start smart climate", icon = Icons.Filled.AcUnit, onClick = onStartUnread, enabled = enabled)
+            MorphActionButton(label = strings.startSmartClimate, icon = Icons.Filled.AcUnit, onClick = onStartUnread, enabled = enabled)
             return@Column
         }
         // Influence: lean the target colder or hotter than the plan. It opens in the middle, on the plan as it stands.
@@ -201,7 +203,7 @@ internal fun SmartClimateSection(
             color = tempColor(target, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat()),
         )
         val haptics = LocalHaptics.current
-        com.bloo.uicommon.SliderEnds(start = "Colder", end = "Hotter")
+        com.bloo.uicommon.SliderEnds(start = strings.colder, end = strings.hotter)
         AnimatedSlider(
             value = influence,
             onValueChange = { influence = it },
@@ -216,13 +218,13 @@ internal fun SmartClimateSection(
         val reasons = plan.reasons.joinToString("\n").takeIf { it.isNotBlank() }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.CenterVertically) {
             MorphActionButton(
-                label = "Start at ${degLabel(target.toString(), fahrenheit)}",
+                label = strings.startAtTpl.replace("%1\$s", degLabel(target.toString(), fahrenheit)),
                 icon = Icons.Filled.AcUnit,
                 onClick = { onSubmitFeel(step * FEEL_STEP_F) },
                 enabled = enabled,
                 modifier = Modifier.weight(1f),
             )
-            if (reasons != null) MorphTextButton(if (showWhy) "Hide why" else "Why?", onClick = { showWhy = !showWhy })
+            if (reasons != null) MorphTextButton(if (showWhy) strings.hideWhy else strings.whyBtn, onClick = { showWhy = !showWhy })
         }
         if (reasons != null) ExpandVisibility(showWhy) { DsText(reasons, role = DsTextRole.Muted) }
     }
@@ -231,10 +233,11 @@ internal fun SmartClimateSection(
 /** Names the climate settings on screen as a new preset, in place under the controls: no pop-up. */
 @Composable
 internal fun SavePresetForm(onSave: (String) -> Unit, onCancel: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var name by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        LabeledField(name, { name = it }, "Name")
-        ConfirmCancelButtons("Save", onConfirm = { if (name.isNotBlank()) onSave(name.trim()) }, onCancel = onCancel, enabled = name.isNotBlank())
+        LabeledField(name, { name = it }, strings.nameLabel)
+        ConfirmCancelButtons(strings.save, onConfirm = { if (name.isNotBlank()) onSave(name.trim()) }, onCancel = onCancel, enabled = name.isNotBlank(), cancel = strings.cancel)
     }
 }
 
@@ -248,35 +251,36 @@ private data class SeatReading(val label: String, val fromCar: Int?, val sent: S
  */
 @Composable
 internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?, presetName: String?, fahrenheit: Boolean, seats: SeatConfig) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val setTo = sent?.let { degLabel(it.tempF.toString(), fahrenheit) }
         ?: status?.airTemp?.let { t -> t.value?.let { degLabel(it, fahrenheit, t.unit) } }
     val defrostOn = status?.defrost ?: sent?.defrost
     val wheelOn = status?.steerWheelHeat?.let { it != 0 } ?: sent?.steeringWheelHeat?.isOn
     val seatsFromCar = status?.seatHeaterVentState
     val highlights = buildList {
-        presetName?.let { add("Preset" to it) }
-        sent?.durationMinutes?.let { add("Runs for" to "$it min") }
-        if (defrostOn == true) add("Defrost" to "On")
-        if (wheelOn == true) add("Steering wheel" to "On")
+        presetName?.let { add(strings.presetWord to it) }
+        sent?.durationMinutes?.let { add(strings.runsFor to strings.minutesTpl.replace("%1\$s", it.toString())) }
+        if (defrostOn == true) add(strings.rowDefrost to strings.on)
+        if (wheelOn == true) add(strings.steeringWheel to strings.on)
         // Every seat, always: an off seat reads "Off" rather than dropping out of the list. The car's reading where it sends
         // one; each seat with its own level counts, so a single-level rear seat reads "On" as its slider does.
         listOf(
-            SeatReading("Driver", seatsFromCar?.flSeatHeatState, sent?.seatFrontLeft, seats.driverHeat, seats.driverCool, rear = false),
-            SeatReading("Passenger", seatsFromCar?.frSeatHeatState, sent?.seatFrontRight, seats.passHeat, seats.passCool, rear = false),
-            SeatReading("Rear left", seatsFromCar?.rlSeatHeatState, sent?.seatRearLeft, seats.rearLeftHeat, seats.rearLeftCool, rear = true),
-            SeatReading("Rear right", seatsFromCar?.rrSeatHeatState, sent?.seatRearRight, seats.rearRightHeat, seats.rearRightCool, rear = true),
+            SeatReading(strings.seatDriver, seatsFromCar?.flSeatHeatState, sent?.seatFrontLeft, seats.driverHeat, seats.driverCool, rear = false),
+            SeatReading(strings.seatPassenger, seatsFromCar?.frSeatHeatState, sent?.seatFrontRight, seats.passHeat, seats.passCool, rear = false),
+            SeatReading(strings.rearLeft, seatsFromCar?.rlSeatHeatState, sent?.seatRearLeft, seats.rearLeftHeat, seats.rearLeftCool, rear = true),
+            SeatReading(strings.rearRight, seatsFromCar?.rrSeatHeatState, sent?.seatRearRight, seats.rearRightHeat, seats.rearRightCool, rear = true),
         ).forEach { seat ->
             val heat = heatSteps(seat.heat, seat.rear, seat.fromCar)
             val cool = coolSteps(seat.cool, seat.fromCar)
-            val shown = seat.fromCar?.let { seatReadout(SeatLevel.fromApi(it), heat, cool) }
-                ?: seat.sent?.let { seatReadout(it, heat, cool) }
+            val shown = seat.fromCar?.let { seatReadout(SeatLevel.fromApi(it), heat, cool, strings) }
+                ?: seat.sent?.let { seatReadout(it, heat, cool, strings) }
             if (shown != null) add(seat.label to shown)
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         setTo?.let {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                DsText("Set to", role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                DsText(strings.setTo, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 AnimatedValue(
                     it,
                     style = MaterialTheme.typography.headlineSmall.copy(
@@ -288,14 +292,8 @@ internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?
             }
         }
         highlights.forEach { (label, value) -> ClimateHighlight(label, value) }
-        if (highlights.isEmpty()) DsText("Nothing else is on.", role = DsTextRole.Muted)
+        if (highlights.isEmpty()) DsText(strings.nothingElseOn, role = DsTextRole.Muted)
     }
-}
-
-/** A seat's heat or vent level as the card shows it: its label, or "Off" for a seat that is off. */
-private fun seatLevelLabel(state: Int): String {
-    val level = SeatLevel.fromApi(state)
-    return if (level == SeatLevel.OFF) "Off" else level.label
 }
 
 @Composable

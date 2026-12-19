@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.SeatLevel
+import com.bloo.bluelink.ui.strings.StringsEn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,9 +32,9 @@ class SeatLevelsTest {
 
     @Test fun `a single level seat reads On, not a level it lacks`() {
         // The slider and the running summary both read a seat through this.
-        assertEquals("On", seatReadout(SeatLevel.LOW_HEAT, heatSteps = 1, coolSteps = 0))
-        assertEquals("Med heat", seatReadout(SeatLevel.MED_HEAT, heatSteps = 3, coolSteps = 3))
-        assertEquals("On", seatReadout(SeatLevel.HIGH_COOL, heatSteps = 3, coolSteps = 1))
-        assertEquals("Off", seatReadout(SeatLevel.OFF, heatSteps = 1, coolSteps = 0))
+        assertEquals("On", seatReadout(SeatLevel.LOW_HEAT, heatSteps = 1, coolSteps = 0, StringsEn))
+        assertEquals("Med heat", seatReadout(SeatLevel.MED_HEAT, heatSteps = 3, coolSteps = 3, StringsEn))
+        assertEquals("On", seatReadout(SeatLevel.HIGH_COOL, heatSteps = 3, coolSteps = 1, StringsEn))
+        assertEquals("Off", seatReadout(SeatLevel.OFF, heatSteps = 1, coolSteps = 0, StringsEn))
     }
 }

@@ -207,4 +207,3 @@ internal enum class DiagGroup(val icon: ImageVector) {
     Comfort(AppIcons.Climate),
 }
 
-internal fun onOff(v: Int) = if (v == 0) "Off" else "On"

@@ -137,16 +137,17 @@ private fun DoorsPiece(v: Vehicle, status: VehicleStatus, state: UiState, vm: Ap
 /** The climate state and the one control that matters: stop it while it runs, start it smart when it does not. */
 @Composable
 private fun ClimatePiece(v: Vehicle, status: VehicleStatus, state: UiState, vm: AppViewModel, appearance: SettingsStore.Appearance) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val on = status.airCtrlOn == true
     val setpoint = status.airTemp?.value?.let { degLabel(it, appearance.useFahrenheit, status.airTemp?.unit) }
-    StatusRow("Climate", if (on) "On" else "Off")
-    setpoint?.let { StatusRow("Set to", it) }
+    StatusRow(strings.pebbleClimate, if (on) strings.on else strings.off)
+    setpoint?.let { StatusRow(strings.setTo, it) }
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
     val pending = pendingNow.isPending(v.vin, "climate")
     if (on) {
-        MorphActionButton(CarLabels.STOP_CLIMATE, AppIcons.Climate, { vm.stopClimate(v) }, Modifier.fillMaxWidth(), pending = pending)
+        MorphActionButton(strings.stopClimate, AppIcons.Climate, { vm.stopClimate(v) }, Modifier.fillMaxWidth(), pending = pending)
     } else {
-        MorphActionButton(CarLabels.SMART_CLIMATE, AppIcons.SmartClimate, { vm.startSmartClimate(v) }, Modifier.fillMaxWidth(), pending = pending)
+        MorphActionButton(strings.smartClimate, AppIcons.SmartClimate, { vm.startSmartClimate(v) }, Modifier.fillMaxWidth(), pending = pending)
     }
 }
 

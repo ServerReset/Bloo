@@ -79,11 +79,22 @@ internal class SeatSlider(
 )
 
 /** A seat level as a person reads it: Off, On for a seat with one level, else its own name ("Low heat"). */
-internal fun seatReadout(level: SeatLevel, heatSteps: Int, coolSteps: Int): String = when {
-    level == SeatLevel.OFF -> "Off"
-    level.isHeat && heatSteps == 1 -> "On"
-    level.isCool && coolSteps == 1 -> "On"
-    else -> level.label
+internal fun seatReadout(level: SeatLevel, heatSteps: Int, coolSteps: Int, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when {
+    level == SeatLevel.OFF -> strings.off
+    level.isHeat && heatSteps == 1 -> strings.on
+    level.isCool && coolSteps == 1 -> strings.on
+    else -> seatLevelText(level, strings)
+}
+
+/** A seat level's words in the active language (the data layer's SeatLevel.label stays canonical English). */
+internal fun seatLevelText(level: SeatLevel, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (level) {
+    SeatLevel.HIGH_COOL -> strings.seatHighCool
+    SeatLevel.MED_COOL -> strings.seatMedCool
+    SeatLevel.LOW_COOL -> strings.seatLowCool
+    SeatLevel.OFF -> strings.off
+    SeatLevel.LOW_HEAT -> strings.seatLowHeat
+    SeatLevel.MED_HEAT -> strings.seatMedHeat
+    SeatLevel.HIGH_HEAT -> strings.seatHighHeat
 }
 
 /**
@@ -106,7 +117,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
     // instead of jumping there; the stops are the final ones throughout.
     val shownLow by androidx.compose.animation.core.animateFloatAsState(low.toFloat(), androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium), label = "seatLow")
     // A seat with one level is simply on: "Low heat" would claim a choice it does not have.
-    val readout = seatReadout(seat.level, seat.heatSteps, seat.coolSteps)
+    val readout = seatReadout(seat.level, seat.heatSteps, seat.coolSteps, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)
     Column(
         Modifier
             .fillMaxWidth()
@@ -150,8 +161,8 @@ private fun SeatSliderRow(seat: SeatSlider) {
         )
         // Which end of the slider is which, under it: a one-way seat shows only its own end.
         com.bloo.uicommon.SliderEnds(
-            start = "Cool".takeIf { seat.coolSteps > 0 },
-            end = "Heat".takeIf { seat.heatSteps > 0 },
+            start = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.sliderCool.takeIf { seat.coolSteps > 0 },
+            end = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.sliderHeat.takeIf { seat.heatSteps > 0 },
             startColor = seatTint(SeatLevel.HIGH_COOL),
             endColor = seatTint(SeatLevel.HIGH_HEAT),
         )
