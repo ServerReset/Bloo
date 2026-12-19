@@ -60,6 +60,7 @@ internal fun addStructuralEntries(
     appearance: SettingsStore.Appearance,
     vm: AppViewModel,
     settingsMode: String,
+    strings: com.bloo.bluelink.ui.strings.BlooStrings,
 ) {
     fun words(key: String) = SettingsCatalog.families.firstOrNull { it.key == key }?.keywords.orEmpty()
     fun add(title: String, key: String, extra: String = "", content: @Composable () -> Unit) {
@@ -68,32 +69,32 @@ internal fun addStructuralEntries(
     }
 
     if (state.vehicles.size > 1) {
-        add("Car order", "vehicle_order") { CarOrderControl(state, vm) }
+        add(strings.carOrderTitle, "vehicle_order") { CarOrderControl(state, vm) }
     }
-    add("Custom palettes", "custom_palettes") { CustomPaletteControl(appearance, vm) }
-    add("Weather location", "weather_label", "weather follows my location device gps") {
+    add(strings.customPalettes, "custom_palettes") { CustomPaletteControl(appearance, vm) }
+    add(strings.weatherLocationTitle, "weather_label", "weather follows my location device gps") {
         WeatherPlaceControls(appearance, vm)
     }
     state.vehicles.forEach { v ->
-        add("Pinned pebble · ${v.name}", "hotspots_", v.name) { PinnedPebbleControl(v, state, vm) }
-        add("Pebble order · ${v.name}", "sections_", v.name) { PebbleOrderControl(v, state, vm) }
-        add("Collapsed pebbles · ${v.name}", "collapsed_", v.name) { CollapsedPebblesControl(v, state, vm) }
-        add("Car photo · ${v.name}", "img_", v.name) { CarPhotoControl(v, state, vm) }
+        add(strings.pinnedPebbleForTpl.replace("%1\$s", v.name), "hotspots_", v.name) { PinnedPebbleControl(v, state, vm) }
+        add(strings.pebbleOrderForTpl.replace("%1\$s", v.name), "sections_", v.name) { PebbleOrderControl(v, state, vm) }
+        add(strings.collapsedPebblesForTpl.replace("%1\$s", v.name), "collapsed_", v.name) { CollapsedPebblesControl(v, state, vm) }
+        add(strings.carPhotoForTpl.replace("%1\$s", v.name), "img_", v.name) { CarPhotoControl(v, state, vm) }
     }
 }
 
-/** The pebble names a person sees, by section id. */
-internal fun sectionLabel(section: String): String = when (section) {
-    "summary" -> "Hero card"
-    "update" -> "Update"
-    "controls" -> "Controls"
-    "charge" -> "Charge"
-    "climate" -> "Climate"
-    "ai" -> "AI summary"
-    "info" -> "Car info"
-    "location" -> "Location"
-    "trips" -> "Trips"
-    "diagnostics" -> "Diagnostics"
+/** The pebble names a person sees, by section id. Defaults to English for builders not yet threaded. */
+internal fun sectionLabel(section: String, strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn): String = when (section) {
+    "summary" -> strings.heroCardWord
+    "update" -> strings.updateButton
+    "controls" -> strings.controlsWord
+    "charge" -> strings.pebbleCharge
+    "climate" -> strings.pebbleClimate
+    "ai" -> strings.pebbleAi
+    "info" -> strings.pebbleCarInfo
+    "location" -> strings.pebbleLocation
+    "trips" -> strings.pebbleTrips
+    "diagnostics" -> strings.pebbleDiagnostics
     else -> section.replaceFirstChar { it.uppercase() }
 }
 
@@ -103,6 +104,7 @@ internal fun pinnablePebbles(v: Vehicle, state: UiState): List<String> =
 
 @Composable
 private fun CarOrderControl(state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         state.vehicles.forEachIndexed { i, v ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -110,13 +112,13 @@ private fun CarOrderControl(state: UiState, vm: AppViewModel) {
                 MorphIconButton(
                     onClick = { vm.reorderVehicles(state.vehicles.toMutableList().also { it.add(i - 1, it.removeAt(i)) }) },
                     enabled = i > 0,
-                    description = "Move ${v.name} up",
-                ) { com.bloo.uicommon.BlooIcon(Icons.Filled.KeyboardArrowUp, size = com.bloo.uicommon.IconSize.Standard, description = "Move ${v.name} up") }
+                    description = strings.moveCarUpTpl.replace("%1\$s", v.name),
+                ) { com.bloo.uicommon.BlooIcon(Icons.Filled.KeyboardArrowUp, size = com.bloo.uicommon.IconSize.Standard, description = strings.moveCarUpTpl.replace("%1\$s", v.name)) }
                 MorphIconButton(
                     onClick = { vm.reorderVehicles(state.vehicles.toMutableList().also { it.add(i + 1, it.removeAt(i)) }) },
                     enabled = i < state.vehicles.lastIndex,
-                    description = "Move ${v.name} down",
-                ) { com.bloo.uicommon.BlooIcon(Icons.Filled.KeyboardArrowDown, size = com.bloo.uicommon.IconSize.Standard, description = "Move ${v.name} down") }
+                    description = strings.moveCarDownTpl.replace("%1\$s", v.name),
+                ) { com.bloo.uicommon.BlooIcon(Icons.Filled.KeyboardArrowDown, size = com.bloo.uicommon.IconSize.Standard, description = strings.moveCarDownTpl.replace("%1\$s", v.name)) }
             }
         }
     }
@@ -124,12 +126,13 @@ private fun CarOrderControl(state: UiState, vm: AppViewModel) {
 
 @Composable
 private fun CustomPaletteControl(appearance: SettingsStore.Appearance, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         if (appearance.customPalettes.isEmpty()) {
-            DsCaption("No custom palettes yet.")
+            DsCaption(strings.noCustomPalettesYet)
         } else {
             ChoicePicker(
-                options = listOf(SegmentOption("", "Built-in palette", null)) + appearance.customPalettes.map { SegmentOption(it.id, it.name, null) },
+                options = listOf(SegmentOption("", strings.builtinPaletteOption, null)) + appearance.customPalettes.map { SegmentOption(it.id, it.name, null) },
                 selectedKey = appearance.activeCustomPaletteId.orEmpty(),
                 onSelect = { key -> vm.setActiveCustomPaletteId(key.ifEmpty { null }) },
             )
@@ -139,10 +142,11 @@ private fun CustomPaletteControl(appearance: SettingsStore.Appearance, vm: AppVi
 
 @Composable
 private fun PinnedPebbleControl(v: Vehicle, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val pinned = state.hotspotSections[v.vin]
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         ChoicePicker(
-            options = listOf(SegmentOption("", "None", null)) + pinnablePebbles(v, state).map { SegmentOption(it, sectionLabel(it), null) },
+            options = listOf(SegmentOption("", strings.noneOption, null)) + pinnablePebbles(v, state).map { SegmentOption(it, sectionLabel(it, strings), null) },
             selectedKey = pinned.orEmpty(),
             // setHotspot toggles: "None" unpins the pinned pebble, and a pebble is pinned only when it is not already.
             onSelect = { key -> if (key.isEmpty()) pinned?.let { vm.setHotspot(v, it) } else if (pinned != key) vm.setHotspot(v, key) },
@@ -152,11 +156,12 @@ private fun PinnedPebbleControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 
 @Composable
 private fun PebbleOrderControl(v: Vehicle, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val order = state.sectionsFor(v).filter { state.isSectionAvailable(v, it) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsText(order.joinToString(" · ") { sectionLabel(it) }, role = DsTextRole.Secondary)
+        DsText(order.joinToString(" · ") { sectionLabel(it, strings) }, role = DsTextRole.Secondary)
         DsButton(
-            "Reset to default order",
+            strings.resetDefaultOrder,
             enabled = state.sectionOrders[v.vin] != null && state.sectionOrders[v.vin] != DEFAULT_SECTIONS,
             onClick = { vm.setSectionOrder(v, DEFAULT_SECTIONS) },
         )
@@ -165,15 +170,16 @@ private fun PebbleOrderControl(v: Vehicle, state: UiState, vm: AppViewModel) {
 
 @Composable
 private fun CollapsedPebblesControl(v: Vehicle, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val sections = state.sectionsFor(v).filter { it != "summary" && state.isSectionAvailable(v, it) }
     val open = sections.count { state.isPebbleExpanded(v.vin, it) }
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        StatusRow("Open pebbles", "$open of ${sections.size}")
+        StatusRow(strings.openPebblesRow, strings.openCountTpl.replace("%1\$s", open.toString()).replace("%2\$s", sections.size.toString()))
         ExpressiveButtonGroup(spacing = GapRow) {
-            DsButton("Collapse all", onClick = {
+            DsButton(strings.collapseAllButton, onClick = {
                 sections.filter { state.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             })
-            DsButton("Expand all", onClick = {
+            DsButton(strings.expandAllButton, onClick = {
                 sections.filter { !state.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             })
         }
@@ -182,10 +188,11 @@ private fun CollapsedPebblesControl(v: Vehicle, state: UiState, vm: AppViewModel
 
 @Composable
 private fun CarPhotoControl(v: Vehicle, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
     val hasPhoto = !imageUrlsNow[v.vin].isNullOrBlank()
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        StatusRow("Photo", if (hasPhoto) "Custom photo set" else "Using the default")
+        StatusRow(strings.photoGroup, if (hasPhoto) strings.customPhotoSet else strings.usingDefaultPhoto)
         CarPhotoButtons(hasPhoto, onPick = { vm.requestPhotoPick(v.vin) }, onClear = { vm.setVehicleImage(v.vin, "") })
         CarPictureButton(v, imageUrlsNow[v.vin], vm)
     }

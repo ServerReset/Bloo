@@ -300,7 +300,27 @@ data class SettingsStrings(
     val shortcutForTpl: String,
     val dryRunForTpl: String,
     val dryRunSearchTitle: String,
-    val dryRunSearchDescTpl: String
+    val dryRunSearchDescTpl: String,
+    val carOrderTitle: String,
+    val weatherLocationTitle: String,
+    val pinnedPebbleForTpl: String,
+    val pebbleOrderForTpl: String,
+    val collapsedPebblesForTpl: String,
+    val carPhotoForTpl: String,
+    val heroCardWord: String,
+    val controlsWord: String,
+    val moveCarUpTpl: String,
+    val moveCarDownTpl: String,
+    val noCustomPalettesYet: String,
+    val builtinPaletteOption: String,
+    val noneOption: String,
+    val resetDefaultOrder: String,
+    val openPebblesRow: String,
+    val openCountTpl: String,
+    val collapseAllButton: String,
+    val expandAllButton: String,
+    val customPhotoSet: String,
+    val usingDefaultPhoto: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1274,6 +1294,26 @@ data class BlooStrings(
     val dryRunForTpl: String get() = settings.dryRunForTpl
     val dryRunSearchTitle: String get() = settings.dryRunSearchTitle
     val dryRunSearchDescTpl: String get() = settings.dryRunSearchDescTpl
+    val carOrderTitle: String get() = settings.carOrderTitle
+    val weatherLocationTitle: String get() = settings.weatherLocationTitle
+    val pinnedPebbleForTpl: String get() = settings.pinnedPebbleForTpl
+    val pebbleOrderForTpl: String get() = settings.pebbleOrderForTpl
+    val collapsedPebblesForTpl: String get() = settings.collapsedPebblesForTpl
+    val carPhotoForTpl: String get() = settings.carPhotoForTpl
+    val heroCardWord: String get() = settings.heroCardWord
+    val controlsWord: String get() = settings.controlsWord
+    val moveCarUpTpl: String get() = settings.moveCarUpTpl
+    val moveCarDownTpl: String get() = settings.moveCarDownTpl
+    val noCustomPalettesYet: String get() = settings.noCustomPalettesYet
+    val builtinPaletteOption: String get() = settings.builtinPaletteOption
+    val noneOption: String get() = settings.noneOption
+    val resetDefaultOrder: String get() = settings.resetDefaultOrder
+    val openPebblesRow: String get() = settings.openPebblesRow
+    val openCountTpl: String get() = settings.openCountTpl
+    val collapseAllButton: String get() = settings.collapseAllButton
+    val expandAllButton: String get() = settings.expandAllButton
+    val customPhotoSet: String get() = settings.customPhotoSet
+    val usingDefaultPhoto: String get() = settings.usingDefaultPhoto
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -2560,6 +2600,26 @@ val StringsEn = BlooStrings(
         dryRunForTpl = "AutoLock dry run · %1\$s",
         dryRunSearchTitle = "Dry run (testing)",
         dryRunSearchDescTpl = "For trying AutoLock out: it goes through everything and tells you when it would have locked %1\$s, but never sends the lock. Only matters while AutoLock is on.",
+        carOrderTitle = "Car order",
+        weatherLocationTitle = "Weather location",
+        pinnedPebbleForTpl = "Pinned pebble · %1\$s",
+        pebbleOrderForTpl = "Pebble order · %1\$s",
+        collapsedPebblesForTpl = "Collapsed pebbles · %1\$s",
+        carPhotoForTpl = "Car photo · %1\$s",
+        heroCardWord = "Hero card",
+        controlsWord = "Controls",
+        moveCarUpTpl = "Move %1\$s up",
+        moveCarDownTpl = "Move %1\$s down",
+        noCustomPalettesYet = "No custom palettes yet.",
+        builtinPaletteOption = "Built-in palette",
+        noneOption = "None",
+        resetDefaultOrder = "Reset to default order",
+        openPebblesRow = "Open pebbles",
+        openCountTpl = "%1\$s of %2\$s",
+        collapseAllButton = "Collapse all",
+        expandAllButton = "Expand all",
+        customPhotoSet = "Custom photo set",
+        usingDefaultPhoto = "Using the default",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3511,6 +3571,26 @@ val StringsEs = BlooStrings(
         dryRunForTpl = "Simulacro de AutoLock · %1\$s",
         dryRunSearchTitle = "Simulacro (prueba)",
         dryRunSearchDescTpl = "Para probar AutoLock: ejecuta todo y te dice cuándo habría bloqueado %1\$s, pero nunca envía el bloqueo. Solo importa con AutoLock activado.",
+        carOrderTitle = "Orden de vehículos",
+        weatherLocationTitle = "Ubicación del clima",
+        pinnedPebbleForTpl = "Tarjeta fijada · %1\$s",
+        pebbleOrderForTpl = "Orden de tarjetas · %1\$s",
+        collapsedPebblesForTpl = "Tarjetas contraídas · %1\$s",
+        carPhotoForTpl = "Foto del vehículo · %1\$s",
+        heroCardWord = "Tarjeta principal",
+        controlsWord = "Controles",
+        moveCarUpTpl = "Subir %1\$s",
+        moveCarDownTpl = "Bajar %1\$s",
+        noCustomPalettesYet = "Aún no hay paletas personalizadas.",
+        builtinPaletteOption = "Paleta integrada",
+        noneOption = "Ninguna",
+        resetDefaultOrder = "Restablecer orden predeterminado",
+        openPebblesRow = "Tarjetas abiertas",
+        openCountTpl = "%1\$s de %2\$s",
+        collapseAllButton = "Contraer todas",
+        expandAllButton = "Expandir todas",
+        customPhotoSet = "Foto personalizada",
+        usingDefaultPhoto = "Usando la predeterminada",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
