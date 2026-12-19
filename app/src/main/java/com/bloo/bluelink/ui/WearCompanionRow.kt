@@ -119,6 +119,7 @@ internal fun DriveSyncSetupDialog(
     hasExistingSync: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // Local warning step: first tap of "Save to Drive" while already synced flips this on and swaps
     // the row for a warning + explicit "Create anyway"; the recommended action is to join the
     // existing file instead.
@@ -126,35 +127,35 @@ internal fun DriveSyncSetupDialog(
     GlassAlertDialog(
         onDismissRequest = onDismissRequest,
         icon = Icons.Filled.Cloud,
-        title = "Google Drive sync",
+        title = strings.driveTitle,
         text = {
-            BodyMediumText("Sync settings through one Drive file.", color = scheme.onSurfaceVariant)
+            BodyMediumText(strings.driveBody, color = scheme.onSurfaceVariant)
             // Join first - it's the correct choice when another device already set sync up, and
             // making it the emphasized (active) card steers people away from accidentally creating
             // a second file.
             DriveSyncChoiceRow(
-                icon = Icons.Filled.FileOpen, title = "Open from Drive",
-                subtitle = "Use the file another device already set up.", emphasized = hasExistingSync,
+                icon = Icons.Filled.FileOpen, title = strings.driveOpenTitle,
+                subtitle = strings.driveOpenSubtitle, emphasized = hasExistingSync,
                 onClick = onOpenFromDrive,
             )
             if (warnNewFile) {
                 // The one risky step, said plainly, with the safe choice one tap away.
-                Notice("Other devices stop syncing with this one.", PanelTone.Alert) {
+                Notice(strings.driveWarnText, PanelTone.Alert) {
                     DsButton(
-                        label = "Start a new file", onClick = onSaveToDrive,
+                        label = strings.driveStartNew, onClick = onSaveToDrive,
                         modifier = Modifier.fillMaxWidth(), tone = DsButtonTone.Deny,
                     )
                 }
             } else {
                 DriveSyncChoiceRow(
                     icon = Icons.Filled.CreateNewFolder,
-                    title = if (hasExistingSync) "Start a new file" else "Save to Drive",
-                    subtitle = if (hasExistingSync) "Replaces the shared file." else "Start fresh with this device's settings.",
+                    title = if (hasExistingSync) strings.driveStartNew else strings.driveSaveToDrive,
+                    subtitle = if (hasExistingSync) strings.driveReplaces else strings.driveStartFresh,
                     onClick = { if (hasExistingSync) warnNewFile = true else onSaveToDrive() },
                 )
             }
         },
-        buttons = { DialogButton("Cancel", onDismissRequest) },
+        buttons = { DialogButton(strings.cancel, onDismissRequest) },
     )
 }
 

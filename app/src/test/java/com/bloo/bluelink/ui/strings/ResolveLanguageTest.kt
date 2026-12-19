@@ -55,6 +55,8 @@ class ResolveLanguageTest {
             s.powertrainSuffix, s.powertrainSummaryNew, s.powertrainSummary,
             s.surroundSuffix, s.surroundSummary, s.climateSuffix, s.climateSummary,
             s.tipsCardTitle, s.tipsCardSummary, s.featuresCardTitle, s.featuresCardSummary,
+            s.driveTitle, s.driveBody, s.driveOpenTitle, s.driveOpenSubtitle, s.driveWarnText,
+            s.driveStartNew, s.driveReplaces, s.driveSaveToDrive, s.driveStartFresh, s.cancel,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
