@@ -26,9 +26,16 @@ fun resolveLanguage(preference: String, systemLanguage: String): Language = when
     else -> if (systemLanguage.startsWith("es")) Language.SPANISH else Language.ENGLISH
 }
 
-/** All user-visible strings for one language. English is the source text; Spanish mirrors it field for field. */
-data class BlooStrings(
-    // Welcome / onboarding
+/**
+ * All user-visible strings for one language, grouped by surface into sibling records.
+ * Grouping is load-bearing: a flat record crosses the JVM 255-argument limit in the data-class
+ * `copy$default` synthetic once it passes ~244 fields (ClassFormatError at load). Call sites keep
+ * reading flat `strings.<field>` through the derived accessors in its body; adding a string means one
+ * field in its group record plus one accessor line. English is the source text; Spanish mirrors it.
+ */
+
+// Welcome/onboarding opening screens and the language selector itself.
+data class CoreStrings(
     val welcomeTitle: String,
     val welcomeSubtitle: String,
     val tipLiveStatusTitle: String,
@@ -48,7 +55,12 @@ data class BlooStrings(
     val nextEnter: String,
     val nextGetStarted: String,
     val nextNext: String,
-    // Onboarding setup step
+    val languageTitle: String,
+    val languageSystem: String
+)
+
+// Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
+data class OnboardingSetupStrings(
     val setupNotifTitle: String,
     val setupNotifBody: String,
     val setupNotifOpenSettings: String,
@@ -68,7 +80,6 @@ data class BlooStrings(
     val bioPromptOffSubtitle: String,
     val bioVerifyFailedStillOn: String,
     val bioVerifyFailedNotOn: String,
-    // Onboarding tips step
     val tipSwipeTitle: String,
     val tipSwipeDesc: String,
     val tipTapTitle: String,
@@ -79,7 +90,6 @@ data class BlooStrings(
     val tipKeyboardDesc: String,
     val tipTuneTitle: String,
     val tipTuneDesc: String,
-    // Onboarding: restore / look / alerts / watch steps, setup chips
     val restoreTitle: String,
     val restoreBody: String,
     val restoreButton: String,
@@ -96,8 +106,11 @@ data class BlooStrings(
     val watchNoWatch: String,
     val chipOn: String,
     val chipRequired: String,
-    val demoChargeTitle: String,
-    // Onboarding deck card headers (the car pages interpolate the car name before the suffix)
+    val demoChargeTitle: String
+)
+
+// Onboarding deck card headers (car pages interpolate the car name before the suffix).
+data class OnboardingDeckStrings(
     val restoreCardTitle: String,
     val restoreCardSummary: String,
     val setupCardTitle: String,
@@ -119,8 +132,11 @@ data class BlooStrings(
     val tipsCardTitle: String,
     val tipsCardSummary: String,
     val featuresCardTitle: String,
-    val featuresCardSummary: String,
-    // Drive sync dialog
+    val featuresCardSummary: String
+)
+
+// Drive-sync and watch-setup dialogs.
+data class DialogStrings(
     val driveTitle: String,
     val driveBody: String,
     val driveOpenTitle: String,
@@ -131,7 +147,6 @@ data class BlooStrings(
     val driveSaveToDrive: String,
     val driveStartFresh: String,
     val cancel: String,
-    // Watch setup dialog
     val setupWatchTitle: String,
     val watchPlayBody: String,
     val watchPlayHowTo: String,
@@ -166,8 +181,12 @@ data class BlooStrings(
     val watchStatusConnecting: String,
     val watchStatusInstalling: String,
     val watchStatusTurningOff: String,
-    val somethingWrong: String,
-    // Garage pebble headers
+    val somethingWrong: String
+)
+
+// Garage pebble headers and the trips/info bodies. Lock-state words are localized at the phone UI layer;
+// the shared helpers serving widget/watch keep canonical English.
+data class PebbleCoreStrings(
     val pebbleAi: String,
     val pebbleClimate: String,
     val pebbleDiagnostics: String,
@@ -176,7 +195,6 @@ data class BlooStrings(
     val pebbleCarInfo: String,
     val pebbleLocation: String,
     val pebbleTrips: String,
-    // Trips pebble
     val loading: String,
     val noRecentTrips: String,
     val recentCountTpl: String,
@@ -189,7 +207,6 @@ data class BlooStrings(
     val statMax: String,
     val statUsed: String,
     val statRegen: String,
-    // Info pebble (generic on/off/open values shared across pebbles)
     val on: String,
     val off: String,
     val open: String,
@@ -226,14 +243,16 @@ data class BlooStrings(
     val serviceOverdueTpl: String,
     val serviceSetInSettings: String,
     val ownersSectionTpl: String,
-    // Lock state + attention notices (phone UI layer; the shared widget/watch helpers stay canonical English)
     val locked: String,
     val unlocked: String,
     val openTpl: String,
     val windowsOpenTpl: String,
     val trunkOpen: String,
-    val hoodOpen: String,
-    // Owner links (Info pebble footer actions)
+    val hoodOpen: String
+)
+
+// Pebble actions and remaining bodies: owner links, climate header, AI summary, energy, location.
+data class PebbleActionsStrings(
     val ownersAppTpl: String,
     val ownersSite: String,
     val carStore: String,
@@ -255,19 +274,16 @@ data class BlooStrings(
     val ownerGroupAppAccount: String,
     val ownerGroupService: String,
     val ownerGroupDigitalKey: String,
-    // Climate pebble header
     val onRunning: String,
     val start: String,
     val stop: String,
     val climateEngineWarn: String,
-    // AI summary pebble
     val aiSummarizing: String,
     val aiSummaryReady: String,
     val aiOnDemand: String,
     val summarize: String,
     val aiBody: String,
     val aiReflectsTpl: String,
-    // Energy pebbles + charge limit pill
     val charging: String,
     val pluggedIdle: String,
     val notPlugged: String,
@@ -280,494 +296,808 @@ data class BlooStrings(
     val set: String,
     val chargeLimitDescTpl: String,
     val increaseBy10: String,
-    // Settings: language
-    val languageTitle: String,
-    val languageSystem: String,
+    val locate: String,
+    val locationOffToast: String,
+    val located: String,
+    val notLocatedYet: String,
+    val tapLocateTpl: String,
+    val mapOfCarTpl: String,
+    val expand: String,
+    val openInMaps: String,
+    val rowDistance: String,
+    val atTheCar: String
 )
 
+data class BlooStrings(
+    val core: CoreStrings,
+    val onboardingSetup: OnboardingSetupStrings,
+    val onboardingDeck: OnboardingDeckStrings,
+    val dialogs: DialogStrings,
+    val pebbleCore: PebbleCoreStrings,
+    val pebbleActions: PebbleActionsStrings
+) {
+    // Flat accessors: every string also reads as strings.<field> regardless of group.
+    val welcomeTitle: String get() = core.welcomeTitle
+    val welcomeSubtitle: String get() = core.welcomeSubtitle
+    val tipLiveStatusTitle: String get() = core.tipLiveStatusTitle
+    val tipLiveStatusDesc: String get() = core.tipLiveStatusDesc
+    val tipClimateTitle: String get() = core.tipClimateTitle
+    val tipClimateDesc: String get() = core.tipClimateDesc
+    val tipLockTitle: String get() = core.tipLockTitle
+    val tipLockDesc: String get() = core.tipLockDesc
+    val tipFindTitle: String get() = core.tipFindTitle
+    val tipFindDesc: String get() = core.tipFindDesc
+    val tipWidgetsTitle: String get() = core.tipWidgetsTitle
+    val tipWidgetsDesc: String get() = core.tipWidgetsDesc
+    val tipCarsTitle: String get() = core.tipCarsTitle
+    val tipCarsDesc: String get() = core.tipCarsDesc
+    val nextDismiss: String get() = core.nextDismiss
+    val nextDone: String get() = core.nextDone
+    val nextEnter: String get() = core.nextEnter
+    val nextGetStarted: String get() = core.nextGetStarted
+    val nextNext: String get() = core.nextNext
+    val languageTitle: String get() = core.languageTitle
+    val languageSystem: String get() = core.languageSystem
+    val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
+    val setupNotifBody: String get() = onboardingSetup.setupNotifBody
+    val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
+    val setupNotifTurnOn: String get() = onboardingSetup.setupNotifTurnOn
+    val setupBioTitle: String get() = onboardingSetup.setupBioTitle
+    val setupBioBody: String get() = onboardingSetup.setupBioBody
+    val setupBioTurnOn: String get() = onboardingSetup.setupBioTurnOn
+    val setupScreenLockTitle: String get() = onboardingSetup.setupScreenLockTitle
+    val setupScreenLockBody: String get() = onboardingSetup.setupScreenLockBody
+    val setupSyncTitle: String get() = onboardingSetup.setupSyncTitle
+    val setupSyncBodyOn: String get() = onboardingSetup.setupSyncBodyOn
+    val setupSyncBodyOff: String get() = onboardingSetup.setupSyncBodyOff
+    val setupSyncButton: String get() = onboardingSetup.setupSyncButton
+    val bioPromptTitle: String get() = onboardingSetup.bioPromptTitle
+    val bioPromptSubtitle: String get() = onboardingSetup.bioPromptSubtitle
+    val bioPromptOffTitle: String get() = onboardingSetup.bioPromptOffTitle
+    val bioPromptOffSubtitle: String get() = onboardingSetup.bioPromptOffSubtitle
+    val bioVerifyFailedStillOn: String get() = onboardingSetup.bioVerifyFailedStillOn
+    val bioVerifyFailedNotOn: String get() = onboardingSetup.bioVerifyFailedNotOn
+    val tipSwipeTitle: String get() = onboardingSetup.tipSwipeTitle
+    val tipSwipeDesc: String get() = onboardingSetup.tipSwipeDesc
+    val tipTapTitle: String get() = onboardingSetup.tipTapTitle
+    val tipTapDesc: String get() = onboardingSetup.tipTapDesc
+    val tipRefreshTitle: String get() = onboardingSetup.tipRefreshTitle
+    val tipRefreshDesc: String get() = onboardingSetup.tipRefreshDesc
+    val tipKeyboardTitle: String get() = onboardingSetup.tipKeyboardTitle
+    val tipKeyboardDesc: String get() = onboardingSetup.tipKeyboardDesc
+    val tipTuneTitle: String get() = onboardingSetup.tipTuneTitle
+    val tipTuneDesc: String get() = onboardingSetup.tipTuneDesc
+    val restoreTitle: String get() = onboardingSetup.restoreTitle
+    val restoreBody: String get() = onboardingSetup.restoreBody
+    val restoreButton: String get() = onboardingSetup.restoreButton
+    val restoreNewHere: String get() = onboardingSetup.restoreNewHere
+    val lookBothInSettings: String get() = onboardingSetup.lookBothInSettings
+    val alertsLiveTitle: String get() = onboardingSetup.alertsLiveTitle
+    val alertsLiveDesc: String get() = onboardingSetup.alertsLiveDesc
+    val alertsChargeComplete: String get() = onboardingSetup.alertsChargeComplete
+    val alertsLeftUnlocked: String get() = onboardingSetup.alertsLeftUnlocked
+    val alertsDoorOpen: String get() = onboardingSetup.alertsDoorOpen
+    val alertsServiceDue: String get() = onboardingSetup.alertsServiceDue
+    val watchCaption: String get() = onboardingSetup.watchCaption
+    val watchButton: String get() = onboardingSetup.watchButton
+    val watchNoWatch: String get() = onboardingSetup.watchNoWatch
+    val chipOn: String get() = onboardingSetup.chipOn
+    val chipRequired: String get() = onboardingSetup.chipRequired
+    val demoChargeTitle: String get() = onboardingSetup.demoChargeTitle
+    val restoreCardTitle: String get() = onboardingDeck.restoreCardTitle
+    val restoreCardSummary: String get() = onboardingDeck.restoreCardSummary
+    val setupCardTitle: String get() = onboardingDeck.setupCardTitle
+    val setupCardSummary: String get() = onboardingDeck.setupCardSummary
+    val lookCardTitle: String get() = onboardingDeck.lookCardTitle
+    val lookCardSummary: String get() = onboardingDeck.lookCardSummary
+    val alertsCardTitle: String get() = onboardingDeck.alertsCardTitle
+    val alertsCardSummary: String get() = onboardingDeck.alertsCardSummary
+    val watchCardTitle: String get() = onboardingDeck.watchCardTitle
+    val watchCardSummary: String get() = onboardingDeck.watchCardSummary
+    val yourCar: String get() = onboardingDeck.yourCar
+    val powertrainSuffix: String get() = onboardingDeck.powertrainSuffix
+    val powertrainSummaryNew: String get() = onboardingDeck.powertrainSummaryNew
+    val powertrainSummary: String get() = onboardingDeck.powertrainSummary
+    val surroundSuffix: String get() = onboardingDeck.surroundSuffix
+    val surroundSummary: String get() = onboardingDeck.surroundSummary
+    val climateSuffix: String get() = onboardingDeck.climateSuffix
+    val climateSummary: String get() = onboardingDeck.climateSummary
+    val tipsCardTitle: String get() = onboardingDeck.tipsCardTitle
+    val tipsCardSummary: String get() = onboardingDeck.tipsCardSummary
+    val featuresCardTitle: String get() = onboardingDeck.featuresCardTitle
+    val featuresCardSummary: String get() = onboardingDeck.featuresCardSummary
+    val driveTitle: String get() = dialogs.driveTitle
+    val driveBody: String get() = dialogs.driveBody
+    val driveOpenTitle: String get() = dialogs.driveOpenTitle
+    val driveOpenSubtitle: String get() = dialogs.driveOpenSubtitle
+    val driveWarnText: String get() = dialogs.driveWarnText
+    val driveStartNew: String get() = dialogs.driveStartNew
+    val driveReplaces: String get() = dialogs.driveReplaces
+    val driveSaveToDrive: String get() = dialogs.driveSaveToDrive
+    val driveStartFresh: String get() = dialogs.driveStartFresh
+    val cancel: String get() = dialogs.cancel
+    val setupWatchTitle: String get() = dialogs.setupWatchTitle
+    val watchPlayBody: String get() = dialogs.watchPlayBody
+    val watchPlayHowTo: String get() = dialogs.watchPlayHowTo
+    val close: String get() = dialogs.close
+    val yourWatch: String get() = dialogs.yourWatch
+    val watchConnectedTpl: String get() = dialogs.watchConnectedTpl
+    val watchSideloadIntroTpl: String get() = dialogs.watchSideloadIntroTpl
+    val watchStep1: String get() = dialogs.watchStep1
+    val watchStep2: String get() = dialogs.watchStep2
+    val watchStep3: String get() = dialogs.watchStep3
+    val watchStep4: String get() = dialogs.watchStep4
+    val watchTickAllThree: String get() = dialogs.watchTickAllThree
+    val watchCheckWifi: String get() = dialogs.watchCheckWifi
+    val watchCheckDebug: String get() = dialogs.watchCheckDebug
+    val watchCheckPair: String get() = dialogs.watchCheckPair
+    val watchPairOpen: String get() = dialogs.watchPairOpen
+    val watchFieldIp: String get() = dialogs.watchFieldIp
+    val watchFieldPairingPort: String get() = dialogs.watchFieldPairingPort
+    val watchFieldPairingCode: String get() = dialogs.watchFieldPairingCode
+    val watchPairCodeHint: String get() = dialogs.watchPairCodeHint
+    val watchInstallBackBody: String get() = dialogs.watchInstallBackBody
+    val watchFieldConnectionPort: String get() = dialogs.watchFieldConnectionPort
+    val watchDownloadFailedTpl: String get() = dialogs.watchDownloadFailedTpl
+    val watchFetching: String get() = dialogs.watchFetching
+    val watchInstallKeepOpen: String get() = dialogs.watchInstallKeepOpen
+    val watchDoneInstalledTpl: String get() = dialogs.watchDoneInstalledTpl
+    val watchDoneSecurityNote: String get() = dialogs.watchDoneSecurityNote
+    val watchSendToWatch: String get() = dialogs.watchSendToWatch
+    val watchPairButton: String get() = dialogs.watchPairButton
+    val watchInstallButton: String get() = dialogs.watchInstallButton
+    val watchStatusPairing: String get() = dialogs.watchStatusPairing
+    val watchStatusConnecting: String get() = dialogs.watchStatusConnecting
+    val watchStatusInstalling: String get() = dialogs.watchStatusInstalling
+    val watchStatusTurningOff: String get() = dialogs.watchStatusTurningOff
+    val somethingWrong: String get() = dialogs.somethingWrong
+    val pebbleAi: String get() = pebbleCore.pebbleAi
+    val pebbleClimate: String get() = pebbleCore.pebbleClimate
+    val pebbleDiagnostics: String get() = pebbleCore.pebbleDiagnostics
+    val pebbleCharge: String get() = pebbleCore.pebbleCharge
+    val pebbleFuel: String get() = pebbleCore.pebbleFuel
+    val pebbleCarInfo: String get() = pebbleCore.pebbleCarInfo
+    val pebbleLocation: String get() = pebbleCore.pebbleLocation
+    val pebbleTrips: String get() = pebbleCore.pebbleTrips
+    val loading: String get() = pebbleCore.loading
+    val noRecentTrips: String get() = pebbleCore.noRecentTrips
+    val recentCountTpl: String get() = pebbleCore.recentCountTpl
+    val fetchingHistory: String get() = pebbleCore.fetchingHistory
+    val noTripData: String get() = pebbleCore.noTripData
+    val noRecentTripsBody: String get() = pebbleCore.noRecentTripsBody
+    val statTime: String get() = pebbleCore.statTime
+    val statIdle: String get() = pebbleCore.statIdle
+    val statAvg: String get() = pebbleCore.statAvg
+    val statMax: String get() = pebbleCore.statMax
+    val statUsed: String get() = pebbleCore.statUsed
+    val statRegen: String get() = pebbleCore.statRegen
+    val on: String get() = pebbleCore.on
+    val off: String get() = pebbleCore.off
+    val open: String get() = pebbleCore.open
+    val unlockedWhileParked: String get() = pebbleCore.unlockedWhileParked
+    val statDoors: String get() = pebbleCore.statDoors
+    val statRange: String get() = pebbleCore.statRange
+    val statOdometer: String get() = pebbleCore.statOdometer
+    val sectionStatus: String get() = pebbleCore.sectionStatus
+    val rowEngine: String get() = pebbleCore.rowEngine
+    val rowDoorsOpen: String get() = pebbleCore.rowDoorsOpen
+    val rowWindowsOpen: String get() = pebbleCore.rowWindowsOpen
+    val rowTrunk: String get() = pebbleCore.rowTrunk
+    val rowHood: String get() = pebbleCore.rowHood
+    val rowAccessoryPower: String get() = pebbleCore.rowAccessoryPower
+    val rowRunning: String get() = pebbleCore.rowRunning
+    val rowDefrost: String get() = pebbleCore.rowDefrost
+    val rowSetpoint: String get() = pebbleCore.rowSetpoint
+    val rowSteeringWheelHeat: String get() = pebbleCore.rowSteeringWheelHeat
+    val rowMirrorHeat: String get() = pebbleCore.rowMirrorHeat
+    val rowRearDefroster: String get() = pebbleCore.rowRearDefroster
+    val sectionBatteryCharging: String get() = pebbleCore.sectionBatteryCharging
+    val section12v: String get() = pebbleCore.section12v
+    val rowTimeToFull: String get() = pebbleCore.rowTimeToFull
+    val rowCharger: String get() = pebbleCore.rowCharger
+    val rowChargeLimit: String get() = pebbleCore.rowChargeLimit
+    val rowParkedAt: String get() = pebbleCore.rowParkedAt
+    val rowLastRefreshed: String get() = pebbleCore.rowLastRefreshed
+    val sectionServiceIdentity: String get() = pebbleCore.sectionServiceIdentity
+    val rowVin: String get() = pebbleCore.rowVin
+    val rowLicencePlate: String get() = pebbleCore.rowLicencePlate
+    val rowLastServiceAt: String get() = pebbleCore.rowLastServiceAt
+    val rowNextServiceDue: String get() = pebbleCore.rowNextServiceDue
+    val serviceToGoTpl: String get() = pebbleCore.serviceToGoTpl
+    val serviceOverdueTpl: String get() = pebbleCore.serviceOverdueTpl
+    val serviceSetInSettings: String get() = pebbleCore.serviceSetInSettings
+    val ownersSectionTpl: String get() = pebbleCore.ownersSectionTpl
+    val locked: String get() = pebbleCore.locked
+    val unlocked: String get() = pebbleCore.unlocked
+    val openTpl: String get() = pebbleCore.openTpl
+    val windowsOpenTpl: String get() = pebbleCore.windowsOpenTpl
+    val trunkOpen: String get() = pebbleCore.trunkOpen
+    val hoodOpen: String get() = pebbleCore.hoodOpen
+    val ownersAppTpl: String get() = pebbleActions.ownersAppTpl
+    val ownersSite: String get() = pebbleActions.ownersSite
+    val carStore: String get() = pebbleActions.carStore
+    val chargingHistory: String get() = pebbleActions.chargingHistory
+    val chargersNearby: String get() = pebbleActions.chargersNearby
+    val planTrip: String get() = pebbleActions.planTrip
+    val chargeLimits: String get() = pebbleActions.chargeLimits
+    val openChargePort: String get() = pebbleActions.openChargePort
+    val closeChargePort: String get() = pebbleActions.closeChargePort
+    val preconditionBattery: String get() = pebbleActions.preconditionBattery
+    val stopPreconditioning: String get() = pebbleActions.stopPreconditioning
+    val surroundView: String get() = pebbleActions.surroundView
+    val surroundRefused: String get() = pebbleActions.surroundRefused
+    val surround3d: String get() = pebbleActions.surround3d
+    val scheduleService: String get() = pebbleActions.scheduleService
+    val manuals: String get() = pebbleActions.manuals
+    val roadside: String get() = pebbleActions.roadside
+    val digitalKey: String get() = pebbleActions.digitalKey
+    val ownerGroupAppAccount: String get() = pebbleActions.ownerGroupAppAccount
+    val ownerGroupService: String get() = pebbleActions.ownerGroupService
+    val ownerGroupDigitalKey: String get() = pebbleActions.ownerGroupDigitalKey
+    val onRunning: String get() = pebbleActions.onRunning
+    val start: String get() = pebbleActions.start
+    val stop: String get() = pebbleActions.stop
+    val climateEngineWarn: String get() = pebbleActions.climateEngineWarn
+    val aiSummarizing: String get() = pebbleActions.aiSummarizing
+    val aiSummaryReady: String get() = pebbleActions.aiSummaryReady
+    val aiOnDemand: String get() = pebbleActions.aiOnDemand
+    val summarize: String get() = pebbleActions.summarize
+    val aiBody: String get() = pebbleActions.aiBody
+    val aiReflectsTpl: String get() = pebbleActions.aiReflectsTpl
+    val charging: String get() = pebbleActions.charging
+    val pluggedIdle: String get() = pebbleActions.pluggedIdle
+    val notPlugged: String get() = pebbleActions.notPlugged
+    val unavailableRunning: String get() = pebbleActions.unavailableRunning
+    val acHomeLimit: String get() = pebbleActions.acHomeLimit
+    val dcFastLimit: String get() = pebbleActions.dcFastLimit
+    val fuelLevel: String get() = pebbleActions.fuelLevel
+    val rangeDte: String get() = pebbleActions.rangeDte
+    val noFuelData: String get() = pebbleActions.noFuelData
+    val set: String get() = pebbleActions.set
+    val chargeLimitDescTpl: String get() = pebbleActions.chargeLimitDescTpl
+    val increaseBy10: String get() = pebbleActions.increaseBy10
+    val locate: String get() = pebbleActions.locate
+    val locationOffToast: String get() = pebbleActions.locationOffToast
+    val located: String get() = pebbleActions.located
+    val notLocatedYet: String get() = pebbleActions.notLocatedYet
+    val tapLocateTpl: String get() = pebbleActions.tapLocateTpl
+    val mapOfCarTpl: String get() = pebbleActions.mapOfCarTpl
+    val expand: String get() = pebbleActions.expand
+    val openInMaps: String get() = pebbleActions.openInMaps
+    val rowDistance: String get() = pebbleActions.rowDistance
+    val atTheCar: String get() = pebbleActions.atTheCar
+}
+
+// Flat accessors: every string also reads as `strings.<field>` regardless of its group.
+
 val StringsEn = BlooStrings(
-    welcomeTitle = "Welcome to Bloo",
-    welcomeSubtitle = "Lock, climate and charge for your car.",
-    tipLiveStatusTitle = "Live status",
-    tipLiveStatusDesc = "Charge, range, locks and trips, from the car.",
-    tipClimateTitle = "Remote climate",
-    tipClimateDesc = "Start climate with a preset or smart climate.",
-    tipLockTitle = "Lock and unlock",
-    tipLockDesc = "Lock, unlock and check doors from anywhere.",
-    tipFindTitle = "Find your car",
-    tipFindDesc = "A map with your car and your phone.",
-    tipWidgetsTitle = "Widgets and a watch",
-    tipWidgetsDesc = "Home-screen widgets and a Wear OS watch.",
-    tipCarsTitle = "Several cars",
-    tipCarsDesc = "Several accounts, every car in one place.",
-    nextDismiss = "Dismiss",
-    nextDone = "Done",
-    nextEnter = "Enter Bloo",
-    nextGetStarted = "Get started",
-    nextNext = "Next",
-    setupNotifTitle = "Notifications",
-    setupNotifBody = "Charge status, car alerts and app updates need this.",
-    setupNotifOpenSettings = "Open notification settings",
-    setupNotifTurnOn = "Turn on notifications",
-    setupBioTitle = "Biometric lock",
-    setupBioBody = "Require your biometrics to open Bloo.",
-    setupBioTurnOn = "Turn on biometric lock",
-    setupScreenLockTitle = "Screen lock",
-    setupScreenLockBody = "Set a screen lock on your phone. Bloo uses it.",
-    setupSyncTitle = "Sync across devices",
-    setupSyncBodyOn = "Settings and photos back up to Google Drive.",
-    setupSyncBodyOff = "Keep settings and photos the same on every device.",
-    setupSyncButton = "Set up Drive sync",
-    bioPromptTitle = "Enable app lock",
-    bioPromptSubtitle = "Confirm to require your phone's lock when opening Bloo",
-    bioPromptOffTitle = "Turn off app lock",
-    bioPromptOffSubtitle = "Confirm to stop requiring it",
-    bioVerifyFailedStillOn = "Couldn't verify it's you. The lock is still on.",
-    bioVerifyFailedNotOn = "Couldn't verify it's you. The lock wasn't turned on.",
-    tipSwipeTitle = "Swipe between cars",
-    tipSwipeDesc = "Swipe the top row or hero card to change cars.",
-    tipTapTitle = "Tap to expand, hold to reorder",
-    tipTapDesc = "Tap a pebble for details. Hold to rearrange.",
-    tipRefreshTitle = "Hold to refresh",
-    tipRefreshDesc = "Hold refresh to pull the latest status.",
-    tipKeyboardTitle = "Keyboard shortcuts",
-    tipKeyboardDesc = "Ctrl + / lists keyboard shortcuts.",
-    tipTuneTitle = "Tune it anytime",
-    tipTuneDesc = "Car setup is in Settings, per car.",
-    restoreTitle = "Restore from sync",
-    restoreBody = "From another device? Pick its sync file.",
-    restoreButton = "Choose sync file",
-    restoreNewHere = "New here? Tap Next to set up fresh.",
-    lookBothInSettings = "Both live in Settings as well.",
-    alertsLiveTitle = "Live charging updates",
-    alertsLiveDesc = "Progress and a Stop button while a car charges.",
-    alertsChargeComplete = "Charge complete",
-    alertsLeftUnlocked = "Left unlocked",
-    alertsDoorOpen = "Door left open",
-    alertsServiceDue = "Service due",
-    watchCaption = "Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.",
-    watchButton = "Set up your watch",
-    watchNoWatch = "No watch? Swipe on. Set one up later in Settings.",
-    chipOn = "On",
-    chipRequired = "Required",
-    demoChargeTitle = "Charge",
-    restoreCardTitle = "Restore a setup",
-    restoreCardSummary = "Bring in everything from another device, or skip it.",
-    setupCardTitle = "Quick setup",
-    setupCardSummary = "Notifications, and a lock on the app.",
-    lookCardTitle = "Look and feel",
-    lookCardSummary = "Theme, and the units distances use.",
-    alertsCardTitle = "What to tell you",
-    alertsCardSummary = "Which alerts reach you.",
-    watchCardTitle = "Your watch",
-    watchCardSummary = "Quick actions, a Tile and notifications on your wrist.",
-    yourCar = "Your car",
-    powertrainSuffix = ": what powers it",
-    powertrainSummaryNew = "A new car. Gas, hybrid, plug-in or electric?",
-    powertrainSummary = "Gas, hybrid, plug-in or electric?",
-    surroundSuffix = ": surround view",
-    surroundSummary = "Which cars show the 360 camera photos: limited trims, every car, or none.",
-    climateSuffix = ": seats and climate",
-    climateSummary = "Which seats heat or cool, and whether the wheel does.",
-    tipsCardTitle = "Getting around",
-    tipsCardSummary = "The gestures worth knowing.",
-    featuresCardTitle = "More Bloo can do",
-    featuresCardSummary = "Things Bloo can do that you have not met yet.",
-    driveTitle = "Google Drive sync",
-    driveBody = "Sync settings through one Drive file.",
-    driveOpenTitle = "Open from Drive",
-    driveOpenSubtitle = "Use the file another device already set up.",
-    driveWarnText = "Other devices stop syncing with this one.",
-    driveStartNew = "Start a new file",
-    driveReplaces = "Replaces the shared file.",
-    driveSaveToDrive = "Save to Drive",
-    driveStartFresh = "Start fresh with this device's settings.",
-    cancel = "Cancel",
-    setupWatchTitle = "Set up watch",
-    watchPlayBody = "Google Play installs Bloo on your watch.",
-    watchPlayHowTo = "Pair the watch in the Wear OS app first, then install Bloo on it from the Play Store. On this phone it will appear under \"Apps on your devices\".",
-    close = "Close",
-    yourWatch = "Your watch",
-    watchConnectedTpl = "%1\$s is already connected to %2\$s. Bloo can send the latest watch app straight to it.",
-    watchSideloadIntroTpl = "On this copy, installed from a file, the watch app doesn't come from Google Play, so %1\$s installs it over the watch's own Wireless debugging. Do this on the watch:",
-    watchStep1 = "1. Swipe down from the watch face → tap the gear (Settings).",
-    watchStep2 = "2. Settings → System → About → tap \"Build number\" 7 times, until it says you're a developer.",
-    watchStep3 = "3. Go back → Developer options → turn on \"Wireless debugging\".",
-    watchStep4 = "4. Check the watch is on the same Wi-Fi as this phone (Settings → Connectivity → Wi-Fi).",
-    watchTickAllThree = "Tick all three below when they're done:",
-    watchCheckWifi = "Same Wi-Fi as the phone",
-    watchCheckDebug = "Developer options are on",
-    watchCheckPair = "Wireless debugging is on",
-    watchPairOpen = "Open \"Pair new device\" on the watch and type in what it shows.",
-    watchFieldIp = "Watch IP address",
-    watchFieldPairingPort = "Pairing port",
-    watchFieldPairingCode = "Wi-Fi pairing code",
-    watchPairCodeHint = "That code is six digits. The pairing port is the one next to it, not the port on the Wireless debugging screen behind it.",
-    watchInstallBackBody = "Back on the watch's main Wireless debugging screen, type the port shown under the IP address (not the pairing port).",
-    watchFieldConnectionPort = "Connection port",
-    watchDownloadFailedTpl = "Couldn't fetch the watch app: %1\$s",
-    watchFetching = "Fetching the watch app…",
-    watchInstallKeepOpen = "Keep the watch's Wireless debugging screen open the whole time (the port changes when you leave it), and stay on the same Wi-Fi.",
-    watchDoneInstalledTpl = "Bloo is installed on the watch. Open it there and it will connect to %1\$s.",
-    watchDoneSecurityNote = "Wireless debugging was turned off on the watch. If it still shows as on, turn it off yourself (Developer options) so its debug port is not left open.",
-    watchSendToWatch = "Send to watch",
-    watchPairButton = "Pair",
-    watchInstallButton = "Install Bloo",
-    watchStatusPairing = "Pairing…",
-    watchStatusConnecting = "Connecting…",
-    watchStatusInstalling = "Installing on the watch…",
-    watchStatusTurningOff = "Turning Wireless debugging off…",
-    somethingWrong = "Something went wrong",
-    pebbleAi = "AI summary",
-    pebbleClimate = "Climate",
-    pebbleDiagnostics = "Diagnostics",
-    pebbleCharge = "Charge",
-    pebbleFuel = "Fuel",
-    pebbleCarInfo = "Car info",
-    pebbleLocation = "Location",
-    pebbleTrips = "Trips",
-    loading = "Loading…",
-    noRecentTrips = "No recent trips",
-    recentCountTpl = "%1\$s recent",
-    fetchingHistory = "Fetching trip history…",
-    noTripData = "No trip data yet.",
-    noRecentTripsBody = "No recent trips reported by this car.",
-    statTime = "Time",
-    statIdle = "Idle",
-    statAvg = "Avg",
-    statMax = "Max",
-    statUsed = "Used",
-    statRegen = "Regen",
-    on = "On",
-    off = "Off",
-    open = "Open",
-    unlockedWhileParked = "unlocked while parked",
-    statDoors = "Doors",
-    statRange = "Range",
-    statOdometer = "Odometer",
-    sectionStatus = "Status",
-    rowEngine = "Engine",
-    rowDoorsOpen = "Doors open",
-    rowWindowsOpen = "Windows open",
-    rowTrunk = "Trunk",
-    rowHood = "Hood",
-    rowAccessoryPower = "Accessory power",
-    rowRunning = "Running",
-    rowDefrost = "Defrost",
-    rowSetpoint = "Setpoint",
-    rowSteeringWheelHeat = "Steering wheel heat",
-    rowMirrorHeat = "Mirror heat",
-    rowRearDefroster = "Rear defroster",
-    sectionBatteryCharging = "Battery & charging",
-    section12v = "12V battery",
-    rowTimeToFull = "Time to full",
-    rowCharger = "Charger",
-    rowChargeLimit = "Charge limit",
-    rowParkedAt = "Parked at",
-    rowLastRefreshed = "Last refreshed",
-    sectionServiceIdentity = "Service & identity",
-    rowVin = "VIN",
-    rowLicencePlate = "Licence plate",
-    rowLastServiceAt = "Last service at",
-    rowNextServiceDue = "Next service due",
-    serviceToGoTpl = " · %1\$s to go",
-    serviceOverdueTpl = " · overdue %1\$s",
-    serviceSetInSettings = "Set service mileage in Settings.",
-    ownersSectionTpl = "%1\$s owners",
-    locked = "Locked",
-    unlocked = "Unlocked",
-    openTpl = "%1\$s open",
-    windowsOpenTpl = "windows open: %1\$s",
-    trunkOpen = "trunk open",
-    hoodOpen = "hood open",
-    ownersAppTpl = "%1\$s app",
-    ownersSite = "Owners site",
-    carStore = "Car store",
-    chargingHistory = "Charging history",
-    chargersNearby = "Chargers nearby",
-    planTrip = "Plan a trip",
-    chargeLimits = "Charge limits",
-    openChargePort = "Open charge port",
-    closeChargePort = "Close charge port",
-    preconditionBattery = "Precondition battery",
-    stopPreconditioning = "Stop preconditioning",
-    surroundView = "Surround view",
-    surroundRefused = "Bluelink refused this car's photos on this account",
-    surround3d = "3D surroundings",
-    scheduleService = "Schedule service",
-    manuals = "Manuals",
-    roadside = "Roadside",
-    digitalKey = "Digital Key",
-    ownerGroupAppAccount = "App & account",
-    ownerGroupService = "Service",
-    ownerGroupDigitalKey = "Digital Car Key",
-    onRunning = "On · running",
-    start = "Start",
-    stop = "Stop",
-    climateEngineWarn = "Changes may be rejected while the car runs.",
-    aiSummarizing = "Summarizing…",
-    aiSummaryReady = "Summary ready",
-    aiOnDemand = "On demand",
-    summarize = "Summarize",
-    aiBody = "Summarizes this car's latest status, on your device.",
-    aiReflectsTpl = "Reflects the last refresh. Tap %1\$s to update.",
-    charging = "Charging",
-    pluggedIdle = "Plugged in · idle",
-    notPlugged = "Not plugged in",
-    unavailableRunning = "Unavailable while the car is running.",
-    acHomeLimit = "AC (home) limit",
-    dcFastLimit = "DC (fast) limit",
-    fuelLevel = "Fuel level",
-    rangeDte = "Range (distance to empty)",
-    noFuelData = "No fuel data reported.",
-    set = "Set",
-    chargeLimitDescTpl = "%1\$s, %2\$s percent",
-    increaseBy10 = "Increase by 10 percent",
-    languageTitle = "Language",
-    languageSystem = "System",
+    core = CoreStrings(
+        welcomeTitle = "Welcome to Bloo",
+        welcomeSubtitle = "Lock, climate and charge for your car.",
+        tipLiveStatusTitle = "Live status",
+        tipLiveStatusDesc = "Charge, range, locks and trips, from the car.",
+        tipClimateTitle = "Remote climate",
+        tipClimateDesc = "Start climate with a preset or smart climate.",
+        tipLockTitle = "Lock and unlock",
+        tipLockDesc = "Lock, unlock and check doors from anywhere.",
+        tipFindTitle = "Find your car",
+        tipFindDesc = "A map with your car and your phone.",
+        tipWidgetsTitle = "Widgets and a watch",
+        tipWidgetsDesc = "Home-screen widgets and a Wear OS watch.",
+        tipCarsTitle = "Several cars",
+        tipCarsDesc = "Several accounts, every car in one place.",
+        nextDismiss = "Dismiss",
+        nextDone = "Done",
+        nextEnter = "Enter Bloo",
+        nextGetStarted = "Get started",
+        nextNext = "Next",
+        languageTitle = "Language",
+        languageSystem = "System",
+    ),
+    onboardingSetup = OnboardingSetupStrings(
+        setupNotifTitle = "Notifications",
+        setupNotifBody = "Charge status, car alerts and app updates need this.",
+        setupNotifOpenSettings = "Open notification settings",
+        setupNotifTurnOn = "Turn on notifications",
+        setupBioTitle = "Biometric lock",
+        setupBioBody = "Require your biometrics to open Bloo.",
+        setupBioTurnOn = "Turn on biometric lock",
+        setupScreenLockTitle = "Screen lock",
+        setupScreenLockBody = "Set a screen lock on your phone. Bloo uses it.",
+        setupSyncTitle = "Sync across devices",
+        setupSyncBodyOn = "Settings and photos back up to Google Drive.",
+        setupSyncBodyOff = "Keep settings and photos the same on every device.",
+        setupSyncButton = "Set up Drive sync",
+        bioPromptTitle = "Enable app lock",
+        bioPromptSubtitle = "Confirm to require your phone's lock when opening Bloo",
+        bioPromptOffTitle = "Turn off app lock",
+        bioPromptOffSubtitle = "Confirm to stop requiring it",
+        bioVerifyFailedStillOn = "Couldn't verify it's you. The lock is still on.",
+        bioVerifyFailedNotOn = "Couldn't verify it's you. The lock wasn't turned on.",
+        tipSwipeTitle = "Swipe between cars",
+        tipSwipeDesc = "Swipe the top row or hero card to change cars.",
+        tipTapTitle = "Tap to expand, hold to reorder",
+        tipTapDesc = "Tap a pebble for details. Hold to rearrange.",
+        tipRefreshTitle = "Hold to refresh",
+        tipRefreshDesc = "Hold refresh to pull the latest status.",
+        tipKeyboardTitle = "Keyboard shortcuts",
+        tipKeyboardDesc = "Ctrl + / lists keyboard shortcuts.",
+        tipTuneTitle = "Tune it anytime",
+        tipTuneDesc = "Car setup is in Settings, per car.",
+        restoreTitle = "Restore from sync",
+        restoreBody = "From another device? Pick its sync file.",
+        restoreButton = "Choose sync file",
+        restoreNewHere = "New here? Tap Next to set up fresh.",
+        lookBothInSettings = "Both live in Settings as well.",
+        alertsLiveTitle = "Live charging updates",
+        alertsLiveDesc = "Progress and a Stop button while a car charges.",
+        alertsChargeComplete = "Charge complete",
+        alertsLeftUnlocked = "Left unlocked",
+        alertsDoorOpen = "Door left open",
+        alertsServiceDue = "Service due",
+        watchCaption = "Got a Wear OS watch? Bloo has a watch app with quick actions and a Tile.",
+        watchButton = "Set up your watch",
+        watchNoWatch = "No watch? Swipe on. Set one up later in Settings.",
+        chipOn = "On",
+        chipRequired = "Required",
+        demoChargeTitle = "Charge",
+    ),
+    onboardingDeck = OnboardingDeckStrings(
+        restoreCardTitle = "Restore a setup",
+        restoreCardSummary = "Bring in everything from another device, or skip it.",
+        setupCardTitle = "Quick setup",
+        setupCardSummary = "Notifications, and a lock on the app.",
+        lookCardTitle = "Look and feel",
+        lookCardSummary = "Theme, and the units distances use.",
+        alertsCardTitle = "What to tell you",
+        alertsCardSummary = "Which alerts reach you.",
+        watchCardTitle = "Your watch",
+        watchCardSummary = "Quick actions, a Tile and notifications on your wrist.",
+        yourCar = "Your car",
+        powertrainSuffix = ": what powers it",
+        powertrainSummaryNew = "A new car. Gas, hybrid, plug-in or electric?",
+        powertrainSummary = "Gas, hybrid, plug-in or electric?",
+        surroundSuffix = ": surround view",
+        surroundSummary = "Which cars show the 360 camera photos: limited trims, every car, or none.",
+        climateSuffix = ": seats and climate",
+        climateSummary = "Which seats heat or cool, and whether the wheel does.",
+        tipsCardTitle = "Getting around",
+        tipsCardSummary = "The gestures worth knowing.",
+        featuresCardTitle = "More Bloo can do",
+        featuresCardSummary = "Things Bloo can do that you have not met yet.",
+    ),
+    dialogs = DialogStrings(
+        driveTitle = "Google Drive sync",
+        driveBody = "Sync settings through one Drive file.",
+        driveOpenTitle = "Open from Drive",
+        driveOpenSubtitle = "Use the file another device already set up.",
+        driveWarnText = "Other devices stop syncing with this one.",
+        driveStartNew = "Start a new file",
+        driveReplaces = "Replaces the shared file.",
+        driveSaveToDrive = "Save to Drive",
+        driveStartFresh = "Start fresh with this device's settings.",
+        cancel = "Cancel",
+        setupWatchTitle = "Set up watch",
+        watchPlayBody = "Google Play installs Bloo on your watch.",
+        watchPlayHowTo = "Pair the watch in the Wear OS app first, then install Bloo on it from the Play Store. On this phone it will appear under \"Apps on your devices\".",
+        close = "Close",
+        yourWatch = "Your watch",
+        watchConnectedTpl = "%1\$s is already connected to %2\$s. Bloo can send the latest watch app straight to it.",
+        watchSideloadIntroTpl = "On this copy, installed from a file, the watch app doesn't come from Google Play, so %1\$s installs it over the watch's own Wireless debugging. Do this on the watch:",
+        watchStep1 = "1. Swipe down from the watch face → tap the gear (Settings).",
+        watchStep2 = "2. Settings → System → About → tap \"Build number\" 7 times, until it says you're a developer.",
+        watchStep3 = "3. Go back → Developer options → turn on \"Wireless debugging\".",
+        watchStep4 = "4. Check the watch is on the same Wi-Fi as this phone (Settings → Connectivity → Wi-Fi).",
+        watchTickAllThree = "Tick all three below when they're done:",
+        watchCheckWifi = "Same Wi-Fi as the phone",
+        watchCheckDebug = "Developer options are on",
+        watchCheckPair = "Wireless debugging is on",
+        watchPairOpen = "Open \"Pair new device\" on the watch and type in what it shows.",
+        watchFieldIp = "Watch IP address",
+        watchFieldPairingPort = "Pairing port",
+        watchFieldPairingCode = "Wi-Fi pairing code",
+        watchPairCodeHint = "That code is six digits. The pairing port is the one next to it, not the port on the Wireless debugging screen behind it.",
+        watchInstallBackBody = "Back on the watch's main Wireless debugging screen, type the port shown under the IP address (not the pairing port).",
+        watchFieldConnectionPort = "Connection port",
+        watchDownloadFailedTpl = "Couldn't fetch the watch app: %1\$s",
+        watchFetching = "Fetching the watch app…",
+        watchInstallKeepOpen = "Keep the watch's Wireless debugging screen open the whole time (the port changes when you leave it), and stay on the same Wi-Fi.",
+        watchDoneInstalledTpl = "Bloo is installed on the watch. Open it there and it will connect to %1\$s.",
+        watchDoneSecurityNote = "Wireless debugging was turned off on the watch. If it still shows as on, turn it off yourself (Developer options) so its debug port is not left open.",
+        watchSendToWatch = "Send to watch",
+        watchPairButton = "Pair",
+        watchInstallButton = "Install Bloo",
+        watchStatusPairing = "Pairing…",
+        watchStatusConnecting = "Connecting…",
+        watchStatusInstalling = "Installing on the watch…",
+        watchStatusTurningOff = "Turning Wireless debugging off…",
+        somethingWrong = "Something went wrong",
+    ),
+    pebbleCore = PebbleCoreStrings(
+        pebbleAi = "AI summary",
+        pebbleClimate = "Climate",
+        pebbleDiagnostics = "Diagnostics",
+        pebbleCharge = "Charge",
+        pebbleFuel = "Fuel",
+        pebbleCarInfo = "Car info",
+        pebbleLocation = "Location",
+        pebbleTrips = "Trips",
+        loading = "Loading…",
+        noRecentTrips = "No recent trips",
+        recentCountTpl = "%1\$s recent",
+        fetchingHistory = "Fetching trip history…",
+        noTripData = "No trip data yet.",
+        noRecentTripsBody = "No recent trips reported by this car.",
+        statTime = "Time",
+        statIdle = "Idle",
+        statAvg = "Avg",
+        statMax = "Max",
+        statUsed = "Used",
+        statRegen = "Regen",
+        on = "On",
+        off = "Off",
+        open = "Open",
+        unlockedWhileParked = "unlocked while parked",
+        statDoors = "Doors",
+        statRange = "Range",
+        statOdometer = "Odometer",
+        sectionStatus = "Status",
+        rowEngine = "Engine",
+        rowDoorsOpen = "Doors open",
+        rowWindowsOpen = "Windows open",
+        rowTrunk = "Trunk",
+        rowHood = "Hood",
+        rowAccessoryPower = "Accessory power",
+        rowRunning = "Running",
+        rowDefrost = "Defrost",
+        rowSetpoint = "Setpoint",
+        rowSteeringWheelHeat = "Steering wheel heat",
+        rowMirrorHeat = "Mirror heat",
+        rowRearDefroster = "Rear defroster",
+        sectionBatteryCharging = "Battery & charging",
+        section12v = "12V battery",
+        rowTimeToFull = "Time to full",
+        rowCharger = "Charger",
+        rowChargeLimit = "Charge limit",
+        rowParkedAt = "Parked at",
+        rowLastRefreshed = "Last refreshed",
+        sectionServiceIdentity = "Service & identity",
+        rowVin = "VIN",
+        rowLicencePlate = "Licence plate",
+        rowLastServiceAt = "Last service at",
+        rowNextServiceDue = "Next service due",
+        serviceToGoTpl = " · %1\$s to go",
+        serviceOverdueTpl = " · overdue %1\$s",
+        serviceSetInSettings = "Set service mileage in Settings.",
+        ownersSectionTpl = "%1\$s owners",
+        locked = "Locked",
+        unlocked = "Unlocked",
+        openTpl = "%1\$s open",
+        windowsOpenTpl = "windows open: %1\$s",
+        trunkOpen = "trunk open",
+        hoodOpen = "hood open",
+    ),
+    pebbleActions = PebbleActionsStrings(
+        ownersAppTpl = "%1\$s app",
+        ownersSite = "Owners site",
+        carStore = "Car store",
+        chargingHistory = "Charging history",
+        chargersNearby = "Chargers nearby",
+        planTrip = "Plan a trip",
+        chargeLimits = "Charge limits",
+        openChargePort = "Open charge port",
+        closeChargePort = "Close charge port",
+        preconditionBattery = "Precondition battery",
+        stopPreconditioning = "Stop preconditioning",
+        surroundView = "Surround view",
+        surroundRefused = "Bluelink refused this car's photos on this account",
+        surround3d = "3D surroundings",
+        scheduleService = "Schedule service",
+        manuals = "Manuals",
+        roadside = "Roadside",
+        digitalKey = "Digital Key",
+        ownerGroupAppAccount = "App & account",
+        ownerGroupService = "Service",
+        ownerGroupDigitalKey = "Digital Car Key",
+        onRunning = "On · running",
+        start = "Start",
+        stop = "Stop",
+        climateEngineWarn = "Changes may be rejected while the car runs.",
+        aiSummarizing = "Summarizing…",
+        aiSummaryReady = "Summary ready",
+        aiOnDemand = "On demand",
+        summarize = "Summarize",
+        aiBody = "Summarizes this car's latest status, on your device.",
+        aiReflectsTpl = "Reflects the last refresh. Tap %1\$s to update.",
+        charging = "Charging",
+        pluggedIdle = "Plugged in · idle",
+        notPlugged = "Not plugged in",
+        unavailableRunning = "Unavailable while the car is running.",
+        acHomeLimit = "AC (home) limit",
+        dcFastLimit = "DC (fast) limit",
+        fuelLevel = "Fuel level",
+        rangeDte = "Range (distance to empty)",
+        noFuelData = "No fuel data reported.",
+        set = "Set",
+        chargeLimitDescTpl = "%1\$s, %2\$s percent",
+        increaseBy10 = "Increase by 10 percent",
+        locate = "Locate",
+        locationOffToast = "Location is off. Turn it on in Settings.",
+        located = "Located",
+        notLocatedYet = "Not located yet",
+        tapLocateTpl = "Tap %1\$s to query the car's current position.",
+        mapOfCarTpl = "Map showing where %1\$s is",
+        expand = "Expand",
+        openInMaps = "Open in Maps",
+        rowDistance = "Distance",
+        atTheCar = "At the car",
+    )
 )
 
 val StringsEs = BlooStrings(
-    welcomeTitle = "Te damos la bienvenida a Bloo",
-    welcomeSubtitle = "Bloqueo, climatización y carga para tu vehículo.",
-    tipLiveStatusTitle = "Estado en vivo",
-    tipLiveStatusDesc = "Carga, autonomía, bloqueos y viajes, desde el vehículo.",
-    tipClimateTitle = "Climatización remota",
-    tipClimateDesc = "Arranca la climatización con un preajuste o con la climatización inteligente.",
-    tipLockTitle = "Bloquear y desbloquear",
-    tipLockDesc = "Bloquea, desbloquea y revisa las puertas desde cualquier lugar.",
-    tipFindTitle = "Encuentra tu vehículo",
-    tipFindDesc = "Un mapa con tu vehículo y tu teléfono.",
-    tipWidgetsTitle = "Widgets y un reloj",
-    tipWidgetsDesc = "Widgets para la pantalla de inicio y un reloj Wear OS.",
-    tipCarsTitle = "Varios vehículos",
-    tipCarsDesc = "Varias cuentas, todos tus vehículos en un solo lugar.",
-    nextDismiss = "Descartar",
-    nextDone = "Listo",
-    nextEnter = "Entrar a Bloo",
-    nextGetStarted = "Comenzar",
-    nextNext = "Siguiente",
-    setupNotifTitle = "Notificaciones",
-    setupNotifBody = "La carga, las alertas del vehículo y las actualizaciones de la app lo necesitan.",
-    setupNotifOpenSettings = "Abrir ajustes de notificaciones",
-    setupNotifTurnOn = "Activar notificaciones",
-    setupBioTitle = "Bloqueo biométrico",
-    setupBioBody = "Exige tus datos biométricos para abrir Bloo.",
-    setupBioTurnOn = "Activar bloqueo biométrico",
-    setupScreenLockTitle = "Bloqueo de pantalla",
-    setupScreenLockBody = "Configura un bloqueo de pantalla en tu teléfono. Bloo lo usa.",
-    setupSyncTitle = "Sincronizar entre dispositivos",
-    setupSyncBodyOn = "Los ajustes y las fotos se respaldan en Google Drive.",
-    setupSyncBodyOff = "Mantén los ajustes y las fotos iguales en todos tus dispositivos.",
-    setupSyncButton = "Configurar sincronización con Drive",
-    bioPromptTitle = "Activar bloqueo de la app",
-    bioPromptSubtitle = "Confirma para exigir el bloqueo del teléfono al abrir Bloo",
-    bioPromptOffTitle = "Desactivar bloqueo de la app",
-    bioPromptOffSubtitle = "Confirma para dejar de exigirlo",
-    bioVerifyFailedStillOn = "No se pudo verificar tu identidad. El bloqueo sigue activado.",
-    bioVerifyFailedNotOn = "No se pudo verificar tu identidad. El bloqueo no se activó.",
-    tipSwipeTitle = "Desliza entre vehículos",
-    tipSwipeDesc = "Desliza la fila superior o la tarjeta principal para cambiar de vehículo.",
-    tipTapTitle = "Toca para expandir, mantén para reordenar",
-    tipTapDesc = "Toca una tarjeta para ver detalles. Mantén para reordenar.",
-    tipRefreshTitle = "Mantén para actualizar",
-    tipRefreshDesc = "Mantén para actualizar y obtener el último estado.",
-    tipKeyboardTitle = "Atajos de teclado",
-    tipKeyboardDesc = "Ctrl + / muestra los atajos de teclado.",
-    tipTuneTitle = "Ajústalo cuando quieras",
-    tipTuneDesc = "La configuración del vehículo está en Ajustes, por vehículo.",
-    restoreTitle = "Restaurar desde sincronización",
-    restoreBody = "¿Vienes de otro dispositivo? Elige su archivo de sincronización.",
-    restoreButton = "Elegir archivo de sincronización",
-    restoreNewHere = "¿Eres nuevo? Toca Siguiente para empezar de cero.",
-    lookBothInSettings = "Ambos también están en Ajustes.",
-    alertsLiveTitle = "Actualizaciones de carga en vivo",
-    alertsLiveDesc = "Progreso y un botón Detener mientras un vehículo carga.",
-    alertsChargeComplete = "Carga completada",
-    alertsLeftUnlocked = "Sin bloquear",
-    alertsDoorOpen = "Puerta abierta",
-    alertsServiceDue = "Servicio vencido",
-    watchCaption = "¿Tienes un reloj Wear OS? Bloo tiene una app para reloj con acciones rápidas y un Tile.",
-    watchButton = "Configurar tu reloj",
-    watchNoWatch = "¿Sin reloj? Sigue deslizando. Configúralo después en Ajustes.",
-    chipOn = "Activado",
-    chipRequired = "Obligatorio",
-    demoChargeTitle = "Carga",
-    restoreCardTitle = "Restaurar una configuración",
-    restoreCardSummary = "Trae todo desde otro dispositivo, o sáltalo.",
-    setupCardTitle = "Configuración rápida",
-    setupCardSummary = "Notificaciones y un bloqueo para la app.",
-    lookCardTitle = "Aspecto",
-    lookCardSummary = "El tema y las unidades de distancia.",
-    alertsCardTitle = "Qué avisarte",
-    alertsCardSummary = "Qué alertas recibes.",
-    watchCardTitle = "Tu reloj",
-    watchCardSummary = "Acciones rápidas, un Tile y notificaciones en tu muñeca.",
-    yourCar = "Tu vehículo",
-    powertrainSuffix = ": qué lo impulsa",
-    powertrainSummaryNew = "Un vehículo nuevo. ¿Gasolina, híbrido, enchufable o eléctrico?",
-    powertrainSummary = "¿Gasolina, híbrido, enchufable o eléctrico?",
-    surroundSuffix = ": vista envolvente 360°",
-    surroundSummary = "Qué vehículos muestran las fotos de la cámara 360: modelos limitados, todos, o ninguno.",
-    climateSuffix = ": asientos y climatización",
-    climateSummary = "Qué asientos calientan o enfrían, y si el volante también.",
-    tipsCardTitle = "Cómo moverte",
-    tipsCardSummary = "Los gestos que vale la pena conocer.",
-    featuresCardTitle = "Más cosas que Bloo puede hacer",
-    featuresCardSummary = "Cosas que Bloo puede hacer que aún no conoces.",
-    driveTitle = "Sincronización con Google Drive",
-    driveBody = "Sincroniza los ajustes mediante un solo archivo de Drive.",
-    driveOpenTitle = "Abrir desde Drive",
-    driveOpenSubtitle = "Usa el archivo que otro dispositivo ya configuró.",
-    driveWarnText = "Los demás dispositivos dejarán de sincronizarse con este.",
-    driveStartNew = "Crear un archivo nuevo",
-    driveReplaces = "Reemplaza el archivo compartido.",
-    driveSaveToDrive = "Guardar en Drive",
-    driveStartFresh = "Empieza de cero con los ajustes de este dispositivo.",
-    cancel = "Cancelar",
-    setupWatchTitle = "Configurar reloj",
-    watchPlayBody = "Google Play instala Bloo en tu reloj.",
-    watchPlayHowTo = "Primero empareja el reloj en la app Wear OS y luego instala Bloo desde Play Store. En este teléfono aparecerá en \"Apps en tus dispositivos\".",
-    close = "Cerrar",
-    yourWatch = "Tu reloj",
-    watchConnectedTpl = "%1\$s ya está conectado a %2\$s. Bloo puede enviarle directamente la última versión de la app para reloj.",
-    watchSideloadIntroTpl = "En esta copia, instalada desde un archivo, la app para reloj no viene de Google Play, así que %1\$s la instala mediante la depuración inalámbrica del propio reloj. Haz esto en el reloj:",
-    watchStep1 = "1. Desliza hacia abajo desde la esfera del reloj → toca el engranaje (Ajustes).",
-    watchStep2 = "2. Ajustes → Sistema → Acerca de → toca \"Número de compilación\" 7 veces, hasta que diga que eres desarrollador.",
-    watchStep3 = "3. Vuelve atrás → Opciones para desarrolladores → activa \"Depuración inalámbrica\".",
-    watchStep4 = "4. Comprueba que el reloj esté en el mismo Wi-Fi que este teléfono (Ajustes → Conectividad → Wi-Fi).",
-    watchTickAllThree = "Marca las tres opciones siguientes cuando estén listas:",
-    watchCheckWifi = "Mismo Wi-Fi que el teléfono",
-    watchCheckDebug = "Opciones para desarrolladores activadas",
-    watchCheckPair = "Depuración inalámbrica activada",
-    watchPairOpen = "Abre \"Emparejar dispositivo nuevo\" en el reloj y escribe lo que muestra.",
-    watchFieldIp = "Dirección IP del reloj",
-    watchFieldPairingPort = "Puerto de emparejamiento",
-    watchFieldPairingCode = "Código de emparejamiento Wi-Fi",
-    watchPairCodeHint = "Ese código tiene seis dígitos. El puerto de emparejamiento es el que está junto a él, no el de la pantalla de depuración inalámbrica detrás.",
-    watchInstallBackBody = "De vuelta en la pantalla principal de depuración inalámbrica del reloj, escribe el puerto que se muestra bajo la dirección IP (no el puerto de emparejamiento).",
-    watchFieldConnectionPort = "Puerto de conexión",
-    watchDownloadFailedTpl = "No se pudo descargar la app para reloj: %1\$s",
-    watchFetching = "Descargando la app para reloj…",
-    watchInstallKeepOpen = "Mantén abierta la pantalla de depuración inalámbrica del reloj todo el tiempo (el puerto cambia al salir), y permanece en el mismo Wi-Fi.",
-    watchDoneInstalledTpl = "Bloo está instalado en el reloj. Ábrelo allí y se conectará a %1\$s.",
-    watchDoneSecurityNote = "La depuración inalámbrica se desactivó en el reloj. Si sigue apareciendo activada, desactívala tú mismo (Opciones para desarrolladores) para que su puerto de depuración no quede abierto.",
-    watchSendToWatch = "Enviar al reloj",
-    watchPairButton = "Emparejar",
-    watchInstallButton = "Instalar Bloo",
-    watchStatusPairing = "Emparejando…",
-    watchStatusConnecting = "Conectando…",
-    watchStatusInstalling = "Instalando en el reloj…",
-    watchStatusTurningOff = "Desactivando la depuración inalámbrica…",
-    somethingWrong = "Algo salió mal",
-    pebbleAi = "Resumen IA",
-    pebbleClimate = "Climatización",
-    pebbleDiagnostics = "Diagnósticos",
-    pebbleCharge = "Carga",
-    pebbleFuel = "Combustible",
-    pebbleCarInfo = "Info. del vehículo",
-    pebbleLocation = "Ubicación",
-    pebbleTrips = "Viajes",
-    loading = "Cargando…",
-    noRecentTrips = "Sin viajes recientes",
-    recentCountTpl = "%1\$s recientes",
-    fetchingHistory = "Obteniendo historial de viajes…",
-    noTripData = "Aún sin datos de viajes.",
-    noRecentTripsBody = "Este vehículo no reporta viajes recientes.",
-    statTime = "Tiempo",
-    statIdle = "En reposo",
-    statAvg = "Prom.",
-    statMax = "Máx.",
-    statUsed = "Usado",
-    statRegen = "Regeneración",
-    on = "Activado",
-    off = "Desactivado",
-    open = "Abierto",
-    unlockedWhileParked = "desbloqueado estando estacionado",
-    statDoors = "Puertas",
-    statRange = "Autonomía",
-    statOdometer = "Odómetro",
-    sectionStatus = "Estado",
-    rowEngine = "Motor",
-    rowDoorsOpen = "Puertas abiertas",
-    rowWindowsOpen = "Ventanas abiertas",
-    rowTrunk = "Maletero",
-    rowHood = "Capó",
-    rowAccessoryPower = "Alimentación de accesorios",
-    rowRunning = "En marcha",
-    rowDefrost = "Desempañado",
-    rowSetpoint = "Temperatura ajustada",
-    rowSteeringWheelHeat = "Calefacción del volante",
-    rowMirrorHeat = "Espejos térmicos",
-    rowRearDefroster = "Desempañador trasero",
-    sectionBatteryCharging = "Batería y carga",
-    section12v = "Batería 12V",
-    rowTimeToFull = "Tiempo de carga",
-    rowCharger = "Cargador",
-    rowChargeLimit = "Límite de carga",
-    rowParkedAt = "Estacionado en",
-    rowLastRefreshed = "Última actualización",
-    sectionServiceIdentity = "Servicio e identidad",
-    rowVin = "VIN",
-    rowLicencePlate = "Placa",
-    rowLastServiceAt = "Último servicio a los",
-    rowNextServiceDue = "Próximo servicio a los",
-    serviceToGoTpl = " · faltan %1\$s",
-    serviceOverdueTpl = " · vencido hace %1\$s",
-    serviceSetInSettings = "Configura el kilometraje de servicio en Ajustes.",
-    ownersSectionTpl = "Propietarios de %1\$s",
-    locked = "Bloqueado",
-    unlocked = "Desbloqueado",
-    openTpl = "Abierto: %1\$s",
-    windowsOpenTpl = "ventanas abiertas: %1\$s",
-    trunkOpen = "maletero abierto",
-    hoodOpen = "capó abierto",
-    ownersAppTpl = "App de %1\$s",
-    ownersSite = "Sitio de propietarios",
-    carStore = "Tienda del vehículo",
-    chargingHistory = "Historial de carga",
-    chargersNearby = "Cargadores cercanos",
-    planTrip = "Planificar un viaje",
-    chargeLimits = "Límites de carga",
-    openChargePort = "Abrir puerto de carga",
-    closeChargePort = "Cerrar puerto de carga",
-    preconditionBattery = "Preacondicionar batería",
-    stopPreconditioning = "Detener preacondicionamiento",
-    surroundView = "Vista envolvente",
-    surroundRefused = "Bluelink rechazó las fotos de este vehículo en esta cuenta",
-    surround3d = "Alrededores 3D",
-    scheduleService = "Programar servicio",
-    manuals = "Manuales",
-    roadside = "Asistencia en carretera",
-    digitalKey = "Llave digital",
-    ownerGroupAppAccount = "App y cuenta",
-    ownerGroupService = "Servicio",
-    ownerGroupDigitalKey = "Llave digital del vehículo",
-    onRunning = "Activado · en marcha",
-    start = "Iniciar",
-    stop = "Detener",
-    climateEngineWarn = "Los cambios pueden rechazarse mientras el vehículo está en marcha.",
-    aiSummarizing = "Resumiendo…",
-    aiSummaryReady = "Resumen listo",
-    aiOnDemand = "Bajo demanda",
-    summarize = "Resumir",
-    aiBody = "Resume el último estado de tu vehículo, en tu dispositivo.",
-    aiReflectsTpl = "Refleja la última actualización. Toca %1\$s para actualizar.",
-    charging = "Cargando",
-    pluggedIdle = "Conectado · en reposo",
-    notPlugged = "No conectado",
-    unavailableRunning = "No disponible mientras el vehículo está en marcha.",
-    acHomeLimit = "Límite de CA (casa)",
-    dcFastLimit = "Límite de CC (rápida)",
-    fuelLevel = "Nivel de combustible",
-    rangeDte = "Autonomía (distancia hasta vacío)",
-    noFuelData = "No se reportan datos de combustible.",
-    set = "Aplicar",
-    chargeLimitDescTpl = "%1\$s, %2\$s por ciento",
-    increaseBy10 = "Aumentar un 10 por ciento",
-    languageTitle = "Idioma",
-    languageSystem = "Sistema",
+    core = CoreStrings(
+        welcomeTitle = "Te damos la bienvenida a Bloo",
+        welcomeSubtitle = "Bloqueo, climatización y carga para tu vehículo.",
+        tipLiveStatusTitle = "Estado en vivo",
+        tipLiveStatusDesc = "Carga, autonomía, bloqueos y viajes, desde el vehículo.",
+        tipClimateTitle = "Climatización remota",
+        tipClimateDesc = "Arranca la climatización con un preajuste o con la climatización inteligente.",
+        tipLockTitle = "Bloquear y desbloquear",
+        tipLockDesc = "Bloquea, desbloquea y revisa las puertas desde cualquier lugar.",
+        tipFindTitle = "Encuentra tu vehículo",
+        tipFindDesc = "Un mapa con tu vehículo y tu teléfono.",
+        tipWidgetsTitle = "Widgets y un reloj",
+        tipWidgetsDesc = "Widgets para la pantalla de inicio y un reloj Wear OS.",
+        tipCarsTitle = "Varios vehículos",
+        tipCarsDesc = "Varias cuentas, todos tus vehículos en un solo lugar.",
+        nextDismiss = "Descartar",
+        nextDone = "Listo",
+        nextEnter = "Entrar a Bloo",
+        nextGetStarted = "Comenzar",
+        nextNext = "Siguiente",
+        languageTitle = "Idioma",
+        languageSystem = "Sistema",
+    ),
+    onboardingSetup = OnboardingSetupStrings(
+        setupNotifTitle = "Notificaciones",
+        setupNotifBody = "La carga, las alertas del vehículo y las actualizaciones de la app lo necesitan.",
+        setupNotifOpenSettings = "Abrir ajustes de notificaciones",
+        setupNotifTurnOn = "Activar notificaciones",
+        setupBioTitle = "Bloqueo biométrico",
+        setupBioBody = "Exige tus datos biométricos para abrir Bloo.",
+        setupBioTurnOn = "Activar bloqueo biométrico",
+        setupScreenLockTitle = "Bloqueo de pantalla",
+        setupScreenLockBody = "Configura un bloqueo de pantalla en tu teléfono. Bloo lo usa.",
+        setupSyncTitle = "Sincronizar entre dispositivos",
+        setupSyncBodyOn = "Los ajustes y las fotos se respaldan en Google Drive.",
+        setupSyncBodyOff = "Mantén los ajustes y las fotos iguales en todos tus dispositivos.",
+        setupSyncButton = "Configurar sincronización con Drive",
+        bioPromptTitle = "Activar bloqueo de la app",
+        bioPromptSubtitle = "Confirma para exigir el bloqueo del teléfono al abrir Bloo",
+        bioPromptOffTitle = "Desactivar bloqueo de la app",
+        bioPromptOffSubtitle = "Confirma para dejar de exigirlo",
+        bioVerifyFailedStillOn = "No se pudo verificar tu identidad. El bloqueo sigue activado.",
+        bioVerifyFailedNotOn = "No se pudo verificar tu identidad. El bloqueo no se activó.",
+        tipSwipeTitle = "Desliza entre vehículos",
+        tipSwipeDesc = "Desliza la fila superior o la tarjeta principal para cambiar de vehículo.",
+        tipTapTitle = "Toca para expandir, mantén para reordenar",
+        tipTapDesc = "Toca una tarjeta para ver detalles. Mantén para reordenar.",
+        tipRefreshTitle = "Mantén para actualizar",
+        tipRefreshDesc = "Mantén para actualizar y obtener el último estado.",
+        tipKeyboardTitle = "Atajos de teclado",
+        tipKeyboardDesc = "Ctrl + / muestra los atajos de teclado.",
+        tipTuneTitle = "Ajústalo cuando quieras",
+        tipTuneDesc = "La configuración del vehículo está en Ajustes, por vehículo.",
+        restoreTitle = "Restaurar desde sincronización",
+        restoreBody = "¿Vienes de otro dispositivo? Elige su archivo de sincronización.",
+        restoreButton = "Elegir archivo de sincronización",
+        restoreNewHere = "¿Eres nuevo? Toca Siguiente para empezar de cero.",
+        lookBothInSettings = "Ambos también están en Ajustes.",
+        alertsLiveTitle = "Actualizaciones de carga en vivo",
+        alertsLiveDesc = "Progreso y un botón Detener mientras un vehículo carga.",
+        alertsChargeComplete = "Carga completada",
+        alertsLeftUnlocked = "Sin bloquear",
+        alertsDoorOpen = "Puerta abierta",
+        alertsServiceDue = "Servicio vencido",
+        watchCaption = "¿Tienes un reloj Wear OS? Bloo tiene una app para reloj con acciones rápidas y un Tile.",
+        watchButton = "Configurar tu reloj",
+        watchNoWatch = "¿Sin reloj? Sigue deslizando. Configúralo después en Ajustes.",
+        chipOn = "Activado",
+        chipRequired = "Obligatorio",
+        demoChargeTitle = "Carga",
+    ),
+    onboardingDeck = OnboardingDeckStrings(
+        restoreCardTitle = "Restaurar una configuración",
+        restoreCardSummary = "Trae todo desde otro dispositivo, o sáltalo.",
+        setupCardTitle = "Configuración rápida",
+        setupCardSummary = "Notificaciones y un bloqueo para la app.",
+        lookCardTitle = "Aspecto",
+        lookCardSummary = "El tema y las unidades de distancia.",
+        alertsCardTitle = "Qué avisarte",
+        alertsCardSummary = "Qué alertas recibes.",
+        watchCardTitle = "Tu reloj",
+        watchCardSummary = "Acciones rápidas, un Tile y notificaciones en tu muñeca.",
+        yourCar = "Tu vehículo",
+        powertrainSuffix = ": qué lo impulsa",
+        powertrainSummaryNew = "Un vehículo nuevo. ¿Gasolina, híbrido, enchufable o eléctrico?",
+        powertrainSummary = "¿Gasolina, híbrido, enchufable o eléctrico?",
+        surroundSuffix = ": vista envolvente 360°",
+        surroundSummary = "Qué vehículos muestran las fotos de la cámara 360: modelos limitados, todos, o ninguno.",
+        climateSuffix = ": asientos y climatización",
+        climateSummary = "Qué asientos calientan o enfrían, y si el volante también.",
+        tipsCardTitle = "Cómo moverte",
+        tipsCardSummary = "Los gestos que vale la pena conocer.",
+        featuresCardTitle = "Más cosas que Bloo puede hacer",
+        featuresCardSummary = "Cosas que Bloo puede hacer que aún no conoces.",
+    ),
+    dialogs = DialogStrings(
+        driveTitle = "Sincronización con Google Drive",
+        driveBody = "Sincroniza los ajustes mediante un solo archivo de Drive.",
+        driveOpenTitle = "Abrir desde Drive",
+        driveOpenSubtitle = "Usa el archivo que otro dispositivo ya configuró.",
+        driveWarnText = "Los demás dispositivos dejarán de sincronizarse con este.",
+        driveStartNew = "Crear un archivo nuevo",
+        driveReplaces = "Reemplaza el archivo compartido.",
+        driveSaveToDrive = "Guardar en Drive",
+        driveStartFresh = "Empieza de cero con los ajustes de este dispositivo.",
+        cancel = "Cancelar",
+        setupWatchTitle = "Configurar reloj",
+        watchPlayBody = "Google Play instala Bloo en tu reloj.",
+        watchPlayHowTo = "Primero empareja el reloj en la app Wear OS y luego instala Bloo desde Play Store. En este teléfono aparecerá en \"Apps en tus dispositivos\".",
+        close = "Cerrar",
+        yourWatch = "Tu reloj",
+        watchConnectedTpl = "%1\$s ya está conectado a %2\$s. Bloo puede enviarle directamente la última versión de la app para reloj.",
+        watchSideloadIntroTpl = "En esta copia, instalada desde un archivo, la app para reloj no viene de Google Play, así que %1\$s la instala mediante la depuración inalámbrica del propio reloj. Haz esto en el reloj:",
+        watchStep1 = "1. Desliza hacia abajo desde la esfera del reloj → toca el engranaje (Ajustes).",
+        watchStep2 = "2. Ajustes → Sistema → Acerca de → toca \"Número de compilación\" 7 veces, hasta que diga que eres desarrollador.",
+        watchStep3 = "3. Vuelve atrás → Opciones para desarrolladores → activa \"Depuración inalámbrica\".",
+        watchStep4 = "4. Comprueba que el reloj esté en el mismo Wi-Fi que este teléfono (Ajustes → Conectividad → Wi-Fi).",
+        watchTickAllThree = "Marca las tres opciones siguientes cuando estén listas:",
+        watchCheckWifi = "Mismo Wi-Fi que el teléfono",
+        watchCheckDebug = "Opciones para desarrolladores activadas",
+        watchCheckPair = "Depuración inalámbrica activada",
+        watchPairOpen = "Abre \"Emparejar dispositivo nuevo\" en el reloj y escribe lo que muestra.",
+        watchFieldIp = "Dirección IP del reloj",
+        watchFieldPairingPort = "Puerto de emparejamiento",
+        watchFieldPairingCode = "Código de emparejamiento Wi-Fi",
+        watchPairCodeHint = "Ese código tiene seis dígitos. El puerto de emparejamiento es el que está junto a él, no el de la pantalla de depuración inalámbrica detrás.",
+        watchInstallBackBody = "De vuelta en la pantalla principal de depuración inalámbrica del reloj, escribe el puerto que se muestra bajo la dirección IP (no el puerto de emparejamiento).",
+        watchFieldConnectionPort = "Puerto de conexión",
+        watchDownloadFailedTpl = "No se pudo descargar la app para reloj: %1\$s",
+        watchFetching = "Descargando la app para reloj…",
+        watchInstallKeepOpen = "Mantén abierta la pantalla de depuración inalámbrica del reloj todo el tiempo (el puerto cambia al salir), y permanece en el mismo Wi-Fi.",
+        watchDoneInstalledTpl = "Bloo está instalado en el reloj. Ábrelo allí y se conectará a %1\$s.",
+        watchDoneSecurityNote = "La depuración inalámbrica se desactivó en el reloj. Si sigue apareciendo activada, desactívala tú mismo (Opciones para desarrolladores) para que su puerto de depuración no quede abierto.",
+        watchSendToWatch = "Enviar al reloj",
+        watchPairButton = "Emparejar",
+        watchInstallButton = "Instalar Bloo",
+        watchStatusPairing = "Emparejando…",
+        watchStatusConnecting = "Conectando…",
+        watchStatusInstalling = "Instalando en el reloj…",
+        watchStatusTurningOff = "Desactivando la depuración inalámbrica…",
+        somethingWrong = "Algo salió mal",
+    ),
+    pebbleCore = PebbleCoreStrings(
+        pebbleAi = "Resumen IA",
+        pebbleClimate = "Climatización",
+        pebbleDiagnostics = "Diagnósticos",
+        pebbleCharge = "Carga",
+        pebbleFuel = "Combustible",
+        pebbleCarInfo = "Info. del vehículo",
+        pebbleLocation = "Ubicación",
+        pebbleTrips = "Viajes",
+        loading = "Cargando…",
+        noRecentTrips = "Sin viajes recientes",
+        recentCountTpl = "%1\$s recientes",
+        fetchingHistory = "Obteniendo historial de viajes…",
+        noTripData = "Aún sin datos de viajes.",
+        noRecentTripsBody = "Este vehículo no reporta viajes recientes.",
+        statTime = "Tiempo",
+        statIdle = "En reposo",
+        statAvg = "Prom.",
+        statMax = "Máx.",
+        statUsed = "Usado",
+        statRegen = "Regeneración",
+        on = "Activado",
+        off = "Desactivado",
+        open = "Abierto",
+        unlockedWhileParked = "desbloqueado estando estacionado",
+        statDoors = "Puertas",
+        statRange = "Autonomía",
+        statOdometer = "Odómetro",
+        sectionStatus = "Estado",
+        rowEngine = "Motor",
+        rowDoorsOpen = "Puertas abiertas",
+        rowWindowsOpen = "Ventanas abiertas",
+        rowTrunk = "Maletero",
+        rowHood = "Capó",
+        rowAccessoryPower = "Alimentación de accesorios",
+        rowRunning = "En marcha",
+        rowDefrost = "Desempañado",
+        rowSetpoint = "Temperatura ajustada",
+        rowSteeringWheelHeat = "Calefacción del volante",
+        rowMirrorHeat = "Espejos térmicos",
+        rowRearDefroster = "Desempañador trasero",
+        sectionBatteryCharging = "Batería y carga",
+        section12v = "Batería 12V",
+        rowTimeToFull = "Tiempo de carga",
+        rowCharger = "Cargador",
+        rowChargeLimit = "Límite de carga",
+        rowParkedAt = "Estacionado en",
+        rowLastRefreshed = "Última actualización",
+        sectionServiceIdentity = "Servicio e identidad",
+        rowVin = "VIN",
+        rowLicencePlate = "Placa",
+        rowLastServiceAt = "Último servicio a los",
+        rowNextServiceDue = "Próximo servicio a los",
+        serviceToGoTpl = " · faltan %1\$s",
+        serviceOverdueTpl = " · vencido hace %1\$s",
+        serviceSetInSettings = "Configura el kilometraje de servicio en Ajustes.",
+        ownersSectionTpl = "Propietarios de %1\$s",
+        locked = "Bloqueado",
+        unlocked = "Desbloqueado",
+        openTpl = "Abierto: %1\$s",
+        windowsOpenTpl = "ventanas abiertas: %1\$s",
+        trunkOpen = "maletero abierto",
+        hoodOpen = "capó abierto",
+    ),
+    pebbleActions = PebbleActionsStrings(
+        ownersAppTpl = "App de %1\$s",
+        ownersSite = "Sitio de propietarios",
+        carStore = "Tienda del vehículo",
+        chargingHistory = "Historial de carga",
+        chargersNearby = "Cargadores cercanos",
+        planTrip = "Planificar un viaje",
+        chargeLimits = "Límites de carga",
+        openChargePort = "Abrir puerto de carga",
+        closeChargePort = "Cerrar puerto de carga",
+        preconditionBattery = "Preacondicionar batería",
+        stopPreconditioning = "Detener preacondicionamiento",
+        surroundView = "Vista envolvente",
+        surroundRefused = "Bluelink rechazó las fotos de este vehículo en esta cuenta",
+        surround3d = "Alrededores 3D",
+        scheduleService = "Programar servicio",
+        manuals = "Manuales",
+        roadside = "Asistencia en carretera",
+        digitalKey = "Llave digital",
+        ownerGroupAppAccount = "App y cuenta",
+        ownerGroupService = "Servicio",
+        ownerGroupDigitalKey = "Llave digital del vehículo",
+        onRunning = "Activado · en marcha",
+        start = "Iniciar",
+        stop = "Detener",
+        climateEngineWarn = "Los cambios pueden rechazarse mientras el vehículo está en marcha.",
+        aiSummarizing = "Resumiendo…",
+        aiSummaryReady = "Resumen listo",
+        aiOnDemand = "Bajo demanda",
+        summarize = "Resumir",
+        aiBody = "Resume el último estado de tu vehículo, en tu dispositivo.",
+        aiReflectsTpl = "Refleja la última actualización. Toca %1\$s para actualizar.",
+        charging = "Cargando",
+        pluggedIdle = "Conectado · en reposo",
+        notPlugged = "No conectado",
+        unavailableRunning = "No disponible mientras el vehículo está en marcha.",
+        acHomeLimit = "Límite de CA (casa)",
+        dcFastLimit = "Límite de CC (rápida)",
+        fuelLevel = "Nivel de combustible",
+        rangeDte = "Autonomía (distancia hasta vacío)",
+        noFuelData = "No se reportan datos de combustible.",
+        set = "Aplicar",
+        chargeLimitDescTpl = "%1\$s, %2\$s por ciento",
+        increaseBy10 = "Aumentar un 10 por ciento",
+        locate = "Localizar",
+        locationOffToast = "La ubicación está desactivada. Actívala en Ajustes.",
+        located = "Localizado",
+        notLocatedYet = "Aún no localizado",
+        tapLocateTpl = "Toca %1\$s para consultar la posición actual del vehículo.",
+        mapOfCarTpl = "Mapa que muestra dónde está %1\$s",
+        expand = "Expandir",
+        openInMaps = "Abrir en Mapas",
+        rowDistance = "Distancia",
+        atTheCar = "En el vehículo",
+    )
 )
+
 
 /** The strings for a resolved [language]. */
 fun stringsFor(language: Language): BlooStrings = when (language) {

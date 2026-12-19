@@ -132,6 +132,7 @@ internal fun rememberDeviceLocationRequest(vm: AppViewModel): DeviceLocationRequ
 @Composable
 internal fun rememberLocateAction(vm: AppViewModel, v: Vehicle): () -> Unit {
     val context = LocalContext.current
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val toasts = LocalToasts.current
     val fineLocationLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
@@ -144,7 +145,7 @@ internal fun rememberLocateAction(vm: AppViewModel, v: Vehicle): () -> Unit {
         } else {
             // A permanent denial can only be undone from system app info, so the toast points there
             // instead of re-asking.
-            toasts?.show("Location is off. Turn it on in Settings.", ToastKind.ERROR)
+            toasts?.show(strings.locationOffToast, ToastKind.ERROR)
         }
     }
     return {
@@ -156,6 +157,7 @@ internal fun rememberLocateAction(vm: AppViewModel, v: Vehicle): () -> Unit {
 @Composable
 internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Modifier, deviceLocation: com.bloo.bluelink.data.GeoLocation? = null) {
     TrackRecompositions("LocationPebble")
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val appearance = LocalAppearance.current
     val fahrenheit = appearance.useFahrenheit
@@ -177,11 +179,11 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     val pendingNow by vm.pending.collectAsStateWithLifecycle()
     val locating = pendingNow.isPending(v.vin, CarCommandIds.LOCATE)
     // Show the place name (or a hint) in the header so it's visible even collapsed.
-    val summary = place ?: if (location != null) "Located" else "Not located yet"
+    val summary = place ?: if (location != null) strings.located else strings.notLocatedYet
     DsPebble(
         v, "location", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleLocation, Icons.Filled.LocationOn, state, onToggle = { vm.togglePebble(v, "location") }, modifier, summary = summary,
         headerAction = PebbleHeaderAction(
-            label = "Locate",
+            label = strings.locate,
             icon = Icons.Filled.LocationOn,
             onClick = { locateWithPermission() },
             enabled = !locating,
@@ -191,7 +193,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     ) {
         val glance = LocalForceExpanded.current
         ExpandVisibility(location == null, from = Alignment.Bottom) {
-            DsText("Tap Locate to query the car's current position.")
+            DsText(strings.tapLocateTpl.replace("%1\$s", strings.locate))
         }
         // Mirror of the "not located yet" AnimatedVisibility above (same pebble, same boolean flip).
         ExpandVisibility(location != null, from = Alignment.Bottom) {
@@ -229,7 +231,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                             },
                     )
                     .clip(StandardShape)
-                    .semantics { contentDescription = "Map showing where ${v.name} is" }
+                    .semantics { contentDescription = strings.mapOfCarTpl.replace("%1\$s", v.name) }
                 Box(slot) {
                     // Home car: the map covers this and a tap on its empty part opens the map; other cars get the same tap,
                     // with a label. Taps on the map's own car icons select that car instead of reaching the card.
@@ -281,16 +283,16 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                 }
                 MapFeatureRow(
                     features = listOfNotNull(
-                        host?.let { h -> MapFeature(Icons.Filled.Fullscreen, "Expand") { h.open(v.vin) } },
-                        MapFeature(Icons.Filled.Map, "Open in Maps") { openInExternalMaps(context, loc, v.name) },
+                        host?.let { h -> MapFeature(Icons.Filled.Fullscreen, strings.expand) { h.open(v.vin) } },
+                        MapFeature(Icons.Filled.Map, strings.openInMaps) { openInExternalMaps(context, loc, v.name) },
                     ),
                     inset = false,
                 )
-                if (!glance && place == null) StatusRow("Location", loc.coordString())
+                if (!glance && place == null) StatusRow(strings.pebbleLocation, loc.coordString())
                 // Phone-to-car distance; absent (not zero) until a device fix exists.
                 if (!glance) {
                     deviceLocation?.let { device ->
-                        StatusRow("Distance", formatDistance(device.distanceMilesTo(loc), appearance.metricDistance))
+                        StatusRow(strings.rowDistance, formatDistance(device.distanceMilesTo(loc), appearance.metricDistance))
                     }
                 }
                 // Weather where the car is parked, fetched lazily once there is a fix and not
@@ -312,7 +314,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                     if (cw != null) {
                         if (glance) {
                             // The header already says where the car is; the caption is only for when it has no address to say.
-                            WeatherStripe(cw, fahrenheit, if (place == null) "At the car" else null)
+                            WeatherStripe(cw, fahrenheit, if (place == null) strings.atTheCar else null)
                         } else {
                             WeatherLocations(
                                 car = cw,

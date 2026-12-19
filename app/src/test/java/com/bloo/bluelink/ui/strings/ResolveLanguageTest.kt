@@ -91,6 +91,8 @@ class ResolveLanguageTest {
             s.charging, s.pluggedIdle, s.notPlugged, s.unavailableRunning,
             s.acHomeLimit, s.dcFastLimit, s.fuelLevel, s.rangeDte, s.noFuelData,
             s.set, s.chargeLimitDescTpl, s.increaseBy10,
+            s.locate, s.locationOffToast, s.located, s.notLocatedYet, s.tapLocateTpl,
+            s.mapOfCarTpl, s.expand, s.openInMaps, s.rowDistance, s.atTheCar,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
