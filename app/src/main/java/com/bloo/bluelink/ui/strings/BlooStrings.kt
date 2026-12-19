@@ -632,7 +632,20 @@ data class PebbleActionsStrings(
     val editTpl: String,
     val deleteTpl: String,
     val wheelLow: String,
-    val wheelHigh: String
+    val wheelHigh: String,
+    val nextHours: String,
+    val nowLabel: String,
+    val amMarker: String,
+    val pmMarker: String,
+    val feelsLikeRow: String,
+    val highLowRow: String,
+    val humidityRow: String,
+    val windRow: String,
+    val thisWeek: String,
+    val todayLabel: String,
+    val hereAndAtTheCar: String,
+    val carLocationSubtitle: String,
+    val yourLocation: String
 )
 
 data class BlooStrings(
@@ -1214,6 +1227,19 @@ data class BlooStrings(
     val deleteTpl: String get() = pebbleActions.deleteTpl
     val wheelLow: String get() = pebbleActions.wheelLow
     val wheelHigh: String get() = pebbleActions.wheelHigh
+    val nextHours: String get() = pebbleActions.nextHours
+    val nowLabel: String get() = pebbleActions.nowLabel
+    val amMarker: String get() = pebbleActions.amMarker
+    val pmMarker: String get() = pebbleActions.pmMarker
+    val feelsLikeRow: String get() = pebbleActions.feelsLikeRow
+    val highLowRow: String get() = pebbleActions.highLowRow
+    val humidityRow: String get() = pebbleActions.humidityRow
+    val windRow: String get() = pebbleActions.windRow
+    val thisWeek: String get() = pebbleActions.thisWeek
+    val todayLabel: String get() = pebbleActions.todayLabel
+    val hereAndAtTheCar: String get() = pebbleActions.hereAndAtTheCar
+    val carLocationSubtitle: String get() = pebbleActions.carLocationSubtitle
+    val yourLocation: String get() = pebbleActions.yourLocation
 }
 
 // Flat accessors: every string also reads as `strings.<field>` regardless of its group.
@@ -1594,6 +1620,19 @@ val StringsEn = BlooStrings(
         deleteTpl = "Delete %1\$s",
         wheelLow = "Low",
         wheelHigh = "High",
+        nextHours = "Next hours",
+        nowLabel = "Now",
+        amMarker = "AM",
+        pmMarker = "PM",
+        feelsLikeRow = "Feels like",
+        highLowRow = "High / low",
+        humidityRow = "Humidity",
+        windRow = "Wind",
+        thisWeek = "This week",
+        todayLabel = "Today",
+        hereAndAtTheCar = "Here & at the car",
+        carLocationSubtitle = "Car location",
+        yourLocation = "Your location",
     ),
     settings = SettingsStrings(
         visualsTitle = "Visuals",
@@ -2181,6 +2220,19 @@ val StringsEs = BlooStrings(
         deleteTpl = "Eliminar %1\$s",
         wheelLow = "Bajo",
         wheelHigh = "Alto",
+        nextHours = "Próximas horas",
+        nowLabel = "Ahora",
+        amMarker = "a. m.",
+        pmMarker = "p. m.",
+        feelsLikeRow = "Sensación térmica",
+        highLowRow = "Máx. / mín.",
+        humidityRow = "Humedad",
+        windRow = "Viento",
+        thisWeek = "Esta semana",
+        todayLabel = "Hoy",
+        hereAndAtTheCar = "Aquí y en el vehículo",
+        carLocationSubtitle = "Ubicación del vehículo",
+        yourLocation = "Tu ubicación",
     ),
     settings = SettingsStrings(
         visualsTitle = "Visual",

@@ -149,10 +149,11 @@ private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color
 /** The next several hours as a horizontal strip (hour, icon, temperature, precip %), nearest hours first. */
 @Composable
 private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val hours = weather.upcomingHours().take(12)
     if (hours.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsSubtle("Next hours")
+        DsSubtle(strings.nextHours)
         val scroll = rememberScrollState()
         val viewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
         val blurOk = canBlurBackdrops()
@@ -166,7 +167,7 @@ private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
         ) {
             hours.forEachIndexed { i, h ->
                 HourCell(
-                    hour = h, fahrenheit = fahrenheit, label = if (i == 0) "Now" else hourLabel(h.hour),
+                    hour = h, fahrenheit = fahrenheit, label = if (i == 0) strings.nowLabel else hourLabel(h.hour, strings),
                     modifier = Modifier.scrollEdgeBlur(scroll, viewportPx, blurOk),
                 )
             }
@@ -175,10 +176,10 @@ private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
 }
 
 /** A 12-hour wall-clock label ("2 PM") from a 0..23 [hour], or empty when unknown. */
-private fun hourLabel(hour: Int?): String {
+private fun hourLabel(hour: Int?, strings: com.bloo.bluelink.ui.strings.BlooStrings): String {
     if (hour == null) return ""
     val normalized = (hour % 12).let { if (it == 0) 12 else it }
-    return "$normalized ${if (hour < 12) "AM" else "PM"}"
+    return "$normalized ${if (hour < 12) strings.amMarker else strings.pmMarker}"
 }
 
 @Composable
@@ -206,11 +207,12 @@ private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifi
 /** Feels-like / humidity / wind rows and the day's high-low, as compact [StatusRow]s. */
 @Composable
 private fun WeatherDetailRows(weather: Weather, fahrenheit: Boolean, metric: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
-        StatusRow("Feels like", weather.feelsLikeLabel(fahrenheit))
-        weather.highLowLabel(fahrenheit)?.let { StatusRow("High / low", it) }
-        weather.humidity?.let { StatusRow("Humidity", "$it%") }
-        StatusRow("Wind", formatSpeed(weather.windKph, metric))
+        StatusRow(strings.feelsLikeRow, weather.feelsLikeLabel(fahrenheit))
+        weather.highLowLabel(fahrenheit)?.let { StatusRow(strings.highLowRow, it) }
+        weather.humidity?.let { StatusRow(strings.humidityRow, "$it%") }
+        StatusRow(strings.windRow, formatSpeed(weather.windKph, metric))
     }
 }
 
@@ -220,13 +222,14 @@ private fun WeatherDetailRows(weather: Weather, fahrenheit: Boolean, metric: Boo
  */
 @Composable
 private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val days = weather.daily.take(MAX_FORECAST_DAYS)
     if (days.isEmpty()) return
     // The week's own extremes: every bar is drawn against these, so the rows compare directly.
     val weekLow = days.mapNotNull { dayTemp(it.lowC, fahrenheit) }.minOrNull()
     val weekHigh = days.mapNotNull { dayTemp(it.highC, fahrenheit) }.maxOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsSubtle("This week")
+        DsSubtle(strings.thisWeek)
         days.forEachIndexed { i, day ->
             val hi = dayTemp(day.highC, fahrenheit)
             val lo = dayTemp(day.lowC, fahrenheit)
@@ -236,7 +239,7 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
                 horizontalArrangement = Arrangement.spacedBy(GapRow),
             ) {
                 DsText(
-                    if (i == 0) "Today" else weekdayName(day.date),
+                    if (i == 0) strings.todayLabel else weekdayName(day.date),
                     role = DsTextRole.Secondary,
                     weight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
                     modifier = Modifier.width(58.dp),
@@ -316,19 +319,20 @@ internal fun WeatherLocations(
     fahrenheit: Boolean,
     metric: Boolean,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val merged = weatherLocationsMerge(phone, milesApart)
     Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
         if (merged) {
             WeatherLocationHeading(
-                title = "Here & at the car",
+                title = strings.hereAndAtTheCar,
                 // The car's address is the pebble's own header; say only where the phone is, when that is somewhere else.
                 subtitle = if (place == null) devicePlace else devicePlace?.takeIf { it != place },
                 weather = car,
             )
-            WeatherBlock(car, fahrenheit, metric, title = "Here & at the car", merged = true)
+            WeatherBlock(car, fahrenheit, metric, title = strings.hereAndAtTheCar, merged = true)
         } else {
-            WeatherBlock(car, fahrenheit, metric, title = "At the car", subtitle = if (place == null) "Car location" else null)
-            if (phone != null) WeatherBlock(phone, fahrenheit, metric, title = "Your location", subtitle = devicePlace)
+            WeatherBlock(car, fahrenheit, metric, title = strings.atTheCar, subtitle = if (place == null) strings.carLocationSubtitle else null)
+            if (phone != null) WeatherBlock(phone, fahrenheit, metric, title = strings.yourLocation, subtitle = devicePlace)
         }
     }
 }
