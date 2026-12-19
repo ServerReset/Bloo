@@ -315,7 +315,15 @@ data class SettingsStrings(
     val suggestionBatteryLevel: String,
     val suggestionRange: String,
     val suggestionOdometer: String,
-    val suggestionWhereIsMyCar: String
+    val suggestionWhereIsMyCar: String,
+    val dragToReorderDesc: String,
+    val unnamedDevice: String,
+    val primaryTag: String,
+    val activeNow: String,
+    val neverSyncedDevice: String,
+    val staleSyncCaption: String,
+    val removeFromSyncedTpl: String,
+    val thisDeviceLower: String
 )
 
 // Account surfaces: synced devices, Backup & sync, Notifications, and sign-in OTP.
@@ -1190,6 +1198,14 @@ data class BlooStrings(
     val suggestionRange: String get() = settings.suggestionRange
     val suggestionOdometer: String get() = settings.suggestionOdometer
     val suggestionWhereIsMyCar: String get() = settings.suggestionWhereIsMyCar
+    val dragToReorderDesc: String get() = settings.dragToReorderDesc
+    val unnamedDevice: String get() = settings.unnamedDevice
+    val primaryTag: String get() = settings.primaryTag
+    val activeNow: String get() = settings.activeNow
+    val neverSyncedDevice: String get() = settings.neverSyncedDevice
+    val staleSyncCaption: String get() = settings.staleSyncCaption
+    val removeFromSyncedTpl: String get() = settings.removeFromSyncedTpl
+    val thisDeviceLower: String get() = settings.thisDeviceLower
     val syncedDevicesGroup: String get() = account.syncedDevicesGroup
     val signWatchInTpl: String get() = account.signWatchInTpl
     val watchNameFallback: String get() = account.watchNameFallback
@@ -2372,6 +2388,14 @@ val StringsEn = BlooStrings(
         suggestionRange = "Range",
         suggestionOdometer = "Odometer",
         suggestionWhereIsMyCar = "Where is my car",
+        dragToReorderDesc = "Drag to reorder",
+        unnamedDevice = "Unnamed device",
+        primaryTag = "Primary",
+        activeNow = "Active now",
+        neverSyncedDevice = "Never synced",
+        staleSyncCaption = "Hasn't synced in a while.",
+        removeFromSyncedTpl = "Remove %1\$s from synced devices",
+        thisDeviceLower = "this device",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3227,6 +3251,14 @@ val StringsEs = BlooStrings(
         suggestionRange = "Autonomía",
         suggestionOdometer = "Odómetro",
         suggestionWhereIsMyCar = "¿Dónde está mi vehículo?",
+        dragToReorderDesc = "Arrastrar para reordenar",
+        unnamedDevice = "Dispositivo sin nombre",
+        primaryTag = "Principal",
+        activeNow = "Activo ahora",
+        neverSyncedDevice = "Nunca sincronizado",
+        staleSyncCaption = "No se ha sincronizado en un tiempo.",
+        removeFromSyncedTpl = "Eliminar %1\$s de los dispositivos sincronizados",
+        thisDeviceLower = "este dispositivo",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

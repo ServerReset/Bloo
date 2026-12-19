@@ -79,6 +79,7 @@ internal fun SyncDeviceRow(
      */
     onRemove: () -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
     val shape = StandardShape
     val health = healthOf(device.lastSeenMs, isSelf, System.currentTimeMillis())
@@ -95,7 +96,7 @@ internal fun SyncDeviceRow(
             ,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        com.bloo.uicommon.BlooIcon(Icons.Filled.DragHandle, modifier = modifier, size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon), description = "Drag to reorder")
+        com.bloo.uicommon.BlooIcon(Icons.Filled.DragHandle, modifier = modifier, size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon), description = strings.dragToReorderDesc)
         Spacer(Modifier.width(GapGroup))
         // One icon per row: the device itself. The star was a second signal for what the chip says.
         com.bloo.uicommon.BlooIcon(Icons.Filled.Smartphone, size = com.bloo.uicommon.IconSize.Feature, tint = if (isPrimary) scheme.primary else scheme.onSurfaceVariant)
@@ -103,7 +104,7 @@ internal fun SyncDeviceRow(
         Column(Modifier.weight(1f)) {
             // The name takes the full width; the tags sit on their own line under it, so a narrow screen never pushes them off the edge.
             DsText(
-                device.name.ifBlank { "Unnamed device" },
+                device.name.ifBlank { strings.unnamedDevice },
                 role = DsTextRole.Body,
                 weight = if (isPrimary || isSelf) FontWeight.SemiBold else FontWeight.Normal,
                 // A long device name wraps to a second line rather than being cut off with an ellipsis.
@@ -112,8 +113,8 @@ internal fun SyncDeviceRow(
             )
             if (isSelf || isPrimary) {
                 Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                    if (isSelf) DeviceTag("This device", scheme.primary)
-                    if (isPrimary) DeviceTag("Primary", scheme.tertiary)
+                    if (isSelf) DeviceTag(strings.thisDevice, scheme.primary)
+                    if (isPrimary) DeviceTag(strings.primaryTag, scheme.tertiary)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -126,8 +127,8 @@ internal fun SyncDeviceRow(
                 Dot(dot, 7.dp)
                 Spacer(Modifier.width(GapRow))
                 val seen = when {
-                    isSelf || health == DeviceHealth.ACTIVE -> "Active now"
-                    else -> relativeLabel(device.lastSeenMs).ifBlank { "Never synced" }
+                    isSelf || health == DeviceHealth.ACTIVE -> strings.activeNow
+                    else -> relativeLabel(device.lastSeenMs).ifBlank { strings.neverSyncedDevice }
                 }
                 // Two short lines, each allowed to wrap: what it is, then when it was last seen and its version.
                 val model = device.model.takeIf { it.isNotBlank() && !it.equals(device.name, ignoreCase = true) }
@@ -145,18 +146,18 @@ internal fun SyncDeviceRow(
             }
             if (health == DeviceHealth.STALE) {
                 DsText(
-                    "Hasn't synced in a while.",
+                    strings.staleSyncCaption,
                     role = DsTextRole.Secondary,
                     color = scheme.onSurfaceVariant,
                 )
             }
         }
         if (isSelf) {
-            MorphIconButton(onClick = onRename, description = "Rename this device") {
-                ButtonIcon(Icons.Filled.Edit, "Rename this device")
+            MorphIconButton(onClick = onRename, description = strings.renameDeviceTitle) {
+                ButtonIcon(Icons.Filled.Edit, strings.renameDeviceTitle)
             }
         } else {
-            RemoveDeviceButton(device.name, "this device", onRemove)
+            RemoveDeviceButton(device.name, strings.thisDeviceLower, onRemove)
         }
     }
 }
@@ -173,7 +174,8 @@ internal fun DeviceTag(text: String, color: Color) {
 @Composable
 internal fun RemoveDeviceButton(name: String, fallbackNoun: String, onRemove: () -> Unit) {
     val who = name.ifBlank { fallbackNoun }
-    MorphIconButton(onClick = onRemove, description = "Remove $who from synced devices") {
-        com.bloo.uicommon.BlooIcon(Icons.Filled.Delete, size = ButtonIconSize, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Remove $who from synced devices")
+    val description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.removeFromSyncedTpl.replace("%1\$s", who)
+    MorphIconButton(onClick = onRemove, description = description) {
+        com.bloo.uicommon.BlooIcon(Icons.Filled.Delete, size = ButtonIconSize, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = description)
     }
 }
