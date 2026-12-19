@@ -336,7 +336,23 @@ data class AccountStrings(
     val statusDownloadedShizuku: String,
     val statusDownloadedTapInstall: String,
     val statusSeamless: String,
-    val statusReadyToDownload: String
+    val statusReadyToDownload: String,
+    val chargersFetchFailed: String,
+    val chargersNearbyNoteTpl: String,
+    val chargersEmptyTpl: String,
+    val freeCountTpl: String,
+    val upToKwTpl: String,
+    val chargePriceFailed: String,
+    val startPaidChargeTitle: String,
+    val chargedToTpl: String,
+    val spendsMoneyCaption: String,
+    val startingLabel: String,
+    val chargeDidntStart: String,
+    val chargingAtTpl: String,
+    val waitingFirstReading: String,
+    val stoppingLabel: String,
+    val stopChargeButton: String,
+    val chargeDidntStop: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -992,6 +1008,22 @@ data class BlooStrings(
     val statusDownloadedTapInstall: String get() = account.statusDownloadedTapInstall
     val statusSeamless: String get() = account.statusSeamless
     val statusReadyToDownload: String get() = account.statusReadyToDownload
+    val chargersFetchFailed: String get() = account.chargersFetchFailed
+    val chargersNearbyNoteTpl: String get() = account.chargersNearbyNoteTpl
+    val chargersEmptyTpl: String get() = account.chargersEmptyTpl
+    val freeCountTpl: String get() = account.freeCountTpl
+    val upToKwTpl: String get() = account.upToKwTpl
+    val chargePriceFailed: String get() = account.chargePriceFailed
+    val startPaidChargeTitle: String get() = account.startPaidChargeTitle
+    val chargedToTpl: String get() = account.chargedToTpl
+    val spendsMoneyCaption: String get() = account.spendsMoneyCaption
+    val startingLabel: String get() = account.startingLabel
+    val chargeDidntStart: String get() = account.chargeDidntStart
+    val chargingAtTpl: String get() = account.chargingAtTpl
+    val waitingFirstReading: String get() = account.waitingFirstReading
+    val stoppingLabel: String get() = account.stoppingLabel
+    val stopChargeButton: String get() = account.stopChargeButton
+    val chargeDidntStop: String get() = account.chargeDidntStop
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1961,6 +1993,22 @@ val StringsEn = BlooStrings(
         statusDownloadedTapInstall = "Downloaded · tap Install",
         statusSeamless = "Installs via Shizuku, no prompts",
         statusReadyToDownload = "Ready to download",
+        chargersFetchFailed = "Bluelink wouldn't give the chargers near this car.",
+        chargersNearbyNoteTpl = "Public chargers within %1\$s km of the car, nearest first. Tap one to start a paid charge.",
+        chargersEmptyTpl = "No public chargers within %1\$s km.",
+        freeCountTpl = "%1\$s of %2\$s free",
+        upToKwTpl = "up to %1\$s kW",
+        chargePriceFailed = "Bluelink wouldn't give the price for this charger.",
+        startPaidChargeTitle = "Start a paid charge?",
+        chargedToTpl = "Charged to %1\$s",
+        spendsMoneyCaption = "This spends money on your Bluelink account. Nothing starts until you tap Start.",
+        startingLabel = "Starting…",
+        chargeDidntStart = "The charge didn't start.",
+        chargingAtTpl = "Charging at %1\$s",
+        waitingFirstReading = "Waiting for the first reading…",
+        stoppingLabel = "Stopping…",
+        stopChargeButton = "Stop charge",
+        chargeDidntStop = "The charge didn't stop. Try again.",
     )
 )
 
@@ -2601,6 +2649,22 @@ val StringsEs = BlooStrings(
         statusDownloadedTapInstall = "Descargado · toca Instalar",
         statusSeamless = "Se instala vía Shizuku, sin avisos",
         statusReadyToDownload = "Listo para descargar",
+        chargersFetchFailed = "Bluelink no entregó los cargadores cercanos a este vehículo.",
+        chargersNearbyNoteTpl = "Cargadores públicos a menos de %1\$s km del vehículo, el más cercano primero. Toca uno para iniciar una carga paga.",
+        chargersEmptyTpl = "No hay cargadores públicos a menos de %1\$s km.",
+        freeCountTpl = "%1\$s de %2\$s libres",
+        upToKwTpl = "hasta %1\$s kW",
+        chargePriceFailed = "Bluelink no entregó el precio de este cargador.",
+        startPaidChargeTitle = "¿Iniciar una carga paga?",
+        chargedToTpl = "Cargo a %1\$s",
+        spendsMoneyCaption = "Esto gasta dinero de tu cuenta Bluelink. Nada inicia hasta que tocas Iniciar.",
+        startingLabel = "Iniciando…",
+        chargeDidntStart = "La carga no inició.",
+        chargingAtTpl = "Cargando en %1\$s",
+        waitingFirstReading = "Esperando la primera lectura…",
+        stoppingLabel = "Deteniendo…",
+        stopChargeButton = "Detener carga",
+        chargeDidntStop = "La carga no se detuvo. Inténtalo de nuevo.",
     )
 )
 

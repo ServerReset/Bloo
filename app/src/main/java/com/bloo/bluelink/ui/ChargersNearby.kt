@@ -99,6 +99,7 @@ private class ActiveChargeStore(context: Context) {
 
 @Composable
 internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val store = remember(context) { ActiveChargeStore(context) }
     var stations by remember(v.vin) { mutableStateOf<List<ChargingStation>?>(null) }
@@ -108,13 +109,13 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
     LaunchedEffect(v.vin) {
         suspendRunCatching { vm.canadaRepo(v.brand).chargingStations(v, at.latitude, at.longitude, NEARBY_RADIUS_KM) }
             .onSuccess { stations = it }
-            .onFailure { error = it.message ?: "Bluelink wouldn't give the chargers near this car." }
+            .onFailure { error = it.message ?: strings.chargersFetchFailed }
     }
-    FullScreenDialog(title = "Chargers nearby", onDismiss = onDismiss) {
-        DsNote("Public chargers within $NEARBY_RADIUS_KM km of the car, nearest first. Tap one to start a paid charge.")
+    FullScreenDialog(title = strings.chargersNearby, onDismiss = onDismiss) {
+        DsNote(strings.chargersNearbyNoteTpl.replace("%1\$s", NEARBY_RADIUS_KM.toString()))
         // The map is Google Maps, centred on the car, searching for EV charging: the same hand-off the trip planner uses.
         DsButton(
-            label = "Show on map",
+            label = strings.showOnMap,
             onClick = { openUrl(context, "https://www.google.com/maps/search/EV+charging+stations/@${at.latitude},${at.longitude},13z") },
             modifier = Modifier.fillMaxWidth(),
             icon = AppIcons.ArrowForward,
@@ -125,7 +126,7 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
                 active = null
             }
         }
-        SheetLoad(stations, error, empty = "No public chargers within $NEARBY_RADIUS_KM km.") { list ->
+        SheetLoad(stations, error, empty = strings.chargersEmptyTpl.replace("%1\$s", NEARBY_RADIUS_KM.toString())) { list ->
             SheetList {
                 list.forEach { s ->
                     // Only a station with a charger to start, and no charge already running, can be picked.
@@ -146,12 +147,13 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
 
 @Composable
 private fun ChargerRow(s: ChargingStation, onClick: (() -> Unit)?) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val metric = LocalAppearance.current.metricDistance
-    val free = if (s.available != null && s.total != null) "${s.available} of ${s.total} free" else null
+    val free = if (s.available != null && s.total != null) strings.freeCountTpl.replace("%1\$s", s.available.toString()).replace("%2\$s", s.total.toString()) else null
     SheetRow(
         title = s.name,
         lines = listOf(
-            listOfNotNull(s.distanceKm?.let { formatKmDistance(it, metric) }, s.network, s.maxKw?.let { "up to ${it.toInt()} kW" }, free)
+            listOfNotNull(s.distanceKm?.let { formatKmDistance(it, metric) }, s.network, s.maxKw?.let { strings.upToKwTpl.replace("%1\$s", it.toInt().toString()) }, free)
                 .joinToString(" · "),
             s.address,
         ),
@@ -168,6 +170,7 @@ private fun ConfirmChargeDialog(
     onDismiss: () -> Unit,
     onStarted: (ActiveCharge) -> Unit,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var offer by remember(station.id) { mutableStateOf<ChargeOffer?>(null) }
     var error by remember(station.id) { mutableStateOf<String?>(null) }
     var starting by remember(station.id) { mutableStateOf(false) }
@@ -175,12 +178,12 @@ private fun ConfirmChargeDialog(
     LaunchedEffect(station.id) {
         suspendRunCatching { vm.canadaRepo(v.brand).chargeOffer(v, station.id, station.chargerIds.first()) }
             .onSuccess { offer = it }
-            .onFailure { error = it.message ?: "Bluelink wouldn't give the price for this charger." }
+            .onFailure { error = it.message ?: strings.chargePriceFailed }
     }
     GlassAlertDialog(
         onDismissRequest = { if (!starting) onDismiss() },
         icon = AppIcons.Bolt,
-        title = "Start a paid charge?",
+        title = strings.startPaidChargeTitle,
         text = {
             DsText(station.name, role = DsTextRole.CardTitle, weight = FontWeight.Bold)
             val o = offer
@@ -191,15 +194,15 @@ private fun ConfirmChargeDialog(
                 else -> {
                     o.productName?.let { DsCaption(it) }
                     o.priceLines.forEach { DsText(it) }
-                    o.cardLabel?.let { DsCaption("Charged to $it") }
-                    DsCaption("This spends money on your Bluelink account. Nothing starts until you tap Start.")
+                    o.cardLabel?.let { DsCaption(strings.chargedToTpl.replace("%1\$s", it)) }
+                    DsCaption(strings.spendsMoneyCaption)
                 }
             }
         },
         buttons = {
             val ready = offer
             DsButton(
-                label = if (starting) "Starting…" else "Start",
+                label = if (starting) strings.startingLabel else strings.start,
                 onClick = {
                     val o = ready ?: return@DsButton
                     starting = true
@@ -208,7 +211,7 @@ private fun ConfirmChargeDialog(
                             .onSuccess { reason ->
                                 if (reason == null) onStarted(ActiveCharge(o.paymentId, station.id, station.name)) else error = reason
                             }
-                            .onFailure { error = it.message ?: "The charge didn't start." }
+                            .onFailure { error = it.message ?: strings.chargeDidntStart }
                         starting = false
                     }
                 },
@@ -217,7 +220,7 @@ private fun ConfirmChargeDialog(
                 pending = starting,
                 tone = DsButtonTone.Confirm,
             )
-            DsButton("Cancel", onDismiss, modifier = Modifier.fillMaxWidth(), enabled = !starting)
+            DsButton(strings.cancel, onDismiss, modifier = Modifier.fillMaxWidth(), enabled = !starting)
         },
     )
 }
@@ -225,6 +228,7 @@ private fun ConfirmChargeDialog(
 /** The charge in progress: its numbers, refreshed every [STATUS_EVERY_MS], and a Stop button that ends it. */
 @Composable
 private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge, onStopped: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var status by remember(charge.paymentId) { mutableStateOf<ChargeStatus?>(null) }
     var note by remember(charge.paymentId) { mutableStateOf<String?>(null) }
     var stopping by remember(charge.paymentId) { mutableStateOf(false) }
@@ -253,15 +257,15 @@ private fun ActiveChargePanel(vm: AppViewModel, v: Vehicle, charge: ActiveCharge
             s?.powerKw?.let { "%.1f kW".format(it) },
             s?.let { st -> st.cost?.let { formatMoney(it, st.currency) } },
         ).joinToString(" · ")
-        TitleSubtitle("Charging at ${charge.stationName}", listOfNotNull(line.ifBlank { "Waiting for the first reading…" }, note).joinToString("\n"))
+        TitleSubtitle(strings.chargingAtTpl.replace("%1\$s", charge.stationName), listOfNotNull(line.ifBlank { strings.waitingFirstReading }, note).joinToString("\n"))
         DsButton(
-            label = if (stopping) "Stopping…" else "Stop charge",
+            label = if (stopping) strings.stoppingLabel else strings.stopChargeButton,
             onClick = {
                 stopping = true
                 scope.launch {
                     suspendRunCatching { vm.canadaRepo(v.brand).stopCharge(v, charge.paymentId, charge.poiId) }
                         .onSuccess { reason -> if (reason == null) onStopped() else note = reason }
-                        .onFailure { note = it.message ?: "The charge didn't stop. Try again." }
+                        .onFailure { note = it.message ?: strings.chargeDidntStop }
                     stopping = false
                 }
             },
