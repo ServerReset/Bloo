@@ -37,29 +37,35 @@ internal fun SecurityCardContent(
     context: Context,
     appearance: SettingsStore.Appearance,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val locked = canBio && appearance.biometricLock
     // The app has no PIN of its own: the phone's lock (fingerprint, face, PIN, pattern or password) is the lock.
-    val status = when {
-        !canBio -> "Set a screen lock to lock Bloo"
-        locked -> "Locked · ${appearance.lockTiming.label}"
-        else -> "Not locked"
+    val timingWord = when (appearance.lockTiming) {
+        LockTiming.OFF -> strings.lockTimingOff
+        LockTiming.SCREEN_OFF -> strings.lockTimingScreenOff
+        LockTiming.IMMEDIATE -> strings.lockTimingImmediate
     }
-    DsCard("Security", AppIcons.Lock, vm, status = status) {
+    val status = when {
+        !canBio -> strings.setScreenLockStatus
+        locked -> strings.lockedStatusTpl.replace("%1\$s", timingWord)
+        else -> strings.notLockedStatus
+    }
+    DsCard(strings.securityTitle, AppIcons.Lock, vm, status = status) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            DsGroup("App lock") {
+            DsGroup(strings.appLockEntryTitle) {
                 if (canBio) {
                     AppLockRow(appearance, vm, context)
                 } else {
                     // No screen lock on the phone: there is nothing for the app to unlock with, so say so plainly.
-                    DsText("Bloo uses your phone's lock. Set one to turn this on.", role = DsTextRole.Caption)
+                    DsText(strings.usesPhoneLockCaption, role = DsTextRole.Caption)
                 }
             }
             SettingsGroup {
                 var requireAuth by remember { mutableStateOf(BootGate.enabled(context)) }
                 DsToggle(
-                    "Sign in after a restart",
+                    strings.signInAfterRestart,
                     requireAuth,
-                    description = "After a restart, Bloo waits for sign-in. Alerts and AutoLock pause until then.",
+                    description = strings.signInAfterRestartDesc,
                 ) {
                     requireAuth = it
                     BootGate.setEnabled(context, it)
@@ -78,8 +84,8 @@ internal fun AppLockRow(appearance: SettingsStore.Appearance, vm: AppViewModel, 
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val lockOn = appearance.biometricLock
     SettingsSegmentedRow(
-        label = "Ask for your phone's lock",
-        options = segmentsOf("off" to LockTiming.OFF.label, "screen_off" to LockTiming.SCREEN_OFF.label, "immediate" to LockTiming.IMMEDIATE.label),
+        label = strings.askPhoneLockLabel,
+        options = segmentsOf("off" to strings.lockTimingOff, "screen_off" to strings.lockTimingScreenOff, "immediate" to strings.lockTimingImmediate),
         selectedKey = when {
             !lockOn -> "off"
             appearance.lockTiming == LockTiming.IMMEDIATE -> "immediate"

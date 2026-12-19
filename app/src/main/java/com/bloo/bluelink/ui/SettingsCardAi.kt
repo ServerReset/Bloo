@@ -27,18 +27,19 @@ import com.bloo.uicommon.GapGroup
 /** The "AI" card: one switch, and what it does. */
 @Composable
 internal fun AiCardContent(state: UiState, vm: AppViewModel) {
-    DsCard("AI", AppIcons.AutoAwesome, vm, status = if (state.aiEnabled) "On" else "Off") {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    DsCard(strings.aiCardTitle, AppIcons.AutoAwesome, vm, status = if (state.aiEnabled) strings.on else strings.off) {
         DsToggle(
-            "On-device AI (Gemini Nano)",
+            strings.onDeviceAiLabel,
             state.aiEnabled,
-            description = "adds an AI summary and plain-language search. Runs privately on your device.",
+            description = strings.aiToggleDesc,
         ) { vm.setAiEnabled(it) }
         // Only once the AI is on: the automatic run is an option OF it, and off until chosen.
         PopVisible(visible = state.aiEnabled) {
             DsToggle(
-                "Summarize when I open the app",
+                strings.summarizeOnOpenTitle,
                 state.aiAutoSummarize,
-                description = "writes a fresh summary for each car when the app opens or refreshes.",
+                description = strings.summarizeOnOpenDesc,
             ) { vm.setAiAutoSummarize(it) }
         }
     }
@@ -50,9 +51,9 @@ internal fun AiCardContent(state: UiState, vm: AppViewModel) {
 @Composable
 internal fun AppShortcutsCardContent(state: UiState, vm: AppViewModel) {
     val shortcutsNow by vm.shortcutSet.collectAsStateWithLifecycle()
-    DsCard("App shortcuts", AppIcons.Bolt, vm) {
+    DsCard(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.appShortcutsTitle, AppIcons.Bolt, vm) {
         Column(verticalArrangement = Arrangement.spacedBy(DsGap)) {
-            DsText("Quick actions on the launcher icon. Pick what each car offers.", role = DsTextRole.Caption)
+            DsText(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.shortcutsIntroCaption, role = DsTextRole.Caption)
             state.vehicles.forEach { v ->
                 DsGroup(v.name) {
                     Shortcuts.ACTIONS.forEach { cmd ->

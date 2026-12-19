@@ -79,7 +79,7 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
 
         // A vector Icon, not an emoji: matches the app's ContentCopy affordance and is tintable.
         if (info.copyable && onCopy != null) {
-            com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, modifier = Modifier.padding(start = GapRow), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Copy")
+            com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, modifier = Modifier.padding(start = GapRow), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.copyActionReport)
         }
     }
 }
@@ -87,51 +87,52 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
 /** Collects the debug information (app, device, runtime) shown in DebugSettingsPanel. */
 @Composable
 fun getDebugInfo(): List<DebugInfo> {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     return listOf(
         // App Info
         DebugInfo(
-            label = "App build",
+            label = strings.appBuildLabel,
             value = BuildConfig.VERSION_NAME,
             copyable = true,
         ),
         DebugInfo(
-            label = "Build Number",
+            label = strings.buildNumberLabel,
             value = BuildConfig.VERSION_CODE.toString(),
             copyable = true,
         ),
         DebugInfo(
-            label = "Build Type",
+            label = strings.buildTypeLabel,
             value = BuildConfig.BUILD_TYPE,
         ),
 
         // Device Info
         DebugInfo(
-            label = "Device Model",
+            label = strings.deviceModelLabel,
             value = Build.MODEL,
             copyable = true,
         ),
         DebugInfo(
-            label = "Manufacturer",
+            label = strings.manufacturerLabel,
             value = Build.MANUFACTURER,
         ),
         DebugInfo(
-            label = "OS version",
+            label = strings.osVersionLabel,
             value = "Android ${Build.VERSION.RELEASE}",
         ),
         DebugInfo(
-            label = "API level",
+            label = strings.apiLevelLabel,
             value = Build.VERSION.SDK_INT.toString(),
         ),
 
         // Runtime Info
         DebugInfo(
-            label = "Java Runtime",
+            label = strings.javaRuntimeLabel,
             value = listOfNotNull(
                 System.getProperty("java.vm.name"),
                 System.getProperty("java.vm.version")
-            ).joinToString(" ").ifBlank { "Unknown" },
+            ).joinToString(" ").ifBlank { strings.unknownState },
         ),
-        DebugInfo(label = "Kotlin Runtime", value = KotlinVersion.CURRENT.toString()))
+        DebugInfo(label = strings.kotlinRuntimeLabel, value = KotlinVersion.CURRENT.toString()))
 }
 
 /** Debug panel of app and device information; [onCopyToClipboard] is called when a value is copied. */
@@ -157,7 +158,7 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
                 Row(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.Top) {
                     com.bloo.uicommon.BlooIcon(Icons.Filled.Security, modifier = Modifier.padding(top = 2.dp), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.error)
                     DsText(
-                        text = "Share only when support asks.",
+                        text = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.shareOnlyWhenAsked,
                         role = DsTextRole.Secondary,
                         color = MaterialTheme.colorScheme.error,
                     )

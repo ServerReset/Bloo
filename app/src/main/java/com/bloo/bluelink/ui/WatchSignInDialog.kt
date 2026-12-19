@@ -33,6 +33,7 @@ import com.bloo.uicommon.MorphActionButton
  */
 @Composable
 internal fun WatchSignInDialog() {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val state by WatchSignIn.state.collectAsStateWithLifecycle()
     if (state == WatchSignIn.State.Idle) return
@@ -40,27 +41,27 @@ internal fun WatchSignInDialog() {
     GlassAlertDialog(
         onDismissRequest = { WatchSignIn.dismiss(context) },
         icon = Icons.Filled.Watch,
-        title = "Sign watch in",
+        title = strings.signWatchInButton,
         text = {
             when (current) {
-                WatchSignIn.State.WaitingForWatch -> BodyMediumText("Waiting for the watch. Keep Bloo open on it.")
+                WatchSignIn.State.WaitingForWatch -> BodyMediumText(strings.watchWaitingText)
                 is WatchSignIn.State.Confirm -> {
-                    BodyMediumText("Does the watch show this code?")
+                    BodyMediumText(strings.watchCodeMatchQ)
                     DsText(current.code, role = DsTextRole.Display, weight = FontWeight.SemiBold)
-                    BodyMediumText("Accounts are encrypted for that watch only. It then works without this phone.")
+                    BodyMediumText(strings.watchAccountsEncrypted)
                 }
-                WatchSignIn.State.Sending -> BodyMediumText("Sending securely…")
-                WatchSignIn.State.Done -> BodyMediumText("The watch is signed in.")
+                WatchSignIn.State.Sending -> BodyMediumText(strings.sendingSecurely)
+                WatchSignIn.State.Done -> BodyMediumText(strings.watchSignedInText)
                 is WatchSignIn.State.Failed -> BodyMediumText(current.message, color = MaterialTheme.colorScheme.error)
                 WatchSignIn.State.Idle -> Unit
             }
         },
         buttons = {
             if (current is WatchSignIn.State.Confirm) {
-                MorphActionButton("They match", Icons.Filled.Watch, { WatchSignIn.confirm(context) }, Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Confirm)
+                MorphActionButton(strings.theyMatchButton, Icons.Filled.Watch, { WatchSignIn.confirm(context) }, Modifier.fillMaxWidth(), emphasis = ButtonEmphasis.Confirm)
             }
             DsButton(
-                if (current == WatchSignIn.State.Done) "Done" else "Cancel",
+                if (current == WatchSignIn.State.Done) strings.nextDone else strings.cancel,
                 onClick = { WatchSignIn.dismiss(context) },
                 modifier = Modifier.fillMaxWidth(),
                 tone = if (current == WatchSignIn.State.Done) DsButtonTone.Confirm else DsButtonTone.Deny,

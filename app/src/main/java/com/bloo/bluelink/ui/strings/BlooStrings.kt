@@ -421,7 +421,37 @@ data class PanelsStrings(
     val setScreenLockMsg: String,
     val unlockBlooTitle: String,
     val confirmItsYouSubtitle: String,
-    val signInAgainConfirmed: String
+    val signInAgainConfirmed: String,
+    val aiToggleDesc: String,
+    val summarizeOnOpenTitle: String,
+    val summarizeOnOpenDesc: String,
+    val shortcutsIntroCaption: String,
+    val watchWaitingText: String,
+    val watchCodeMatchQ: String,
+    val watchAccountsEncrypted: String,
+    val sendingSecurely: String,
+    val watchSignedInText: String,
+    val theyMatchButton: String,
+    val setScreenLockStatus: String,
+    val lockedStatusTpl: String,
+    val notLockedStatus: String,
+    val usesPhoneLockCaption: String,
+    val signInAfterRestart: String,
+    val signInAfterRestartDesc: String,
+    val askPhoneLockLabel: String,
+    val lockTimingOff: String,
+    val lockTimingScreenOff: String,
+    val lockTimingImmediate: String,
+    val appBuildLabel: String,
+    val buildNumberLabel: String,
+    val buildTypeLabel: String,
+    val deviceModelLabel: String,
+    val manufacturerLabel: String,
+    val osVersionLabel: String,
+    val apiLevelLabel: String,
+    val javaRuntimeLabel: String,
+    val kotlinRuntimeLabel: String,
+    val shareOnlyWhenAsked: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1513,6 +1543,36 @@ data class BlooStrings(
     val unlockBlooTitle: String get() = panels.unlockBlooTitle
     val confirmItsYouSubtitle: String get() = panels.confirmItsYouSubtitle
     val signInAgainConfirmed: String get() = panels.signInAgainConfirmed
+    val aiToggleDesc: String get() = panels.aiToggleDesc
+    val summarizeOnOpenTitle: String get() = panels.summarizeOnOpenTitle
+    val summarizeOnOpenDesc: String get() = panels.summarizeOnOpenDesc
+    val shortcutsIntroCaption: String get() = panels.shortcutsIntroCaption
+    val watchWaitingText: String get() = panels.watchWaitingText
+    val watchCodeMatchQ: String get() = panels.watchCodeMatchQ
+    val watchAccountsEncrypted: String get() = panels.watchAccountsEncrypted
+    val sendingSecurely: String get() = panels.sendingSecurely
+    val watchSignedInText: String get() = panels.watchSignedInText
+    val theyMatchButton: String get() = panels.theyMatchButton
+    val setScreenLockStatus: String get() = panels.setScreenLockStatus
+    val lockedStatusTpl: String get() = panels.lockedStatusTpl
+    val notLockedStatus: String get() = panels.notLockedStatus
+    val usesPhoneLockCaption: String get() = panels.usesPhoneLockCaption
+    val signInAfterRestart: String get() = panels.signInAfterRestart
+    val signInAfterRestartDesc: String get() = panels.signInAfterRestartDesc
+    val askPhoneLockLabel: String get() = panels.askPhoneLockLabel
+    val lockTimingOff: String get() = panels.lockTimingOff
+    val lockTimingScreenOff: String get() = panels.lockTimingScreenOff
+    val lockTimingImmediate: String get() = panels.lockTimingImmediate
+    val appBuildLabel: String get() = panels.appBuildLabel
+    val buildNumberLabel: String get() = panels.buildNumberLabel
+    val buildTypeLabel: String get() = panels.buildTypeLabel
+    val deviceModelLabel: String get() = panels.deviceModelLabel
+    val manufacturerLabel: String get() = panels.manufacturerLabel
+    val osVersionLabel: String get() = panels.osVersionLabel
+    val apiLevelLabel: String get() = panels.apiLevelLabel
+    val javaRuntimeLabel: String get() = panels.javaRuntimeLabel
+    val kotlinRuntimeLabel: String get() = panels.kotlinRuntimeLabel
+    val shareOnlyWhenAsked: String get() = panels.shareOnlyWhenAsked
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3253,6 +3313,36 @@ val StringsEn = BlooStrings(
         unlockBlooTitle = "Unlock Bloo",
         confirmItsYouSubtitle = "Confirm it's you to finish signing in",
         signInAgainConfirmed = "Sign in again once your phone's lock is confirmed.",
+        aiToggleDesc = "adds an AI summary and plain-language search. Runs privately on your device.",
+        summarizeOnOpenTitle = "Summarize when I open the app",
+        summarizeOnOpenDesc = "writes a fresh summary for each car when the app opens or refreshes.",
+        shortcutsIntroCaption = "Quick actions on the launcher icon. Pick what each car offers.",
+        watchWaitingText = "Waiting for the watch. Keep Bloo open on it.",
+        watchCodeMatchQ = "Does the watch show this code?",
+        watchAccountsEncrypted = "Accounts are encrypted for that watch only. It then works without this phone.",
+        sendingSecurely = "Sending securely…",
+        watchSignedInText = "The watch is signed in.",
+        theyMatchButton = "They match",
+        setScreenLockStatus = "Set a screen lock to lock Bloo",
+        lockedStatusTpl = "Locked · %1\$s",
+        notLockedStatus = "Not locked",
+        usesPhoneLockCaption = "Bloo uses your phone's lock. Set one to turn this on.",
+        signInAfterRestart = "Sign in after a restart",
+        signInAfterRestartDesc = "After a restart, Bloo waits for sign-in. Alerts and AutoLock pause until then.",
+        askPhoneLockLabel = "Ask for your phone's lock",
+        lockTimingOff = "Off",
+        lockTimingScreenOff = "Screen off",
+        lockTimingImmediate = "Immediate",
+        appBuildLabel = "App build",
+        buildNumberLabel = "Build Number",
+        buildTypeLabel = "Build Type",
+        deviceModelLabel = "Device Model",
+        manufacturerLabel = "Manufacturer",
+        osVersionLabel = "OS version",
+        apiLevelLabel = "API level",
+        javaRuntimeLabel = "Java Runtime",
+        kotlinRuntimeLabel = "Kotlin Runtime",
+        shareOnlyWhenAsked = "Share only when support asks.",
     )
 )
 
@@ -4323,6 +4413,36 @@ val StringsEs = BlooStrings(
         unlockBlooTitle = "Desbloquear Bloo",
         confirmItsYouSubtitle = "Confirma tu identidad para terminar de iniciar sesión",
         signInAgainConfirmed = "Inicia sesión de nuevo cuando se confirme el bloqueo de tu teléfono.",
+        aiToggleDesc = "añade un resumen de IA y búsqueda en lenguaje natural. Funciona en privado en tu dispositivo.",
+        summarizeOnOpenTitle = "Resumir al abrir la app",
+        summarizeOnOpenDesc = "escribe un resumen nuevo de cada vehículo al abrir o actualizar la app.",
+        shortcutsIntroCaption = "Acciones rápidas en el icono de la app. Elige lo que ofrece cada vehículo.",
+        watchWaitingText = "Esperando el reloj. Mantenlo abierto en Bloo.",
+        watchCodeMatchQ = "¿El reloj muestra este código?",
+        watchAccountsEncrypted = "Las cuentas se cifran solo para ese reloj. Luego funcionará sin este teléfono.",
+        sendingSecurely = "Enviando de forma segura…",
+        watchSignedInText = "El reloj inició sesión.",
+        theyMatchButton = "Coinciden",
+        setScreenLockStatus = "Configura un bloqueo de pantalla para Bloo",
+        lockedStatusTpl = "Bloqueado · %1\$s",
+        notLockedStatus = "Sin bloqueo",
+        usesPhoneLockCaption = "Bloo usa el bloqueo de tu teléfono. Configura uno para activarlo.",
+        signInAfterRestart = "Iniciar sesión tras reiniciar",
+        signInAfterRestartDesc = "Tras reiniciar, Bloo espera el inicio de sesión. Las alertas y AutoLock se pausan hasta entonces.",
+        askPhoneLockLabel = "Pedir el bloqueo de tu teléfono",
+        lockTimingOff = "Desactivado",
+        lockTimingScreenOff = "Al apagar la pantalla",
+        lockTimingImmediate = "Inmediato",
+        appBuildLabel = "Compilación de la app",
+        buildNumberLabel = "Número de compilación",
+        buildTypeLabel = "Tipo de compilación",
+        deviceModelLabel = "Modelo del dispositivo",
+        manufacturerLabel = "Fabricante",
+        osVersionLabel = "Versión del SO",
+        apiLevelLabel = "Nivel de API",
+        javaRuntimeLabel = "Entorno Java",
+        kotlinRuntimeLabel = "Entorno Kotlin",
+        shareOnlyWhenAsked = "Comparte solo cuando lo pida soporte.",
     )
 )
 
