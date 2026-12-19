@@ -94,7 +94,7 @@ private fun range(
  * [ToggleSettings] itself (so a new toggle is reachable by voice with no extra code); the pickers and
  * ranges mirror [ChoiceSettings] and [RangeSettings], which draw the controls for the same settings.
  */
-internal val SettingActions: List<SettingAction> = buildList {
+internal fun settingActions(strings: com.bloo.bluelink.ui.strings.BlooStrings): List<SettingAction> = buildList {
     ToggleSettings.forEachIndexed { i, spec ->
         add(
             SettingAction(
@@ -108,7 +108,7 @@ internal val SettingActions: List<SettingAction> = buildList {
     add(
         choice(
             "c_theme", "theme_mode", "night black background follow the phone",
-            listOf(Option("system", "Follow the phone"), Option("light", "Light"), Option("dark", "Dark")),
+            listOf(Option("system", strings.followPhoneOption), Option("light", strings.themeLight), Option("dark", strings.themeDark)),
             { it.appearance.themeMode.name.lowercase() },
             { vm, v -> vm.setThemeMode(ThemeMode.valueOf(v.uppercase())) },
         ),
@@ -116,7 +116,7 @@ internal val SettingActions: List<SettingAction> = buildList {
     add(
         choice(
             "c_units", "unit_system", "kilometres miles celsius fahrenheit",
-            listOf(Option("imperial", "Imperial (miles, °F)"), Option("metric", "Metric (km, °C)")),
+            listOf(Option("imperial", strings.imperialUnitsOption), Option("metric", strings.metricUnitsOption)),
             { it.appearance.unitSystem },
             { vm, v -> vm.persist { setUnitSystem(v) } },
         ),
@@ -124,7 +124,7 @@ internal val SettingActions: List<SettingAction> = buildList {
     add(
         choice(
             "c_temp", "temp_unit", "degrees",
-            listOf(Option("auto", "Follow units"), Option("f", "Fahrenheit"), Option("c", "Celsius")),
+            listOf(Option("auto", strings.followUnitsOption), Option("f", strings.fahrenheitOption), Option("c", strings.celsiusOption)),
             { it.appearance.tempUnit },
             { vm, v -> vm.persist { setTempUnit(v) } },
         ),
@@ -132,7 +132,7 @@ internal val SettingActions: List<SettingAction> = buildList {
     add(
         choice(
             "c_distance", "distance_unit", "mileage odometer range",
-            listOf(Option("auto", "Follow units"), Option("mi", "Miles"), Option("km", "Kilometres")),
+            listOf(Option("auto", strings.followUnitsOption), Option("mi", strings.milesOption), Option("km", strings.kilometresOption)),
             { it.appearance.distanceUnit },
             { vm, v -> vm.persist { setDistanceUnit(v) } },
         ),
@@ -156,7 +156,7 @@ internal val SettingActions: List<SettingAction> = buildList {
     add(
         choice(
             "c_mode", "settings_mode", "power user",
-            listOf(Option("simple", "Simple"), Option("advanced", "Advanced")),
+            listOf(Option("simple", strings.logLevelSimple), Option("advanced", strings.logLevelAdvanced)),
             { it.settingsMode },
             { vm, v -> vm.setSettingsMode(v) },
         ),
@@ -210,14 +210,14 @@ internal val SettingActions: List<SettingAction> = buildList {
  * palettes. Built from live state, so a request can name "the Ioniq's pinned pebble" or a palette
  * they made.
  */
-private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appearance): List<SettingAction> = buildList {
+private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appearance, strings: com.bloo.bluelink.ui.strings.BlooStrings): List<SettingAction> = buildList {
     state.vehicles.forEachIndexed { i, v ->
         val pinnable = pinnablePebbles(v, state)
         if (pinnable.isEmpty()) return@forEachIndexed
         add(
             choice(
-                "p$i", "Pinned pebble · ${v.name}", "pin pebble hot seat full screen beside controls ${v.name}",
-                listOf(Option("none", "Nothing pinned")) + pinnable.map { Option(it, sectionLabel(it)) },
+                "p$i", strings.pinnedPebbleForTpl.replace("%1\$s", v.name), "pin pebble hot seat full screen beside controls ${v.name}",
+                listOf(Option("none", strings.nothingPinnedOption)) + pinnable.map { Option(it, sectionLabel(it, strings)) },
                 { c -> c.state.hotspotSections[v.vin] ?: "none" },
                 { vm, value ->
                     val current = vm._hotspotSections.value[v.vin]
@@ -230,7 +230,7 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
     if (state.vehicles.size > 1) {
         add(
             choice(
-                "o_first", "Car order: put this car first", "car order reorder sort first garage move",
+                "o_first", strings.carOrderFirstTitle, "car order reorder sort first garage move",
                 state.vehicles.map { Option(it.vin, it.name) },
                 { c -> c.state.vehicles.firstOrNull()?.vin.orEmpty() },
                 { vm, vin ->
@@ -242,29 +242,29 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
     }
     state.vehicles.forEachIndexed { i, v ->
         add(
-            action("a_order$i", "Reset pebble order · ${v.name}", "pebbles order reset default ${v.name}") {
+            action("a_order$i", strings.resetPebbleOrderForTpl.replace("%1\$s", v.name), "pebbles order reset default ${v.name}") {
                 it.setSectionOrder(v, DEFAULT_SECTIONS)
             },
         )
         val sections = state.sectionsFor(v).filter { it != "summary" && state.isSectionAvailable(v, it) }
         add(
-            action("a_collapse$i", "Collapse all pebbles · ${v.name}", "pebbles collapse close fold ${v.name}") { vm ->
+            action("a_collapse$i", strings.collapsePebblesForTpl.replace("%1\$s", v.name), "pebbles collapse close fold ${v.name}") { vm ->
                 sections.filter { vm._state.value.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             },
         )
         add(
-            action("a_expand$i", "Expand all pebbles · ${v.name}", "pebbles expand open unfold ${v.name}") { vm ->
+            action("a_expand$i", strings.expandPebblesForTpl.replace("%1\$s", v.name), "pebbles expand open unfold ${v.name}") { vm ->
                 sections.filter { !vm._state.value.isPebbleExpanded(v.vin, it) }.forEach { vm.togglePebble(v, it) }
             },
         )
         add(
-            action("a_photopick$i", "Choose a new photo · ${v.name}", "photo picture image change choose set pick new ${v.name}") {
+            action("a_photopick$i", strings.chooseNewPhotoForTpl.replace("%1\$s", v.name), "photo picture image change choose set pick new ${v.name}") {
                 it.requestPhotoPick(v.vin)
             },
         )
         if (!state.imageUrls[v.vin].isNullOrBlank()) {
             add(
-                action("a_photo$i", "Clear photo · ${v.name}", "photo picture image remove clear default ${v.name}") {
+                action("a_photo$i", strings.clearPhotoForTpl.replace("%1\$s", v.name), "photo picture image remove clear default ${v.name}") {
                     it.setVehicleImage(v.vin, "")
                 },
             )
@@ -272,7 +272,7 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
     }
     add(
         SettingAction(
-            "x_weather", SettingsCatalog.titleOf("weather_label") ?: "Weather location", "weather place city location forecast",
+            "x_weather", SettingsCatalog.titleOf("weather_label") ?: strings.weatherLocationTitle, "weather place city location forecast",
             text = true,
             read = { c -> c.appearance.weatherLabel ?: "none" },
             write = { vm, place -> vm.setWeatherPlace(place) },
@@ -280,19 +280,19 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
     )
     add(
         SettingAction(
-            "a_weatherdevice", "Use my location for weather", "weather follow device location gps my location",
-            options = listOf(Option("run", "Use my location for weather")), isAction = true, needsLocationPermission = true,
+            "a_weatherdevice", strings.useMyLocationWeather, "weather follow device location gps my location",
+            options = listOf(Option("run", strings.useMyLocationWeather)), isAction = true, needsLocationPermission = true,
             read = { "" }, write = { vm, _ -> vm.useDeviceLocationForWeather() },
         ),
     )
     if (appearance.weatherLabel != null) {
-        add(action("a_weatherclear", "Clear weather location", "weather place city location clear follow device") { it.clearWeatherLocation() })
+        add(action("a_weatherclear", strings.clearWeatherLocationAction, "weather place city location clear follow device") { it.clearWeatherLocation() })
     }
     if (appearance.customPalettes.isNotEmpty()) {
         add(
             choice(
                 "c_custom", "custom_palettes", "saved",
-                listOf(Option("builtin", "Built-in palette")) + appearance.customPalettes.map { Option(it.id, it.name) },
+                listOf(Option("builtin", strings.builtinPaletteOption)) + appearance.customPalettes.map { Option(it.id, it.name) },
                 { c -> c.appearance.activeCustomPaletteId ?: "builtin" },
                 { vm, value -> vm.setActiveCustomPaletteId(value.takeIf { it != "builtin" }) },
             ),
@@ -301,6 +301,6 @@ private fun dynamicSettingActions(state: UiState, appearance: SettingsStore.Appe
 }
 
 /** The settings a request may change right now: visible in this mode and on this device. */
-internal fun availableSettingActions(state: UiState, appearance: SettingsStore.Appearance, settingsMode: String = state.settingsMode): List<SettingAction> =
-    (SettingActions + dynamicSettingActions(state, appearance))
+internal fun availableSettingActions(state: UiState, appearance: SettingsStore.Appearance, settingsMode: String = state.settingsMode, strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn): List<SettingAction> =
+    (settingActions(strings) + dynamicSettingActions(state, appearance, strings))
         .filter { it.visible(state) && isSettingAvailableInMode(it.title, settingsMode) }

@@ -151,8 +151,8 @@ internal fun AiSettingProposal(
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
     val ctx = remember(appearance, notif, state, settingsModeNow) { SettingContext(appearance, notif, state, settingsModeNow) }
-    val actions = remember(state.aiSupported, state.aiEnabled, settingsModeNow, state.shizukuAvailable, state.vehicles, appearance.customPalettes) {
-        availableSettingActions(state, appearance, settingsModeNow)
+    val actions = remember(state.aiSupported, state.aiEnabled, settingsModeNow, state.shizukuAvailable, state.vehicles, appearance.customPalettes, strings) {
+        availableSettingActions(state, appearance, settingsModeNow, strings)
     }
     val candidates = remember(actions, ctx) { actions.map { it.candidate(ctx) } }
     var proposal by remember(submittedQuery) { mutableStateOf<AiSettingResolver.Resolution?>(null) }

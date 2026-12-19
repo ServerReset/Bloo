@@ -128,6 +128,7 @@ class ResolveLanguageTest {
             s.appLockEntryTitle, s.licencePlateForTpl, s.vinForTpl, s.lastRefreshedForTpl, s.powertrainForTpl, s.surroundForTpl, s.lastServiceForTpl, s.serviceIntervalForTpl, s.autolockOnDescTpl, s.autolockSetupHintTpl, s.autolockGraceForTpl, s.shortcutForTpl, s.dryRunForTpl, s.dryRunSearchTitle, s.dryRunSearchDescTpl,
             s.carOrderTitle, s.weatherLocationTitle, s.pinnedPebbleForTpl, s.pebbleOrderForTpl, s.collapsedPebblesForTpl, s.carPhotoForTpl, s.heroCardWord, s.controlsWord, s.moveCarUpTpl, s.moveCarDownTpl, s.noCustomPalettesYet, s.builtinPaletteOption, s.noneOption, s.resetDefaultOrder, s.openPebblesRow, s.openCountTpl, s.collapseAllButton, s.expandAllButton, s.customPhotoSet, s.usingDefaultPhoto,
             s.climatePresetDetail, s.pluggedInWord, s.minutesToFullTpl, s.limitPercentTpl, s.setToDetailTpl,
+            s.followPhoneOption, s.imperialUnitsOption, s.metricUnitsOption, s.followUnitsOption, s.fahrenheitOption, s.celsiusOption, s.kilometresOption, s.nothingPinnedOption, s.carOrderFirstTitle, s.resetPebbleOrderForTpl, s.collapsePebblesForTpl, s.expandPebblesForTpl, s.chooseNewPhotoForTpl, s.clearPhotoForTpl, s.useMyLocationWeather, s.clearWeatherLocationAction,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
