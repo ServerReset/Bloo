@@ -49,6 +49,12 @@ class ResolveLanguageTest {
             s.alertsDoorOpen, s.alertsServiceDue,
             s.watchCaption, s.watchButton, s.watchNoWatch,
             s.chipOn, s.chipRequired, s.demoChargeTitle,
+            s.restoreCardTitle, s.restoreCardSummary, s.setupCardTitle, s.setupCardSummary,
+            s.lookCardTitle, s.lookCardSummary, s.alertsCardTitle, s.alertsCardSummary,
+            s.watchCardTitle, s.watchCardSummary, s.yourCar,
+            s.powertrainSuffix, s.powertrainSummaryNew, s.powertrainSummary,
+            s.surroundSuffix, s.surroundSummary, s.climateSuffix, s.climateSummary,
+            s.tipsCardTitle, s.tipsCardSummary, s.featuresCardTitle, s.featuresCardSummary,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })

@@ -72,45 +72,45 @@ internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newC
         strings.welcomeSubtitle,
     )
     OnboardingStepKind.RESTORE -> OnboardingCardSpec(
-        Icons.Filled.CloudSync, "Restore a setup",
-        "Bring in everything from another device, or skip it.",
+        Icons.Filled.CloudSync, strings.restoreCardTitle,
+        strings.restoreCardSummary,
     )
     OnboardingStepKind.SETUP -> OnboardingCardSpec(
-        Icons.Filled.Tune, "Quick setup",
-        "Notifications, and a lock on the app.",
+        Icons.Filled.Tune, strings.setupCardTitle,
+        strings.setupCardSummary,
     )
     OnboardingStepKind.LOOK -> OnboardingCardSpec(
-        Icons.Filled.Palette, "Look and feel",
-        "Theme, and the units distances use.",
+        Icons.Filled.Palette, strings.lookCardTitle,
+        strings.lookCardSummary,
     )
     OnboardingStepKind.ALERTS -> OnboardingCardSpec(
-        Icons.Filled.Notifications, "What to tell you",
-        "Which alerts reach you.",
+        Icons.Filled.Notifications, strings.alertsCardTitle,
+        strings.alertsCardSummary,
     )
     OnboardingStepKind.WATCH -> OnboardingCardSpec(
-        Icons.Filled.Watch, "Your watch",
-        "Quick actions, a Tile and notifications on your wrist.",
+        Icons.Filled.Watch, strings.watchCardTitle,
+        strings.watchCardSummary,
     )
     OnboardingStepKind.CAR_POWERTRAIN -> OnboardingCardSpec(
         // Every car card is titled "Car: aspect", the new-car case included; the friendliness lives in the summary.
-        AppIcons.DirectionsCar, "${carName ?: "Your car"}: what powers it",
-        if (newCar) "A new car. Gas, hybrid, plug-in or electric?" else "Gas, hybrid, plug-in or electric?",
+        AppIcons.DirectionsCar, "${carName ?: strings.yourCar}${strings.powertrainSuffix}",
+        if (newCar) strings.powertrainSummaryNew else strings.powertrainSummary,
     )
     OnboardingStepKind.CAR_SURROUND -> OnboardingCardSpec(
-        AppIcons.DirectionsCar, "${carName ?: "Your car"}: surround view",
-        "Which cars show the 360 camera photos: limited trims, every car, or none.",
+        AppIcons.DirectionsCar, "${carName ?: strings.yourCar}${strings.surroundSuffix}",
+        strings.surroundSummary,
     )
     OnboardingStepKind.CAR_CLIMATE -> OnboardingCardSpec(
-        Icons.Filled.AcUnit, "${carName ?: "Your car"}: seats and climate",
-        "Which seats heat or cool, and whether the wheel does.",
+        Icons.Filled.AcUnit, "${carName ?: strings.yourCar}${strings.climateSuffix}",
+        strings.climateSummary,
     )
     OnboardingStepKind.TIPS -> OnboardingCardSpec(
-        Icons.Filled.TouchApp, "Getting around",
-        "The gestures worth knowing.",
+        Icons.Filled.TouchApp, strings.tipsCardTitle,
+        strings.tipsCardSummary,
     )
     OnboardingStepKind.FEATURES -> OnboardingCardSpec(
-        AppIcons.AutoAwesome, "More Bloo can do",
-        "Things Bloo can do that you have not met yet.",
+        AppIcons.AutoAwesome, strings.featuresCardTitle,
+        strings.featuresCardSummary,
     )
 }
 
