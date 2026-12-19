@@ -180,13 +180,7 @@ internal fun CarSettingsCard(
 
         DsGroup(strings.pebbleClimate, description = strings.climateGroupDesc) {
             SeatPositions.forEach { pos ->
-                val seatLabel = when (pos.heatKey) {
-                    "dh" -> strings.seatDriver
-                    "ph" -> strings.frontPassenger
-                    "rlh" -> strings.rearLeft
-                    else -> strings.rearRight
-                }
-                SeatConfigRow(seatLabel, pos.heat(seats), pos.cool(seats),
+                SeatConfigRow(seatPositionLabel(pos, strings), pos.heat(seats), pos.cool(seats),
                     { vm.setSeatFlag(v, pos.heatKey, it) }, { vm.setSeatFlag(v, pos.coolKey, it) },
                     heatLabel = strings.heatChip, coolLabel = strings.coolChip)
             }

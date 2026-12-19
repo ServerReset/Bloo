@@ -20,3 +20,11 @@ internal val SeatPositions = listOf(
     SeatPosition("Rear left", "rlh", "rlc", { it.rearLeftHeat }, { it.rearLeftCool }),
     SeatPosition("Rear right", "rrh", "rrc", { it.rearRightHeat }, { it.rearRightCool }),
 )
+
+/** A seat position's name in the active language, by its heat flag key (the data labels stay canonical English). */
+internal fun seatPositionLabel(pos: SeatPosition, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (pos.heatKey) {
+    "dh" -> strings.seatDriver
+    "ph" -> strings.frontPassenger
+    "rlh" -> strings.rearLeft
+    else -> strings.rearRight
+}

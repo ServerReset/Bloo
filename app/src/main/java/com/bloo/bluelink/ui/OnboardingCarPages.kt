@@ -55,6 +55,7 @@ internal fun OnboardingSurroundPage(vehicle: Vehicle, state: UiState, vm: AppVie
  */
 @Composable
 internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
     val sc = seatMap[vehicle.vin] ?: SeatConfig()
     // innerGlassPanel(GapSection) and a 0.5 divider, matching the alerts list and SettingsGroup.
@@ -62,13 +63,14 @@ internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppView
         SeatPositions.forEachIndexed { i: Int, pos: SeatPosition ->
             if (i > 0) SectionDivider()
             SeatConfigRow(
-                pos.label,
+                seatPositionLabel(pos, strings),
                 pos.heat(sc),
                 pos.cool(sc),
                 onHeat = { enabled: Boolean -> vm.setSeatFlag(vehicle, pos.heatKey, enabled) },
                 onCool = { enabled: Boolean -> vm.setSeatFlag(vehicle, pos.coolKey, enabled) },
+                heatLabel = strings.heatChip, coolLabel = strings.coolChip,
             )
         }
     }
-    DsToggle("Heated steering wheel", sc.steeringWheel) { vm.setSeatFlag(vehicle, "sw", it) }
+    DsToggle(strings.heatedSteeringWheel, sc.steeringWheel) { vm.setSeatFlag(vehicle, "sw", it) }
 }
