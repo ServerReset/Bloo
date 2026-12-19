@@ -88,12 +88,13 @@ import com.bloo.uicommon.StatusCard
 
 @Composable
 internal fun UpdateDismissRow(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val updateNow by vm.updateProgress.collectAsStateWithLifecycle()
     val busy = updateNow.downloading || updateNow.installing
     DsActionList(
         actions = listOf(
-            UiAction("Remind me", emphasis = ButtonEmphasis.Confirm, enabled = !busy) { vm.snoozeUpdate() },
-            UiAction("Not now", emphasis = ButtonEmphasis.Deny, enabled = !busy, onClick = vm::dismissUpdate),
+            UiAction(strings.remindMe, emphasis = ButtonEmphasis.Confirm, enabled = !busy) { vm.snoozeUpdate() },
+            UiAction(strings.notNow, emphasis = ButtonEmphasis.Deny, enabled = !busy, onClick = vm::dismissUpdate),
         ),
         modifier = modifier,
     )
@@ -118,6 +119,7 @@ internal fun UpdateStatusLine(
      */
     showDelta: Boolean = true,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
     val downloadProgress by vm.updateDownloadProgress.collectAsStateWithLifecycle()
     // ONE state-driven status line: statusKind, not the rendered string, drives the AnimatedContent, so the static
@@ -156,13 +158,13 @@ internal fun UpdateStatusLine(
             // The runtime style goes through LocalTextStyle, which the Plain role inherits.
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides textStyle) {
                 when (kind) {
-                    "installing" -> DsText("Installing silently via Shizuku…", role = DsTextRole.Plain)
-                    "downloading" -> DsText("Downloading", role = DsTextRole.Plain)
-                    "ready_seamless" -> DsText("Downloaded · installs via Shizuku", role = DsTextRole.Plain)
-                    "ready" -> DsText("Downloaded · tap Install", role = DsTextRole.Plain)
-                    "seamless" -> DsText("Installs via Shizuku, no prompts", role = DsTextRole.Plain)
+                    "installing" -> DsText(strings.statusInstallingShizuku, role = DsTextRole.Plain)
+                    "downloading" -> DsText(strings.statusDownloading, role = DsTextRole.Plain)
+                    "ready_seamless" -> DsText(strings.statusDownloadedShizuku, role = DsTextRole.Plain)
+                    "ready" -> DsText(strings.statusDownloadedTapInstall, role = DsTextRole.Plain)
+                    "seamless" -> DsText(strings.statusSeamless, role = DsTextRole.Plain)
                     // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
-                    else -> DsText(if (showDelta) deltaLabel else "Ready to download", role = DsTextRole.Plain)
+                    else -> DsText(if (showDelta) deltaLabel else strings.statusReadyToDownload, role = DsTextRole.Plain)
                 }
             }
         }

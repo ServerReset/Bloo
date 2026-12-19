@@ -62,12 +62,12 @@ internal fun UpdateAvailableTile(
                 onToggle = { expanded = !expanded },
                 modifier = modifier,
                 icon = Icons.Filled.SystemUpdate,
-                title = "Update available",
+                title = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.updateAvailable,
                 summary = if (info != null) {
                     info.run.displayTitle?.takeIf { it.isNotBlank() }
                         ?: buildLabel(info.run.runNumber)
                 } else {
-                    "Google Play"
+                    com.bloo.bluelink.ui.strings.LocalBlooStrings.current.googlePlayWord
                 },
                 headerAction = null,
             ) {
@@ -87,11 +87,11 @@ internal data class UpdateAction(val label: String, val icon: ImageVector, val r
 @Composable
 internal fun updateAction(state: UiState, info: UpdateInfo, seamless: Boolean): UpdateAction = UpdateAction(
     label = when {
-        state.updateInstalling -> "Installing…"
-        state.updateApkReady -> if (seamless) "Install now" else "Install"
-        state.updateDownloading -> "Downloading…"
-        info.run.phoneApkUrl != null -> "Download"
-        else -> "Open release page"
+        state.updateInstalling -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.updateInstalling
+        state.updateApkReady -> if (seamless) com.bloo.bluelink.ui.strings.LocalBlooStrings.current.installNowButton else com.bloo.bluelink.ui.strings.LocalBlooStrings.current.installButton
+        state.updateDownloading -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.updateDownloading
+        info.run.phoneApkUrl != null -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.downloadButton
+        else -> com.bloo.bluelink.ui.strings.LocalBlooStrings.current.openReleasePage
     },
     icon = when {
         state.updateApkReady -> AppIcons.CheckCircle
@@ -102,14 +102,14 @@ internal fun updateAction(state: UiState, info: UpdateInfo, seamless: Boolean): 
 )
 
 /** Runs the update's primary action -- download, install, or open the release page. */
-internal fun runUpdateAction(state: UiState, vm: AppViewModel, info: UpdateInfo, context: Context) {
+internal fun runUpdateAction(state: UiState, vm: AppViewModel, info: UpdateInfo, context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) {
     when {
         state.updateApkReady -> vm.installDownloadedUpdate()
         info.run.phoneApkUrl != null -> vm.downloadUpdateInBackground()
         else -> {
             // Dismiss ONLY if the page really opened, so a failed launch doesn't silently cost the user the tile.
             val opened = context.openExternalUrl(info.run.htmlUrl)
-            if (opened) vm.dismissUpdate() else vm.reportError("Couldn't open the release page.")
+            if (opened) vm.dismissUpdate() else vm.reportError(strings.couldntOpenRelease)
         }
     }
 }

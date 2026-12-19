@@ -40,17 +40,18 @@ import dev.chrisbanes.haze.HazeState
  */
 @Composable
 internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?, playAvailable: Boolean, hazeState: HazeState?) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val downloadProgress by vm.updateDownloadProgress.collectAsStateWithLifecycle()
     val seamless = LocalAppearance.current.seamlessInstallShizuku && state.shizukuAvailable
 
     val status = when {
-        playAvailable -> "A newer version is on Google Play."
-        state.updateInstalling -> "Installing…"
-        state.updateApkReady -> "Downloaded. Ready to install."
-        state.updateDownloading -> "Downloading…"
-        info?.run?.phoneApkUrl != null -> "A newer version is ready to download."
-        else -> "A newer version is on GitHub."
+        playAvailable -> strings.updateOnPlay
+        state.updateInstalling -> strings.updateInstalling
+        state.updateApkReady -> strings.updateDownloadedReady
+        state.updateDownloading -> strings.updateDownloading
+        info?.run?.phoneApkUrl != null -> strings.updateReadyDownload
+        else -> strings.updateOnGitHub
     }
 
     // The one primary action, whichever state the update is in. Each branch is the next step, and a busy step is shown but not tappable.
@@ -60,31 +61,31 @@ internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?,
     val primaryOnClick: () -> Unit
     when {
         playAvailable -> {
-            primaryLabel = "Update"; primaryEnabled = true; primaryPending = false
+            primaryLabel = strings.updateButton; primaryEnabled = true; primaryPending = false
             primaryOnClick = { context.hostActivity()?.let { PlayUpdates.start(it) } }
         }
         state.updateInstalling -> {
-            primaryLabel = "Installing…"; primaryEnabled = false; primaryPending = true
+            primaryLabel = strings.updateInstalling; primaryEnabled = false; primaryPending = true
             primaryOnClick = {}
         }
         state.updateApkReady -> {
-            primaryLabel = if (seamless) "Install now" else "Install"; primaryEnabled = true; primaryPending = false
+            primaryLabel = if (seamless) strings.installNowButton else strings.installButton; primaryEnabled = true; primaryPending = false
             primaryOnClick = { vm.installDownloadedUpdate() }
         }
         state.updateDownloading -> {
-            primaryLabel = "Downloading…"; primaryEnabled = false; primaryPending = true
+            primaryLabel = strings.updateDownloading; primaryEnabled = false; primaryPending = true
             primaryOnClick = {}
         }
         info?.run?.phoneApkUrl != null -> {
-            primaryLabel = "Download"; primaryEnabled = true; primaryPending = false
+            primaryLabel = strings.downloadButton; primaryEnabled = true; primaryPending = false
             primaryOnClick = { vm.downloadUpdateInBackground() }
         }
         else -> {
-            primaryLabel = "Open release page"; primaryEnabled = true; primaryPending = false
+            primaryLabel = strings.openReleasePage; primaryEnabled = true; primaryPending = false
             primaryOnClick = {
                 // Dismiss only if the page really opened: a tap that did nothing must not cost the user the card.
                 val url = info?.run?.htmlUrl
-                if (url != null && context.openExternalUrl(url)) vm.dismissUpdate() else vm.reportError("Couldn't open the release page.")
+                if (url != null && context.openExternalUrl(url)) vm.dismissUpdate() else vm.reportError(strings.couldntOpenRelease)
             }
         }
     }
@@ -98,11 +99,11 @@ internal fun UpdateCardBody(state: UiState, vm: AppViewModel, info: UpdateInfo?,
         }
         DsActionList(actions = buildList {
             add(UiAction(primaryLabel, emphasis = ButtonEmphasis.Confirm, enabled = primaryEnabled, pending = primaryPending, onClick = primaryOnClick))
-            add(UiAction("Later", onClick = { vm.snoozeUpdate() }))
+            add(UiAction(strings.laterButton, onClick = { vm.snoozeUpdate() }))
         })
         if (!playAvailable && info != null) {
             DsActionList(actions = buildList {
-                add(UiAction("Release notes", onClick = { context.openExternalUrl(info.run.htmlUrl) }))
+                add(UiAction(strings.releaseNotes, onClick = { context.openExternalUrl(info.run.htmlUrl) }))
             })
         }
     }

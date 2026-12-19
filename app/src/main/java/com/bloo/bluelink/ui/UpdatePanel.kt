@@ -116,6 +116,7 @@ internal fun UpdatePanel(
 
 @Composable
 private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeState?, primaryInBody: Boolean, showHeadline: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val seamless = LocalAppearance.current.seamlessInstallShizuku && state.shizukuAvailable
     val info = state.updateAvailable?.takeIf { !state.updateTileDismissed }
@@ -139,7 +140,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
                 if (primaryInBody) {
                     val act = updateAction(state, info, seamless)
                     MorphButton(
-                        onClick = { runUpdateAction(state, vm, info, context) },
+                        onClick = { runUpdateAction(state, vm, info, context, strings) },
                         modifier = Modifier.fillMaxWidth(),
                         active = act.ready,
                         activeContainerColor = confirmTone().container,
@@ -154,7 +155,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
             }
             // Everything secondary sits behind this one disclosure: what is new, how to install, and Shizuku.
             DsButton(
-                if (showDetails) "Hide details" else "Details",
+                if (showDetails) com.bloo.bluelink.ui.strings.LocalBlooStrings.current.hideDetails else com.bloo.bluelink.ui.strings.LocalBlooStrings.current.detailsButton,
                 onClick = { showDetails = !showDetails },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -179,8 +180,8 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
     EnterOnce(expandFrom = Alignment.Top) {
         DsActionList(actions = 
             listOf(
-                UiAction("Check", Icons.Filled.Refresh, ButtonEmphasis.Confirm, enabled = !state.updateChecking, pending = state.updateChecking) { vm.checkForUpdateManually() },
-                UiAction("Releases", Icons.AutoMirrored.Filled.OpenInNew) { context.openExternalUrl(UpdateApi.RELEASES_URL) },
+                UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.checkAction, Icons.Filled.Refresh, ButtonEmphasis.Confirm, enabled = !state.updateChecking, pending = state.updateChecking) { vm.checkForUpdateManually() },
+                UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.releasesButton, Icons.AutoMirrored.Filled.OpenInNew) { context.openExternalUrl(UpdateApi.RELEASES_URL) },
             ),
         )
     }
@@ -192,20 +193,21 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
  */
 @Composable
 private fun InstallHelp(state: UiState, info: UpdateInfo) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     run {
         Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
             if (!state.shizukuAvailable || !LocalAppearance.current.seamlessInstallShizuku) {
                 DsText(
-                    "Without Shizuku, tap \"More details\", then \"Install anyway\".",
+                    strings.installHelpNoShizuku,
                     role = DsTextRole.Muted,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             DsText(
-                if (info.run.phoneApkUrl != null) "1. Tap \"Update\", then \"Install\" once it downloads" else "1. Download the APK, then open it",
+                if (info.run.phoneApkUrl != null) strings.installHelpStep1Tap else strings.installHelpStep1Open,
                 role = DsTextRole.Secondary,
             )
-            DsText("2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"", role = DsTextRole.Secondary)
+            DsText(strings.installHelpStep2, role = DsTextRole.Secondary)
         }
     }
 }
@@ -213,16 +215,17 @@ private fun InstallHelp(state: UiState, info: UpdateInfo) {
 /** Seamless install is a Shizuku feature: a switch when Shizuku is present, otherwise how to get it. */
 @Composable
 private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     // The switch and the install-it prompt trade places through the card's own content motion, not a snap.
     AnimatedContent(targetState = state.shizukuAvailable, transitionSpec = { expandContentTransform() }, label = "shizukuSetting") { available ->
         Column {
             if (available) {
-                DsToggle("Install seamlessly (Shizuku)", LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
+                DsToggle(strings.installSeamlesslyToggle, LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }
             } else {
-                DsCaption("Skips Android's installer. No root.")
+                DsCaption(strings.skipsInstallerCaption)
                 DsButton(
-                    "Get Shizuku",
+                    strings.getShizuku,
                     onClick = { openUrl(context, "https://shizuku.rikka.app/") },
                     icon = Icons.AutoMirrored.Filled.OpenInNew,
                 )
@@ -233,6 +236,7 @@ private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
 
 @Composable
 private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val available by PlayUpdates.available.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
@@ -241,8 +245,8 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
     UpdateStatusCard(
         icon = if (available) Icons.Filled.SystemUpdate else AppIcons.CheckCircle,
         tint = if (available) scheme.primary else scheme.onSurfaceVariant,
-        title = if (available) "Ready in Google Play" else "Up to date on Google Play",
-        subtitle = "Google Play handles updates.",
+        title = if (available) strings.playReadyTitle else strings.playUpToDateTitle,
+        subtitle = strings.playHandlesUpdates,
         hazeState = hazeState,
     )
     PopVisible(visible = available && primaryInBody, sizeAnimated = true) {
@@ -255,12 +259,12 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
             activeContentColor = confirmTone().content,
             expressive = true,
         ) {
-            MorphButtonLabel(Icons.Filled.SystemUpdate, "Update in Google Play", pending = false)
+            MorphButtonLabel(Icons.Filled.SystemUpdate, strings.updateInPlayButton, pending = false)
         }
     }
     EnterOnce(expandFrom = Alignment.Top) {
         DsActionList(actions = buildList {
-            add(UiAction("Check", icon = Icons.Filled.Refresh, emphasis = ButtonEmphasis.Confirm, onClick = { PlayUpdates.refresh(context.applicationContext) }))
+            add(UiAction(strings.checkAction, icon = Icons.Filled.Refresh, emphasis = ButtonEmphasis.Confirm, onClick = { PlayUpdates.refresh(context.applicationContext) }))
         })
     }
     EnterOnce(expandFrom = Alignment.Top) {

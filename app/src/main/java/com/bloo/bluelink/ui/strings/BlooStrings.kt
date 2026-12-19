@@ -296,7 +296,47 @@ data class AccountStrings(
     val otpCanadaEmailed: String,
     val otpCanadaEmailedToTpl: String,
     val codeLabel: String,
-    val verifyButton: String
+    val verifyButton: String,
+    val updateOnPlay: String,
+    val updateInstalling: String,
+    val updateDownloadedReady: String,
+    val updateDownloading: String,
+    val updateReadyDownload: String,
+    val updateOnGitHub: String,
+    val updateButton: String,
+    val installNowButton: String,
+    val installButton: String,
+    val downloadButton: String,
+    val openReleasePage: String,
+    val couldntOpenRelease: String,
+    val laterButton: String,
+    val releaseNotes: String,
+    val hideDetails: String,
+    val detailsButton: String,
+    val checkAction: String,
+    val releasesButton: String,
+    val installHelpNoShizuku: String,
+    val installHelpStep1Tap: String,
+    val installHelpStep1Open: String,
+    val installHelpStep2: String,
+    val installSeamlesslyToggle: String,
+    val skipsInstallerCaption: String,
+    val getShizuku: String,
+    val playReadyTitle: String,
+    val playUpToDateTitle: String,
+    val playHandlesUpdates: String,
+    val updateInPlayButton: String,
+    val joinTesting: String,
+    val playStoreLink: String,
+    val googlePlayWord: String,
+    val remindMe: String,
+    val notNow: String,
+    val statusInstallingShizuku: String,
+    val statusDownloading: String,
+    val statusDownloadedShizuku: String,
+    val statusDownloadedTapInstall: String,
+    val statusSeamless: String,
+    val statusReadyToDownload: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -912,6 +952,46 @@ data class BlooStrings(
     val otpCanadaEmailedToTpl: String get() = account.otpCanadaEmailedToTpl
     val codeLabel: String get() = account.codeLabel
     val verifyButton: String get() = account.verifyButton
+    val updateOnPlay: String get() = account.updateOnPlay
+    val updateInstalling: String get() = account.updateInstalling
+    val updateDownloadedReady: String get() = account.updateDownloadedReady
+    val updateDownloading: String get() = account.updateDownloading
+    val updateReadyDownload: String get() = account.updateReadyDownload
+    val updateOnGitHub: String get() = account.updateOnGitHub
+    val updateButton: String get() = account.updateButton
+    val installNowButton: String get() = account.installNowButton
+    val installButton: String get() = account.installButton
+    val downloadButton: String get() = account.downloadButton
+    val openReleasePage: String get() = account.openReleasePage
+    val couldntOpenRelease: String get() = account.couldntOpenRelease
+    val laterButton: String get() = account.laterButton
+    val releaseNotes: String get() = account.releaseNotes
+    val hideDetails: String get() = account.hideDetails
+    val detailsButton: String get() = account.detailsButton
+    val checkAction: String get() = account.checkAction
+    val releasesButton: String get() = account.releasesButton
+    val installHelpNoShizuku: String get() = account.installHelpNoShizuku
+    val installHelpStep1Tap: String get() = account.installHelpStep1Tap
+    val installHelpStep1Open: String get() = account.installHelpStep1Open
+    val installHelpStep2: String get() = account.installHelpStep2
+    val installSeamlesslyToggle: String get() = account.installSeamlesslyToggle
+    val skipsInstallerCaption: String get() = account.skipsInstallerCaption
+    val getShizuku: String get() = account.getShizuku
+    val playReadyTitle: String get() = account.playReadyTitle
+    val playUpToDateTitle: String get() = account.playUpToDateTitle
+    val playHandlesUpdates: String get() = account.playHandlesUpdates
+    val updateInPlayButton: String get() = account.updateInPlayButton
+    val joinTesting: String get() = account.joinTesting
+    val playStoreLink: String get() = account.playStoreLink
+    val googlePlayWord: String get() = account.googlePlayWord
+    val remindMe: String get() = account.remindMe
+    val notNow: String get() = account.notNow
+    val statusInstallingShizuku: String get() = account.statusInstallingShizuku
+    val statusDownloading: String get() = account.statusDownloading
+    val statusDownloadedShizuku: String get() = account.statusDownloadedShizuku
+    val statusDownloadedTapInstall: String get() = account.statusDownloadedTapInstall
+    val statusSeamless: String get() = account.statusSeamless
+    val statusReadyToDownload: String get() = account.statusReadyToDownload
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1841,6 +1921,46 @@ val StringsEn = BlooStrings(
         otpCanadaEmailedToTpl = "We emailed a one-time code to %1\$s to verify this sign-in.",
         codeLabel = "Code",
         verifyButton = "Verify",
+        updateOnPlay = "A newer version is on Google Play.",
+        updateInstalling = "Installing…",
+        updateDownloadedReady = "Downloaded. Ready to install.",
+        updateDownloading = "Downloading…",
+        updateReadyDownload = "A newer version is ready to download.",
+        updateOnGitHub = "A newer version is on GitHub.",
+        updateButton = "Update",
+        installNowButton = "Install now",
+        installButton = "Install",
+        downloadButton = "Download",
+        openReleasePage = "Open release page",
+        couldntOpenRelease = "Couldn't open the release page.",
+        laterButton = "Later",
+        releaseNotes = "Release notes",
+        hideDetails = "Hide details",
+        detailsButton = "Details",
+        checkAction = "Check",
+        releasesButton = "Releases",
+        installHelpNoShizuku = "Without Shizuku, tap \"More details\", then \"Install anyway\".",
+        installHelpStep1Tap = "1. Tap \"Update\", then \"Install\" once it downloads",
+        installHelpStep1Open = "1. Download the APK, then open it",
+        installHelpStep2 = "2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"",
+        installSeamlesslyToggle = "Install seamlessly (Shizuku)",
+        skipsInstallerCaption = "Skips Android's installer. No root.",
+        getShizuku = "Get Shizuku",
+        playReadyTitle = "Ready in Google Play",
+        playUpToDateTitle = "Up to date on Google Play",
+        playHandlesUpdates = "Google Play handles updates.",
+        updateInPlayButton = "Update in Google Play",
+        joinTesting = "Join testing",
+        playStoreLink = "Play Store",
+        googlePlayWord = "Google Play",
+        remindMe = "Remind me",
+        notNow = "Not now",
+        statusInstallingShizuku = "Installing silently via Shizuku…",
+        statusDownloading = "Downloading",
+        statusDownloadedShizuku = "Downloaded · installs via Shizuku",
+        statusDownloadedTapInstall = "Downloaded · tap Install",
+        statusSeamless = "Installs via Shizuku, no prompts",
+        statusReadyToDownload = "Ready to download",
     )
 )
 
@@ -2441,6 +2561,46 @@ val StringsEs = BlooStrings(
         otpCanadaEmailedToTpl = "Enviamos un código único por correo a %1\$s para verificar este inicio de sesión.",
         codeLabel = "Código",
         verifyButton = "Verificar",
+        updateOnPlay = "Hay una versión más reciente en Google Play.",
+        updateInstalling = "Instalando…",
+        updateDownloadedReady = "Descargado. Listo para instalar.",
+        updateDownloading = "Descargando…",
+        updateReadyDownload = "Una versión más reciente está lista para descargar.",
+        updateOnGitHub = "Hay una versión más reciente en GitHub.",
+        updateButton = "Actualizar",
+        installNowButton = "Instalar ahora",
+        installButton = "Instalar",
+        downloadButton = "Descargar",
+        openReleasePage = "Abrir página de la versión",
+        couldntOpenRelease = "No se pudo abrir la página de la versión.",
+        laterButton = "Más tarde",
+        releaseNotes = "Notas de la versión",
+        hideDetails = "Ocultar detalles",
+        detailsButton = "Detalles",
+        checkAction = "Buscar",
+        releasesButton = "Versiones",
+        installHelpNoShizuku = "Sin Shizuku, toca «Más detalles» y luego «Instalar de todos modos».",
+        installHelpStep1Tap = "1. Toca «Actualizar» y luego «Instalar» cuando se descargue",
+        installHelpStep1Open = "1. Descarga el APK y luego ábrelo",
+        installHelpStep2 = "2. Si ves «Bloqueado por Play Protect», toca «Más detalles» → «Instalar de todos modos»",
+        installSeamlesslyToggle = "Instalar sin interrupciones (Shizuku)",
+        skipsInstallerCaption = "Salta el instalador de Android. Sin root.",
+        getShizuku = "Obtener Shizuku",
+        playReadyTitle = "Listo en Google Play",
+        playUpToDateTitle = "Actualizado en Google Play",
+        playHandlesUpdates = "Google Play se encarga de las actualizaciones.",
+        updateInPlayButton = "Actualizar en Google Play",
+        joinTesting = "Unirme a las pruebas",
+        playStoreLink = "Play Store",
+        googlePlayWord = "Google Play",
+        remindMe = "Recuérdame",
+        notNow = "Ahora no",
+        statusInstallingShizuku = "Instalando silenciosamente vía Shizuku…",
+        statusDownloading = "Descargando",
+        statusDownloadedShizuku = "Descargado · se instala vía Shizuku",
+        statusDownloadedTapInstall = "Descargado · toca Instalar",
+        statusSeamless = "Se instala vía Shizuku, sin avisos",
+        statusReadyToDownload = "Listo para descargar",
     )
 )
 

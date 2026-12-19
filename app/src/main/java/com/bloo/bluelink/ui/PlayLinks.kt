@@ -25,8 +25,8 @@ internal fun PlayStoreLinks(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     DsActionList(actions = 
         listOf(
-            UiAction("Join testing", Icons.Filled.GroupAdd) { openUrl(context, UpdateRuntime.JOIN_TESTING_URL) },
-            UiAction("Play Store", Icons.AutoMirrored.Filled.OpenInNew, ButtonEmphasis.Confirm) { openUrl(context, UpdateRuntime.PLAY_LISTING_URL) },
+            UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.joinTesting, Icons.Filled.GroupAdd) { openUrl(context, UpdateRuntime.JOIN_TESTING_URL) },
+            UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.playStoreLink, Icons.AutoMirrored.Filled.OpenInNew, ButtonEmphasis.Confirm) { openUrl(context, UpdateRuntime.PLAY_LISTING_URL) },
         ),
         modifier = modifier,
     )
