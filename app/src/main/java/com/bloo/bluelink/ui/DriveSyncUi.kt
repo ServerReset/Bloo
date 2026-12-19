@@ -63,9 +63,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  */
 @Composable
 internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val devices by vm.syncDevices.collectAsStateWithLifecycle()
     if (devices.isEmpty()) return
-    DsGroup("Synced devices") { SyncDevicesContent(state, vm) }
+    DsGroup(strings.syncedDevicesGroup) { SyncDevicesContent(state, vm) }
 }
 
 /**
@@ -74,6 +75,7 @@ internal fun SyncDevicesSection(state: UiState, vm: AppViewModel) {
  */
 @Composable
 internal fun WatchSetupEntry() {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val liveWatch by WatchPresence.watch.collectAsStateWithLifecycle()
     val signInState by WatchSignIn.state.collectAsStateWithLifecycle()
@@ -82,12 +84,12 @@ internal fun WatchSetupEntry() {
     var showSetupWatch by remember { mutableStateOf(false) }
     val watch = liveWatch
     when {
-        watch == null -> DsButton("Set up watch", onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
-        !signedIn -> DsButton("Sign ${watch.name.ifBlank { "watch" }} in", onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
-        else -> DsText("${watch.name.ifBlank { "Your watch" }} is connected and signed in", role = DsTextRole.Caption)
+        watch == null -> DsButton(strings.setupWatchTitle, onClick = { showSetupWatch = true }, icon = Icons.Filled.Watch)
+        !signedIn -> DsButton(strings.signWatchInTpl.replace("%1\$s", watch.name.ifBlank { strings.watchNameFallback }), onClick = { WatchSignIn.offer(context) }, icon = Icons.Filled.Watch)
+        else -> DsText(strings.watchSignedInTpl.replace("%1\$s", watch.name.ifBlank { strings.yourWatch }), role = DsTextRole.Caption)
     }
     WatchSignInDialog()
-    if (showSetupWatch) SetupWatchDialog(phoneName = "this phone", onDismiss = { showSetupWatch = false })
+    if (showSetupWatch) SetupWatchDialog(phoneName = strings.thisPhone, onDismiss = { showSetupWatch = false })
 }
 
 /**
@@ -96,6 +98,7 @@ internal fun WatchSetupEntry() {
  */
 @Composable
 private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val devices by vm.syncDevices.collectAsStateWithLifecycle()
     val identity by vm.syncIdentity.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf(false) }
@@ -111,8 +114,8 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
     DsText(
         role = DsTextRole.Caption,
         text = buildString {
-            append("${phones.size} phone${if (phones.size == 1) "" else "s"}")
-            primaryName?.let { append(" · $it is primary") }
+            append((if (phones.size == 1) strings.phonesCountOne else strings.phonesCountMany).replace("%1\$s", phones.size.toString()))
+            primaryName?.let { append(strings.isPrimaryTpl.replace("%1\$s", it)) }
         },
     )
     val context = LocalContext.current
@@ -164,19 +167,19 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
             live?.let { watch ->
                 WearCompanionRow(
                     name = watch.name,
-                    detail = if (signedIn) "Signed in · runs your car on its own" else "Connected · not signed in yet",
+                    detail = if (signedIn) strings.watchSignedInDetail else strings.watchConnectedDetail,
                     modifier = Modifier.padding(start = CompanionIndent),
                     onRemove = null,
                     // Only while there is something to do: a watch that is already signed in has no sign-in button.
                     action = if (signedIn) null else {
                         {
                             DsButton(
-                                "Sign watch in",
+                                strings.signWatchInButton,
                                 onClick = { WatchSignIn.offer(context) },
                                 icon = Icons.Filled.Watch,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            DsText("Lets it run your car without this phone", role = DsTextRole.Caption)
+                            DsText(strings.signWatchInCaption, role = DsTextRole.Caption)
                         }
                     },
                 )
@@ -193,8 +196,8 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
             if (isSelf && live == null && registered.isEmpty()) {
                 // Under this phone on purpose: setting a watch up connects it to the device you are holding.
                 CompanionActionRow(
-                    label = "Set up watch",
-                    caption = "Connects to ${device.name.ifBlank { "this phone" }}",
+                    label = strings.setupWatchTitle,
+                    caption = strings.connectsToTpl.replace("%1\$s", device.name.ifBlank { strings.thisPhone }),
                     modifier = Modifier.padding(start = CompanionIndent),
                     onClick = { showSetupWatch = true },
                 )
@@ -206,26 +209,26 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
         GlassAlertDialog(
             onDismissRequest = { removal = null },
             icon = if (r.watch) Icons.Filled.Watch else Icons.Filled.Smartphone,
-            title = "Remove ${r.name.ifBlank { if (r.watch) "this watch" else "this phone" }}?",
+            title = strings.removeDeviceTpl.replace("%1\$s", r.name.ifBlank { if (r.watch) strings.thisWatch else strings.thisPhone }),
             text = {
                 BodyMediumText(
-                    "Removed everywhere. It returns if it syncs again.",
+                    strings.removedEverywhere,
                 )
             },
             buttons = {
                 ConfirmCancelButtons(
-                    "Remove",
+                    strings.removeButton,
                     onConfirm = { vm.removeSyncedDevice(r.id); removal = null },
                     onCancel = { removal = null },
                     confirmEmphasis = ButtonEmphasis.Deny,
-                    cancel = "Keep",
+                    cancel = strings.keepButton,
                 )
             },
         )
     }
     if (showSetupWatch) {
         SetupWatchDialog(
-            phoneName = phones.firstOrNull { it.id == identity.deviceId }?.name?.ifBlank { null } ?: "this phone",
+            phoneName = phones.firstOrNull { it.id == identity.deviceId }?.name?.ifBlank { null } ?: strings.thisPhone,
             onDismiss = { showSetupWatch = false },
         )
     }
@@ -237,15 +240,15 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
         GlassAlertDialog(
             onDismissRequest = { renaming = false },
             icon = Icons.Filled.Smartphone,
-            title = "Rename this device",
+            title = strings.renameDeviceTitle,
             text = {
-                BodyMediumText("Shown in the devices list on all your synced devices.", color = scheme.onSurfaceVariant)
+                BodyMediumText(strings.renameDeviceBody, color = scheme.onSurfaceVariant)
                 // "Name this device" is an ordinary form field, not a credential.
                 BlooTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { DsText("Device name") },
-                    placeholder = { DsText(Build.MODEL ?: "This device") },
+                    label = { DsText(strings.deviceNameLabel) },
+                    placeholder = { DsText(Build.MODEL ?: strings.thisDevice) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),
@@ -253,13 +256,14 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
             },
             buttons = {
                 ConfirmCancelButtons(
-                    "Save",
+                    strings.save,
                     onConfirm = {
                         if (draft.isNotBlank()) vm.renameThisDevice(draft)
                         renaming = false
                     },
                     onCancel = { renaming = false },
                     enabled = draft.isNotBlank(),
+                    cancel = strings.cancel,
                 )
             },
         )

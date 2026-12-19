@@ -171,7 +171,29 @@ data class CoreStrings(
     val licencePlateLabel: String,
     val frontPassenger: String,
     val heatChip: String,
-    val coolChip: String
+    val coolChip: String,
+    val syncedDevicesGroup: String,
+    val signWatchInTpl: String,
+    val watchNameFallback: String,
+    val watchSignedInTpl: String,
+    val thisPhone: String,
+    val phonesCountOne: String,
+    val phonesCountMany: String,
+    val isPrimaryTpl: String,
+    val watchSignedInDetail: String,
+    val watchConnectedDetail: String,
+    val signWatchInButton: String,
+    val signWatchInCaption: String,
+    val connectsToTpl: String,
+    val removeDeviceTpl: String,
+    val thisWatch: String,
+    val removedEverywhere: String,
+    val removeButton: String,
+    val keepButton: String,
+    val renameDeviceTitle: String,
+    val renameDeviceBody: String,
+    val deviceNameLabel: String,
+    val thisDevice: String
 )
 
 // Onboarding setup, tips, restore, look, alerts, watch invite and demo pages.
@@ -655,6 +677,28 @@ data class BlooStrings(
     val frontPassenger: String get() = core.frontPassenger
     val heatChip: String get() = core.heatChip
     val coolChip: String get() = core.coolChip
+    val syncedDevicesGroup: String get() = core.syncedDevicesGroup
+    val signWatchInTpl: String get() = core.signWatchInTpl
+    val watchNameFallback: String get() = core.watchNameFallback
+    val watchSignedInTpl: String get() = core.watchSignedInTpl
+    val thisPhone: String get() = core.thisPhone
+    val phonesCountOne: String get() = core.phonesCountOne
+    val phonesCountMany: String get() = core.phonesCountMany
+    val isPrimaryTpl: String get() = core.isPrimaryTpl
+    val watchSignedInDetail: String get() = core.watchSignedInDetail
+    val watchConnectedDetail: String get() = core.watchConnectedDetail
+    val signWatchInButton: String get() = core.signWatchInButton
+    val signWatchInCaption: String get() = core.signWatchInCaption
+    val connectsToTpl: String get() = core.connectsToTpl
+    val removeDeviceTpl: String get() = core.removeDeviceTpl
+    val thisWatch: String get() = core.thisWatch
+    val removedEverywhere: String get() = core.removedEverywhere
+    val removeButton: String get() = core.removeButton
+    val keepButton: String get() = core.keepButton
+    val renameDeviceTitle: String get() = core.renameDeviceTitle
+    val renameDeviceBody: String get() = core.renameDeviceBody
+    val deviceNameLabel: String get() = core.deviceNameLabel
+    val thisDevice: String get() = core.thisDevice
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -1112,6 +1156,28 @@ val StringsEn = BlooStrings(
         frontPassenger = "Front passenger",
         heatChip = "Heat",
         coolChip = "Cool",
+        syncedDevicesGroup = "Synced devices",
+        signWatchInTpl = "Sign %1\$s in",
+        watchNameFallback = "watch",
+        watchSignedInTpl = "%1\$s is connected and signed in",
+        thisPhone = "this phone",
+        phonesCountOne = "%1\$s phone",
+        phonesCountMany = "%1\$s phones",
+        isPrimaryTpl = " · %1\$s is primary",
+        watchSignedInDetail = "Signed in · runs your car on its own",
+        watchConnectedDetail = "Connected · not signed in yet",
+        signWatchInButton = "Sign watch in",
+        signWatchInCaption = "Lets it run your car without this phone",
+        connectsToTpl = "Connects to %1\$s",
+        removeDeviceTpl = "Remove %1\$s?",
+        thisWatch = "this watch",
+        removedEverywhere = "Removed everywhere. It returns if it syncs again.",
+        removeButton = "Remove",
+        keepButton = "Keep",
+        renameDeviceTitle = "Rename this device",
+        renameDeviceBody = "Shown in the devices list on all your synced devices.",
+        deviceNameLabel = "Device name",
+        thisDevice = "This device",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -1578,6 +1644,28 @@ val StringsEs = BlooStrings(
         frontPassenger = "Pasajero delantero",
         heatChip = "Calor",
         coolChip = "Frío",
+        syncedDevicesGroup = "Dispositivos sincronizados",
+        signWatchInTpl = "Iniciar sesión en %1\$s",
+        watchNameFallback = "reloj",
+        watchSignedInTpl = "%1\$s está conectado e inició sesión",
+        thisPhone = "este teléfono",
+        phonesCountOne = "%1\$s teléfono",
+        phonesCountMany = "%1\$s teléfonos",
+        isPrimaryTpl = " · %1\$s es el principal",
+        watchSignedInDetail = "Sesión iniciada · controla tu vehículo por sí solo",
+        watchConnectedDetail = "Conectado · aún sin sesión iniciada",
+        signWatchInButton = "Iniciar sesión del reloj",
+        signWatchInCaption = "Le permite controlar tu vehículo sin este teléfono",
+        connectsToTpl = "Se conecta a %1\$s",
+        removeDeviceTpl = "¿Eliminar %1\$s?",
+        thisWatch = "este reloj",
+        removedEverywhere = "Eliminado en todas partes. Volverá si se vuelve a sincronizar.",
+        removeButton = "Eliminar",
+        keepButton = "Mantener",
+        renameDeviceTitle = "Renombrar este dispositivo",
+        renameDeviceBody = "Se muestra en la lista de dispositivos en todos tus dispositivos sincronizados.",
+        deviceNameLabel = "Nombre del dispositivo",
+        thisDevice = "Este dispositivo",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",
