@@ -290,9 +290,8 @@ object BlooShape {
     val CardCorner = androidx.compose.ui.unit.Dp(24f)
     val InnerCorner = androidx.compose.ui.unit.Dp(16f)
 
-    /** A text field, the segmented control's track and its chosen segment. */
+    /** A text field (the segmented control's track is a full pill, see MorphSegmented). */
     val Field = androidx.compose.ui.unit.Dp(16f)
-    val SegmentTrack = androidx.compose.ui.unit.Dp(16f)
     val Segment = androidx.compose.ui.unit.Dp(12f)
 
     /** The floating search pill, a search result's card, and the widget picker's preview card. */
