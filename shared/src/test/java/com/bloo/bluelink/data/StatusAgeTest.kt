@@ -16,9 +16,13 @@ class StatusAgeTest {
         assertEquals(nov29noon, parseReportTime("2026-11-29T13:00:00+01:00"))
         assertEquals(nov29noon, parseReportTime("20261129120000")) // Canada, Kia US
         assertEquals(nov29noon, parseReportTime("20261129120000.000")) // Europe
+        assertEquals(nov29noon, parseReportTime("2026-11-29T12:00:00")) // no offset: read as UTC
+        assertEquals(nov29noon, parseReportTime("  20261129120000  ")) // stray whitespace is trimmed
         assertNull(parseReportTime(null))
         assertNull(parseReportTime(""))
         assertNull(parseReportTime("yesterday"))
+        assertNull(parseReportTime("2026112912000")) // 13 digits: too short for the compact form
+        assertNull(parseReportTime("20261345999999")) // 14 digits, but no such month/day
     }
 
     private fun status(at: String?) = VehicleStatus(dateTime = at)
@@ -47,5 +51,7 @@ class StatusAgeTest {
         assertSame(older, newerStatus(null, older, refresh = false))
         val unknown = status(null)
         assertSame(unknown, newerStatus(held, unknown, refresh = false))
+        // And when it is the held reading whose time cannot be read, the incoming one wins too.
+        assertSame(older, newerStatus(unknown, older, refresh = false))
     }
 }
