@@ -303,7 +303,7 @@ private class ClimateAsk(val slot: Int, val run: Boolean)
 
 
 /** A face quarter's heading in [strings] (the stored position names stay canonical). */
-private fun quarterLabel(slot: Int, strings: WearStrings): String = when (slot) {
+internal fun quarterLabel(slot: Int, strings: WearStrings): String = when (slot) {
     0 -> strings.posTopLeft
     1 -> strings.posTopRight
     2 -> strings.posBottomLeft

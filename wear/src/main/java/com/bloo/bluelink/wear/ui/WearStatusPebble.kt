@@ -146,7 +146,7 @@ internal fun WearCarCarePebble(
 
 
 /** A canonical fact key's display word (the keys stay English for lookup). */
-private fun factLabel(key: String, strings: WearStrings): String = when (key) {
+internal fun factLabel(key: String, strings: WearStrings): String = when (key) {
     "Battery" -> strings.factBattery
     "Range" -> strings.factRange
     "Doors" -> strings.factDoors
