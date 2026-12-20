@@ -147,6 +147,7 @@ class ResolveLanguageTest {
             s.channelAlertsDesc, s.channelEventsName, s.channelEventsDesc, s.channelAutolockProblemsName, s.channelAutolockProblemsDesc, s.channelUpdatesName, s.channelUpdatesDesc, s.autolockDidntLockTpl, s.autolockCouldntLockCar, s.autolockLimitTextTpl, s.autolockFailedTextTpl, s.autolockNoBluetoothTitle, s.autolockNoBluetoothText, s.carDidntLockTitleTpl, s.commandSentTitleTpl, s.commandFailedTitleTpl, s.commandSentText, s.couldntReachCarText, s.scheduledFailedTitleTpl, s.scheduledFailedTextTpl, s.yourCarWord, s.updateAvailableTitle, s.updateAvailableTextTpl, s.buildFallbackTpl,
             s.watcherChannelDesc, s.countdownChannelName, s.countdownChannelDesc, s.lockNowWord, s.watchingCarTpl, s.confirmingLeftText, s.lockingCarInTpl, s.tapCancelComingBack, s.waitingToLockTitleTpl, s.besideItText, s.lockingCarTitleTpl, s.leftCarLocksNowText, s.checkingCarTpl, s.readingCarStatusText, s.sendingLockCommandText, s.carLockedTitleTpl, s.autolockLockedYouText, s.autolockSkippedTitleTpl, s.autolockSkippedText, s.autolockCancelledTitle, s.carWasntTouchedTpl, s.autolockErrorTitle, s.autolockErrorTextTpl,
             s.languageTitle, s.languageSystem, s.backWord,
+            s.layoutDirectionTitle, s.layoutLtr, s.layoutRtl, s.layoutDirectionHint,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
         assertTrue(fields(StringsEn).all { it.isNotBlank() })

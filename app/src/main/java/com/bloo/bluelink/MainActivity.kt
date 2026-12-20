@@ -187,12 +187,15 @@ class MainActivity : FragmentActivity() {
                 uiScale = appearance.uiScale,
                 vibrancy = appearance.vibrancy,
             ) {
-                // Hand mode: "right" is a left-to-right layout, "left" mirrors everything; auto leaves the system's direction.
-                val direction = when (appearance.handMode) {
-                    "right" -> androidx.compose.ui.unit.LayoutDirection.Ltr
-                    "left" -> androidx.compose.ui.unit.LayoutDirection.Rtl
-                    else -> androidx.compose.ui.platform.LocalLayoutDirection.current
-                }
+                // Direction: explicit layout override wins, then hand mirroring, then the system
+                // (per-app language) direction - auto at both levels follows Android's setting.
+                val direction = if (
+                    com.bloo.bluelink.data.effectiveRtl(
+                        androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl,
+                        appearance.handMode,
+                        appearance.layoutDirection,
+                    )
+                ) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalLayoutDirection provides direction,
                 ) {

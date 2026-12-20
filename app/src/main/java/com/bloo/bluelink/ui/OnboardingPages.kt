@@ -97,7 +97,13 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
     ) {
         LoginHero(large = true)
         DsText(strings.welcomeTitle, role = DsTextRole.Intro, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        com.bloo.bluelink.ui.strings.LanguagePicker(preference = appearance.language) { vm.setLanguage(it) }
+        com.bloo.bluelink.ui.strings.LanguagePicker(
+            preference = appearance.language,
+            onSelect = { vm.setLanguage(it) },
+            layoutDirection = appearance.layoutDirection,
+            onLayoutDirectionChange = { vm.setLayoutDirection(it) },
+        )
+        UiScaleSlider(appearance, vm, label = strings.scaleLabel)
     }
 }
 

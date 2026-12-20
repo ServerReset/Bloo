@@ -88,7 +88,11 @@ data class CoreStrings(
     val reauthChannelDesc: String,
     val reauthTitle: String,
     val reauthText: String,
-    val backWord: String
+    val backWord: String,
+    val layoutDirectionTitle: String,
+    val layoutLtr: String,
+    val layoutRtl: String,
+    val layoutDirectionHint: String
 )
 
 // Settings: Visuals card and its delegated rows, pickers, and the per-car card.
@@ -1531,6 +1535,10 @@ data class BlooStrings(
     val reauthTitle: String get() = core.reauthTitle
     val reauthText: String get() = core.reauthText
     val backWord: String get() = core.backWord
+    val layoutDirectionTitle: String get() = core.layoutDirectionTitle
+    val layoutLtr: String get() = core.layoutLtr
+    val layoutRtl: String get() = core.layoutRtl
+    val layoutDirectionHint: String get() = core.layoutDirectionHint
     val visualsTitle: String get() = settings.visualsTitle
     val unitsAutoNote: String get() = settings.unitsAutoNote
     val sizeGroup: String get() = settings.sizeGroup

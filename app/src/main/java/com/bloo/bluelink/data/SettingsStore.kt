@@ -56,6 +56,7 @@ class SettingsStore(internal val context: Context) {
         val UNIT_SYSTEM = stringPreferencesKey(PrefKeys.UNIT_SYSTEM)
         val TEMP_UNIT = stringPreferencesKey(PrefKeys.TEMP_UNIT)
         val HAND_MODE = stringPreferencesKey(PrefKeys.HAND_MODE)
+        val LAYOUT_DIRECTION = stringPreferencesKey(PrefKeys.LAYOUT_DIRECTION)
         val DISTANCE_UNIT = stringPreferencesKey(PrefKeys.DISTANCE_UNIT)
         val LAST_VIN = stringPreferencesKey(PrefKeys.LAST_VEHICLE_VIN)
         val LANGUAGE = stringPreferencesKey(PrefKeys.LANGUAGE)
@@ -99,6 +100,8 @@ class SettingsStore(internal val context: Context) {
          * "left" (the whole UI mirrored).
          */
         val handMode: String = "auto",
+        /** Layout direction override: "auto" (follow the system/app language), "ltr" or "rtl". Wins over [handMode]. */
+        val layoutDirection: String = "auto",
         /** "auto" (follow [unitSystem]), "f" or "c". */
         val tempUnit: String = "auto",
         /** "auto" (follow [unitSystem]), "mi" or "km". */
@@ -157,7 +160,7 @@ class SettingsStore(internal val context: Context) {
         mix(p[Keys.WEATHER_LAT]); mix(p[Keys.WEATHER_LON]); mix(p[Keys.WEATHER_LABEL]); mix(p[Keys.WEATHER_FOLLOWS_DEVICE])
         mix(p[Keys.BIOMETRIC]); mix(p[Keys.LOCK_TIMING]); mix(p[Keys.FLIPPED]); mix(p[Keys.SHOW_SMART_CLIMATE])
         mix(p[Keys.UI_SCALE]); mix(p[Keys.VIBRANCY]); mix(p[Keys.GLASS_CLARITY]); mix(p[Keys.ULTRA_GLASS])
-        mix(p[Keys.HAPTICS]); mix(p[Keys.UNIT_SYSTEM]); mix(p[Keys.TEMP_UNIT]); mix(p[Keys.HAND_MODE]); mix(p[Keys.DISTANCE_UNIT])
+        mix(p[Keys.HAPTICS]); mix(p[Keys.UNIT_SYSTEM]); mix(p[Keys.TEMP_UNIT]); mix(p[Keys.HAND_MODE]); mix(p[Keys.DISTANCE_UNIT]); mix(p[Keys.LAYOUT_DIRECTION])
         mix(p[Keys.SEAMLESS_INSTALL_SHIZUKU]); mix(p[Keys.CLASSIC_HEADINGS]); mix(p[Keys.REDUCE_MOTION])
         mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE]); mix(p[Keys.LANGUAGE])
         return h
@@ -209,6 +212,7 @@ class SettingsStore(internal val context: Context) {
             metricDistance = resolveMetricDistance(prefs[Keys.UNIT_SYSTEM], prefs[Keys.DISTANCE_UNIT].takeIf { prefs[Keys.SETTINGS_MODE] == "advanced" }),
             tempUnit = prefs[Keys.TEMP_UNIT] ?: "auto",
             handMode = prefs[Keys.HAND_MODE] ?: "auto",
+            layoutDirection = prefs[Keys.LAYOUT_DIRECTION] ?: "auto",
             distanceUnit = prefs[Keys.DISTANCE_UNIT] ?: "auto",
             seamlessInstallShizuku = prefs.flag(Keys.SEAMLESS_INSTALL_SHIZUKU, false),
             classicHeadings = prefs.flag(Keys.CLASSIC_HEADINGS, false),

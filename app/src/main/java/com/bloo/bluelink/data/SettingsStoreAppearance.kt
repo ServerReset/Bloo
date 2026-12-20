@@ -22,10 +22,30 @@ suspend fun SettingsStore.setKeyboardShortcuts(value: Boolean) {
     putFlag(SettingsStore.Keys.KEYBOARD_SHORTCUTS, value)
 }
 
-/** Stores the language preference ("system"/"en"/"es"); anything else is ignored. */
+/** Stores the language preference ("system"/"en"/"es"/"fr"); anything else is ignored. */
 suspend fun SettingsStore.setLanguage(value: String) {
-    if (value !in setOf("system", "en", "es")) return
+    if (value !in setOf("system", "en", "es", "fr")) return
     editTracked { it[SettingsStore.Keys.LANGUAGE] = value }
+}
+
+/** Stores the layout-direction override ("auto"/"ltr"/"rtl"); anything else falls back to "auto". */
+suspend fun SettingsStore.setLayoutDirection(value: String) {
+    editTracked { it[SettingsStore.Keys.LAYOUT_DIRECTION] = value.takeIf { it in setOf("auto", "ltr", "rtl") } ?: "auto" }
+}
+
+/**
+ * The effective layout direction: an explicit [layoutDirection] override wins, then the hand
+ * mode's mirroring, then the system (Android per-app language) direction. "auto" at both levels
+ * is the default and follows the system setting. Pure so the truth table is unit-testable.
+ */
+fun effectiveRtl(systemRtl: Boolean, handMode: String, layoutDirection: String): Boolean = when (layoutDirection) {
+    "rtl" -> true
+    "ltr" -> false
+    else -> when (handMode) {
+        "left" -> true
+        "right" -> false
+        else -> systemRtl
+    }
 }
 
 suspend fun SettingsStore.setShowSmartClimate(show: Boolean) {

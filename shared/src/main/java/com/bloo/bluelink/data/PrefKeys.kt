@@ -62,6 +62,7 @@ object PrefKeys {
     const val SYNC_URI = "sync_uri"
     const val SYNC_WIFI = "sync_wifi"
     const val HAND_MODE = "hand_mode"
+    const val LAYOUT_DIRECTION = "layout_direction"
     const val TEMP_UNIT = "temp_unit"
     const val TEXT_SIZE = "text_size"
     const val THEME_MODE = "theme_mode"

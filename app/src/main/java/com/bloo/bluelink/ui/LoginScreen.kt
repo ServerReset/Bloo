@@ -279,7 +279,7 @@ internal fun LoginScreen(
                                 selectedKey = brand.name,
                                 onSelect = { key -> brand = Brand.valueOf(key) },
                             )
-                            LanguagePicker(preference = languagePreference, onSelect = onLanguageChange)
+                            LanguagePicker(preference = languagePreference, onSelect = onLanguageChange, showLayoutDirection = false)
                         }
                     }
                 }
