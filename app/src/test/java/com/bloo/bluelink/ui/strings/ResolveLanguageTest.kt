@@ -10,6 +10,7 @@ class ResolveLanguageTest {
         assertEquals(Language.SPANISH, resolveLanguage("es", "en"))
         assertEquals(Language.ENGLISH, resolveLanguage("en", "es"))
         assertEquals(Language.FRENCH, resolveLanguage("fr", "en"))
+        assertEquals(Language.PORTUGUESE, resolveLanguage("pt", "en"))
     }
 
     @Test
@@ -18,6 +19,8 @@ class ResolveLanguageTest {
         assertEquals(Language.SPANISH, resolveLanguage("system", "es-MX"))
         assertEquals(Language.FRENCH, resolveLanguage("system", "fr"))
         assertEquals(Language.FRENCH, resolveLanguage("system", "fr-CA"))
+        assertEquals(Language.PORTUGUESE, resolveLanguage("system", "pt"))
+        assertEquals(Language.PORTUGUESE, resolveLanguage("system", "pt-BR"))
         assertEquals(Language.ENGLISH, resolveLanguage("system", "en"))
     }
 
@@ -152,5 +155,6 @@ class ResolveLanguageTest {
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
         assertTrue(fields(StringsEn).all { it.isNotBlank() })
         assertTrue(fields(StringsFr).all { it.isNotBlank() })
+        assertTrue(fields(StringsPt).all { it.isNotBlank() })
     }
 }

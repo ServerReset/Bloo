@@ -37,7 +37,7 @@ class StringsTemplateTest {
     }
 
     @Test fun noTemplateCarriesADoubledPercent() {
-        val offenders = (allStrings(StringsEn) + allStrings(StringsEs) + allStrings(StringsFr))
+        val offenders = (allStrings(StringsEn) + allStrings(StringsEs) + allStrings(StringsFr) + allStrings(StringsPt))
             .filterValues { it.contains("%%") }
         assertTrue(offenders.isEmpty(), "templates render via replace, so %% would show literally: $offenders")
     }
@@ -57,6 +57,15 @@ class StringsTemplateTest {
         assertEquals(en.keys, fr.keys)
         en.forEach { (path, enValue) ->
             assertEquals(placeholders(enValue), placeholders(fr.getValue(path)), path)
+        }
+    }
+
+    @Test fun portuguesePlaceholdersMatchEnglishEverywhere() {
+        val en = allStrings(StringsEn)
+        val pt = allStrings(StringsPt)
+        assertEquals(en.keys, pt.keys)
+        en.forEach { (path, enValue) ->
+            assertEquals(placeholders(enValue), placeholders(pt.getValue(path)), path)
         }
     }
 

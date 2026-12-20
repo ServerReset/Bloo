@@ -24,7 +24,7 @@ suspend fun SettingsStore.setKeyboardShortcuts(value: Boolean) {
 
 /** Stores the language preference ("system"/"en"/"es"/"fr"); anything else is ignored. */
 suspend fun SettingsStore.setLanguage(value: String) {
-    if (value !in setOf("system", "en", "es", "fr")) return
+    if (value !in setOf("system", "en", "es", "fr", "pt")) return
     editTracked { it[SettingsStore.Keys.LANGUAGE] = value }
 }
 
