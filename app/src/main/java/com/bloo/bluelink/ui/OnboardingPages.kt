@@ -60,6 +60,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -96,12 +97,6 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
     ) {
         LoginHero(large = true)
         DsText(strings.welcomeTitle, role = DsTextRole.Intro, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        DsText(
-            strings.welcomeSubtitle,
-            role = DsTextRole.Secondary,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
         com.bloo.bluelink.ui.strings.LanguagePicker(preference = appearance.language) { vm.setLanguage(it) }
     }
 }
@@ -113,7 +108,12 @@ internal fun OnboardingFeaturePage(icon: ImageVector) {
         Modifier.fillMaxWidth().padding(top = GapSection),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        com.bloo.uicommon.IconBadge(icon, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Hero)
+        com.bloo.uicommon.IconBadgeContainer(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            size = 112.dp,
+        ) {
+            com.bloo.uicommon.BlooIcon(icon, tint = MaterialTheme.colorScheme.onPrimaryContainer, size = 48.dp)
+        }
     }
 }
 
