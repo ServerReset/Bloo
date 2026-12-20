@@ -25,6 +25,16 @@ class WearStringsTest {
     }
 
     @Test
+    fun everyShippedTagHasItsOwnRecord() {
+        // wearStringsFor falls back to English for an unregistered tag, so a forgotten
+        // registry entry shows up here as a duplicated record. Keep this list in sync
+        // with wearLanguageRecords when a language is added.
+        val records = listOf("en", "es", "fr", "pt", "hi", "ar", "zh").map { wearStringsFor(it) }
+        assertEquals(records.size, records.distinct().size, "each tag must register its own record")
+        assertTrue(WearStringsEn in records)
+    }
+
+    @Test
     fun everyFieldShipsNonBlankInBothLanguages() {
         // Every data-class component is a String field: a missing translation must fail here, not on the wrist.
         fun fields(s: WearStrings): List<String> =

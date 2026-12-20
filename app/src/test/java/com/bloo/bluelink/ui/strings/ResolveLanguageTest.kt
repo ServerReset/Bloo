@@ -34,6 +34,15 @@ class ResolveLanguageTest {
     }
 
     @Test
+    fun everyLanguageHasItsOwnRegisteredRecord() {
+        // stringsFor falls back to English for an unregistered language, so a forgotten
+        // registry entry shows up here as a duplicated record instead of on screen.
+        val records = Language.entries.filter { it != Language.SYSTEM }.map { stringsFor(it) }
+        assertEquals(records.size, records.distinct().size, "each language must register its own record")
+        assertTrue(StringsEn in records)
+    }
+
+    @Test
     fun unknownPreferenceFallsBackToSystem() {
         assertEquals(Language.SPANISH, resolveLanguage("xx", "es"))
         assertEquals(Language.ENGLISH, resolveLanguage("", "de"))
