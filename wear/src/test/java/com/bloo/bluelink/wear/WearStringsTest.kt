@@ -20,6 +20,8 @@ class WearStringsTest {
         assertEquals(WearStringsHi, wearStringsFor("hi-IN"))
         assertEquals(WearStringsAr, wearStringsFor("ar"))
         assertEquals(WearStringsAr, wearStringsFor("ar-EG"))
+        assertEquals(WearStringsZh, wearStringsFor("zh"))
+        assertEquals(WearStringsZh, wearStringsFor("zh-CN"))
     }
 
     @Test
@@ -35,6 +37,7 @@ class WearStringsTest {
         assertTrue(fields(WearStringsPt).all { it.isNotBlank() })
         assertTrue(fields(WearStringsHi).all { it.isNotBlank() })
         assertTrue(fields(WearStringsAr).all { it.isNotBlank() })
+        assertTrue(fields(WearStringsZh).all { it.isNotBlank() })
         assertEquals(fields(WearStringsEn).size, fields(WearStringsEs).size)
     }
 }

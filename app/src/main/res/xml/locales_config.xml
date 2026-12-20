@@ -10,4 +10,5 @@
     <locale android:name="pt" tools:localeName="Português" />
     <locale android:name="hi" tools:localeName="हिन्दी" />
     <locale android:name="ar" tools:localeName="العربية" />
+    <locale android:name="zh" tools:localeName="中文" />
 </locale-config>

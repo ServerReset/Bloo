@@ -191,6 +191,7 @@ private val wearLanguageRecords: List<Pair<String, WearStrings>> = listOf(
     "pt" to WearStringsPt,
     "hi" to WearStringsHi,
     "ar" to WearStringsAr,
+    "zh" to WearStringsZh,
     "en" to WearStringsEn,
 )
 
