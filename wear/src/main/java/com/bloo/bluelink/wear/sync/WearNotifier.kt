@@ -136,7 +136,7 @@ object WearNotifier {
         title = s.climateOnTitleTpl.replace("%1\$s", v.name),
         status = Status.Builder()
             .addTemplate("#what#")
-            .addPart("what", Status.TextPart(com.bloo.bluelink.data.climateLabel(true)))
+            .addPart("what", Status.TextPart(s.climateOnWord))
             .build(),
     ) {
         addAction(0, s.stopWord, actionIntent(app, v.vin, CarAction.CLIMATE_OFF))
