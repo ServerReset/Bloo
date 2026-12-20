@@ -29,6 +29,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -63,9 +68,33 @@ import com.bloo.uicommon.GapHairline
 internal data class OnboardingCardSpec(val icon: ImageVector, val title: String, val summary: String)
 
 internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newCar: Boolean = false, strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn): OnboardingCardSpec = when (kind) {
-    OnboardingStepKind.WELCOME -> OnboardingCardSpec(
-        Icons.Filled.WavingHand, strings.welcomeTitle,
+    OnboardingStepKind.LANGUAGE -> OnboardingCardSpec(
+        Icons.Filled.Language, strings.languageTitle,
         strings.welcomeSubtitle,
+    )
+    OnboardingStepKind.FEATURE_LIVE -> OnboardingCardSpec(
+        AppIcons.Bolt, strings.tipLiveStatusTitle,
+        strings.tipLiveStatusDesc,
+    )
+    OnboardingStepKind.FEATURE_CLIMATE -> OnboardingCardSpec(
+        Icons.Filled.Thermostat, strings.tipClimateTitle,
+        strings.tipClimateDesc,
+    )
+    OnboardingStepKind.FEATURE_LOCK -> OnboardingCardSpec(
+        AppIcons.Lock, strings.tipLockTitle,
+        strings.tipLockDesc,
+    )
+    OnboardingStepKind.FEATURE_FIND -> OnboardingCardSpec(
+        Icons.Filled.Map, strings.tipFindTitle,
+        strings.tipFindDesc,
+    )
+    OnboardingStepKind.FEATURE_WIDGETS -> OnboardingCardSpec(
+        Icons.Filled.Widgets, strings.tipWidgetsTitle,
+        strings.tipWidgetsDesc,
+    )
+    OnboardingStepKind.FEATURE_CARS -> OnboardingCardSpec(
+        Icons.Filled.SwapHoriz, strings.tipCarsTitle,
+        strings.tipCarsDesc,
     )
     OnboardingStepKind.RESTORE -> OnboardingCardSpec(
         Icons.Filled.CloudSync, strings.restoreCardTitle,
@@ -100,6 +129,10 @@ internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newC
         Icons.Filled.AcUnit, "${carName ?: strings.yourCar}${strings.climateSuffix}",
         strings.climateSummary,
     )
+    OnboardingStepKind.AUTOLOCK -> OnboardingCardSpec(
+        AppIcons.Lock, strings.autolockForTpl.replace("%1\$s", carName ?: strings.yourCar),
+        strings.autolockGroupDescTpl.replace("%1\$s", carName ?: strings.yourCar),
+    )
     OnboardingStepKind.TIPS -> OnboardingCardSpec(
         Icons.Filled.TouchApp, strings.tipsCardTitle,
         strings.tipsCardSummary,
@@ -115,9 +148,12 @@ internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newC
 internal fun onboardingAccent(kind: OnboardingStepKind): Color {
     val scheme = MaterialTheme.colorScheme
     return when (kind) {
-        OnboardingStepKind.WELCOME, OnboardingStepKind.SETUP, OnboardingStepKind.FEATURES -> scheme.primary
+        OnboardingStepKind.LANGUAGE, OnboardingStepKind.SETUP, OnboardingStepKind.FEATURES -> scheme.primary
         OnboardingStepKind.RESTORE, OnboardingStepKind.CAR_POWERTRAIN,
-        OnboardingStepKind.CAR_SURROUND, OnboardingStepKind.CAR_CLIMATE -> scheme.tertiary
+        OnboardingStepKind.CAR_SURROUND, OnboardingStepKind.CAR_CLIMATE,
+        OnboardingStepKind.AUTOLOCK -> scheme.tertiary
+        OnboardingStepKind.FEATURE_LIVE, OnboardingStepKind.FEATURE_CLIMATE, OnboardingStepKind.FEATURE_LOCK,
+        OnboardingStepKind.FEATURE_FIND, OnboardingStepKind.FEATURE_WIDGETS, OnboardingStepKind.FEATURE_CARS,
         OnboardingStepKind.LOOK, OnboardingStepKind.TIPS, OnboardingStepKind.ALERTS, OnboardingStepKind.WATCH -> scheme.secondary
     }
 }

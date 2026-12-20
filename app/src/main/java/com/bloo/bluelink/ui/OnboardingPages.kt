@@ -60,6 +60,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.SettingsStore
@@ -80,25 +82,39 @@ import com.bloo.uicommon.MorphActionButton
 import com.bloo.uicommon.content
 
 /**
- * Step 1: a short welcome + feature highlights, sharing [OnboardingTipListPage]'s shape (no
- * per-item entrance animation).
+ * Step 1, first things first: the language, so the whole setup (and app) can follow it. The
+ * hero is centred like the lock screen's; the picker is the same one Settings uses.
  */
 @Composable
-internal fun OnboardingWelcomePage(vm: AppViewModel) {
+internal fun OnboardingLanguagePage(vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val appearance by vm.appearance.collectAsStateWithLifecycle()
-    // The language picker leads the welcome step so the whole setup can follow it.
-    com.bloo.bluelink.ui.strings.LanguagePicker(preference = appearance.language) { vm.setLanguage(it) }
-    OnboardingTipListPage(
-        tips = listOf(
-            Triple(AppIcons.Bolt, strings.tipLiveStatusTitle, strings.tipLiveStatusDesc),
-            Triple(Icons.Filled.Thermostat, strings.tipClimateTitle, strings.tipClimateDesc),
-            Triple(Icons.Filled.Lock, strings.tipLockTitle, strings.tipLockDesc),
-            Triple(Icons.Filled.Map, strings.tipFindTitle, strings.tipFindDesc),
-            Triple(Icons.Filled.Widgets, strings.tipWidgetsTitle, strings.tipWidgetsDesc),
-            Triple(Icons.Filled.SwapHoriz, strings.tipCarsTitle, strings.tipCarsDesc),
-        ),
-    )
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(GapSection),
+    ) {
+        LoginHero(large = true)
+        DsText(strings.welcomeTitle, role = DsTextRole.Intro, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        DsText(
+            strings.welcomeSubtitle,
+            role = DsTextRole.Secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        com.bloo.bluelink.ui.strings.LanguagePicker(preference = appearance.language) { vm.setLanguage(it) }
+    }
+}
+
+/** One headline feature per swipe: a big badge under the card's title and summary. */
+@Composable
+internal fun OnboardingFeaturePage(icon: ImageVector) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = GapSection),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        com.bloo.uicommon.IconBadge(icon, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Hero)
+    }
 }
 
 /**

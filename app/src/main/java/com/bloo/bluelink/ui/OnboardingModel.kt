@@ -5,17 +5,18 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.brand
 
 internal enum class OnboardingStepKind {
-    WELCOME, RESTORE, SETUP, LOOK, ALERTS, WATCH,
+    /** First things first: the language the whole setup (and app) will speak. */
+    LANGUAGE,
+    /** One swipe per headline feature, taught before any setup is asked for. */
+    FEATURE_LIVE, FEATURE_CLIMATE, FEATURE_LOCK, FEATURE_FIND, FEATURE_WIDGETS, FEATURE_CARS,
+    RESTORE, SETUP, LOOK, ALERTS,
     /**
-     * The three per-car questions. Each one blocks until it is answered: see [needsConfirmation].
+     * The per-car cards. Each applies its answer the moment it is picked, so swiping past one
+     * simply leaves the inferred/default answer.
      */
-    CAR_POWERTRAIN, CAR_SURROUND, CAR_CLIMATE,
-    TIPS, FEATURES,
+    CAR_POWERTRAIN, CAR_SURROUND, CAR_CLIMATE, AUTOLOCK,
+    WATCH, TIPS, FEATURES,
 }
-
-/** The trailing, information-only cards the deck lets you swipe through instead of tapping Next. */
-internal fun OnboardingStepKind.isInfoSwipe(): Boolean =
-    this == OnboardingStepKind.TIPS || this == OnboardingStepKind.FEATURES
 
 /**
  * Whether the watch app can be installed from Google Play (needs the Wear OS form factor configured in the
@@ -90,6 +91,8 @@ internal fun buildOnboardingSteps(
         // Only brands with surround view get the card; the limited-trim default needs no answer, so the card does not block.
         if (v.brand.capabilities.surroundView) add(OnboardingStep(OnboardingStepKind.CAR_SURROUND, v.vin))
         add(OnboardingStep(OnboardingStepKind.CAR_CLIMATE, v.vin))
+        // Optional to finish here: AutoLock's own permissions and device pick live on the card.
+        add(OnboardingStep(OnboardingStepKind.AUTOLOCK, v.vin))
     }
     // Gated, not deleted: see WatchInstallableFromPlay. A Play copy has no watch app to offer yet, so
     // the card is not in any deck.
@@ -99,7 +102,13 @@ internal fun buildOnboardingSteps(
     when (mode) {
         is OnboardingMode.NewCars -> vehicles.filter { it.vin in mode.vins }.forEach(::carCards)
         OnboardingMode.Replay -> {
-            add(OnboardingStep(OnboardingStepKind.WELCOME))
+            add(OnboardingStep(OnboardingStepKind.LANGUAGE))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_LIVE))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_CLIMATE))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_LOCK))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_FIND))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_WIDGETS))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_CARS))
             add(OnboardingStep(OnboardingStepKind.SETUP))
             add(OnboardingStep(OnboardingStepKind.LOOK))
             add(OnboardingStep(OnboardingStepKind.ALERTS))
@@ -109,11 +118,17 @@ internal fun buildOnboardingSteps(
             add(OnboardingStep(OnboardingStepKind.FEATURES))
         }
         OnboardingMode.FirstRun -> {
-            add(OnboardingStep(OnboardingStepKind.WELCOME))
-            add(OnboardingStep(OnboardingStepKind.RESTORE))
+            add(OnboardingStep(OnboardingStepKind.LANGUAGE))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_LIVE))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_CLIMATE))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_LOCK))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_FIND))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_WIDGETS))
+            add(OnboardingStep(OnboardingStepKind.FEATURE_CARS))
             add(OnboardingStep(OnboardingStepKind.SETUP))
             add(OnboardingStep(OnboardingStepKind.LOOK))
             add(OnboardingStep(OnboardingStepKind.ALERTS))
+            add(OnboardingStep(OnboardingStepKind.RESTORE))
             vehicles.filter { it.vin !in preConfiguredVins }.forEach(::carCards)
             watchCard()
             add(OnboardingStep(OnboardingStepKind.TIPS))
@@ -124,5 +139,3 @@ internal fun buildOnboardingSteps(
 
 internal fun replayMode(mode: OnboardingMode) = mode == OnboardingMode.Replay
 
-/** Index of the SETUP card in a first-run deck (welcome, restore, setup). */
-internal const val FIRST_RUN_SETUP_INDEX = 2

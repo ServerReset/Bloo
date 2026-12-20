@@ -30,6 +30,11 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,8 +75,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  * Every setup flow in the app: first run, newly detected cars, and the welcome cards summoned again
  * from Settings.
  *
- * One standard card at a time, advanced only from the liquid-glass bar at the bottom: the deck never
- * swipes, so the flow reads the same for everyone and nothing depends on a gesture.
+ * One standard card at a time, swiped through the whole way (and driven by the liquid-glass bar
+ * at the bottom for anyone who prefers buttons). Language comes first; everything after it is
+ * optional to finish here, because every setup page also lives in Settings later.
  */
 @Composable
 internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = OnboardingMode.FirstRun) {
@@ -101,27 +107,21 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
     // Cars a restored backup already configured, frozen (latched) once past the setup card so
     // configuring a car can't shrink the deck under the visible card.
     var preConfiguredVins by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var pastSetup by remember { mutableStateOf(false) }
+    var pastRestore by remember { mutableStateOf(false) }
+    val steps = remember(mode, state.vehicles, preConfiguredVins) { buildOnboardingSteps(mode, state.vehicles, preConfiguredVins) }
+    val restoreIndex = remember(steps) { steps.indexOfFirst { it.kind == OnboardingStepKind.RESTORE } }
     LaunchedEffect(state.powertrains.keys, pageIndex) {
         if (!firstRun) return@LaunchedEffect
-        if (pageIndex > FIRST_RUN_SETUP_INDEX) pastSetup = true
-        if (!pastSetup) preConfiguredVins = state.powertrains.keys.toSet()
+        if (restoreIndex >= 0 && pageIndex > restoreIndex) pastRestore = true
+        if (!pastRestore) preConfiguredVins = state.powertrains.keys.toSet()
     }
-    val steps = remember(mode, state.vehicles, preConfiguredVins) { buildOnboardingSteps(mode, state.vehicles, preConfiguredVins) }
     // The list can shrink under the visible step (a restored backup configuring a car); keep the
     // index in range.
     LaunchedEffect(steps.size) { if (pageIndex > steps.lastIndex) pageIndex = steps.lastIndex.coerceAtLeast(0) }
 
     val lastIndex = steps.lastIndex
     val isLast = pageIndex == lastIndex
-    // The trailing info-only cards are the swipe section; the bar fades out when it begins and the
-    // deck becomes hand-scrollable (it stays scrollable afterwards so you can go back).
-    val swipeStart = remember(steps) {
-        steps.indexOfFirst { it.kind.isInfoSwipe() }.let { if (it < 0) steps.size else it }
-    }
-    val inSwipe = pageIndex >= swipeStart
-    var swipeUnlocked by remember { mutableStateOf(false) }
-    LaunchedEffect(inSwipe) { if (inSwipe) swipeUnlocked = true }
+
 
     // First run only: the setup card is BLOCKING. Notifications (API 33+) and a lock (biometrics
     // when the device has them enrolled) are both required before Next unlocks.
@@ -166,8 +166,9 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
             finish()
         }
     }
-    // The deck is one pager. The bar drives the first (button) section; the trailing info-only
-    // section is hand-swipeable, and its final (hand-off) page lands on the garage.
+    // The deck is one pager, swipeable the whole way (the bar's buttons drive it too). While the
+    // setup gate is unmet the pager itself is locked, so a swipe cannot leave setup early either;
+    // its final (hand-off) page lands on the garage.
     val deck = androidx.compose.foundation.pager.rememberPagerState(pageCount = { steps.size + 1 })
     val deckScope = rememberCoroutineScope()
     LaunchedEffect(deck) {
@@ -258,7 +259,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         // the next. This whole layer is the Haze source the cards and the bottom bar blur.
         val backdropHaze = remember { HazeState() }
         val accent by androidx.compose.animation.animateColorAsState(
-            onboardingAccent(steps.getOrNull(pageIndex)?.kind ?: OnboardingStepKind.WELCOME),
+            onboardingAccent(steps.getOrNull(pageIndex)?.kind ?: OnboardingStepKind.LANGUAGE),
             androidx.compose.animation.core.tween(MotionLong),
             label = "deckAccent",
         )
@@ -267,11 +268,10 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
 
         CompositionLocalProvider(LocalBackdropHaze provides backdropHaze) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                // One standard card at a time, in a pager. The button section does not scroll by
-                // hand; the trailing information-only section does, and its final page hands off.
+                // One standard card at a time, in a pager the user swipes through the whole way.
                 HorizontalPager(
                     state = deck,
-                    userScrollEnabled = swipeUnlocked,
+                    userScrollEnabled = blockedHere == null,
                     modifier = Modifier.weight(1f).testTag(DECK_STEP_TAG),
                     key = { it },
                 ) { idx ->
@@ -293,7 +293,13 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                                     when (step.kind) {
-                                        OnboardingStepKind.WELCOME -> OnboardingWelcomePage(vm)
+                                        OnboardingStepKind.LANGUAGE -> OnboardingLanguagePage(vm)
+                                        OnboardingStepKind.FEATURE_LIVE -> OnboardingFeaturePage(AppIcons.Bolt)
+                                        OnboardingStepKind.FEATURE_CLIMATE -> OnboardingFeaturePage(Icons.Filled.Thermostat)
+                                        OnboardingStepKind.FEATURE_LOCK -> OnboardingFeaturePage(AppIcons.Lock)
+                                        OnboardingStepKind.FEATURE_FIND -> OnboardingFeaturePage(Icons.Filled.Map)
+                                        OnboardingStepKind.FEATURE_WIDGETS -> OnboardingFeaturePage(Icons.Filled.Widgets)
+                                        OnboardingStepKind.FEATURE_CARS -> OnboardingFeaturePage(Icons.Filled.SwapHoriz)
                                         OnboardingStepKind.RESTORE -> OnboardingRestorePage(vm)
                                         OnboardingStepKind.SETUP -> OnboardingSetupPage(vm, state, context, canBio, appearance.biometricLock, notifGranted) { notifGranted = it }
                                         OnboardingStepKind.LOOK -> OnboardingLookPage(appearance, vm)
@@ -302,35 +308,20 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                                         OnboardingStepKind.CAR_POWERTRAIN -> vehicle?.let { OnboardingPowertrainPage(it, state, vm) }
                                         OnboardingStepKind.CAR_SURROUND -> vehicle?.let { OnboardingSurroundPage(it, state, vm) }
                                         OnboardingStepKind.CAR_CLIMATE -> vehicle?.let { OnboardingClimatePage(it, state, vm) }
+                                        OnboardingStepKind.AUTOLOCK -> vehicle?.let { AutoLockSettingsGroup(it, vm, state.isGen5WEffective(it)) }
                                         OnboardingStepKind.TIPS -> OnboardingTipsPage()
                                         OnboardingStepKind.FEATURES -> OnboardingFeaturesPage(state)
                                     }
                                 }
-                            }
-                            // The swipe section's own cue, on its first page only.
-                            if (idx == swipeStart) {
-                                DsText(
-                                    "Swipe to continue.",
-                                    role = DsTextRole.Secondary,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(start = GapGroup, top = GapGroup),
-                                )
                             }
                         }
                     }
                     }
                 }
 
-                // The way forward: progress and Back/Next on a glass bar that animates out once the swipe section begins,
-                // except on the last card, which keeps it so there is always an on-screen control.
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = !inSwipe || isLast,
-                    enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(MotionShort)) +
-                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(MotionShort)) { it },
-                    exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(MotionShort)) +
-                        androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(MotionShort)) { it },
-                ) {
-                    OnboardingBottomBar(
+                // The way forward, always on screen: progress and Back/Next on a glass bar,
+                // alongside swiping (every page swipes; the buttons are for anyone who prefers them).
+                OnboardingBottomBar(
                         current = pageIndex,
                         total = steps.size,
                         accent = accent,
@@ -347,8 +338,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                         nextEnabled = blockedHere == null,
                         hint = blockedHere,
                         hazeState = backdropHaze,
-                    )
-                }
+                )
             }
         }
     }
