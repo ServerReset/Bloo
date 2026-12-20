@@ -124,7 +124,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                 val status: @Composable () -> Unit = {
                     if (plan.showStatus) {
                         DsText(
-                            car?.stateLineOrParked(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, withLock = !plan.statusWithoutLock)
+                            car?.localizedStateLineOrParked(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, com.bloo.bluelink.ui.strings.LocalBlooStrings.current, withLock = !plan.statusWithoutLock)
                                 ?: if (plan.statusWithoutLock) "210 mi" else "Locked · 210 mi", fontSize = (plan.statusSp * us).sp,
                             lineHeight = (plan.statusSp * us * LINE).sp,
                             color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -159,7 +159,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                         Spacer(Modifier.height(8.dp))
                         value()
                         status()
-                        if (plan.showDetails) car?.detailLine(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance)?.let {
+                        if (plan.showDetails) car?.detailLine(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)?.let {
                             Spacer(Modifier.height(4.dp))
                             DsText(it, fontSize = (plan.detailSp * us).sp, lineHeight = (plan.detailSp * us * LINE).sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }

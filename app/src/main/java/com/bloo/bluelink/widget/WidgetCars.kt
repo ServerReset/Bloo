@@ -11,9 +11,10 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.metricDistance
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.suspendRunCatching
+import kotlinx.coroutines.flow.first
 
 /** What a home-screen widget draws from: the saved cars, and whether the app is sealed after a restart (then there are none to show). */
-internal data class WidgetCars(val sealed: Boolean, val cars: List<VehicleSnapshot>, val metric: Boolean = false)
+internal data class WidgetCars(val sealed: Boolean, val cars: List<VehicleSnapshot>, val metric: Boolean = false, val language: String = "system")
 
 /** Whether the widget shows distances in kilometres: the app's own unit setting, provided once at the widget's root. */
 internal val LocalWidgetMetric = androidx.compose.runtime.staticCompositionLocalOf { false }
@@ -23,7 +24,8 @@ internal suspend fun loadWidgetCars(context: Context): WidgetCars {
     val sealed = BootGate.isLocked(context)
     val cars = if (sealed) emptyList() else suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
     val metric = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).metricDistance() }.getOrDefault(false)
-    return WidgetCars(sealed, cars, metric)
+    val language = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).appearance.first().language }.getOrDefault("system")
+    return WidgetCars(sealed, cars, metric, language)
 }
 
 /**
@@ -42,7 +44,12 @@ abstract class BlooGlanceWidget : GlanceAppWidget() {
     final override suspend fun provideGlance(context: Context, id: androidx.glance.GlanceId) {
         val data = loadWidgetCars(context)
         provideContent {
-            androidx.compose.runtime.CompositionLocalProvider(LocalWidgetMetric provides data.metric) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalWidgetMetric provides data.metric,
+                LocalWidgetStrings provides com.bloo.bluelink.ui.strings.stringsFor(
+                    com.bloo.bluelink.ui.strings.resolveLanguage(data.language, context.resources.configuration.locales[0]?.language ?: ""),
+                ),
+            ) {
                 androidx.glance.GlanceTheme { Content(data) }
             }
         }

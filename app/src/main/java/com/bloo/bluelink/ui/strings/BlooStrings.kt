@@ -495,7 +495,17 @@ data class FlowStrings(
     val chargingSessionFallback: String,
     val remoteLockUnavailableCaption: String,
     val scheduledAtTpl: String,
-    val scheduledLateSuffix: String
+    val scheduledLateSuffix: String,
+    val widgetOpenToSignIn: String,
+    val widgetRestartedDetail: String,
+    val widgetNoCarYet: String,
+    val widgetOpenToAddOne: String,
+    val widgetDetailLimitTpl: String,
+    val widgetDetailOdoTpl: String,
+    val widgetDetailServiceTpl: String,
+    val widgetUpdatedTpl: String,
+    val openBlooWord: String,
+    val chargeLeftTpl: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1658,6 +1668,16 @@ data class BlooStrings(
     val remoteLockUnavailableCaption: String get() = flow.remoteLockUnavailableCaption
     val scheduledAtTpl: String get() = flow.scheduledAtTpl
     val scheduledLateSuffix: String get() = flow.scheduledLateSuffix
+    val widgetOpenToSignIn: String get() = flow.widgetOpenToSignIn
+    val widgetRestartedDetail: String get() = flow.widgetRestartedDetail
+    val widgetNoCarYet: String get() = flow.widgetNoCarYet
+    val widgetOpenToAddOne: String get() = flow.widgetOpenToAddOne
+    val widgetDetailLimitTpl: String get() = flow.widgetDetailLimitTpl
+    val widgetDetailOdoTpl: String get() = flow.widgetDetailOdoTpl
+    val widgetDetailServiceTpl: String get() = flow.widgetDetailServiceTpl
+    val widgetUpdatedTpl: String get() = flow.widgetUpdatedTpl
+    val openBlooWord: String get() = flow.openBlooWord
+    val chargeLeftTpl: String get() = flow.chargeLeftTpl
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3470,6 +3490,16 @@ val StringsEn = BlooStrings(
         remoteLockUnavailableCaption = "Remote lock isn't available on this account: the car took no lock or unlock commands. The account owner may need remote access or a subscription.",
         scheduledAtTpl = "%1\$s %2\$s at %3\$s",
         scheduledLateSuffix = " (may run a few minutes late: allow exact alarms for Bloo in system settings)",
+        widgetOpenToSignIn = "Open Bloo to sign in",
+        widgetRestartedDetail = "Your phone restarted",
+        widgetNoCarYet = "No car yet",
+        widgetOpenToAddOne = "Open Bloo to add one",
+        widgetDetailLimitTpl = "Limit %1\$s%",
+        widgetDetailOdoTpl = "Odo %1\$s",
+        widgetDetailServiceTpl = "Service %1\$s",
+        widgetUpdatedTpl = "Updated %1\$s",
+        openBlooWord = "Open Bloo",
+        chargeLeftTpl = "%1\$s left",
     )
 )
 
@@ -4612,6 +4642,16 @@ val StringsEs = BlooStrings(
         remoteLockUnavailableCaption = "El bloqueo remoto no está disponible en esta cuenta: el vehículo no aceptó comandos de bloqueo. El propietario puede necesitar acceso remoto o una suscripción.",
         scheduledAtTpl = "%1\$s %2\$s a las %3\$s",
         scheduledLateSuffix = " (puede ejecutarse unos minutos tarde: permite alarmas exactas para Bloo en los ajustes del sistema)",
+        widgetOpenToSignIn = "Abre Bloo para iniciar sesión",
+        widgetRestartedDetail = "Tu teléfono se reinició",
+        widgetNoCarYet = "Aún no hay vehículos",
+        widgetOpenToAddOne = "Abre Bloo para añadir uno",
+        widgetDetailLimitTpl = "Límite %1\$s%",
+        widgetDetailOdoTpl = "Odómetro %1\$s",
+        widgetDetailServiceTpl = "Servicio %1\$s",
+        widgetUpdatedTpl = "Actualizado %1\$s",
+        openBlooWord = "Abrir Bloo",
+        chargeLeftTpl = "quedan %1\$s",
     )
 )
 

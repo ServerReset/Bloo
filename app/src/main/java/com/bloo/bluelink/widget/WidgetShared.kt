@@ -17,6 +17,8 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.data.chargeLeftLabel
+import com.bloo.bluelink.data.rangeLabel
 
 /*
  * What the full widget and the strip share: the photo behind them, and the two short-lived marks the buttons leave in the widget's
@@ -67,7 +69,7 @@ internal fun widgetActionKeys(climate: Boolean, charge: Boolean, flash: Boolean,
  * When the car was last read, as a clock time ("Updated 7:02", "Updated Mon 7:02", "Updated 3 Nov"). The widget redraws only on a
  * change or every half hour, so a relative "just now" would sit there for up to thirty minutes; a clock time is never wrong.
  */
-internal fun widgetUpdatedLabel(context: android.content.Context, fetchedAt: Long, now: Long = System.currentTimeMillis()): String? {
+internal fun widgetUpdatedLabel(context: android.content.Context, fetchedAt: Long, strings: com.bloo.bluelink.ui.strings.BlooStrings, now: Long = System.currentTimeMillis()): String? {
     if (fetchedAt <= 0L) return null
     val then = java.util.Calendar.getInstance().apply { timeInMillis = fetchedAt }
     val today = java.util.Calendar.getInstance().apply { timeInMillis = now }
@@ -79,5 +81,35 @@ internal fun widgetUpdatedLabel(context: android.content.Context, fetchedAt: Lon
         now - fetchedAt < 6L * 86_400_000L -> java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(fetchedAt)) + " " + time
         else -> java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(java.util.Date(fetchedAt))
     }
-    return "Updated $label"
+    return strings.widgetUpdatedTpl.replace("%1\$s", label)
 }
+
+
+/** The strings for the widgets, provided at the widget root from the stored language preference. */
+internal val LocalWidgetStrings = androidx.compose.runtime.staticCompositionLocalOf { com.bloo.bluelink.ui.strings.StringsEn }
+
+/** [com.bloo.bluelink.data.VehicleSnapshot.bigValue] with the lock words in this language. */
+internal fun VehicleSnapshot.localizedBigValue(strings: com.bloo.bluelink.ui.strings.BlooStrings): String =
+    percent?.let { "$it%" }
+        ?: when (locked) {
+            true -> strings.locked
+            false -> strings.unlocked
+            null -> null
+        }
+        ?: "-"
+
+/** [com.bloo.bluelink.data.VehicleSnapshot.stateLine] in this language (shared text stays canonical). */
+internal fun VehicleSnapshot.localizedStateLine(metric: Boolean, strings: com.bloo.bluelink.ui.strings.BlooStrings, withLock: Boolean = true): String? = listOfNotNull(
+    if (withLock && percent != null) when (locked) {
+        true -> strings.locked
+        false -> strings.unlocked
+        null -> null
+    } else null,
+    if (charging == true) strings.charging else null,
+    chargeLeftLabel()?.let { strings.chargeLeftTpl.replace("%1\$s", it) },
+    rangeLabel(metric),
+).joinToString(" · ").ifBlank { null }
+
+/** [localizedStateLine], never blank: the parked word when the car reports nothing. */
+internal fun VehicleSnapshot.localizedStateLineOrParked(metric: Boolean, strings: com.bloo.bluelink.ui.strings.BlooStrings, withLock: Boolean = true): String =
+    localizedStateLine(metric, strings, withLock) ?: strings.parkedWord

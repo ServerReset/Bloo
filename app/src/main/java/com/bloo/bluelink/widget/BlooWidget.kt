@@ -103,10 +103,11 @@ private fun WidgetContent(data: WidgetCars) {
     ) {
         WidgetPhotoLayer(car, opts)
         val root = GlanceModifier.fillMaxSize().padding(pad)
+        val strings = LocalWidgetStrings.current
         if (data.sealed) {
-            Message(root, "Open Bloo to sign in", "Your phone restarted")
+            Message(root, strings.widgetOpenToSignIn, strings.widgetRestartedDetail)
         } else if (car == null) {
-            Message(root, "No car yet", "Open Bloo to add one")
+            Message(root, strings.widgetNoCarYet, strings.widgetOpenToAddOne)
         } else {
             val pending = prefs[WidgetKeys.PENDING]
             val now = System.currentTimeMillis()
@@ -144,6 +145,7 @@ private fun Message(root: GlanceModifier, title: String, detail: String) {
  */
 @Composable
 private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: String?, armed: Boolean, note: String?, opts: WidgetOptions) {
+    val strings = LocalWidgetStrings.current
     val size = LocalSize.current
     val context = androidx.glance.LocalContext.current
     val actionCount = widgetActionKeys(opts.climate, opts.charge, opts.flash, car.hasBattery).size
@@ -152,7 +154,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
         heightDp = size.height.value,
         fontScale = context.resources.configuration.fontScale * opts.textSize.scale,
         compact = opts.compact,
-        valueChars = car.bigValue().length,
+        valueChars = car.localizedBigValue(strings).length,
         actionCount = actionCount,
         refreshButton = opts.refresh,
     )
@@ -166,7 +168,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
             Header(car, showUpdated = false, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
             Spacer(GlanceModifier.defaultWeight())
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(car.bigValue(), maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = valueStyle)
+                Text(car.localizedBigValue(strings), maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = valueStyle)
                 ActionButton(car, CarAction.TOGGLE_LOCK, pending, armed, heightDp = plan.buttonHeightDp)
             }
         }
@@ -174,7 +176,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
             Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
                 Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
                 Spacer(GlanceModifier.defaultWeight())
-                Text(car.bigValue(), maxLines = 1, style = valueStyle)
+                Text(car.localizedBigValue(strings), maxLines = 1, style = valueStyle)
                 if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
             }
             Spacer(GlanceModifier.width(12.dp))
@@ -185,10 +187,10 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                 Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
                 // What the plan left over is one fixed gap above the value.
                 Spacer(GlanceModifier.height((plan.spareDp / 2f).dp))
-                Text(car.bigValue(), maxLines = 1, style = valueStyle)
+                Text(car.localizedBigValue(strings), maxLines = 1, style = valueStyle)
                 if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
                 if (plan.showDetails) {
-                    car.detailLine(LocalWidgetMetric.current)?.let { line ->
+                    car.detailLine(LocalWidgetMetric.current, strings)?.let { line ->
                         Spacer(GlanceModifier.height(4.dp))
                         Text(line, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (plan.detailSp * us).sp))
                     }
@@ -216,10 +218,10 @@ internal val WidgetGap = 8.dp
 // --- The car's words ---------------------------------------------------------------------------
 
 /** The detail line the roomiest layouts show: charge limit, odometer, service - whichever exist. */
-internal fun VehicleSnapshot.detailLine(metric: Boolean = false): String? = listOfNotNull(
-    chargeLimitPct?.let { "Limit $it%" },
-    odometer?.takeIf { it.isNotBlank() }?.let { "Odo $it" },
-    lastServiceMiles?.let { "Service ${com.bloo.bluelink.data.formatDistance(it, metric)}" },
+internal fun VehicleSnapshot.detailLine(metric: Boolean = false, strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn): String? = listOfNotNull(
+    chargeLimitPct?.let { strings.widgetDetailLimitTpl.replace("%1\$s", it.toString()) },
+    odometer?.takeIf { it.isNotBlank() }?.let { strings.widgetDetailOdoTpl.replace("%1\$s", it) },
+    lastServiceMiles?.let { strings.widgetDetailServiceTpl.replace("%1\$s", com.bloo.bluelink.data.formatDistance(it, metric)) },
 ).joinToString("   ·   ").ifBlank { null }
 
 /** The value's and the bar's colour by level (red low, amber, green, blue charging), shared with the watch. */

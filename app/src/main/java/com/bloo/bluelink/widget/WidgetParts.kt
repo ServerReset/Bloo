@@ -113,7 +113,7 @@ internal fun ControlGrid(car: VehicleSnapshot, pending: String?, armed: Boolean,
 @Composable
 internal fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, withLock: Boolean = true) {
     Text(
-        note ?: car.stateLineOrParked(LocalWidgetMetric.current, withLock), maxLines = 1,
+        note ?: car.localizedStateLineOrParked(LocalWidgetMetric.current, LocalWidgetStrings.current, withLock), maxLines = 1,
         style = TextStyle(
             color = if (note != null) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
             fontSize = size,
@@ -140,7 +140,7 @@ internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean
                 style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = nameSp, fontWeight = FontWeight.Bold),
             )
             if (showUpdated) {
-                widgetUpdatedLabel(androidx.glance.LocalContext.current, car.fetchedAt)?.let { updated ->
+                widgetUpdatedLabel(androidx.glance.LocalContext.current, car.fetchedAt, LocalWidgetStrings.current)?.let { updated ->
                     Text(
                         updated, maxLines = 1,
                         style = TextStyle(color = if (stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = updatedSp),
