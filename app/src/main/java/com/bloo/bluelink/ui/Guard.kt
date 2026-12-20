@@ -96,6 +96,7 @@ internal fun LockAlphaOverlay(locked: Boolean, vm: AppViewModel, opaqueBackdrop:
 @Composable
 internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
     val context = LocalContext.current
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val lockFg = MaterialTheme.colorScheme.onBackground
     val lockBg = MaterialTheme.colorScheme.background
     val haptics = LocalHaptics.current
@@ -116,7 +117,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
     ) {
         FloatingIcon(
             icon = Icons.AutoMirrored.Filled.ArrowBack,
-            description = "Back to sign in",
+            description = strings.backToSignIn,
             onClick = { haptics?.click(); vm.lockToLogin() },
             containerColor = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
             contentColor = lockFg,
@@ -140,13 +141,20 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             translationY = (1f - t) * 48.dp.toPx()
         }
         Column(
-            Modifier.align(Alignment.Center).widthIn(max = 420.dp).padding(horizontal = GapHero),
+            // Top-anchored under the status bar instead of centred: centred left a large empty
+            // band above the logo, which read as unbalanced against the form below.
+            Modifier.align(Alignment.TopCenter).statusBarsPadding().widthIn(max = 420.dp).padding(start = GapHero, end = GapHero, top = GapGroup),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
-            LoginHero(Modifier.arrive(0), large = true)
+            // Start-aligned and shifted left/up by the logo's halo inset (a quarter of the 132dp
+            // large mark), so the visible circle's edge lines up with the button's edge below.
+            LoginHero(
+                Modifier.arrive(0).align(Alignment.Start).graphicsLayer { translationX = -33.dp.toPx(); translationY = -33.dp.toPx() },
+                large = true,
+            )
             DsText(
-                "Bloo is locked. Use your fingerprint, face or screen lock to open it.",
+                strings.lockedMessage,
                 role = DsTextRole.Secondary,
                 color = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.SecondaryText),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,

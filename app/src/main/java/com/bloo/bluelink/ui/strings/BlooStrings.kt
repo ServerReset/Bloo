@@ -491,7 +491,9 @@ data class PanelsStrings(
     val addWidgetButton: String,
     val doneWord: String,
     val imageLoadFailed: String,
-    val usePhotoButton: String
+    val usePhotoButton: String,
+    val lockedMessage: String,
+    val backToSignIn: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1797,6 +1799,9 @@ data class BlooStrings(
     val doneWord: String get() = panels.doneWord
     val imageLoadFailed: String get() = panels.imageLoadFailed
     val usePhotoButton: String get() = panels.usePhotoButton
+
+    val lockedMessage: String get() = panels.lockedMessage
+    val backToSignIn: String get() = panels.backToSignIn
     val countdownChannelName: String get() = panels.countdownChannelName
     val countdownChannelDesc: String get() = panels.countdownChannelDesc
     val lockNowWord: String get() = panels.lockNowWord
@@ -3775,6 +3780,8 @@ val StringsEn = BlooStrings(
         doneWord = "Done",
         imageLoadFailed = "Couldn't load that image",
         usePhotoButton = "Use photo",
+        lockedMessage = "Bloo is locked. Use your fingerprint, face or screen lock to open it.",
+        backToSignIn = "Back to sign in",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -5075,6 +5082,8 @@ val StringsEs = BlooStrings(
         doneWord = "Listo",
         imageLoadFailed = "No se pudo cargar esa imagen",
         usePhotoButton = "Usar foto",
+        lockedMessage = "Bloo está bloqueado. Usa tu huella, rostro o bloqueo de pantalla para abrirlo.",
+        backToSignIn = "Volver a iniciar sesión",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",

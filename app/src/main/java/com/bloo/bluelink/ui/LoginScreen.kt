@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -263,7 +264,7 @@ internal fun LoginScreen(
                 Modifier
                     .fillMaxSize()
                     .then(if (shortScreen || cramped) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(horizontal = GapSection, vertical = GapGroup),
+                    .padding(start = GapSection, end = GapSection, top = if (wide) GapGroup else GapRow, bottom = GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (wide && !shortScreen) Arrangement.Center else Arrangement.spacedBy(GapGroup),
             ) {
@@ -439,7 +440,11 @@ internal fun LoginScreen(
                         verticalArrangement = Arrangement.spacedBy(GapGroup),
                     ) {
                         // The app's logo and name: the only decoration on the screen.
-                        LoginHero(modifier = Modifier.fillMaxWidth(), logoSize = logoSize, sideBySide = true)
+                        LoginHero(
+                            modifier = Modifier.fillMaxWidth().graphicsLayer { translationX = -logoSize.toPx() / 4f },
+                            logoSize = logoSize,
+                            sideBySide = true,
+                        )
                         Column(
                             Modifier.fillMaxWidth().onSizeChanged { formHeight = with(density) { it.height.toDp() } },
                             verticalArrangement = Arrangement.spacedBy(GapGroup),
@@ -483,7 +488,7 @@ internal fun LoginHero(
     if (sideBySide) {
         Row(
             modifier,
-            horizontalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(GapRow, Alignment.Start),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BlooLogo(size = logoSize)
