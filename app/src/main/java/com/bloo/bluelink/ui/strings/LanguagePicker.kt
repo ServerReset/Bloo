@@ -53,20 +53,7 @@ internal fun LanguagePicker(
  * are endonyms on purpose (they read the same in every UI language); only System follows
  * the active strings. A missing endonym fails fast via [Map.getValue].
  */
-internal fun languageOptions(strings: BlooStrings): List<SegmentOption> {
-    val endonyms = mapOf(
-        Language.ENGLISH to "English",
-        Language.SPANISH to "Español",
-        Language.FRENCH to "Français",
-        Language.PORTUGUESE to "Português",
-        Language.HINDI to "हिन्दी",
-        Language.ARABIC to "العربية",
-        Language.CHINESE to "中文",
-    )
-    return Language.entries.map { language ->
-        SegmentOption(
-            language.prefValue,
-            if (language == Language.SYSTEM) strings.languageSystem else endonyms.getValue(language),
-        )
+internal fun languageOptions(strings: BlooStrings): List<SegmentOption> =
+    Language.entries.map { language ->
+        SegmentOption(language.prefValue, language.endonym ?: strings.languageSystem)
     }
-}

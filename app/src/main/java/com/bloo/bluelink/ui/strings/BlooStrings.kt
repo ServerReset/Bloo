@@ -11,16 +11,16 @@ import com.bloo.bluelink.data.commandFailureOf
  * language is one new file plus one [languageRecords] entry plus one [Language] case.
  */
 
-/** A language the app can speak. [SYSTEM] follows the device locale (Spanish devices get Spanish). */
-enum class Language(val prefValue: String) {
+/** A language the app can speak. [SYSTEM] follows the device locale (Spanish devices get Spanish). [endonym] is the language's own name for the picker (null for [SYSTEM], whose label follows the active strings). Adding a language: one case here, its record file, and one registry entry. */
+enum class Language(val prefValue: String, val endonym: String? = null) {
     SYSTEM("system"),
-    ENGLISH("en"),
-    SPANISH("es"),
-    FRENCH("fr"),
-    PORTUGUESE("pt"),
-    HINDI("hi"),
-    ARABIC("ar"),
-    CHINESE("zh")
+    ENGLISH("en", "English"),
+    SPANISH("es", "Español"),
+    FRENCH("fr", "Français"),
+    PORTUGUESE("pt", "Português"),
+    HINDI("hi", "हिन्दी"),
+    ARABIC("ar", "العربية"),
+    CHINESE("zh", "中文")
 }
 
 /** Resolves a stored preference to the language to speak, given the device's language tag. */
