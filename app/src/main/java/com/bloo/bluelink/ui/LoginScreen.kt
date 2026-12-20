@@ -108,7 +108,6 @@ import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.ui.strings.LanguagePicker
-import com.bloo.uicommon.ListButton
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
@@ -152,7 +151,6 @@ internal fun LoginScreen(
     // Region picks which brands the picker offers (Canadian ones use a different backend,
     // CanadaApi); switching resets `brand`.
     var region by remember { mutableStateOf("US") }
-    var languageExpanded by rememberSaveable { mutableStateOf(false) }
     var brand by remember { mutableStateOf(Brand.HYUNDAI) }
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
@@ -281,22 +279,7 @@ internal fun LoginScreen(
                                 selectedKey = brand.name,
                                 onSelect = { key -> brand = Brand.valueOf(key) },
                             )
-                            // Collapsed to the current language by default: eight options would
-                            // push the login card below the fold. Picking one collapses it again.
-                            if (languageExpanded) {
-                                LanguagePicker(
-                                    preference = languagePreference,
-                                    onSelect = { onLanguageChange(it); languageExpanded = false },
-                                    showLayoutDirection = false,
-                                )
-                            } else {
-                                DsText(strings.languageTitle)
-                                ListButton(
-                                    title = com.bloo.bluelink.ui.strings.Language.entries.firstOrNull { it.prefValue == languagePreference }?.endonym ?: strings.languageSystem,
-                                    onClick = { languageExpanded = true },
-                                    showCheck = true,
-                                )
-                            }
+                            LanguagePicker(preference = languagePreference, onSelect = onLanguageChange, showLayoutDirection = false, collapsible = true)
                         }
                     }
                 }

@@ -102,6 +102,7 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
             onSelect = { vm.setLanguage(it) },
             layoutDirection = appearance.layoutDirection,
             onLayoutDirectionChange = { vm.setLayoutDirection(it) },
+            collapsible = true,
         )
         UiScaleSlider(appearance, vm, label = strings.scaleLabel)
     }
