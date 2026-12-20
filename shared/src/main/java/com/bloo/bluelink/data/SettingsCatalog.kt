@@ -27,8 +27,6 @@ object SettingsCatalog {
         val keywords: String = "",
         val syncs: Boolean = true,
         val searchable: Boolean = syncs && title.isNotEmpty(),
-        /** True when the app already has a real control for it in search (a toggle, slider or picker). */
-        val control: Boolean = false,
     )
 
     private fun app(key: String, kind: Kind, title: String = "", keywords: String = "") =
@@ -145,25 +143,7 @@ object SettingsCatalog {
         local("live_dismissed_", Scope.CAR),
     )
 
-    /** Settings that already have their own control in search; everything else is shown read-only. */
-    private val withControl = setOf(
-        "ai_enabled", "ai_auto_summarize", "aurora_background", "biometric_lock", PrefKeys.SHOW_SMART_CLIMATE,
-        "distance_unit", "temp_unit", "unit_system", "dynamic_color", "font_choice", "glass_clarity",
-        "haptics_enabled", AlertKeys.AUTOLOCK, AlertKeys.CHARGE_COMPLETE, AlertKeys.CHARGING, AlertKeys.DOOR,
-        AlertKeys.DOOR_MINUTES, AlertKeys.RUNNING, AlertKeys.RUNNING_MINUTES, AlertKeys.SERVICE, AlertKeys.CAR_STARTED,
-        AlertKeys.UNLOCKED, AlertKeys.UNLOCKED_MINUTES, AlertKeys.WATCH_LOW_BATTERY, "theme_mode",
-        "ui_scale", "vibrancy", "enabled_shortcuts", "color_palette", "columns_flipped", "settings_mode", "hand_mode",
-        // The accessibility suite's own switches (AccessibilityGroup in Settings, ToggleSpec in search).
-        PrefKeys.REDUCE_MOTION, PrefKeys.KEYBOARD_SHORTCUTS, PrefKeys.CLASSIC_HEADINGS,
-        "vehicle_order", "custom_palettes", "weather_label", "weather_follows_device",
-        "hotspots_", "sections_", "collapsed_", "img_",
-        // Covered by an existing control: the App lock row (timing), the Glass stops (Ultra).
-        "lock_timing", "ultra_glass", "watch_lock_timing",
-        "plate_", "platform_", "ptrain_", "seat_", "svc_last_", "svc_interval_",
-        "autolock_enabled_", "autolock_dry_run_", "autolock_grace_",
-    )
-
-    val families: List<Family> = rawFamilies.map { if (it.key in withControl) it.copy(control = true) else it }
+    val families: List<Family> = rawFamilies
 
     private val appKeys: Map<String, Family> = families.filter { it.scope == Scope.APP }.associateBy { it.key }
     private val carFamilies: List<Family> = families.filter { it.scope == Scope.CAR }

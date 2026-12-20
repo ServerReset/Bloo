@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.DEFAULT_SECTIONS
 import com.bloo.bluelink.data.SettingsCatalog
 import com.bloo.bluelink.data.SettingsStore
+import com.bloo.bluelink.data.PrefKeys
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.content
@@ -54,10 +55,13 @@ internal fun addStructuralEntries(
     vm: AppViewModel,
     settingsMode: String,
     strings: com.bloo.bluelink.ui.strings.BlooStrings,
+    /** Catalog families these entries provide controls for (see buildSettingsSearchEntries). */
+    covered: MutableSet<String> = mutableSetOf(),
 ) {
     fun words(key: String) = SettingsCatalog.families.firstOrNull { it.key == key }?.keywords.orEmpty()
     fun add(title: String, key: String, extra: String = "", content: @Composable () -> Unit) {
         if (!isSettingAvailableInMode(title, settingsMode)) return
+        covered += key
         entries.add(SearchEntry(title, "$title ${words(key)} $extra".lowercase(), content))
     }
 
@@ -68,6 +72,8 @@ internal fun addStructuralEntries(
     add(strings.weatherLocationTitle, "weather_label", "weather follows my location device gps") {
         WeatherPlaceControls(appearance, vm)
     }
+    // The weather entry's own controls include the follows-device switch.
+    covered += PrefKeys.WEATHER_FOLLOWS_DEVICE
     state.vehicles.forEach { v ->
         add(strings.pinnedPebbleForTpl.replace("%1\$s", v.name), "hotspots_", v.name) { PinnedPebbleControl(v, state, vm) }
         add(strings.pebbleOrderForTpl.replace("%1\$s", v.name), "sections_", v.name) { PebbleOrderControl(v, state, vm) }

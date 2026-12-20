@@ -78,12 +78,13 @@ class SyncSchemaTest {
     }
 
     @Test
-    fun everySearchableSettingHasARealControl() {
-        // Search used to show some settings as a bare value. Now every one has a control, so a setting
-        // added to the catalog without one fails here until its control exists (see
-        // StructuralSettingsEntries, SettingsRegistry and ToggleSettings in the app).
-        val readOnly = SettingsCatalog.searchable.filter { !it.control }.map { it.key }
-        assertTrue(readOnly.isEmpty(), "searchable settings with no control: $readOnly")
+    fun everySearchableSettingCanBeNamedByTheAutomaticFallback() {
+        // Search no longer trusts a hand-kept list of which settings have controls: the app-side
+        // index builder covers what it can with real controls and falls back to a read-only
+        // entry for everything else (see SearchIndexFallbackTest in the app). What the catalog
+        // must guarantee is that every searchable family can be named there.
+        val unnamed = SettingsCatalog.searchable.filter { it.title.isBlank() }.map { it.key }
+        assertTrue(unnamed.isEmpty(), "searchable settings with no title for the fallback: $unnamed")
     }
 
     @Test
