@@ -93,7 +93,7 @@ allowed to contain.
 6. **Advanced settings → form factors → Wear OS.** The one thing the CI cannot do for itself, because a
    form factor is an app-level property with no API. Until it is set, the watch step warns and skips;
    the phone is unaffected. After it, the watch ships on every run with nothing further. See
-   section 4.
+   section 4. **Done — verified Active in the console on 19 Dec 2026.**
 
 7. **(Production only.)** **App content → Foreground service permissions.** Bloo uses one foreground
    service type, `connectedDevice`, for the walk-away auto-lock. The description and the shot list for
@@ -176,6 +176,12 @@ Play names the setting itself, in as many words, when the upload tries to write 
 
 **Play Console → Advanced settings → form factors → Wear OS.** Once, ever. There is no API for it, which
 is the only reason the CI cannot do it.
+
+**Done and verified 19 Dec 2026:** the Form factors tab shows Wear OS **Active**, and CI wear
+releases are live on Internal testing and on Closed testing - alpha (Wear OS) (build 5457,
+released 17 Dec 2026). One follow-up remains for testers: the Wear track has its own tester
+list/opt-in, separate from the phone track, so a phone tester who still can't see Bloo on
+their watch needs to be added to (or opt in to) the Wear alpha track specifically.
 
 After that, the upload creates the `wear:` tracks itself and the watch ships on every run next to the
 phone, on whichever track the run is for. Until then the watch step warns and stops, and the phone is
