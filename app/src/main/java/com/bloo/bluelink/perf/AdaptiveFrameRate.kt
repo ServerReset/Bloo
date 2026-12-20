@@ -225,7 +225,12 @@ internal object AdaptiveFrameRate {
         window.attributes = attributes
     }
 
-    @Suppress("DEPRECATION")
     private fun refreshRate(activity: Activity): Float =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display?.refreshRate ?: 60f else activity.windowManager.defaultDisplay.refreshRate
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.display?.refreshRate ?: 60f
+        } else {
+            // defaultDisplay is the only way to read the refresh rate below API 30.
+            @Suppress("DEPRECATION")
+            activity.windowManager.defaultDisplay.refreshRate
+        }
 }

@@ -157,6 +157,7 @@ class CredentialStore(context: Context) {
          * Copies the old encrypted prefs into the vault, then deletes them. Skipped (and retried next
          * launch) if the old file cannot be read yet, so nothing is lost to a transient failure.
          */
+        // The deprecated security-crypto reader is the only way to read the legacy encrypted file.
         @Suppress("DEPRECATION")
         private fun importLegacy(context: Context, vault: SecureVault) {
             // A fresh install has no old file: skip building the old Keystore master key entirely.

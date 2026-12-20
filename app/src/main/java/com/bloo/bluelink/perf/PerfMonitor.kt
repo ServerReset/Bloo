@@ -122,8 +122,13 @@ object PerfMonitor {
     @Synchronized fun install(activity: Activity) {
         host = java.lang.ref.WeakReference(activity)
         if (!active || attachedTo != null) return
-        @Suppress("DEPRECATION")
-        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) activity.display else activity.windowManager.defaultDisplay
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.display
+        } else {
+            // defaultDisplay is the only way to read the display below API 30.
+            @Suppress("DEPRECATION")
+            activity.windowManager.defaultDisplay
+        }
         budgetMs = 1000f / (display?.refreshRate ?: 60f).coerceAtLeast(30f)
         val t = HandlerThread("bloo-perf").also { it.start() }
         val h = Handler(t.looper)

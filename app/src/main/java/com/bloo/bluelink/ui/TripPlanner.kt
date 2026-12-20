@@ -165,7 +165,8 @@ private fun RouteCard(r: TripRoute) {
     )
 }
 
-/** Places matching [query], from the phone's own geocoder. */
+/** Places matching [query], from the phone's own geocoder. The sync form is the only one on
+ * every supported API level (the listener form needs API 33); callers run it off the main thread. */
 @Suppress("DEPRECATION")
 private fun findPlaces(context: android.content.Context, query: String): List<Place> {
     val geocoder = Geocoder(context, Locale.getDefault())
