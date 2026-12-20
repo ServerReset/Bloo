@@ -389,7 +389,7 @@ private fun CarPillCluster(
             Modifier
                 .clip(RoundedCornerShape(50))
                 .background(scheme.surfaceContainerHigh)
-                .clickable(role = Role.Button, onClickLabel = "Show these cars", onClick = onClick)
+                .clickable(role = Role.Button, onClickLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.showTheseCarsLabel, onClick = onClick)
                 .padding(horizontal = 4.dp, vertical = 3.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.CenterVertically) {

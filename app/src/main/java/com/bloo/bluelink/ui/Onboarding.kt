@@ -132,12 +132,13 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
     // the card shows what is right, Next just works.
     val setupUnmetNow = firstRun &&
         setupIsBlocked(true, notificationsSupported, notifGranted, canBio, appearance.biometricLock)
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     fun blockReason(i: Int): String? {
         val step = steps.getOrNull(i) ?: return null
         return when {
             step.kind == OnboardingStepKind.SETUP && setupUnmetNow ->
-                if (notifRequiredOnSetup(true, notificationsSupported, notifGranted)) "Turn on notifications above to continue."
-                else "Set up the lock above to continue."
+                if (notifRequiredOnSetup(true, notificationsSupported, notifGranted)) strings.onboardingNotifGateText
+                else strings.onboardingLockGateText
             else -> null
         }
     }

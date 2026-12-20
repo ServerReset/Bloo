@@ -119,11 +119,11 @@ internal fun androidx.compose.foundation.layout.BoxScope.MapBottomButtons(
     ) {
         MapFeatureRow(
             features = listOf(
-                MapFeature(com.bloo.uicommon.AppIcons.DirectionsCar, "Car", onClick = onCar),
-                MapFeature(androidx.compose.material.icons.Icons.Filled.MyLocation, "Me", onClick = onMe),
-                MapFeature(androidx.compose.material.icons.Icons.Filled.Refresh, "Refresh", enabled = !refreshing, onClick = onRefresh),
-                MapFeature(androidx.compose.material.icons.Icons.Filled.Share, "Share", onClick = onShare),
-                MapFeature(androidx.compose.material.icons.Icons.Filled.Map, "Open in Maps", onClick = onOpenInMaps),
+                MapFeature(com.bloo.uicommon.AppIcons.DirectionsCar, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.mapCarTab, onClick = onCar),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.MyLocation, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.mapMeTab, onClick = onMe),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.Refresh, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.mapRefreshTab, enabled = !refreshing, onClick = onRefresh),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.Share, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.mapShareTab, onClick = onShare),
+                MapFeature(androidx.compose.material.icons.Icons.Filled.Map, com.bloo.bluelink.ui.strings.LocalBlooStrings.current.openInMaps, onClick = onOpenInMaps),
             ),
             modifier = Modifier.fillMaxWidth(),
         )

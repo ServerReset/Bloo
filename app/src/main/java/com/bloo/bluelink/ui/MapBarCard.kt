@@ -125,7 +125,7 @@ internal fun MapBarCard(
                 Modifier
                     .then(
                         if (selected && onDetailsOpenChange != null) {
-                            Modifier.clickable(role = Role.Button, onClickLabel = if (detailsOpen) "Hide the car's details" else "Show the car's details") {
+                            Modifier.clickable(role = Role.Button, onClickLabel = if (detailsOpen) com.bloo.bluelink.ui.strings.LocalBlooStrings.current.mapHideCarDetails else com.bloo.bluelink.ui.strings.LocalBlooStrings.current.mapShowCarDetails) {
                                 onDetailsOpenChange(!detailsOpen)
                             }
                         } else {

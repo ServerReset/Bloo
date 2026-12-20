@@ -546,7 +546,23 @@ data class PanelsExtraStrings(
     val closeDialogWord: String,
     val copyMessageWord: String,
     val copiedWord: String,
-    val dismissWord: String
+    val dismissWord: String,
+    val mapCarTab: String,
+    val mapMeTab: String,
+    val mapRefreshTab: String,
+    val mapShareTab: String,
+    val mapHideCarDetails: String,
+    val mapShowCarDetails: String,
+    val openTheMapLabel: String,
+    val showTheseCarsLabel: String,
+    val onboardingNotifGateText: String,
+    val onboardingLockGateText: String,
+    val openBrandAppTpl: String,
+    val shortcutDoorsWord: String,
+    val shortcutLockUnlockTpl: String,
+    val shortcutClimateWord: String,
+    val shortcutClimateTpl: String,
+    val shortcutOpenTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1914,6 +1930,22 @@ data class BlooStrings(
     val copyMessageWord: String get() = panelsExtra.copyMessageWord
     val copiedWord: String get() = panelsExtra.copiedWord
     val dismissWord: String get() = panelsExtra.dismissWord
+    val mapCarTab: String get() = panelsExtra.mapCarTab
+    val mapMeTab: String get() = panelsExtra.mapMeTab
+    val mapRefreshTab: String get() = panelsExtra.mapRefreshTab
+    val mapShareTab: String get() = panelsExtra.mapShareTab
+    val mapHideCarDetails: String get() = panelsExtra.mapHideCarDetails
+    val mapShowCarDetails: String get() = panelsExtra.mapShowCarDetails
+    val openTheMapLabel: String get() = panelsExtra.openTheMapLabel
+    val showTheseCarsLabel: String get() = panelsExtra.showTheseCarsLabel
+    val onboardingNotifGateText: String get() = panelsExtra.onboardingNotifGateText
+    val onboardingLockGateText: String get() = panelsExtra.onboardingLockGateText
+    val openBrandAppTpl: String get() = panelsExtra.openBrandAppTpl
+    val shortcutDoorsWord: String get() = panelsExtra.shortcutDoorsWord
+    val shortcutLockUnlockTpl: String get() = panelsExtra.shortcutLockUnlockTpl
+    val shortcutClimateWord: String get() = panelsExtra.shortcutClimateWord
+    val shortcutClimateTpl: String get() = panelsExtra.shortcutClimateTpl
+    val shortcutOpenTpl: String get() = panelsExtra.shortcutOpenTpl
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord

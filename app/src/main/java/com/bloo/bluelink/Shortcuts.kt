@@ -54,10 +54,15 @@ object Shortcuts {
     }
 
     /** Short verb + car name used as a shortcut's visible label. */
-    private fun label(cmd: String, name: String): Pair<String, String> = when (cmd) {
-        "doors" -> "Doors" to "Lock or unlock $name"
-        "climate" -> "Climate" to "Climate · $name"
-        else -> name.take(10) to "Open $name"
+    private fun label(context: Context, cmd: String, name: String): Pair<String, String> {
+        val s = com.bloo.bluelink.ui.strings.stringsFor(
+            com.bloo.bluelink.ui.strings.resolveLanguage("system", context.resources.configuration.locales[0]?.language ?: ""),
+        )
+        return when (cmd) {
+            "doors" -> s.shortcutDoorsWord to s.shortcutLockUnlockTpl.replace("%1\$s", name)
+            "climate" -> s.shortcutClimateWord to s.shortcutClimateTpl.replace("%1\$s", name)
+            else -> name.take(10) to s.shortcutOpenTpl.replace("%1\$s", name)
+        }
     }
 
     /** The stable shortcut id, for the OS and [refresh]'s [enabled] set; must match [carShortcut]/[oemShortcut]. */
@@ -88,7 +93,7 @@ object Shortcuts {
 
     /** Builds the shortcut for one car+command pair (e.g. "Doors · lock/unlock <car>"). */
     private fun carShortcut(context: Context, v: Vehicle, cmd: String): ShortcutInfoCompat {
-        val (short, long) = label(cmd, v.name)
+        val (short, long) = label(context, cmd, v.name)
         val icon = when (cmd) {
             "doors" -> R.drawable.ic_shortcut_lock
             "climate" -> R.drawable.ic_shortcut_climate
@@ -100,7 +105,10 @@ object Shortcuts {
     /** The "Open the <brand> app" shortcut, built from any car of that brand. */
     private fun oemShortcut(context: Context, v: Vehicle): ShortcutInfoCompat {
         val name = v.brand.links.appName
-        return shortcut(context, "bluelink_${v.brand.name}", v.vin, "bluelink", name, "Open the $name app", R.drawable.ic_shortcut_car)
+        val s = com.bloo.bluelink.ui.strings.stringsFor(
+            com.bloo.bluelink.ui.strings.resolveLanguage("system", context.resources.configuration.locales[0]?.language ?: ""),
+        )
+        return shortcut(context, "bluelink_${v.brand.name}", v.vin, "bluelink", name, s.openBrandAppTpl.replace("%1\$s", name), R.drawable.ic_shortcut_car)
     }
 
     /** Wraps vin+cmd into the [ACTION] intent [MainActivity.handleShortcutIntent] parses, as a [ShortcutInfoCompat]. */

@@ -350,7 +350,7 @@ internal fun ExpandableMapLayer(
                     clip = true
                 }
                 .hazeSource(mapHazeState)
-                .then(if (!isExpanded) Modifier.clickable(role = Role.Button, onClickLabel = "Open the map") { onOpen() } else Modifier)
+                .then(if (!isExpanded) Modifier.clickable(role = Role.Button, onClickLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.openTheMapLabel) { onOpen() } else Modifier)
                 .onGloballyPositioned { c ->
                     chromeInsets?.let {
                         it.mapBottom = c.positionOnScreen().y + c.size.height
