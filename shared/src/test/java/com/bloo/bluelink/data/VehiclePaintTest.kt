@@ -2,6 +2,7 @@ package com.bloo.bluelink.data
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -68,5 +69,28 @@ class VehiclePaintTest {
         val p = paint("""{"exteriorColor":"  ","color":12,"trim":null}""")
         assertNull(p.colour)
         assertNull(p.trim)
+    }
+
+    // ---- accountCar: is this account-list entry a car, and which one? ----
+
+    @Test fun aCarEntryYieldsItsObjectAndVehicleId() {
+        val entry = Json.parseToJsonElement("""{"vehicleId":"abc123","nickName":"Daisy"}""")
+        val (car, id) = accountCar(entry)!!
+        assertEquals("abc123", id)
+        assertEquals("Daisy", car["nickName"]?.jsonPrimitive?.content)
+    }
+
+    @Test fun anythingWithoutAVehicleIdIsNotACar() {
+        assertNull(accountCar(Json.parseToJsonElement("[1,2]")))
+        assertNull(accountCar(Json.parseToJsonElement("\"a string\"")))
+        assertNull(accountCar(Json.parseToJsonElement("{}")))
+        assertNull(accountCar(Json.parseToJsonElement("""{"vehicleName":"EV6"}""")))
+        // The literal "null" string some services send reads as absent (see JsonReaders.str).
+        assertNull(accountCar(Json.parseToJsonElement("""{"vehicleId":"null"}""")))
+    }
+
+    @Test fun aNumericVehicleIdReadsAsItsText() {
+        val (_, id) = accountCar(Json.parseToJsonElement("""{"vehicleId":12345}"""))!!
+        assertEquals("12345", id)
     }
 }
