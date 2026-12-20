@@ -23,7 +23,8 @@ fun ConfirmCancelButtons(
     onCancel: () -> Unit,
     enabled: Boolean = true,
     confirmEmphasis: ButtonEmphasis = ButtonEmphasis.Confirm,
-    cancel: String = "Cancel",
+    // Required (no English default): every caller passes its localized cancel word.
+    cancel: String,
 ) {
     DialogButton(confirm, onConfirm, confirmEmphasis, enabled)
     DialogButton(cancel, onCancel)
