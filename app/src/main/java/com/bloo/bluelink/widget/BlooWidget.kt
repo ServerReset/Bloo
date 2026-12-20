@@ -131,8 +131,8 @@ private fun Message(root: GlanceModifier, title: String, detail: String) {
             colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
         )
         Spacer(GlanceModifier.height(6.dp))
-        Text(title, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold))
-        Text(detail, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp))
+        Text(title, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = com.bloo.uicommon.BlooWidgetText.Title.sp, fontWeight = FontWeight.Bold))
+        Text(detail, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = com.bloo.uicommon.BlooWidgetText.Detail.sp))
     }
 }
 
@@ -164,7 +164,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
 
     when (plan.arrangement) {
         WidgetArrangement.MINIMAL -> Column(root) {
-            Header(car, showUpdated = false, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
+            Header(car, showUpdated = false, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp)
             Spacer(GlanceModifier.defaultWeight())
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(car.localizedBigValue(strings), maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = valueStyle)
@@ -173,7 +173,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
         }
         WidgetArrangement.SIDE -> Row(root, verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
-                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
+                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp)
                 Spacer(GlanceModifier.defaultWeight())
                 Text(car.localizedBigValue(strings), maxLines = 1, style = valueStyle)
                 if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
@@ -183,7 +183,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
         }
         WidgetArrangement.STACK -> Box(root) {
             Column(GlanceModifier.fillMaxSize()) {
-                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (11 * us).sp)
+                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, pending = pending, nameSp = (plan.nameSp * us).sp, updatedSp = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp)
                 // What the plan left over is one fixed gap above the value.
                 Spacer(GlanceModifier.height((plan.spareDp / 2f).dp))
                 Text(car.localizedBigValue(strings), maxLines = 1, style = valueStyle)

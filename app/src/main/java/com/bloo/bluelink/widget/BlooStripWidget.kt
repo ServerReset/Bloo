@@ -94,7 +94,7 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
             if (car == null) {
                 Text(
                     if (cars.isEmpty()) LocalWidgetStrings.current.openBlooWord else "Bloo",
-                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = com.bloo.uicommon.BlooWidgetText.Title.sp, fontWeight = FontWeight.Bold),
                 )
                 return@Row
             }
@@ -120,7 +120,7 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
                 if (plan.showState) {
                     Text(
                         car.localizedStateLineOrParked(LocalWidgetMetric.current, LocalWidgetStrings.current), maxLines = 1,
-                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (11 * us).sp),
+                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp),
                     )
                     if (opts.extras && car.percent != null && plan.showBar) {
                         Spacer(GlanceModifier.height(5.dp))

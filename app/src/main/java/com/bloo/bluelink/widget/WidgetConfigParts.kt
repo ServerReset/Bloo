@@ -108,7 +108,7 @@ internal fun stripControlIcon(c: StripControl) = when (c) {
 internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choice, count: Int) {
     val scheme = MaterialTheme.colorScheme
     val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt())
-    Box(Modifier.fillMaxWidth().height(64.dp).clip(shape).background(scheme.surfaceContainerHigh)) {
+    Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(shape).background(scheme.surfaceContainerHigh)) {
         if (choice.photo && photoUrl != null) {
             AsyncImage(
                 model = rememberPhotoModel(photoUrl),

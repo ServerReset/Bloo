@@ -35,12 +35,12 @@ internal fun paletteLabel(palette: ColorPalette, strings: com.bloo.bluelink.ui.s
 
 /** Built-in colour palettes the user can pick from when dynamic colour (Material You) is off. */
 enum class ColorPalette(val label: String, val swatch: Color, internal val hue: Float) {
-    BLUE("Bloo", com.bloo.uicommon.BlooPalette.SwatchBlue, 217f),
-    VIOLET("Violet", com.bloo.uicommon.BlooPalette.SwatchViolet, 255f),
-    TEAL("Teal", com.bloo.uicommon.BlooPalette.SwatchTeal, 184f),
-    GREEN("Forest", com.bloo.uicommon.BlooPalette.SwatchForest, 107f),
-    AMBER("Amber", com.bloo.uicommon.BlooPalette.SwatchAmber, 36f),
-    ROSE("Rose", com.bloo.uicommon.BlooPalette.SwatchRose, 338f),
+    BLUE("Bloo", com.bloo.uicommon.BlooPalette.SwatchBlue, com.bloo.uicommon.BlooPalette.HueBlue),
+    VIOLET("Violet", com.bloo.uicommon.BlooPalette.SwatchViolet, com.bloo.uicommon.BlooPalette.HueViolet),
+    TEAL("Teal", com.bloo.uicommon.BlooPalette.SwatchTeal, com.bloo.uicommon.BlooPalette.HueTeal),
+    GREEN("Forest", com.bloo.uicommon.BlooPalette.SwatchForest, com.bloo.uicommon.BlooPalette.HueForest),
+    AMBER("Amber", com.bloo.uicommon.BlooPalette.SwatchAmber, com.bloo.uicommon.BlooPalette.HueAmber),
+    ROSE("Rose", com.bloo.uicommon.BlooPalette.SwatchRose, com.bloo.uicommon.BlooPalette.HueRose),
 }
 
 /**

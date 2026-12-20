@@ -82,7 +82,7 @@ fun MorphSegmented(
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
     selectedTextColor: Color = MaterialTheme.colorScheme.onPrimary,
     unselectedTextColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    trackHeight: Dp = if (options.any { it.icon != null }) 48.dp else 44.dp,
+    trackHeight: Dp = if (options.any { it.icon != null }) BlooSize.TrackWithIcon else BlooSize.TrackPlain,
     /** Hairline rim colour, or null for a borderless track. */
     borderColor: Color? = null,
 ) {

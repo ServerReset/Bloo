@@ -283,23 +283,30 @@ object BlooChargeBar {
  * inner corner never bulges against the card around it.
  */
 object BlooShape {
-    val CardCorner = androidx.compose.ui.unit.Dp(24f)
-    val InnerCorner = androidx.compose.ui.unit.Dp(16f)
+    /**
+     * THE corner radius. Every corner step in the app derives from this one value (the nested
+     * concentric steps below, BlooSize's Corner* steps, the seam corners), so retuning the
+     * app's roundness - or softening it for accessibility - is a one-line change here.
+     */
+    val Radius = androidx.compose.ui.unit.Dp(16f)
+
+    val CardCorner = Radius + androidx.compose.ui.unit.Dp(8f)
+    val InnerCorner = Radius
 
     /** A text field (the segmented control's track is a full pill, see MorphSegmented). */
-    val Field = androidx.compose.ui.unit.Dp(16f)
-    val Segment = androidx.compose.ui.unit.Dp(12f)
+    val Field = Radius
+    val Segment = Radius - androidx.compose.ui.unit.Dp(4f)
 
     /** The floating search pill, a search result's card, and the widget picker's preview card. */
-    val SearchPill = androidx.compose.ui.unit.Dp(30f)
-    val SearchResult = androidx.compose.ui.unit.Dp(24f)
-    val WidgetPreview = androidx.compose.ui.unit.Dp(24f)
+    val SearchPill = Radius + androidx.compose.ui.unit.Dp(14f)
+    val SearchResult = Radius + androidx.compose.ui.unit.Dp(8f)
+    val WidgetPreview = Radius + androidx.compose.ui.unit.Dp(8f)
 
     /** A photo thumbnail, the map bar's car thumbnail, its drag handle, and a caption over a watch photo. */
-    val Photo = androidx.compose.ui.unit.Dp(8f)
-    val Thumbnail = androidx.compose.ui.unit.Dp(10f)
+    val Photo = Radius - androidx.compose.ui.unit.Dp(8f)
+    val Thumbnail = Radius - androidx.compose.ui.unit.Dp(6f)
     val Handle = androidx.compose.ui.unit.Dp(2f)
-    val WatchCaption = androidx.compose.ui.unit.Dp(18f)
+    val WatchCaption = Radius + androidx.compose.ui.unit.Dp(2f)
 }
 
 // ======================================================================================================================
@@ -542,11 +549,16 @@ val IconButtonMinWidth = 48.dp
 val FieldShape: RoundedCornerShape = RoundedCornerShape(BlooShape.Field)
 
 /** The seam between the halves of a split pill: a soft nub at rest, opening to the morphed corner as it is pressed. */
-val SeamCornerIdle = 10.dp
-val SeamCornerMorphed = 16.dp
+val SeamCornerIdle = BlooShape.Radius - 6.dp
+val SeamCornerMorphed = BlooShape.Radius
 
 /** The app's shared control and bar sizes (the phone's tokens read these). */
+/** Segmented/picker track heights: with icons, and plain text-only. */
 object BlooSize {
+    val TrackWithIcon = 48.dp
+    val TrackPlain = 44.dp
+    /** The widget strip's settings preview height. */
+    val StripPreview = 64.dp
     /** A collapsed pebble and the lock button: one height, so they line up. */
     val Control = 84.dp
     /** The bottom chrome: the search element, every toast that grows out of it, and the settings tab. */
@@ -560,21 +572,38 @@ object BlooSize {
     val ScreenGutter = 12.dp
     /** The seam between the two halves of a split button. */
     val SplitSeam = 3.dp
-    /** The corner steps every other shape uses: inline targets, chips, buttons and most cards, modal dialogs. */
-    val CornerTiny = 8.dp
-    val CornerSmall = 12.dp
-    val CornerStandard = 16.dp
-    val CornerDialog = 28.dp
+    /** The corner steps every other shape uses: inline targets, chips, buttons and most cards, modal dialogs. Derived from [BlooShape.Radius]. */
+    val CornerTiny = BlooShape.Photo
+    val CornerSmall = BlooShape.Segment
+    val CornerStandard = BlooShape.Radius
+    val CornerDialog = BlooShape.Radius + 12.dp
     /** Material's own shape slots (extra small is a cut corner, for the intentional contrast of mixed geometry). */
     val MaterialExtraSmallCut = 6.dp
 }
 
 // ======================================================================================================================
+/** Glance widget text sizes (in sp, before the widget's scale factor): the one place widget type is tuned. */
+object BlooWidgetText {
+    const val Title = 15f
+    const val Detail = 12f
+    const val Updated = 11f
+    const val Chip = 12f
+    const val ValueLarge = 16f
+    const val ValueSmall = 14f
+}
+
 // Colour: the theme palettes (the base colours shared with the widget and notifications are BlooColors, in :shared)
 // ======================================================================================================================
 
 /** The app's own colour schemes (when dynamic colour is off), the palette swatches a person can pick, and the watch's accents. */
 object BlooPalette {
+    /** Built-in palettes' hues (read by the ColorPalette enum in :app). */
+    const val HueBlue = 217f
+    const val HueViolet = 255f
+    const val HueTeal = 184f
+    const val HueForest = 107f
+    const val HueAmber = 36f
+    const val HueRose = 338f
     /** The expressive light and dark schemes: the vibrant default the built-in palettes are rotated from. */
     val Light = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF005AC1),

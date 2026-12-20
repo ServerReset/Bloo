@@ -78,7 +78,7 @@ internal fun StatusChips(car: VehicleSnapshot, maxChips: Int = 3) {
                     text, maxLines = 1,
                     style = TextStyle(
                         color = if (on) GlanceTheme.colors.onPrimaryContainer else GlanceTheme.colors.onSecondaryContainer,
-                        fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        fontSize = com.bloo.uicommon.BlooWidgetText.Chip.sp, fontWeight = FontWeight.Medium,
                     ),
                 )
             }
@@ -124,7 +124,7 @@ internal fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, wit
 // --- Header and controls -----------------------------------------------------------------------
 
 @Composable
-internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean, pending: String?, nameSp: TextUnit = 15.sp, updatedSp: TextUnit = 11.sp) {
+internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean, pending: String?, nameSp: TextUnit = com.bloo.uicommon.BlooWidgetText.Title.sp, updatedSp: TextUnit = com.bloo.uicommon.BlooWidgetText.Updated.sp) {
     val stale = car.isStale()
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Image(
@@ -267,7 +267,7 @@ internal fun ActionButton(
                 colorFilter = ColorFilter.tint(content),
             )
         } else {
-            Text(text, maxLines = 1, style = TextStyle(color = content, fontSize = if (heightDp >= 56f) 16.sp else 14.sp, fontWeight = FontWeight.Bold))
+            Text(text, maxLines = 1, style = TextStyle(color = content, fontSize = if (heightDp >= 56f) com.bloo.uicommon.BlooWidgetText.ValueLarge.sp else com.bloo.uicommon.BlooWidgetText.ValueSmall.sp, fontWeight = FontWeight.Bold))
         }
     }
 }
