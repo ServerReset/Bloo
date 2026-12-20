@@ -1400,7 +1400,7 @@ val StringsEs = BlooStrings(
         openBlooWord = "Abrir Bloo",
         chargeLeftTpl = "quedan %1\$s",
         chargingTitleTpl = "%1\$s está cargando",
-        toLimitTpl = "hasta %1\$s%%",
+        toLimitTpl = "hasta %1\$s%",
         liveChargeChannelDesc = "Progreso en vivo mientras tu vehículo carga",
     )
 )
