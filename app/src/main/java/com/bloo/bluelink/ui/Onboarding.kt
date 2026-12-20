@@ -330,6 +330,15 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                 // alongside swiping (every page swipes; the buttons are for anyone who prefers them).
                 OnboardingBottomBar(
                         modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomBarHeight = with(density) { it.height.toDp() } },
+                        onSegmentTap = { target -> if (segmentJumpAllowed(pageIndex, target, blockedHere != null)) goTo(target) },
+                        segmentDescriptions = steps.map { step ->
+                            onboardingCardSpec(
+                                step.kind,
+                                step.vin?.let { vin -> state.vehicles.firstOrNull { it.vin == vin }?.name },
+                                newCar = mode is OnboardingMode.NewCars,
+                                strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current,
+                            ).title
+                        },
                         current = pageIndex,
                         total = steps.size,
                         accent = accent,

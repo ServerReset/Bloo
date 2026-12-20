@@ -22,6 +22,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -215,6 +220,10 @@ internal fun OnboardingBottomBar(
     hint: String?,
     hazeState: HazeState? = null,
     modifier: Modifier = Modifier,
+    /** Tap a progress segment to jump there (the caller applies the setup gate); null = display only. */
+    onSegmentTap: ((Int) -> Unit)? = null,
+    /** Spoken names for the segments, from the step card titles. */
+    segmentDescriptions: List<String> = emptyList(),
 ) {
     GlassSurface(
         // Match the step cards it sits under (PebbleShell's expanded corner), not the dialog radius.
@@ -226,12 +235,23 @@ internal fun OnboardingBottomBar(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapHairline)) {
                 repeat(total.coerceAtLeast(1)) { i ->
                     Box(
-                        Modifier.weight(1f).height(com.bloo.uicommon.BlooSize.ProgressSegment).clip(CircleShape)
-                            .background(
-                                if (i <= current) accent
-                                else MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track),
+                        Modifier.weight(1f).height(com.bloo.uicommon.BlooSize.ProgressSegmentHit)
+                            .then(
+                                if (onSegmentTap != null) {
+                                    Modifier.clickable(role = Role.Tab, onClickLabel = segmentDescriptions.getOrNull(i), onClick = { onSegmentTap(i) })
+                                        .semantics { selected = i == current }
+                                } else Modifier,
                             ),
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.ProgressSegment).clip(CircleShape)
+                                .background(
+                                    if (i <= current) accent
+                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track),
+                                ),
+                        )
+                    }
                 }
             }
             DsActionList(actions = buildList {

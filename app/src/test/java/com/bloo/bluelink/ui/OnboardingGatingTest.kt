@@ -12,6 +12,18 @@ import kotlin.test.assertTrue
  */
 class OnboardingGatingTest {
 
+    // --- segmentJumpAllowed -----------------------------------------------------------------
+
+    @Test
+    fun segmentJumpsBackAlwaysAndForwardOnlyWhenUnblocked() {
+        assertTrue(segmentJumpAllowed(current = 5, target = 0, blockedHere = true))
+        assertTrue(segmentJumpAllowed(current = 5, target = 5, blockedHere = true))
+        assertFalse(segmentJumpAllowed(current = 5, target = 6, blockedHere = true))
+        assertTrue(segmentJumpAllowed(current = 5, target = 6, blockedHere = false))
+        assertTrue(segmentJumpAllowed(current = 0, target = 3, blockedHere = false))
+    }
+
+
     // --- notifRequiredOnSetup ---------------------------------------------------------------
 
     @Test

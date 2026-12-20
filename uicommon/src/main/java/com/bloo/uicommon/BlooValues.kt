@@ -578,6 +578,7 @@ object BlooSize {
     val WidgetButtonDisc = 32.dp
     val WidgetButtonGlyph = 18.dp
     val ProgressSegment = 5.dp
+    val ProgressSegmentHit = 20.dp
     val PageDotHeight = 6.dp
     val UpdateBadge = 12.dp
     val HeaderIconSlot = 20.dp

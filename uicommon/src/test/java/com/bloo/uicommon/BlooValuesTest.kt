@@ -56,6 +56,7 @@ class BlooValuesTest {
         assertEquals(32.dp, BlooSize.WidgetButtonDisc)
         assertEquals(18.dp, BlooSize.WidgetButtonGlyph)
         assertEquals(5.dp, BlooSize.ProgressSegment)
+        assertEquals(20.dp, BlooSize.ProgressSegmentHit)
         assertEquals(6.dp, BlooSize.PageDotHeight)
         assertEquals(12.dp, BlooSize.UpdateBadge)
         assertEquals(20.dp, BlooSize.HeaderIconSlot)

@@ -60,6 +60,14 @@ internal fun lockRequiredOnSetup(
     biometricLock: Boolean,
 ): Boolean = onSetup && canBio && !biometricLock
 
+/**
+ * Whether tapping progress segment [target] may jump there from [current]: backwards always,
+ * forwards only while the setup gate is met - the same rule that locks the pager itself, so a
+ * segment tap cannot leave setup early either.
+ */
+internal fun segmentJumpAllowed(current: Int, target: Int, blockedHere: Boolean): Boolean =
+    target <= current || !blockedHere
+
 /** The SETUP card blocks Next while [notifRequiredOnSetup] or [lockRequiredOnSetup] is true. */
 internal fun setupIsBlocked(
     onSetup: Boolean,
