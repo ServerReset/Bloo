@@ -577,6 +577,10 @@ object BlooSize {
     val CrashIcon = 40.dp
     val WidgetButtonDisc = 32.dp
     val WidgetButtonGlyph = 18.dp
+    val ProgressSegment = 5.dp
+    val PageDotHeight = 6.dp
+    val UpdateBadge = 12.dp
+    val HeaderIconSlot = 20.dp
     /** A collapsed pebble and the lock button: one height, so they line up. */
     val Control = 84.dp
     /** The bottom chrome: the search element, every toast that grows out of it, and the settings tab. */

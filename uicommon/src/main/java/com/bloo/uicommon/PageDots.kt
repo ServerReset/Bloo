@@ -41,7 +41,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
                 label = "dotColor",
             )
             androidx.compose.foundation.layout.Box(
-                Modifier.padding(horizontal = 3.dp).height(6.dp).width(width).clip(CircleShape).background(color),
+                Modifier.padding(horizontal = 3.dp).height(BlooSize.PageDotHeight).width(width).clip(CircleShape).background(color),
             )
         }
     }

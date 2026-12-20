@@ -26,7 +26,7 @@ import dev.chrisbanes.haze.HazeState
 private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(12.dp)
+            .size(BlooSize.UpdateBadge)
             .background(Color(com.bloo.bluelink.data.BlooColors.warn), CircleShape)
             // A hairline ring in the card's tone, so the dot's edge stands apart from whatever is behind the card's corner.
             .border(2.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),

@@ -225,7 +225,7 @@ internal fun OnboardingBottomBar(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapHairline)) {
                 repeat(total.coerceAtLeast(1)) { i ->
                     Box(
-                        Modifier.weight(1f).height(5.dp).clip(CircleShape)
+                        Modifier.weight(1f).height(com.bloo.uicommon.BlooSize.ProgressSegment).clip(CircleShape)
                             .background(
                                 if (i <= current) accent
                                 else MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track),

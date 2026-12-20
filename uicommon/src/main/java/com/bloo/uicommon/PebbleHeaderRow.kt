@@ -114,7 +114,7 @@ fun PebbleHeaderRow(
             animationSpec = lowPowerCalm(Spring.StiffnessLow),
             label = "pebbleHeaderIcon",
         )
-        Box(Modifier.width(20.dp * iconT).height(20.dp).clipToBounds(), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(BlooSize.HeaderIconSlot * iconT).height(BlooSize.HeaderIconSlot).clipToBounds(), contentAlignment = Alignment.Center) {
             com.bloo.uicommon.BlooIcon(icon, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row).graphicsLayer { alpha = iconT }, size = com.bloo.uicommon.IconSize.Standard, tint = titleColor.takeOrElse { LocalContentColor.current })
         }
         // ButtonIconGap: the standard icon-then-label gap, eased with the icon.
