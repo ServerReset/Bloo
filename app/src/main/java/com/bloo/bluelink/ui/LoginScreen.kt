@@ -107,6 +107,7 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.SegmentOption
+import com.bloo.bluelink.ui.strings.LanguagePicker
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
@@ -135,6 +136,10 @@ internal fun LoginScreen(
     updateAvailableUrl: String? = null,
     /** Shows a short toast line (the same one the Settings copy actions use). */
     onInfo: (String) -> Unit = {},
+    /** The stored language preference, for the picker on this screen: a signed-out person has
+     * no Settings to change it in, and the welcome step's picker is behind sign-in. */
+    languagePreference: String = "system",
+    onLanguageChange: (String) -> Unit = {},
 ) {
     TrackRecompositions("LoginScreen")
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
@@ -256,10 +261,11 @@ internal fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (wide && !shortScreen) Arrangement.Center else Arrangement.spacedBy(GapGroup),
             ) {
+                val cardPad = if (wide) GapGroup else GapRow
                 val regionCard: @Composable () -> Unit = {
                     // Where the account lives, and which brand: two rows of segments.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
-                        Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+                        Column(Modifier.fillMaxWidth().padding(cardPad), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             DsSegmented(
                                 options = segmentsOf("US" to strings.regionUS, "CA" to strings.regionCA, "EU" to strings.regionEU),
                                 selectedKey = region,
@@ -273,13 +279,14 @@ internal fun LoginScreen(
                                 selectedKey = brand.name,
                                 onSelect = { key -> brand = Brand.valueOf(key) },
                             )
+                            LanguagePicker(preference = languagePreference, onSelect = onLanguageChange)
                         }
                     }
                 }
                 val loginCard: @Composable () -> Unit = {
                     // Your login: the fields, the PIN when the brand wants one, the button, and the saved-login shortcut.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
-                        Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+                        Column(Modifier.fillMaxWidth().padding(cardPad), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             onFingerprint?.let { unlock ->
                                 DsButton(
                                     label = strings.unlockFingerprint,
@@ -357,7 +364,7 @@ internal fun LoginScreen(
                 val privacyCard: @Composable () -> Unit = {
                     // The privacy promise, in full, on the screen where the credentials are typed.
                     GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
-                        CredentialsPrivacyNote(brand.label, modifier = Modifier.padding(GapGroup))
+                        CredentialsPrivacyNote(brand.label, modifier = Modifier.padding(cardPad))
                     }
                 }
                 val quietActions: @Composable () -> Unit = {
@@ -425,7 +432,7 @@ internal fun LoginScreen(
                     val logoSize = ((availableHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
                     Column(
                         Modifier.fillMaxWidth().widthIn(max = 420.dp),
-                        verticalArrangement = Arrangement.spacedBy(GapGroup),
+                        verticalArrangement = Arrangement.spacedBy(GapRow),
                     ) {
                         // The app's logo and name: the only decoration on the screen.
                         LoginHero(
@@ -435,7 +442,7 @@ internal fun LoginScreen(
                         )
                         Column(
                             Modifier.fillMaxWidth().onSizeChanged { formHeight = with(density) { it.height.toDp() } },
-                            verticalArrangement = Arrangement.spacedBy(GapGroup),
+                            verticalArrangement = Arrangement.spacedBy(GapRow),
                         ) {
                             regionCard()
                             loginCard()
@@ -453,9 +460,10 @@ internal fun LoginScreen(
 }
 
 /** The smallest the sign-in logo gets on a cramped screen; below it the form scrolls rather than shrinking further. */
-private val MinLogoSize = 48.dp
-/** The sign-in logo's largest size (the normal mark). */
-private val MaxLogoSize = 88.dp
+private val MinLogoSize = 40.dp
+/** The sign-in logo's largest size: deliberately smaller than the lock/welcome mark, so the
+ * whole form (language row included) fits one phone screen without scrolling. */
+private val MaxLogoSize = 64.dp
 
 /**
  * The hero: the app's own logo in its circle (see [BlooLogo]), springing in and breathing, over the app's name in the classic serif.

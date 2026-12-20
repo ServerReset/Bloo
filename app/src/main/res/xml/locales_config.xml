@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages this app ships, for Android's per-app language settings (Settings, Apps, Bloo,
+     App language). Bloo follows the choice through its Configuration locale; the in-app
+     selector in Settings, Visuals (and on the sign-in screen) writes the same preference. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <locale android:name="en" tools:localeName="English" />
+    <locale android:name="es" tools:localeName="Español" />
+</locale-config>
