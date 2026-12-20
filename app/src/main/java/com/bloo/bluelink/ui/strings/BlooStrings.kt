@@ -5,10 +5,18 @@ import com.bloo.bluelink.data.commandFailureOf
 
 /**
  * Every user-visible string lives in ONE [BlooStrings] record per language: English is the
- * default, Spanish ships alongside, and the setting picks which record the UI reads through
- * [LocalBlooStrings]. This file holds the record types, the accessors and the language registry;
- * each language's values live in their own file (StringsEn.kt, StringsEs.kt, ...). Adding a
- * language is one new file plus one [languageRecords] entry plus one [Language] case.
+ * default, and the setting picks which record the UI reads through [LocalBlooStrings]. This
+ * file holds the record types, the accessors and the language registry; each language's
+ * values live in their own file (StringsEn.kt, StringsEs.kt, ...).
+ *
+ * Adding a language (the whole checklist, everything else derives from it):
+ * 1. one [Language] case below, with its endonym,
+ * 2. one translated copy of StringsEn.kt (StringsXx.kt) + one [languageRecords] entry,
+ * 3. the wear twins: WearStringsXx.kt + one wearLanguageRecords entry (WearStrings.kt),
+ * 4. one `<locale>` line in each res/xml/locales_config.xml (phone and wear),
+ * 5. tests: ResolveLanguageTest / StringsTemplateTest / WearStringsTest /
+ *    WearStringsTemplateTest gain the new record (they fail until they do).
+ * Picker options and the stored-preference allowlist derive from [Language.entries].
  */
 
 /** A language the app can speak. [SYSTEM] follows the device locale (Spanish devices get Spanish). [endonym] is the language's own name for the picker (null for [SYSTEM], whose label follows the active strings). Adding a language: one case here, its record file, and one registry entry. */
