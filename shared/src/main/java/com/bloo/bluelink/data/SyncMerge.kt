@@ -226,10 +226,6 @@ object SyncMerge {
         return md.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
     }
 
-    private fun sha256Hex(s: String): String {
-        val md = java.security.MessageDigest.getInstance("SHA-256")
-        return md.digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
-    }
 
     // --- Device registry -------------------------------------------------------
 
