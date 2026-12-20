@@ -407,14 +407,17 @@ private suspend fun SettingsStore.readDriveText(parsed: android.net.Uri): String
 private val driveReads = ioScope()
 
 /** In a catch-all around a Drive read: our own timeout is a failure to report, but the caller being cancelled is not. */
-private fun rethrowUnlessTimeout(e: Throwable) {
+internal fun rethrowUnlessTimeout(e: Throwable) {
     if (e is CancellationException && e !is TimeoutCancellationException) throw e
 }
 
 /**
  * Runs [block] once, and if it throws, once more after a short delay, absorbing a momentary Drive blip.
  */
-private suspend fun <T> SettingsStore.withDriveRetry(block: suspend () -> T): T = try {
+private suspend fun <T> SettingsStore.withDriveRetry(block: suspend () -> T): T = driveRetry(block)
+
+/** [withDriveRetry]'s body, readable without a store so the retry rules are pinned by a plain test. */
+internal suspend fun <T> driveRetry(block: suspend () -> T): T = try {
     block()
 } catch (e: CancellationException) {
     if (e is TimeoutCancellationException) {
