@@ -23,20 +23,21 @@ import com.bloo.uicommon.RevealText
  */
 @Composable
 internal fun ChargeLimitsSetOnlyDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var ac by remember(v.vin) { mutableIntStateOf(80) }
     var dc by remember(v.vin) { mutableIntStateOf(80) }
     GlassAlertDialog(
         onDismissRequest = onDismiss,
         icon = AppIcons.Bolt,
-        title = "Charge limits",
+        title = strings.chargeLimits,
         text = {
-            DsText("The car's current limits are not shown for Canadian cars. Set the ones you want.")
-            LimitStepper("DC fast charge", dc) { dc = it }
-            LimitStepper("AC (home or work)", ac) { ac = it }
+            DsText(strings.chargeLimitsSetOnlyNote)
+            LimitStepper(strings.dcFastChargeLabel, dc) { dc = it }
+            LimitStepper(strings.acHomeChargeLabel, ac) { ac = it }
         },
         buttons = {
             MorphTextButton(
-                text = "Set limits",
+                text = strings.setLimitsButton,
                 onClick = {
                     vm.setChargeLimits(v, ac, dc)
                     onDismiss()

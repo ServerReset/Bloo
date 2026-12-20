@@ -131,7 +131,7 @@ internal fun AppViewModel.launchBusy(block: suspend () -> Unit) {
             block()
         } catch (e: Exception) {
             rethrowIfCancellation(e)
-            val msg = e.message ?: "Something went wrong"
+            val msg = e.message ?: strings().somethingWrong
             reportError(msg)
         } finally {
             // Only the last of overlapping operations lowers the spinner.

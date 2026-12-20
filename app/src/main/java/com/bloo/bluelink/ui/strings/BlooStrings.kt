@@ -1304,7 +1304,14 @@ data class PebbleActionsStrings(
     val todayLabel: String,
     val hereAndAtTheCar: String,
     val carLocationSubtitle: String,
-    val yourLocation: String
+    val yourLocation: String,
+    val dcFastChargeLabel: String,
+    val acHomeChargeLabel: String,
+    val setLimitsButton: String,
+    val chargeLimitsSetOnlyNote: String,
+    val carStoreNote: String,
+    val carStoreOpenError: String,
+    val unlockBlooSubtitle: String
 )
 
 data class BlooStrings(
@@ -2551,6 +2558,13 @@ data class BlooStrings(
     val hereAndAtTheCar: String get() = pebbleActions.hereAndAtTheCar
     val carLocationSubtitle: String get() = pebbleActions.carLocationSubtitle
     val yourLocation: String get() = pebbleActions.yourLocation
+    val dcFastChargeLabel: String get() = pebbleActions.dcFastChargeLabel
+    val acHomeChargeLabel: String get() = pebbleActions.acHomeChargeLabel
+    val setLimitsButton: String get() = pebbleActions.setLimitsButton
+    val chargeLimitsSetOnlyNote: String get() = pebbleActions.chargeLimitsSetOnlyNote
+    val carStoreNote: String get() = pebbleActions.carStoreNote
+    val carStoreOpenError: String get() = pebbleActions.carStoreOpenError
+    val unlockBlooSubtitle: String get() = pebbleActions.unlockBlooSubtitle
 }
 
 // Flat accessors: every string also reads as `strings.<field>` regardless of its group.
@@ -2958,6 +2972,13 @@ val StringsEn = BlooStrings(
         hereAndAtTheCar = "Here & at the car",
         carLocationSubtitle = "Car location",
         yourLocation = "Your location",
+        dcFastChargeLabel = "DC fast charge",
+        acHomeChargeLabel = "AC (home or work)",
+        setLimitsButton = "Set limits",
+        chargeLimitsSetOnlyNote = "The car's current limits are not shown for Canadian cars. Set the ones you want.",
+        carStoreNote = "Features on demand from Hyundai. What you can buy is up to Hyundai.",
+        carStoreOpenError = "Bluelink wouldn't open the store for this car.",
+        unlockBlooSubtitle = "Confirm it's you to access your cars",
     ),
     settings = SettingsStrings(
         visualsTitle = "Visuals",
@@ -4211,6 +4232,13 @@ val StringsEs = BlooStrings(
         hereAndAtTheCar = "Aquí y en el vehículo",
         carLocationSubtitle = "Ubicación del vehículo",
         yourLocation = "Tu ubicación",
+        dcFastChargeLabel = "Carga rápida de CC",
+        acHomeChargeLabel = "CA (casa o trabajo)",
+        setLimitsButton = "Establecer límites",
+        chargeLimitsSetOnlyNote = "Los límites actuales del vehículo no se muestran para los vehículos canadienses. Establece los que quieras.",
+        carStoreNote = "Funciones bajo demanda de Hyundai. Lo que puedes comprar lo decide Hyundai.",
+        carStoreOpenError = "Bluelink no pudo abrir la tienda para este vehículo.",
+        unlockBlooSubtitle = "Confirma que eres tú para acceder a tus vehículos",
     ),
     settings = SettingsStrings(
         visualsTitle = "Visual",

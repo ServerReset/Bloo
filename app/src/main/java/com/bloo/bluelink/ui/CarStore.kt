@@ -46,15 +46,16 @@ private const val STORE_UA_SUFFIX = "_CCS_APP_AOS"
  */
 @Composable
 internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var access by remember(v.vin) { mutableStateOf<StoreAccess?>(null) }
     var error by remember(v.vin) { mutableStateOf<String?>(null) }
     LaunchedEffect(v.vin) {
         suspendRunCatching { vm.canadaRepo(v.brand).storeAccess(v) }
             .onSuccess { access = it }
-            .onFailure { error = it.message ?: "Bluelink wouldn't open the store for this car." }
+            .onFailure { error = it.message ?: strings.carStoreOpenError }
     }
-    FullScreenDialog(title = "Car store", onDismiss = onDismiss, edgeToEdge = true) {
-        DsNote("Features on demand from Hyundai. What you can buy is up to Hyundai.", modifier = Modifier.padding(horizontal = GapSection))
+    FullScreenDialog(title = strings.carStore, onDismiss = onDismiss, edgeToEdge = true) {
+        DsNote(strings.carStoreNote, modifier = Modifier.padding(horizontal = GapSection))
         val token = access
         val failure = error
         when {

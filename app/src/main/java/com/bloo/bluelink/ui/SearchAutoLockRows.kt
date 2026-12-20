@@ -50,7 +50,7 @@ internal fun AutoLockGraceSearchRow(v: Vehicle, vm: AppViewModel) {
     LaunchedEffect(v.vin) { config = vm.autoLockConfig(v.vin) }
     val current = config ?: return
     BlooSlider(
-        label = "Grace period",
+        label = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.gracePeriodLabel,
         value = current.graceSeconds.toFloat(),
         valueRange = 10f..120f,
         steps = 10,

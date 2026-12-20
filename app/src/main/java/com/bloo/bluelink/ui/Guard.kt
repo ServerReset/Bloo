@@ -192,8 +192,8 @@ internal fun AppViewModel.promptBiometricUnlock(context: android.content.Context
     context.findFragmentActivity()?.let { activity ->
         showBiometricPrompt(
             activity = activity,
-            title = "Unlock Bloo",
-            subtitle = "Confirm it's you to access your cars",
+            title = strings().unlockBlooTitle,
+            subtitle = strings().unlockBlooSubtitle,
             onSuccess = { unlocked() },
             onError = { },
         )
