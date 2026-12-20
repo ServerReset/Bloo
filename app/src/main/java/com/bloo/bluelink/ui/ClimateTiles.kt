@@ -13,14 +13,12 @@ import com.bloo.uicommon.panelColor
 import com.bloo.uicommon.PanelShape
 
 
-import com.bloo.uicommon.BodySmallText
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -40,13 +38,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.lowPowerCalm
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 

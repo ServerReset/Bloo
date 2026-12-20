@@ -13,9 +13,7 @@ import com.bloo.bluelink.data.hotspots
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.autoPictureDone
 import com.bloo.bluelink.data.imageUrl
-import com.bloo.bluelink.data.setAutoPictureDone
 import com.bloo.bluelink.data.setAutoPictures
-import com.bloo.bluelink.data.setImageUrl
 import com.bloo.bluelink.data.lastServiceMiles
 import com.bloo.bluelink.data.licensePlate
 import com.bloo.bluelink.data.onboardingSeen

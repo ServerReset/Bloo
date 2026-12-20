@@ -6,13 +6,11 @@ import com.bloo.uicommon.DsNote
 
 
 import com.bloo.uicommon.SheetLoading
-import com.bloo.uicommon.SheetNote
 
 import com.bloo.bluelink.data.brand
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings

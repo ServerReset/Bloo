@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.AppIcons
 

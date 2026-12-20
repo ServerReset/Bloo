@@ -4,7 +4,6 @@ import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.DsGroup
-import com.bloo.uicommon.DsToggle
 
 import com.bloo.bluelink.design.DsCard
 
@@ -15,7 +14,6 @@ import com.bloo.uicommon.DsCaption
 import com.bloo.uicommon.hapticClickable
 
 
-import com.bloo.uicommon.SettingsGroup
 import com.bloo.uicommon.outlinedPanel
 
 
@@ -25,11 +23,9 @@ import com.bloo.uicommon.ExpandVisibility
 import com.bloo.uicommon.copyText
 
 import com.bloo.uicommon.StatusRow
-import com.bloo.uicommon.ToggleRow
 
 import com.bloo.bluelink.BuildConfig
 import com.bloo.uicommon.UiAction
-import com.bloo.uicommon.ActionButtons
 import com.bloo.bluelink.data.LogRedactor
 
 import com.bloo.bluelink.data.LogReport
@@ -38,7 +34,6 @@ import androidx.compose.runtime.mutableIntStateOf
 
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import android.content.ClipData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,7 +57,6 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -72,35 +66,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.max
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.bluelink.data.ActivityLogFile
 import com.bloo.bluelink.data.AiAvailability
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.DiagSettings
 import com.bloo.bluelink.data.LogLevel
 import com.bloo.bluelink.data.saveToDownloads
-import com.bloo.bluelink.perf.PerfFile
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.MorphChip

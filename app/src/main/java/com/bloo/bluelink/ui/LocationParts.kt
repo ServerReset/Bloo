@@ -17,7 +17,6 @@ import com.bloo.uicommon.scrollEdgeBlur
 import com.bloo.uicommon.outlinedPanel
 
 
-import com.bloo.uicommon.MutedText
 
 import com.bloo.uicommon.StatusRow
 
@@ -32,7 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -44,7 +42,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -55,9 +52,7 @@ import com.bloo.bluelink.data.WeatherCode
 import com.bloo.bluelink.data.cToF
 import com.bloo.bluelink.data.formatSpeed
 import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.roundToInt
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup

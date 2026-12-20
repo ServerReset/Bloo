@@ -14,7 +14,6 @@ import com.bloo.bluelink.data.UiState
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
-import com.bloo.uicommon.glassEdge
 
 import com.bloo.uicommon.appGlassEffect
 
@@ -53,7 +52,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -79,9 +77,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.PrimaryTextStyle
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection

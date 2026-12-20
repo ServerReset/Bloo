@@ -71,7 +71,6 @@ import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.distanceMilesTo
 import com.bloo.bluelink.data.formatDistance
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background

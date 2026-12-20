@@ -2,9 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsActionList
 
-import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.GroupAdd
@@ -13,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.bloo.bluelink.update.UpdateRuntime
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
 
 /**
  * The two Google Play links, wherever the app points at Play: signing up for the testing (the testers' group,

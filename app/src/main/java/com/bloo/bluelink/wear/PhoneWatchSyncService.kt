@@ -7,8 +7,6 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.BlooJson
 import com.bloo.bluelink.data.CarCommandRunner
 import com.bloo.bluelink.data.SettingsStore
-import com.bloo.bluelink.data.climateModelNow
-import com.bloo.bluelink.data.comfortModelNow
 import com.bloo.bluelink.data.seatConfig
 import com.bloo.bluelink.data.learnComfort
 import com.bloo.bluelink.data.encodeClimateModel
@@ -26,7 +24,6 @@ import com.bloo.bluelink.data.WatchLookPrefs
 import com.bloo.bluelink.data.WatchNotifyPrefs
 import com.bloo.bluelink.data.WatchSyncPayload
 import com.bloo.bluelink.data.WatchSyncProtocol
-import com.bloo.bluelink.data.notificationPrefs
 import com.bloo.bluelink.data.decodeNotificationPrefs
 import com.bloo.bluelink.data.snapshot
 import com.bloo.bluelink.data.comfortModel

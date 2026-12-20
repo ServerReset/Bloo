@@ -7,7 +7,6 @@ import com.bloo.uicommon.DsNote
 import com.bloo.uicommon.DsTitleRow
 
 
-import com.bloo.uicommon.SheetNote
 
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
@@ -30,22 +29,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import coil.compose.AsyncImage
 import com.bloo.bluelink.data.SurroundCapture
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.suspendRunCatching
-import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.ProgressBar
-import com.bloo.uicommon.RevealText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

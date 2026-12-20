@@ -6,7 +6,6 @@ import com.bloo.uicommon.ambientRing
 import com.bloo.uicommon.appHazeEffect
 import com.bloo.uicommon.LocalBackdropHaze
 
-import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.lowPowerBounce
 import com.bloo.uicommon.segmentsOf
@@ -25,10 +24,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

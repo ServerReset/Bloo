@@ -22,7 +22,6 @@ import com.bloo.uicommon.ButtonCluster
 import com.bloo.uicommon.PebbleHeaderAction
 
 
-import com.bloo.uicommon.RevealMutedText
 import com.bloo.uicommon.mutedContentColor
 
 import com.bloo.uicommon.AnimatedSwap
@@ -75,19 +74,14 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Vehicle
-import com.bloo.bluelink.data.doorLockLabel
 import com.bloo.bluelink.data.supportsHornLights
 import com.bloo.uicommon.lowPowerBounce
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.MorphButtonLabel
 import com.bloo.uicommon.ButtonTargetHeight

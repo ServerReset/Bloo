@@ -24,8 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.BuildConfig
 import com.bloo.bluelink.data.SeatLevel
-import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
 
 /**
  * Debug builds only: the seat sliders in each state on one screen (`--es cmd seats`, `--es cmd noseats`), for the screenshot run,

@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
 
 /**
  * Real backdrop blur: API 31+ (a real RenderEffect; no-op below) and the power policy allows it. Glass keeps its blur while things move.

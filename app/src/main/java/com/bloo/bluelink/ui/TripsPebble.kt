@@ -18,7 +18,6 @@ import com.bloo.bluelink.design.DsPebble
 
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.State
-import com.bloo.uicommon.RevealText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,8 +48,6 @@ import com.bloo.uicommon.GapGroup
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.SecondaryTextStyle
 
 /**
  * Recent drives from the Hyundai/Genesis US trip-details feed: distance, time, speeds and (EVs) the

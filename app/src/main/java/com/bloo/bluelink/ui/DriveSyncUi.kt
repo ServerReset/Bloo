@@ -9,7 +9,6 @@ import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
 
-import com.bloo.uicommon.SettingsGroup
 
 import com.bloo.uicommon.BlooTextField
 
@@ -43,15 +42,12 @@ import com.bloo.bluelink.data.SyncMerge
 import com.bloo.bluelink.data.relativeLabel
 import com.bloo.bluelink.data.removeSyncedDevice
 import com.bloo.bluelink.data.setPrimaryDevice
-import com.bloo.bluelink.data.syncDeviceName
 import com.bloo.bluelink.wear.WatchPresence
 import com.bloo.bluelink.wear.WatchSignIn
 import com.bloo.uicommon.ReorderableRows
 import kotlinx.coroutines.delay
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 

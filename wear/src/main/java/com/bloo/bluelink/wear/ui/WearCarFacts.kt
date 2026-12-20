@@ -1,12 +1,10 @@
 package com.bloo.bluelink.wear
 
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.doorLockLabel
 import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.isDriving
 import com.bloo.bluelink.data.formatDistanceGrouped
 import com.bloo.bluelink.data.parseOdometerMiles
-import com.bloo.bluelink.data.serviceCountdown
 import com.bloo.bluelink.data.serviceDue
 
 /**

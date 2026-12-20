@@ -4,36 +4,12 @@ import com.bloo.uicommon.GlassSurface
 import com.bloo.uicommon.DialogEntry
 import com.bloo.uicommon.LocalDialogHost
 
-import com.bloo.uicommon.GentleDamping
 
-import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.PrimaryTextStyle
-import androidx.compose.foundation.ScrollState
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,23 +17,15 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.math.max
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.GapHairline
-import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.DsDialogCard
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.GapBlock
 import com.bloo.uicommon.content
 
 /** Shared app-wide chrome: the glass dialog shell and the animated aurora background. */

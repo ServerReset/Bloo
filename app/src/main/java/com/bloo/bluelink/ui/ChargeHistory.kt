@@ -9,13 +9,11 @@ import com.bloo.uicommon.DsNote
 
 
 import com.bloo.uicommon.SheetLoad
-import com.bloo.uicommon.SheetNote
 import com.bloo.uicommon.SheetList
 import com.bloo.uicommon.SheetRow
 
 import com.bloo.bluelink.data.brand
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +28,6 @@ import com.bloo.bluelink.data.formatKwh
 import com.bloo.bluelink.data.formatMoney
 import com.bloo.bluelink.suspendRunCatching
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.RevealText
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 

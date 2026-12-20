@@ -42,7 +42,6 @@ import com.bloo.uicommon.ButtonIcon
 import com.bloo.uicommon.PrimaryTextStyle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.ButtonTargetHeight
 import com.bloo.uicommon.ButtonIconSize

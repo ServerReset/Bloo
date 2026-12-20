@@ -42,13 +42,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bloo.bluelink.data.setSettingsMode
 import com.bloo.bluelink.data.settingsMode
-import com.bloo.uicommon.SecondaryTextStyle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlin.math.max
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapRow
 import com.bloo.bluelink.BuildConfig
 import com.bloo.bluelink.perf.TrackRecompositions

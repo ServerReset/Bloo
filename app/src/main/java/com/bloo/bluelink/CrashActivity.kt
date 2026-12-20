@@ -10,7 +10,6 @@ import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.SettingsGroup
 
 
-import com.bloo.uicommon.MutedText
 
 import com.bloo.uicommon.copyText
 
@@ -18,7 +17,6 @@ import com.bloo.bluelink.data.hasPermission
 import com.bloo.bluelink.ui.openExternalUrl
 import com.bloo.uicommon.ProgressBar
 import com.bloo.bluelink.data.downloadLabel
-import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -56,7 +54,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily

@@ -8,7 +8,6 @@ import com.bloo.bluelink.data.UPDATE_SNOOZE_MS
 import com.bloo.bluelink.data.UpdateApi
 import com.bloo.bluelink.data.UpdateGate
 import com.bloo.bluelink.data.UpdateStore
-import com.bloo.bluelink.data.WorkflowRun
 
 /** Result of an update check attempt. */
 sealed class UpdateCheckResult {

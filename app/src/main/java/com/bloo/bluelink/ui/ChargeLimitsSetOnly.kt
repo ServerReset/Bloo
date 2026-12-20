@@ -15,7 +15,6 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.RevealText
 
 /**
  * Sets AC and DC charge limits on a Hyundai Canada car in 10% steps. Canadian cars do not report current limits, so it

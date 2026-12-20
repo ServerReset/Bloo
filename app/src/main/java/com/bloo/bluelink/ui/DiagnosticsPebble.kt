@@ -10,7 +10,6 @@ import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.PebbleHeaderAction
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
@@ -22,8 +21,6 @@ import com.bloo.uicommon.StatusRow
 
 /** Diagnostics pebble: DiagRow, DiagnosticsPebble, warn/yesNo/onOff. */
 
-import com.bloo.uicommon.GapRow
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.Icons
@@ -47,7 +44,6 @@ import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.openLabels
 import com.bloo.bluelink.data.rangeMiFor
 import com.bloo.uicommon.AppIcons
-import com.bloo.bluelink.data.Powertrain
 import androidx.compose.ui.graphics.vector.ImageVector
 
 // --- Diagnostics ----------------------------------------------------------

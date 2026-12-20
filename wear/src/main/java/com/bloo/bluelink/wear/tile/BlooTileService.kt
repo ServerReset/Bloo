@@ -1,12 +1,10 @@
 package com.bloo.bluelink.wear
 
 import androidx.concurrent.futures.CallbackToFutureAdapter
-import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders.expand
 import androidx.wear.protolayout.LayoutElementBuilders
 import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
-import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.material3.CircularProgressIndicatorDefaults
 import androidx.wear.protolayout.material3.CircularProgressIndicatorDefaults.filledProgressIndicatorColors
@@ -27,9 +25,7 @@ import androidx.wear.tiles.TileService
 import com.bloo.bluelink.data.BlooColors
 import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.bigValue
 import com.bloo.bluelink.data.bigValueOrNull
-import com.bloo.bluelink.data.carStateLine
 import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.staleLabel
 import com.bloo.bluelink.ioScope

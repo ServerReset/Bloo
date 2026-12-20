@@ -1,7 +1,6 @@
 package com.bloo.bluelink.data
 
 import com.bloo.bluelink.wear.WatchPresence
-import com.bloo.bluelink.suspendRunCatching
 import kotlinx.coroutines.flow.first
 
 /**

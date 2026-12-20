@@ -18,7 +18,6 @@ import com.bloo.bluelink.data.setSyncDeviceName
 import com.bloo.bluelink.data.setSyncUri
 import com.bloo.bluelink.data.setSyncWifiOnly
 import com.bloo.bluelink.data.syncFileFingerprint
-import com.bloo.bluelink.data.syncUri
 import com.bloo.bluelink.data.testSyncRoundTrip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update

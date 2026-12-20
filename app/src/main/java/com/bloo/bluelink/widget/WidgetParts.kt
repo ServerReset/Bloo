@@ -38,9 +38,7 @@ import com.bloo.bluelink.R
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.chargingLabel
 import com.bloo.bluelink.data.isStale
-import com.bloo.bluelink.data.stateLineOrParked
 import com.bloo.uicommon.container
 import com.bloo.uicommon.content
 

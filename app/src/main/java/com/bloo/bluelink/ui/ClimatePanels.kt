@@ -38,9 +38,6 @@ import com.bloo.bluelink.data.FEEL_STEP_F
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.LocalReduceMotion
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.RevealText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.runtime.getValue
@@ -52,7 +49,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.CLIMATE_TEMP_RANGE_F
-import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.SeatLevel
 import com.bloo.bluelink.data.TempValue

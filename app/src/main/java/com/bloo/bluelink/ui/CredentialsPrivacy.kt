@@ -4,17 +4,13 @@ import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.DsCaption
 
-import com.bloo.uicommon.BodySmallText
 
 import androidx.compose.material.icons.filled.Close
 import android.content.Context
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -30,28 +26,18 @@ import androidx.compose.runtime.LaunchedEffect
 import com.bloo.bluelink.data.PrivacyCopy
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.ButtonLabelStyle
-import com.bloo.uicommon.RevealText
-import androidx.compose.ui.text.style.TextOverflow
-import com.bloo.uicommon.SecondaryTextStyle
 
 /**
  * What happens to credentials, shared by the sign-in screen and Accounts card so the promise cannot drift. [brandLabel]

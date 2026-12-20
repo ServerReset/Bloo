@@ -13,10 +13,8 @@ import com.bloo.uicommon.DsTextRole
 
 import com.bloo.uicommon.SectionDivider
 
-import com.bloo.uicommon.SettingsGroup
 
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.StatusRow
 
@@ -42,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bloo.bluelink.autolock.PairedDevice
 import com.bloo.bluelink.autolock.DetectionState
-import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.StepRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -50,7 +47,6 @@ import androidx.compose.ui.Modifier
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.MorphTextButton
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver

@@ -9,7 +9,6 @@ import com.bloo.uicommon.ListButton
 
 import com.bloo.bluelink.data.UiState
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.BodyMediumText
 

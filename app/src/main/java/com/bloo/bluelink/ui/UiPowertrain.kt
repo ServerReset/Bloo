@@ -8,7 +8,6 @@ import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.Vehicle
-import com.bloo.bluelink.data.isGen5W
 import com.bloo.bluelink.data.resolvePowertrain
 
 /*

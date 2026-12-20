@@ -12,7 +12,6 @@ import com.bloo.bluelink.Shortcuts
 import com.bloo.bluelink.wear.WatchPresence
 import com.bloo.bluelink.R
 import com.bloo.bluelink.suspendRunCatching
-import kotlinx.coroutines.flow.first
 
 /**
  * Android 16's "Live Update" notification for an actively-charging car -- the ongoing progress bar

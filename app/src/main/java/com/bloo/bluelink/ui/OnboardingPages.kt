@@ -7,7 +7,6 @@ import com.bloo.uicommon.DsCaption
 
 import com.bloo.bluelink.data.UiState
 
-import com.bloo.bluelink.data.Screen
 
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -25,10 +24,7 @@ import com.bloo.uicommon.innerGlassPanel
 import com.bloo.uicommon.StandardShape
 
 
-import com.bloo.uicommon.BodySmallText
-import com.bloo.uicommon.MutedText
 
-import com.bloo.uicommon.ToggleRow
 
 import com.bloo.uicommon.ExpandChevronIcon
 import com.bloo.uicommon.rememberChevronSpin
@@ -44,37 +40,28 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Watch
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.setBiometricLock
 import com.bloo.bluelink.data.setNotifyDoor
@@ -83,16 +70,12 @@ import com.bloo.bluelink.data.setNotifyUnlocked
 import com.bloo.bluelink.data.setSyncUri
 import com.bloo.bluelink.data.syncUri
 import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.MorphActionButton
 import com.bloo.uicommon.content
 

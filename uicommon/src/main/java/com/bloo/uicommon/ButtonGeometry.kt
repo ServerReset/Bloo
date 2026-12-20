@@ -1,8 +1,6 @@
 package com.bloo.uicommon
 
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.unit.dp
 
 /**
  * Shared button geometry (corner percentages, split-pill seams, connected-group silhouettes), so every

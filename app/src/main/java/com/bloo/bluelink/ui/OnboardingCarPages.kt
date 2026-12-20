@@ -10,7 +10,6 @@ import com.bloo.uicommon.innerGlassPanel
 import com.bloo.uicommon.SettingsGroup
 
 
-import com.bloo.uicommon.ToggleRow
 
 import com.bloo.uicommon.SeatConfigRow
 

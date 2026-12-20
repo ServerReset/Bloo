@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.bloo.bluelink.autolock.AutoLockConfig
 import com.bloo.bluelink.autolock.AutoLockBluetoothReceiver
 import com.bloo.bluelink.ui.AppViewModel
-import kotlinx.coroutines.flow.first
 
 // --- AutoLock: per-car config, the "cars with AutoLock" registry, and sign-out cleanup ---
 // Ported from i5-AutoLock (github.com/Vel-San/i5-AutoLock): locks a car when the phone disconnects from

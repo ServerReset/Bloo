@@ -7,9 +7,7 @@ import com.bloo.uicommon.DsTextRole
 
 
 
-import com.bloo.uicommon.RevealMutedText
 
-import com.bloo.uicommon.ActionButtons
 import com.bloo.uicommon.UiAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,14 +15,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.MorphActionButton
-import com.bloo.uicommon.SecondaryTextStyle
 
 /**
  * Shown before the system installer runs when Shizuku (seamless install) is off.

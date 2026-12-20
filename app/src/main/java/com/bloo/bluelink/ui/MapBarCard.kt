@@ -8,11 +8,9 @@ import com.bloo.uicommon.GlassSurface
 
 import com.bloo.uicommon.RollingNumber
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.mutedContentColor
 
-import com.bloo.uicommon.RevealText
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.layout
 import kotlin.math.max
@@ -36,7 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

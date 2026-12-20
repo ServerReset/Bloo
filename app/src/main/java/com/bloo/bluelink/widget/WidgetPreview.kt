@@ -27,9 +27,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.bloo.uicommon.RevealText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,8 +47,6 @@ import coil.compose.AsyncImage
 import com.bloo.bluelink.data.BlooColors
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.bigValue
-import com.bloo.bluelink.data.chargingLabel
-import com.bloo.bluelink.data.stateLineOrParked
 import com.bloo.bluelink.ui.ExtraLargeShape
 
 /** The widget sizes the settings preview can show: launcher cells as the widget sees them (110dp is 2 cells). */

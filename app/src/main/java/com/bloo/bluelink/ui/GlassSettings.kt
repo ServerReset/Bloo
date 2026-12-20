@@ -5,7 +5,6 @@ import com.bloo.uicommon.DsCaption
 import com.bloo.uicommon.GlassStops
 import com.bloo.uicommon.nearestGlassStop
 
-import com.bloo.uicommon.BodySmallText
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

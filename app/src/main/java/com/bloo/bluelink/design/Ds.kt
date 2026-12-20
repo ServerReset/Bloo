@@ -6,18 +6,9 @@ import com.bloo.bluelink.data.UiState
 import com.bloo.bluelink.data.SETTINGS_CARD_VIN
 import com.bloo.bluelink.data.SettingsPseudoVehicle
 
-import com.bloo.uicommon.RollingNumber
 import com.bloo.uicommon.Pebble
 import com.bloo.uicommon.PebbleHeaderAction
-import com.bloo.uicommon.SettingsGroup
-import com.bloo.uicommon.BodySmallText
-import com.bloo.uicommon.MutedText
-import com.bloo.uicommon.RevealMutedText
-import com.bloo.uicommon.BodyMediumText
-import com.bloo.uicommon.TitleSmallText
-import com.bloo.uicommon.mutedContentColor
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,32 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.BoxScope
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.ui.AppViewModel
 import com.bloo.bluelink.ui.togglePebble
-import com.bloo.uicommon.secondaryTextColor
-import com.bloo.uicommon.ActionButtons
-import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.ButtonLabelStyle
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.SegmentOption
-import com.bloo.uicommon.TitleRow
-import com.bloo.uicommon.ToggleRow
-import com.bloo.uicommon.cascadeItem
-import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.UiAction
-import com.bloo.uicommon.SheetNote
 
 
 

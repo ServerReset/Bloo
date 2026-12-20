@@ -13,9 +13,7 @@ import com.bloo.bluelink.data.staleLabel
 import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.rangeLabel
-import com.bloo.bluelink.data.bigValue
 import com.bloo.bluelink.data.chargeLeftLabel
-import com.bloo.bluelink.data.doorLockLabel
 import com.bloo.bluelink.suspendRunCatching
 
 /**

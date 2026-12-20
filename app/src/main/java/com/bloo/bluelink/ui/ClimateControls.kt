@@ -16,7 +16,6 @@ import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.LabeledField
 
-import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.mutedContentColor
 
 import com.bloo.uicommon.ExpandVisibility
@@ -35,7 +34,6 @@ import com.bloo.bluelink.data.CLIMATE_TEMP_RANGE_F
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -69,18 +67,15 @@ import com.bloo.bluelink.data.climatePresetTemp
 import com.bloo.bluelink.data.fToC
 import com.bloo.uicommon.BlooSlider
 import com.bloo.uicommon.ButtonIcon
-import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.ReorderableRows
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphIconButton
-import com.bloo.uicommon.ButtonLabelStyle
 import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.ButtonTargetHeight
 import com.bloo.uicommon.ButtonIconGap
 import com.bloo.uicommon.GapHairline

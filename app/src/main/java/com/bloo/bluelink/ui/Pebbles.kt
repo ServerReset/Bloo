@@ -8,7 +8,6 @@ import com.bloo.uicommon.LocalPebbleFloating
 
 import com.bloo.uicommon.cullOffscreenDraw
 
-import com.bloo.uicommon.HotSeatDrag
 import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.glassEdgeFocus
@@ -16,7 +15,6 @@ import com.bloo.uicommon.glassEdgeFocus
 import com.bloo.uicommon.LocalPagerIdle
 import com.bloo.uicommon.awaitIdle
 
-import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +47,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
@@ -58,8 +55,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.calmSpring
@@ -67,7 +62,6 @@ import com.bloo.uicommon.ReorderableRows
 import com.bloo.uicommon.mergeShownOrder
 import com.bloo.uicommon.rememberDisplayedItems
 import com.bloo.bluelink.data.AppLog
-import com.bloo.bluelink.data.HERO_PHOTO_SECTION
 import com.bloo.uicommon.LocalHaptics
 
 /**

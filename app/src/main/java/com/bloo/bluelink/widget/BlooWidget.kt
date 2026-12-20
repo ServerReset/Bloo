@@ -38,7 +38,6 @@ import androidx.glance.unit.ColorProvider
 import com.bloo.bluelink.R
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.bigValue
 import com.bloo.bluelink.Shortcuts
 import com.bloo.bluelink.data.BlooColors
 import com.bloo.uicommon.content

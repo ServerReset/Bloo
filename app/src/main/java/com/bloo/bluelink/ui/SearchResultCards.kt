@@ -17,22 +17,12 @@ import com.bloo.uicommon.DsButtonTone
 
 
 
-import com.bloo.uicommon.MutedText
-import com.bloo.uicommon.TitleSmallText
 
-import com.bloo.uicommon.EnterOnce
 import com.bloo.uicommon.ExpandVisibility
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.Composable
@@ -42,21 +32,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.bloo.bluelink.data.VehicleCommandRunner
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.links
-import com.bloo.uicommon.ButtonIcon
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.content
 import com.bloo.bluelink.data.AiSettingResolver
 import com.bloo.bluelink.data.SettingsStore
 import androidx.activity.result.contract.ActivityResultContracts

@@ -3,12 +3,10 @@ package com.bloo.bluelink.ui
 import com.bloo.uicommon.DsCaption
 
 
-import com.bloo.uicommon.ListButton
 
 
 
 import com.bloo.uicommon.DsText
-import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsSegmented
 
 import com.bloo.uicommon.PebbleShell
@@ -16,7 +14,6 @@ import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.StaggeredRevealColumn
 
-import com.bloo.uicommon.BodySmallText
 
 
 
@@ -28,20 +25,9 @@ import com.bloo.uicommon.SettingsCaption
 
 import com.bloo.uicommon.entrance
 
-import androidx.compose.ui.layout.onSizeChanged
-import com.bloo.uicommon.GapHairline
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,7 +36,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Power
@@ -64,10 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -76,22 +59,12 @@ import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.collapsedSections
-import com.bloo.uicommon.ButtonIcon
 import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.max
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.ButtonTargetHeight
-import com.bloo.uicommon.buttonContainer
-import com.bloo.uicommon.ButtonLabelStyle
-import com.bloo.uicommon.ButtonIconGap
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.ChipPaddingH
-import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.GroupWeightProportional
-import com.bloo.uicommon.MorphButton
-import com.bloo.uicommon.TitleSubtitle
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.SurroundViewAccess
 import com.bloo.uicommon.content

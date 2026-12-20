@@ -3,7 +3,6 @@ package com.bloo.bluelink.data
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.flow.first
 
 // --- The watch's own settings, kept with the phone's so Drive carries them ---
 //

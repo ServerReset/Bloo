@@ -3,7 +3,6 @@ package com.bloo.bluelink.ui
 import com.bloo.uicommon.DialogButton
 import com.bloo.uicommon.DsCaption
 
-import com.bloo.uicommon.BodySmallText
 import com.bloo.uicommon.BodyMediumText
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner

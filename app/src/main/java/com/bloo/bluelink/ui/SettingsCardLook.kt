@@ -9,7 +9,6 @@ import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsToggle
 import com.bloo.uicommon.DsGroup
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.AccessibilityGroup
 
@@ -34,14 +33,12 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import com.bloo.bluelink.data.SettingsStore
@@ -56,7 +53,6 @@ import com.bloo.bluelink.data.setThemeMode
 import com.bloo.bluelink.data.unitSystem
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.MorphTextButton
 
 /**
  * The "Visuals" card: theme and colour, font, units, text scale, the search bubble, and the welcome

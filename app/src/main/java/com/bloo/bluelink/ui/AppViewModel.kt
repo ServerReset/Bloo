@@ -20,11 +20,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.Brand
-import com.bloo.bluelink.data.CanadaAuth
 import com.bloo.bluelink.data.CanadaRepository
 import com.bloo.bluelink.data.CredentialStore
 import com.bloo.bluelink.data.Credentials
-import com.bloo.bluelink.data.KiaAuth
 import com.bloo.bluelink.data.KiaRepository
 import com.bloo.bluelink.data.SessionStore
 import com.bloo.bluelink.data.SettingsStore

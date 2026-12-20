@@ -2,7 +2,6 @@ package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsToggle
 
-import com.bloo.bluelink.data.Powertrain
 
 import com.bloo.bluelink.data.UiState
 
@@ -16,7 +15,6 @@ import com.bloo.uicommon.MilesField
 import com.bloo.uicommon.BlooTextField
 
 import com.bloo.uicommon.StatusRow
-import com.bloo.uicommon.ToggleRow
 
 /**
  * Search results surface: the ranked settings/car-data result list, its stagger timing constant,
@@ -35,15 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.bloo.bluelink.data.SettingsCatalog
 import com.bloo.bluelink.data.SettingsStore
-import com.bloo.bluelink.data.lastServiceMiles
-import com.bloo.bluelink.data.serviceIntervalMiles
 import com.bloo.bluelink.data.setLastServiceMiles
 import com.bloo.bluelink.data.setLicensePlate
 import com.bloo.bluelink.data.setPowertrain
 import com.bloo.bluelink.data.setServiceIntervalMiles
 import com.bloo.bluelink.data.settingsMode
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.FieldShape
 import com.bloo.uicommon.content
 import com.bloo.bluelink.Shortcuts

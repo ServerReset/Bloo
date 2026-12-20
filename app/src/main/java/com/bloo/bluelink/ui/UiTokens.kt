@@ -1,12 +1,10 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.MutedContentAlpha
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.LocalContentColor
 
 /**

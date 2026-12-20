@@ -8,7 +8,6 @@ import com.bloo.uicommon.ChoicePicker
 import com.bloo.bluelink.data.VehiclePlatform
 import com.bloo.bluelink.data.SurroundViewAccess
 
-import com.bloo.bluelink.data.Powertrain
 
 import com.bloo.bluelink.data.UiState
 
@@ -26,28 +25,16 @@ import com.bloo.uicommon.MilesField
 
 import com.bloo.uicommon.LabeledField
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.PopVisible
 
 
 import com.bloo.uicommon.StatusRow
-import com.bloo.uicommon.ToggleRow
 
 import com.bloo.uicommon.SeatConfigRow
 
-import com.bloo.uicommon.GapHairline
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
-import androidx.compose.material3.RadioButton
-import androidx.compose.foundation.selection.selectable
 import com.bloo.bluelink.data.brand
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -67,8 +54,6 @@ import androidx.compose.ui.Modifier
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.climatePresets
-import com.bloo.bluelink.data.lastServiceMiles
-import com.bloo.bluelink.data.serviceIntervalMiles
 import com.bloo.bluelink.data.setDefaultClimatePreset
 import com.bloo.bluelink.data.setLastServiceMiles
 import com.bloo.bluelink.data.setLicensePlate
@@ -81,7 +66,6 @@ import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.MorphSegmented
 import com.bloo.uicommon.SegmentOption
 
 /** One reorderable car entry in Settings; tap to expand its setup + photo. */

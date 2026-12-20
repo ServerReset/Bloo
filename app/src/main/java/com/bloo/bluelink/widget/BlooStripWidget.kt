@@ -30,8 +30,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.bigValue
-import com.bloo.bluelink.data.stateLineOrParked
 
 /** A button the strip can carry, in the order the settings chose; the narrower the strip, the fewer from the front it keeps. */
 internal enum class StripControl(val key: String, val label: String, val action: String) {

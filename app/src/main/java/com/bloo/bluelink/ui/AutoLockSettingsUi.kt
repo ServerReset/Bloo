@@ -12,10 +12,8 @@ import com.bloo.uicommon.SectionDivider
 import com.bloo.uicommon.SettingsGroup
 
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.StatusRow
-import com.bloo.uicommon.ToggleRow
 
 import com.bloo.bluelink.data.hasPermission
 import android.Manifest

@@ -10,7 +10,6 @@ import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 
-import com.bloo.uicommon.BodySmallText
 
 
 
@@ -30,7 +29,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
@@ -48,13 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.SecondaryTextStyle
 
 /**
  * The watch, as one card under the phone it belongs to: its glyph, its name and status (PRIMARY and SECONDARY text), a remove

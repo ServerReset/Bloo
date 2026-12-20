@@ -1,36 +1,13 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.liquidRim
 
-import com.bloo.uicommon.LocalTilt
-import com.bloo.uicommon.TiltMax
 
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Box
-import dev.chrisbanes.haze.HazePerformanceMode
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.background
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.dropShadow
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
-import com.bloo.uicommon.blurCapable
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
-import com.bloo.uicommon.LocalPowerPolicy
-import com.bloo.uicommon.LocalReduceMotion
 import androidx.compose.ui.unit.Dp
 
 /** Unified glass system: every floating surface's tint, blur, rim and shadow; [GlassSurface] is the panel, [pebbleCardEdge] the opaque card edge. */

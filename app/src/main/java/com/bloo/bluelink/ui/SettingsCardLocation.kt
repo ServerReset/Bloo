@@ -15,7 +15,6 @@ import com.bloo.uicommon.BlooTextField
 import com.bloo.bluelink.design.DsCard
 
 import com.bloo.uicommon.UiAction
-import com.bloo.uicommon.ActionButtons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -38,11 +37,8 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.input.ImeAction
 import com.bloo.bluelink.data.SettingsStore
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.MorphActionButton
 
 /** The "Location" card: the place weather and "my location" follow. */
 @Composable

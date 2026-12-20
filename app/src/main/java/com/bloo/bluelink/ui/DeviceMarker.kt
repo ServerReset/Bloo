@@ -22,11 +22,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.GeoLocation
-import kotlin.math.roundToInt
 
 /**
  * The phone's position as a dot, morphing into an edge pin past the map's window like a car icon (see [EdgeWindow]).

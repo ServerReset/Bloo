@@ -32,15 +32,12 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.uicommon.BlooSlider
-import com.bloo.uicommon.PrimaryTextStyle
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.MorphActionButton
 
 /** Dialog to create or edit a [CustomPaletteData]. */

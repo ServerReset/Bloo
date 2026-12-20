@@ -8,7 +8,6 @@ import com.bloo.uicommon.PebbleHeaderAction
 
 import com.bloo.uicommon.LocalPagerIdle
 
-import com.bloo.uicommon.WrapPagerState
 import com.bloo.uicommon.rememberWrapPager
 
 import com.bloo.uicommon.pageTurn

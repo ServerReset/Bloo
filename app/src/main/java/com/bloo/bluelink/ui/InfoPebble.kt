@@ -17,7 +17,6 @@ import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.Notice
 
 
-import com.bloo.uicommon.RevealMutedText
 
 import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.StackedRow
@@ -35,7 +34,6 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
@@ -58,7 +56,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.Brand
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
@@ -70,7 +67,6 @@ import com.bloo.bluelink.data.fmtMinutes
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.isGen5W
 import com.bloo.bluelink.data.isPluggedOrCharging
-import com.bloo.bluelink.data.lastServiceMiles
 import com.bloo.bluelink.data.links
 import com.bloo.bluelink.data.nextServiceMiles
 import com.bloo.bluelink.data.openLabels
@@ -78,16 +74,9 @@ import com.bloo.bluelink.data.parseOdometerMiles
 import com.bloo.bluelink.data.percentFor
 import com.bloo.bluelink.data.rangeMiFor
 import com.bloo.bluelink.data.serviceDue
-import com.bloo.bluelink.data.serviceIntervalMiles
 import com.bloo.bluelink.data.targetForCurrentPlug
-import com.bloo.uicommon.ExpressiveButtonGroup
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.MorphActionButton
-import com.bloo.uicommon.content
-import androidx.compose.ui.text.font.FontWeight
 import com.bloo.uicommon.rememberRelativeTime
 
 // --- Car info (status + service + links combined) -------------------------

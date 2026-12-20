@@ -1,8 +1,6 @@
 package com.bloo.bluelink.ui
 
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bloo.bluelink.data.HERO_PHOTO_SECTION
 
 /**
  * The built-in pebble registrations. Each entry is the branch that used to live in SinglePebble's

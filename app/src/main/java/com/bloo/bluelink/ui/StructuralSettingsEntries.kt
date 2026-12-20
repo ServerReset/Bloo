@@ -4,7 +4,6 @@ import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.ChoicePicker
 
-import com.bloo.uicommon.Pebble
 
 import com.bloo.bluelink.data.UiState
 
@@ -17,7 +16,6 @@ import com.bloo.uicommon.DsButtonTone
 
 
 
-import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.StatusRow
 
@@ -31,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,11 +38,7 @@ import com.bloo.bluelink.data.DEFAULT_SECTIONS
 import com.bloo.bluelink.data.SettingsCatalog
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.Vehicle
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MorphTextButton
-import com.bloo.uicommon.SecondaryTextStyle
 import com.bloo.uicommon.content
 
 /**

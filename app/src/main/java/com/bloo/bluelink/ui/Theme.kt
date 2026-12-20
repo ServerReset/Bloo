@@ -3,19 +3,13 @@ package com.bloo.bluelink.ui
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.FontChoice
 import com.bloo.bluelink.MainActivity
-import com.bloo.uicommon.BlooColors
 import kotlinx.serialization.Serializable
 
 /** User-selectable appearance. */

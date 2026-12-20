@@ -3,7 +3,6 @@ package com.bloo.bluelink.wear
 import com.bloo.uicommon.AppIcons
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.bloo.bluelink.data.CarAction
-import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.supportsHornLights

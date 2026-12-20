@@ -34,9 +34,6 @@ import com.bloo.uicommon.BlooSlider
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.RevealText
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.roundToInt
 
 /**

@@ -1,10 +1,8 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.Pebble
 
 import com.bloo.bluelink.data.UiState
 
-import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
@@ -14,8 +12,6 @@ import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.degLabel
 import com.bloo.bluelink.data.displayChargeLimit
-import com.bloo.bluelink.data.doorLockLabel
-import com.bloo.bluelink.data.engineLabel
 import com.bloo.bluelink.data.fmtMinutes
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.isPluggedIn

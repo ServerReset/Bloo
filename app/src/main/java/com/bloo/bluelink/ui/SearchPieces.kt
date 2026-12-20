@@ -4,7 +4,6 @@ import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsSubtle
 
-import com.bloo.uicommon.Pebble
 
 import com.bloo.bluelink.data.UiState
 
@@ -12,12 +11,10 @@ import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
 
-import com.bloo.uicommon.MutedText
 
 import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.StackedRow
 
-import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,20 +29,16 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.degLabel
-import com.bloo.bluelink.data.doorLockLabel
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.openLabels
 import com.bloo.bluelink.data.parseOdometerMiles
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.MorphActionButton
-import com.bloo.uicommon.PrimaryTextStyle
-import com.bloo.uicommon.RevealText
 import dev.chrisbanes.haze.HazeState
 import androidx.compose.material.icons.filled.Map
 

@@ -11,7 +11,6 @@ import com.bloo.uicommon.PebbleCloseDamping
 import com.bloo.uicommon.pebbleOpenSizeSpec
 import com.bloo.uicommon.LocalForceExpanded
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically

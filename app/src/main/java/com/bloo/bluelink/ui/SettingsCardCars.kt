@@ -4,7 +4,6 @@ import com.bloo.uicommon.DsCaption
 
 import com.bloo.bluelink.data.UiState
 
-import com.bloo.uicommon.BodySmallText
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
