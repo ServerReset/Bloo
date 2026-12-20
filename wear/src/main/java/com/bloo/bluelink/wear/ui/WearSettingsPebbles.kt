@@ -44,20 +44,20 @@ private fun AlertsSettings() {
     var autoLockAlert by remember { mutableStateOf(alerts.autoLock) }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ListHeader { Text("Watch settings") }
-        SettingSwitch("Charging", AppIcons.Bolt, charging) {
+        ListHeader { Text(LocalWearStrings.current.watchSettingsTitle) }
+        SettingSwitch(LocalWearStrings.current.notifChargingWord, AppIcons.Bolt, charging) {
             charging = it; alerts.charging = it; alerts.sendToPhone(context)
         }
-        SettingSwitch("Charged", AppIcons.BatteryFull, complete) {
+        SettingSwitch(LocalWearStrings.current.chargedWord, AppIcons.BatteryFull, complete) {
             complete = it; alerts.chargeComplete = it; alerts.sendToPhone(context)
         }
-        SettingSwitch("Low battery", AppIcons.BatteryAlert, low) {
+        SettingSwitch(LocalWearStrings.current.lowBatteryWord, AppIcons.BatteryAlert, low) {
             low = it; alerts.lowBattery = it; alerts.sendToPhone(context)
         }
-        SettingSwitch("Auto lock", AppIcons.Lock, autoLockAlert) {
+        SettingSwitch(LocalWearStrings.current.autolockWord, AppIcons.Lock, autoLockAlert) {
             autoLockAlert = it; alerts.autoLock = it; alerts.sendToPhone(context)
         }
-        SettingCaption("Choose what the watch tells you.")
+        SettingCaption(LocalWearStrings.current.chooseAlertsCaption)
     }
 }
 
@@ -67,10 +67,10 @@ private fun EffectsSettings() {
     val context = LocalContext.current
     var reduced by remember { mutableStateOf(WearLook.reduceEffects(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ListHeader { Text("Effects") }
+        ListHeader { Text(LocalWearStrings.current.effectsWord) }
         SettingSwitch(
-            "Reduce effects", AppIcons.AutoAwesome, reduced,
-            description = if (reduced) "Less motion, to save battery." else "Off by itself in Battery Saver",
+            LocalWearStrings.current.reduceEffectsWord, AppIcons.AutoAwesome, reduced,
+            description = if (reduced) LocalWearStrings.current.lessMotionDesc else LocalWearStrings.current.offInBatterySaverDesc,
         ) {
             reduced = it
             WearLook.setReduceEffects(context, it)
@@ -85,19 +85,19 @@ private fun AutoLockSettings(signedIn: Boolean) {
     val context = LocalContext.current
     var autoLock by remember { mutableStateOf(WearAutoLock.isEnabled(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ListHeader { Text(if (WearAutoLock.BETA) "Auto lock · Beta" else "Auto lock") }
+        ListHeader { Text(if (WearAutoLock.BETA) LocalWearStrings.current.autolockBetaTitle else LocalWearStrings.current.autolockWord) }
         if (signedIn) {
-            SettingSwitch("Lock when I walk away", AppIcons.Lock, autoLock) {
+            SettingSwitch(LocalWearStrings.current.lockWhenWalkAway, AppIcons.Lock, autoLock) {
                 autoLock = it
                 WearAutoLock.setEnabled(context, it)
                 WearLook.sendToPhone(context)
             }
             SettingCaption(
-                if (autoLock) "On. Locks about a minute after you walk away."
-                else "Uses the watch's motion. Set up Bluetooth in Bloo on your phone.",
+                if (autoLock) LocalWearStrings.current.autolockOnCaption
+                else LocalWearStrings.current.autolockOffCaption,
             )
         } else {
-            SettingCaption("Auto lock needs the car's sign-in. Set it up on your phone.")
+            SettingCaption(LocalWearStrings.current.autolockNeedsSignIn)
         }
     }
 }

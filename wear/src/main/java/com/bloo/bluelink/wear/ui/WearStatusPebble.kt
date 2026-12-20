@@ -70,20 +70,21 @@ private fun WearFact(label: String, value: String, valueColor: androidx.compose.
  */
 @Composable
 internal fun WearStatusPebble(v: VehicleSnapshot) {
-    val facts = WearCarFacts.status(v).toMap()
+    val strings = LocalWearStrings.current
+    val facts = WearCarFacts.status(v, strings = strings).toMap()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         val battery = facts["Battery"]
         if (battery != null) {
-            WearHero(battery, facts["Range"]?.let { range -> "$range range" })
+            WearHero(battery, facts["Range"]?.let { range -> strings.rangeCaptionTpl.replace("%1\$s", range) })
         } else facts["Engine"]?.let { engine -> WearHero(engine, null) }
-        val now = listOf("Doors", "Climate", "Moving").mapNotNull { label -> facts[label]?.let { label to it } }
+        val now = listOf("Doors", "Climate", "Moving").mapNotNull { label -> facts[label]?.let { factLabel(label, strings) to it } }
         if (now.isNotEmpty()) {
-            ListHeader { Text("Now") }
+            ListHeader { Text(strings.nowHeader) }
             now.forEach { (label, value) -> WearFact(label, value) }
         }
-        val charging = listOf("Charging", "Charge limit").mapNotNull { label -> facts[label]?.let { label to it } }
+        val charging = listOf("Charging", "Charge limit").mapNotNull { label -> facts[label]?.let { factLabel(label, strings) to it } }
         if (charging.isNotEmpty()) {
-            ListHeader { Text("Charging") }
+            ListHeader { Text(strings.notifChargingWord) }
             charging.forEach { (label, value) -> WearFact(label, value) }
         }
     }
@@ -100,22 +101,23 @@ internal fun WearCarCarePebble(
     canRefresh: Boolean,
     onRefresh: () -> Unit,
 ) {
-    val care = WearCarFacts.care(v).toMap()
+    val strings = LocalWearStrings.current
+    val care = WearCarFacts.care(v, strings = strings).toMap()
     val service = care["Service"]
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
         val hero = service ?: care["Odometer"]
-        if (hero != null) WearHero(hero, caption = if (service != null) "service" else "odometer")
-        val car = listOf("Odometer", "Plate").mapNotNull { label -> care[label]?.let { label to it } }
+        if (hero != null) WearHero(hero, caption = if (service != null) strings.serviceCaption else strings.odometerCaption)
+        val car = listOf("Odometer", "Plate").mapNotNull { label -> care[label]?.let { factLabel(label, strings) to it } }
         if (car.isNotEmpty()) {
-            ListHeader { Text("Car") }
+            ListHeader { Text(strings.groupCar) }
             car.forEach { (label, value) -> WearFact(label, value) }
         }
         // Live: the phone's own label (:uicommon), so "5 min ago" moves on while the page stays open.
         val updated = rememberRelativeTime(v.fetchedAt)?.takeIf { it.isNotBlank() }
         if (hero == null && car.isEmpty() && !refreshing && updated == null && !canRefresh) {
             Text(
-                "Mileage and service show here once the car reports them.",
+                strings.mileageEmptyText,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -123,21 +125,38 @@ internal fun WearCarCarePebble(
             )
         }
         if (refreshing || updated != null || canRefresh) {
-            ListHeader { Text("Data") }
+            ListHeader { Text(strings.dataHeader) }
             if (refreshing || updated != null) {
                 WearFact(
-                    "Updated",
-                    if (refreshing) "Refreshing…" else updated.orEmpty(),
+                    strings.updatedWord,
+                    if (refreshing) strings.refreshingWord else updated.orEmpty(),
                     valueColor = if (v.isStale() && !refreshing) MaterialTheme.colorScheme.error else null,
                 )
             }
             if (canRefresh) {
                 Button(
                     onClick = onRefresh,
-                    label = { Text("Refresh") },
+                    label = { Text(strings.refreshWord) },
                     icon = { Icon(AppIcons.Refresh, contentDescription = null) },
                 )
             }
         }
     }
+}
+
+
+/** A canonical fact key's display word (the keys stay English for lookup). */
+private fun factLabel(key: String, strings: WearStrings): String = when (key) {
+    "Battery" -> strings.factBattery
+    "Range" -> strings.factRange
+    "Doors" -> strings.factDoors
+    "Climate" -> strings.groupClimate
+    "Charging" -> strings.notifChargingWord
+    "Charge limit" -> strings.factChargeLimit
+    "Engine" -> strings.factEngine
+    "Moving" -> strings.factMoving
+    "Odometer" -> strings.factOdometer
+    "Plate" -> strings.factPlate
+    "Service" -> strings.factService
+    else -> key
 }

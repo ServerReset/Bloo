@@ -54,7 +54,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
         ui.lastResult?.takeIf { it.vin == ui.car.vin && !it.ok }?.let { failure ->
             item(key = "failure") {
                 Text(
-                    failure.message ?: "Command failed",
+                    failure.message ?: LocalWearStrings.current.commandFailedWord,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
@@ -87,12 +87,12 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
                     }
                 }
                 if (update.run != null) {
-                    item(key = "update-header") { ListHeader { Text("Watch update") } }
+                    item(key = "update-header") { ListHeader { Text(LocalWearStrings.current.watchUpdateTitle) } }
                     if (update.downloading) {
                         item(key = "update-progress") {
                             LinearProgressIndicator(progress = { update.progress }, modifier = Modifier.fillMaxWidth())
                             Text(
-                                downloadLabel(update.progress),
+                                "${LocalWearStrings.current.downloadingWord} ${(update.progress * 100).toInt()}%",
                                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                                 style = MaterialTheme.typography.bodySmall,
                                 textAlign = TextAlign.Center,
@@ -102,7 +102,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
                         item(key = "update-button") {
                             Button(
                                 onClick = { scope.launch { WearUpdateChecker.downloadAndInstall(context) } },
-                                label = { Text("Update now") },
+                                label = { Text(LocalWearStrings.current.updateNowWord) },
                                 icon = { Icon(AppIcons.Download, contentDescription = null) },
                             )
                         }
