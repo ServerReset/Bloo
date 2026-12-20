@@ -1,7 +1,9 @@
 package com.bloo.bluelink.data
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -53,6 +55,55 @@ class EvStatusPredicatesTest {
         assertFalse(ev().isPluggedOrCharging, "nothing reported at all")
         assertFalse(ev(plugin = 0, charging = false).isPluggedOrCharging)
         assertFalse(ev(plugin = 0).isPluggedOrCharging)
+    }
+
+    // ---- Charge-limit targets (targetForCurrentPlug / displayChargeLimit) ----
+
+    private fun evWithLimits(plugin: Int?, vararg targets: TargetSOC) = EvStatus(
+        batteryPlugin = plugin,
+        reservChargeInfos = ReservChargeInfos(targets.toList()),
+    )
+
+    @Test
+    fun `the current plug's own limit is the target`() {
+        val both = listOf(TargetSOC(plugType = 0, targetSOClevel = 80), TargetSOC(plugType = 1, targetSOClevel = 90))
+        assertEquals(80, evWithLimits(1, *both.toTypedArray()).targetForCurrentPlug()) // DC fast -> plugType 0
+        assertEquals(90, evWithLimits(2, *both.toTypedArray()).targetForCurrentPlug()) // AC -> plugType 1
+    }
+
+    @Test
+    fun `unplugged or unknown plug has no current target`() {
+        val ac = TargetSOC(plugType = 1, targetSOClevel = 90)
+        assertNull(evWithLimits(0, ac).targetForCurrentPlug())
+        assertNull(evWithLimits(null, ac).targetForCurrentPlug())
+        assertNull(evWithLimits(3, ac).targetForCurrentPlug()) // PLUG_TYPE_UNKNOWN
+        assertNull(evWithLimits(1, ac).targetForCurrentPlug()) // DC plugged, but no DC entry reported
+    }
+
+    @Test
+    fun `display limit falls back to AC, which every car has`() {
+        val ac = TargetSOC(plugType = 1, targetSOClevel = 90)
+        val dc = TargetSOC(plugType = 0, targetSOClevel = 80)
+        // Unplugged: still show the AC target the car will use next time.
+        assertEquals(90, evWithLimits(0, ac).displayChargeLimit())
+        // DC plugged but only AC reported: the AC target, not blank.
+        assertEquals(90, evWithLimits(1, ac).displayChargeLimit())
+        // Both reported: the connected plug's own target wins.
+        assertEquals(80, evWithLimits(1, dc, ac).displayChargeLimit())
+        assertEquals(90, evWithLimits(2, dc, ac).displayChargeLimit())
+        // Nothing reported at all.
+        assertNull(evWithLimits(2).displayChargeLimit())
+        assertNull(EvStatus(batteryPlugin = 2).displayChargeLimit())
+    }
+
+    @Test
+    fun `charge limit lookup finds its entry whatever the list order`() {
+        val infos = ReservChargeInfos(
+            listOf(TargetSOC(plugType = 1, targetSOClevel = 90), TargetSOC(plugType = 0, targetSOClevel = 80)),
+        )
+        assertEquals(80, infos.level(0))
+        assertEquals(90, infos.level(1))
+        assertNull(infos.level(2))
     }
 
     @Test
