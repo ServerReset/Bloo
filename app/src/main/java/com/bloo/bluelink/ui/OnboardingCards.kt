@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsActionList
+import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.DsCaption
 
@@ -157,6 +158,7 @@ internal fun OnboardingStepCard(spec: OnboardingCardSpec, content: @Composable (
         forceExpanded = true,
         canToggle = false,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
         contentGap = GapGroup,
     ) {
         DsText(spec.summary, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)

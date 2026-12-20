@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsCaption
+import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.ChoicePicker
 
@@ -115,6 +116,7 @@ internal fun CarSettingsCard(
         modifier = modifier,
         summary = "${v.model} · ${powertrainLabelFor(v, powerNow)}",
         containerColor = cardBg,
+        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
         forceExpanded = !collapsible,
     ) {
         val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current

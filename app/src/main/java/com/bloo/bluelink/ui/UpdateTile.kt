@@ -5,6 +5,7 @@ import com.bloo.bluelink.data.UiState
 import com.bloo.bluelink.data.UpdateInfo
 
 import com.bloo.uicommon.UpdateBadgedCard
+import com.bloo.uicommon.GlassCardBackdrop
 import com.bloo.uicommon.PebbleShell
 
 import com.bloo.uicommon.expandEnterSized
@@ -69,6 +70,7 @@ internal fun UpdateAvailableTile(
                 } else {
                     com.bloo.bluelink.ui.strings.LocalBlooStrings.current.googlePlayWord
                 },
+                glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
                 headerAction = null,
             ) {
                 // The header carries the primary action, so the body does not repeat it.
