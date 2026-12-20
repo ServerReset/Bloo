@@ -77,6 +77,10 @@ import com.bloo.uicommon.LocalHaptics
 /** Which shape the search control is in: a bubble, a pill, or the full bar. */
 internal enum class SearchForm { BUBBLE, PILL, BAR }
 
+/** The search element's form: the expanded bar by default; the compact pill only closed in Settings. */
+internal fun searchFormFor(open: Boolean, onSettings: Boolean): SearchForm =
+    if (onSettings && !open) SearchForm.PILL else SearchForm.BAR
+
 /** The screen-edge inset the search element rests at. */
 internal val SearchEdge = 16.dp
 
@@ -159,13 +163,7 @@ internal fun SearchLayer(
         val barH = ChromeBarHeight
         val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
         val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - 24.dp).coerceAtLeast(96.dp)
-        val form = when {
-            open -> SearchForm.BAR
-            // Settings: the search is the bubble at the start corner and the mode tab holds the end corner.
-            onSettings -> SearchForm.PILL
-            dock == SearchDock.CENTER -> SearchForm.PILL
-            else -> SearchForm.BUBBLE
-        }
+        val form = searchFormFor(open, onSettings)
         val settingsRow = onSettings && !open
         // Settings' bottom row: the search pill and the mode tab, side by side, sharing the width.
         val rowGap = GapRow
@@ -360,7 +358,7 @@ private fun BoxScope.SearchElement(
         val right = left + with(density) { targetW.toPx() }
         val bottom = top + with(density) { targetH.toPx() }
         // Pinned beside the mode tab, the row is full: toasts lift above it exactly as for a centred search.
-        anchor.publish(Rect(left, top, right, bottom), if (pinned) SearchDock.CENTER else if (mirrored) dock.mirrored() else dock)
+        anchor.publish(Rect(left, top, right, bottom), if (pinned || form == SearchForm.BAR) SearchDock.CENTER else if (mirrored) dock.mirrored() else dock)
     }
 
     SearchPill(

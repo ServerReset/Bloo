@@ -256,6 +256,22 @@ internal fun SearchPill(
                         Spacer(Modifier.width(GapGroup))
                         DsText(strings.searchWord, role = DsTextRole.Body, maxLines = 1)
                     }
+                    // Closed BAR (the default form): the icon plus the placeholder hint; tapping
+                    // the surface focuses the field.
+                    shape == SearchForm.BAR -> Row(
+                        Modifier.fillMaxSize().padding(horizontal = GapSection),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
+                        Spacer(Modifier.width(GapGroup))
+                        DsText(
+                            strings.searchPlaceholder,
+                            role = DsTextRole.Body,
+                            color = scheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     // Closed BUBBLE: the glyph alone; contentDescription is on the icon since there
                     // is no label.
                     else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
