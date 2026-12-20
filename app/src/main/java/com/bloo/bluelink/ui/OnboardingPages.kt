@@ -312,6 +312,7 @@ internal fun OnboardingRestorePage(vm: AppViewModel) {
 internal fun OnboardingLookPage(appearance: SettingsStore.Appearance, vm: AppViewModel) {
     ThemeModeSegmentedRow(appearance) { vm.setThemeMode(it) }
     UnitSystemRow(appearance, vm)
+    GlassClaritySlider(appearance, vm)
     DsSubtle(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lookBothInSettings)
 }
 
