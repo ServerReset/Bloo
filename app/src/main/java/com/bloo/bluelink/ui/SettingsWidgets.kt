@@ -12,6 +12,7 @@ import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsSegmented
 
 import com.bloo.uicommon.PebbleShell
+import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.StaggeredRevealColumn
 
@@ -261,6 +262,9 @@ internal fun SettingsCard(
             titleTrailingAtEnd = true,
             // Settings cards space their own rows with Spacers, so the shell must not add its default row gap too.
             contentGap = 0.dp,
+            // The same haze glass backdrop garage pebbles get through Pebble (PebbleShell.kt): without
+            // it the shell falls back to its empty default and settings cards render as flat fills.
+            glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
             content = { content() },
         )
     }
