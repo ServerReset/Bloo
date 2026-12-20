@@ -179,9 +179,9 @@ is the only reason the CI cannot do it.
 
 **Done and verified 19 Dec 2026:** the Form factors tab shows Wear OS **Active**, and CI wear
 releases are live on Internal testing and on Closed testing - alpha (Wear OS) (build 5457,
-released 17 Dec 2026). One follow-up remains for testers: the Wear track has its own tester
-list/opt-in, separate from the phone track, so a phone tester who still can't see Bloo on
-their watch needs to be added to (or opt in to) the Wear alpha track specifically.
+released 17 Dec 2026). The Wear alpha track's testers are the same Google Group as the phone track
+(`bloo-testing@googlegroups.com`), switched on 19 Dec 2026 and submitted via Publishing
+overview — so phone testers get the watch build too, with no separate enrollment.
 
 After that, the upload creates the `wear:` tracks itself and the watch ships on every run next to the
 phone, on whichever track the run is for. Until then the watch step warns and stops, and the phone is
