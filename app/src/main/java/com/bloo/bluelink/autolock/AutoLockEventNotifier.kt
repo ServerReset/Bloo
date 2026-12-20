@@ -30,8 +30,8 @@ object AutoLockEventNotifier {
     fun carLockSound(context: Context): Uri =
         "android.resource://${context.packageName}/${R.raw.car_door_lock}".toUri()
 
-    // No ChannelOnce: the channel label follows the in-app language, so it is re-ensured (and
-    // renamed when it moved) on every post; ensureNotificationChannel is a cheap check otherwise.
+    // Re-ensured on every post: the channel label follows the in-app language (renamed when it
+    // moved); ensureNotificationChannel is a cheap check otherwise.
     private fun ensureChannel(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) = ensureNotificationChannel(
         context,
         id = CHANNEL_ID,

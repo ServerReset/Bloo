@@ -12,16 +12,16 @@ import androidx.core.app.NotificationCompat
 object BootReauthNotice {
     private const val ID = 4107
 
-    fun post(context: Context) = postSealedNotice(
+    fun post(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) = postSealedNotice(
         context,
         channelId = "bloo_reauth",
-        channelName = "Sign in after restart",
-        channelDescription = "Asks you to sign in to Bloo after your phone restarts.",
+        channelName = strings.reauthChannelName,
+        channelDescription = strings.reauthChannelDesc,
         id = ID,
         smallIcon = R.drawable.ic_stat_bloo,
-        title = "Sign in to Bloo",
-        text = "Your phone restarted. Open Bloo to sign in.",
-        bigText = "Your phone restarted. Open Bloo to sign in.",
+        title = strings.reauthTitle,
+        text = strings.reauthText,
+        bigText = strings.reauthText,
         category = NotificationCompat.CATEGORY_STATUS,
         contentIntent = Shortcuts.openCardPendingIntent(context.applicationContext, vin = null),
     )

@@ -99,18 +99,3 @@ fun postSealedNotice(
 fun cancelNotice(context: Context, id: Int) {
     runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(id) }
 }
-
-/** A notification channel created at most once per process ([ensure] is a no-op after the first call). */
-class ChannelOnce {
-    @Volatile private var done = false
-
-    fun ensure(create: () -> Unit) {
-        if (done) return
-        synchronized(this) {
-            if (!done) {
-                create()
-                done = true
-            }
-        }
-    }
-}

@@ -21,7 +21,16 @@ class AutoLockBootReceiver : BroadcastReceiver() {
             // After a restart the app is sealed until the user signs in (see BootGate): the only thing
             // that happens is a notification asking them to. AutoLock starts once they have.
             if (com.bloo.bluelink.data.BootGate.isLocked(ctx)) {
-                BootReauthNotice.post(ctx)
+                // Terminal path (no service start follows), so holding the broadcast open for the
+                // settings read is safe.
+                val pending = goAsync()
+                CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                    try {
+                        BootReauthNotice.post(ctx, com.bloo.bluelink.data.notificationStringsPref(ctx, SettingsStore(ctx)))
+                    } finally {
+                        pending.finish()
+                    }
+                }
                 return
             }
             startWatchIfEnabled(ctx)

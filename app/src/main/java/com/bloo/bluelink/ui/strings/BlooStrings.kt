@@ -84,7 +84,11 @@ data class CoreStrings(
     val yourManufacturer: String,
     val readPrivacyPolicy: String,
     val openInBrowser: String,
-    val privacyPolicyTitle: String
+    val privacyPolicyTitle: String,
+    val reauthChannelName: String,
+    val reauthChannelDesc: String,
+    val reauthTitle: String,
+    val reauthText: String
 )
 
 // Settings: Visuals card and its delegated rows, pickers, and the per-car card.
@@ -1351,6 +1355,11 @@ data class BlooStrings(
     val readPrivacyPolicy: String get() = core.readPrivacyPolicy
     val openInBrowser: String get() = core.openInBrowser
     val privacyPolicyTitle: String get() = core.privacyPolicyTitle
+
+    val reauthChannelName: String get() = core.reauthChannelName
+    val reauthChannelDesc: String get() = core.reauthChannelDesc
+    val reauthTitle: String get() = core.reauthTitle
+    val reauthText: String get() = core.reauthText
     val visualsTitle: String get() = settings.visualsTitle
     val unitsAutoNote: String get() = settings.unitsAutoNote
     val sizeGroup: String get() = settings.sizeGroup
@@ -2567,6 +2576,10 @@ val StringsEn = BlooStrings(
         readPrivacyPolicy = "Read the privacy policy",
         openInBrowser = "Open in browser",
         privacyPolicyTitle = "Privacy policy",
+        reauthChannelName = "Sign in after restart",
+        reauthChannelDesc = "Asks you to sign in to Bloo after your phone restarts.",
+        reauthTitle = "Sign in to Bloo",
+        reauthText = "Your phone restarted. Open Bloo to sign in.",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
@@ -3801,6 +3814,10 @@ val StringsEs = BlooStrings(
         readPrivacyPolicy = "Leer la política de privacidad",
         openInBrowser = "Abrir en el navegador",
         privacyPolicyTitle = "Política de privacidad",
+        reauthChannelName = "Inicia sesión tras reiniciar",
+        reauthChannelDesc = "Te pide iniciar sesión en Bloo después de que el teléfono se reinicia.",
+        reauthTitle = "Inicia sesión en Bloo",
+        reauthText = "Tu teléfono se reinició. Abre Bloo para iniciar sesión.",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",
