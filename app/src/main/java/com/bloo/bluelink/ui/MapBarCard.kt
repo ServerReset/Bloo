@@ -157,7 +157,7 @@ internal fun MapBarCard(
                                 model = rememberPhotoModel(item.photo),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(width = 48.dp, height = 36.dp).clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.Thumbnail)),
+                                modifier = Modifier.size(width = com.bloo.uicommon.BlooSize.MapThumbWidth, height = com.bloo.uicommon.BlooSize.MapThumbHeight).clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.Thumbnail)),
                             )
                         } else {
                             com.bloo.uicommon.BlooIcon(AppIcons.DirectionsCar, size = com.bloo.uicommon.IconSize.Feature)

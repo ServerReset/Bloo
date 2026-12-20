@@ -156,13 +156,13 @@ internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean
 private fun RefreshButton(car: VehicleSnapshot, pending: String?) {
     val busy = pending == "${car.vin}:${CarAction.REFRESH}"
     Box(
-        modifier = GlanceModifier.size(32.dp).cornerRadius(16.dp).background(GlanceTheme.colors.secondaryContainer)
+        modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetButtonDisc).cornerRadius(com.bloo.uicommon.BlooShape.Radius).background(GlanceTheme.colors.secondaryContainer)
             .clickable(actionFor(car, CarAction.REFRESH, busy)),
         contentAlignment = Alignment.Center,
     ) {
         Image(
             ImageProvider(R.drawable.ic_widget_refresh), "Refresh",
-            modifier = GlanceModifier.size(18.dp),
+            modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetButtonGlyph),
             colorFilter = ColorFilter.tint(GlanceTheme.colors.onSecondaryContainer),
         )
     }

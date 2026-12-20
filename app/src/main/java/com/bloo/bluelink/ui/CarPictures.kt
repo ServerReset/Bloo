@@ -183,7 +183,7 @@ private fun CarPictureGrid(
         val shown = remember(pictures, group) { pictures.filter { it.group == group } }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxWidth().height(340.dp),
+            modifier = Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.CarPicturePager),
             horizontalArrangement = Arrangement.spacedBy(GapRow),
             verticalArrangement = Arrangement.spacedBy(GapRow),
         ) {
@@ -192,7 +192,7 @@ private fun CarPictureGrid(
                     Modifier.clip(StandardShape).selectable(selected = p.url == current, role = Role.RadioButton) { onPick(p.url) },
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    AsyncImage(model = p.url, contentDescription = strings.pictureInColourTpl.replace("%1\$s", p.group).replace("%2\$s", p.colour), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(70.dp))
+                    AsyncImage(model = p.url, contentDescription = strings.pictureInColourTpl.replace("%1\$s", p.group).replace("%2\$s", p.colour), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.CarPictureThumb))
                     DsCaption(p.colour + if (p.url == current) " ✓" else "")
                 }
             }

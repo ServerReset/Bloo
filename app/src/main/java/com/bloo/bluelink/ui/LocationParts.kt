@@ -180,7 +180,7 @@ private fun hourLabel(hour: Int?, strings: com.bloo.bluelink.ui.strings.BlooStri
 @Composable
 private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.width(56.dp).outlinedPanel(10.dp),
+        modifier.width(com.bloo.uicommon.BlooSize.WeatherHourCell).outlinedPanel(com.bloo.uicommon.BlooShape.Thumbnail),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GapHairline),
     ) {
@@ -237,7 +237,7 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
                     if (i == 0) strings.todayLabel else weekdayName(day.date),
                     role = DsTextRole.Secondary,
                     weight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.width(58.dp),
+                    modifier = Modifier.width(com.bloo.uicommon.BlooSize.WeatherDayLabel),
                     maxLines = 1,
                 )
                 WeatherGlyph(day.condition, true, 20.dp)

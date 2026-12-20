@@ -559,6 +559,24 @@ object BlooSize {
     val TrackPlain = 44.dp
     /** The widget strip's settings preview height. */
     val StripPreview = 64.dp
+    /** Named component sizes: palette swatches, weather cells, car pictures, map thumbnails, badges and discs. */
+    val SwatchSlot = 58.dp
+    val SwatchDisc = 48.dp
+    val SwatchEditButton = 32.dp
+    val WeatherHourCell = 56.dp
+    val WeatherDayLabel = 58.dp
+    val CarPicturePager = 340.dp
+    val CarPictureThumb = 70.dp
+    val MapThumbWidth = 48.dp
+    val MapThumbHeight = 36.dp
+    val WidgetPreviewWidth = 150.dp
+    val StripControlDisc = 38.dp
+    val FeatureBadge = 112.dp
+    val FeatureBadgeGlyph = 48.dp
+    val LoadingIndicator = 22.dp
+    val CrashIcon = 40.dp
+    val WidgetButtonDisc = 32.dp
+    val WidgetButtonGlyph = 18.dp
     /** A collapsed pebble and the lock button: one height, so they line up. */
     val Control = 84.dp
     /** The bottom chrome: the search element, every toast that grows out of it, and the settings tab. */

@@ -77,7 +77,7 @@ private fun SwatchDisc(color: Color, selected: Boolean, description: String, onC
     )
     // The 58dp slot leaves room for the 1.12x pop. A RadioButton so TalkBack announces name and state.
     Box(
-        Modifier.size(58.dp)
+        Modifier.size(com.bloo.uicommon.BlooSize.SwatchSlot)
             // The colour name lives in a sibling Text, so it is set here or TalkBack announces an unlabelled swatch.
             .semantics {
                 contentDescription = description
@@ -88,7 +88,7 @@ private fun SwatchDisc(color: Color, selected: Boolean, description: String, onC
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(48.dp)
+            Modifier.size(com.bloo.uicommon.BlooSize.SwatchDisc)
                 // Read at draw time, not in composition.
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .clip(CircleShape)
@@ -123,7 +123,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
         Row(horizontalArrangement = Arrangement.spacedBy(SplitSeam), verticalAlignment = Alignment.CenterVertically) {
             DsText(palette.name, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
             // 32dp: it sits in a caption row inside a tight 58dp swatch column.
-            MorphIconButton(onClick = onEdit, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editPaletteDesc, modifier = Modifier.size(32.dp)) {
+            MorphIconButton(onClick = onEdit, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editPaletteDesc, modifier = Modifier.size(com.bloo.uicommon.BlooSize.SwatchEditButton)) {
                 com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editPaletteDesc)
             }
         }

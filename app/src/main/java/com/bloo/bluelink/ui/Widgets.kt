@@ -238,7 +238,7 @@ internal fun FloatingIcon(
         onClick = { if (!busy) { haptics?.click(); onClick() } },
     ) {
         if (busy) {
-            LoadingIndicator(Modifier.size(22.dp))
+            LoadingIndicator(Modifier.size(com.bloo.uicommon.BlooSize.LoadingIndicator))
         } else {
             com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Standard)
         }

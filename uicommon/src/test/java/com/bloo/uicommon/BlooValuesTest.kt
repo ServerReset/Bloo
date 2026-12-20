@@ -37,6 +37,26 @@ class BlooValuesTest {
         assertEquals(64.dp, BlooSize.StripPreview)
     }
 
+    @Test fun namedComponentSizes() {
+        assertEquals(58.dp, BlooSize.SwatchSlot)
+        assertEquals(48.dp, BlooSize.SwatchDisc)
+        assertEquals(32.dp, BlooSize.SwatchEditButton)
+        assertEquals(56.dp, BlooSize.WeatherHourCell)
+        assertEquals(58.dp, BlooSize.WeatherDayLabel)
+        assertEquals(340.dp, BlooSize.CarPicturePager)
+        assertEquals(70.dp, BlooSize.CarPictureThumb)
+        assertEquals(48.dp, BlooSize.MapThumbWidth)
+        assertEquals(36.dp, BlooSize.MapThumbHeight)
+        assertEquals(150.dp, BlooSize.WidgetPreviewWidth)
+        assertEquals(38.dp, BlooSize.StripControlDisc)
+        assertEquals(112.dp, BlooSize.FeatureBadge)
+        assertEquals(48.dp, BlooSize.FeatureBadgeGlyph)
+        assertEquals(22.dp, BlooSize.LoadingIndicator)
+        assertEquals(40.dp, BlooSize.CrashIcon)
+        assertEquals(32.dp, BlooSize.WidgetButtonDisc)
+        assertEquals(18.dp, BlooSize.WidgetButtonGlyph)
+    }
+
     @Test fun widgetTextSizesAndPaletteHues() {
         assertEquals(15f, BlooWidgetText.Title)
         assertEquals(12f, BlooWidgetText.Detail)

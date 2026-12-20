@@ -257,7 +257,7 @@ internal fun PrimaryActions(
             horizontalArrangement = Arrangement.spacedBy(GapRow),
         ) {
             if (pending) {
-                LoadingIndicator(Modifier.size(22.dp))
+                LoadingIndicator(Modifier.size(com.bloo.uicommon.BlooSize.LoadingIndicator))
             } else {
                 com.bloo.uicommon.BlooIcon(if (locked == true) AppIcons.Lock else Icons.Filled.LockOpen, size = com.bloo.uicommon.IconSize.Feature, tint = stateColor)
             }

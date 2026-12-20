@@ -74,12 +74,12 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     // Read in the layer, not here: the pick's bounce then redraws the card without recomposing it every frame.
     val lift = animateFloatAsState(if (selected) 1f else 0.94f, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
     Column(
-        Modifier.width(150.dp).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
+        Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
             .border(BorderStroke(2.dp, ring), RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
             .background(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
-        Box(Modifier.fillMaxWidth().height(84.dp).background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary)))) {
+        Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.Control).background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary)))) {
             if (photoUrl != null) {
                 AsyncImage(
                     model = rememberPhotoModel(photoUrl), contentDescription = null, contentScale = ContentScale.Crop,
@@ -123,7 +123,7 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
             }
             choice.stripControls.take(count).forEach { c ->
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(38.dp).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(com.bloo.uicommon.BlooSize.StripControlDisc).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
                     com.bloo.uicommon.BlooIcon(stripControlIcon(c), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
                 }
             }

@@ -116,9 +116,9 @@ internal fun OnboardingFeaturePage(icon: ImageVector) {
     ) {
         com.bloo.uicommon.IconBadgeContainer(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
-            size = 112.dp,
+            size = com.bloo.uicommon.BlooSize.FeatureBadge,
         ) {
-            com.bloo.uicommon.BlooIcon(icon, tint = MaterialTheme.colorScheme.onPrimaryContainer, size = 48.dp)
+            com.bloo.uicommon.BlooIcon(icon, tint = MaterialTheme.colorScheme.onPrimaryContainer, size = com.bloo.uicommon.BlooSize.FeatureBadgeGlyph)
         }
     }
 }

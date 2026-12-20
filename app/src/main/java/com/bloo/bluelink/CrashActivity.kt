@@ -136,7 +136,7 @@ class CrashActivity : ComponentActivity() {
             Icon(
                 Icons.Filled.Autorenew,
                 contentDescription = null,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(com.bloo.uicommon.BlooSize.CrashIcon),
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.width(12.dp))
