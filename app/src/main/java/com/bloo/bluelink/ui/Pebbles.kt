@@ -21,6 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.delay
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -37,6 +41,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -75,6 +80,7 @@ internal fun PebbleList(
     v: Vehicle,
     state: State<UiState>,
     vm: AppViewModel,
+    scroll: ScrollState,
     exclude: Set<String> = emptySet(),
     pinHotspot: Boolean = true,
 ) {
@@ -152,7 +158,31 @@ internal fun PebbleList(
     // arriving page's first measure (Perfetto, launch + landing frames).
     val columnSettled = remember(v.vin) { booleanArrayOf(false) }
     LaunchedEffect(v.vin) { columnSettled[0] = true }
+    // Windowing: only pebbles near the viewport compose their content; the rest render as
+    // height-estimated placeholders until scrolled near. Heights are the last measured ones
+    // (PebbleHeights, process-wide so a landing page starts with sane estimates); the window
+    // extends 800dp past the visible bottom so a swap from estimate to real height happens
+    // off-screen and never shifts what the person is looking at. Rows above the viewport are
+    // always inside the window, so nothing un-composes while scrolling back up.
+    val density = LocalDensity.current
+    var viewportPx by remember { mutableIntStateOf(0) }
+    val windowBufferPx = with(density) { 800.dp.toPx() }.toInt()
+    val defaultEstPx = with(density) { 220.dp.toPx() }.toInt()
+    val windowEnd by remember(sections, scroll) {
+        derivedStateOf {
+            PebbleHeights.version.intValue // read so a newly measured height re-windows the list
+            val limit = scroll.value + viewportPx + windowBufferPx
+            var acc = 0
+            var end = -1
+            sections.forEachIndexed { idx, s ->
+                if (acc <= limit) end = idx
+                acc += PebbleHeights.heights[s] ?: defaultEstPx
+            }
+            end
+        }
+    }
     ReorderableRows(
+        modifier = Modifier.onSizeChanged { viewportPx = it.height },
         items = displayed,
         keyOf = { it },
         // Only the full-screen view lets a pebble be carried sideways (to the hot seat); in the
@@ -232,7 +262,9 @@ internal fun PebbleList(
                 },
             ) {
                 val ready by remember(section) {
-                    derivedStateOf { section in eager || section in filledSections }
+                    derivedStateOf {
+                        (section in eager || section in filledSections) && sections.indexOf(section) <= windowEnd
+                    }
                 }
                 if (ready) {
                     // A pebble filled in after the swipe fades up instead of popping: a quarter-visible start, so the row never reads as a hole.
@@ -241,15 +273,20 @@ internal fun PebbleList(
                     val reveal = remember(section) { androidx.compose.animation.core.Animatable(if (section in eager) 1f else 0.25f) }
                     LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, tween(140)) }
                     // Open but unseen while its pebble is still flying home; shown the frame it lands.
-                    Box(Modifier.graphicsLayer { alpha = (if (hotDrag?.returning == section) 0f else 1f) * reveal.value }) {
+                    Box(
+                        Modifier.graphicsLayer { alpha = (if (hotDrag?.returning == section) 0f else 1f) * reveal.value }
+                            .onGloballyPositioned { PebbleHeights.record(section, it.size.height) },
+                    ) {
                         CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
                             com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
                         }
                     }
                 } else {
                     // A row whose pebble isn't built yet. heightIn(min), not a fixed height, so large-font header text isn't clipped.
+                    val estPx = PebbleHeights.heights[section]
                     Box(
-                        Modifier.fillMaxWidth().heightIn(min = PebbleHeaderHeight)
+                        Modifier.fillMaxWidth()
+                            .then(if (estPx != null) Modifier.height(with(density) { estPx.toDp() }) else Modifier.heightIn(min = PebbleHeaderHeight))
                             // A quiet pill, not a hole: on a tall screen these rows ARE on screen for the
                             // length of a swipe, and an empty gap reads as broken.
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), RoundedCornerShape(PebbleCornerCollapsed))
@@ -282,6 +319,23 @@ internal class KeyedSlice(val state: UiState, private val key: Any?) {
  * would subscribe it to every emission). [contextKey] covers anything else the lambda closes over
  * (the car).
  */
+/**
+ * Last measured pebble heights (px, per section), process-wide so a landing page's windowing starts
+ * from the previous visit's real heights instead of the default estimate. [version] bumps when a
+ * height actually changes, which is what the window computation reads.
+ */
+internal object PebbleHeights {
+    val heights = mutableMapOf<String, Int>()
+    val version = mutableIntStateOf(0)
+
+    fun record(section: String, heightPx: Int) {
+        if (heightPx > 0 && heights[section] != heightPx) {
+            heights[section] = heightPx
+            version.intValue++
+        }
+    }
+}
+
 /** The fill-in schedule: indices [from] until [size], one at a time, in order. Pure, so it is testable. */
 internal fun fillSingles(size: Int, from: Int): List<IntRange> {
     val start = from.coerceIn(0, size)

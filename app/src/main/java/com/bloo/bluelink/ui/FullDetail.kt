@@ -230,7 +230,7 @@ internal fun ExpandedCar(
                     },
                     trail = {
                         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, exclude = setOf("summary"), pinHotspot = expanded) }
+                            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, scroll = pebblesScroll, exclude = setOf("summary"), pinHotspot = expanded) }
                         }
                     },
                 )
