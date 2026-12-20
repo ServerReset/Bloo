@@ -396,10 +396,8 @@ val ChargeRampEasing: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 const val MotionInstant = 90   // a leaving element that should just be gone
 const val MotionQuick = 120    // the briefest fade (map chrome, plain-motion stand-ins)
 const val MotionFast = 140     // micro feedback, hints leaving
-const val MotionValueOut = 150 // a changed value leaving
 const val MotionPlain = 160    // what a spring becomes under reduced motion or power saving
 const val MotionShort = 180    // fades and small slides
-const val MotionValueIn = 200  // a changed value arriving
 const val MotionIntro = 260    // a list row's first entrance
 const val MotionMedium = 320   // panels, cards, colour sweeps
 const val MotionLong = 400     // large or emphasised moves
@@ -415,13 +413,11 @@ const val MotionOnboardDelay = 350
 const val MotionLogoBreath = 2600    // one slow breath of the logo (each way)
 const val MotionUnlockPulse = 1800   // one ring of the lock screen's unlock button
 const val MotionBloom = 900          // the update hero's bloom
-const val MotionGlowFade = 1100      // the aurora's touch glow fading after the finger lifts
 const val MotionFireworks = 2600     // the celebration
 const val MotionSpinStart = 850      // a refresh glyph's first turn, winding up
 const val MotionSpin = 600           // each turn while it keeps going
 const val MotionSpinSettle = 700     // the last turn, coming to rest
 const val MotionWiggle = 620         // one wiggle of a waiting label
-const val MotionWatchProgress = 520  // the watch's progress ring filling
 const val MotionLockStagger = 110L   // the lock screen's parts arriving one after another
 
 // ---- Pacing: how long one step of an animation waits for the next (ms) ----
@@ -430,27 +426,16 @@ const val MotionLoadingBeat = 560L    // between the haptic sweeps while loading
 const val MotionHeroBeat = 200L       // the update hero's pop before its text arrives
 const val MotionStaggerFirst = 60L    // the first onboarding card's wait, then MotionStaggerStep more for each after it
 const val MotionStaggerStep = 70L
-const val MotionBurstHold = 220L      // the aurora's refresh burst at its height before it settles
 const val MotionCopiedShown = 1400L   // a "copied" tick before it turns back into the copy glyph
 const val MotionRefreshHold = 700L    // the pull-to-refresh disc held when a refresh never reports
 const val MotionChoiceHold = 1200L    // a dragged segment's choice held while the new selection arrives
 const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) before the app takes touches
 
 /**
- * How often the aurora's drift moves (ms): about nine steps a second, slow enough that its gentle motion reads as smooth. Each step
- * redraws the backdrop and every glass blur over it, so this is also how often the idle garage repaints.
- */
-const val AuroraTickMs = 110L
-
-/** The resolution the aurora's soft blobs are drawn at, each way (0.5: a quarter of the pixels), before being drawn scaled up. */
-
-/**
  * Whether each card is drawn into its own kept layer, so a card that only moves (scrolling, swiping) is not redrawn piece by piece.
  * Costs one texture per card on screen.
  */
 const val CardLayers = true
-const val AuroraPausedCheckMs = 120L  // how often a paused aurora (background, not resumed) looks again
-const val AuroraGlowTickMs = 90L      // the touch glow following the finger
 
 // ======================================================================================================================
 // Spacing

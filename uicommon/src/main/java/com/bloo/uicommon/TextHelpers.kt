@@ -25,12 +25,6 @@ fun MutedText(text: String, modifier: Modifier = Modifier) {
     BodySmallText(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** [MutedText] that reveals as it appears (the pebbles' captions and hints). */
-@Composable
-fun RevealMutedText(text: String, modifier: Modifier = Modifier, color: Color = mutedContentColor()) {
-    RevealText(text, modifier, style = SecondaryTextStyle(), color = color)
-}
-
 /** The PRIMARY role as a line, in the full text colour. */
 @Composable
 fun BodyMediumText(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {

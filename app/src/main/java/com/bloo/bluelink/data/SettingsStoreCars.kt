@@ -107,10 +107,6 @@ internal suspend fun SettingsStore.setAutoPictures(found: Map<String, String>) {
     }
 }
 
-suspend fun SettingsStore.setAutoPictureDone(vin: String) {
-    editTracked { it[booleanPreferencesKey("auto_img_$vin")] = true }
-}
-
 /**
  * Reads the per-seat heat/cool flags for [vin] (e.g. "seat_dh_$vin" for driver-heat), falling back
  * to the older per-axle flags, then to what [carCaps] says the car has, then a default.
@@ -323,19 +319,11 @@ suspend fun SettingsStore.setHeadUnit(vin: String, value: VehiclePlatform?) {
 fun SettingsStore.climateModel(vin: String, p: Preferences): ClimateModel? =
     p[stringPreferencesKey("climate_model_$vin")]?.let { decodeClimateModel(it) }
 
-/** What smart climate has learned for a car, as stored right now. */
-suspend fun SettingsStore.climateModelNow(vin: String): ClimateModel? =
-    climateModel(vin, SettingsSnapshot.read(context))
-
 /** What smart comfort has learned for a car, kept with the synced settings. Null until it has learned anything. */
 fun SettingsStore.comfortModel(key: String, p: Preferences): ComfortModel? =
     p[stringPreferencesKey("comfort_model_$key")]?.let { ComfortModel.decode(it) }
 
 
-
-/** What smart comfort has learned for a car, as stored right now. */
-suspend fun SettingsStore.comfortModelNow(key: String): ComfortModel? =
-    comfortModel(key, SettingsSnapshot.read(context))
 
 /** Learns the person's own comfort settings for a car on a kind of day, writes the result, and returns it. */
 suspend fun SettingsStore.learnComfort(key: String, mode: SmartClimateMode, levels: IntArray): ComfortModel {

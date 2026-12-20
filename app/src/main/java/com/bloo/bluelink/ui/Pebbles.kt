@@ -293,12 +293,6 @@ internal fun PebbleList(
 }
 
 /**
- * How many pebbles from the top (incl. the hero summary) compose eagerly; the rest fill in later,
- * off the swipe. 3 covers everything above the fold on a phone.
- */
-internal const val EAGER_PEBBLES = 3
-
-/**
  * A UiState slice whose identity is the fields the row reads. Slices with equal [key] compare
  * equal, so Compose skips a pebble when none of its fields moved.
  */

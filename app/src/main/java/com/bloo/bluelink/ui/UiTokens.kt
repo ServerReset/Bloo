@@ -21,9 +21,6 @@ internal val ChargeGreen = Color(com.bloo.bluelink.data.BlooColors.chargeGreen)
 internal val Heat = Color(com.bloo.bluelink.data.BlooColors.heat)
 internal val Cool = Color(com.bloo.bluelink.data.BlooColors.cool)
 
-/** The "something new" notification dot colour (the canonical warning amber). */
-internal val UpdateAvailableAmber = Color(com.bloo.bluelink.data.BlooColors.warn)
-
 /** The app's muted/secondary-text alpha over LocalContentColor (see BlooAlpha.SecondaryText). */
 
 /**
