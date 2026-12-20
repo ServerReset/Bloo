@@ -356,7 +356,7 @@ jobs:
 
       - name: Publish the debug APK as a pre-release
         if: inputs.debug_build == true
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           prerelease: true
           draft: false
@@ -388,7 +388,7 @@ jobs:
         # and if the release really did not get created, THAT fails, loudly, with the release itself
         # named.
         continue-on-error: true
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           draft: true
           target_commitish: ${{ github.sha }}
@@ -409,7 +409,7 @@ jobs:
         id: release_retry
         if: steps.release.outcome == 'failure' && github.event_name == 'push' && github.ref_type == 'branch'
         continue-on-error: true
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           draft: true
           target_commitish: ${{ github.sha }}
