@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.DsSubtle
+import androidx.compose.foundation.layout.FlowRow
 
 import com.bloo.uicommon.DsToggle
 import com.bloo.uicommon.DsCaption
@@ -76,6 +77,7 @@ import com.bloo.uicommon.IconBadge
 import kotlinx.coroutines.launch
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
+import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.ButtonEmphasis
@@ -108,9 +110,9 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
     }
 }
 
-/** One headline feature per swipe: a big badge under the card's title and summary. */
+/** One headline feature per swipe: a big badge under the card's title and summary, with specimen chips naming what it covers. */
 @Composable
-internal fun OnboardingFeaturePage(icon: ImageVector) {
+internal fun OnboardingFeaturePage(icon: ImageVector, chips: List<String> = emptyList()) {
     Column(
         Modifier.fillMaxWidth().padding(top = GapSection),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -120,6 +122,15 @@ internal fun OnboardingFeaturePage(icon: ImageVector) {
             size = com.bloo.uicommon.BlooSize.FeatureBadge,
         ) {
             com.bloo.uicommon.BlooIcon(icon, tint = MaterialTheme.colorScheme.onPrimaryContainer, size = com.bloo.uicommon.BlooSize.FeatureBadgeGlyph)
+        }
+        if (chips.isNotEmpty()) {
+            FlowRow(
+                Modifier.padding(top = GapSection),
+                horizontalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(GapHairline),
+            ) {
+                chips.forEach { com.bloo.uicommon.MetaChip(it) }
+            }
         }
     }
 }

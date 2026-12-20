@@ -299,14 +299,15 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                                 spec = onboardingCardSpec(step.kind, vehicle?.name, newCar = mode is OnboardingMode.NewCars, strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current),
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+                                    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
                                     when (step.kind) {
                                         OnboardingStepKind.LANGUAGE -> OnboardingLanguagePage(vm)
-                                        OnboardingStepKind.FEATURE_LIVE -> OnboardingFeaturePage(AppIcons.Bolt)
-                                        OnboardingStepKind.FEATURE_CLIMATE -> OnboardingFeaturePage(Icons.Filled.Thermostat)
-                                        OnboardingStepKind.FEATURE_LOCK -> OnboardingFeaturePage(AppIcons.Lock)
-                                        OnboardingStepKind.FEATURE_FIND -> OnboardingFeaturePage(Icons.Filled.Map)
-                                        OnboardingStepKind.FEATURE_WIDGETS -> OnboardingFeaturePage(Icons.Filled.Widgets)
-                                        OnboardingStepKind.FEATURE_CARS -> OnboardingFeaturePage(Icons.Filled.SwapHoriz)
+                                        OnboardingStepKind.FEATURE_LIVE -> OnboardingFeaturePage(AppIcons.Bolt, chips = listOf(strings.demoChargeTitle, strings.statRange, strings.locked))
+                                        OnboardingStepKind.FEATURE_CLIMATE -> OnboardingFeaturePage(Icons.Filled.Thermostat, chips = listOf(strings.smartClimate, strings.pebbleClimate, strings.climatePresetDetail))
+                                        OnboardingStepKind.FEATURE_LOCK -> OnboardingFeaturePage(AppIcons.Lock, chips = listOf(strings.lockAction, strings.unlockAction, strings.doorsAndLock))
+                                        OnboardingStepKind.FEATURE_FIND -> OnboardingFeaturePage(Icons.Filled.Map, chips = listOf(strings.carLocationSubtitle, strings.yourLocation, strings.showOnMap))
+                                        OnboardingStepKind.FEATURE_WIDGETS -> OnboardingFeaturePage(Icons.Filled.Widgets, chips = listOf(strings.widgetChargeWord, strings.widgetClimateWord, strings.widgetRefreshWord))
+                                        OnboardingStepKind.FEATURE_CARS -> OnboardingFeaturePage(Icons.Filled.SwapHoriz, chips = listOf(strings.yourCar, strings.heroCardWord, strings.controlsWord))
                                         OnboardingStepKind.RESTORE -> OnboardingRestorePage(vm)
                                         OnboardingStepKind.SETUP -> OnboardingSetupPage(vm, state, context, canBio, appearance.biometricLock, notifGranted) { notifGranted = it }
                                         OnboardingStepKind.LOOK -> OnboardingLookPage(appearance, vm)
