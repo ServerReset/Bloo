@@ -72,6 +72,33 @@ class SmartClimateTest {
     }
 
     @Test
+    fun biasForReadsTheBucketForTheKindOfDay() {
+        val model = ClimateModel(heat = 2.6, cool = -1.2, hold = 0.4, seen = 3)
+        assertEquals(3, model.biasFor(50)) // HEAT day: the heat shift, rounded
+        assertEquals(-1, model.biasFor(90)) // COOL day: the cool shift, rounded
+        assertEquals(0, model.biasFor(70)) // HOLD day: the hold shift rounds away
+    }
+
+    @Test
+    fun biasForBucketEdgesAreTheModeEdges() {
+        val model = ClimateModel(heat = 3.0, cool = -3.0, hold = 1.0, seen = 3)
+        assertEquals(3, model.biasFor(63)) // last HEAT degree
+        assertEquals(1, model.biasFor(64)) // first HOLD degree
+        assertEquals(1, model.biasFor(75)) // last HOLD degree
+        assertEquals(-3, model.biasFor(76)) // first COOL degree
+    }
+
+    @Test
+    fun biasForClampsToTheFeelLimitAndAFreshModelShiftsNothing() {
+        assertEquals(4, ClimateModel(heat = 9.0, seen = 1).biasFor(40))
+        assertEquals(-4, ClimateModel(cool = -9.0, seen = 1).biasFor(95))
+        val fresh = ClimateModel()
+        assertEquals(0, fresh.biasFor(40))
+        assertEquals(0, fresh.biasFor(70))
+        assertEquals(0, fresh.biasFor(95))
+    }
+
+    @Test
     fun choicesFarAwayInTemperatureDoNotCount() {
         val base = smartClimatePlan(weather(tempF = 88.0, humidity = 30))
         val far = smartClimatePlan(weather(tempF = 88.0, humidity = 30), listOf(ClimateChoice(50, 66)))
