@@ -154,12 +154,14 @@ That builds both artifacts, publishes the GitHub Release exactly as a normal pus
 users get the same build by the same route), and **additionally uploads the bundles to Play's closed
 testing track** (the API calls it `alpha`).
 
-**Every push goes somewhere on Play too**, which is the part worth knowing: an ordinary push publishes
-both bundles to **internal testing**, rolled out, so there is always a build on a phone that is minutes
-old. Only a `major-N` tag touches the **closed** track -- that is the one the 12-testers-for-14-days
-clock runs on, and it should hold releases rather than every push. A manual run can name a track
-(`play_track`), which is how a single build gets pushed somewhere on its own. Nothing is promoted to production by the CI - that stays a deliberate click in the
-console.
+**Ordinary pushes do not touch Play right now** (the play job's gate carries the note: Google's
+daily save quota was exhausted by the volume of pushes, so every-push uploads are off until it is
+restored -- the workflow comment says how to switch them back on). An ordinary push builds and
+publishes the GitHub release only. Play uploads happen two ways: a `major-N` tag goes to the
+**closed** track (the one the 12-testers-for-14-days clock runs on), and a manual run can name a
+track (`play_track` = internal/alpha/beta) to put a single build somewhere on its own -- that is
+how build 5598 reached closed testing on 20 Dec 2026. Nothing is promoted to production by the CI -
+that stays a deliberate click in the console.
 
 ### Form factors: the one thing the pipeline cannot set up for itself
 
