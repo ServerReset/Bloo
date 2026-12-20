@@ -38,6 +38,7 @@ internal fun LanguagePicker(
             ListButton(
                 title = Language.entries.firstOrNull { it.prefValue == preference }?.endonym ?: strings.languageSystem,
                 onClick = { expanded = true },
+                active = true,
                 showCheck = true,
             )
         } else {
