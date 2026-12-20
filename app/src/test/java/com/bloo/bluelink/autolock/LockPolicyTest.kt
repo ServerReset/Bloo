@@ -19,7 +19,14 @@ class LockPolicyTest {
     }
 
     @Test fun aLockedCarIsLeftAlone() {
-        assertTrue(LockPolicy.decide(VehicleStatus(doorLock = true)) is LockDecision.Skip)
+        assertEquals(SkipReason.ALREADY_LOCKED, (LockPolicy.decide(VehicleStatus(doorLock = true)) as LockDecision.Skip).kind)
+    }
+
+    @Test fun skipKindsNameThePolicyReason() {
+        assertEquals(SkipReason.ENGINE_RUNNING, (LockPolicy.decide(VehicleStatus(engine = true)) as LockDecision.Skip).kind)
+        assertEquals("Already locked", SkipReason.ALREADY_LOCKED.sentence)
+        assertEquals("Engine running", SkipReason.ENGINE_RUNNING.sentence)
+        assertEquals("Car is moving", SkipReason.CAR_MOVING.sentence)
     }
 
     @Test fun aRunningCarIsLeftAlone() {

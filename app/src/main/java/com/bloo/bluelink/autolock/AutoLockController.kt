@@ -48,7 +48,22 @@ data class AutoLockEvalState(
     val graceRemaining: Int = 0,
     val lastLockAtEpochMs: Long? = null,
     val lastOutcome: String? = null,
+    /** [lastOutcome]'s kind for display: the UI maps it to the active language; the string stays the English log line. */
+    val outcome: AutoLockOutcome? = null,
+    /** Interpolation args for [outcome]'s template, in order. */
+    val outcomeArgs: List<String> = emptyList(),
 )
+
+/**
+ * Why an evaluation ended the way it did, for display: the UI maps each kind to the active
+ * language (see AutoLockSettingsParts), while [AutoLockEvalState.lastOutcome] keeps the
+ * canonical English line for logs.
+ */
+enum class AutoLockOutcome {
+    CANT_DETECT_WALKING, SKIPPED_NO_WALK, SKIPPED_BESIDE, SKIPPED_ALREADY_LOCKING,
+    SKIP_POLICY, LOCKED, DRY_RUN,
+    ERROR_NOT_FOUND, ERROR_STATUS, ERROR_STATUS_DETAIL, ERROR_GENERIC, ERROR_LOCK_FAILED,
+}
 
 /**
  * Single source of truth for AutoLock evaluations, one per VIN so two cars never race. Ported from
@@ -219,6 +234,7 @@ object AutoLockController {
                     it + (vin to AutoLockEvalState(
                         detection = DetectionState.ERROR,
                         lastOutcome = "Can't detect walking. Turn on Activity Recognition for this app.",
+                        outcome = AutoLockOutcome.CANT_DETECT_WALKING,
                     ))
                 }
                 AppLog.log("AutoLock: Activity Recognition permission is off, so $vin cannot be locked.")
@@ -255,6 +271,7 @@ object AutoLockController {
                             it + (vin to AutoLockEvalState(
                                 detection = DetectionState.SKIPPED,
                                 lastOutcome = "Skipped. No walk was detected, so the car was not locked.",
+                                outcome = AutoLockOutcome.SKIPPED_NO_WALK,
                             ))
                         }
                         AppLog.log("AutoLock: no walk-away confirmation for $vin — not locking.")
@@ -297,6 +314,7 @@ object AutoLockController {
                         it + (vin to AutoLockEvalState(
                             detection = DetectionState.SKIPPED,
                             lastOutcome = "Skipped. You were still beside the car.",
+                            outcome = AutoLockOutcome.SKIPPED_BESIDE,
                         ))
                     }
                     AppLog.log("AutoLock: still beside $vin after ${BESIDE_WAIT_MS / 1000}s; not locking.")
@@ -309,15 +327,15 @@ object AutoLockController {
             // Cached status: never wake the car for the pre-lock check.
             val v = ensureVehicleCached(context, vin)?.toVehicle()
             if (v == null) {
-                fail(context, vin, "Car no longer found.", strings)
+                fail(context, vin, "Car no longer found.", strings, AutoLockOutcome.ERROR_NOT_FOUND)
                 return@withLock
             }
             val status = suspendRunCatching { statusFor(context, v) }.getOrElse {
-                fail(context, vin, "Could not read the car's status: ${it.message}", strings)
+                fail(context, vin, "Could not read the car's status: ${it.message}", strings, AutoLockOutcome.ERROR_STATUS_DETAIL, listOf(it.message ?: ""))
                 return@withLock
             }
             if (status == null) {
-                fail(context, vin, "Could not read the car's status.", strings)
+                fail(context, vin, "Could not read the car's status.", strings, AutoLockOutcome.ERROR_STATUS)
                 return@withLock
             }
 
@@ -330,7 +348,7 @@ object AutoLockController {
             when (val decision = LockPolicy.decide(status, departedAt)) {
                 is LockDecision.Skip -> {
                     _state.update {
-                        it + (vin to AutoLockEvalState(detection = DetectionState.SKIPPED, lastOutcome = "Skipped. ${decision.reason}."))
+                        it + (vin to AutoLockEvalState(detection = DetectionState.SKIPPED, lastOutcome = "Skipped. ${decision.reason}.", outcome = AutoLockOutcome.SKIP_POLICY, outcomeArgs = listOf(decision.kind.name)))
                     }
                     AppLog.log("AutoLock: skipped for $vin — ${decision.reason}.")
                 }
@@ -339,7 +357,7 @@ object AutoLockController {
         } catch (c: kotlinx.coroutines.CancellationException) {
             throw c
         } catch (t: Throwable) {
-            fail(context, vin, "AutoLock hit an error: ${t.message ?: t.javaClass.simpleName}", com.bloo.bluelink.data.notificationStringsPref(context, SettingsStore(context)))
+            fail(context, vin, "AutoLock hit an error: ${t.message ?: t.javaClass.simpleName}", com.bloo.bluelink.data.notificationStringsPref(context, SettingsStore(context)), AutoLockOutcome.ERROR_GENERIC, listOf(t.message ?: t.javaClass.simpleName))
         } finally {
             // NonCancellable: after cancel(vin) a plain suspend here would throw and leave Activity Recognition registered.
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
@@ -400,6 +418,7 @@ object AutoLockController {
                     detection = DetectionState.LOCKED,
                     lastLockAtEpochMs = System.currentTimeMillis(),
                     lastOutcome = "Would have locked (dry run).",
+                    outcome = AutoLockOutcome.DRY_RUN,
                 ))
             }
             return
@@ -418,7 +437,7 @@ object AutoLockController {
         if (result?.refused == true) {
             // Another path (the app, a widget, the watch) is sending this very lock right now: its own result is the one to report.
             AppLog.log("AutoLock: the lock for $vin is already being sent by another path; leaving the outcome to it.")
-            _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.SKIPPED, lastOutcome = "Skipped. The car is already being locked.")) }
+            _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.SKIPPED, lastOutcome = "Skipped. The car is already being locked.", outcome = AutoLockOutcome.SKIPPED_ALREADY_LOCKING)) }
             return
         }
         if (result?.ok == true) {
@@ -429,11 +448,12 @@ object AutoLockController {
                     detection = DetectionState.LOCKED,
                     lastLockAtEpochMs = System.currentTimeMillis(),
                     lastOutcome = "Locked automatically.",
+                    outcome = AutoLockOutcome.LOCKED,
                 ))
             }
         } else {
             // notifyLockFailed below is this failure's notification; fail() must not post a second one for it.
-            fail(context, vin, "AutoLock: lock command failed after $attempt attempts${result?.message?.let { " - $it" } ?: ""}.", strings, notify = false)
+            fail(context, vin, "AutoLock: lock command failed after $attempt attempts${result?.message?.let { " - $it" } ?: ""}.", strings, AutoLockOutcome.ERROR_LOCK_FAILED, listOf(attempt.toString(), result?.message?.let { " - $it" } ?: ""), notify = false)
             AutoLockNotices.lockFailed(context, strings, vin, carName, result?.message)
         }
     }
@@ -444,9 +464,9 @@ object AutoLockController {
     private suspend fun carNameFor(context: Context, vin: String): String =
         suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.name }.getOrNull() ?: "Your car"
 
-    private suspend fun fail(context: Context, vin: String, message: String, strings: com.bloo.bluelink.ui.strings.BlooStrings, notify: Boolean = true) {
+    private suspend fun fail(context: Context, vin: String, message: String, strings: com.bloo.bluelink.ui.strings.BlooStrings, outcome: AutoLockOutcome, outcomeArgs: List<String> = emptyList(), notify: Boolean = true) {
         AppLog.log("⚠ $message")
-        _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.ERROR, lastOutcome = message)) }
+        _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.ERROR, lastOutcome = message, outcome = outcome, outcomeArgs = outcomeArgs)) }
         if (notify) AutoLockNotices.couldNotLock(context, strings, vin, message)
     }
 

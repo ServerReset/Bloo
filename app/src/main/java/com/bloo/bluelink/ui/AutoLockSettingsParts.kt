@@ -20,6 +20,8 @@ import com.bloo.uicommon.BodySmallText
 
 import com.bloo.uicommon.StatusRow
 
+import com.bloo.bluelink.autolock.AutoLockOutcome
+import com.bloo.bluelink.autolock.SkipReason
 import com.bloo.bluelink.data.hasPermission
 import android.Manifest
 import android.content.pm.PackageManager
@@ -145,6 +147,31 @@ internal fun BluetoothDevicePicker(vm: AppViewModel, onPick: (PairedDevice) -> U
         },
         buttons = { DialogButton(strings.close, onDismiss) },
     )
+}
+
+internal fun AutoLockOutcome.text(strings: com.bloo.bluelink.ui.strings.BlooStrings, args: List<String>): String = when (this) {
+    AutoLockOutcome.CANT_DETECT_WALKING -> strings.autolockOutcomeCantDetect
+    AutoLockOutcome.SKIPPED_NO_WALK -> strings.autolockOutcomeSkippedNoWalk
+    AutoLockOutcome.SKIPPED_BESIDE -> strings.autolockOutcomeSkippedBeside
+    AutoLockOutcome.SKIPPED_ALREADY_LOCKING -> strings.autolockOutcomeSkippedAlreadyLocking
+    AutoLockOutcome.SKIP_POLICY -> strings.autolockOutcomeSkipPolicyTpl.replace("%1\$s", skipReasonText(strings, args.firstOrNull()))
+    AutoLockOutcome.LOCKED -> strings.autolockOutcomeLocked
+    AutoLockOutcome.DRY_RUN -> strings.autolockOutcomeDryRun
+    AutoLockOutcome.ERROR_NOT_FOUND -> strings.autolockOutcomeErrorNotFound
+    AutoLockOutcome.ERROR_STATUS -> strings.autolockOutcomeErrorStatus
+    AutoLockOutcome.ERROR_STATUS_DETAIL -> strings.autolockOutcomeErrorStatusDetailTpl.replace("%1\$s", args.firstOrNull().orEmpty())
+    AutoLockOutcome.ERROR_GENERIC -> strings.autolockOutcomeErrorGenericTpl.replace("%1\$s", args.firstOrNull().orEmpty())
+    AutoLockOutcome.ERROR_LOCK_FAILED -> strings.autolockOutcomeErrorLockFailedTpl
+        .replace("%1\$s", args.getOrNull(0).orEmpty())
+        .replace("%2\$s", args.getOrNull(1).orEmpty())
+}
+
+/** The policy skip reason in the active language; an unknown kind falls back to the canonical English sentence slot. */
+private fun skipReasonText(strings: com.bloo.bluelink.ui.strings.BlooStrings, kindName: String?): String = when (kindName) {
+    SkipReason.ALREADY_LOCKED.name -> strings.autolockSkipReasonAlreadyLocked
+    SkipReason.ENGINE_RUNNING.name -> strings.autolockSkipReasonEngineRunning
+    SkipReason.CAR_MOVING.name -> strings.autolockSkipReasonCarMoving
+    else -> kindName.orEmpty()
 }
 
 internal fun DetectionState.label(strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (this) {

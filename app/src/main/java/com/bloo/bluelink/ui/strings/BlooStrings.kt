@@ -438,7 +438,22 @@ data class PanelsStrings(
     val autolockLockedTitleTpl: String,
     val autolockWouldLockTitleTpl: String,
     val autolockLockedText: String,
-    val autolockDryRunText: String
+    val autolockDryRunText: String,
+    val autolockOutcomeCantDetect: String,
+    val autolockOutcomeSkippedNoWalk: String,
+    val autolockOutcomeSkippedBeside: String,
+    val autolockOutcomeSkippedAlreadyLocking: String,
+    val autolockOutcomeSkipPolicyTpl: String,
+    val autolockSkipReasonAlreadyLocked: String,
+    val autolockSkipReasonEngineRunning: String,
+    val autolockSkipReasonCarMoving: String,
+    val autolockOutcomeLocked: String,
+    val autolockOutcomeDryRun: String,
+    val autolockOutcomeErrorNotFound: String,
+    val autolockOutcomeErrorStatus: String,
+    val autolockOutcomeErrorStatusDetailTpl: String,
+    val autolockOutcomeErrorGenericTpl: String,
+    val autolockOutcomeErrorLockFailedTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1681,6 +1696,21 @@ data class BlooStrings(
     val autolockWouldLockTitleTpl: String get() = panels.autolockWouldLockTitleTpl
     val autolockLockedText: String get() = panels.autolockLockedText
     val autolockDryRunText: String get() = panels.autolockDryRunText
+    val autolockOutcomeCantDetect: String get() = panels.autolockOutcomeCantDetect
+    val autolockOutcomeSkippedNoWalk: String get() = panels.autolockOutcomeSkippedNoWalk
+    val autolockOutcomeSkippedBeside: String get() = panels.autolockOutcomeSkippedBeside
+    val autolockOutcomeSkippedAlreadyLocking: String get() = panels.autolockOutcomeSkippedAlreadyLocking
+    val autolockOutcomeSkipPolicyTpl: String get() = panels.autolockOutcomeSkipPolicyTpl
+    val autolockSkipReasonAlreadyLocked: String get() = panels.autolockSkipReasonAlreadyLocked
+    val autolockSkipReasonEngineRunning: String get() = panels.autolockSkipReasonEngineRunning
+    val autolockSkipReasonCarMoving: String get() = panels.autolockSkipReasonCarMoving
+    val autolockOutcomeLocked: String get() = panels.autolockOutcomeLocked
+    val autolockOutcomeDryRun: String get() = panels.autolockOutcomeDryRun
+    val autolockOutcomeErrorNotFound: String get() = panels.autolockOutcomeErrorNotFound
+    val autolockOutcomeErrorStatus: String get() = panels.autolockOutcomeErrorStatus
+    val autolockOutcomeErrorStatusDetailTpl: String get() = panels.autolockOutcomeErrorStatusDetailTpl
+    val autolockOutcomeErrorGenericTpl: String get() = panels.autolockOutcomeErrorGenericTpl
+    val autolockOutcomeErrorLockFailedTpl: String get() = panels.autolockOutcomeErrorLockFailedTpl
     val countdownChannelName: String get() = panels.countdownChannelName
     val countdownChannelDesc: String get() = panels.countdownChannelDesc
     val lockNowWord: String get() = panels.lockNowWord
@@ -3587,6 +3617,21 @@ val StringsEn = BlooStrings(
         autolockWouldLockTitleTpl = "Would have locked %1\$s",
         autolockLockedText = "AutoLock sent the lock command after you walked away.",
         autolockDryRunText = "Testing mode: AutoLock would have sent the lock command, but nothing was sent.",
+        autolockOutcomeCantDetect = "Can't detect walking. Turn on Activity Recognition for this app.",
+        autolockOutcomeSkippedNoWalk = "Skipped. No walk was detected, so the car was not locked.",
+        autolockOutcomeSkippedBeside = "Skipped. You were still beside the car.",
+        autolockOutcomeSkippedAlreadyLocking = "Skipped. The car is already being locked.",
+        autolockOutcomeSkipPolicyTpl = "Skipped. %1\$s.",
+        autolockSkipReasonAlreadyLocked = "Already locked",
+        autolockSkipReasonEngineRunning = "Engine running",
+        autolockSkipReasonCarMoving = "Car is moving",
+        autolockOutcomeLocked = "Locked automatically.",
+        autolockOutcomeDryRun = "Would have locked (dry run).",
+        autolockOutcomeErrorNotFound = "Car no longer found.",
+        autolockOutcomeErrorStatus = "Could not read the car's status.",
+        autolockOutcomeErrorStatusDetailTpl = "Could not read the car's status: %1\$s",
+        autolockOutcomeErrorGenericTpl = "AutoLock hit an error: %1\$s",
+        autolockOutcomeErrorLockFailedTpl = "AutoLock: lock command failed after %1\$s attempts%2\$s",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -4825,6 +4870,21 @@ val StringsEs = BlooStrings(
         autolockWouldLockTitleTpl = "%1\$s se habría bloqueado",
         autolockLockedText = "AutoLock envió el comando de bloqueo después de que te alejaste.",
         autolockDryRunText = "Modo de prueba: AutoLock habría enviado el comando de bloqueo, pero no se envió nada.",
+        autolockOutcomeCantDetect = "No se puede detectar que caminas. Activa la detección de actividad para esta app.",
+        autolockOutcomeSkippedNoWalk = "Omitido. No se detectó que caminaras, así que el vehículo no se bloqueó.",
+        autolockOutcomeSkippedBeside = "Omitido. Seguías junto al vehículo.",
+        autolockOutcomeSkippedAlreadyLocking = "Omitido. El vehículo ya se está bloqueando.",
+        autolockOutcomeSkipPolicyTpl = "Omitido. %1\$s.",
+        autolockSkipReasonAlreadyLocked = "Ya bloqueado",
+        autolockSkipReasonEngineRunning = "Motor en marcha",
+        autolockSkipReasonCarMoving = "El vehículo está en movimiento",
+        autolockOutcomeLocked = "Bloqueado automáticamente.",
+        autolockOutcomeDryRun = "Se habría bloqueado (modo de prueba).",
+        autolockOutcomeErrorNotFound = "Vehículo no encontrado.",
+        autolockOutcomeErrorStatus = "No se pudo leer el estado del vehículo.",
+        autolockOutcomeErrorStatusDetailTpl = "No se pudo leer el estado del vehículo: %1\$s",
+        autolockOutcomeErrorGenericTpl = "AutoLock tuvo un error: %1\$s",
+        autolockOutcomeErrorLockFailedTpl = "AutoLock: el comando de bloqueo falló tras %1\$s intentos%2\$s",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",

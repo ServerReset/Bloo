@@ -316,7 +316,7 @@ private fun AutoLockSettings(
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 // The detection says what happened; this says why (a skip and a failure otherwise look like nothing).
-                s.lastOutcome?.let { DsCaption(it) }
+                (s.outcome?.text(strings, s.outcomeArgs) ?: s.lastOutcome)?.let { DsCaption(it) }
             }
         }
     }

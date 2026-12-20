@@ -10,7 +10,17 @@ import kotlinx.coroutines.delay
 /** Outcome of evaluating a status snapshot against the auto-lock policy. */
 sealed interface LockDecision {
     data object Lock : LockDecision
-    data class Skip(val reason: String) : LockDecision
+    data class Skip(val kind: SkipReason) : LockDecision {
+        /** Canonical English sentence for logs; the UI maps [kind] to the active language. */
+        val reason: String get() = kind.sentence
+    }
+}
+
+/** Why the policy skipped a lock, for display: the UI maps each kind to the active language. */
+enum class SkipReason(val sentence: String) {
+    ALREADY_LOCKED("Already locked"),
+    ENGINE_RUNNING("Engine running"),
+    CAR_MOVING("Car is moving"),
 }
 
 /** Pure policy: should AutoLock lock, given this status? Ported from i5-AutoLock's `LockPolicy`. */
@@ -22,9 +32,9 @@ object LockPolicy {
     fun decide(status: VehicleStatus, departedAtMillis: Long? = null): LockDecision = when {
         // The cached status can predate the drive's end (issue #15), so a pre-departure report can't hold the lock back.
         departedAtMillis != null && !isCurrent(status, departedAtMillis) -> LockDecision.Lock
-        status.doorLock == true -> LockDecision.Skip("Already locked")
-        status.engine == true -> LockDecision.Skip("Engine running")
-        status.isDriving -> LockDecision.Skip("Car is moving")
+        status.doorLock == true -> LockDecision.Skip(SkipReason.ALREADY_LOCKED)
+        status.engine == true -> LockDecision.Skip(SkipReason.ENGINE_RUNNING)
+        status.isDriving -> LockDecision.Skip(SkipReason.CAR_MOVING)
         else -> LockDecision.Lock
     }
 
