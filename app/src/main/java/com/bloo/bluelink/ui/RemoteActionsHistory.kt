@@ -105,6 +105,7 @@ private fun shortTime(iso: String, use24Hour: Boolean): String = runCatching {
  */
 @Composable
 internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // The panel owns its insets: the pebble's content inset on the sides and real bottom clearance
     // for the corner radius.
     Column(Modifier.fillMaxWidth().padding(start = PebbleContentInset, end = PebbleContentInset, bottom = GapSection)) {
@@ -113,7 +114,7 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
         if (actions.isEmpty()) {
             // An empty state, not nothing: the press that reveals this has no chrome, so a blank looked like a dead gesture.
             DsText(
-                text = "No remote actions yet", role = DsTextRole.Secondary,
+                text = strings.noRemoteActionsYet, role = DsTextRole.Secondary,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = GapHairline),
             )
@@ -125,7 +126,7 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
         actions.take(max).forEach { RemoteActionItem(it, use24Hour) }
         if (actions.size > max) {
             DsText(
-                text = "+${actions.size - max} more in the last $REMOTE_ACTION_HISTORY_DAYS days",
+                text = strings.moreInLastDaysTpl.replace("%1\$s", (actions.size - max).toString()).replace("%2\$s", REMOTE_ACTION_HISTORY_DAYS.toString()),
                 role = DsTextRole.Secondary,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),

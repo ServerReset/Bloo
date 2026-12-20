@@ -388,7 +388,10 @@ data class PanelsStrings(
     val channelAlertsDesc: String,
     val channelEventsName: String,
     val channelEventsDesc: String,
-    val channelAutolockProblemsName: String,
+    val channelAutolockProblemsName: String
+)
+
+data class PanelsExtraStrings(
     val channelAutolockProblemsDesc: String,
     val channelUpdatesName: String,
     val channelUpdatesDesc: String,
@@ -493,7 +496,9 @@ data class PanelsStrings(
     val imageLoadFailed: String,
     val usePhotoButton: String,
     val lockedMessage: String,
-    val backToSignIn: String
+    val backToSignIn: String,
+    val noRemoteActionsYet: String,
+    val moreInLastDaysTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1367,6 +1372,7 @@ data class BlooStrings(
     val account: AccountStrings,
     val autolock: AutoLockStrings,
     val panels: PanelsStrings,
+    val panelsExtra: PanelsExtraStrings,
     val flow: FlowStrings
 ) {
     // Flat accessors: every string also reads as strings.<field> regardless of group.
@@ -1716,114 +1722,117 @@ data class BlooStrings(
     val channelEventsName: String get() = panels.channelEventsName
     val channelEventsDesc: String get() = panels.channelEventsDesc
     val channelAutolockProblemsName: String get() = panels.channelAutolockProblemsName
-    val channelAutolockProblemsDesc: String get() = panels.channelAutolockProblemsDesc
-    val channelUpdatesName: String get() = panels.channelUpdatesName
-    val channelUpdatesDesc: String get() = panels.channelUpdatesDesc
-    val autolockDidntLockTpl: String get() = panels.autolockDidntLockTpl
-    val autolockCouldntLockCar: String get() = panels.autolockCouldntLockCar
-    val autolockLimitTextTpl: String get() = panels.autolockLimitTextTpl
-    val autolockFailedTextTpl: String get() = panels.autolockFailedTextTpl
-    val autolockNoBluetoothTitle: String get() = panels.autolockNoBluetoothTitle
-    val autolockNoBluetoothText: String get() = panels.autolockNoBluetoothText
-    val carDidntLockTitleTpl: String get() = panels.carDidntLockTitleTpl
-    val commandSentTitleTpl: String get() = panels.commandSentTitleTpl
-    val commandFailedTitleTpl: String get() = panels.commandFailedTitleTpl
-    val commandSentText: String get() = panels.commandSentText
-    val couldntReachCarText: String get() = panels.couldntReachCarText
-    val scheduledFailedTitleTpl: String get() = panels.scheduledFailedTitleTpl
-    val scheduledFailedTextTpl: String get() = panels.scheduledFailedTextTpl
-    val yourCarWord: String get() = panels.yourCarWord
-    val updateAvailableTitle: String get() = panels.updateAvailableTitle
-    val updateAvailableTextTpl: String get() = panels.updateAvailableTextTpl
-    val buildFallbackTpl: String get() = panels.buildFallbackTpl
-    val watcherChannelDesc: String get() = panels.watcherChannelDesc
+    val channelAutolockProblemsDesc: String get() = panelsExtra.channelAutolockProblemsDesc
+    val channelUpdatesName: String get() = panelsExtra.channelUpdatesName
+    val channelUpdatesDesc: String get() = panelsExtra.channelUpdatesDesc
+    val autolockDidntLockTpl: String get() = panelsExtra.autolockDidntLockTpl
+    val autolockCouldntLockCar: String get() = panelsExtra.autolockCouldntLockCar
+    val autolockLimitTextTpl: String get() = panelsExtra.autolockLimitTextTpl
+    val autolockFailedTextTpl: String get() = panelsExtra.autolockFailedTextTpl
+    val autolockNoBluetoothTitle: String get() = panelsExtra.autolockNoBluetoothTitle
+    val autolockNoBluetoothText: String get() = panelsExtra.autolockNoBluetoothText
+    val carDidntLockTitleTpl: String get() = panelsExtra.carDidntLockTitleTpl
+    val commandSentTitleTpl: String get() = panelsExtra.commandSentTitleTpl
+    val commandFailedTitleTpl: String get() = panelsExtra.commandFailedTitleTpl
+    val commandSentText: String get() = panelsExtra.commandSentText
+    val couldntReachCarText: String get() = panelsExtra.couldntReachCarText
+    val scheduledFailedTitleTpl: String get() = panelsExtra.scheduledFailedTitleTpl
+    val scheduledFailedTextTpl: String get() = panelsExtra.scheduledFailedTextTpl
+    val yourCarWord: String get() = panelsExtra.yourCarWord
+    val updateAvailableTitle: String get() = panelsExtra.updateAvailableTitle
+    val updateAvailableTextTpl: String get() = panelsExtra.updateAvailableTextTpl
+    val buildFallbackTpl: String get() = panelsExtra.buildFallbackTpl
+    val watcherChannelDesc: String get() = panelsExtra.watcherChannelDesc
 
-    val autolockSealedTitle: String get() = panels.autolockSealedTitle
-    val autolockSealedText: String get() = panels.autolockSealedText
-    val autolockActivityOffText: String get() = panels.autolockActivityOffText
-    val autolockNoWalkText: String get() = panels.autolockNoWalkText
-    val autolockStillBesideText: String get() = panels.autolockStillBesideText
-    val autolockEventsChannelName: String get() = panels.autolockEventsChannelName
-    val autolockEventsChannelDesc: String get() = panels.autolockEventsChannelDesc
-    val autolockLockedTitleTpl: String get() = panels.autolockLockedTitleTpl
-    val autolockWouldLockTitleTpl: String get() = panels.autolockWouldLockTitleTpl
-    val autolockLockedText: String get() = panels.autolockLockedText
-    val autolockDryRunText: String get() = panels.autolockDryRunText
-    val autolockOutcomeCantDetect: String get() = panels.autolockOutcomeCantDetect
-    val autolockOutcomeSkippedNoWalk: String get() = panels.autolockOutcomeSkippedNoWalk
-    val autolockOutcomeSkippedBeside: String get() = panels.autolockOutcomeSkippedBeside
-    val autolockOutcomeSkippedAlreadyLocking: String get() = panels.autolockOutcomeSkippedAlreadyLocking
-    val autolockOutcomeSkipPolicyTpl: String get() = panels.autolockOutcomeSkipPolicyTpl
-    val autolockSkipReasonAlreadyLocked: String get() = panels.autolockSkipReasonAlreadyLocked
-    val autolockSkipReasonEngineRunning: String get() = panels.autolockSkipReasonEngineRunning
-    val autolockSkipReasonCarMoving: String get() = panels.autolockSkipReasonCarMoving
-    val autolockOutcomeLocked: String get() = panels.autolockOutcomeLocked
-    val autolockOutcomeDryRun: String get() = panels.autolockOutcomeDryRun
-    val autolockOutcomeErrorNotFound: String get() = panels.autolockOutcomeErrorNotFound
-    val autolockOutcomeErrorStatus: String get() = panels.autolockOutcomeErrorStatus
-    val autolockOutcomeErrorStatusDetailTpl: String get() = panels.autolockOutcomeErrorStatusDetailTpl
-    val autolockOutcomeErrorGenericTpl: String get() = panels.autolockOutcomeErrorGenericTpl
-    val autolockOutcomeErrorLockFailedTpl: String get() = panels.autolockOutcomeErrorLockFailedTpl
+    val autolockSealedTitle: String get() = panelsExtra.autolockSealedTitle
+    val autolockSealedText: String get() = panelsExtra.autolockSealedText
+    val autolockActivityOffText: String get() = panelsExtra.autolockActivityOffText
+    val autolockNoWalkText: String get() = panelsExtra.autolockNoWalkText
+    val autolockStillBesideText: String get() = panelsExtra.autolockStillBesideText
+    val autolockEventsChannelName: String get() = panelsExtra.autolockEventsChannelName
+    val autolockEventsChannelDesc: String get() = panelsExtra.autolockEventsChannelDesc
+    val autolockLockedTitleTpl: String get() = panelsExtra.autolockLockedTitleTpl
+    val autolockWouldLockTitleTpl: String get() = panelsExtra.autolockWouldLockTitleTpl
+    val autolockLockedText: String get() = panelsExtra.autolockLockedText
+    val autolockDryRunText: String get() = panelsExtra.autolockDryRunText
+    val autolockOutcomeCantDetect: String get() = panelsExtra.autolockOutcomeCantDetect
+    val autolockOutcomeSkippedNoWalk: String get() = panelsExtra.autolockOutcomeSkippedNoWalk
+    val autolockOutcomeSkippedBeside: String get() = panelsExtra.autolockOutcomeSkippedBeside
+    val autolockOutcomeSkippedAlreadyLocking: String get() = panelsExtra.autolockOutcomeSkippedAlreadyLocking
+    val autolockOutcomeSkipPolicyTpl: String get() = panelsExtra.autolockOutcomeSkipPolicyTpl
+    val autolockSkipReasonAlreadyLocked: String get() = panelsExtra.autolockSkipReasonAlreadyLocked
+    val autolockSkipReasonEngineRunning: String get() = panelsExtra.autolockSkipReasonEngineRunning
+    val autolockSkipReasonCarMoving: String get() = panelsExtra.autolockSkipReasonCarMoving
+    val autolockOutcomeLocked: String get() = panelsExtra.autolockOutcomeLocked
+    val autolockOutcomeDryRun: String get() = panelsExtra.autolockOutcomeDryRun
+    val autolockOutcomeErrorNotFound: String get() = panelsExtra.autolockOutcomeErrorNotFound
+    val autolockOutcomeErrorStatus: String get() = panelsExtra.autolockOutcomeErrorStatus
+    val autolockOutcomeErrorStatusDetailTpl: String get() = panelsExtra.autolockOutcomeErrorStatusDetailTpl
+    val autolockOutcomeErrorGenericTpl: String get() = panelsExtra.autolockOutcomeErrorGenericTpl
+    val autolockOutcomeErrorLockFailedTpl: String get() = panelsExtra.autolockOutcomeErrorLockFailedTpl
 
-    val openingAppForLabel: String get() = panels.openingAppForLabel
-    val yourBlooWidget: String get() = panels.yourBlooWidget
-    val widgetMakeItYours: String get() = panels.widgetMakeItYours
-    val widgetPreviewWidth: String get() = panels.widgetPreviewWidth
-    val widgetPreviewSize: String get() = panels.widgetPreviewSize
-    val widgetSizeNarrow: String get() = panels.widgetSizeNarrow
-    val widgetSizeMedium: String get() = panels.widgetSizeMedium
-    val widgetSizeWide: String get() = panels.widgetSizeWide
-    val widgetSizeSmall: String get() = panels.widgetSizeSmall
-    val widgetSizeTall: String get() = panels.widgetSizeTall
-    val widgetSizeLarge: String get() = panels.widgetSizeLarge
-    val widgetSizeHuge: String get() = panels.widgetSizeHuge
-    val widgetSignInToSeeCar: String get() = panels.widgetSignInToSeeCar
-    val widgetNoCarsYet: String get() = panels.widgetNoCarsYet
-    val widgetCarGroup: String get() = panels.widgetCarGroup
-    val widgetShapeGroup: String get() = panels.widgetShapeGroup
-    val widgetCornersLabel: String get() = panels.widgetCornersLabel
-    val stripShapePill: String get() = panels.stripShapePill
-    val stripShapeSquare: String get() = panels.stripShapeSquare
-    val widgetBackgroundGroup: String get() = panels.widgetBackgroundGroup
-    val widgetCarPhotoToggle: String get() = panels.widgetCarPhotoToggle
-    val widgetAddPhotoTpl: String get() = panels.widgetAddPhotoTpl
-    val widgetPhotoDesc: String get() = panels.widgetPhotoDesc
-    val widgetControlsGroup: String get() = panels.widgetControlsGroup
-    val widgetStripControlsHint: String get() = panels.widgetStripControlsHint
-    val widgetControlsHint: String get() = panels.widgetControlsHint
-    val widgetClimateWord: String get() = panels.widgetClimateWord
-    val widgetChargeWord: String get() = panels.widgetChargeWord
-    val widgetFlashWord: String get() = panels.widgetFlashWord
-    val widgetRefreshWord: String get() = panels.widgetRefreshWord
-    val addWidgetButton: String get() = panels.addWidgetButton
-    val doneWord: String get() = panels.doneWord
-    val imageLoadFailed: String get() = panels.imageLoadFailed
-    val usePhotoButton: String get() = panels.usePhotoButton
+    val openingAppForLabel: String get() = panelsExtra.openingAppForLabel
+    val yourBlooWidget: String get() = panelsExtra.yourBlooWidget
+    val widgetMakeItYours: String get() = panelsExtra.widgetMakeItYours
+    val widgetPreviewWidth: String get() = panelsExtra.widgetPreviewWidth
+    val widgetPreviewSize: String get() = panelsExtra.widgetPreviewSize
+    val widgetSizeNarrow: String get() = panelsExtra.widgetSizeNarrow
+    val widgetSizeMedium: String get() = panelsExtra.widgetSizeMedium
+    val widgetSizeWide: String get() = panelsExtra.widgetSizeWide
+    val widgetSizeSmall: String get() = panelsExtra.widgetSizeSmall
+    val widgetSizeTall: String get() = panelsExtra.widgetSizeTall
+    val widgetSizeLarge: String get() = panelsExtra.widgetSizeLarge
+    val widgetSizeHuge: String get() = panelsExtra.widgetSizeHuge
+    val widgetSignInToSeeCar: String get() = panelsExtra.widgetSignInToSeeCar
+    val widgetNoCarsYet: String get() = panelsExtra.widgetNoCarsYet
+    val widgetCarGroup: String get() = panelsExtra.widgetCarGroup
+    val widgetShapeGroup: String get() = panelsExtra.widgetShapeGroup
+    val widgetCornersLabel: String get() = panelsExtra.widgetCornersLabel
+    val stripShapePill: String get() = panelsExtra.stripShapePill
+    val stripShapeSquare: String get() = panelsExtra.stripShapeSquare
+    val widgetBackgroundGroup: String get() = panelsExtra.widgetBackgroundGroup
+    val widgetCarPhotoToggle: String get() = panelsExtra.widgetCarPhotoToggle
+    val widgetAddPhotoTpl: String get() = panelsExtra.widgetAddPhotoTpl
+    val widgetPhotoDesc: String get() = panelsExtra.widgetPhotoDesc
+    val widgetControlsGroup: String get() = panelsExtra.widgetControlsGroup
+    val widgetStripControlsHint: String get() = panelsExtra.widgetStripControlsHint
+    val widgetControlsHint: String get() = panelsExtra.widgetControlsHint
+    val widgetClimateWord: String get() = panelsExtra.widgetClimateWord
+    val widgetChargeWord: String get() = panelsExtra.widgetChargeWord
+    val widgetFlashWord: String get() = panelsExtra.widgetFlashWord
+    val widgetRefreshWord: String get() = panelsExtra.widgetRefreshWord
+    val addWidgetButton: String get() = panelsExtra.addWidgetButton
+    val doneWord: String get() = panelsExtra.doneWord
+    val imageLoadFailed: String get() = panelsExtra.imageLoadFailed
+    val usePhotoButton: String get() = panelsExtra.usePhotoButton
 
-    val lockedMessage: String get() = panels.lockedMessage
-    val backToSignIn: String get() = panels.backToSignIn
-    val countdownChannelName: String get() = panels.countdownChannelName
-    val countdownChannelDesc: String get() = panels.countdownChannelDesc
-    val lockNowWord: String get() = panels.lockNowWord
-    val watchingCarTpl: String get() = panels.watchingCarTpl
-    val confirmingLeftText: String get() = panels.confirmingLeftText
-    val lockingCarInTpl: String get() = panels.lockingCarInTpl
-    val tapCancelComingBack: String get() = panels.tapCancelComingBack
-    val waitingToLockTitleTpl: String get() = panels.waitingToLockTitleTpl
-    val besideItText: String get() = panels.besideItText
-    val lockingCarTitleTpl: String get() = panels.lockingCarTitleTpl
-    val leftCarLocksNowText: String get() = panels.leftCarLocksNowText
-    val checkingCarTpl: String get() = panels.checkingCarTpl
-    val readingCarStatusText: String get() = panels.readingCarStatusText
-    val sendingLockCommandText: String get() = panels.sendingLockCommandText
-    val carLockedTitleTpl: String get() = panels.carLockedTitleTpl
-    val autolockLockedYouText: String get() = panels.autolockLockedYouText
-    val autolockSkippedTitleTpl: String get() = panels.autolockSkippedTitleTpl
-    val autolockSkippedText: String get() = panels.autolockSkippedText
-    val autolockCancelledTitle: String get() = panels.autolockCancelledTitle
-    val carWasntTouchedTpl: String get() = panels.carWasntTouchedTpl
-    val autolockErrorTitle: String get() = panels.autolockErrorTitle
-    val autolockErrorTextTpl: String get() = panels.autolockErrorTextTpl
+    val lockedMessage: String get() = panelsExtra.lockedMessage
+    val backToSignIn: String get() = panelsExtra.backToSignIn
+
+    val noRemoteActionsYet: String get() = panelsExtra.noRemoteActionsYet
+    val moreInLastDaysTpl: String get() = panelsExtra.moreInLastDaysTpl
+    val countdownChannelName: String get() = panelsExtra.countdownChannelName
+    val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
+    val lockNowWord: String get() = panelsExtra.lockNowWord
+    val watchingCarTpl: String get() = panelsExtra.watchingCarTpl
+    val confirmingLeftText: String get() = panelsExtra.confirmingLeftText
+    val lockingCarInTpl: String get() = panelsExtra.lockingCarInTpl
+    val tapCancelComingBack: String get() = panelsExtra.tapCancelComingBack
+    val waitingToLockTitleTpl: String get() = panelsExtra.waitingToLockTitleTpl
+    val besideItText: String get() = panelsExtra.besideItText
+    val lockingCarTitleTpl: String get() = panelsExtra.lockingCarTitleTpl
+    val leftCarLocksNowText: String get() = panelsExtra.leftCarLocksNowText
+    val checkingCarTpl: String get() = panelsExtra.checkingCarTpl
+    val readingCarStatusText: String get() = panelsExtra.readingCarStatusText
+    val sendingLockCommandText: String get() = panelsExtra.sendingLockCommandText
+    val carLockedTitleTpl: String get() = panelsExtra.carLockedTitleTpl
+    val autolockLockedYouText: String get() = panelsExtra.autolockLockedYouText
+    val autolockSkippedTitleTpl: String get() = panelsExtra.autolockSkippedTitleTpl
+    val autolockSkippedText: String get() = panelsExtra.autolockSkippedText
+    val autolockCancelledTitle: String get() = panelsExtra.autolockCancelledTitle
+    val carWasntTouchedTpl: String get() = panelsExtra.carWasntTouchedTpl
+    val autolockErrorTitle: String get() = panelsExtra.autolockErrorTitle
+    val autolockErrorTextTpl: String get() = panelsExtra.autolockErrorTextTpl
     val cmdStartCharging: String get() = flow.cmdStartCharging
     val cmdStopCharging: String get() = flow.cmdStopCharging
     val cmdStartClimate: String get() = flow.cmdStartClimate
@@ -3699,6 +3708,8 @@ val StringsEn = BlooStrings(
         channelEventsName = "Car events",
         channelEventsDesc = "Your car was started, or a charge session finished",
         channelAutolockProblemsName = "AutoLock problems",
+        ),
+        panelsExtra = PanelsExtraStrings(
         channelAutolockProblemsDesc = "AutoLock couldn't lock your car, or couldn't run",
         channelUpdatesName = "App updates",
         channelUpdatesDesc = "A newer Bloo build is available or was downloaded",
@@ -3782,6 +3793,8 @@ val StringsEn = BlooStrings(
         usePhotoButton = "Use photo",
         lockedMessage = "Bloo is locked. Use your fingerprint, face or screen lock to open it.",
         backToSignIn = "Back to sign in",
+        noRemoteActionsYet = "No remote actions yet",
+        moreInLastDaysTpl = "+%1\$s more in the last %2\$s days",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -3804,7 +3817,7 @@ val StringsEn = BlooStrings(
         carWasntTouchedTpl = "%1\$s wasn't touched.",
         autolockErrorTitle = "AutoLock error",
         autolockErrorTextTpl = "Couldn't finish evaluating %1\$s.",
-    ),
+        ),
     flow = FlowStrings(
         cmdStartCharging = "Start charging",
         cmdStopCharging = "Stop charging",
@@ -5001,6 +5014,8 @@ val StringsEs = BlooStrings(
         channelEventsName = "Eventos del vehículo",
         channelEventsDesc = "Tu vehículo se encendió o terminó una carga",
         channelAutolockProblemsName = "Problemas de AutoLock",
+        ),
+        panelsExtra = PanelsExtraStrings(
         channelAutolockProblemsDesc = "AutoLock no pudo bloquear tu vehículo o no pudo ejecutarse",
         channelUpdatesName = "Actualizaciones de la app",
         channelUpdatesDesc = "Hay una versión más reciente de Bloo disponible o descargada",
@@ -5084,6 +5099,8 @@ val StringsEs = BlooStrings(
         usePhotoButton = "Usar foto",
         lockedMessage = "Bloo está bloqueado. Usa tu huella, rostro o bloqueo de pantalla para abrirlo.",
         backToSignIn = "Volver a iniciar sesión",
+        noRemoteActionsYet = "Aún no hay acciones remotas",
+        moreInLastDaysTpl = "+%1\$s más en los últimos %2\$s días",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",
@@ -5106,7 +5123,7 @@ val StringsEs = BlooStrings(
         carWasntTouchedTpl = "%1\$s no fue tocado.",
         autolockErrorTitle = "Error de AutoLock",
         autolockErrorTextTpl = "No se pudo terminar de evaluar %1\$s.",
-    ),
+        ),
     flow = FlowStrings(
         cmdStartCharging = "Iniciar carga",
         cmdStopCharging = "Detener carga",
