@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.first
 // --- Notification prefs, alert bookkeeping, and search bubble --
 
 internal fun SettingsStore.decodeNotificationPrefs(p: Preferences): SettingsStore.NotificationPrefs =
+    notificationPrefsFrom(p)
+
+/** [decodeNotificationPrefs]'s body, readable without a store so the defaults are pinned by a plain test. */
+internal fun notificationPrefsFrom(p: Preferences): SettingsStore.NotificationPrefs =
     SettingsStore.NotificationPrefs(
         service = p[booleanPreferencesKey(AlertKeys.SERVICE)] ?: true,
         doorOpen = p[booleanPreferencesKey(AlertKeys.DOOR)] ?: true,
