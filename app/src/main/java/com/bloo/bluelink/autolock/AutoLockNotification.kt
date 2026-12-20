@@ -57,11 +57,11 @@ object AutoLockNotification {
         ensureChannel(context, strings)
         val countdown = state == DetectionState.GRACE
         if (countdown) ensureCountdownChannel(context, strings)
-        val (title, text) = texts(carName, state, graceRemaining, strings)
+        val (title, body) = texts(carName, state, graceRemaining, strings)
         val builder = NotificationCompat.Builder(context, if (countdown) COUNTDOWN_CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bloo)
             .setContentTitle(title)
-            .setContentText(text)
+            .setContentText(body)
             // The notification is already showing (it was "Watching"), so "alert once" would swallow the countdown's sound: the
             // first countdown update is let through, every later one stays silent.
             .setOnlyAlertOnce(!(countdown && countdownStarted))
