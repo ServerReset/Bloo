@@ -89,8 +89,10 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             DsGroup(strings.welcomeCardsGroup) {
                 DsButton(strings.showWelcomeCards, onClick = { vm.showWelcomeCards() }, icon = Icons.Filled.Style)
             }
-            SettingsGroup(strings.handGroup, description = strings.handGroupDesc) {
-                HandModeRow(appearance, vm)
+            PopVisible(visible = advanced) {
+                SettingsGroup(strings.handGroup, description = strings.handGroupDesc) {
+                    HandModeRow(appearance, vm)
+                }
             }
             AccessibilityGroup(
                 onReduceMotion = { vm.setReduceMotion(it) },
@@ -105,8 +107,10 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
                 heldBatterySaverText = strings.heldBatterySaverText,
                 heldSystemAnimText = strings.heldSystemAnimText,
             )
-            DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
-                DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
+            PopVisible(visible = advanced) {
+                DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
+                    DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
+                }
             }
         }
     }

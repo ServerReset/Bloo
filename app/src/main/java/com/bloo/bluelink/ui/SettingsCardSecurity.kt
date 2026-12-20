@@ -28,6 +28,7 @@ import com.bloo.bluelink.data.setLockTiming
 import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.data.BootGate
 import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.PopVisible
 
 /** The "Security" card: the app lock, which the phone's own lock unlocks. */
 @Composable
@@ -36,6 +37,7 @@ internal fun SecurityCardContent(
     canBio: Boolean,
     context: Context,
     appearance: SettingsStore.Appearance,
+    advanced: Boolean = false,
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val locked = canBio && appearance.biometricLock
@@ -60,7 +62,8 @@ internal fun SecurityCardContent(
                     DsText(strings.usesPhoneLockCaption, role = DsTextRole.Caption)
                 }
             }
-            SettingsGroup {
+            PopVisible(visible = advanced) {
+                SettingsGroup {
                 var requireAuth by remember { mutableStateOf(BootGate.enabled(context)) }
                 DsToggle(
                     strings.signInAfterRestart,
@@ -69,6 +72,7 @@ internal fun SecurityCardContent(
                 ) {
                     requireAuth = it
                     BootGate.setEnabled(context, it)
+                }
                 }
             }
         }

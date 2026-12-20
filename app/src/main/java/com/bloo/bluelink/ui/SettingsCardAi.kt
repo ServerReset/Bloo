@@ -25,7 +25,7 @@ import com.bloo.bluelink.Shortcuts
 
 /** The "AI" card: one switch, and what it does. */
 @Composable
-internal fun AiCardContent(state: UiState, vm: AppViewModel) {
+internal fun AiCardContent(state: UiState, vm: AppViewModel, advanced: Boolean = false) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     DsCard(strings.aiCardTitle, AppIcons.AutoAwesome, vm, status = if (state.aiEnabled) strings.on else strings.off) {
         DsToggle(
@@ -34,7 +34,7 @@ internal fun AiCardContent(state: UiState, vm: AppViewModel) {
             description = strings.aiToggleDesc,
         ) { vm.setAiEnabled(it) }
         // Only once the AI is on: the automatic run is an option OF it, and off until chosen.
-        PopVisible(visible = state.aiEnabled) {
+        PopVisible(visible = state.aiEnabled && advanced) {
             DsToggle(
                 strings.summarizeOnOpenTitle,
                 state.aiAutoSummarize,

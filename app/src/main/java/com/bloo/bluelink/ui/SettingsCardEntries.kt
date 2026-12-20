@@ -35,7 +35,7 @@ internal fun addCardEntries(
         add(CardSpec(strings.accountsTitle, "account accounts sign in sign out login log out password pin service pin hyundai kia genesis brand add another account email region") {
             AccountsCardContent(state, vm)
         })
-        if (state.aiSupported) add(CardSpec(strings.aiCardTitle, "ai gemini nano assistant on-device summary smart answers") { AiCardContent(state, vm) })
+        if (state.aiSupported) add(CardSpec(strings.aiCardTitle, "ai gemini nano assistant on-device summary smart answers") { AiCardContent(state, vm, advanced) })
         add(CardSpec(strings.appShortcutsTitle, "launcher icon long press home screen shortcuts quick actions", advancedOnly = true) { AppShortcutsCardContent(state, vm) })
         add(CardSpec(strings.backupSyncTitle, "backup sync restore export import drive google drive devices wifi only transfer move phone new phone") {
             BackupSyncCardContent(state, vm, LocalContext.current, advanced)
@@ -48,7 +48,7 @@ internal fun addCardEntries(
             NotificationsCardContent(notif, state, advanced, vm)
         })
         add(CardSpec(strings.securityTitle, "security privacy app lock biometric fingerprint face pin screen capture screenshots timing") {
-            SecurityCardContent(vm, canBio, LocalContext.current, appearance)
+            SecurityCardContent(vm, canBio, LocalContext.current, appearance, advanced)
         })
         add(CardSpec(strings.soundsVibrationTitle, "sound sounds vibration vibrate haptics haptic feedback buzz tick") { SoundsVibrationCardContent(appearance, vm) })
     }

@@ -149,7 +149,7 @@ internal fun UpdateStatusLine(
         }
     }
     // Live download progress bar. See PopVisible's own doc.
-    PopVisible(visible = state.updateDownloading, sizeAnimated = true) {
+    PopVisible(visible = state.updateDownloading) {
         // fillMaxWidth() is required: a Row directly inside AnimatedVisibility that sizes a weighted child collapses to
         // near-zero width without it.
         Column(Modifier.fillMaxWidth()) {

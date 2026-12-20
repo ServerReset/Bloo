@@ -242,7 +242,7 @@ private fun PlayUpdateBody(hazeState: HazeState?, primaryInBody: Boolean) {
         subtitle = strings.playHandlesUpdates,
         hazeState = hazeState,
     )
-    PopVisible(visible = available && primaryInBody, sizeAnimated = true) {
+    PopVisible(visible = available && primaryInBody) {
         // Play's own flow does the download and the install; this only opens it.
         MorphButton(
             onClick = { context.hostActivity()?.let { PlayUpdates.start(it) } },

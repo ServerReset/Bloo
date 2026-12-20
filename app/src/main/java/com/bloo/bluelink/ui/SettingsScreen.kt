@@ -8,6 +8,10 @@ import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.expandEnter
 import com.bloo.uicommon.expandExit
 import com.bloo.uicommon.expandEnterSized
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import com.bloo.uicommon.expandExitSized
 
 import com.bloo.uicommon.searchBarClearance
@@ -153,7 +157,7 @@ internal fun SettingsScreen(
             if (advTransition1.targetState || !advTransition1.isIdle) item {
             // Debug -- device info and the activity log together, for support troubleshooting. A
             // power-user card, so it only exists in Advanced mode.
-            AnimatedVisibility(visibleState = advTransition1, enter = expandEnterSized(), exit = expandExitSized()) {
+            AnimatedVisibility(visibleState = advTransition1, enter = fadeIn() + slideInVertically { it / 8 }, exit = fadeOut() + slideOutVertically { it / 8 }) {
             DebugCardContent(vm, clipboardScope, clipboard, stateRef.value.aiAvailability)
             }
             }
@@ -169,12 +173,12 @@ internal fun SettingsScreen(
             if (aiSupportedNow) item {
             // Only when the device supports Gemini Nano; always shown, not advanced-only.
             run {
-                AiCardContent(stateRef.value, vm)
+                AiCardContent(stateRef.value, vm, advanced)
             }
             }
             if (advTransition0.targetState || !advTransition0.isIdle) item {
             // App-icon shortcuts (long-press the launcher icon)
-            AnimatedVisibility(visibleState = advTransition0, enter = expandEnterSized(), exit = expandExitSized()) {
+            AnimatedVisibility(visibleState = advTransition0, enter = fadeIn() + slideInVertically { it / 8 }, exit = fadeOut() + slideOutVertically { it / 8 }) {
                 AppShortcutsCardContent(stateRef.value, vm)
             }
             }
@@ -188,7 +192,7 @@ internal fun SettingsScreen(
             }
             item {
             // Security
-            SecurityCardContent(vm, canBio, context, appearance)
+            SecurityCardContent(vm, canBio, context, appearance, advanced)
             }
         }
             item {

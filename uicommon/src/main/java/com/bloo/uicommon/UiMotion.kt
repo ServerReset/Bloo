@@ -132,23 +132,18 @@ public fun <T> AnimatedSwap(
 public fun PopVisible(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    /** True also interpolates the container's height, not just fade+scale in place. */
-    sizeAnimated: Boolean = false,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
+    // Fade + height only. Scaling a glass row re-rasterizes its blur every frame (the old
+    // scaleIn/scaleOut), and popping without the height change made rows below jump; the
+    // calm spring grows/shrinks without overshoot so following rows ride smoothly.
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
         enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) +
-            scaleIn(
-                lowPowerFloating(),
-                initialScale = 0.9f,
-            ) +
-            // The height never overshoots: a bouncy size spring stopped short, swung back, and dropped onto the rows below.
-            (if (sizeAnimated) expandVertically(lowPowerCalm<IntSize>(Spring.StiffnessMediumLow)) else EnterTransition.None),
+            expandVertically(lowPowerCalm<IntSize>(Spring.StiffnessMediumLow)),
         exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) +
-            scaleOut(MaterialTheme.motionScheme.defaultSpatialSpec<Float>(), targetScale = 0.8f) +
-            (if (sizeAnimated) shrinkVertically(lowPowerCalm<IntSize>(Spring.StiffnessMediumLow)) else ExitTransition.None),
+            shrinkVertically(lowPowerCalm<IntSize>(Spring.StiffnessMediumLow)),
         content = content,
     )
 }
