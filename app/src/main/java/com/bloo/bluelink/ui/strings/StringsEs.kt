@@ -576,6 +576,7 @@ val StringsEs = BlooStrings(
         includeThemButton = "Incluirlos",
         creditsTitle = "Créditos",
         creditCoilDesc = "Carga de imágenes en toda la app: fotos de vehículos, mosaicos de mapas, todo.",
+        creditCarModelDesc = "El IONIQ 5 en 3D de la vista envolvente, de Ddiaz Design en Sketchfab (CC BY-NC 4.0).",
         creditHazeDesc = "Desenfoque real del fondo tras la barra de estado y la hoja del mapa a pantalla completa.",
         creditAutoLockDesc = "AutoLock portado desde la implementación original de referencia de Vel-San.",
         creditComposeDesc = "El kit de Compose con el que está creada toda la app.",

@@ -296,6 +296,12 @@ internal fun CreditsCardContent(vm: AppViewModel) {
                                     Icons.Filled.Image,
                                 ),
                                 CreditEntry(
+                                    "Ddiaz Design",
+                                    strings.creditCarModelDesc,
+                                    "https://sketchfab.com/3d-models/2024-hyundai-ioniq-5-n-8d16325eb7974a948627b3cd77f30f52",
+                                    AppIcons.DirectionsCar,
+                                ),
+                                CreditEntry(
                                     "Haze",
                                     strings.creditHazeDesc,
                                     "https://github.com/chrisbanes/haze",

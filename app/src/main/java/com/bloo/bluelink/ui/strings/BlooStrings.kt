@@ -230,6 +230,7 @@ data class SettingsStrings(
     val includeThemButton: String,
     val creditsTitle: String,
     val creditCoilDesc: String,
+    val creditCarModelDesc: String,
     val creditHazeDesc: String,
     val creditAutoLockDesc: String,
     val creditComposeDesc: String,
@@ -1664,6 +1665,7 @@ data class BlooStrings(
     val includeThemButton: String get() = settings.includeThemButton
     val creditsTitle: String get() = settings.creditsTitle
     val creditCoilDesc: String get() = settings.creditCoilDesc
+    val creditCarModelDesc: String get() = settings.creditCarModelDesc
     val creditHazeDesc: String get() = settings.creditHazeDesc
     val creditAutoLockDesc: String get() = settings.creditAutoLockDesc
     val creditComposeDesc: String get() = settings.creditComposeDesc
