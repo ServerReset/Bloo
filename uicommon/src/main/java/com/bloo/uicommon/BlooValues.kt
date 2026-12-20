@@ -189,9 +189,6 @@ object BlooGlass {
     const val SearchGlowRest = 0.4f
     const val SearchGlowFoot = 0.05f
 
-    /** The aurora's blobs: each fades to this at mid-radius; the touch glow's hot core and its halo. */
-    const val AuroraBlobMid = 0.55f
-
     /** The tint of a glass chip (the search pills) and of the nearly solid settings tab. */
     const val ChipTint = 0.5f
     const val TabTint = 0.97f
@@ -215,9 +212,8 @@ object BlooGlass {
     /** A control's fill (a stat row, a pebble, a cancel button). */
     const val ControlFill = 0.55f
 
-    /** An icon badge's disc, a slider's empty track, and the face's ring track. */
+    /** An icon badge's disc and the face's ring track. */
     const val BadgeFill = 0.2f
-    const val SliderTrack = 0.2f
     const val RingTrack = 0.16f
 
     /** The dark veil under a caption over a photo, and the pull-to-refresh disc's glass fill and rim. */
@@ -571,10 +567,6 @@ object BlooSize {
     val CornerDialog = 28.dp
     /** Material's own shape slots (extra small is a cut corner, for the intentional contrast of mixed geometry). */
     val MaterialExtraSmallCut = 6.dp
-    val MaterialSmall = 16.dp
-    val MaterialMedium = 24.dp
-    val MaterialLarge = 32.dp
-    val MaterialExtraLarge = 40.dp
 }
 
 // ======================================================================================================================

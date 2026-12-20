@@ -394,7 +394,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Where the sync file is and how the last pass went; its own flow. */
     internal val _syncStatus = MutableStateFlow(SyncStatus())
-    val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
 
     /** The aggregate the UI still consumes: every slice that has not been migrated yet. */
     val state: StateFlow<UiState> = combine(

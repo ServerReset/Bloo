@@ -53,7 +53,6 @@ class SettingsStore(internal val context: Context) {
         // Fractions of the search bubble's drag range, not raw dp, so a resized display can't clamp it to a corner.
         val SEARCH_BUBBLE_X = stringPreferencesKey(PrefKeys.SEARCH_BUBBLE_X)
         val SEARCH_BUBBLE_Y = stringPreferencesKey(PrefKeys.SEARCH_BUBBLE_Y)
-        val AURORA = stringPreferencesKey(PrefKeys.AURORA_BACKGROUND)
         val UNIT_SYSTEM = stringPreferencesKey(PrefKeys.UNIT_SYSTEM)
         val TEMP_UNIT = stringPreferencesKey(PrefKeys.TEMP_UNIT)
         val HAND_MODE = stringPreferencesKey(PrefKeys.HAND_MODE)
