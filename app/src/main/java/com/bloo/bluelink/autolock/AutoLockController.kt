@@ -454,7 +454,8 @@ object AutoLockController {
         } else {
             // notifyLockFailed below is this failure's notification; fail() must not post a second one for it.
             fail(context, vin, "AutoLock: lock command failed after $attempt attempts${result?.message?.let { " - $it" } ?: ""}.", strings, AutoLockOutcome.ERROR_LOCK_FAILED, listOf(attempt.toString(), result?.message?.let { " - $it" } ?: ""), notify = false)
-            AutoLockNotices.lockFailed(context, strings, vin, carName, result?.message)
+            val mayBeRunning = suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.engineOn == true }.getOrDefault(false)
+            AutoLockNotices.lockFailed(context, strings, vin, carName, result?.message, mayBeRunning)
         }
     }
 

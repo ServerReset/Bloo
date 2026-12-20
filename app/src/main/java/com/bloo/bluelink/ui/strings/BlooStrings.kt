@@ -742,7 +742,8 @@ data class FlowStrings(
     val chargeLeftTpl: String,
     val chargingTitleTpl: String,
     val toLimitTpl: String,
-    val liveChargeChannelDesc: String
+    val liveChargeChannelDesc: String,
+    val mayBeRunningHint: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -2181,6 +2182,7 @@ data class BlooStrings(
     val chargingTitleTpl: String get() = flow.chargingTitleTpl
     val toLimitTpl: String get() = flow.toLimitTpl
     val liveChargeChannelDesc: String get() = flow.liveChargeChannelDesc
+    val mayBeRunningHint: String get() = flow.mayBeRunningHint
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps

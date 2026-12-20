@@ -139,7 +139,7 @@ fun AppViewModel.locate(v: Vehicle) = runCommand(v.vin, CarCommandIds.LOCATE, st
 
 // Lock/unlock share the "doors" key, so one in flight blocks the other rather than racing through the API.
 fun AppViewModel.lock(v: Vehicle) =
-    runCommand(v.vin, "doors", strings().locked, { it.copy(doorLock = true) }, confirm = { it.doorLock == true }, notDone = strings().carDidntLock) { repoFor(v).lock(v) }
+    runCommand(v.vin, "doors", strings().locked, { it.copy(doorLock = true) }, confirm = { it.doorLock == true }, notDone = strings().carDidntLock, isLock = true) { repoFor(v).lock(v) }
 fun AppViewModel.unlock(v: Vehicle) =
     runCommand(v.vin, "doors", strings().unlocked, { it.copy(doorLock = false) }, confirm = { it.doorLock == false }, notDone = strings().carDidntUnlock) { repoFor(v).unlock(v) }
 
@@ -254,6 +254,8 @@ internal fun AppViewModel.runCommand(
      * state goes back to the car's real one and the command is recorded as not done, instead of standing as a success it never was.
      */
     notDone: String? = null,
+    /** A lock command: failures may be explained by the car still running, so the hint is appended then. */
+    isLock: Boolean = false,
     block: suspend () -> Unit,
 ) {
     val key = "$vin:$action"
@@ -290,13 +292,14 @@ internal fun AppViewModel.runCommand(
             persistSnapshots(changedNow = setOf(vin))
             if (confirm != null) {
                 _awaitingCar.update { it + key }
-                confirmWithCar(vin, key, success, confirm, notDone)
+                confirmWithCar(vin, key, success, confirm, notDone, isLock)
             }
             // Auto-AI: a command changed the car's state, refresh the summary.
             _vehicles.value.firstOrNull { it.vin == vin }?.let { autoSummarize(it) }
         } catch (e: Exception) {
             rethrowIfCancellation(e)
-            val msg = e.message ?: strings().commandFailed
+            val msg = (e.message ?: strings().commandFailed) +
+                if (isLock && prior?.engine == true) " " + strings().mayBeRunningHint else ""
             recordRemoteAction(vin, success, status = strings().failedWord, details = msg)
             // The server said the car did not do it: that counts toward learning the account cannot (see noteDoorCommand).
             if ((e as? com.bloo.bluelink.data.BlueLinkException)?.carRefused == true) noteDoorCommand(vin, key, done = false)
@@ -351,7 +354,7 @@ private const val CONFIRM_ATTEMPTS = 9
  * car"; after about 45 s says "sent, not yet confirmed" and shows the real state. A newer command for the same action
  * replaces the watch.
  */
-private fun AppViewModel.confirmWithCar(vin: String, key: String, success: String, confirm: (VehicleStatus) -> Boolean, notDone: String?) {
+private fun AppViewModel.confirmWithCar(vin: String, key: String, success: String, confirm: (VehicleStatus) -> Boolean, notDone: String?, isLock: Boolean = false) {
     commandConfirmJobs[key]?.cancel()
     commandConfirmJobs[key] = viewModelScope.launch {
         val me = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
@@ -385,7 +388,8 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
                 _statuses.update { it + (vin to last) }
                 persistSnapshots(changedNow = setOf(vin))
                 recordRemoteAction(vin, success, status = "Failed", details = "The server took it, but the car never did it")
-                reportError(strings().commandNotDoneTpl.replace("%1\$s", notDone))
+                val runningHint = if (isLock && last.engine == true) " " + strings().mayBeRunningHint else ""
+                reportError(strings().commandNotDoneTpl.replace("%1\$s", notDone) + runningHint)
                 noteDoorCommand(vin, key, done = false)
             } else {
                 AppLog.log("$success: sent, the car has not confirmed yet")

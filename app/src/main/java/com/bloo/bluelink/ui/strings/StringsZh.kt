@@ -1408,5 +1408,6 @@ val StringsZh = BlooStrings(
         chargingTitleTpl = "%1\$s 正在充电",
         toLimitTpl = "至 %1\$s%",
         liveChargeChannelDesc = "车辆充电时的实时进度",
+        mayBeRunningHint = "它可能仍在运行。",
     )
 )

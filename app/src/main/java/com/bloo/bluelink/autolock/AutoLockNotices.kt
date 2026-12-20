@@ -19,12 +19,13 @@ internal object AutoLockNotices {
         post(context, strings, vin, 2, strings.autolockCouldntLockCar, message)
 
     /** The automatic lock was sent and failed; [reason] is the server's message, checked for the daily-limit wording. */
-    fun lockFailed(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings, vin: String, carName: String, reason: String?) {
+    fun lockFailed(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings, vin: String, carName: String, reason: String?, mayBeRunning: Boolean = false) {
         val s = strings
         val text = if (LockRetry.isLimit(reason)) {
             s.autolockLimitTextTpl.replace("%1\$s", carName)
         } else {
-            s.autolockFailedTextTpl.replace("%1\$s", carName).replace("%2\$s", reason?.let { " ($it)" } ?: "")
+            s.autolockFailedTextTpl.replace("%1\$s", carName).replace("%2\$s", reason?.let { " ($it)" } ?: "") +
+                if (mayBeRunning) " " + s.mayBeRunningHint else ""
         }
         post(context, strings, vin, 1, s.carDidntLockTitleTpl.replace("%1\$s", carName), text)
     }

@@ -1408,5 +1408,6 @@ val StringsFr = BlooStrings(
         chargingTitleTpl = "%1\$s est en charge",
         toLimitTpl = "jusqu'à %1\$s%",
         liveChargeChannelDesc = "Progression en direct pendant la charge de votre voiture",
+        mayBeRunningHint = "Le moteur tourne peut-être encore.",
     )
 )
