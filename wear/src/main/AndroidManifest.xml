@@ -7,7 +7,6 @@
          sends commands back through CarCommandRunner, which needs the network and
          the phone-created Android Keystore-protected session (CredentialStore). -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Seamless in-watch update: the phone pushes the watch APK and the watch hands it to the
