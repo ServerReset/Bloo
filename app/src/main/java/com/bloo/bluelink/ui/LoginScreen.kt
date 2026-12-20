@@ -261,7 +261,7 @@ internal fun LoginScreen(
                     .then(if (shortScreen || cramped) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(start = GapSection, end = GapSection, top = if (wide) GapGroup else GapHairline, bottom = GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = if (wide && !shortScreen) Arrangement.Center else Arrangement.spacedBy(GapGroup),
+                verticalArrangement = if (!shortScreen && !cramped) Arrangement.Center else Arrangement.spacedBy(GapGroup),
             ) {
                 val cardPad = if (wide) GapGroup else GapRow
                 val regionCard: @Composable () -> Unit = {
