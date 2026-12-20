@@ -629,6 +629,8 @@ val StringsFr = BlooStrings(
         heldBatterySaverText = "L'économiseur de batterie est activé, ceci est donc mis en pause. Il reviendra à votre choix quand l'économiseur de batterie sera désactivé.",
         heldSystemAnimText = "L'option « Supprimer les animations » d'Android est activée, ceci est donc mis en pause. Désactivez-la dans les réglages d'accessibilité d'Android.",
         editPaletteDesc = "Modifier la palette",
+        carSettingsTitle = "Réglages de la voiture",
+        carOrderDragHint = "Maintenez une voiture et faites-la glisser pour changer son ordre.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Appareils synchronisés",

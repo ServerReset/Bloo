@@ -629,6 +629,8 @@ val StringsZh = BlooStrings(
         heldBatterySaverText = "省电模式已开启，故此项暂停。省电模式关闭后将恢复您的选择。",
         heldSystemAnimText = "Android 的“移除动画”已开启，故此项暂停。请在 Android 无障碍设置中关闭它。",
         editPaletteDesc = "编辑配色",
+        carSettingsTitle = "车辆设置",
+        carOrderDragHint = "长按车辆并拖动以更改顺序。",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "已同步设备",

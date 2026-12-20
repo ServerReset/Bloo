@@ -39,7 +39,7 @@ internal fun CarsCardContent(state: UiState, vm: AppViewModel, pick: (String) ->
         // Each car is its own top-level pebble (one tap to its settings, no pebble-in-a-pebble); the column reorders by drag.
         androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapRow)) {
         // The reorder gesture is a long-press, so say so (TalkBack users get Move up / Move down).
-        DsCaption("Hold a car and drag to change their order.")
+        DsCaption(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.carOrderDragHint)
         ReorderableRows(
             items = state.vehicles,
             keyOf = { it.vin },

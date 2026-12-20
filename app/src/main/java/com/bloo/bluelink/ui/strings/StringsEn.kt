@@ -629,6 +629,8 @@ val StringsEn = BlooStrings(
         heldBatterySaverText = "Battery Saver is on, so this is held. It returns to your choice when Battery Saver is off.",
         heldSystemAnimText = "Android's Remove animations is on, so this is held. Turn it off in Android's Accessibility settings.",
         editPaletteDesc = "Edit palette",
+        carSettingsTitle = "Car settings",
+        carOrderDragHint = "Hold a car and drag to change their order.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",

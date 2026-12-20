@@ -11,6 +11,10 @@ import com.bloo.uicommon.HotSeatDrag
 import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.PebbleHeaderAction
+import com.bloo.uicommon.MorphIconButton
+import com.bloo.uicommon.AppIcons
+import com.bloo.uicommon.DialogButton
+import androidx.compose.material3.MaterialTheme
 
 import com.bloo.uicommon.EdgeScroll
 import com.bloo.uicommon.LocalEdgeScroll
@@ -117,6 +121,7 @@ internal fun ExpandedCar(
     val pebblesScroll = rememberScrollState()
     // The Debug card's effects benchmark runs on the car page centred on screen (the pager can compose a car twice).
     val centred = remember { mutableStateOf(false) }
+    var showCarSettings by remember { mutableStateOf(false) }
     val benchContext = androidx.compose.ui.platform.LocalContext.current
     val benchToasts = LocalToasts.current
     // A shell-requested automatic scroll (no touch needed): the centred page sweeps down and up while gfxinfo is read around it.
@@ -219,7 +224,26 @@ internal fun ExpandedCar(
                         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
                             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrainLabel = powertrainLabelFor(v, powerNow)) }
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrainLabel = powertrainLabelFor(v, powerNow), onOpenSettings = { showCarSettings = true }) }
+                            if (showCarSettings) {
+                                val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+                                GlassAlertDialog(
+                                    onDismissRequest = { showCarSettings = false },
+                                    icon = AppIcons.DirectionsCar,
+                                    title = strings.carSettingsTitle,
+                                    text = {
+                                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                                            CarSettingsCard(
+                                                v = v, state = state.value, vm = vm,
+                                                expanded = true, dragging = false, modifier = Modifier,
+                                                collapsible = false,
+                                                onToggle = {}, onPickPhoto = { vm.requestPhotoPick(v.vin) },
+                                            )
+                                        }
+                                    },
+                                    buttons = { DialogButton(strings.doneWord, { showCarSettings = false }) },
+                                )
+                            }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
                             if (hotSeatPresent) {
@@ -278,6 +302,8 @@ internal fun CarHeaderRow(
     hazeState: HazeState? = null,
     fetchedAt: Long? = null,
     powertrainLabel: String = "",
+    /** Trailing gear opening this car's settings (the unified per-car card) in place. */
+    onOpenSettings: (() -> Unit)? = null,
 ) {
     val meta = "${v.model} · $powertrainLabel"
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -288,6 +314,12 @@ internal fun CarHeaderRow(
             ) {
                 MetaChip(meta, hazeState = hazeState)
                 LastUpdatedLabel(fetchedAt, hazeState = hazeState)
+            }
+        }
+        if (onOpenSettings != null) {
+            val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+            MorphIconButton(onClick = onOpenSettings, description = strings.carSettingsTitle) {
+                com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Standard, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = strings.carSettingsTitle)
             }
         }
     }

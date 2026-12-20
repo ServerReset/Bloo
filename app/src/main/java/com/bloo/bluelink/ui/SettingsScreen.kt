@@ -135,23 +135,11 @@ internal fun SettingsScreen(
             // Accounts (one per brand; Hyundai + Genesis can both be signed in).
                 AccountsCardContent(stateRef.value, vm)
             }
-            // Gates the item itself: an empty item still holds a slot and spacing.
-            if (aiSupportedNow) item {
-            // Only when the device supports Gemini Nano; always shown, not advanced-only.
-            run {
-                AiCardContent(stateRef.value, vm)
-            }
-            }
-            if (advTransition0.targetState || !advTransition0.isIdle) item {
-            // App-icon shortcuts (long-press the launcher icon)
-            AnimatedVisibility(visibleState = advTransition0, enter = expandEnterSized(), exit = expandExitSized()) {
-                AppShortcutsCardContent(stateRef.value, vm)
-            }
-            }
             item {
             // Backup / Sync
             BackupSyncCardContent(stateRef.value, vm, context, advanced)
             }
+            // Gates the item itself: an empty item still holds a slot and spacing.
             // Gates the item: with no cars yet it would still hold a slot and gap.
             if (hasCars) item {
             // Cars: drag to reorder, tap to expand setup + photo. Shown in Simple and Advanced;
@@ -178,17 +166,29 @@ internal fun SettingsScreen(
             // (see WeatherController.refreshDeviceLocationForWeather).
             LocationCardContent(appearance, vm)
             }
+            if (aiSupportedNow) item {
+            // Only when the device supports Gemini Nano; always shown, not advanced-only.
+            run {
+                AiCardContent(stateRef.value, vm)
+            }
+            }
+            if (advTransition0.targetState || !advTransition0.isIdle) item {
+            // App-icon shortcuts (long-press the launcher icon)
+            AnimatedVisibility(visibleState = advTransition0, enter = expandEnterSized(), exit = expandExitSized()) {
+                AppShortcutsCardContent(stateRef.value, vm)
+            }
+            }
             item {
             // Notifications
             NotificationsCardContent(notif, stateRef.value, advanced, vm)
             }
             item {
-            // Security
-            SecurityCardContent(vm, canBio, context, appearance)
-            }
-            item {
             // Sounds & vibration One switch, rendered as a single row (SettingsCard inlineSetting).
             SoundsVibrationCardContent(appearance, vm)
+            }
+            item {
+            // Security
+            SecurityCardContent(vm, canBio, context, appearance)
             }
         }
             item {

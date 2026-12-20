@@ -629,6 +629,8 @@ val StringsHi = BlooStrings(
         heldBatterySaverText = "बैटरी सेवर चालू है, इसलिए यह रोका गया है। बैटरी सेवर बंद होने पर यह आपकी पसंद पर लौटेगा।",
         heldSystemAnimText = "Android का एनीमेशन हटाएँ चालू है, इसलिए यह रोका गया है। Android पहुँचयोग्यता सेटिंग में इसे बंद करें।",
         editPaletteDesc = "पैलेट संपादित करें",
+        carSettingsTitle = "कार सेटिंग",
+        carOrderDragHint = "उनका क्रम बदलने के लिए कार को दबाए रखें और खींचें।",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "सिंक किए गए उपकरण",

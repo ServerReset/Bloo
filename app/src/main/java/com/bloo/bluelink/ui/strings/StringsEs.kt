@@ -629,6 +629,8 @@ val StringsEs = BlooStrings(
         heldBatterySaverText = "El Ahorro de batería está activado, así que está detenido. Volverá a tu elección cuando se desactive.",
         heldSystemAnimText = "La opción Quitar animaciones de Android está activada, así que está detenido. Desactívala en los ajustes de Accesibilidad de Android.",
         editPaletteDesc = "Editar paleta",
+        carSettingsTitle = "Ajustes del coche",
+        carOrderDragHint = "Mantén un coche y arrástralo para cambiar su orden.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

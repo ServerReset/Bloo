@@ -144,6 +144,7 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
                     },
                     onCancel = { vm.endSharedSettings() },
                     confirmEmphasis = ButtonEmphasis.Tonal,
+                    cancel = strings.cancel,
                 )
             },
         )

@@ -629,6 +629,8 @@ val StringsAr = BlooStrings(
         heldBatterySaverText = "موفّر البطارية مفعّل، لذا هذا موقوف مؤقتًا. سيعود إلى اختيارك عند إيقاف موفّر البطارية.",
         heldSystemAnimText = "خيار «إزالة الرسوم المتحركة» في Android مفعّل، لذا هذا موقوف مؤقتًا. أوقفه في إعدادات إمكانية وصول Android.",
         editPaletteDesc = "عدّل اللوحة",
+        carSettingsTitle = "إعدادات السيارة",
+        carOrderDragHint = "اضغط مطولًا على سيارة واسحبها لتغيير ترتيبها.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "الأجهزة المتزامنة",

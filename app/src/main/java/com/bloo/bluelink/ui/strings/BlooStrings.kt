@@ -295,7 +295,9 @@ data class SettingsStrings(
     val a11yKeyboardDesc: String,
     val heldBatterySaverText: String,
     val heldSystemAnimText: String,
-    val editPaletteDesc: String
+    val editPaletteDesc: String,
+    val carSettingsTitle: String,
+    val carOrderDragHint: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -1741,6 +1743,8 @@ data class BlooStrings(
     val heldBatterySaverText: String get() = settings.heldBatterySaverText
     val heldSystemAnimText: String get() = settings.heldSystemAnimText
     val editPaletteDesc: String get() = settings.editPaletteDesc
+    val carSettingsTitle: String get() = settings.carSettingsTitle
+    val carOrderDragHint: String get() = settings.carOrderDragHint
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
