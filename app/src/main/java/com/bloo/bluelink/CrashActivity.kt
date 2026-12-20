@@ -75,7 +75,6 @@ import com.bloo.uicommon.GapSection
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.ui.PlayStoreLinks
 import com.bloo.bluelink.update.UpdateCleanup
-import com.bloo.bluelink.update.UpdateMessages
 import com.bloo.uicommon.MorphTextButton
 
 /**
@@ -87,6 +86,15 @@ import com.bloo.uicommon.MorphTextButton
  * normal pipeline ([UpdateChecker]/[UpdateApi]/[shizukuInstall]).
  */
 class CrashActivity : ComponentActivity() {
+    /** The active language's strings (configuration locale; the crash screen has no ViewModel). */
+    private val strings: com.bloo.bluelink.ui.strings.BlooStrings
+        get() = com.bloo.bluelink.ui.strings.stringsFor(
+            com.bloo.bluelink.ui.strings.resolveLanguage(
+                "system",
+                resources.configuration.locales[0]?.language ?: "",
+            ),
+        )
+
     companion object {
         /** The full report (device/build info, stack trace, [AppLog] history), despite the name. */
         const val EXTRA_STACK_TRACE = "stack_trace"
@@ -135,10 +143,10 @@ class CrashActivity : ComponentActivity() {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.width(12.dp))
-            Text("Bloo crashed", style = MaterialTheme.typography.headlineSmall)
+            Text(strings.crashTitle, style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(GapSection))
-        DsButton("Restart Bloo", onClick = ::restartApp)
+        DsButton(strings.restartBloo, onClick = ::restartApp)
     }
 
     @Composable
@@ -147,8 +155,8 @@ class CrashActivity : ComponentActivity() {
         // A Play-installed copy, or a build with no installer, is never offered a GitHub download
         // (same rule as SettingsHeader's card; see UpdateRuntime).
         if (!UpdateRuntime.usesGitHub(context)) {
-            DsGroup("Update") {
-                DsSubtle("Google Play keeps this copy up to date.")
+            DsGroup(strings.updateGroupTitle) {
+                DsSubtle(strings.playKeepsUpdatedText)
                 PlayStoreLinks()
             }
             return
@@ -164,11 +172,11 @@ class CrashActivity : ComponentActivity() {
         var apkReady by remember { mutableStateOf(false) }
         var statusMessage by remember { mutableStateOf<String?>(null) }
 
-        DsGroup("Update") {
-            DsSubtle("Grab a fresh build without leaving this screen.")
+        DsGroup(strings.updateGroupTitle) {
+            DsSubtle(strings.grabFreshBuildText)
 
             DsButton(
-                label = if (checking) "Checking…" else "Check for updates",
+                label = if (checking) strings.checkingEllipsis else strings.checkForUpdates,
                 enabled = !checking && !downloading && !installing,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -179,9 +187,9 @@ class CrashActivity : ComponentActivity() {
                         checkResult = result
                         checking = false
                         statusMessage = when (result) {
-                            is UpdateCheckResult.UpToDate -> "Already on the latest build."
-                            is UpdateCheckResult.Skipped -> "Couldn't check just now. Try again."
-                            is UpdateCheckResult.Failed -> result.error ?: "Couldn't reach GitHub."
+                            is UpdateCheckResult.UpToDate -> strings.crashAlreadyLatest
+                            is UpdateCheckResult.Skipped -> strings.couldNotCheckJustNow
+                            is UpdateCheckResult.Failed -> result.error ?: strings.couldNotReachGitHubShort
                             is UpdateCheckResult.Available -> null
                         }
                     }
@@ -195,7 +203,7 @@ class CrashActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         installing = true
-                        statusMessage = "Installing…"
+                        statusMessage = strings.installingEllipsis
                         scope.launch(Dispatchers.IO) {
                             val seamless = shizukuInstall().isAvailable() && shizukuInstall().hasPermission()
                             val ok = if (seamless) {
@@ -206,11 +214,11 @@ class CrashActivity : ComponentActivity() {
                             withContext(Dispatchers.Main) {
                                 installing = false
                                 if (ok) {
-                                    statusMessage = UpdateMessages.INSTALLED_REOPEN
+                                    statusMessage = strings.installedReopenMsg
                                 } else if (!installDownloadedApk(context, apkFile)) {
-                                    statusMessage = "Couldn't open the installer. Find Bloo.apk in your downloads."
+                                    statusMessage = strings.installerOpenFailedLong
                                 } else {
-                                    statusMessage = "Opening the installer…"
+                                    statusMessage = strings.openingInstallerEllipsis
                                 }
                             }
                         }
@@ -220,15 +228,15 @@ class CrashActivity : ComponentActivity() {
 
             val info = (checkResult as? UpdateCheckResult.Available)?.info
             if (info != null) {
-                Text("Build ${info.run.runNumber} is available.", style = MaterialTheme.typography.bodySmall)
+                Text(strings.buildAvailableTpl.replace("%1\$s", info.run.runNumber.toString()), style = MaterialTheme.typography.bodySmall)
                 DsButton(
-                    label = if (downloading) downloadLabel(downloadProgress) else "Download build ${info.run.runNumber}",
+                    label = if (downloading) downloadLabel(downloadProgress, strings.downloadingWord) else strings.downloadBuildTpl.replace("%1\$s", info.run.runNumber.toString()),
                     enabled = !downloading,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         val url = info.run.phoneApkUrl
                         if (url == null) {
-                            statusMessage = "No direct download for this build. Use GitHub instead."
+                            statusMessage = strings.noDirectDownloadText
                             return@DsButton
                         }
                         downloading = true
@@ -238,7 +246,7 @@ class CrashActivity : ComponentActivity() {
                             val ok = UpdateApi.downloadApk(url, apkFile) { downloadProgress = it }
                             downloading = false
                             apkReady = ok
-                            statusMessage = if (ok) null else UpdateMessages.DOWNLOAD_FAILED
+                            statusMessage = if (ok) null else strings.downloadFailedMsg
                         }
                     },
                 )
@@ -251,7 +259,7 @@ class CrashActivity : ComponentActivity() {
             statusMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 
             DsButton(
-                "Open GitHub instead",
+                strings.openGitHubInstead,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     context.openExternalUrl(UpdateApi.RELEASES_URL)
@@ -264,10 +272,10 @@ class CrashActivity : ComponentActivity() {
     private fun CrashLog(report: String) {
         val clipboard = LocalClipboard.current
         val clipboardScope = rememberCoroutineScope()
-        DsGroup("Crash report") {
-            DsSubtle("Copy this and send it back.")
+        DsGroup(strings.crashReportGroup) {
+            DsSubtle(strings.copyAndSendText)
             DsButton(
-                "Copy",
+                strings.copyWord,
                 icon = Icons.Filled.ContentCopy,
                 onClick = {
                     clipboardScope.launch { clipboard.copyText("bloo crash log", report) }

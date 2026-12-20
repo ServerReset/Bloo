@@ -126,8 +126,8 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
         Row(horizontalArrangement = Arrangement.spacedBy(SplitSeam), verticalAlignment = Alignment.CenterVertically) {
             DsText(palette.name, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
             // 32dp: it sits in a caption row inside a tight 58dp swatch column.
-            MorphIconButton(onClick = onEdit, description = "Edit palette", modifier = Modifier.size(32.dp)) {
-                com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = "Edit palette")
+            MorphIconButton(onClick = onEdit, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editPaletteDesc, modifier = Modifier.size(32.dp)) {
+                com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editPaletteDesc)
             }
         }
     }

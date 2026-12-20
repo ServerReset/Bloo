@@ -273,7 +273,8 @@ data class SettingsStrings(
     val a11yKeyboardLabel: String,
     val a11yKeyboardDesc: String,
     val heldBatterySaverText: String,
-    val heldSystemAnimText: String
+    val heldSystemAnimText: String,
+    val editPaletteDesc: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -565,7 +566,8 @@ data class PanelsExtraStrings(
     val shortcutOpenTpl: String,
     val climateOnWord: String,
     val notChargingWord: String,
-    val widgetChargeLimitTpl: String
+    val widgetChargeLimitTpl: String,
+    val surround3dUnavailable: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1195,7 +1197,29 @@ data class DialogStrings(
     val watchStatusConnecting: String,
     val watchStatusInstalling: String,
     val watchStatusTurningOff: String,
-    val somethingWrong: String
+    val somethingWrong: String,
+    val crashTitle: String,
+    val restartBloo: String,
+    val updateGroupTitle: String,
+    val playKeepsUpdatedText: String,
+    val grabFreshBuildText: String,
+    val checkingEllipsis: String,
+    val crashAlreadyLatest: String,
+    val couldNotCheckJustNow: String,
+    val couldNotReachGitHubShort: String,
+    val installingEllipsis: String,
+    val installerOpenFailedLong: String,
+    val openingInstallerEllipsis: String,
+    val buildAvailableTpl: String,
+    val downloadBuildTpl: String,
+    val noDirectDownloadText: String,
+    val openGitHubInstead: String,
+    val crashReportGroup: String,
+    val copyAndSendText: String,
+    val copyWord: String,
+    val downloadFailedMsg: String,
+    val installedReopenMsg: String,
+    val downloadingWord: String
 )
 
 // Garage pebble headers and the trips/info bodies. Lock-state words are localized at the phone UI layer;
@@ -1684,6 +1708,7 @@ data class BlooStrings(
     val a11yKeyboardDesc: String get() = settings.a11yKeyboardDesc
     val heldBatterySaverText: String get() = settings.heldBatterySaverText
     val heldSystemAnimText: String get() = settings.heldSystemAnimText
+    val editPaletteDesc: String get() = settings.editPaletteDesc
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
@@ -1952,6 +1977,7 @@ data class BlooStrings(
     val climateOnWord: String get() = panelsExtra.climateOnWord
     val notChargingWord: String get() = panelsExtra.notChargingWord
     val widgetChargeLimitTpl: String get() = panelsExtra.widgetChargeLimitTpl
+    val surround3dUnavailable: String get() = panelsExtra.surround3dUnavailable
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord
@@ -2577,6 +2603,28 @@ data class BlooStrings(
     val watchStatusInstalling: String get() = dialogs.watchStatusInstalling
     val watchStatusTurningOff: String get() = dialogs.watchStatusTurningOff
     val somethingWrong: String get() = dialogs.somethingWrong
+    val crashTitle: String get() = dialogs.crashTitle
+    val restartBloo: String get() = dialogs.restartBloo
+    val updateGroupTitle: String get() = dialogs.updateGroupTitle
+    val playKeepsUpdatedText: String get() = dialogs.playKeepsUpdatedText
+    val grabFreshBuildText: String get() = dialogs.grabFreshBuildText
+    val checkingEllipsis: String get() = dialogs.checkingEllipsis
+    val crashAlreadyLatest: String get() = dialogs.crashAlreadyLatest
+    val couldNotCheckJustNow: String get() = dialogs.couldNotCheckJustNow
+    val couldNotReachGitHubShort: String get() = dialogs.couldNotReachGitHubShort
+    val installingEllipsis: String get() = dialogs.installingEllipsis
+    val installerOpenFailedLong: String get() = dialogs.installerOpenFailedLong
+    val openingInstallerEllipsis: String get() = dialogs.openingInstallerEllipsis
+    val buildAvailableTpl: String get() = dialogs.buildAvailableTpl
+    val downloadBuildTpl: String get() = dialogs.downloadBuildTpl
+    val noDirectDownloadText: String get() = dialogs.noDirectDownloadText
+    val openGitHubInstead: String get() = dialogs.openGitHubInstead
+    val crashReportGroup: String get() = dialogs.crashReportGroup
+    val copyAndSendText: String get() = dialogs.copyAndSendText
+    val copyWord: String get() = dialogs.copyWord
+    val downloadFailedMsg: String get() = dialogs.downloadFailedMsg
+    val installedReopenMsg: String get() = dialogs.installedReopenMsg
+    val downloadingWord: String get() = dialogs.downloadingWord
     val pebbleAi: String get() = pebbleCore.pebbleAi
     val pebbleClimate: String get() = pebbleCore.pebbleClimate
     val pebbleDiagnostics: String get() = pebbleCore.pebbleDiagnostics

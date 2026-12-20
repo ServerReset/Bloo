@@ -369,7 +369,7 @@ fun Surround3DView(
     var failed by remember { mutableStateOf(false) }
     if (failed) {
         Box(modifier.background(Color(com.bloo.bluelink.data.BlooColors.surroundBackdrop)), contentAlignment = Alignment.Center) {
-            DsText("3D isn't available on this device.", color = Color.White)
+            DsText(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.surround3dUnavailable, color = Color.White)
         }
         return
     }

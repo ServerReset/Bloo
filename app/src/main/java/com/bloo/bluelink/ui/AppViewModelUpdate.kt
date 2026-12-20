@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import com.bloo.bluelink.data.installDownloadedApk
 import com.bloo.bluelink.update.UpdateChecker
 import com.bloo.bluelink.update.UpdateCleanup
-import com.bloo.bluelink.update.UpdateMessages
 import com.bloo.bluelink.update.shizukuInstall
 import com.bloo.bluelink.work.UpdateReminderWorker
 import com.bloo.uicommon.content
@@ -56,7 +55,7 @@ fun AppViewModel.downloadUpdateInBackground() {
         _updateDownloadProgress.value = null
         _updateProgress.update { it.copy(downloading = false, apkReady = ok) }
         if (!ok) {
-            postMessage(UpdateMessages.DOWNLOAD_FAILED)
+            postMessage(strings().downloadFailedMsg)
         }
     }
 }
@@ -110,7 +109,7 @@ private fun AppViewModel.seamlessInstall(dest: java.io.File) {
             // Success. Usually the OS kills us during the swap, but some OEMs defer the kill after a staged commit.
             launch(kotlinx.coroutines.Dispatchers.Main) {
                 _updateProgress.update { it.copy(installing = false, apkReady = false) }
-                postMessage(UpdateMessages.INSTALLED_REOPEN, ToastKind.INFO)
+                postMessage(strings().installedReopenMsg, ToastKind.INFO)
             }
         }
     }
