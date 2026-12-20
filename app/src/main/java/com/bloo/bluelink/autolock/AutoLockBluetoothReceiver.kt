@@ -33,6 +33,7 @@ class AutoLockBluetoothReceiver : BroadcastReceiver() {
             if (action == BluetoothDevice.ACTION_ACL_DISCONNECTED) notifySealed(context, intent)
             return
         }
+        // The generic getParcelableExtra; its typed overload only exists from API 33.
         @Suppress("DEPRECATION")
         val device: BluetoothDevice? = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
         // getAddress() needs BLUETOOTH_CONNECT from API 31; this fires for every Bluetooth device, not just cars.
@@ -74,6 +75,7 @@ class AutoLockBluetoothReceiver : BroadcastReceiver() {
 
     /** Tells the person that a departure happened while the app is sealed after a restart, so auto-lock could not run. */
     private fun notifySealed(context: Context, intent: Intent) {
+        // The generic getParcelableExtra; its typed overload only exists from API 33.
         @Suppress("DEPRECATION")
         val device: BluetoothDevice = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE) ?: return
         val mac = runCatching { device.address }.getOrNull() ?: return

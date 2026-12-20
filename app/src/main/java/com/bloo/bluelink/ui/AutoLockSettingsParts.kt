@@ -207,9 +207,18 @@ internal fun AutoLockBesideCarRow(carName: String) {
     // requesting an undeclared permission is silently refused.
     val declared = remember {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || runCatching {
-            @Suppress("DEPRECATION")
-            context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
-                .requestedPermissions?.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == true
+            val pm = context.packageManager
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(android.content.pm.PackageManager.GET_PERMISSIONS.toLong()),
+                )
+            } else {
+                // The flags form needs API 33; the int flag is the only spelling below it.
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+            }
+            info.requestedPermissions?.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == true
         }.getOrDefault(false)
     }
     var showDisclosure by remember { mutableStateOf(false) }
