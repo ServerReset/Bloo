@@ -26,6 +26,7 @@ import com.bloo.uicommon.copyText
 
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.GapHero
+import com.bloo.uicommon.GapHairline
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.filled.Fingerprint
 import com.bloo.uicommon.segmentsOf
@@ -42,6 +43,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -257,7 +261,7 @@ internal fun LoginScreen(
                 Modifier
                     .fillMaxSize()
                     .then(if (shortScreen || cramped) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(start = GapSection, end = GapSection, top = if (wide) GapGroup else GapRow, bottom = GapGroup),
+                    .padding(start = GapSection, end = GapSection, top = if (wide) GapGroup else GapHairline, bottom = GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (wide && !shortScreen) Arrangement.Center else Arrangement.spacedBy(GapGroup),
             ) {
@@ -401,7 +405,7 @@ internal fun LoginScreen(
                 if (wide) {
                     // A large display: the app on the left, the sign-in on the right, side by side and centred.
                     Row(
-                        Modifier.fillMaxWidth().widthIn(max = 1040.dp),
+                        Modifier.fillMaxWidth().widthIn(max = 1040.dp).height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(GapHero),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -410,7 +414,7 @@ internal fun LoginScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(GapSection),
                         ) {
-                            LoginHero(modifier = Modifier.fillMaxWidth(), large = true)
+                            LoginHero(modifier = Modifier.fillMaxWidth(), large = true, logoSize = if (shortScreen) 88.dp else 132.dp)
                             DsText(
                                 strings.loginHeroSubtitle,
                                 role = DsTextRole.Intro,
@@ -420,6 +424,10 @@ internal fun LoginScreen(
                             )
                             Box(Modifier.widthIn(max = 460.dp)) { privacyCard() }
                         }
+                        Box(
+                            Modifier.width(1.dp).fillMaxHeight()
+                                .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
+                        )
                         Column(Modifier.weight(1f).widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             regionCard()
                             loginCard()
@@ -436,7 +444,7 @@ internal fun LoginScreen(
                     ) {
                         // The app's logo and name: the only decoration on the screen.
                         LoginHero(
-                            modifier = Modifier.fillMaxWidth().graphicsLayer { translationX = -logoSize.toPx() / 4f },
+                            modifier = Modifier.fillMaxWidth().graphicsLayer { translationX = -logoSize.toPx() / 4f; translationY = -logoSize.toPx() / 4f },
                             logoSize = logoSize,
                             sideBySide = true,
                         )

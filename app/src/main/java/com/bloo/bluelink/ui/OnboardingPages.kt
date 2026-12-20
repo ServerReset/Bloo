@@ -95,7 +95,7 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GapSection),
     ) {
-        LoginHero(large = true)
+        LoginHero(large = true, logoSize = 88.dp)
         DsText(strings.welcomeTitle, role = DsTextRole.Intro, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         com.bloo.bluelink.ui.strings.LanguagePicker(
             preference = appearance.language,
