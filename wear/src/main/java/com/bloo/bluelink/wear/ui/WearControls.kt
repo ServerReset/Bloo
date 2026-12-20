@@ -83,11 +83,12 @@ fun WearConfirmScreen(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
+    val strings = com.bloo.bluelink.wear.LocalWearStrings.current
     val scheme = MaterialTheme.colorScheme
     WearMessageScreen(icon = icon, title = title, detail = detail, tint = if (destructive) scheme.error else scheme.primary) {
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             IconButton(onClick = onCancel) {
-                Icon(AppIcons.Close, contentDescription = "Cancel")
+                Icon(AppIcons.Close, contentDescription = strings.cancelWord)
             }
             FilledIconButton(
                 onClick = onConfirm,

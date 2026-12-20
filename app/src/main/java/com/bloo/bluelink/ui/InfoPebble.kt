@@ -124,7 +124,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
         null -> null
     }
     DsPebble(v, "info", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleCarInfo, AppIcons.Info, state, onToggle = { vm.togglePebble(v, "info") }, modifier, summary = infoSummary) {
-        PebbleStatusGate(status, refreshing) { status ->
+        PebbleStatusGate(status, refreshing, loadingText = strings.fetchingLiveStatus, emptyText = strings.noStatusYet) { status ->
             val hasBattery = batteryOf(v, powerNow)
             // What needs doing, first: anything open, or unlocked while parked. Only when there is something.
             val attention = buildList {

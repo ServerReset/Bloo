@@ -166,7 +166,7 @@ internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
     }
     DsPebble(v, "fuel", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleFuel, Icons.Filled.LocalGasStation, state, onToggle = { vm.togglePebble(v, "fuel") }, modifier, summary = summary) {
         // The two StatusRows carry the detail; no hero repeating the summary.
-        PebbleStatusGate(status, refreshing) { status ->
+        PebbleStatusGate(status, refreshing, loadingText = strings.fetchingLiveStatus, emptyText = strings.noStatusYet) { status ->
             fuelPct?.let { StatusRow(strings.fuelLevel, "$it%") }
             range?.let { StatusRow(strings.rangeDte, formatDistance(it, metric)) }
             if (fuelPct == null && range == null) DsText(strings.noFuelData, role = DsTextRole.Caption)

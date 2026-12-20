@@ -43,6 +43,7 @@ internal fun BoxScope.DeviceMarker(
     panWeight: () -> Float,
     color: Color,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // The map's size, read in the layout and draw phases only, so a resize never recomposes the dot.
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val edge = rememberEdgeWindow()
@@ -62,7 +63,7 @@ internal fun BoxScope.DeviceMarker(
                 scaleY = pin.scale
             }
             .size(DotSize)
-            .semantics { contentDescription = "Your location" },
+            .semantics { contentDescription = strings.yourLocation },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(DotSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), CircleShape))

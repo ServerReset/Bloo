@@ -60,41 +60,43 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.MaterialTheme
 
 /**
- * The standard glyph for a button label, keyed on the user-facing string so each choice lives in one place.
+ * The standard glyph for a button label, keyed on the user-facing string so each choice lives in one
+ * place. Keys are the English and Spanish display values from the strings records (phone and wear);
+ * keep both lists in sync when a label's wording changes, or that button simply gets no glyph.
  */
 fun standardButtonIcon(label: String): ImageVector? = when (label) {
     // Dismissive
-    "Cancel", "Not now", "Dismiss" -> AppIcons.Close
+    "Cancel", "Cancelar", "Not now", "Ahora no", "Dismiss", "Descartar" -> AppIcons.Close
     // Destructive: the bin, so removing something never looks like cancelling.
-    "Clear", "Remove", "Delete", "Remove PIN" -> Icons.Filled.Delete
-    "Sign out" -> Icons.AutoMirrored.Filled.Logout
+    "Clear", "Remove", "Eliminar", "Delete", "Remove PIN" -> Icons.Filled.Delete
+    "Sign out", "Cerrar sesión" -> Icons.AutoMirrored.Filled.Logout
     "Unpin" -> Icons.Filled.PushPin
-    "Done" -> AppIcons.Check
+    "Done", "Listo" -> AppIcons.Check
     // Confirmation: the second tap of a two-step action takes the affirmative glyph.
-    "Tap again to confirm", "Tap again to reset", "Keep it", "Keep PIN" -> AppIcons.Check
+    "Tap again to confirm", "Toca de nuevo para confirmar", "Tap again to reset", "Keep it", "Keep PIN" -> AppIcons.Check
     // Content. "Choose photo" opens the system picker; a label with no glyph can't compact its row.
-    "Choose photo" -> Icons.Filled.FileOpen
-    "Choose device" -> Icons.Filled.Bluetooth
-    "Copy" -> Icons.Filled.ContentCopy
-    "Export" -> Icons.Filled.Download
-    "Restore" -> Icons.Filled.CloudDone
-    "Save" -> AppIcons.Check
-    "Save as preset" -> Icons.Filled.Star
+    "Choose photo", "Elegir foto" -> Icons.Filled.FileOpen
+    "Choose device", "Elegir dispositivo" -> Icons.Filled.Bluetooth
+    "Copy", "Copiar" -> Icons.Filled.ContentCopy
+    "Export", "Exportar" -> Icons.Filled.Download
+    "Restore", "Restaurar" -> Icons.Filled.CloudDone
+    "Save", "Guardar" -> AppIcons.Check
+    "Save as preset", "Guardar como preajuste" -> Icons.Filled.Star
     // Disclosure: one chevron for both directions.
     "Show", "Full notes", "Trouble installing?" -> Icons.Filled.KeyboardArrowDown
-    "Hide", "Hide install help", "Hide diagnostics" -> Icons.Filled.KeyboardArrowDown
+    "Hide", "Hide install help", "Hide diagnostics", "Ocultar diagnósticos" -> Icons.Filled.KeyboardArrowDown
     // Navigation / external
-    "GitHub", "Open release page" -> Icons.AutoMirrored.Filled.OpenInNew
-    "Simulate leaving" -> AppIcons.DirectionsCar
+    "GitHub", "Open release page", "Abrir página de la versión" -> Icons.AutoMirrored.Filled.OpenInNew
+    "Simulate leaving", "Simular salida" -> AppIcons.DirectionsCar
     // Sync / run
-    "Test sync", "Pull from primary", "Change Drive file" -> Icons.Filled.CloudSync
-    "Run it", "Working…" -> AppIcons.Bolt
-    "Remind me", "Retry" -> Icons.Filled.Refresh
+    "Test sync", "Probar sincronización", "Pull from primary", "Tomar del dispositivo principal", "Change Drive file", "Cambiar archivo de Drive" -> Icons.Filled.CloudSync
+    "Run it", "Ejecutar", "Working…", "Trabajando…" -> AppIcons.Bolt
+    "Remind me", "Recuérdame", "Retry" -> Icons.Filled.Refresh
     // Security
     "Use biometrics" -> Icons.Filled.Fingerprint
-    "Use PIN", "Update PIN", "Change PIN", "Set up PIN" -> Icons.Filled.Pin
+    "Use PIN", "Update PIN", "Actualizar PIN", "Change PIN", "Set up PIN" -> Icons.Filled.Pin
     // Places / appearance
-    "Set place" -> Icons.Filled.Place
+    "Set place", "Fijar lugar" -> Icons.Filled.Place
     "Reset appearance" -> Icons.Filled.Palette
     else -> null
 }

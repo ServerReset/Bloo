@@ -31,11 +31,11 @@ import androidx.compose.ui.unit.dp
  * or empty line.
  */
 @Composable
-fun <T : Any> PebbleStatusGate(status: T?, refreshing: Boolean, content: @Composable (T) -> Unit) {
+fun <T : Any> PebbleStatusGate(status: T?, refreshing: Boolean, loadingText: String, emptyText: String, content: @Composable (T) -> Unit) {
     when {
         status != null -> content(status)
-        refreshing -> SecondaryText("Fetching live status…")
-        else -> SecondaryText("No status yet.")
+        refreshing -> SecondaryText(loadingText)
+        else -> SecondaryText(emptyText)
     }
 }
 

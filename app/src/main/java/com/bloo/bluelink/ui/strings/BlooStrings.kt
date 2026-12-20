@@ -243,7 +243,8 @@ data class SettingsStrings(
     val openLinkDesc: String,
     val hexColourLabel: String,
     val hexColourInvalid: String,
-    val huePickerDesc: String
+    val huePickerDesc: String,
+    val saturationPickerDesc: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -1227,7 +1228,9 @@ data class PebbleCoreStrings(
     val seatDriver: String,
     val seatPassenger: String,
     val seatRearLeft: String,
-    val seatRearRight: String
+    val seatRearRight: String,
+    val fetchingLiveStatus: String,
+    val noStatusYet: String
 )
 
 // Pebble actions and remaining bodies: owner links, climate header, AI summary, energy, location.
@@ -1570,6 +1573,7 @@ data class BlooStrings(
     val hexColourLabel: String get() = settings.hexColourLabel
     val hexColourInvalid: String get() = settings.hexColourInvalid
     val huePickerDesc: String get() = settings.huePickerDesc
+    val saturationPickerDesc: String get() = settings.saturationPickerDesc
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
@@ -2523,6 +2527,9 @@ data class BlooStrings(
     val seatPassenger: String get() = pebbleCore.seatPassenger
     val seatRearLeft: String get() = pebbleCore.seatRearLeft
     val seatRearRight: String get() = pebbleCore.seatRearRight
+
+    val fetchingLiveStatus: String get() = pebbleCore.fetchingLiveStatus
+    val noStatusYet: String get() = pebbleCore.noStatusYet
     val ownersAppTpl: String get() = pebbleActions.ownersAppTpl
     val ownersSite: String get() = pebbleActions.ownersSite
     val carStore: String get() = pebbleActions.carStore
@@ -2935,6 +2942,8 @@ val StringsEn = BlooStrings(
         seatPassenger = "Passenger",
         seatRearLeft = "Rear-left",
         seatRearRight = "Rear-right",
+        fetchingLiveStatus = "Fetching live status…",
+        noStatusYet = "No status yet.",
     ),
     pebbleActions = PebbleActionsStrings(
         ownersAppTpl = "%1\$s app",
@@ -3207,6 +3216,7 @@ val StringsEn = BlooStrings(
         hexColourLabel = "Hex colour",
         hexColourInvalid = "Not a valid colour",
         huePickerDesc = "Hue picker. Use the hex field below for exact values.",
+        saturationPickerDesc = "Saturation and brightness. Or type a hex below.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -4232,6 +4242,8 @@ val StringsEs = BlooStrings(
         seatPassenger = "Pasajero",
         seatRearLeft = "Trasero izquierdo",
         seatRearRight = "Trasero derecho",
+        fetchingLiveStatus = "Obteniendo el estado en vivo…",
+        noStatusYet = "Aún no hay estado.",
     ),
     pebbleActions = PebbleActionsStrings(
         ownersAppTpl = "App de %1\$s",
@@ -4504,6 +4516,7 @@ val StringsEs = BlooStrings(
         hexColourLabel = "Color hexadecimal",
         hexColourInvalid = "Color no válido",
         huePickerDesc = "Selector de tono. Usa el campo hexadecimal para valores exactos.",
+        saturationPickerDesc = "Saturación y brillo. O escribe un hexadecimal abajo.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",

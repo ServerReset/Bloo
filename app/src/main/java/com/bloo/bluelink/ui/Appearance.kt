@@ -184,7 +184,7 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
         Canvas(
             Modifier.fillMaxWidth().height(180.dp).clip(SmallShape)
                 .semantics {
-                    contentDescription = "Saturation and brightness. Or type a hex below."
+                    contentDescription = strings.saturationPickerDesc
                 }
                 .dragPicker { at ->
                     sat = snapStep((at.x / size.width).coerceIn(0.1f, 1f), 0.1f).coerceIn(0.1f, 1f)
