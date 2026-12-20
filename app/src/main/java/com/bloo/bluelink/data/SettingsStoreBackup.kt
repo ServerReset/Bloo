@@ -35,14 +35,19 @@ suspend fun SettingsStore.exportSettingsJson(): String {
  * Why [json] is not a settings backup this build can restore, or null when it is one. Shared by the import and by the share
  * sheet, so a file is judged the same way whichever way it arrives.
  */
-internal fun SettingsStore.settingsBackupProblem(json: String): String? {
-    val root = runCatching { backupJson.parseToJsonElement(json).jsonObject }
+internal fun SettingsStore.settingsBackupProblem(json: String): String? = settingsBackupProblemFrom(json)
+
+/** [settingsBackupProblem]'s body, readable without a store so the import gate is pinned by a plain test. */
+internal fun settingsBackupProblemFrom(json: String): String? {
+    // The store's backupJson/BACKUP_VERSION members are these very values, referenced directly
+    // here because a receiver-free function cannot reach the class's members.
+    val root = runCatching { BlooBackupJson.parseToJsonElement(json).jsonObject }
         .getOrElse { return "Invalid settings file" }
     // `as?` casts, never `?.jsonPrimitive`: those accessors throw on a wrong kind, and these guards
     // vet a hand-editable file whose `_format`/`prefs` may be the wrong type.
     if ((root["_format"] as? JsonPrimitive)?.contentOrNull != "bloo-settings") return "Not a Bloo settings backup"
     val version = (root["_version"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 1
-    if (version > BACKUP_VERSION) return "This backup was made with a newer version of Bloo. Update the app first."
+    if (version > SyncMerge.BACKUP_VERSION) return "This backup was made with a newer version of Bloo. Update the app first."
     if ((root["prefs"] as? JsonObject) == null) return "Settings file has no data"
     if (SyncMerge.parseBackup(json) == null) return "Settings file has no data"
     return null
