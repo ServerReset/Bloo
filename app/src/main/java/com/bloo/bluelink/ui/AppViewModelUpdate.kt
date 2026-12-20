@@ -121,7 +121,7 @@ private fun AppViewModel.fallbackInstall(dest: java.io.File) {
     if (!installDownloadedApk(getApplication<Application>(), dest)) {
         // False also means "sent to the unknown-sources page": then it is that permission, not the installer.
         val needsPermission = !getApplication<Application>().packageManager.canRequestPackageInstalls()
-        postMessage(if (needsPermission) "Allow installs for Bloo, then tap Install again." else "Couldn't open the installer. Find Bloo.apk in Downloads.")
+        postMessage(if (needsPermission) strings().installAllowAgain else strings().installerOpenFailed)
     }
 }
 

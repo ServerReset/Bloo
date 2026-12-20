@@ -244,7 +244,15 @@ data class SettingsStrings(
     val hexColourLabel: String,
     val hexColourInvalid: String,
     val huePickerDesc: String,
-    val saturationPickerDesc: String
+    val saturationPickerDesc: String,
+    val onLatestBuild: String,
+    val installAllowAgain: String,
+    val installerOpenFailed: String,
+    val simpleModeWord: String,
+    val advancedModeWord: String,
+    val noCarsYetHeader: String,
+    val carCountTpl: String,
+    val noDeviceLocation: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -498,7 +506,11 @@ data class PanelsExtraStrings(
     val lockedMessage: String,
     val backToSignIn: String,
     val noRemoteActionsYet: String,
-    val moreInLastDaysTpl: String
+    val moreInLastDaysTpl: String,
+    val watchNotConnected: String,
+    val watchDidNotAnswer: String,
+    val watchDidNotConfirm: String,
+    val watchUnreachable: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1586,6 +1598,15 @@ data class BlooStrings(
     val hexColourInvalid: String get() = settings.hexColourInvalid
     val huePickerDesc: String get() = settings.huePickerDesc
     val saturationPickerDesc: String get() = settings.saturationPickerDesc
+
+    val onLatestBuild: String get() = settings.onLatestBuild
+    val installAllowAgain: String get() = settings.installAllowAgain
+    val installerOpenFailed: String get() = settings.installerOpenFailed
+    val simpleModeWord: String get() = settings.simpleModeWord
+    val advancedModeWord: String get() = settings.advancedModeWord
+    val noCarsYetHeader: String get() = settings.noCarsYetHeader
+    val carCountTpl: String get() = settings.carCountTpl
+    val noDeviceLocation: String get() = settings.noDeviceLocation
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
@@ -1815,6 +1836,11 @@ data class BlooStrings(
 
     val noRemoteActionsYet: String get() = panelsExtra.noRemoteActionsYet
     val moreInLastDaysTpl: String get() = panelsExtra.moreInLastDaysTpl
+
+    val watchNotConnected: String get() = panelsExtra.watchNotConnected
+    val watchDidNotAnswer: String get() = panelsExtra.watchDidNotAnswer
+    val watchDidNotConfirm: String get() = panelsExtra.watchDidNotConfirm
+    val watchUnreachable: String get() = panelsExtra.watchUnreachable
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord
@@ -3235,6 +3261,14 @@ val StringsEn = BlooStrings(
         hexColourInvalid = "Not a valid colour",
         huePickerDesc = "Hue picker. Use the hex field below for exact values.",
         saturationPickerDesc = "Saturation and brightness. Or type a hex below.",
+        onLatestBuild = "You're on the latest build.",
+        installAllowAgain = "Allow installs for Bloo, then tap Install again.",
+        installerOpenFailed = "Couldn't open the installer. Find Bloo.apk in Downloads.",
+        simpleModeWord = "Simple",
+        advancedModeWord = "Advanced",
+        noCarsYetHeader = "No cars yet",
+        carCountTpl = "%1\$s car%2\$s",
+        noDeviceLocation = "No device location. Set a place instead.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3801,6 +3835,10 @@ val StringsEn = BlooStrings(
         backToSignIn = "Back to sign in",
         noRemoteActionsYet = "No remote actions yet",
         moreInLastDaysTpl = "+%1\$s more in the last %2\$s days",
+        watchNotConnected = "No watch is connected",
+        watchDidNotAnswer = "The watch didn't answer. Try again.",
+        watchDidNotConfirm = "The watch didn't confirm",
+        watchUnreachable = "Couldn't reach the watch",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -4543,6 +4581,14 @@ val StringsEs = BlooStrings(
         hexColourInvalid = "Color no válido",
         huePickerDesc = "Selector de tono. Usa el campo hexadecimal para valores exactos.",
         saturationPickerDesc = "Saturación y brillo. O escribe un hexadecimal abajo.",
+        onLatestBuild = "Ya tienes la última versión.",
+        installAllowAgain = "Permite instalaciones para Bloo y luego toca Instalar otra vez.",
+        installerOpenFailed = "No se pudo abrir el instalador. Busca Bloo.apk en Descargas.",
+        simpleModeWord = "Simple",
+        advancedModeWord = "Avanzado",
+        noCarsYetHeader = "Aún no hay vehículos",
+        carCountTpl = "%1\$s vehículo%2\$s",
+        noDeviceLocation = "Sin ubicación del dispositivo. Elige un lugar.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
@@ -5109,6 +5155,10 @@ val StringsEs = BlooStrings(
         backToSignIn = "Volver a iniciar sesión",
         noRemoteActionsYet = "Aún no hay acciones remotas",
         moreInLastDaysTpl = "+%1\$s más en los últimos %2\$s días",
+        watchNotConnected = "No hay un reloj conectado",
+        watchDidNotAnswer = "El reloj no respondió. Inténtalo de nuevo.",
+        watchDidNotConfirm = "El reloj no confirmó",
+        watchUnreachable = "No se pudo contactar el reloj",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",

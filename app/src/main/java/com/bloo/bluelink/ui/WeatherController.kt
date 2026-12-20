@@ -72,7 +72,7 @@ internal class WeatherController(
             }.getOrNull()
         }
         if (hit == null) {
-            message.value = UiMessage("No matches for \"$q\".")
+            message.value = UiMessage(com.bloo.bluelink.data.notificationStringsPref(app, settingsStore).noMatchesTpl.replace("%1\$s", q))
             return@launch
         }
         val label = listOfNotNull(hit.locality ?: hit.subAdminArea, hit.adminArea)
@@ -85,7 +85,7 @@ internal class WeatherController(
     fun useDeviceLocationForWeather() = scope.launch {
         val ok = withContext(Dispatchers.IO) { settingsStore.setWeatherFromDeviceLocation() }
         if (!ok) {
-            message.value = UiMessage("No device location. Set a place instead.")
+            message.value = UiMessage(com.bloo.bluelink.data.notificationStringsPref(app, settingsStore).noDeviceLocation)
             return@launch
         }
         loadHomeWeather(force = true)

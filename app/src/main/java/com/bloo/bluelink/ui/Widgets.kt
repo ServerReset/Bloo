@@ -141,6 +141,7 @@ internal fun SettingsModeTab(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val haptics = LocalHaptics.current
     // Wider with the phone's text size: at a fixed width, large text pushed "Advanced" out of the pill.
     val natural = settingsModeTabNaturalWidth()
@@ -154,7 +155,7 @@ internal fun SettingsModeTab(
     ) {
         Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
             MorphSegmented(
-                options = segmentsOf("simple" to "Simple", "advanced" to "Advanced"),
+                options = segmentsOf("simple" to strings.simpleModeWord, "advanced" to strings.advancedModeWord),
                 selectedKey = settingsMode,
                 onSelect = onSettingsModeChange,
                 containerColor = Color.Transparent,

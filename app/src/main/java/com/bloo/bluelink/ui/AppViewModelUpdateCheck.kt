@@ -64,7 +64,7 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
                         _updateAvailable.value = null
                         _updateProgress.update { it.copy(apkReady = false, tileDismissed = false) }
                     }
-                    if (surfaceResult) reportInfo("You're on the latest build.")
+                    if (surfaceResult) reportInfo(strings().onLatestBuild)
                 }
             }
         } finally {

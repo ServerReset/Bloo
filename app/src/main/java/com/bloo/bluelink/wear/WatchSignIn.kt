@@ -68,10 +68,10 @@ object WatchSignIn {
                 nodes.forEach { Wearable.getMessageClient(app).sendMessage(it.id, WatchSyncProtocol.PATH_CRED_OFFER, ByteArray(0)).await() }
                 nodes.isNotEmpty()
             }.getOrDefault(false)
-            if (!sent) return@launch fail("No watch is connected")
+            if (!sent) return@launch fail(com.bloo.bluelink.data.notificationStrings(app).watchNotConnected)
             // The watch answers within a moment or not at all (the app may be closed on it).
             delay(WAIT_MS)
-            if (_state.value == State.WaitingForWatch) fail("The watch didn't answer. Try again.")
+            if (_state.value == State.WaitingForWatch) fail(com.bloo.bluelink.data.notificationStrings(app).watchDidNotAnswer)
         }
     }
 
@@ -98,10 +98,10 @@ object WatchSignIn {
                 Wearable.getMessageClient(app).sendMessage(pending.nodeId, WatchSyncProtocol.PATH_CRED_PAYLOAD, envelope).await()
             }.onFailure {
                 AppLog.log("WatchSync: sign-in send failed (${it.javaClass.simpleName})")
-                fail("Couldn't reach the watch")
+                fail(com.bloo.bluelink.data.notificationStrings(app).watchUnreachable)
             }
             delay(WAIT_MS)
-            if (_state.value == State.Sending) fail("The watch didn't confirm")
+            if (_state.value == State.Sending) fail(com.bloo.bluelink.data.notificationStrings(app).watchDidNotConfirm)
         }
     }
 
