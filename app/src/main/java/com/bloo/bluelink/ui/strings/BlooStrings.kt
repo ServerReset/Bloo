@@ -400,7 +400,30 @@ data class PanelsStrings(
     val yourCarWord: String,
     val updateAvailableTitle: String,
     val updateAvailableTextTpl: String,
-    val buildFallbackTpl: String
+    val buildFallbackTpl: String,
+    val watcherChannelDesc: String,
+    val countdownChannelName: String,
+    val countdownChannelDesc: String,
+    val lockNowWord: String,
+    val watchingCarTpl: String,
+    val confirmingLeftText: String,
+    val lockingCarInTpl: String,
+    val tapCancelComingBack: String,
+    val waitingToLockTitleTpl: String,
+    val besideItText: String,
+    val lockingCarTitleTpl: String,
+    val leftCarLocksNowText: String,
+    val checkingCarTpl: String,
+    val readingCarStatusText: String,
+    val sendingLockCommandText: String,
+    val carLockedTitleTpl: String,
+    val autolockLockedYouText: String,
+    val autolockSkippedTitleTpl: String,
+    val autolockSkippedText: String,
+    val autolockCancelledTitle: String,
+    val carWasntTouchedTpl: String,
+    val autolockErrorTitle: String,
+    val autolockErrorTextTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1625,6 +1648,29 @@ data class BlooStrings(
     val updateAvailableTitle: String get() = panels.updateAvailableTitle
     val updateAvailableTextTpl: String get() = panels.updateAvailableTextTpl
     val buildFallbackTpl: String get() = panels.buildFallbackTpl
+    val watcherChannelDesc: String get() = panels.watcherChannelDesc
+    val countdownChannelName: String get() = panels.countdownChannelName
+    val countdownChannelDesc: String get() = panels.countdownChannelDesc
+    val lockNowWord: String get() = panels.lockNowWord
+    val watchingCarTpl: String get() = panels.watchingCarTpl
+    val confirmingLeftText: String get() = panels.confirmingLeftText
+    val lockingCarInTpl: String get() = panels.lockingCarInTpl
+    val tapCancelComingBack: String get() = panels.tapCancelComingBack
+    val waitingToLockTitleTpl: String get() = panels.waitingToLockTitleTpl
+    val besideItText: String get() = panels.besideItText
+    val lockingCarTitleTpl: String get() = panels.lockingCarTitleTpl
+    val leftCarLocksNowText: String get() = panels.leftCarLocksNowText
+    val checkingCarTpl: String get() = panels.checkingCarTpl
+    val readingCarStatusText: String get() = panels.readingCarStatusText
+    val sendingLockCommandText: String get() = panels.sendingLockCommandText
+    val carLockedTitleTpl: String get() = panels.carLockedTitleTpl
+    val autolockLockedYouText: String get() = panels.autolockLockedYouText
+    val autolockSkippedTitleTpl: String get() = panels.autolockSkippedTitleTpl
+    val autolockSkippedText: String get() = panels.autolockSkippedText
+    val autolockCancelledTitle: String get() = panels.autolockCancelledTitle
+    val carWasntTouchedTpl: String get() = panels.carWasntTouchedTpl
+    val autolockErrorTitle: String get() = panels.autolockErrorTitle
+    val autolockErrorTextTpl: String get() = panels.autolockErrorTextTpl
     val cmdStartCharging: String get() = flow.cmdStartCharging
     val cmdStopCharging: String get() = flow.cmdStopCharging
     val cmdStartClimate: String get() = flow.cmdStartClimate
@@ -3493,6 +3539,29 @@ val StringsEn = BlooStrings(
         updateAvailableTitle = "Bloo update available",
         updateAvailableTextTpl = "%1\$s. Open Bloo to download and install.",
         buildFallbackTpl = "Build #%1\$s",
+        watcherChannelDesc = "Shows while AutoLock is deciding whether to lock your car",
+        countdownChannelName = "AutoLock countdown",
+        countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
+        lockNowWord = "Lock now",
+        watchingCarTpl = "Watching %1\$s",
+        confirmingLeftText = "Confirming you've left before locking…",
+        lockingCarInTpl = "Locking %1\$s in %2\$ss",
+        tapCancelComingBack = "Tap Cancel if you're coming right back.",
+        waitingToLockTitleTpl = "Waiting to lock %1\$s",
+        besideItText = "You're still beside it. It locks once you step away.",
+        lockingCarTitleTpl = "Locking %1\$s",
+        leftCarLocksNowText = "You've left the car, so it locks now.",
+        checkingCarTpl = "Checking %1\$s",
+        readingCarStatusText = "Reading the car's status…",
+        sendingLockCommandText = "Sending the lock command…",
+        carLockedTitleTpl = "%1\$s locked",
+        autolockLockedYouText = "AutoLock locked it for you.",
+        autolockSkippedTitleTpl = "AutoLock skipped %1\$s",
+        autolockSkippedText = "Nothing to do — see the activity log for why.",
+        autolockCancelledTitle = "AutoLock cancelled",
+        carWasntTouchedTpl = "%1\$s wasn't touched.",
+        autolockErrorTitle = "AutoLock error",
+        autolockErrorTextTpl = "Couldn't finish evaluating %1\$s.",
     ),
     flow = FlowStrings(
         cmdStartCharging = "Start charging",
@@ -4693,6 +4762,29 @@ val StringsEs = BlooStrings(
         updateAvailableTitle = "Actualización de Bloo disponible",
         updateAvailableTextTpl = "%1\$s. Abre Bloo para descargar e instalar.",
         buildFallbackTpl = "Compilación #%1\$s",
+        watcherChannelDesc = "Se muestra mientras AutoLock decide si bloquear tu vehículo",
+        countdownChannelName = "Cuenta atrás de AutoLock",
+        countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
+        lockNowWord = "Bloquear ahora",
+        watchingCarTpl = "Vigilando %1\$s",
+        confirmingLeftText = "Confirmando que te fuiste antes de bloquear…",
+        lockingCarInTpl = "Bloqueando %1\$s en %2\$ss",
+        tapCancelComingBack = "Toca Cancelar si vas a volver enseguida.",
+        waitingToLockTitleTpl = "Esperando para bloquear %1\$s",
+        besideItText = "Sigues junto a él. Se bloqueará cuando te alejes.",
+        lockingCarTitleTpl = "Bloqueando %1\$s",
+        leftCarLocksNowText = "Ya te alejaste del vehículo, así que se bloquea ahora.",
+        checkingCarTpl = "Comprobando %1\$s",
+        readingCarStatusText = "Leyendo el estado del vehículo…",
+        sendingLockCommandText = "Enviando el comando de bloqueo…",
+        carLockedTitleTpl = "%1\$s bloqueado",
+        autolockLockedYouText = "AutoLock lo bloqueó por ti.",
+        autolockSkippedTitleTpl = "AutoLock omitió %1\$s",
+        autolockSkippedText = "Nada que hacer: mira el registro de actividad para ver por qué.",
+        autolockCancelledTitle = "AutoLock cancelado",
+        carWasntTouchedTpl = "%1\$s no fue tocado.",
+        autolockErrorTitle = "Error de AutoLock",
+        autolockErrorTextTpl = "No se pudo terminar de evaluar %1\$s.",
     ),
     flow = FlowStrings(
         cmdStartCharging = "Iniciar carga",

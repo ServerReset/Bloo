@@ -1,5 +1,6 @@
 package com.bloo.bluelink.autolock
 
+import com.bloo.bluelink.ui.strings.StringsEn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -7,7 +8,7 @@ import kotlin.test.assertTrue
 
 /** What the AutoLock notification says in each moment, so it never tells someone who has left that they are beside the car. */
 class AutoLockNotificationTextTest {
-    private fun text(grace: Int) = AutoLockNotification.texts("My Car", DetectionState.GRACE, grace)
+    private fun text(grace: Int) = AutoLockNotification.texts("My Car", DetectionState.GRACE, grace, StringsEn)
 
     @Test fun aCountdownCountsDown() {
         assertEquals("Locking My Car in 5s", text(5).first)

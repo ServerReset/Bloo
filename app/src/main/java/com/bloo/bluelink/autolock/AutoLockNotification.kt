@@ -21,21 +21,21 @@ object AutoLockNotification {
      */
     internal const val COUNTDOWN_CHANNEL_ID = "bloo_autolock_countdown"
 
-    private fun ensureChannel(context: Context) = ensureNotificationChannel(
+    private fun ensureChannel(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) = ensureNotificationChannel(
         context,
         id = CHANNEL_ID,
-        name = "AutoLock",
+        name = strings.autolockTitle,
         importance = NotificationManager.IMPORTANCE_LOW,
-        description = "Shows while AutoLock is deciding whether to lock your car",
+        description = strings.watcherChannelDesc,
         showBadge = false,
     )
 
-    private fun ensureCountdownChannel(context: Context) = ensureNotificationChannel(
+    private fun ensureCountdownChannel(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) = ensureNotificationChannel(
         context,
         id = COUNTDOWN_CHANNEL_ID,
-        name = "AutoLock countdown",
+        name = strings.countdownChannelName,
         importance = NotificationManager.IMPORTANCE_HIGH,
-        description = "The few seconds before AutoLock locks your car, so you can cancel",
+        description = strings.countdownChannelDesc,
         showBadge = false,
     )
 
@@ -53,10 +53,11 @@ object AutoLockNotification {
         graceRemaining: Int,
         countdownStarted: Boolean = false,
     ): Notification {
-        ensureChannel(context)
+        val strings = com.bloo.bluelink.data.notificationStrings(context)
+        ensureChannel(context, strings)
         val countdown = state == DetectionState.GRACE
-        if (countdown) ensureCountdownChannel(context)
-        val (title, text) = texts(carName, state, graceRemaining)
+        if (countdown) ensureCountdownChannel(context, strings)
+        val (title, text) = texts(carName, state, graceRemaining, strings)
         val builder = NotificationCompat.Builder(context, if (countdown) COUNTDOWN_CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bloo)
             .setContentTitle(title)
@@ -72,29 +73,29 @@ object AutoLockNotification {
         if (state != DetectionState.IDLE && !state.isTerminal) builder.setTimeoutAfter(STALE_AFTER_MS)
         // Lock is on every AutoLock notification: it skips whatever is left (the walk, the countdown) and locks.
         if (vin.isNotBlank() && !state.isTerminal && state != DetectionState.LOCKING && state != DetectionState.VERIFYING) {
-            builder.addAction(0, if (state == DetectionState.IDLE) "Lock" else "Lock now", actionIntent(context, vin, AutoLockService.ACTION_LOCK_NOW))
+            builder.addAction(0, if (state == DetectionState.IDLE) strings.lockAction else strings.lockNowWord, actionIntent(context, vin, AutoLockService.ACTION_LOCK_NOW))
         }
         if (!state.isTerminal && state != DetectionState.IDLE) {
-            builder.addAction(0, "Cancel", actionIntent(context, vin, AutoLockService.ACTION_CANCEL))
+            builder.addAction(0, strings.cancel, actionIntent(context, vin, AutoLockService.ACTION_CANCEL))
         }
         return builder.build()
     }
 
     /** The notification's title and text for [state]: plain, so the wording is pinned by a test. */
-    internal fun texts(carName: String, state: DetectionState, graceRemaining: Int): Pair<String, String> = when (state) {
-        DetectionState.CONFIRMING -> "Watching $carName" to "Confirming you've left before locking…"
+    internal fun texts(carName: String, state: DetectionState, graceRemaining: Int, strings: com.bloo.bluelink.ui.strings.BlooStrings): Pair<String, String> = when (state) {
+        DetectionState.CONFIRMING -> strings.watchingCarTpl.replace("%1\$s", carName) to strings.confirmingLeftText
         DetectionState.GRACE -> when {
-            graceRemaining > 0 -> "Locking $carName in ${graceRemaining}s" to "Tap Cancel if you're coming right back."
-            graceRemaining == BESIDE_HOLD -> "Waiting to lock $carName" to "You're still beside it. It locks once you step away."
-            else -> "Locking $carName" to "You've left the car, so it locks now."
+            graceRemaining > 0 -> strings.lockingCarInTpl.replace("%1\$s", carName).replace("%2\$s", graceRemaining.toString()) to strings.tapCancelComingBack
+            graceRemaining == BESIDE_HOLD -> strings.waitingToLockTitleTpl.replace("%1\$s", carName) to strings.besideItText
+            else -> strings.lockingCarTitleTpl.replace("%1\$s", carName) to strings.leftCarLocksNowText
         }
-        DetectionState.VERIFYING -> "Checking $carName" to "Reading the car's status…"
-        DetectionState.LOCKING -> "Locking $carName" to "Sending the lock command…"
-        DetectionState.LOCKED -> "$carName locked" to "AutoLock locked it for you."
-        DetectionState.SKIPPED -> "AutoLock skipped $carName" to "Nothing to do — see the activity log for why."
-        DetectionState.ABORTED -> "AutoLock cancelled" to "$carName wasn't touched."
-        DetectionState.ERROR -> "AutoLock error" to "Couldn't finish evaluating $carName."
-        else -> "AutoLock" to carName
+        DetectionState.VERIFYING -> strings.checkingCarTpl.replace("%1\$s", carName) to strings.readingCarStatusText
+        DetectionState.LOCKING -> strings.lockingCarTitleTpl.replace("%1\$s", carName) to strings.sendingLockCommandText
+        DetectionState.LOCKED -> strings.carLockedTitleTpl.replace("%1\$s", carName) to strings.autolockLockedYouText
+        DetectionState.SKIPPED -> strings.autolockSkippedTitleTpl.replace("%1\$s", carName) to strings.autolockSkippedText
+        DetectionState.ABORTED -> strings.autolockCancelledTitle to strings.carWasntTouchedTpl.replace("%1\$s", carName)
+        DetectionState.ERROR -> strings.autolockErrorTitle to strings.autolockErrorTextTpl.replace("%1\$s", carName)
+        else -> strings.autolockTitle to carName
     }
 
     private fun openAppIntent(context: Context): PendingIntent {
