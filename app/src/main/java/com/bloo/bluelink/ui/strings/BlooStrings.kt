@@ -240,7 +240,10 @@ data class SettingsStrings(
     val creditOkHttpDesc: String,
     val creditOsmDesc: String,
     val creditShizukuDesc: String,
-    val openLinkDesc: String
+    val openLinkDesc: String,
+    val hexColourLabel: String,
+    val hexColourInvalid: String,
+    val huePickerDesc: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -454,7 +457,40 @@ data class PanelsStrings(
     val autolockOutcomeErrorStatusDetailTpl: String,
     val autolockOutcomeErrorGenericTpl: String,
     val autolockOutcomeErrorLockFailedTpl: String,
-    val openingAppForLabel: String
+    val openingAppForLabel: String,
+    val yourBlooWidget: String,
+    val widgetMakeItYours: String,
+    val widgetPreviewWidth: String,
+    val widgetPreviewSize: String,
+    val widgetSizeNarrow: String,
+    val widgetSizeMedium: String,
+    val widgetSizeWide: String,
+    val widgetSizeSmall: String,
+    val widgetSizeTall: String,
+    val widgetSizeLarge: String,
+    val widgetSizeHuge: String,
+    val widgetSignInToSeeCar: String,
+    val widgetNoCarsYet: String,
+    val widgetCarGroup: String,
+    val widgetShapeGroup: String,
+    val widgetCornersLabel: String,
+    val stripShapePill: String,
+    val stripShapeSquare: String,
+    val widgetBackgroundGroup: String,
+    val widgetCarPhotoToggle: String,
+    val widgetAddPhotoTpl: String,
+    val widgetPhotoDesc: String,
+    val widgetControlsGroup: String,
+    val widgetStripControlsHint: String,
+    val widgetControlsHint: String,
+    val widgetClimateWord: String,
+    val widgetChargeWord: String,
+    val widgetFlashWord: String,
+    val widgetRefreshWord: String,
+    val addWidgetButton: String,
+    val doneWord: String,
+    val imageLoadFailed: String,
+    val usePhotoButton: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1531,6 +1567,9 @@ data class BlooStrings(
     val creditOsmDesc: String get() = settings.creditOsmDesc
     val creditShizukuDesc: String get() = settings.creditShizukuDesc
     val openLinkDesc: String get() = settings.openLinkDesc
+    val hexColourLabel: String get() = settings.hexColourLabel
+    val hexColourInvalid: String get() = settings.hexColourInvalid
+    val huePickerDesc: String get() = settings.huePickerDesc
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
@@ -1721,6 +1760,39 @@ data class BlooStrings(
     val autolockOutcomeErrorLockFailedTpl: String get() = panels.autolockOutcomeErrorLockFailedTpl
 
     val openingAppForLabel: String get() = panels.openingAppForLabel
+    val yourBlooWidget: String get() = panels.yourBlooWidget
+    val widgetMakeItYours: String get() = panels.widgetMakeItYours
+    val widgetPreviewWidth: String get() = panels.widgetPreviewWidth
+    val widgetPreviewSize: String get() = panels.widgetPreviewSize
+    val widgetSizeNarrow: String get() = panels.widgetSizeNarrow
+    val widgetSizeMedium: String get() = panels.widgetSizeMedium
+    val widgetSizeWide: String get() = panels.widgetSizeWide
+    val widgetSizeSmall: String get() = panels.widgetSizeSmall
+    val widgetSizeTall: String get() = panels.widgetSizeTall
+    val widgetSizeLarge: String get() = panels.widgetSizeLarge
+    val widgetSizeHuge: String get() = panels.widgetSizeHuge
+    val widgetSignInToSeeCar: String get() = panels.widgetSignInToSeeCar
+    val widgetNoCarsYet: String get() = panels.widgetNoCarsYet
+    val widgetCarGroup: String get() = panels.widgetCarGroup
+    val widgetShapeGroup: String get() = panels.widgetShapeGroup
+    val widgetCornersLabel: String get() = panels.widgetCornersLabel
+    val stripShapePill: String get() = panels.stripShapePill
+    val stripShapeSquare: String get() = panels.stripShapeSquare
+    val widgetBackgroundGroup: String get() = panels.widgetBackgroundGroup
+    val widgetCarPhotoToggle: String get() = panels.widgetCarPhotoToggle
+    val widgetAddPhotoTpl: String get() = panels.widgetAddPhotoTpl
+    val widgetPhotoDesc: String get() = panels.widgetPhotoDesc
+    val widgetControlsGroup: String get() = panels.widgetControlsGroup
+    val widgetStripControlsHint: String get() = panels.widgetStripControlsHint
+    val widgetControlsHint: String get() = panels.widgetControlsHint
+    val widgetClimateWord: String get() = panels.widgetClimateWord
+    val widgetChargeWord: String get() = panels.widgetChargeWord
+    val widgetFlashWord: String get() = panels.widgetFlashWord
+    val widgetRefreshWord: String get() = panels.widgetRefreshWord
+    val addWidgetButton: String get() = panels.addWidgetButton
+    val doneWord: String get() = panels.doneWord
+    val imageLoadFailed: String get() = panels.imageLoadFailed
+    val usePhotoButton: String get() = panels.usePhotoButton
     val countdownChannelName: String get() = panels.countdownChannelName
     val countdownChannelDesc: String get() = panels.countdownChannelDesc
     val lockNowWord: String get() = panels.lockNowWord
@@ -3132,6 +3204,9 @@ val StringsEn = BlooStrings(
         creditOsmDesc = "Map tiles: © OpenStreetMap contributors.",
         creditShizukuDesc = "Optional silent-install path for updates, skipping the manual \"Install anyway\" prompt.",
         openLinkDesc = "Open link",
+        hexColourLabel = "Hex colour",
+        hexColourInvalid = "Not a valid colour",
+        huePickerDesc = "Hue picker. Use the hex field below for exact values.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3657,6 +3732,39 @@ val StringsEn = BlooStrings(
         autolockOutcomeErrorGenericTpl = "AutoLock hit an error: %1\$s",
         autolockOutcomeErrorLockFailedTpl = "AutoLock: lock command failed after %1\$s attempts%2\$s",
         openingAppForLabel = "Opening the app for",
+        yourBlooWidget = "Your Bloo widget",
+        widgetMakeItYours = "Make it yours. You can change all of this later.",
+        widgetPreviewWidth = "Preview width",
+        widgetPreviewSize = "Preview size",
+        widgetSizeNarrow = "Narrow",
+        widgetSizeMedium = "Medium",
+        widgetSizeWide = "Wide",
+        widgetSizeSmall = "Small",
+        widgetSizeTall = "Tall",
+        widgetSizeLarge = "Large",
+        widgetSizeHuge = "Huge",
+        widgetSignInToSeeCar = "Sign in to see your car.",
+        widgetNoCarsYet = "No cars yet. Add one in Bloo.",
+        widgetCarGroup = "Car",
+        widgetShapeGroup = "Shape",
+        widgetCornersLabel = "Corners",
+        stripShapePill = "Pill",
+        stripShapeSquare = "Rounded square",
+        widgetBackgroundGroup = "Background",
+        widgetCarPhotoToggle = "Car photo",
+        widgetAddPhotoTpl = "Add a photo of %1\$s in Bloo to use it here",
+        widgetPhotoDesc = "Your car's photo, softly blurred behind the widget",
+        widgetControlsGroup = "Controls",
+        widgetStripControlsHint = "Tap to add or remove. Unlock asks twice.",
+        widgetControlsHint = "Lock is always there. Tap to add the others; Unlock asks twice.",
+        widgetClimateWord = "Climate",
+        widgetChargeWord = "Charge",
+        widgetFlashWord = "Flash",
+        widgetRefreshWord = "Refresh",
+        addWidgetButton = "Add widget",
+        doneWord = "Done",
+        imageLoadFailed = "Couldn't load that image",
+        usePhotoButton = "Use photo",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -4393,6 +4501,9 @@ val StringsEs = BlooStrings(
         creditOsmDesc = "Mosaicos del mapa: © colaboradores de OpenStreetMap.",
         creditShizukuDesc = "Ruta opcional de instalación silenciosa para actualizaciones, sin el aviso manual de «Instalar de todos modos».",
         openLinkDesc = "Abrir enlace",
+        hexColourLabel = "Color hexadecimal",
+        hexColourInvalid = "Color no válido",
+        huePickerDesc = "Selector de tono. Usa el campo hexadecimal para valores exactos.",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
@@ -4918,6 +5029,39 @@ val StringsEs = BlooStrings(
         autolockOutcomeErrorGenericTpl = "AutoLock tuvo un error: %1\$s",
         autolockOutcomeErrorLockFailedTpl = "AutoLock: el comando de bloqueo falló tras %1\$s intentos%2\$s",
         openingAppForLabel = "Abriendo la app para",
+        yourBlooWidget = "Tu widget de Bloo",
+        widgetMakeItYours = "Hazlo tuyo. Puedes cambiar todo esto después.",
+        widgetPreviewWidth = "Ancho de vista previa",
+        widgetPreviewSize = "Tamaño de vista previa",
+        widgetSizeNarrow = "Estrecho",
+        widgetSizeMedium = "Mediano",
+        widgetSizeWide = "Ancho",
+        widgetSizeSmall = "Pequeño",
+        widgetSizeTall = "Alto",
+        widgetSizeLarge = "Grande",
+        widgetSizeHuge = "Enorme",
+        widgetSignInToSeeCar = "Inicia sesión para ver tu vehículo.",
+        widgetNoCarsYet = "Aún no hay vehículos. Agrega uno en Bloo.",
+        widgetCarGroup = "Vehículo",
+        widgetShapeGroup = "Forma",
+        widgetCornersLabel = "Esquinas",
+        stripShapePill = "Píldora",
+        stripShapeSquare = "Cuadrado redondeado",
+        widgetBackgroundGroup = "Fondo",
+        widgetCarPhotoToggle = "Foto del vehículo",
+        widgetAddPhotoTpl = "Agrega una foto de %1\$s en Bloo para usarla aquí",
+        widgetPhotoDesc = "La foto de tu vehículo, difuminada suavemente detrás del widget",
+        widgetControlsGroup = "Controles",
+        widgetStripControlsHint = "Toca para agregar o quitar. Desbloquear pregunta dos veces.",
+        widgetControlsHint = "Bloquear siempre está ahí. Toca para agregar los demás; Desbloquear pregunta dos veces.",
+        widgetClimateWord = "Climatización",
+        widgetChargeWord = "Cargar",
+        widgetFlashWord = "Destellar",
+        widgetRefreshWord = "Actualizar",
+        addWidgetButton = "Agregar widget",
+        doneWord = "Listo",
+        imageLoadFailed = "No se pudo cargar esa imagen",
+        usePhotoButton = "Usar foto",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",

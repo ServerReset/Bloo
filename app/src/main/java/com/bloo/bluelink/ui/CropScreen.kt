@@ -73,6 +73,7 @@ import com.bloo.uicommon.StandardButtonPadding
  */
 @Composable
 internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, onSave: (String) -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var bmp by remember(uriString) { mutableStateOf<Bitmap?>(null) }
@@ -131,13 +132,13 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                             drawIntoCanvas { it.nativeCanvas.drawBitmap(image, m, null) }
                         }
                     }
-                    failed -> DsText("Couldn't load that image", color = Color.White)
+                    failed -> DsText(strings.imageLoadFailed, color = Color.White)
                     else -> LoadingIndicator()
                 }
             }
             ExpressiveButtonGroup(spacing = GapGroup) {
                 DsButton(
-                    "Cancel",
+                    strings.cancel,
                     onClick = onCancel
                 )
                 val confirmSource = remember { MutableInteractionSource() }
@@ -175,7 +176,7 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                 interactionSource = confirmSource,
                 contentPadding = StandardButtonPadding,
                     expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
-            ) { DsText("Use photo", role = DsTextRole.Button, weight = FontWeight.SemiBold) }
+            ) { DsText(strings.usePhotoButton, role = DsTextRole.Button, weight = FontWeight.SemiBold) }
             }
         }
     }

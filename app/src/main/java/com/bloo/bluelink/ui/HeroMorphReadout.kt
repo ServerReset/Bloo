@@ -53,6 +53,7 @@ internal fun HeroMorphReadout(
     /** The status line's own fade on its delayed clock (see the caller's `statusAlpha`). */
     statusAlpha: Float = t,
 ) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val type = MaterialTheme.typography
     // Type steps are lerped, not graphicsLayer-scaled, so the Column's measured height grows and pushes the state line down.
     Column(
@@ -85,7 +86,7 @@ internal fun HeroMorphReadout(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 com.bloo.uicommon.BlooIcon(Icons.Filled.LocalGasStation, size = ButtonIconSize, tint = fuelColor)
                 Spacer(Modifier.width(ButtonIconGap))
-                DsText("Fuel $fuelPct%", role = DsTextRole.Detail, color = fuelColor, maxLines = 1)
+                DsText("${strings.pebbleFuel} $fuelPct%", role = DsTextRole.Detail, color = fuelColor, maxLines = 1)
             }
         }
         val chargeFill = animatedChargeFrac(data.frac)

@@ -94,6 +94,7 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.imageUrl
 import com.bloo.bluelink.suspendRunCatching
+import kotlinx.coroutines.flow.first
 
 /**
  * The widget's settings: a live preview at the top that changes as you choose, then the car (as photo cards),
@@ -127,7 +128,19 @@ class BlooWidgetConfigActivity : ComponentActivity() {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularWavyProgressIndicator() }
                     } else {
                         key(l) {
-                            ConfigScreen(l, widgetId) { resultCode -> setResult(resultCode, resultIntent(widgetId)); finish() }
+                            // BlooTheme does not provide the strings local (the app root does); this is a separate
+                            // activity, so provide it here from the loaded preference.
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                com.bloo.bluelink.ui.strings.LocalBlooStrings provides
+                                    com.bloo.bluelink.ui.strings.stringsFor(
+                                        com.bloo.bluelink.ui.strings.resolveLanguage(
+                                            l.language,
+                                            androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: "",
+                                        ),
+                                    ),
+                            ) {
+                                ConfigScreen(l, widgetId) { resultCode -> setResult(resultCode, resultIntent(widgetId)); finish() }
+                            }
                         }
                     }
                 }
@@ -147,9 +160,11 @@ private data class Loaded(
     val cars: List<VehicleSnapshot>,
     val photos: Map<String, String>,
     val choice: Choice,
+    /** The in-app language preference, so this separate activity follows the app's language like every other screen. */
+    val language: String,
 ) {
     companion object {
-        fun empty() = Loaded(false, false, emptyList(), emptyMap(), Choice())
+        fun empty() = Loaded(false, false, emptyList(), emptyMap(), Choice(), "system")
     }
 }
 
@@ -196,6 +211,7 @@ private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Bool
     }.getOrDefault(false)
     return Loaded(
         sealed = sealed,
+        language = suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
         strip = strip,
         cars = cars,
         photos = photos,
@@ -216,6 +232,7 @@ private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Bool
 
 @Composable
 private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var choice by remember { mutableStateOf(loaded.choice) }
@@ -231,8 +248,8 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
                 IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Large)
                 Column {
-                    DsText("Your Bloo widget", role = DsTextRole.PageTitle, weight = FontWeight.Bold)
-                    SettingsCaption("Make it yours. You can change all of this later.", bottomGap = 0.dp)
+                    DsText(strings.yourBlooWidget, role = DsTextRole.PageTitle, weight = FontWeight.Bold)
+                    SettingsCaption(strings.widgetMakeItYours, bottomGap = 0.dp)
                 }
             }
 
@@ -243,25 +260,25 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 // Buttons per width: the strip keeps the front of the list and drops the rest as it narrows.
                 var stripWidth by remember { mutableIntStateOf(330) }
                 SettingsSegmentedRow(
-                    label = "Preview width",
-                    options = segmentsOf("250" to "Narrow", "330" to "Medium", "410" to "Wide"),
+                    label = strings.widgetPreviewWidth,
+                    options = segmentsOf("250" to strings.widgetSizeNarrow, "330" to strings.widgetSizeMedium, "410" to strings.widgetSizeWide),
                     selectedKey = stripWidth.toString(),
                 ) { stripWidth = it.toInt() }
                 StripPreview(car, photoUrl, choice, planStrip(stripWidth.toFloat(), 72f, 1f).controlCount)
             } else {
                 var previewSize by remember { mutableStateOf(PreviewSize.TALL) }
                 SettingsSegmentedRow(
-                    label = "Preview size",
-                    options = PreviewSize.entries.map { SegmentOption(it.name, it.label) },
+                    label = strings.widgetPreviewSize,
+                    options = PreviewSize.entries.map { SegmentOption(it.name, previewSizeWord(strings, it)) },
                     selectedKey = previewSize.name,
                 ) { previewSize = PreviewSize.valueOf(it) }
                 WidgetPreview(car, photoUrl, choice, previewSize)
             }
 
             when {
-                loaded.sealed -> NoteGroup("Sign in to see your car.")
-                loaded.cars.isEmpty() -> NoteGroup("No cars yet. Add one in Bloo.")
-                else -> DsGroup("Car") {
+                loaded.sealed -> NoteGroup(strings.widgetSignInToSeeCar)
+                loaded.cars.isEmpty() -> NoteGroup(strings.widgetNoCarsYet)
+                else -> DsGroup(strings.widgetCarGroup) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
                         items(loaded.cars, key = { it.vin }) { c ->
                             CarCard(c, loaded.photos[c.vin], selected = c.vin == car?.vin) { choice = choice.copy(vin = c.vin) }
@@ -271,43 +288,43 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             }
 
             if (loaded.strip) {
-                DsGroup("Shape") {
+                DsGroup(strings.widgetShapeGroup) {
                     SettingsSegmentedRow(
-                        label = "Corners",
-                        options = StripShape.entries.map { SegmentOption(it.name, it.label) },
+                        label = strings.widgetCornersLabel,
+                        options = StripShape.entries.map { SegmentOption(it.name, stripShapeWord(strings, it)) },
                         selectedKey = choice.stripShape.name,
                     ) { choice = choice.copy(stripShape = StripShape.valueOf(it)) }
                 }
             }
 
-            DsGroup("Background") {
+            DsGroup(strings.widgetBackgroundGroup) {
                 DsToggle(
-                    "Car photo",
+                    strings.widgetCarPhotoToggle,
                     choice.photo,
-                    description = if (photoUrl == null && car != null) "Add a photo of ${car.name} in Bloo to use it here" else "Your car's photo, softly blurred behind the widget",
+                    description = if (photoUrl == null && car != null) strings.widgetAddPhotoTpl.replace("%1\$s", car.name) else strings.widgetPhotoDesc,
                 ) { choice = choice.copy(photo = it) }
             }
 
-            DsGroup("Controls") {
+            DsGroup(strings.widgetControlsGroup) {
                 if (loaded.strip) {
-                    SettingsCaption("Tap to add or remove. Unlock asks twice.", bottomGap = 0.dp)
+                    SettingsCaption(strings.widgetStripControlsHint, bottomGap = 0.dp)
                     DsActionList(actions = StripControl.entries.map { c ->
                         val index = choice.stripControls.indexOf(c)
-                        UiAction(if (index >= 0) "${index + 1} ${c.label}" else c.label, stripControlIcon(c), active = index >= 0) {
+                        UiAction(if (index >= 0) "${index + 1} ${stripControlWord(strings, c)}" else stripControlWord(strings, c), stripControlIcon(c), active = index >= 0) {
                             val now = choice.stripControls
                             // Never empty: a strip with no button is just a label.
                             choice = choice.copy(stripControls = if (c in now) (now - c).ifEmpty { now } else now + c)
                         }
                     })
                 } else {
-                    SettingsCaption("Lock is always there. Tap to add the others; Unlock asks twice.", bottomGap = 0.dp)
+                    SettingsCaption(strings.widgetControlsHint, bottomGap = 0.dp)
                     DsActionList(actions = 
                         listOf(
-                            UiAction("Lock", Icons.Filled.Lock, active = true) {},
-                            UiAction("Climate", Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
-                            UiAction("Charge", Icons.Filled.Bolt, active = choice.charge) { choice = choice.copy(charge = !choice.charge) },
-                            UiAction("Flash", AppIcons.Flash, active = choice.flash) { choice = choice.copy(flash = !choice.flash) },
-                            UiAction("Refresh", Icons.Filled.Refresh, active = choice.refresh) { choice = choice.copy(refresh = !choice.refresh) },
+                            UiAction(strings.lockAction, Icons.Filled.Lock, active = true) {},
+                            UiAction(strings.widgetClimateWord, Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
+                            UiAction(strings.widgetChargeWord, Icons.Filled.Bolt, active = choice.charge) { choice = choice.copy(charge = !choice.charge) },
+                            UiAction(strings.widgetFlashWord, AppIcons.Flash, active = choice.flash) { choice = choice.copy(flash = !choice.flash) },
+                            UiAction(strings.widgetRefreshWord, Icons.Filled.Refresh, active = choice.refresh) { choice = choice.copy(refresh = !choice.refresh) },
                         ),
                     )
                 }
@@ -316,10 +333,33 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
         }
         DsActionList(actions = 
             listOf(
-                UiAction("Cancel") { finish(Activity.RESULT_CANCELED) },
-                UiAction(if (loaded.cars.isEmpty()) "Add widget" else "Done", emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
+                UiAction(strings.cancel) { finish(Activity.RESULT_CANCELED) },
+                UiAction(if (loaded.cars.isEmpty()) strings.addWidgetButton else strings.doneWord, emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
             ),
             modifier = Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
         )
     }
+}
+
+/** Widget-size segment names in the active language; the enum's own label stays the canonical word. */
+private fun previewSizeWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, size: PreviewSize): String = when (size) {
+    PreviewSize.SMALL -> strings.widgetSizeSmall
+    PreviewSize.TALL -> strings.widgetSizeTall
+    PreviewSize.WIDE -> strings.widgetSizeWide
+    PreviewSize.LARGE -> strings.widgetSizeLarge
+    PreviewSize.HUGE -> strings.widgetSizeHuge
+}
+
+/** Strip corner-shape names in the active language. */
+private fun stripShapeWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, shape: StripShape): String = when (shape) {
+    StripShape.PILL -> strings.stripShapePill
+    StripShape.SQUARE -> strings.stripShapeSquare
+}
+
+/** Strip control names in the active language; the enum's label stays canonical for stored-data display elsewhere. */
+private fun stripControlWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, control: StripControl): String = when (control) {
+    StripControl.LOCK -> strings.lockAction
+    StripControl.CLIMATE -> strings.widgetClimateWord
+    StripControl.CHARGE -> strings.widgetChargeWord
+    StripControl.FLASH -> strings.widgetFlashWord
 }

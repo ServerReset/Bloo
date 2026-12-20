@@ -136,6 +136,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
 /** Canvas colour picker (hue bar + saturation/value square), seeded once from [color]; drags report via [onColorChange]. */
 @Composable
 internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, modifier: Modifier = Modifier) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // Internal HSV state initialised from the incoming colour once: one conversion and one array,
     // where the three separate remembers each ran colorToHSV with their own FloatArray.
     val initialHsv = remember {
@@ -203,7 +204,7 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
         Canvas(
             Modifier.fillMaxWidth().height(34.dp).clip(CircleShape)
                 .semantics {
-                    contentDescription = "Hue picker. Use the hex field below for exact values."
+                    contentDescription = strings.huePickerDesc
                 }
                 .dragPicker { at ->
                     hue = snapStep((at.x / size.width) * 360f, 15f).coerceIn(0f, 345f)
@@ -225,11 +226,11 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
         BlooTextField(
             value = hexInput,
             onValueChange = { hexInput = it; hexError = false },
-            label = { DsText("Hex colour") },
+            label = { DsText(strings.hexColourLabel) },
             singleLine = true,
             // FieldShape, like every other text field (including the dialog's "Name" field just below).
             isError = hexError,
-            supportingText = if (hexError) { { DsText("Not a valid colour") } } else null,
+            supportingText = if (hexError) { { DsText(strings.hexColourInvalid) } } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { commitHex() }),
             modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) commitHex() },
