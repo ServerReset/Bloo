@@ -214,12 +214,13 @@ internal fun OnboardingBottomBar(
     nextEnabled: Boolean,
     hint: String?,
     hazeState: HazeState? = null,
+    modifier: Modifier = Modifier,
 ) {
     GlassSurface(
         // Match the step cards it sits under (PebbleShell's expanded corner), not the dialog radius.
         shape = RoundedCornerShape(PebbleCornerExpanded),
         hazeState = hazeState,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = GapPage, vertical = GapGroup),
+        modifier = modifier.fillMaxWidth().padding(horizontal = GapPage, vertical = GapGroup),
     ) {
         Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapHairline)) {

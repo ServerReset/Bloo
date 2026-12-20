@@ -3,6 +3,7 @@ package com.bloo.bluelink.ui
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
+import com.bloo.uicommon.searchBarClearance
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
@@ -117,7 +118,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = GapPage),
+                .padding(start = GapPage, end = GapPage, bottom = searchBarClearance(fallback = 132.dp)),
             contentAlignment = Alignment.Center,
         ) {
             // The shared GlassSurface card shell, blurring the real Aurora behind it.

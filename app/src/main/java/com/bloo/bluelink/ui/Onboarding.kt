@@ -24,6 +24,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Build
@@ -258,6 +263,8 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         // The glassy backdrop: a wash of the colour of the step you are on, easing from one accent to
         // the next. This whole layer is the Haze source the cards and the bottom bar blur.
         val backdropHaze = remember { HazeState() }
+        var bottomBarHeight by remember { mutableStateOf(120.dp) }
+        val density = LocalDensity.current
         val accent by androidx.compose.animation.animateColorAsState(
             onboardingAccent(steps.getOrNull(pageIndex)?.kind ?: OnboardingStepKind.LANGUAGE),
             androidx.compose.animation.core.tween(MotionLong),
@@ -267,12 +274,12 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         if (burst > 0 || leaving) androidx.compose.runtime.key(burst, leaving) { FireworksOverlay(Modifier.fillMaxSize(), bursts = if (burstBig || leaving) 16 else 7) }
 
         CompositionLocalProvider(LocalBackdropHaze provides backdropHaze) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 // One standard card at a time, in a pager the user swipes through the whole way.
                 HorizontalPager(
                     state = deck,
                     userScrollEnabled = blockedHere == null,
-                    modifier = Modifier.weight(1f).testTag(DECK_STEP_TAG),
+                    modifier = Modifier.fillMaxSize().testTag(DECK_STEP_TAG),
                     key = { it },
                 ) { idx ->
                     val step = steps.getOrNull(idx)
@@ -284,7 +291,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                                 offset = { pageOffsetFraction(deck.currentPage, idx, deck.currentPageOffsetFraction) },
                                 strength = 0.7f,
                             )
-                            .padding(horizontal = GapPage, vertical = GapGroup),
+                            .padding(start = GapPage, end = GapPage, top = GapGroup, bottom = bottomBarHeight + GapGroup),
                     ) {
                         if (step != null) {
                             val vehicle = step.vin?.let { vin -> state.vehicles.firstOrNull { it.vin == vin } }
@@ -322,6 +329,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                 // The way forward, always on screen: progress and Back/Next on a glass bar,
                 // alongside swiping (every page swipes; the buttons are for anyone who prefers them).
                 OnboardingBottomBar(
+                        modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { bottomBarHeight = with(density) { it.height.toDp() } },
                         current = pageIndex,
                         total = steps.size,
                         accent = accent,
