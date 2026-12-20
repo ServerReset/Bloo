@@ -133,6 +133,9 @@ internal fun CriticalContent(
         v, status, imageUrl, hasBattery, hasFuel, vm,
         modifier = modifier,
         drivingLabel = drivingLabel, metric = metric, photoExpanded = photoExpanded,
+        // The Floating photo choice, as the summary-pebble path already passes it: without this
+        // the garage hero read only the cut-out default and the setting did nothing there.
+        textClear = vm.textClearPhotos.collectAsStateWithLifecycle().value[v.vin],
         headerAction = heroAction,
     )
 }
