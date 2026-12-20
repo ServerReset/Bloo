@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.bloo.bluelink.data.DeviceStatus
+import com.bloo.bluelink.data.afterFirstFrame
 import kotlinx.coroutines.launch
 
 /**
@@ -101,13 +102,6 @@ class WearMainActivity : ComponentActivity() {
         if (DeviceStatus.policy(this).pollIntervalMultiplier == 1) lifecycleScope.launch { WearUpdateChecker.check() }
         // A watch the phone has signed in fetches its own car status.
         lifecycleScope.launch { WearCredentialSync.refresh(this@WearMainActivity) }
-    }
-
-    /** Runs [block] once the first frame has been drawn (a frame callback, then the next main-loop turn), unless the activity has gone. */
-    private fun afterFirstFrame(block: () -> Unit) {
-        android.view.Choreographer.getInstance().postFrameCallback {
-            android.os.Handler(android.os.Looper.getMainLooper()).post { if (!isDestroyed) block() }
-        }
     }
 
     companion object {

@@ -22,6 +22,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.bloo.bluelink.data.StartupLabels
+import com.bloo.bluelink.data.afterFirstFrame
 import com.bloo.bluelink.data.StartupTrace
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.ui.offerSharedFile
@@ -82,13 +83,6 @@ class MainActivity : FragmentActivity() {
 
     // Shizuku permission result → the ViewModel's update flow. Typed via the interface so this
     // Activity needn't import the library, which not every build has.
-
-    /** Runs [block] on the main thread just after the next frame is drawn: start-up work the first frame does not need. */
-    private fun afterFirstFrame(block: () -> Unit) {
-        android.view.Choreographer.getInstance().postFrameCallback {
-            android.os.Handler(android.os.Looper.getMainLooper()).post { if (!isDestroyed) block() }
-        }
-    }
 
     /**
      * Holds the first frame (the launch window stays up) until the saved appearance is read, at most [APPEARANCE_WAIT_MS]: drawn
