@@ -81,7 +81,7 @@ private val WearDemoCar = VehicleSnapshot(
 /** The phone is signing this watch in: the code to match, and the way out (the ✕ beside it) if the phone's end is gone. */
 @Composable
 private fun SignInCode(code: String) {
-    WearMessageScreen(icon = AppIcons.Watch, title = "Sign in from your phone", detail = "Check the code matches.") {
+    WearMessageScreen(icon = AppIcons.Watch, title = LocalWearStrings.current.signInFromPhoneTitle, detail = LocalWearStrings.current.checkCodeMatches) {
         RevealText(
             code,
             style = MaterialTheme.typography.displaySmall,
@@ -91,7 +91,7 @@ private fun SignInCode(code: String) {
         )
         Button(
             onClick = { WearCredentialSync.cancel() },
-            label = { Text("Cancel") },
+            label = { Text(LocalWearStrings.current.cancelWord) },
             icon = { Icon(AppIcons.Close, contentDescription = null) },
         )
     }

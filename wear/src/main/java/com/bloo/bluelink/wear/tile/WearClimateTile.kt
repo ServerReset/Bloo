@@ -40,11 +40,11 @@ internal object WearClimateTileRows {
     // starts past the main slot (seen on the watch emulator, clipped away entirely).
     const val MAX_ROWS = 2
 
-    fun rows(car: VehicleSnapshot, presets: List<ClimatePreset>, detail: (ClimateRequest) -> String): List<ClimateTileRow> {
+    fun rows(car: VehicleSnapshot, presets: List<ClimatePreset>, detail: (ClimateRequest) -> String, strings: WearStrings = WearStringsEn): List<ClimateTileRow> {
         // An old reading cannot say the climate still runs (a timed session ends by itself), so it offers the starts.
-        if (car.climateOn == true && !car.isStale()) return listOf(ClimateTileRow("climate_off", CarLabels.STOP_CLIMATE, "Running", active = true))
+        if (car.climateOn == true && !car.isStale()) return listOf(ClimateTileRow("climate_off", strings.stopClimateWord, strings.runningWord, active = true))
         val rows = mutableListOf(
-            ClimateTileRow(WearFaceControls.CLIMATE_SMART_KEY, CarLabels.SMART_CLIMATE, "Matches the weather", active = false),
+            ClimateTileRow(WearFaceControls.CLIMATE_SMART_KEY, strings.smartClimateWord, strings.matchesWeather, active = false),
         )
         presets.take(MAX_ROWS - 1).forEach {
             rows += ClimateTileRow(WearFaceControls.PRESET_PREFIX + it.id, it.name, detail(it.request).ifBlank { null }, active = false)
@@ -85,7 +85,7 @@ class BlooClimateTileService : TileService() {
                     mainSlot = {
                         centered(
                             text(
-                                LayoutString("Add a car in Bloo on your phone"),
+                                LayoutString(wearStringsFor(applicationContext.resources.configuration.locales[0]?.language).addCarOnPhoneShort),
                                 typography = Typography.BODY_MEDIUM,
                                 maxLines = 2,
                             ),
@@ -95,9 +95,9 @@ class BlooClimateTileService : TileService() {
                 )
             } else {
                 WearPresets.ensureLoaded(applicationContext)
-                val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail)
+                val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail, wearStringsFor(applicationContext.resources.configuration.locales[0]?.language))
                 primaryLayout(
-                    titleSlot = { text(LayoutString("Climate"), typography = Typography.TITLE_SMALL) },
+                    titleSlot = { text(LayoutString(wearStringsFor(applicationContext.resources.configuration.locales[0]?.language).groupClimate), typography = Typography.TITLE_SMALL) },
                     mainSlot = { climateRows(rows, car) },
                     onClick = open,
                 )

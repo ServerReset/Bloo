@@ -104,7 +104,7 @@ internal fun WearCarPage(
         val r = lastResult ?: return@LaunchedEffect
         if (r === toastBaseline || r.vin != car.vin) return@LaunchedEffect
         WearLog.log("command ${r.action} ${if (r.ok) "ok" else "failed: ${r.message}"}")
-        toast = if (r.ok) "Done" else (r.message ?: "Didn't go through")
+        toast = if (r.ok) strings.doneWord else (r.message ?: strings.didntGoThrough)
         delay(ToastMs)
         toast = null
     }
@@ -157,9 +157,9 @@ internal fun WearCarPage(
     confirmAction?.let { action ->
         WearConfirmScreen(
             icon = AppIcons.LockOpen,
-            title = "Unlock ${car.name}?",
-            detail = "The doors open for anyone nearby.",
-            confirmLabel = "Unlock",
+            title = strings.unlockConfirmTitleTpl.replace("%1\$s", car.name),
+            detail = strings.unlockConfirmDetail,
+            confirmLabel = strings.unlockWord,
             destructive = true,
             onConfirm = { confirmAction = null; val resolved = ui.resolved(action); send { repo.command(car.vin, resolved) } },
             onCancel = { confirmAction = null },
@@ -169,7 +169,7 @@ internal fun WearCarPage(
     climateAsk?.let { ask ->
         WearClimateList(
             car = car,
-            title = "Which climate?",
+            title = strings.whichClimateTitle,
             onPick = { key ->
                 climateAsk = null
                 // The quarter now holds this one; a press runs it right away.
@@ -182,7 +182,7 @@ internal fun WearCarPage(
     }
     choosingSlot?.let { slot ->
         WearControlPicker(
-            position = WearFacePrefs.positions[slot],
+            position = quarterLabel(slot, strings),
             current = slotKeys[slot],
             car = car,
             onPick = { key ->
@@ -300,3 +300,12 @@ internal val TOGGLES = setOf(CarAction.TOGGLE_LOCK, CarAction.TOGGLE_CLIMATE, Ca
 
 /** Why the climate list is open: to pick a preset for face quarter [slot] (and run it too, when that quarter was pressed). */
 private class ClimateAsk(val slot: Int, val run: Boolean)
+
+
+/** A face quarter's heading in [strings] (the stored position names stay canonical). */
+private fun quarterLabel(slot: Int, strings: WearStrings): String = when (slot) {
+    0 -> strings.posTopLeft
+    1 -> strings.posTopRight
+    2 -> strings.posBottomLeft
+    else -> strings.posBottomRight
+}

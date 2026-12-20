@@ -99,8 +99,8 @@ internal fun ringProgress(percent: Int?, limit: Int?): Float {
 }
 
 /** What the ring says aloud: the charge, and the limit it is measured against when there is one. */
-internal fun ringDescription(percent: Int, limit: Int?): String =
-    "Charge $percent percent" + (limit?.takeIf { it in 1..100 }?.let { ", $it percent limit" } ?: "")
+internal fun ringDescription(percent: Int, limit: Int?, strings: WearStrings = WearStringsEn): String =
+    strings.chargePercentTpl.replace("%1\$s", percent.toString()) + (limit?.takeIf { it in 1..100 }?.let { strings.percentLimitTpl.replace("%1\$s", it.toString()) } ?: "")
 
 /**
  * The watch's Tile, drawn with the Material 3 tile layouts ([primaryLayout]): the car's charge as

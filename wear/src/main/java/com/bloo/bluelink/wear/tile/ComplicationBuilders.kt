@@ -34,8 +34,8 @@ internal fun Context.complicationTap(requestCode: Int, tapKey: String? = null): 
 }
 
 /** ", updated 2 hr ago" for a reading old enough to doubt, else nothing: how a spoken description owns up to its age. */
-internal fun VehicleSnapshot.spokenAge(): String =
-    staleLabel()?.let { ", updated $it" }.orEmpty()
+internal fun VehicleSnapshot.spokenAge(strings: WearStrings): String =
+    staleLabel()?.let { strings.updatedSuffixTpl.replace("%1\$s", it) }.orEmpty()
 
 internal fun shortTextData(shown: String, description: String, icon: MonochromaticImage?, tap: PendingIntent): ComplicationData =
     ShortTextComplicationData.Builder(plain(shown), plain(description))
