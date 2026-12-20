@@ -27,7 +27,7 @@ class WearAutoLockWorker(context: Context, params: WorkerParameters) : Coroutine
         for (vin in LockPolicy.targets(vehicles)) {
             val locked = lockWithRetry(app, vin)
             // What it did is said on the wrist (and the phone's own Auto lock says the same on the phone).
-            val name = vehicles.firstOrNull { it.vin == vin }?.name ?: "your car"
+            val name = vehicles.firstOrNull { it.vin == vin }?.name ?: wearStringsFor(app.resources.configuration.locales[0]?.language).yourCarWord
             runCatching { WearNotifier.autoLockResult(app, vin, name, locked) }
         }
         return Result.success()

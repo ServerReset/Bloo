@@ -172,6 +172,7 @@ data class WearStrings(
     val downloadFailedWord: String,
     val allowInstallsWord: String,
     val updateFailedWord: String,
+    val yourCarWord: String,
 )
 
 val WearStringsEn = WearStrings(
@@ -334,6 +335,7 @@ val WearStringsEn = WearStrings(
     downloadFailedWord = "Download failed",
     allowInstallsWord = "Allow installs, then tap again.",
     updateFailedWord = "Update failed",
+    yourCarWord = "your car",
 )
 
 val WearStringsEs = WearStrings(
@@ -496,6 +498,7 @@ val WearStringsEs = WearStrings(
     downloadFailedWord = "La descarga falló",
     allowInstallsWord = "Permite las instalaciones y toca de nuevo.",
     updateFailedWord = "La actualización falló",
+    yourCarWord = "tu vehículo",
 )
 
 /** The record for a language tag ("es" and friends get Spanish; everything else English). */
