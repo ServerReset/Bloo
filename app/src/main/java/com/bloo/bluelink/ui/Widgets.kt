@@ -159,7 +159,7 @@ internal fun SettingsModeTab(
                 textStyle = ButtonLabelStyle,
                 onTick = { haptics?.tick() },
                 trackHeight = ChromeBarHeight - 12.dp,
-                segmentShape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
+                segmentShape = androidx.compose.foundation.shape.RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt()),
                 borderColor = null,
             )
         }

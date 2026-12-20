@@ -78,7 +78,7 @@ fun MorphSegmented(
     onTick: () -> Unit,
     modifier: Modifier = Modifier,
     /** The highlight's and each segment's corner shape (a full pill by default, so every picker highlights as a pill). */
-    segmentShape: RoundedCornerShape = RoundedCornerShape(percent = 50),
+    segmentShape: RoundedCornerShape = RoundedCornerShape(percent = PillCornerPercent.toInt()),
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
     selectedTextColor: Color = MaterialTheme.colorScheme.onPrimary,
     unselectedTextColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -93,7 +93,7 @@ fun MorphSegmented(
     val currentOnTick by rememberUpdatedState(onTick)
     val currentOptions by rememberUpdatedState(options)
     // A full pill, like the segments inside it (and like the slider's track ends).
-    val trackShape = RoundedCornerShape(percent = 50)
+    val trackShape = RoundedCornerShape(percent = PillCornerPercent.toInt())
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     // The segment the finger is over mid-drag, or the committed one; -1 when none should light up.
