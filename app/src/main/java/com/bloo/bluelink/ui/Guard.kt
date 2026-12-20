@@ -144,10 +144,10 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
-            // Start-aligned and shifted left/up by the logo's halo inset (a quarter of the 132dp
-            // large mark), so the visible circle's edge lines up with the button's edge below.
+            // Centred with the message and button below; the mark's halo is symmetric, so
+            // centring the hero centres the visible circle too.
             LoginHero(
-                Modifier.arrive(0).align(Alignment.Start).graphicsLayer { translationX = -33.dp.toPx(); translationY = -33.dp.toPx() },
+                Modifier.arrive(0),
                 large = true,
             )
             DsText(
