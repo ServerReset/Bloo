@@ -27,16 +27,7 @@ internal fun LanguagePicker(
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         DsText(strings.languageTitle)
         ChoicePicker(
-            options = listOf(
-                SegmentOption(Language.SYSTEM.prefValue, strings.languageSystem),
-                SegmentOption(Language.ENGLISH.prefValue, "English"),
-                SegmentOption(Language.SPANISH.prefValue, "Español"),
-                SegmentOption(Language.FRENCH.prefValue, "Français"),
-                SegmentOption(Language.PORTUGUESE.prefValue, "Português"),
-                SegmentOption(Language.HINDI.prefValue, "हिन्दी"),
-                SegmentOption(Language.ARABIC.prefValue, "العربية"),
-                SegmentOption(Language.CHINESE.prefValue, "中文"),
-            ),
+            options = languageOptions(strings),
             selectedKey = preference,
             onSelect = onSelect,
         )
@@ -53,5 +44,29 @@ internal fun LanguagePicker(
             )
             com.bloo.uicommon.DsSubtle(strings.layoutDirectionHint)
         }
+    }
+}
+
+/**
+ * The picker's options, derived from [Language.entries] so a new language appears here by
+ * adding its enum case, record and endonym below - never by editing a second list. Labels
+ * are endonyms on purpose (they read the same in every UI language); only System follows
+ * the active strings. A missing endonym fails fast via [Map.getValue].
+ */
+internal fun languageOptions(strings: BlooStrings): List<SegmentOption> {
+    val endonyms = mapOf(
+        Language.ENGLISH to "English",
+        Language.SPANISH to "Español",
+        Language.FRENCH to "Français",
+        Language.PORTUGUESE to "Português",
+        Language.HINDI to "हिन्दी",
+        Language.ARABIC to "العربية",
+        Language.CHINESE to "中文",
+    )
+    return Language.entries.map { language ->
+        SegmentOption(
+            language.prefValue,
+            if (language == Language.SYSTEM) strings.languageSystem else endonyms.getValue(language),
+        )
     }
 }

@@ -22,9 +22,9 @@ suspend fun SettingsStore.setKeyboardShortcuts(value: Boolean) {
     putFlag(SettingsStore.Keys.KEYBOARD_SHORTCUTS, value)
 }
 
-/** Stores the language preference ("system"/"en"/"es"/"fr"); anything else is ignored. */
+/** Stores the language preference (any [com.bloo.bluelink.ui.strings.Language] prefValue); anything else is ignored. */
 suspend fun SettingsStore.setLanguage(value: String) {
-    if (value !in setOf("system", "en", "es", "fr", "pt", "hi", "ar", "zh")) return
+    if (value !in com.bloo.bluelink.ui.strings.Language.entries.map { it.prefValue }) return
     editTracked { it[SettingsStore.Keys.LANGUAGE] = value }
 }
 
