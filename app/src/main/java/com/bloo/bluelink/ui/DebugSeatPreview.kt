@@ -41,6 +41,7 @@ internal object DebugSeatPreviewState {
 @Composable
 internal fun DebugSeatPreview() {
     if (!BuildConfig.DEBUG || !DebugSeatPreviewState.shown) return
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var driver by remember { mutableStateOf(SeatLevel.OFF) }
     var passenger by remember { mutableStateOf(SeatLevel.MED_COOL) }
     var rearLeft by remember { mutableStateOf(SeatLevel.HIGH_HEAT) }
@@ -56,16 +57,16 @@ internal fun DebugSeatPreview() {
         // The panel as a car without cooling shows it, with the button that adds cooling; then, once added, every state.
         SeatSliders(
             listOf(
-                SeatSlider("Driver", driver, heatSteps = SeatScale.MAX, coolSteps = if (DebugSeatPreviewState.cooling) SeatScale.MAX else 0) { driver = it },
-                SeatSlider("Passenger", passenger, heatSteps = SeatScale.MAX, coolSteps = if (DebugSeatPreviewState.cooling) SeatScale.MAX else 0) { passenger = it },
-                SeatSlider("Rear left", rearLeft, heatSteps = 1, coolSteps = 0) { rearLeft = it },
-                SeatSlider("Rear right", rearRight, heatSteps = 1, coolSteps = 0) { rearRight = it },
+                SeatSlider(strings.seatDriver, driver, heatSteps = SeatScale.MAX, coolSteps = if (DebugSeatPreviewState.cooling) SeatScale.MAX else 0) { driver = it },
+                SeatSlider(strings.seatPassenger, passenger, heatSteps = SeatScale.MAX, coolSteps = if (DebugSeatPreviewState.cooling) SeatScale.MAX else 0) { passenger = it },
+                SeatSlider(strings.seatRearLeft, rearLeft, heatSteps = 1, coolSteps = 0) { rearLeft = it },
+                SeatSlider(strings.seatRearRight, rearRight, heatSteps = 1, coolSteps = 0) { rearRight = it },
             ),
         )
         // As the Climate card does it: the button folds away once cooling is added.
         ExpandVisibility(!DebugSeatPreviewState.cooling) {
             DsButton(
-                label = "Ventilated seats? Add cooling",
+                label = strings.ventilatedSeatsAddCooling,
                 onClick = { DebugSeatPreviewState.cooling = true },
                 modifier = Modifier.fillMaxWidth(),
             )
