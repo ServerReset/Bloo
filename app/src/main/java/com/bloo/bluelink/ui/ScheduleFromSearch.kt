@@ -12,7 +12,8 @@ import com.bloo.bluelink.work.ScheduledCommands
 internal fun scheduleFromSearch(context: Context, vehicle: Vehicle, command: ParsedVehicleCommand, strings: com.bloo.bluelink.ui.strings.BlooStrings): String? {
     val at = command.atMinute ?: return null
     val exact = ScheduledCommands.schedule(context, vehicle.vin, command.cmd, command.climateTarget, at)
-    val title = commandCatalog(strings).firstOrNull { it.id == command.cmd }?.title ?: command.label
+    val title = if (command.cmd == "open_app") strings.openingAppForLabel
+        else commandCatalog(strings).firstOrNull { it.id == command.cmd }?.title ?: command.label
     val scheduled = strings.scheduledAtTpl.replace("%1\$s", title).replace("%2\$s", vehicle.name).replace("%3\$s", formatMinuteOfDay(at))
     return if (exact) scheduled else scheduled + strings.scheduledLateSuffix
 }

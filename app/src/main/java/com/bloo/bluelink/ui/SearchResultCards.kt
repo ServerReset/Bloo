@@ -252,7 +252,9 @@ internal fun CommandActionResult(
         }
     }
     // The parser's label is canonical matching data; the catalog title is the localized display word.
-    val commandTitle = commandCatalog(strings).firstOrNull { it.id == command.cmd }?.title ?: command.label
+    // open_app has no catalog entry (not a car command), so its display label is localized here.
+    val commandTitle = if (command.cmd == "open_app") strings.openingAppForLabel
+        else commandCatalog(strings).firstOrNull { it.id == command.cmd }?.title ?: command.label
     DsResultCard(hazeState) {
         DsResultCardColumn(AppIcons.Bolt, strings.actionCardTitle) {
             DsText(

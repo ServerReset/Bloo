@@ -453,7 +453,8 @@ data class PanelsStrings(
     val autolockOutcomeErrorStatus: String,
     val autolockOutcomeErrorStatusDetailTpl: String,
     val autolockOutcomeErrorGenericTpl: String,
-    val autolockOutcomeErrorLockFailedTpl: String
+    val autolockOutcomeErrorLockFailedTpl: String,
+    val openingAppForLabel: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1718,6 +1719,8 @@ data class BlooStrings(
     val autolockOutcomeErrorStatusDetailTpl: String get() = panels.autolockOutcomeErrorStatusDetailTpl
     val autolockOutcomeErrorGenericTpl: String get() = panels.autolockOutcomeErrorGenericTpl
     val autolockOutcomeErrorLockFailedTpl: String get() = panels.autolockOutcomeErrorLockFailedTpl
+
+    val openingAppForLabel: String get() = panels.openingAppForLabel
     val countdownChannelName: String get() = panels.countdownChannelName
     val countdownChannelDesc: String get() = panels.countdownChannelDesc
     val lockNowWord: String get() = panels.lockNowWord
@@ -3653,6 +3656,7 @@ val StringsEn = BlooStrings(
         autolockOutcomeErrorStatusDetailTpl = "Could not read the car's status: %1\$s",
         autolockOutcomeErrorGenericTpl = "AutoLock hit an error: %1\$s",
         autolockOutcomeErrorLockFailedTpl = "AutoLock: lock command failed after %1\$s attempts%2\$s",
+        openingAppForLabel = "Opening the app for",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -4913,6 +4917,7 @@ val StringsEs = BlooStrings(
         autolockOutcomeErrorStatusDetailTpl = "No se pudo leer el estado del vehículo: %1\$s",
         autolockOutcomeErrorGenericTpl = "AutoLock tuvo un error: %1\$s",
         autolockOutcomeErrorLockFailedTpl = "AutoLock: el comando de bloqueo falló tras %1\$s intentos%2\$s",
+        openingAppForLabel = "Abriendo la app para",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",
