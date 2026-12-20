@@ -73,7 +73,9 @@ fun ChoicePicker(
 private val PickerGuessInset = 72.dp
 
 /** More options than this never go side by side: past five, even short labels make a slider hard to hit. */
-private const val PICKER_MAX_SEGMENTS = 5
+// Above this many segments a track is never used (the measured width check below still
+// decides on narrower windows): 8 covers System + the seven shipped languages on wide screens.
+private const val PICKER_MAX_SEGMENTS = 8
 
 /** How much of the width the labels may take for a slider (the rest is breathing room). */
 private const val PICKER_FILL = 0.92f
