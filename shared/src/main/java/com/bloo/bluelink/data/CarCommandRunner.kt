@@ -35,6 +35,23 @@ object CarCommandGate {
 }
 
 /**
+ * The canonical failure sentences [CarCommandRunner] puts in a result's message, as one enum so
+ * the phone and the watch each map the kind to their own words in one place. The sentence is
+ * data (it crosses to the watch and into logs), so it stays English in every language.
+ */
+enum class CommandFailure(val sentence: String) {
+    ALREADY_SENDING("Already sending that"),
+    NO_ANSWER("No answer from the car. It may still have done it; refresh to check."),
+    CAR_NOT_FOUND("Car not found"),
+    UNKNOWN_ACTION("Unknown action"),
+    COULDNT_REFRESH("Couldn't refresh"),
+}
+
+/** Which canonical failure [message] is, or null when it is not one of them. */
+fun commandFailureOf(message: String?): CommandFailure? =
+    CommandFailure.entries.firstOrNull { it.sentence == message }
+
+/**
  * Executes a [CarCommand] against the car backend using the stored session, and folds the result
  * into the on-disk [SnapshotStore].
  */
@@ -47,19 +64,19 @@ object CarCommandRunner {
         // REFRESH isn't a car action: it takes the status lock itself, so it runs before ours.
         if (command.action == CarAction.REFRESH) {
             val ok = suspendRunCatching { refresh(context, command.vin, force = false) }.getOrDefault(false)
-            return CarCommandResult(command.vin, command.action, ok = ok, message = if (ok) null else "Couldn't refresh")
+            return CarCommandResult(command.vin, command.action, ok = ok, message = if (ok) null else CommandFailure.COULDNT_REFRESH.sentence)
         }
         // A repeat of an in-flight command is refused, not queued; the first one reports.
         val key = CarCommandGate.keyFor(command.vin, command.action)
         if (!CarCommandGate.begin(key)) {
-            return CarCommandResult(command.vin, command.action, ok = false, message = "Already sending that", refused = true)
+            return CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.ALREADY_SENDING.sentence, refused = true)
         }
         try {
             val startedAt = System.currentTimeMillis()
             // Capped as a whole (lock wait and the car's answer), as the app's own commands are: a stalled one held its gate for good, so
             // the widget's or watch's button stayed busy and every retry was refused as "Already sending that".
             val result = kotlinx.coroutines.withTimeoutOrNull(COMMAND_TIMEOUT_MS) { dispatch(context, command) }
-                ?: CarCommandResult(command.vin, command.action, ok = false, message = "No answer from the car. It may still have done it; refresh to check.")
+                ?: CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.NO_ANSWER.sentence)
             // How long it took, so a report shows a slow command beside the "another command is running" refusals it causes.
             AppLog.log("${command.action} finished in ${System.currentTimeMillis() - startedAt}ms (${if (result.ok) "ok" else "failed"}).")
             return result
@@ -77,7 +94,7 @@ object CarCommandRunner {
             // Read the target vehicle's snapshot INSIDE the lock so the toggle direction is decided
             // from state serialized against every other command path.
             val snap = store.current().vehicles.firstOrNull { it.vin == command.vin }
-                ?: return@withLock CarCommandResult(command.vin, command.action, ok = false, message = "Car not found")
+                ?: return@withLock CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.CAR_NOT_FOUND.sentence)
             val v = snap.toVehicle()
             val repo = repositoryFor(v.brand, SessionStore(context), CredentialStore(context))
             val climate = ClimateRequest(
@@ -130,7 +147,7 @@ object CarCommandRunner {
                         val loc = repo.location(v) ?: error("Couldn't get the car's location")
                         snap.copy(lat = loc.latitude, lon = loc.longitude)
                     }
-                    else -> return@withLock CarCommandResult(command.vin, command.action, ok = false, message = "Unknown action")
+                    else -> return@withLock CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.UNKNOWN_ACTION.sentence)
                 }
                 store.updateVehicle(updated)
                 AppLog.log("${command.action} → ${v.name}")

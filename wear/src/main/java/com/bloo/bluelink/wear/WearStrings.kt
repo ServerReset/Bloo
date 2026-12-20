@@ -1,5 +1,8 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.bluelink.data.CommandFailure
+import com.bloo.bluelink.data.commandFailureOf
+
 /**
  * Every user-visible watch string in one record per language, mirroring the phone's BlooStrings:
  * English is the source text, Spanish mirrors it field for field, and the watch follows the
@@ -217,11 +220,11 @@ fun com.bloo.bluelink.data.VehicleSnapshot.localizedCarStateLine(strings: WearSt
 
 /** The shared command runner's canonical failure sentences (shared module, so they stay English
  * data), mapped to the active language for display. Unknown messages pass through unchanged. */
-fun wearCommandFailureText(message: String?, strings: WearStrings): String? = when (message) {
-    "Already sending that" -> strings.cmdAlreadySending
-    "No answer from the car. It may still have done it; refresh to check." -> strings.cmdNoAnswer
-    "Car not found" -> strings.cmdCarNotFound
-    "Unknown action" -> strings.cmdUnknownAction
-    "Couldn't refresh" -> strings.cmdCouldntRefresh
-    else -> message
+fun wearCommandFailureText(message: String?, strings: WearStrings): String? = when (commandFailureOf(message)) {
+    CommandFailure.ALREADY_SENDING -> strings.cmdAlreadySending
+    CommandFailure.NO_ANSWER -> strings.cmdNoAnswer
+    CommandFailure.CAR_NOT_FOUND -> strings.cmdCarNotFound
+    CommandFailure.UNKNOWN_ACTION -> strings.cmdUnknownAction
+    CommandFailure.COULDNT_REFRESH -> strings.cmdCouldntRefresh
+    null -> message
 }
