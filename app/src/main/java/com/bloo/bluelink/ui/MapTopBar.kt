@@ -183,6 +183,7 @@ internal fun MapTopBar(
     suspend fun slideTo(target: Int) {
         val gen = ++slideGen[0]
         val n = latestItems.value.size
+        if (n == 0) return // the fleet emptied mid-slide: nothing to show, and coerceIn(0, -1) would throw
         val from = shown.coerceIn(0, n - 1)
         val w = slotPx[0]
         if (n < 2 || w <= 0f || target == from) {
