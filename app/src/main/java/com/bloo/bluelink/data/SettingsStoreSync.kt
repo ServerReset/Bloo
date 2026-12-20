@@ -100,7 +100,7 @@ private suspend fun SettingsStore.writeDriveFile(parsed: android.net.Uri, body: 
  * Whether the shared device registry has a real change to write: this device's own entry changed beyond its last-seen stamp, its heartbeat
  * has fallen due, or another device's entry changed. Pure, so it is easy to read and to test.
  */
-private fun registryChangedSince(
+internal fun registryChangedSince(
     remoteDevices: List<SyncMerge.SyncDevice>,
     outcomeDevices: List<SyncMerge.SyncDevice>,
     self: SyncMerge.SyncDevice,
@@ -431,4 +431,4 @@ private suspend fun <T> SettingsStore.withDriveRetry(block: suspend () -> T): T 
 }
 
 /** How long this device may go without rewriting its "last seen" in the shared registry (kept under the "Active now" window). */
-private const val REGISTRY_HEARTBEAT_MS = 5L * 60 * 1000
+internal const val REGISTRY_HEARTBEAT_MS = 5L * 60 * 1000
