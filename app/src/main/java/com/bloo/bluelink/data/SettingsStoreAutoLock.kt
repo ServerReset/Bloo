@@ -16,7 +16,10 @@ suspend fun SettingsStore.autoLockConfig(vin: String): AutoLockConfig =
     autoLockConfig(vin, SettingsSnapshot.read(context))
 
 /** [Preferences]-taking overload: the Bluetooth receiver checks every registered VIN per event, from one snapshot. */
-fun SettingsStore.autoLockConfig(vin: String, p: Preferences): AutoLockConfig {
+fun SettingsStore.autoLockConfig(vin: String, p: Preferences): AutoLockConfig = autoLockConfigFrom(vin, p)
+
+/** [autoLockConfig]'s body, readable without a store so the decode defaults are pinned by a plain test. */
+fun autoLockConfigFrom(vin: String, p: Preferences): AutoLockConfig {
     fun b(key: String, default: Boolean) = p[booleanPreferencesKey(key)] ?: default
     fun s(key: String) = p[stringPreferencesKey(key)]
     fun i(key: String, default: Int) = s(key)?.toIntOrNull() ?: default
@@ -69,7 +72,10 @@ suspend fun SettingsStore.autoLockConfiguredVins(): List<String> =
 
     autoLockConfiguredVins(SettingsSnapshot.read(context))
 
-fun SettingsStore.autoLockConfiguredVins(p: Preferences): List<String> =
+fun SettingsStore.autoLockConfiguredVins(p: Preferences): List<String> = autoLockConfiguredVinsFrom(p)
+
+/** [autoLockConfiguredVins]'s body, readable without a store so the registry parsing is pinned by a plain test. */
+fun autoLockConfiguredVinsFrom(p: Preferences): List<String> =
 
     (p[stringPreferencesKey(PrefKeys.AUTOLOCK_VINS)] ?: "").split(',').filter { it.isNotBlank() }
 
