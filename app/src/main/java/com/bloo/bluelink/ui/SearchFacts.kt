@@ -29,14 +29,6 @@ import com.bloo.uicommon.AppIcons
 /** What a fact is about: each topic is drawn as ONE piece of the app's own UI lifted out into search (see SearchPieces.kt). */
 internal enum class FactTopic { CHARGE, TWELVE_VOLT, DOORS, CLIMATE, ENGINE, ODOMETER, LOCATION, PEBBLE }
 
-/** The shared door/window position tokens ("front-left") are canonical data; mapped here so the words read naturally in the active language. */
-internal fun posLabel(token: String, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (token) {
-    "front-left" -> strings.posFrontLeft
-    "front-right" -> strings.posFrontRight
-    "rear-left" -> strings.posRearLeft
-    "rear-right" -> strings.posRearRight
-    else -> token
-}
 
 internal class CarFact(
     val vin: String,
