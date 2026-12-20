@@ -185,9 +185,9 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
                 contentPadding = PaddingValues(horizontal = 40.dp, vertical = 18.dp),
                 expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
             ) {
-                MorphButtonLabel(Icons.Filled.Fingerprint, "Unlock", pending = false, iconSize = 24.dp)
+                MorphButtonLabel(Icons.Filled.Fingerprint, strings.unlockAction, pending = false, iconSize = 24.dp)
             }
-            DsButton("Go back to sign in", onClick = { haptics?.click(); vm.lockToLogin() })
+            DsButton(strings.backToSignIn, onClick = { haptics?.click(); vm.lockToLogin() })
         }
     }
 }
