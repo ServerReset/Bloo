@@ -6,4 +6,5 @@
     xmlns:tools="http://schemas.android.com/tools">
     <locale android:name="en" tools:localeName="English" />
     <locale android:name="es" tools:localeName="Español" />
+    <locale android:name="fr" tools:localeName="Français" />
 </locale-config>

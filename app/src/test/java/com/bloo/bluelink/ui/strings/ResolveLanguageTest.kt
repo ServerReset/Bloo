@@ -9,13 +9,15 @@ class ResolveLanguageTest {
     fun explicitPreferenceWins() {
         assertEquals(Language.SPANISH, resolveLanguage("es", "en"))
         assertEquals(Language.ENGLISH, resolveLanguage("en", "es"))
+        assertEquals(Language.FRENCH, resolveLanguage("fr", "en"))
     }
 
     @Test
     fun systemFollowsDeviceLocale() {
         assertEquals(Language.SPANISH, resolveLanguage("system", "es"))
         assertEquals(Language.SPANISH, resolveLanguage("system", "es-MX"))
-        assertEquals(Language.ENGLISH, resolveLanguage("system", "fr"))
+        assertEquals(Language.FRENCH, resolveLanguage("system", "fr"))
+        assertEquals(Language.FRENCH, resolveLanguage("system", "fr-CA"))
         assertEquals(Language.ENGLISH, resolveLanguage("system", "en"))
     }
 
@@ -148,5 +150,6 @@ class ResolveLanguageTest {
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
         assertTrue(fields(StringsEn).all { it.isNotBlank() })
+        assertTrue(fields(StringsFr).all { it.isNotBlank() })
     }
 }

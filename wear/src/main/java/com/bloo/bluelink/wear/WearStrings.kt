@@ -187,6 +187,7 @@ data class WearStrings(
 /** Every shipped wear language record, by language tag prefix. Adding a language: its file + one entry here. */
 private val wearLanguageRecords: List<Pair<String, WearStrings>> = listOf(
     "es" to WearStringsEs,
+    "fr" to WearStringsFr,
     "en" to WearStringsEn,
 )
 

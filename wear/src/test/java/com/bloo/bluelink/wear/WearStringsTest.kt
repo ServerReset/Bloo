@@ -12,6 +12,8 @@ class WearStringsTest {
         assertEquals(WearStringsEn, wearStringsFor("en"))
         assertEquals(WearStringsEn, wearStringsFor(null))
         assertEquals(WearStringsEn, wearStringsFor(""))
+        assertEquals(WearStringsFr, wearStringsFor("fr"))
+        assertEquals(WearStringsFr, wearStringsFor("fr-CA"))
     }
 
     @Test
@@ -23,6 +25,7 @@ class WearStringsTest {
                 .map { it.invoke(s) as String }
         assertTrue(fields(WearStringsEn).all { it.isNotBlank() })
         assertTrue(fields(WearStringsEs).all { it.isNotBlank() })
+        assertTrue(fields(WearStringsFr).all { it.isNotBlank() })
         assertEquals(fields(WearStringsEn).size, fields(WearStringsEs).size)
     }
 }

@@ -15,7 +15,8 @@ import com.bloo.bluelink.data.commandFailureOf
 enum class Language(val prefValue: String) {
     SYSTEM("system"),
     ENGLISH("en"),
-    SPANISH("es")
+    SPANISH("es"),
+    FRENCH("fr")
 }
 
 /** Resolves a stored preference to the language to speak, given the device's language tag. */
@@ -2869,6 +2870,7 @@ data class BlooStrings(
 private val languageRecords: Map<Language, BlooStrings> = mapOf(
     Language.ENGLISH to StringsEn,
     Language.SPANISH to StringsEs,
+    Language.FRENCH to StringsFr,
 )
 
 /** The strings for a resolved [language]. */

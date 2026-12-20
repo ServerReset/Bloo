@@ -23,6 +23,7 @@ internal fun LanguagePicker(preference: String, onSelect: (String) -> Unit) {
                 SegmentOption(Language.SYSTEM.prefValue, strings.languageSystem),
                 SegmentOption(Language.ENGLISH.prefValue, "English"),
                 SegmentOption(Language.SPANISH.prefValue, "Español"),
+                SegmentOption(Language.FRENCH.prefValue, "Français"),
             ),
             selectedKey = preference,
             onSelect = onSelect,

@@ -21,7 +21,7 @@ class WearStringsTemplateTest {
         }.toMap()
 
     @Test fun noTemplateCarriesADoubledPercent() {
-        val offenders = (allStrings(WearStringsEn) + allStrings(WearStringsEs))
+        val offenders = (allStrings(WearStringsEn) + allStrings(WearStringsEs) + allStrings(WearStringsFr))
             .filterValues { it.contains("%%") }
         assertTrue(offenders.isEmpty(), "templates render via replace, so %% would show literally: $offenders")
     }
@@ -32,6 +32,15 @@ class WearStringsTemplateTest {
         assertEquals(en.keys, es.keys)
         en.forEach { (field, enValue) ->
             assertEquals(placeholders(enValue), placeholders(es.getValue(field)), field)
+        }
+    }
+
+    @Test fun frenchPlaceholdersMatchEnglishEverywhere() {
+        val en = allStrings(WearStringsEn)
+        val fr = allStrings(WearStringsFr)
+        assertEquals(en.keys, fr.keys)
+        en.forEach { (field, enValue) ->
+            assertEquals(placeholders(enValue), placeholders(fr.getValue(field)), field)
         }
     }
 
