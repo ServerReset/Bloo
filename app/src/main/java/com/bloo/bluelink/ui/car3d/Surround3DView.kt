@@ -237,6 +237,7 @@ private class SurroundRenderer(
                 return true
             }
         })
+        // A gesture-driven 3D canvas: there is no click action to announce or perform.
         @SuppressLint("ClickableViewAccessibility")
         textureView.setOnTouchListener { v, e ->
             when (e.actionMasked) {

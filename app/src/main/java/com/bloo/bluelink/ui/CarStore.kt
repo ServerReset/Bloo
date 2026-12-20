@@ -68,6 +68,8 @@ internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit)
     }
 }
 
+// The car-store pages (sign-in, checkout) do not work without JavaScript; this WebView loads
+// only the store URL it is handed, and mixed content is refused below.
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun CarStoreWeb(url: String, access: StoreAccess, modifier: Modifier) {
