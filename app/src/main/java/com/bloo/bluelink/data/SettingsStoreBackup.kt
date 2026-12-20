@@ -164,7 +164,7 @@ internal suspend fun SettingsStore.adoptSettingsJson(json: String): Boolean {
  * Applies a file's values, but never one of a different TYPE than the setting already holds: a wrong-typed
  * value would throw ClassCastException on every read and crash-loop the app.
  */
-private fun MutablePreferences.putTyped(strings: Map<String, String>, bools: Map<String, Boolean>) {
+internal fun MutablePreferences.putTyped(strings: Map<String, String>, bools: Map<String, Boolean>) {
     val held = asMap().mapKeys { it.key.name }
     strings.forEach { (name, value) ->
         val now = held[name]
@@ -177,18 +177,23 @@ private fun MutablePreferences.putTyped(strings: Map<String, String>, bools: Map
 }
 
 /** The parsed backup when [json] is a settings file this build can read, else null (a newer format is logged as skipping [what]). */
-private fun SettingsStore.readableBackup(json: String, what: String): JsonObject? {
-    val root = runCatching { backupJson.parseToJsonElement(json).jsonObject }.getOrNull() ?: return null
+private fun SettingsStore.readableBackup(json: String, what: String): JsonObject? = readableBackupFrom(json, what)
+
+/** [readableBackup]'s body, readable without a store so the gate is pinned by a plain test. */
+internal fun readableBackupFrom(json: String, what: String): JsonObject? {
+    // The store's backupJson/BACKUP_VERSION members are these very values, referenced directly
+    // here because a receiver-free function cannot reach the class's members.
+    val root = runCatching { BlooBackupJson.parseToJsonElement(json).jsonObject }.getOrNull() ?: return null
     if ((root["_format"] as? JsonPrimitive)?.contentOrNull != "bloo-settings") return null
     val version = (root["_version"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 1
-    if (version > BACKUP_VERSION) {
-        AppLog.log("⚠ Drive sync: remote backup is a newer format ($version > $BACKUP_VERSION), skipping $what")
+    if (version > SyncMerge.BACKUP_VERSION) {
+        AppLog.log("⚠ Drive sync: remote backup is a newer format ($version > ${SyncMerge.BACKUP_VERSION}), skipping $what")
         return null
     }
     return root.takeIf { it["prefs"] is JsonObject }
 }
 
 /** Drops each named setting whichever type it is stored as (names are shared between the string and boolean keys). */
-private fun MutablePreferences.removeNamed(names: Collection<String>) {
+internal fun MutablePreferences.removeNamed(names: Collection<String>) {
     names.forEach { remove(stringPreferencesKey(it)); remove(booleanPreferencesKey(it)) }
 }
