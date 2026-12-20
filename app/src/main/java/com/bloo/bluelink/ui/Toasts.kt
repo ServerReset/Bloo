@@ -224,6 +224,9 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
                     paused = state.paused,
                     onHold = { down -> held = (held + if (down) 1 else -1).coerceAtLeast(0) },
                     onGone = { state.items.remove(toast) },
+                    copyLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.copyMessageWord,
+                    copiedLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.copiedWord,
+                    dismissLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.dismissWord,
                 )
             }
         }

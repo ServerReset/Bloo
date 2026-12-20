@@ -91,7 +91,19 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             SettingsGroup(strings.handGroup, description = strings.handGroupDesc) {
                 HandModeRow(appearance, vm)
             }
-            AccessibilityGroup({ vm.setReduceMotion(it) }, { vm.setKeyboardShortcuts(it) })
+            AccessibilityGroup(
+                onReduceMotion = { vm.setReduceMotion(it) },
+                onKeyboardShortcuts = { vm.setKeyboardShortcuts(it) },
+                title = strings.accessibilityGroupTitle,
+                screenReaderOnText = strings.a11yScreenReaderOnText,
+                talkBackText = strings.a11yTalkbackHintText,
+                reduceMotionLabel = strings.a11yReduceMotionLabel,
+                reduceMotionDesc = strings.a11yReduceMotionDesc,
+                keyboardShortcutsLabel = strings.a11yKeyboardLabel,
+                keyboardShortcutsDesc = strings.a11yKeyboardDesc,
+                heldBatterySaverText = strings.heldBatterySaverText,
+                heldSystemAnimText = strings.heldSystemAnimText,
+            )
             DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
                 DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
             }

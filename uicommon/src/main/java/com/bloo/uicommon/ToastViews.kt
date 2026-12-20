@@ -105,6 +105,9 @@ fun BoxScope.ToastSlot(
     paused: Boolean,
     onHold: (Boolean) -> Unit,
     onGone: () -> Unit,
+    copyLabel: String = "Copy message",
+    copiedLabel: String = "Copied",
+    dismissLabel: String = "Dismiss",
 ) {
     // Its own clock, re-armed whenever the expiry moves (a repeat of the same message).
     // Not while paused (search covering the stack, app in the background, a finger on a toast, the pile
@@ -234,6 +237,9 @@ fun BoxScope.ToastSlot(
             },
         ) {
             ToastCard(
+                copyLabel = copyLabel,
+                copiedLabel = copiedLabel,
+                dismissLabel = dismissLabel,
                 toast = toast,
                 // Fade the CONTENT, not the glass: the pill stays a solid piece of the bar while it peels
                 // off, and a toast folded behind the newest shows only its edge.
@@ -259,6 +265,9 @@ private fun ToastCard(
     hazeState: HazeState,
     onCopy: (String) -> Unit,
     onTap: (() -> Unit)?,
+    copyLabel: String = "Copy message",
+    copiedLabel: String = "Copied",
+    dismissLabel: String = "Dismiss",
 ) {
     val scheme = MaterialTheme.colorScheme
     val (icon, accent) = when (toast.type) {
@@ -290,19 +299,19 @@ private fun ToastCard(
             SelectionContainer(Modifier.weight(1f)) {
                 DsText(toast.message, role = DsTextRole.Secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            CopyButton(toast, accent, onCopy)
-            MorphIconButton(onClick = onDismiss, description = "Dismiss") { com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard) }
+            CopyButton(toast, accent, onCopy, copyLabel, copiedLabel)
+            MorphIconButton(onClick = onDismiss, description = dismissLabel) { com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard) }
         }
     }
 }
 
 /** The copy button: the glyph swaps to a check for a moment so the tap visibly registers. */
 @Composable
-private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit) {
+private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit, copyLabel: String = "Copy message", copiedLabel: String = "Copied") {
     var copied by remember(toast.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     MorphIconButton(
-        description = if (copied) "Copied" else "Copy message",
+        description = if (copied) copiedLabel else copyLabel,
         onClick = {
             onCopy(toast.message)
             copied = true
@@ -312,8 +321,8 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit) {
             }
         },
     ) {
-        if (copied) com.bloo.uicommon.BlooIcon(AppIcons.Check, size = com.bloo.uicommon.IconSize.Standard, tint = accent, description = "Copied")
-        else com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, size = com.bloo.uicommon.IconSize.Standard, description = "Copy message")
+        if (copied) com.bloo.uicommon.BlooIcon(AppIcons.Check, size = com.bloo.uicommon.IconSize.Standard, tint = accent, description = copiedLabel)
+        else com.bloo.uicommon.BlooIcon(Icons.Filled.ContentCopy, size = com.bloo.uicommon.IconSize.Standard, description = copyLabel)
     }
 }
 

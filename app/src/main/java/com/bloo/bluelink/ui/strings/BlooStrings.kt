@@ -264,7 +264,16 @@ data class SettingsStrings(
     val phoneRestartedSignIn: String,
     val refreshFailed: String,
     val couldNotLoadStatus: String,
-    val chargeRefreshFailed: String
+    val chargeRefreshFailed: String,
+    val accessibilityGroupTitle: String,
+    val a11yScreenReaderOnText: String,
+    val a11yTalkbackHintText: String,
+    val a11yReduceMotionLabel: String,
+    val a11yReduceMotionDesc: String,
+    val a11yKeyboardLabel: String,
+    val a11yKeyboardDesc: String,
+    val heldBatterySaverText: String,
+    val heldSystemAnimText: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -533,7 +542,11 @@ data class PanelsExtraStrings(
     val cmdNoAnswer: String,
     val cmdCarNotFound: String,
     val cmdUnknownAction: String,
-    val cmdCouldntRefresh: String
+    val cmdCouldntRefresh: String,
+    val closeDialogWord: String,
+    val copyMessageWord: String,
+    val copiedWord: String,
+    val dismissWord: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1643,6 +1656,15 @@ data class BlooStrings(
     val refreshFailed: String get() = settings.refreshFailed
     val couldNotLoadStatus: String get() = settings.couldNotLoadStatus
     val chargeRefreshFailed: String get() = settings.chargeRefreshFailed
+    val accessibilityGroupTitle: String get() = settings.accessibilityGroupTitle
+    val a11yScreenReaderOnText: String get() = settings.a11yScreenReaderOnText
+    val a11yTalkbackHintText: String get() = settings.a11yTalkbackHintText
+    val a11yReduceMotionLabel: String get() = settings.a11yReduceMotionLabel
+    val a11yReduceMotionDesc: String get() = settings.a11yReduceMotionDesc
+    val a11yKeyboardLabel: String get() = settings.a11yKeyboardLabel
+    val a11yKeyboardDesc: String get() = settings.a11yKeyboardDesc
+    val heldBatterySaverText: String get() = settings.heldBatterySaverText
+    val heldSystemAnimText: String get() = settings.heldSystemAnimText
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
@@ -1888,6 +1910,10 @@ data class BlooStrings(
     val cmdCarNotFound: String get() = panelsExtra.cmdCarNotFound
     val cmdUnknownAction: String get() = panelsExtra.cmdUnknownAction
     val cmdCouldntRefresh: String get() = panelsExtra.cmdCouldntRefresh
+    val closeDialogWord: String get() = panelsExtra.closeDialogWord
+    val copyMessageWord: String get() = panelsExtra.copyMessageWord
+    val copiedWord: String get() = panelsExtra.copiedWord
+    val dismissWord: String get() = panelsExtra.dismissWord
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord

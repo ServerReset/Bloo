@@ -57,6 +57,8 @@ public class DialogEntry {
 @Stable
 public class DialogHost(val hazeState: HazeState) {
     val entries = mutableStateListOf<DialogEntry>()
+    /** TalkBack label for the scrim tap; the app sets it from its strings (uicommon has none). */
+    var closeLabel: String = "Close dialog"
 }
 
 public val LocalDialogHost = staticCompositionLocalOf<DialogHost?> { null }
@@ -106,7 +108,7 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClickLabel = "Close dialog",
+                    onClickLabel = host.closeLabel,
                     role = Role.Button,
                 ) {
                     if (!entry.leaving) entry.onDismiss()

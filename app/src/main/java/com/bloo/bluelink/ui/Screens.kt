@@ -176,6 +176,13 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // and page spacers read it. See SearchAnchor.kt.
     val searchAnchor = remember { SearchAnchor() }
     val dialogHost = remember { DialogHost(searchHazeState) }
+    val appStrings = com.bloo.bluelink.ui.strings.stringsFor(
+        com.bloo.bluelink.ui.strings.resolveLanguage(
+            appearance.language,
+            androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: java.util.Locale.getDefault().language,
+        ),
+    )
+    dialogHost.closeLabel = appStrings.closeDialogWord
     // Hardware-keyboard shortcuts (see KeyboardShortcuts.kt): the ones the root owns are heard here.
     var showShortcuts by remember { mutableStateOf(false) }
     val goBack = rememberBackAction()
@@ -207,12 +214,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalAppearance provides appearance,
         // The active language's strings: resolved from the preference, else the Configuration locale
         // (which follows a per-app language pick; Locale.getDefault() stays at the device default).
-        com.bloo.bluelink.ui.strings.LocalBlooStrings provides com.bloo.bluelink.ui.strings.stringsFor(
-            com.bloo.bluelink.ui.strings.resolveLanguage(
-                appearance.language,
-                androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: java.util.Locale.getDefault().language,
-            ),
-        ),
+        com.bloo.bluelink.ui.strings.LocalBlooStrings provides appStrings,
         // The shared components read the glass choices through this, not through LocalAppearance.
         com.bloo.uicommon.LocalGlassSettings provides com.bloo.uicommon.GlassSettings(
             appearance.ultraGlass, appearance.glassClarity,

@@ -65,46 +65,56 @@ private fun rememberScreenReaderOn(): Boolean {
 
 /** Settings group for every accessibility switch; a switch held by Battery Saver or Android is dimmed and says why. */
 @Composable
-fun AccessibilityGroup(onReduceMotion: (Boolean) -> Unit, onKeyboardShortcuts: (Boolean) -> Unit) {
+fun AccessibilityGroup(
+    onReduceMotion: (Boolean) -> Unit,
+    onKeyboardShortcuts: (Boolean) -> Unit,
+    title: String = "Accessibility",
+    screenReaderOnText: String = "A screen reader is on: every control is labelled and status changes are read out.",
+    talkBackText: String = "Turn on TalkBack in Android's Accessibility settings and every control here is labelled for it.",
+    reduceMotionLabel: String = "Reduce motion",
+    reduceMotionDesc: String = "Less movement: springs settle without bouncing, and numbers change without rolling.",
+    keyboardShortcutsLabel: String = "Keyboard shortcuts",
+    keyboardShortcutsDesc: String = "For a hardware keyboard or a desktop window. Ctrl + / lists them.",
+    heldBatterySaverText: String = "Battery Saver is on, so this is held. It returns to your choice when Battery Saver is off.",
+    heldSystemAnimText: String = "Android's Remove animations is on, so this is held. Turn it off in Android's Accessibility settings.",
+) {
     val a11y = LocalAccessibility.current
-    SettingsGroup("Accessibility") {
+    SettingsGroup(title) {
         BodySmallText(
-            if (a11y.screenReaderOn) {
-                "A screen reader is on: every control is labelled and status changes are read out."
-            } else {
-                "Turn on TalkBack in Android's Accessibility settings and every control here is labelled for it."
-            },
+            if (a11y.screenReaderOn) screenReaderOnText else talkBackText,
         )
         AccessibilitySwitch(
-            label = "Reduce motion",
-            description = "Less movement: springs settle without bouncing, and numbers change without rolling.",
+            label = reduceMotionLabel,
+            description = reduceMotionDesc,
             resolved = a11y.reduceMotion,
+            heldTexts = heldBatterySaverText to heldSystemAnimText,
         ) { onReduceMotion(it) }
         AccessibilitySwitch(
-            label = "Keyboard shortcuts",
-            description = "For a hardware keyboard or a desktop window. Ctrl + / lists them.",
+            label = keyboardShortcutsLabel,
+            description = keyboardShortcutsDesc,
             resolved = a11y.keyboardShortcuts,
+            heldTexts = heldBatterySaverText to heldSystemAnimText,
         ) { onKeyboardShortcuts(it) }
     }
 }
 
 /** One accessibility switch: enabled when the user's choice stands, held and explained when something else decides it. */
 @Composable
-private fun AccessibilitySwitch(label: String, description: String, resolved: ResolvedSwitch, onChange: (Boolean) -> Unit) {
+private fun AccessibilitySwitch(label: String, description: String, resolved: ResolvedSwitch, heldTexts: Pair<String, String>, onChange: (Boolean) -> Unit) {
     val override = resolved.override
     ToggleRow(
         label = label,
         checked = resolved.value,
-        description = if (override == null) description else heldBecause(override),
+        description = if (override == null) description else heldBecause(override, heldTexts),
         enabled = override == null,
         onChange = onChange,
     )
 }
 
 /** The line under a held switch: what holds it, and how to let go of it. */
-private fun heldBecause(reason: OverrideReason): String = when (reason) {
-    OverrideReason.BATTERY_SAVER -> "Battery Saver is on, so this is held. It returns to your choice when Battery Saver is off."
-    OverrideReason.SYSTEM_SETTING -> "Android's Remove animations is on, so this is held. Turn it off in Android's Accessibility settings."
+private fun heldBecause(reason: OverrideReason, heldTexts: Pair<String, String>): String = when (reason) {
+    OverrideReason.BATTERY_SAVER -> heldTexts.first
+    OverrideReason.SYSTEM_SETTING -> heldTexts.second
 }
 
 /** Marks a status line a screen reader should announce politely when it changes, without taking focus. */
