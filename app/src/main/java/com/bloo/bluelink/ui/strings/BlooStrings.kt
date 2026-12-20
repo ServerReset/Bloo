@@ -898,7 +898,10 @@ data class AccountStrings(
     val installHelpStep1Tap: String,
     val installHelpStep1Open: String,
     val installHelpStep2: String,
-    val installSeamlesslyToggle: String,
+    val installSeamlesslyToggle: String
+)
+
+data class AccountExtraStrings(
     val skipsInstallerCaption: String,
     val getShizuku: String,
     val playReadyTitle: String,
@@ -1370,6 +1373,7 @@ data class BlooStrings(
     val pebbleActions: PebbleActionsStrings,
     val settings: SettingsStrings,
     val account: AccountStrings,
+    val accountExtra: AccountExtraStrings,
     val autolock: AutoLockStrings,
     val panels: PanelsStrings,
     val panelsExtra: PanelsExtraStrings,
@@ -2221,98 +2225,98 @@ data class BlooStrings(
     val installHelpStep1Open: String get() = account.installHelpStep1Open
     val installHelpStep2: String get() = account.installHelpStep2
     val installSeamlesslyToggle: String get() = account.installSeamlesslyToggle
-    val skipsInstallerCaption: String get() = account.skipsInstallerCaption
-    val getShizuku: String get() = account.getShizuku
-    val playReadyTitle: String get() = account.playReadyTitle
-    val playUpToDateTitle: String get() = account.playUpToDateTitle
-    val playHandlesUpdates: String get() = account.playHandlesUpdates
-    val updateInPlayButton: String get() = account.updateInPlayButton
-    val joinTesting: String get() = account.joinTesting
-    val playStoreLink: String get() = account.playStoreLink
-    val googlePlayWord: String get() = account.googlePlayWord
-    val remindMe: String get() = account.remindMe
-    val notNow: String get() = account.notNow
-    val statusInstallingShizuku: String get() = account.statusInstallingShizuku
-    val statusDownloading: String get() = account.statusDownloading
-    val statusDownloadedShizuku: String get() = account.statusDownloadedShizuku
-    val statusDownloadedTapInstall: String get() = account.statusDownloadedTapInstall
-    val statusSeamless: String get() = account.statusSeamless
-    val statusReadyToDownload: String get() = account.statusReadyToDownload
-    val chargersFetchFailed: String get() = account.chargersFetchFailed
-    val chargersNearbyNoteTpl: String get() = account.chargersNearbyNoteTpl
-    val chargersEmptyTpl: String get() = account.chargersEmptyTpl
-    val freeCountTpl: String get() = account.freeCountTpl
-    val upToKwTpl: String get() = account.upToKwTpl
-    val chargePriceFailed: String get() = account.chargePriceFailed
-    val startPaidChargeTitle: String get() = account.startPaidChargeTitle
-    val chargedToTpl: String get() = account.chargedToTpl
-    val spendsMoneyCaption: String get() = account.spendsMoneyCaption
-    val startingLabel: String get() = account.startingLabel
-    val chargeDidntStart: String get() = account.chargeDidntStart
-    val chargingAtTpl: String get() = account.chargingAtTpl
-    val waitingFirstReading: String get() = account.waitingFirstReading
-    val stoppingLabel: String get() = account.stoppingLabel
-    val stopChargeButton: String get() = account.stopChargeButton
-    val chargeDidntStop: String get() = account.chargeDidntStop
-    val surround3dDownloadingModels: String get() = account.surround3dDownloadingModels
-    val surround3dBuildFailed: String get() = account.surround3dBuildFailed
-    val surround3dOutOfMemory: String get() = account.surround3dOutOfMemory
-    val surround3dAskPhotosFirst: String get() = account.surround3dAskPhotosFirst
-    val surround3dModelsNoteTpl: String get() = account.surround3dModelsNoteTpl
-    val downloadAndBuild: String get() = account.downloadAndBuild
-    val building3dView: String get() = account.building3dView
-    val showSimpleView: String get() = account.showSimpleView
-    val showPaintedView: String get() = account.showPaintedView
-    val build3dView: String get() = account.build3dView
-    val surround3dReadingPhotos: String get() = account.surround3dReadingPhotos
-    val surround3dMissingViews: String get() = account.surround3dMissingViews
-    val surround3dWrongSize: String get() = account.surround3dWrongSize
-    val surround3dPaintingFloor: String get() = account.surround3dPaintingFloor
-    val surround3dStitching: String get() = account.surround3dStitching
-    val shortcutShowThese: String get() = account.shortcutShowThese
-    val shortcutSearchSettings: String get() = account.shortcutSearchSettings
-    val shortcutRefreshCar: String get() = account.shortcutRefreshCar
-    val shortcutNextCar: String get() = account.shortcutNextCar
-    val shortcutPreviousCar: String get() = account.shortcutPreviousCar
-    val shortcutGoToCar: String get() = account.shortcutGoToCar
-    val shortcutOpenSettings: String get() = account.shortcutOpenSettings
-    val shortcutLockCar: String get() = account.shortcutLockCar
-    val shortcutUnlockCar: String get() = account.shortcutUnlockCar
-    val shortcutClimate: String get() = account.shortcutClimate
-    val shortcutGoBack: String get() = account.shortcutGoBack
-    val keyboardShortcutsTitle: String get() = account.keyboardShortcutsTitle
-    val showRecentActions: String get() = account.showRecentActions
-    val hideRecentActions: String get() = account.hideRecentActions
-    val sendingLabel: String get() = account.sendingLabel
-    val unknownState: String get() = account.unknownState
-    val unlockAction: String get() = account.unlockAction
-    val lockAction: String get() = account.lockAction
-    val flashLightsDesc: String get() = account.flashLightsDesc
-    val hornLightsDesc: String get() = account.hornLightsDesc
-    val tryAgainButton: String get() = account.tryAgainButton
-    val fullScreenDesc: String get() = account.fullScreenDesc
-    val exitFullScreenDesc: String get() = account.exitFullScreenDesc
-    val yearRow: String get() = account.yearRow
-    val trimRow: String get() = account.trimRow
-    val modelRow: String get() = account.modelRow
-    val aiAnswerTitle: String get() = account.aiAnswerTitle
-    val aiThinking: String get() = account.aiThinking
-    val didYouMean: String get() = account.didYouMean
-    val aiCommandFallbackName: String get() = account.aiCommandFallbackName
-    val aiWorking: String get() = account.aiWorking
-    val runItButton: String get() = account.runItButton
-    val commandFailed: String get() = account.commandFailed
-    val locationDeniedMsg: String get() = account.locationDeniedMsg
-    val setSettingTextTpl: String get() = account.setSettingTextTpl
-    val turnSettingTpl: String get() = account.turnSettingTpl
-    val setSettingToTpl: String get() = account.setSettingToTpl
-    val alreadySetSuffix: String get() = account.alreadySetSuffix
-    val runButton: String get() = account.runButton
-    val applyButton: String get() = account.applyButton
-    val openingAppTpl: String get() = account.openingAppTpl
-    val actionCardTitle: String get() = account.actionCardTitle
-    val whichCarExample: String get() = account.whichCarExample
-    val whichCarTpl: String get() = account.whichCarTpl
+    val skipsInstallerCaption: String get() = accountExtra.skipsInstallerCaption
+    val getShizuku: String get() = accountExtra.getShizuku
+    val playReadyTitle: String get() = accountExtra.playReadyTitle
+    val playUpToDateTitle: String get() = accountExtra.playUpToDateTitle
+    val playHandlesUpdates: String get() = accountExtra.playHandlesUpdates
+    val updateInPlayButton: String get() = accountExtra.updateInPlayButton
+    val joinTesting: String get() = accountExtra.joinTesting
+    val playStoreLink: String get() = accountExtra.playStoreLink
+    val googlePlayWord: String get() = accountExtra.googlePlayWord
+    val remindMe: String get() = accountExtra.remindMe
+    val notNow: String get() = accountExtra.notNow
+    val statusInstallingShizuku: String get() = accountExtra.statusInstallingShizuku
+    val statusDownloading: String get() = accountExtra.statusDownloading
+    val statusDownloadedShizuku: String get() = accountExtra.statusDownloadedShizuku
+    val statusDownloadedTapInstall: String get() = accountExtra.statusDownloadedTapInstall
+    val statusSeamless: String get() = accountExtra.statusSeamless
+    val statusReadyToDownload: String get() = accountExtra.statusReadyToDownload
+    val chargersFetchFailed: String get() = accountExtra.chargersFetchFailed
+    val chargersNearbyNoteTpl: String get() = accountExtra.chargersNearbyNoteTpl
+    val chargersEmptyTpl: String get() = accountExtra.chargersEmptyTpl
+    val freeCountTpl: String get() = accountExtra.freeCountTpl
+    val upToKwTpl: String get() = accountExtra.upToKwTpl
+    val chargePriceFailed: String get() = accountExtra.chargePriceFailed
+    val startPaidChargeTitle: String get() = accountExtra.startPaidChargeTitle
+    val chargedToTpl: String get() = accountExtra.chargedToTpl
+    val spendsMoneyCaption: String get() = accountExtra.spendsMoneyCaption
+    val startingLabel: String get() = accountExtra.startingLabel
+    val chargeDidntStart: String get() = accountExtra.chargeDidntStart
+    val chargingAtTpl: String get() = accountExtra.chargingAtTpl
+    val waitingFirstReading: String get() = accountExtra.waitingFirstReading
+    val stoppingLabel: String get() = accountExtra.stoppingLabel
+    val stopChargeButton: String get() = accountExtra.stopChargeButton
+    val chargeDidntStop: String get() = accountExtra.chargeDidntStop
+    val surround3dDownloadingModels: String get() = accountExtra.surround3dDownloadingModels
+    val surround3dBuildFailed: String get() = accountExtra.surround3dBuildFailed
+    val surround3dOutOfMemory: String get() = accountExtra.surround3dOutOfMemory
+    val surround3dAskPhotosFirst: String get() = accountExtra.surround3dAskPhotosFirst
+    val surround3dModelsNoteTpl: String get() = accountExtra.surround3dModelsNoteTpl
+    val downloadAndBuild: String get() = accountExtra.downloadAndBuild
+    val building3dView: String get() = accountExtra.building3dView
+    val showSimpleView: String get() = accountExtra.showSimpleView
+    val showPaintedView: String get() = accountExtra.showPaintedView
+    val build3dView: String get() = accountExtra.build3dView
+    val surround3dReadingPhotos: String get() = accountExtra.surround3dReadingPhotos
+    val surround3dMissingViews: String get() = accountExtra.surround3dMissingViews
+    val surround3dWrongSize: String get() = accountExtra.surround3dWrongSize
+    val surround3dPaintingFloor: String get() = accountExtra.surround3dPaintingFloor
+    val surround3dStitching: String get() = accountExtra.surround3dStitching
+    val shortcutShowThese: String get() = accountExtra.shortcutShowThese
+    val shortcutSearchSettings: String get() = accountExtra.shortcutSearchSettings
+    val shortcutRefreshCar: String get() = accountExtra.shortcutRefreshCar
+    val shortcutNextCar: String get() = accountExtra.shortcutNextCar
+    val shortcutPreviousCar: String get() = accountExtra.shortcutPreviousCar
+    val shortcutGoToCar: String get() = accountExtra.shortcutGoToCar
+    val shortcutOpenSettings: String get() = accountExtra.shortcutOpenSettings
+    val shortcutLockCar: String get() = accountExtra.shortcutLockCar
+    val shortcutUnlockCar: String get() = accountExtra.shortcutUnlockCar
+    val shortcutClimate: String get() = accountExtra.shortcutClimate
+    val shortcutGoBack: String get() = accountExtra.shortcutGoBack
+    val keyboardShortcutsTitle: String get() = accountExtra.keyboardShortcutsTitle
+    val showRecentActions: String get() = accountExtra.showRecentActions
+    val hideRecentActions: String get() = accountExtra.hideRecentActions
+    val sendingLabel: String get() = accountExtra.sendingLabel
+    val unknownState: String get() = accountExtra.unknownState
+    val unlockAction: String get() = accountExtra.unlockAction
+    val lockAction: String get() = accountExtra.lockAction
+    val flashLightsDesc: String get() = accountExtra.flashLightsDesc
+    val hornLightsDesc: String get() = accountExtra.hornLightsDesc
+    val tryAgainButton: String get() = accountExtra.tryAgainButton
+    val fullScreenDesc: String get() = accountExtra.fullScreenDesc
+    val exitFullScreenDesc: String get() = accountExtra.exitFullScreenDesc
+    val yearRow: String get() = accountExtra.yearRow
+    val trimRow: String get() = accountExtra.trimRow
+    val modelRow: String get() = accountExtra.modelRow
+    val aiAnswerTitle: String get() = accountExtra.aiAnswerTitle
+    val aiThinking: String get() = accountExtra.aiThinking
+    val didYouMean: String get() = accountExtra.didYouMean
+    val aiCommandFallbackName: String get() = accountExtra.aiCommandFallbackName
+    val aiWorking: String get() = accountExtra.aiWorking
+    val runItButton: String get() = accountExtra.runItButton
+    val commandFailed: String get() = accountExtra.commandFailed
+    val locationDeniedMsg: String get() = accountExtra.locationDeniedMsg
+    val setSettingTextTpl: String get() = accountExtra.setSettingTextTpl
+    val turnSettingTpl: String get() = accountExtra.turnSettingTpl
+    val setSettingToTpl: String get() = accountExtra.setSettingToTpl
+    val alreadySetSuffix: String get() = accountExtra.alreadySetSuffix
+    val runButton: String get() = accountExtra.runButton
+    val applyButton: String get() = accountExtra.applyButton
+    val openingAppTpl: String get() = accountExtra.openingAppTpl
+    val actionCardTitle: String get() = accountExtra.actionCardTitle
+    val whichCarExample: String get() = accountExtra.whichCarExample
+    val whichCarTpl: String get() = accountExtra.whichCarTpl
     val setupNotifTitle: String get() = onboardingSetup.setupNotifTitle
     val setupNotifBody: String get() = onboardingSetup.setupNotifBody
     val setupNotifOpenSettings: String get() = onboardingSetup.setupNotifOpenSettings
@@ -3373,6 +3377,8 @@ val StringsEn = BlooStrings(
         installHelpStep1Open = "1. Download the APK, then open it",
         installHelpStep2 = "2. If you see \"Blocked by Play Protect\", tap \"More details\" → \"Install anyway\"",
         installSeamlesslyToggle = "Install seamlessly (Shizuku)",
+        ),
+        accountExtra = AccountExtraStrings(
         skipsInstallerCaption = "Skips Android's installer. No root.",
         getShizuku = "Get Shizuku",
         playReadyTitle = "Ready in Google Play",
@@ -3465,7 +3471,7 @@ val StringsEn = BlooStrings(
         actionCardTitle = "Action",
         whichCarExample = "car",
         whichCarTpl = "Which car? Mention its name, e.g. \"%1\$s my %2\$s\".",
-    ),
+        ),
     autolock = AutoLockStrings(
         autolockTitle = "AutoLock",
         autolockGroupDescTpl = "Locks %1\$s when you walk away.",
@@ -4679,6 +4685,8 @@ val StringsEs = BlooStrings(
         installHelpStep1Open = "1. Descarga el APK y luego ábrelo",
         installHelpStep2 = "2. Si ves «Bloqueado por Play Protect», toca «Más detalles» → «Instalar de todos modos»",
         installSeamlesslyToggle = "Instalar sin interrupciones (Shizuku)",
+        ),
+        accountExtra = AccountExtraStrings(
         skipsInstallerCaption = "Salta el instalador de Android. Sin root.",
         getShizuku = "Obtener Shizuku",
         playReadyTitle = "Listo en Google Play",
@@ -4771,7 +4779,7 @@ val StringsEs = BlooStrings(
         actionCardTitle = "Acción",
         whichCarExample = "vehículo",
         whichCarTpl = "¿Qué vehículo? Menciona su nombre, p. ej. «%1\$s my %2\$s».",
-    ),
+        ),
     autolock = AutoLockStrings(
         autolockTitle = "AutoLock",
         autolockGroupDescTpl = "Bloquea %1\$s cuando te alejas.",
