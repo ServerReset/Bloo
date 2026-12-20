@@ -129,10 +129,10 @@ internal fun PebbleList(
     val pagerIdle = LocalPagerIdle.current
     val eagerCount = com.bloo.uicommon.PerfOverrides.eagerPebbles
     LaunchedEffect(v.vin, sections.size) {
-        // The rest fill two per frame in list order, and only once the pager has stopped (placeholders until then). The time from the pager
+        // The rest fill one per frame in list order, and only once the pager has stopped (placeholders until then). The time from the pager
         // stopping to the last one filled is logged ("page-fill"), so how long a page takes to complete is read off a report, not felt.
         var startedAt = 0L
-        fillPairs(sections.size, eagerCount).forEach { pair ->
+        fillSingles(sections.size, eagerCount).forEach { pair ->
             pagerIdle.awaitIdle()
             if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
             withFrameNanos { }
@@ -282,10 +282,10 @@ internal class KeyedSlice(val state: UiState, private val key: Any?) {
  * would subscribe it to every emission). [contextKey] covers anything else the lambda closes over
  * (the car).
  */
-/** The fill-in schedule: indices [from] until [size], two at a time, in order. Pure, so it is testable. */
-internal fun fillPairs(size: Int, from: Int): List<IntRange> {
+/** The fill-in schedule: indices [from] until [size], one at a time, in order. Pure, so it is testable. */
+internal fun fillSingles(size: Int, from: Int): List<IntRange> {
     val start = from.coerceIn(0, size)
-    return (start until size).step(2).map { i -> if (i + 1 < size) i..i + 1 else i..i }
+    return (start until size).map { i -> i..i }
 }
 
 @Composable
