@@ -34,6 +34,7 @@ internal fun LanguagePicker(
                 SegmentOption(Language.FRENCH.prefValue, "Français"),
                 SegmentOption(Language.PORTUGUESE.prefValue, "Português"),
                 SegmentOption(Language.HINDI.prefValue, "हिन्दी"),
+                SegmentOption(Language.ARABIC.prefValue, "العربية"),
             ),
             selectedKey = preference,
             onSelect = onSelect,
