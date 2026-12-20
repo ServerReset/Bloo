@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.UiState
 import com.bloo.bluelink.ui.strings.StringsEn
+import com.bloo.bluelink.ui.strings.StringsEs
 
 import com.bloo.bluelink.data.Battery12V
 import com.bloo.bluelink.data.EvStatus
@@ -59,6 +60,15 @@ class SearchFactsTest {
         val h = hits("daisy")
         assertTrue(h.isNotEmpty())
         assertTrue(h.all { it.car == "Daisy" })
+    }
+
+    @Test fun positionTokensReadAsWordsInTheActiveLanguage() {
+        assertEquals("front-left", posLabel("front-left", StringsEn))
+        assertEquals("rear-right", posLabel("rear-right", StringsEn))
+        assertEquals("delantera izquierda", posLabel("front-left", StringsEs))
+        assertEquals("trasera derecha", posLabel("rear-right", StringsEs))
+        // An unknown token is canonical data from a future car: pass it through rather than guess.
+        assertEquals("middle", posLabel("middle", StringsEs))
     }
 
     @Test fun lockedAndUnlockedAreAnswers() {

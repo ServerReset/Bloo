@@ -118,17 +118,9 @@ private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appea
 private fun DoorsPiece(v: Vehicle, status: VehicleStatus, state: UiState, vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     PrimaryActions(v, state, vm)
-    // The shared position tokens ("front-left") are canonical data; mapped here so the words read naturally.
-    fun posLabel(token: String): String = when (token) {
-        "front-left" -> strings.posFrontLeft
-        "front-right" -> strings.posFrontRight
-        "rear-left" -> strings.posRearLeft
-        "rear-right" -> strings.posRearRight
-        else -> token
-    }
     val open = buildList {
-        status.doorOpen?.openLabels()?.forEach { add(strings.doorTpl.replace("%1\$s", posLabel(it))) }
-        status.windowOpen?.openLabels()?.forEach { add(strings.windowTpl.replace("%1\$s", posLabel(it))) }
+        status.doorOpen?.openLabels()?.forEach { add(strings.doorTpl.replace("%1\$s", posLabel(it, strings))) }
+        status.windowOpen?.openLabels()?.forEach { add(strings.windowTpl.replace("%1\$s", posLabel(it, strings))) }
         if (status.trunkOpen == true) add(strings.trunkWord)
         if (status.hoodOpen == true) add(strings.hoodWord)
     }

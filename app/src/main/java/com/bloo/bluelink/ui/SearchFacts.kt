@@ -29,6 +29,15 @@ import com.bloo.uicommon.AppIcons
 /** What a fact is about: each topic is drawn as ONE piece of the app's own UI lifted out into search (see SearchPieces.kt). */
 internal enum class FactTopic { CHARGE, TWELVE_VOLT, DOORS, CLIMATE, ENGINE, ODOMETER, LOCATION, PEBBLE }
 
+/** The shared door/window position tokens ("front-left") are canonical data; mapped here so the words read naturally in the active language. */
+internal fun posLabel(token: String, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (token) {
+    "front-left" -> strings.posFrontLeft
+    "front-right" -> strings.posFrontRight
+    "rear-left" -> strings.posRearLeft
+    "rear-right" -> strings.posRearRight
+    else -> token
+}
+
 internal class CarFact(
     val vin: String,
     val topic: FactTopic,
@@ -90,16 +99,9 @@ internal fun carFacts(state: UiState, appearance: SettingsStore.Appearance, stat
         st.rangeMiFor(hasBattery)?.let { fact(FactTopic.CHARGE, strings.statRange, formatDistance(it, appearance.metricDistance), null, Icons.Filled.Speed, "range distance dte empty left") }
         st.battery?.level?.let { fact(FactTopic.TWELVE_VOLT, strings.section12v, "$it%", st.battery?.health, AppIcons.BatteryAlert, "battery 12v 12 volt auxiliary accessory starter health") }
         (when (st.doorLock) { true -> strings.locked; false -> strings.unlocked; null -> null })?.let { fact(FactTopic.DOORS, strings.statDoors, it, null, AppIcons.Lock, "door doors lock locked unlock unlocked secure") }
-        fun posLabel(token: String): String = when (token) {
-            "front-left" -> strings.posFrontLeft
-            "front-right" -> strings.posFrontRight
-            "rear-left" -> strings.posRearLeft
-            "rear-right" -> strings.posRearRight
-            else -> token
-        }
         val open = buildList {
-            st.doorOpen?.openLabels()?.forEach { add(strings.doorTpl.replace("%1\$s", posLabel(it))) }
-            st.windowOpen?.openLabels()?.forEach { add(strings.windowTpl.replace("%1\$s", posLabel(it))) }
+            st.doorOpen?.openLabels()?.forEach { add(strings.doorTpl.replace("%1\$s", posLabel(it, strings))) }
+            st.windowOpen?.openLabels()?.forEach { add(strings.windowTpl.replace("%1\$s", posLabel(it, strings))) }
             if (st.trunkOpen == true) add(strings.trunkWord)
             if (st.hoodOpen == true) add(strings.hoodWord)
         }
