@@ -69,13 +69,14 @@ internal data class Glance(
  * The glance for [car] at [now], all decided before anything is drawn: the value, the detail line, the ring and
  * the tone. Pure, so the combinations (stale while charging, no battery at all) are testable.
  */
-internal fun glanceOf(car: VehicleSnapshot, metric: Boolean, now: Long = System.currentTimeMillis()): Glance {
+internal fun glanceOf(car: VehicleSnapshot, metric: Boolean, now: Long = System.currentTimeMillis(), strings: WearStrings = WearStringsEn): Glance {
     val stale = car.staleLabel(now)
     val value = glanceValue(car, metric)
-    val state = car.carStateLine().split(" · ").filter { it.isNotBlank() }
+    val state = car.localizedCarStateLine(strings).split(" · ").filter { it.isNotBlank() }
     // The one number that matters next: minutes to the limit while charging, else the range (in the watch's unit).
+    val chargeMins = car.chargeMinutes
     val next = when {
-        car.charging == true && car.chargeMinutes != null -> "${car.chargeMinutes} min left"
+        car.charging == true && chargeMins != null -> strings.chargeLeftTpl.replace("%1\$s", com.bloo.bluelink.data.fmtMinutes(chargeMins))
         else -> car.rangeLabel(metric) ?: state.getOrNull(1)
     }
     return Glance(
@@ -171,7 +172,7 @@ class BlooTileService : TileService() {
      * value and the ring.
      */
     private fun MaterialScope.carGlance(car: VehicleSnapshot): LayoutElement {
-        val glance = glanceOf(car, WearPresets.metricDistance)
+        val glance = glanceOf(car, WearPresets.metricDistance, strings = wearStringsFor(applicationContext.resources.configuration.locales[0]?.language))
         val column = LayoutElementBuilders.Column.Builder()
             .setWidth(expand())
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)

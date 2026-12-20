@@ -507,3 +507,25 @@ fun wearStringsFor(language: String?): WearStrings =
 
 /** The active language's wear strings, provided at the app root. */
 val LocalWearStrings = androidx.compose.runtime.staticCompositionLocalOf { WearStringsEn }
+
+/** [com.bloo.bluelink.data.VehicleSnapshot.bigValue] with the lock words in this language. */
+fun com.bloo.bluelink.data.VehicleSnapshot.localizedBigValue(strings: WearStrings): String =
+    percent?.let { "$it%" }
+        ?: when (locked) {
+            true -> strings.lockedWord
+            false -> strings.unlockedWord
+            null -> null
+        }
+        ?: "-"
+
+/** [com.bloo.bluelink.data.VehicleSnapshot.carStateLine] in this language (shared text stays canonical). */
+fun com.bloo.bluelink.data.VehicleSnapshot.localizedCarStateLine(strings: WearStrings): String = listOfNotNull(
+    if (charging == true) strings.notifChargingWord
+    else engineOn?.let { if (it) strings.runningWord else strings.parkedWord },
+    when (locked) {
+        true -> strings.lockedWord
+        false -> strings.unlockedWord
+        null -> null
+    },
+    if (climateOn == true) strings.climateOnWord else null,
+).joinToString(" · ")

@@ -44,16 +44,16 @@ class BlooComplicationService : SuspendingComplicationDataSourceService() {
         val car: VehicleSnapshot = snapshot.selected ?: return NoDataComplicationData()
         // An old reading says so (aloud, and in the long line's title) instead of passing as current.
         val age = car.staleLabel()
-        val description = "${car.name}, ${car.bigValue()}" + car.spokenAge(strings)
+        val description = "${car.name}, ${car.localizedBigValue(strings)}" + car.spokenAge(strings)
         // The bolt says "charging": a car that is not (or has no battery) shows its figure without it.
         val icon = if (car.charging == true) bolt() else null
         return when (request.complicationType) {
             // A request is answered in the type it asked for: no level means no data for a ranged one (the system
             // rejects another type), not a text fallback.
             ComplicationType.RANGED_VALUE -> car.percent?.let {
-                rangedData(it.coerceIn(0, 100).toFloat(), car.bigValue(), description, icon, tap())
+                rangedData(it.coerceIn(0, 100).toFloat(), car.localizedBigValue(strings), description, icon, tap())
             } ?: NoDataComplicationData()
-            ComplicationType.SHORT_TEXT -> shortTextData(car.bigValue(), description, icon, tap())
+            ComplicationType.SHORT_TEXT -> shortTextData(car.localizedBigValue(strings), description, icon, tap())
             ComplicationType.LONG_TEXT ->
                 longTextData(if (age != null) "${car.name} · $age" else car.name, complicationLongLine(car, strings = strings), description, icon, tap())
             ComplicationType.MONOCHROMATIC_IMAGE -> glyphData(bolt(), description, tap())
@@ -144,7 +144,7 @@ class BlooClimateComplicationService : BlooTextComplication(R.drawable.tile_clim
  */
 internal fun complicationLongLine(car: VehicleSnapshot, metric: Boolean = com.bloo.bluelink.wear.WearPresets.metricDistance, strings: WearStrings = WearStringsEn): String =
     listOfNotNull(
-        car.bigValue(),
+        car.localizedBigValue(strings),
         car.chargeLeftLabel()?.let { strings.chargeLeftTpl.replace("%1\$s", it) } ?: car.rangeLabel(metric),
         // With no charge to lead with, the main value already IS the lock state; saying it twice reads as a stutter.
         (when (car.locked) { true -> strings.lockedWord; false -> strings.unlockedWord; null -> null }).takeIf { car.percent != null },

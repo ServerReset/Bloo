@@ -52,7 +52,7 @@ internal fun WearFacePage(
         Box(Modifier.fillMaxSize()) {
             WearCarFace(
                 modifier = Modifier.fillMaxSize(),
-                value = v.bigValue(),
+                value = v.localizedBigValue(strings),
                 caption = "",
                 progress = v.percent?.let { it / 100f },
                 limitPct = v.chargeLimitPct,
@@ -60,7 +60,7 @@ internal fun WearFacePage(
                 actions = actions,
                 stale = v.isStale(),
                 status = faceStatus,
-                carState = v.carStateLine(),
+                carState = v.localizedCarStateLine(strings),
                 onHubHold = onEditFace,
             )
         }
