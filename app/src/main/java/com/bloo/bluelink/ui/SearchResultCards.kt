@@ -120,7 +120,7 @@ internal fun AiCommandProposal(
                                 val r = com.bloo.bluelink.suspendRunCatching {
                                     VehicleCommandRunner.run(ctx, car.vin, p.first, "default")
                                 }.getOrNull()
-                                ran = r?.message ?: strings.commandFailed
+                                ran = com.bloo.bluelink.ui.strings.commandFailureText(r?.message, strings) ?: strings.commandFailed
                                 running = false
                                 vm.refreshStatus(car)
                             }
@@ -238,7 +238,7 @@ internal fun CommandActionResult(
                 // suspendRunCatching, not runCatching: the latter swallowed the cancellation of a screen going away.
                 commandExecuted = true
                 val result = com.bloo.bluelink.suspendRunCatching { VehicleCommandRunner.run(ctx, targetVehicle.vin, command.cmd, command.climateTarget) }.getOrNull()
-                actionResult = result?.message ?: strings.commandFailed
+                actionResult = com.bloo.bluelink.ui.strings.commandFailureText(result?.message, strings) ?: strings.commandFailed
                 actionRunning = false
                 vm.refreshStatus(targetVehicle)
             }

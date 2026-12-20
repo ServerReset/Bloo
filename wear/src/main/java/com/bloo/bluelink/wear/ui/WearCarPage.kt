@@ -104,7 +104,7 @@ internal fun WearCarPage(
         val r = lastResult ?: return@LaunchedEffect
         if (r === toastBaseline || r.vin != car.vin) return@LaunchedEffect
         WearLog.log("command ${r.action} ${if (r.ok) "ok" else "failed: ${r.message}"}")
-        toast = if (r.ok) strings.doneWord else (r.message ?: strings.didntGoThrough)
+        toast = if (r.ok) strings.doneWord else (wearCommandFailureText(r.message, strings) ?: strings.didntGoThrough)
         delay(ToastMs)
         toast = null
     }

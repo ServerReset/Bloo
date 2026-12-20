@@ -173,6 +173,11 @@ data class WearStrings(
     val allowInstallsWord: String,
     val updateFailedWord: String,
     val yourCarWord: String,
+    val cmdAlreadySending: String,
+    val cmdNoAnswer: String,
+    val cmdCarNotFound: String,
+    val cmdUnknownAction: String,
+    val cmdCouldntRefresh: String
 )
 
 val WearStringsEn = WearStrings(
@@ -336,6 +341,11 @@ val WearStringsEn = WearStrings(
     allowInstallsWord = "Allow installs, then tap again.",
     updateFailedWord = "Update failed",
     yourCarWord = "your car",
+    cmdAlreadySending = "Already sending that",
+    cmdNoAnswer = "No answer from the car. It may still have done it; refresh to check.",
+    cmdCarNotFound = "Car not found",
+    cmdUnknownAction = "Unknown action",
+    cmdCouldntRefresh = "Couldn't refresh",
 )
 
 val WearStringsEs = WearStrings(
@@ -499,6 +509,11 @@ val WearStringsEs = WearStrings(
     allowInstallsWord = "Permite las instalaciones y toca de nuevo.",
     updateFailedWord = "La actualización falló",
     yourCarWord = "tu vehículo",
+    cmdAlreadySending = "Ya se está enviando eso",
+    cmdNoAnswer = "Sin respuesta del vehículo. Puede que lo haya hecho; actualiza para comprobarlo.",
+    cmdCarNotFound = "Vehículo no encontrado",
+    cmdUnknownAction = "Acción desconocida",
+    cmdCouldntRefresh = "No se pudo actualizar",
 )
 
 /** The record for a language tag ("es" and friends get Spanish; everything else English). */
@@ -529,3 +544,14 @@ fun com.bloo.bluelink.data.VehicleSnapshot.localizedCarStateLine(strings: WearSt
     },
     if (climateOn == true) strings.climateOnWord else null,
 ).joinToString(" · ")
+
+/** The shared command runner's canonical failure sentences (shared module, so they stay English
+ * data), mapped to the active language for display. Unknown messages pass through unchanged. */
+fun wearCommandFailureText(message: String?, strings: WearStrings): String? = when (message) {
+    "Already sending that" -> strings.cmdAlreadySending
+    "No answer from the car. It may still have done it; refresh to check." -> strings.cmdNoAnswer
+    "Car not found" -> strings.cmdCarNotFound
+    "Unknown action" -> strings.cmdUnknownAction
+    "Couldn't refresh" -> strings.cmdCouldntRefresh
+    else -> message
+}

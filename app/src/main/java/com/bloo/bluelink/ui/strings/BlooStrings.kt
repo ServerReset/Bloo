@@ -529,7 +529,12 @@ data class PanelsExtraStrings(
     val commandConfirmedTpl: String,
     val commandNotDoneTpl: String,
     val commandSentUnconfirmedTpl: String,
-    val commandNotDoneDetail: String
+    val commandNotDoneDetail: String,
+    val cmdAlreadySending: String,
+    val cmdNoAnswer: String,
+    val cmdCarNotFound: String,
+    val cmdUnknownAction: String,
+    val cmdCouldntRefresh: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1879,6 +1884,11 @@ data class BlooStrings(
     val commandNotDoneTpl: String get() = panelsExtra.commandNotDoneTpl
     val commandSentUnconfirmedTpl: String get() = panelsExtra.commandSentUnconfirmedTpl
     val commandNotDoneDetail: String get() = panelsExtra.commandNotDoneDetail
+    val cmdAlreadySending: String get() = panelsExtra.cmdAlreadySending
+    val cmdNoAnswer: String get() = panelsExtra.cmdNoAnswer
+    val cmdCarNotFound: String get() = panelsExtra.cmdCarNotFound
+    val cmdUnknownAction: String get() = panelsExtra.cmdUnknownAction
+    val cmdCouldntRefresh: String get() = panelsExtra.cmdCouldntRefresh
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord
@@ -3896,6 +3906,11 @@ val StringsEn = BlooStrings(
         commandNotDoneTpl = "%1\$s. The server took the request, but the car never did it.",
         commandSentUnconfirmedTpl = "%1\$s was sent. The car hasn't confirmed yet.",
         commandNotDoneDetail = "The server took it, but the car never did it",
+        cmdAlreadySending = "Already sending that",
+        cmdNoAnswer = "No answer from the car. It may still have done it; refresh to check.",
+        cmdCarNotFound = "Car not found",
+        cmdUnknownAction = "Unknown action",
+        cmdCouldntRefresh = "Couldn't refresh",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -5235,6 +5250,11 @@ val StringsEs = BlooStrings(
         commandNotDoneTpl = "%1\$s. El servidor recibió la solicitud, pero el vehículo no la ejecutó.",
         commandSentUnconfirmedTpl = "%1\$s se envió. El vehículo aún no lo confirmó.",
         commandNotDoneDetail = "El servidor lo recibió, pero el vehículo no lo ejecutó.",
+        cmdAlreadySending = "Ya se está enviando eso",
+        cmdNoAnswer = "Sin respuesta del vehículo. Puede que lo haya hecho; actualiza para comprobarlo.",
+        cmdCarNotFound = "Vehículo no encontrado",
+        cmdUnknownAction = "Acción desconocida",
+        cmdCouldntRefresh = "No se pudo actualizar",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",
@@ -5420,3 +5440,16 @@ fun stringsFor(language: Language): BlooStrings = when (language) {
 
 /** The active language's strings, provided once at the app root. */
 val LocalBlooStrings = androidx.compose.runtime.staticCompositionLocalOf { StringsEn }
+
+/**
+ * The shared command runner's canonical failure sentences (shared module, so they stay English
+ * data), mapped to the active language for display. Unknown messages pass through unchanged.
+ */
+fun commandFailureText(message: String?, strings: BlooStrings): String? = when (message) {
+    "Already sending that" -> strings.cmdAlreadySending
+    "No answer from the car. It may still have done it; refresh to check." -> strings.cmdNoAnswer
+    "Car not found" -> strings.cmdCarNotFound
+    "Unknown action" -> strings.cmdUnknownAction
+    "Couldn't refresh" -> strings.cmdCouldntRefresh
+    else -> message
+}
