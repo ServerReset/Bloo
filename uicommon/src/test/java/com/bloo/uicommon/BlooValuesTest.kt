@@ -59,6 +59,7 @@ class BlooValuesTest {
         assertEquals(6.dp, BlooSize.PageDotHeight)
         assertEquals(12.dp, BlooSize.UpdateBadge)
         assertEquals(20.dp, BlooSize.HeaderIconSlot)
+        assertEquals(320.dp, BlooSize.SigninDividerHeight)
     }
 
     @Test fun widgetTextSizesAndPaletteHues() {

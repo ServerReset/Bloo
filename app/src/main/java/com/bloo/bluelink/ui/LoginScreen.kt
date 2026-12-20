@@ -43,8 +43,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -405,7 +403,7 @@ internal fun LoginScreen(
                 if (wide) {
                     // A large display: the app on the left, the sign-in on the right, side by side and centred.
                     Row(
-                        Modifier.fillMaxWidth().widthIn(max = 1040.dp).height(IntrinsicSize.Max),
+                        Modifier.fillMaxWidth().widthIn(max = 1040.dp),
                         horizontalArrangement = Arrangement.spacedBy(GapHero),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -425,7 +423,7 @@ internal fun LoginScreen(
                             Box(Modifier.widthIn(max = 460.dp)) { privacyCard() }
                         }
                         Box(
-                            Modifier.width(1.dp).fillMaxHeight()
+                            Modifier.width(1.dp).height(com.bloo.uicommon.BlooSize.SigninDividerHeight)
                                 .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
                         )
                         Column(Modifier.weight(1f).widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
