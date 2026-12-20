@@ -40,6 +40,9 @@ internal fun addCardEntries(
         add(CardSpec(strings.backupSyncTitle, "backup sync restore export import drive google drive devices wifi only transfer move phone new phone") {
             BackupSyncCardContent(state, vm, LocalContext.current, advanced)
         })
+        add(CardSpec(strings.carGroup, "car cars vehicle powertrain head unit surround camera seats climate steering wheel heated photo picture autolock automatic lock service garage plate licence") {
+            CarsCardContent(state, vm) { vin -> vm.requestPhotoPick(vin) }
+        })
         add(CardSpec(strings.visualsTitle, "visuals look appearance theme dark light colour color palette font text size scale units metric imperial glass blur hand left handed right handed mirror layout flip welcome cards accessibility motion") {
             VisualsCardContent(appearance, advanced, vm)
         })
