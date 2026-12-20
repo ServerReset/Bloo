@@ -4,6 +4,20 @@ Dated, newest first. The privacy policy keeps its own dated log of the changes t
 
 ## Unreleased
 
+### 20 December 2026
+
+**Added**
+- Spanish, everywhere: the whole interface -- phone, watch, home-screen widgets and notifications, including notification channel names -- now speaks Spanish when the device or the in-app language setting asks for it. The language setting lives in Settings (Visuals) and on the welcome screen, and each language is one swappable file, so a third language is one file plus one registry entry.
+- The watch is on Google Play: Bloo for Wear OS reached Closed testing (build 5598, with the phone build) and is installable on a Pixel Watch from Play for everyone in the testing group.
+
+**Fixed**
+- Settings cards had quietly lost their glass: a few card types drew their surface without the blurred backdrop the rest of the app uses, so they read as flat fills and the floating chrome over them had nothing to blur. They frost again.
+- The "Floating photo" layout setting did nothing on the garage's main hero -- only the summary-pebble path passed it -- so the big photo text stayed boxed whatever the toggle said. The garage hero floats now.
+- The crash screen, widget status chips, the search engine row and the wear climate card all showed a few English words whatever language was active; they read from the active language now, as does the marker inside a too-big copied report.
+
+**Performance**
+- Pebbles below the fold are no longer composed during a page swipe's landing: off-screen rows are estimated placeholders while the landing frame settles (the worst landing frame on the Pixel measured 91 ms before, 41 ms after), and the rows still fill in one per frame afterwards. The glass and effects stay on throughout, as before.
+
 ### 18 December 2026
 
 **Fixed**
