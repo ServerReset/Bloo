@@ -102,7 +102,7 @@ fun AppViewModel.setSeamlessInstallShizuku(value: Boolean) {
         if (installer.hasPermission()) return
         val queued = installer.requestPermissionOnEnable(SHIZUKU_INSTALL_REQUEST_CODE)
         if (!queued && !installer.isAvailable()) {
-            reportInfo("Start Shizuku, then Bloo can install updates silently.")
+            reportInfo(strings().startShizukuFirst)
         }
     }
 }

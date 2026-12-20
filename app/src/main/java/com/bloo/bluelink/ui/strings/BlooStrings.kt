@@ -252,7 +252,20 @@ data class SettingsStrings(
     val advancedModeWord: String,
     val noCarsYetHeader: String,
     val carCountTpl: String,
-    val noDeviceLocation: String
+    val noDeviceLocation: String,
+    val checkedWithGooglePlay: String,
+    val updateAvailableTpl: String,
+    val couldNotReachGitHub: String,
+    val useBrowserLinkToUpdate: String,
+    val updateFileMissing: String,
+    val grantShizukuAccess: String,
+    val installingUpdate: String,
+    val shizukuDeniedFallback: String,
+    val startShizukuFirst: String,
+    val phoneRestartedSignIn: String,
+    val refreshFailed: String,
+    val couldNotLoadStatus: String,
+    val chargeRefreshFailed: String
 )
 
 // Settings panels and search surfaces (split from SettingsStrings at the 255-argument limit).
@@ -510,7 +523,13 @@ data class PanelsExtraStrings(
     val watchNotConnected: String,
     val watchDidNotAnswer: String,
     val watchDidNotConfirm: String,
-    val watchUnreachable: String
+    val watchUnreachable: String,
+    val dataStaleTip: String,
+    val carSetupTip: String,
+    val commandConfirmedTpl: String,
+    val commandNotDoneTpl: String,
+    val commandSentUnconfirmedTpl: String,
+    val commandNotDoneDetail: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1607,6 +1626,19 @@ data class BlooStrings(
     val noCarsYetHeader: String get() = settings.noCarsYetHeader
     val carCountTpl: String get() = settings.carCountTpl
     val noDeviceLocation: String get() = settings.noDeviceLocation
+    val checkedWithGooglePlay: String get() = settings.checkedWithGooglePlay
+    val updateAvailableTpl: String get() = settings.updateAvailableTpl
+    val couldNotReachGitHub: String get() = settings.couldNotReachGitHub
+    val useBrowserLinkToUpdate: String get() = settings.useBrowserLinkToUpdate
+    val updateFileMissing: String get() = settings.updateFileMissing
+    val grantShizukuAccess: String get() = settings.grantShizukuAccess
+    val installingUpdate: String get() = settings.installingUpdate
+    val shizukuDeniedFallback: String get() = settings.shizukuDeniedFallback
+    val startShizukuFirst: String get() = settings.startShizukuFirst
+    val phoneRestartedSignIn: String get() = settings.phoneRestartedSignIn
+    val refreshFailed: String get() = settings.refreshFailed
+    val couldNotLoadStatus: String get() = settings.couldNotLoadStatus
+    val chargeRefreshFailed: String get() = settings.chargeRefreshFailed
     val accountsTitle: String get() = panels.accountsTitle
     val noAccountsStatus: String get() = panels.noAccountsStatus
     val oneAccountStatus: String get() = panels.oneAccountStatus
@@ -1841,6 +1873,12 @@ data class BlooStrings(
     val watchDidNotAnswer: String get() = panelsExtra.watchDidNotAnswer
     val watchDidNotConfirm: String get() = panelsExtra.watchDidNotConfirm
     val watchUnreachable: String get() = panelsExtra.watchUnreachable
+    val dataStaleTip: String get() = panelsExtra.dataStaleTip
+    val carSetupTip: String get() = panelsExtra.carSetupTip
+    val commandConfirmedTpl: String get() = panelsExtra.commandConfirmedTpl
+    val commandNotDoneTpl: String get() = panelsExtra.commandNotDoneTpl
+    val commandSentUnconfirmedTpl: String get() = panelsExtra.commandSentUnconfirmedTpl
+    val commandNotDoneDetail: String get() = panelsExtra.commandNotDoneDetail
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord
@@ -3269,6 +3307,19 @@ val StringsEn = BlooStrings(
         noCarsYetHeader = "No cars yet",
         carCountTpl = "%1\$s car%2\$s",
         noDeviceLocation = "No device location. Set a place instead.",
+        checkedWithGooglePlay = "Checked with Google Play.",
+        updateAvailableTpl = "Update available: %1\$s",
+        couldNotReachGitHub = "Couldn't reach GitHub to check for updates.",
+        useBrowserLinkToUpdate = "Use the browser link to update.",
+        updateFileMissing = "Update file missing. Tap Update to fetch it again.",
+        grantShizukuAccess = "Grant Shizuku access to install updates silently.",
+        installingUpdate = "Installing update…",
+        shizukuDeniedFallback = "Shizuku denied. Using the normal installer.",
+        startShizukuFirst = "Start Shizuku, then Bloo can install updates silently.",
+        phoneRestartedSignIn = "Your phone restarted. Sign in again to continue.",
+        refreshFailed = "Refresh failed",
+        couldNotLoadStatus = "Couldn't load status",
+        chargeRefreshFailed = "Charge refresh failed",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Synced devices",
@@ -3839,6 +3890,12 @@ val StringsEn = BlooStrings(
         watchDidNotAnswer = "The watch didn't answer. Try again.",
         watchDidNotConfirm = "The watch didn't confirm",
         watchUnreachable = "Couldn't reach the watch",
+        dataStaleTip = "Data is over 15 min old. Pull down to refresh.",
+        carSetupTip = "Tip: each car's setup is in Settings.",
+        commandConfirmedTpl = "%1\$s, confirmed by the car",
+        commandNotDoneTpl = "%1\$s. The server took the request, but the car never did it.",
+        commandSentUnconfirmedTpl = "%1\$s was sent. The car hasn't confirmed yet.",
+        commandNotDoneDetail = "The server took it, but the car never did it",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -4589,6 +4646,19 @@ val StringsEs = BlooStrings(
         noCarsYetHeader = "Aún no hay vehículos",
         carCountTpl = "%1\$s vehículo%2\$s",
         noDeviceLocation = "Sin ubicación del dispositivo. Elige un lugar.",
+        checkedWithGooglePlay = "Verificado con Google Play.",
+        updateAvailableTpl = "Actualización disponible: %1\$s",
+        couldNotReachGitHub = "No se pudo contactar GitHub para buscar actualizaciones.",
+        useBrowserLinkToUpdate = "Usa el enlace del navegador para actualizar.",
+        updateFileMissing = "Falta el archivo de actualización. Toca Actualizar para descargarlo de nuevo.",
+        grantShizukuAccess = "Concede acceso a Shizuku para instalar actualizaciones en segundo plano.",
+        installingUpdate = "Instalando actualización…",
+        shizukuDeniedFallback = "Shizuku denegado. Usando el instalador normal.",
+        startShizukuFirst = "Inicia Shizuku y Bloo podrá instalar actualizaciones en segundo plano.",
+        phoneRestartedSignIn = "Tu teléfono se reinició. Inicia sesión otra vez para continuar.",
+        refreshFailed = "Error al actualizar",
+        couldNotLoadStatus = "No se pudo cargar el estado",
+        chargeRefreshFailed = "Error al actualizar la carga",
     ),
     account = AccountStrings(
         syncedDevicesGroup = "Dispositivos sincronizados",
@@ -5159,6 +5229,12 @@ val StringsEs = BlooStrings(
         watchDidNotAnswer = "El reloj no respondió. Inténtalo de nuevo.",
         watchDidNotConfirm = "El reloj no confirmó",
         watchUnreachable = "No se pudo contactar el reloj",
+        dataStaleTip = "Los datos tienen más de 15 min. Desliza hacia abajo para actualizar.",
+        carSetupTip = "Consejo: la configuración de cada vehículo está en Ajustes.",
+        commandConfirmedTpl = "%1\$s, confirmado por el vehículo",
+        commandNotDoneTpl = "%1\$s. El servidor recibió la solicitud, pero el vehículo no la ejecutó.",
+        commandSentUnconfirmedTpl = "%1\$s se envió. El vehículo aún no lo confirmó.",
+        commandNotDoneDetail = "El servidor lo recibió, pero el vehículo no lo ejecutó.",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",

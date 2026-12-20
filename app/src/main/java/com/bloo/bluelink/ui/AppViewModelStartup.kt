@@ -80,7 +80,7 @@ internal fun AppViewModel.coldStartAutoLogin(
     if (com.bloo.bluelink.data.BootGate.isLocked(getApplication())) {
         logStartup("Cold start: phone restarted -> re-auth required before anything runs")
         _state.update { it.copy(screen = Screen.Login, bootReauth = true) }
-        reportInfo("Your phone restarted. Sign in again to continue.")
+        reportInfo(strings().phoneRestartedSignIn)
         return
     }
     viewModelScope.launch {

@@ -45,7 +45,7 @@ internal fun AppViewModel.ensureStatus(
     val startedAt = System.currentTimeMillis()
     // Background load: log failures without a toast, so one flaky car does not spam errors.
     loadStatus(
-        v, refresh = false, errorMessage = "Couldn't load status", surfaceErrors = false,
+        v, refresh = false, errorMessage = strings().couldNotLoadStatus, surfaceErrors = false,
         // onStatusApplied, not logSuccess: logSuccess waits for the whole body (geocode up to GEOCODE_TIMEOUT_MS, alerts,
         // persistence), none of which the pebbles need.
         onStatusApplied = if (logStartupTiming) {
@@ -69,7 +69,7 @@ internal fun AppViewModel.ensureStatus(
 
 fun AppViewModel.refreshStatus(v: Vehicle) {
     loadStatus(
-        v, refresh = true, errorMessage = "Refresh failed",
+        v, refresh = true, errorMessage = strings().refreshFailed,
         logSuccess = { "Status refreshed for ${v.name}" }, surfaceErrors = true,
     )
     // A manual refresh is when the user wants everything current, so also run the (debounced) update check.

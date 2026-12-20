@@ -369,11 +369,11 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
                 if (seen != null) lastSeen = seen
                 if (seen != null && confirm(seen)) {
                     // Take the car's reading in (location, alerts and all), then say it is done.
-                    loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
+                    loadStatus(v, refresh = false, errorMessage = strings().refreshFailed, surfaceErrors = false)
                     AppLog.log("$success: confirmed by the car")
                     recordRemoteAction(vin, success, status = "Success")
                     noteDoorCommand(vin, key, done = true)
-                    postMessage("$success, confirmed by the car", ToastKind.SUCCESS)
+                    postMessage(strings().commandConfirmedTpl.replace("%1\$s", success), ToastKind.SUCCESS)
                     return@launch
                 }
             }
@@ -385,12 +385,12 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
                 _statuses.update { it + (vin to last) }
                 persistSnapshots(changedNow = setOf(vin))
                 recordRemoteAction(vin, success, status = "Failed", details = "The server took it, but the car never did it")
-                reportError("$notDone. The server took the request, but the car never did it.")
+                reportError(strings().commandNotDoneTpl.replace("%1\$s", notDone))
                 noteDoorCommand(vin, key, done = false)
             } else {
                 AppLog.log("$success: sent, the car has not confirmed yet")
-                loadStatus(v, refresh = false, errorMessage = "Refresh failed", surfaceErrors = false)
-                reportInfo("$success was sent. The car hasn't confirmed yet.")
+                loadStatus(v, refresh = false, errorMessage = strings().refreshFailed, surfaceErrors = false)
+                reportInfo(strings().commandSentUnconfirmedTpl.replace("%1\$s", success))
             }
         } finally {
             // Only the newest confirmation clears the mark: one it replaced is cancelled and must not unblur a command it no longer owns.

@@ -47,6 +47,7 @@ private fun statusColor(status: String) = when (status.lowercase()) {
  */
 @Composable
 private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = GapHairline), verticalAlignment = Alignment.CenterVertically) {
         // A failed command is recorded under what it would have done ("Unlocked"), so it is struck through and its reason is in the
         // error colour: next to a card that says "Locked", a plain "Unlocked" read as the car's state rather than an attempt that failed.
@@ -66,7 +67,8 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
         if (details != null) {
             Spacer(Modifier.width(GapRow))
             DsText(
-                text = details, role = DsTextRole.Secondary,
+                // The one stored detail sentence is canonical English data; its display is localized here.
+                text = if (details == "The server took it, but the car never did it") strings.commandNotDoneDetail else details, role = DsTextRole.Secondary,
                 color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),

@@ -31,7 +31,7 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
         if (!com.bloo.bluelink.update.UpdateRuntime.usesGitHub(getApplication())) {
             // The same surface either way: Play's answer lands in PlayUpdates.available, which the update panel reads.
             com.bloo.bluelink.update.PlayUpdates.refresh(getApplication())
-            if (surfaceResult) reportInfo("Checked with Google Play.")
+            if (surfaceResult) reportInfo(strings().checkedWithGooglePlay)
             return@launch
         }
         if (surfaceResult) _updateProgress.update { it.copy(checking = true) }
@@ -46,10 +46,10 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
                     // Tell a paired watch about a newer watch build (it has no network of its own); only when a watch is paired.
                     WatchPresence.pushWatchUpdateAdvice(getApplication(), result.info.run)
                     // A manual check also confirms via snackbar, since the tile is not visible from Settings.
-                    if (surfaceResult) reportInfo("Update available: ${com.bloo.bluelink.data.buildLabel(result.info.run.runNumber)}")
+                    if (surfaceResult) reportInfo(strings().updateAvailableTpl.replace("%1\$s", com.bloo.bluelink.data.buildLabel(result.info.run.runNumber)))
                 }
                 is UpdateCheckResult.Failed ->
-                    if (surfaceResult) showError("Couldn't reach GitHub to check for updates.")
+                    if (surfaceResult) showError(strings().couldNotReachGitHub)
                 // else: silent -- next refresh tries again
                 is UpdateCheckResult.Skipped -> {
                     // No network call happened (debounce or snooze), so this must not touch updateAvailable.

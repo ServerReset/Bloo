@@ -35,7 +35,7 @@ fun AppViewModel.refreshSelectedIfCharging() {
     // the server copy is read in between and the car asked at most every few minutes.
     val live = now - (lastLiveChargeRefreshMs[v.vin] ?: 0L) >= LIVE_CHARGE_REFRESH_GAP_MS
     if (live) lastLiveChargeRefreshMs[v.vin] = now
-    loadStatus(v, refresh = live, errorMessage = "Charge refresh failed", surfaceErrors = false)
+    loadStatus(v, refresh = live, errorMessage = strings().chargeRefreshFailed, surfaceErrors = false)
 }
 
 /** When each car was last asked directly (a live, car-waking read) while charging. */

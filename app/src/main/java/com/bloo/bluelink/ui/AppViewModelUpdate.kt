@@ -35,7 +35,7 @@ fun AppViewModel.snoozeUpdate() {
 fun AppViewModel.downloadUpdateInBackground() {
     val url = _updateAvailable.value?.run?.phoneApkUrl
     if (url == null) {
-        postMessage("Use the browser link to update.")
+        postMessage(strings().useBrowserLinkToUpdate)
         return
     }
     if (_updateProgress.value.downloading || _updateProgress.value.apkReady) return
@@ -72,7 +72,7 @@ fun AppViewModel.installDownloadedUpdate() {
     val dest = UpdateCleanup.stagedApkFile(getApplication())
     if (!dest.exists()) {
         _updateProgress.update { it.copy(apkReady = false) }
-        postMessage("Update file missing. Tap Update to fetch it again.")
+        postMessage(strings().updateFileMissing)
         return
     }
     val installer = shizukuInstall()
@@ -84,7 +84,7 @@ fun AppViewModel.installDownloadedUpdate() {
     }
     if (!installer.hasPermission()) {
         // The grant arrives on onShizukuPermissionResult, which retries; the APK stays ready meanwhile.
-        reportInfo("Grant Shizuku access to install updates silently.")
+        reportInfo(strings().grantShizukuAccess)
         installer.requestPermission(SHIZUKU_INSTALL_REQUEST_CODE)
         return
     }
@@ -97,7 +97,7 @@ private fun AppViewModel.seamlessInstall(dest: java.io.File) {
     val ctx = getApplication<Application>()
     // messageType is required: it defaults to error, and the snackbar's colour falls through to red for anything else.
     _updateProgress.update { it.copy(installing = true) }
-    postMessage("Installing update…", ToastKind.INFO)
+    postMessage(strings().installingUpdate, ToastKind.INFO)
     viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         val result = shizukuInstall().installApk(dest, ctx.packageName)
         if (result.isFailure) {
@@ -142,7 +142,7 @@ fun AppViewModel.onShizukuPermissionResult(requestCode: Int, grantResult: Int) {
     if (requestCode != SHIZUKU_INSTALL_REQUEST_CODE) return
     if (grantResult != android.content.pm.PackageManager.PERMISSION_GRANTED) {
         // Info, not error: the normal installer still works.
-        reportInfo("Shizuku denied. Using the normal installer.")
+        reportInfo(strings().shizukuDeniedFallback)
         return
     }
     val dest = UpdateCleanup.stagedApkFile(getApplication())

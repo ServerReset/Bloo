@@ -38,6 +38,7 @@ internal fun GarageScreen(
     hazeState: HazeState = remember { HazeState() },
 ) {
     TrackRecompositions("GarageScreen")
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // DERIVED reads, not body reads of `state.value`.
     val vehicles by vm.vehicles.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
@@ -61,14 +62,14 @@ internal fun GarageScreen(
             System.currentTimeMillis() - fetchedAt > STALE_STATUS_MS) {
             // Gives the background fetch time to land; fresh data restarts this effect and cancels the "stale" toast.
             delay(25_000)
-            vm.reportInfo("Data is over 15 min old. Pull down to refresh.")
+            vm.reportInfo(strings.dataStaleTip)
         }
     }
 
     // Gentle one-time nudge after onboarding, encouraging a Settings visit.
     LaunchedEffect(showSettingsHint) {
         if (showSettingsHint) {
-            vm.reportInfo("Tip: each car's setup is in Settings.")
+            vm.reportInfo(strings.carSetupTip)
             vm.dismissSettingsHint()
         }
     }
