@@ -51,18 +51,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -86,7 +86,7 @@ jobs:
       release_id: ${{ steps.release.outputs.id || steps.release_retry.outputs.id }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Full history + tags, not the default single-commit shallow clone --
           # the changelog step below needs to walk from the previous "build-N"
@@ -94,7 +94,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
@@ -111,7 +111,7 @@ jobs:
       # repo's own config, confirmed by a same-commit retry failing identically.
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -245,7 +245,7 @@ jobs:
       # The two bundles, handed to the `play` job below. Not an APK-delivery path -- that stays the
       # GitHub Release, for the reasons written further down -- and a bundle is never user-facing.
       - name: Hand the bundles to the Play job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: play-bundles
           path: |
@@ -260,7 +260,7 @@ jobs:
       # them even, especially, on failure.
       - name: Upload lint reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: lint-reports
           path: |
@@ -356,7 +356,7 @@ jobs:
 
       - name: Publish the debug APK as a pre-release
         if: inputs.debug_build == true
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           prerelease: true
           draft: false
@@ -388,7 +388,7 @@ jobs:
         # and if the release really did not get created, THAT fails, loudly, with the release itself
         # named.
         continue-on-error: true
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           draft: true
           target_commitish: ${{ github.sha }}
@@ -409,7 +409,7 @@ jobs:
         id: release_retry
         if: steps.release.outcome == 'failure' && github.event_name == 'push' && github.ref_type == 'branch'
         continue-on-error: true
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           draft: true
           target_commitish: ${{ github.sha }}
@@ -441,12 +441,12 @@ jobs:
       # since the previous "build-N" tag. A shallow clone has neither, and the notes would silently
       # come out as the fallback every time.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Download the bundles
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: play-bundles
 
