@@ -29,7 +29,7 @@ class UpdateReminderWorker(context: Context, params: WorkerParameters) : BlooWor
         }
         if (result is UpdateCheckResult.Available) {
             val run = result.info.run
-            postUpdateAvailable(ctx, NOTIF_ID, run)
+            postUpdateAvailable(ctx, NOTIF_ID, run, com.bloo.bluelink.data.notificationStringsPref(ctx, com.bloo.bluelink.data.SettingsStore(ctx)))
         }
         return Result.success()
     }

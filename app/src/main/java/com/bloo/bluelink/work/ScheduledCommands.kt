@@ -105,7 +105,7 @@ object ScheduledCommands {
         }
         AppLog.log("Scheduled $cmd for $vin: ${result.message}")
         if (!result.ok) {
-            val s = com.bloo.bluelink.data.notificationStrings(app)
+            val s = com.bloo.bluelink.data.notificationStringsPref(app, com.bloo.bluelink.data.SettingsStore(app))
             val name = runCatching { com.bloo.bluelink.data.SnapshotStore(app).current().vehicles.firstOrNull { it.vin == vin }?.name }
                 .getOrNull() ?: s.yourCarWord
             com.bloo.bluelink.data.Notifications.post(
@@ -114,6 +114,7 @@ object ScheduledCommands {
                 title = s.scheduledFailedTitleTpl.replace("%1\$s", scheduledLabel(cmd)).replace("%2\$s", name),
                 text = s.scheduledFailedTextTpl.replace("%1\$s", result.message),
                 clears = false,
+                strings = s,
             )
         }
     }

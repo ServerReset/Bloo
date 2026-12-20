@@ -27,7 +27,7 @@ import kotlinx.coroutines.sync.withLock
 internal suspend fun AppViewModel.checkAlerts(v: Vehicle, status: VehicleStatus) {
     // The tracked phone location is a better "driving" signal than the status, which often has no fix.
     val alerts = CarAlerts.evaluate(settingsStore, v, status, driving = _state.value.isDriving(v))
-    alerts.forEach { Notifications.post(getApplication(), it.id, it.title, it.text, it.actions, it.channelId, it.localOnly) }
+    alerts.forEach { Notifications.post(getApplication(), it.id, it.title, it.text, it.actions, it.channelId, it.localOnly, strings = strings()) }
     alerts.firstOrNull()?.let { a -> showError(a.text) }
 }
 

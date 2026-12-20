@@ -45,6 +45,12 @@ class AutoLockService : Service() {
      */
     @Volatile private var watchVin: String? = null
 
+    /** Pref-resolved strings for notifications, refreshed as the language preference changes (cold start falls back to the Configuration locale). */
+    @Volatile private var prefStrings: com.bloo.bluelink.ui.strings.BlooStrings? = null
+
+    private fun notificationStrings(): com.bloo.bluelink.ui.strings.BlooStrings =
+        prefStrings ?: com.bloo.bluelink.data.notificationStrings(applicationContext)
+
     /** The state each car's notification last showed, so the countdown's first update (and only that one) is heard. */
     private val lastShown = java.util.concurrent.ConcurrentHashMap<String, DetectionState>()
 
@@ -55,6 +61,13 @@ class AutoLockService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        scope.launch {
+            com.bloo.bluelink.data.SettingsStore(applicationContext).appearance.collect {
+                prefStrings = com.bloo.bluelink.ui.strings.stringsFor(
+                    com.bloo.bluelink.ui.strings.resolveLanguage(it.language, resources.configuration.locales[0]?.language ?: ""),
+                )
+            }
+        }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 // The generic getParcelableExtra; its typed overload only exists from API 33.
@@ -215,7 +228,7 @@ class AutoLockService : Service() {
             ServiceCompat.startForeground(
                 this,
                 AutoLockNotification.notificationId(vin),
-                AutoLockNotification.build(this, vin, "", DetectionState.IDLE, 0),
+                AutoLockNotification.build(this, vin, "", DetectionState.IDLE, 0, strings = notificationStrings()),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
                 } else {
@@ -263,7 +276,7 @@ class AutoLockService : Service() {
         val carName = carNames[vin] ?: "your car"
         val countdownStarted = state == DetectionState.GRACE && lastShown.put(vin, state) != DetectionState.GRACE
         if (state != DetectionState.GRACE) lastShown[vin] = state
-        val notification = AutoLockNotification.build(this, vin, carName, state, grace, countdownStarted)
+        val notification = AutoLockNotification.build(this, vin, carName, state, grace, countdownStarted, strings = notificationStrings())
         val id = AutoLockNotification.notificationId(vin)
         if (!promote) {
             runCatching { NotificationManagerCompat.from(this).notify(id, notification) }
@@ -323,7 +336,10 @@ class AutoLockService : Service() {
                 AppLog.log("AutoLock: not starting the progress service - BLUETOOTH_CONNECT is not granted, so it could not be promoted to foreground.")
                 // The same notice the Bluetooth receiver posts: without the permission AutoLock silently does nothing,
                 // and the field reports show people never learn why (issue #15).
-                AutoLockNotices.permissionMissing(context)
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    val app = context.applicationContext
+                    AutoLockNotices.permissionMissing(app, com.bloo.bluelink.data.notificationStringsPref(app, com.bloo.bluelink.data.SettingsStore(app)))
+                }
                 return false
             }
             val intent = Intent(context, AutoLockService::class.java).putExtra(EXTRA_VIN, vin)

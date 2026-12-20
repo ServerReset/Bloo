@@ -72,13 +72,13 @@ class AutoLockDebugReceiver : BroadcastReceiver() {
                         val carName = SnapshotStore(ctx).current().vehicles
                             .firstOrNull { it.vin == vin }?.name ?: "your car"
                         Log.i("AutoLockDebug", "posting the dry-run notification for $carName")
-                        AutoLockEventNotifier.notifyLocked(ctx, vin, carName, dryRun = true)
+                        AutoLockEventNotifier.notifyLocked(ctx, vin, carName, dryRun = true, strings = com.bloo.bluelink.data.notificationStringsPref(ctx, com.bloo.bluelink.data.SettingsStore(ctx)))
                     }
                     "notify-live" -> {
                         val carName = SnapshotStore(ctx).current().vehicles
                             .firstOrNull { it.vin == vin }?.name ?: "your car"
                         Log.i("AutoLockDebug", "posting the locked notification for $carName")
-                        AutoLockEventNotifier.notifyLocked(ctx, vin, carName, dryRun = false)
+                        AutoLockEventNotifier.notifyLocked(ctx, vin, carName, dryRun = false, strings = com.bloo.bluelink.data.notificationStringsPref(ctx, com.bloo.bluelink.data.SettingsStore(ctx)))
                     }
                     else -> AppLog.log("AutoLock debug: unknown cmd '$cmd'")
                 }

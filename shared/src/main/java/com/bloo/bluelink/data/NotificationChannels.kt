@@ -14,7 +14,16 @@ const val NOTICE_CLEAR_AFTER_MS = 30 * 60 * 1000L
 /** Has the system time this notification out, so a stale "car locked" doesn't read as current (works with the app closed). */
 fun NotificationCompat.Builder.clearsAfterAWhile(): NotificationCompat.Builder = setTimeoutAfter(NOTICE_CLEAR_AFTER_MS)
 
-/** Creates a notification channel only when missing (minSdk 26, so no version guard). */
+/** Whether a channel's displayed label moved: pure, so the rename rule is unit-testable off-device. */
+fun channelLabelsDiffer(existingName: String?, existingDescription: String?, name: String, description: String): Boolean =
+    existingName != name || existingDescription != description
+
+/**
+ * Creates a notification channel when missing, and refreshes its name/description when they moved
+ * (minSdk 26, so no version guard). Android locks importance/sound/badge at first creation but lets
+ * name and description change on re-creation, so a later wording — notably a language change —
+ * reaches system settings instead of freezing at whatever the first creation used.
+ */
 fun ensureNotificationChannel(
     context: Context,
     id: String,
@@ -25,7 +34,15 @@ fun ensureNotificationChannel(
     sound: Uri? = null,
 ) {
     val manager = context.getSystemService(NotificationManager::class.java)
-    if (manager.getNotificationChannel(id) != null) return
+    val existing = manager.getNotificationChannel(id)
+    if (existing != null) {
+        if (channelLabelsDiffer(existing.name?.toString(), existing.description, name, description)) {
+            manager.createNotificationChannel(
+                NotificationChannel(id, name, existing.importance).apply { this.description = description },
+            )
+        }
+        return
+    }
     manager.createNotificationChannel(
         NotificationChannel(id, name, importance).apply {
             this.description = description

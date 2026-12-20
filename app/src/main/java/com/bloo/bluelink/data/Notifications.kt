@@ -11,11 +11,27 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.bloo.bluelink.R
 import com.bloo.bluelink.Shortcuts
+import com.bloo.bluelink.suspendRunCatching
+import kotlinx.coroutines.flow.first
 
 /** Strings for notifications built outside composition, following the Configuration locale. */
 internal fun notificationStrings(context: Context): com.bloo.bluelink.ui.strings.BlooStrings =
     com.bloo.bluelink.ui.strings.stringsFor(
         com.bloo.bluelink.ui.strings.resolveLanguage("system", context.resources.configuration.locales[0]?.language ?: ""),
+    )
+
+/**
+ * Pref-resolved strings for notification builders in suspend contexts (workers, evaluations):
+ * the in-app language preference wins over the Configuration locale, the same resolution the UI
+ * and [CarAlerts]/[LiveCharge] use. Falls back to "system" if the preference can't be read, so a
+ * notification path never crashes on settings.
+ */
+internal suspend fun notificationStringsPref(context: Context, settings: SettingsStore): com.bloo.bluelink.ui.strings.BlooStrings =
+    com.bloo.bluelink.ui.strings.stringsFor(
+        com.bloo.bluelink.ui.strings.resolveLanguage(
+            suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
+            context.resources.configuration.locales[0]?.language ?: "",
+        ),
     )
 
 /** Posts Bloo's local alerts (service due, door left open, car left running). */
@@ -55,8 +71,7 @@ object Notifications {
     data class Action(val label: String, val vin: String, val carAction: String)
 
     /** Makes sure the "bloo_alerts" channel exists before posting to it. */
-    private fun ensureChannel(context: Context) {
-        val s = notificationStrings(context)
+    private fun ensureChannel(context: Context, s: com.bloo.bluelink.ui.strings.BlooStrings) {
         ensureNotificationChannel(
             context,
             id = CHANNEL_ALERTS,
@@ -67,30 +82,30 @@ object Notifications {
     }
 
     /** Idempotently creates [channelId], so only channels actually posted to are created. */
-    private fun ensureChannel(context: Context, channelId: String) {
+    private fun ensureChannel(context: Context, channelId: String, s: com.bloo.bluelink.ui.strings.BlooStrings) {
         when (channelId) {
             CHANNEL_EVENTS -> ensureNotificationChannel(
                 context,
                 id = CHANNEL_EVENTS,
-                name = notificationStrings(context).channelEventsName,
+                name = s.channelEventsName,
                 importance = NotificationManager.IMPORTANCE_DEFAULT,
-                description = notificationStrings(context).channelEventsDesc,
+                description = s.channelEventsDesc,
             )
             CHANNEL_AUTOLOCK_PROBLEMS -> ensureNotificationChannel(
                 context,
                 id = CHANNEL_AUTOLOCK_PROBLEMS,
-                name = notificationStrings(context).channelAutolockProblemsName,
+                name = s.channelAutolockProblemsName,
                 importance = NotificationManager.IMPORTANCE_HIGH,
-                description = notificationStrings(context).channelAutolockProblemsDesc,
+                description = s.channelAutolockProblemsDesc,
             )
             CHANNEL_UPDATES -> ensureNotificationChannel(
                 context,
                 id = CHANNEL_UPDATES,
-                name = notificationStrings(context).channelUpdatesName,
+                name = s.channelUpdatesName,
                 importance = NotificationManager.IMPORTANCE_DEFAULT,
-                description = notificationStrings(context).channelUpdatesDesc,
+                description = s.channelUpdatesDesc,
             )
-            else -> ensureChannel(context)
+            else -> ensureChannel(context, s)
         }
     }
 
@@ -151,9 +166,11 @@ object Notifications {
         localOnly: Boolean = false,
         /** Whether the system takes it down after [NOTICE_CLEAR_AFTER_MS] if it is left alone; false for what must wait to be dealt with. */
         clears: Boolean = true,
+        /** The caller's pref-resolved strings, so the channel's name/description follow the in-app language. */
+        strings: com.bloo.bluelink.ui.strings.BlooStrings,
     ): Boolean {
         if (!hasPermission(context)) return false
-        ensureChannel(context, channelId)
+        ensureChannel(context, channelId, strings)
         // A car alert the watch can raise itself goes to it directly (see WatchAlerts); this copy stays on the phone.
         val toWatch = !localOnly && channelId in WatchAlertChannels && com.bloo.bluelink.wear.WatchAlerts.sendsToWatch(context)
         if (toWatch) {
@@ -192,12 +209,13 @@ internal fun postBuilt(context: Context, id: Int, builder: androidx.core.app.Not
 }
 
 /** The "Bloo update available" notice both update workers post for [run], on the updates channel; false when it could not be posted. */
-internal fun postUpdateAvailable(context: Context, id: Int, run: WorkflowRun): Boolean = Notifications.post(
+internal fun postUpdateAvailable(context: Context, id: Int, run: WorkflowRun, strings: com.bloo.bluelink.ui.strings.BlooStrings): Boolean = Notifications.post(
     context,
     id = id,
-    title = notificationStrings(context).updateAvailableTitle,
-    text = notificationStrings(context).updateAvailableTextTpl.replace("%1\$s", run.displayTitle?.takeIf { it.isNotBlank() } ?: notificationStrings(context).buildFallbackTpl.replace("%1\$s", run.runNumber.toString())),
+    title = strings.updateAvailableTitle,
+    text = strings.updateAvailableTextTpl.replace("%1\$s", run.displayTitle?.takeIf { it.isNotBlank() } ?: strings.buildFallbackTpl.replace("%1\$s", run.runNumber.toString())),
     channelId = Notifications.CHANNEL_UPDATES,
     // An update stays on offer until it is taken or replaced.
     clears = false,
+    strings = strings,
 )

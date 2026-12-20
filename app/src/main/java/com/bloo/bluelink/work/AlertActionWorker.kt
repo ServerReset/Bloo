@@ -29,8 +29,9 @@ class AlertActionWorker(context: Context, params: WorkerParameters) : BlooWorker
         // Cleared first so the tap feels responsive, as it did when this ran in the receiver.
         if (notifId != -1) runCatching { NotificationManagerCompat.from(applicationContext).cancel(notifId) }
         val result = runCatching { CarCommandRunner.execute(applicationContext, CarCommand(vin, action)) }.getOrNull()
-        val (title, text) = alertConfirmation(label, result, com.bloo.bluelink.data.notificationStrings(applicationContext)) ?: return Result.success()
-        if (confirmId != -1) Notifications.post(applicationContext, confirmId, title, text)
+        val strings = com.bloo.bluelink.data.notificationStringsPref(applicationContext, com.bloo.bluelink.data.SettingsStore(applicationContext))
+        val (title, text) = alertConfirmation(label, result, strings) ?: return Result.success()
+        if (confirmId != -1) Notifications.post(applicationContext, confirmId, title, text, strings = strings)
         return Result.success()
     }
 

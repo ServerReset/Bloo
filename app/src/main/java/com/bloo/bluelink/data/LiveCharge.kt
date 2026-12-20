@@ -95,12 +95,7 @@ object LiveCharge {
         pluggedInLabel: String? = null,
         chargeLimit: Int? = null,
     ) {
-        val strings = com.bloo.bluelink.ui.strings.stringsFor(
-            com.bloo.bluelink.ui.strings.resolveLanguage(
-                suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
-                context.resources.configuration.locales[0]?.language ?: "",
-            ),
-        )
+        val strings = notificationStringsPref(context, settings)
         if (!charging) {
             // Guarded: every write is a full-file fsync, and this runs per car on every poll.
             suspendRunCatching { if (settings.liveChargeDismissed(vin)) settings.setLiveChargeDismissed(vin, false) }

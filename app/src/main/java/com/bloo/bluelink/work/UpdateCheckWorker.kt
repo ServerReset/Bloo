@@ -25,7 +25,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : BlooWorker
         // Only notify once per build.
         if (run.runNumber <= store.lastNotifiedRun()) return Result.success()
         // Recorded only after a post that went out, so a missing permission doesn't burn the announcement.
-        val posted = postUpdateAvailable(ctx, NOTIF_ID, run)
+        val posted = postUpdateAvailable(ctx, NOTIF_ID, run, com.bloo.bluelink.data.notificationStringsPref(ctx, com.bloo.bluelink.data.SettingsStore(ctx)))
         if (posted) store.setLastNotifiedRun(run.runNumber)
         return Result.success()
     }

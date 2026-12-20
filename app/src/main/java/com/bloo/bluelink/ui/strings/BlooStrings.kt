@@ -423,7 +423,18 @@ data class PanelsStrings(
     val autolockCancelledTitle: String,
     val carWasntTouchedTpl: String,
     val autolockErrorTitle: String,
-    val autolockErrorTextTpl: String
+    val autolockErrorTextTpl: String,
+    val autolockSealedTitle: String,
+    val autolockSealedText: String,
+    val autolockActivityOffText: String,
+    val autolockNoWalkText: String,
+    val autolockStillBesideText: String,
+    val autolockEventsChannelName: String,
+    val autolockEventsChannelDesc: String,
+    val autolockLockedTitleTpl: String,
+    val autolockWouldLockTitleTpl: String,
+    val autolockLockedText: String,
+    val autolockDryRunText: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1649,6 +1660,18 @@ data class BlooStrings(
     val updateAvailableTextTpl: String get() = panels.updateAvailableTextTpl
     val buildFallbackTpl: String get() = panels.buildFallbackTpl
     val watcherChannelDesc: String get() = panels.watcherChannelDesc
+
+    val autolockSealedTitle: String get() = panels.autolockSealedTitle
+    val autolockSealedText: String get() = panels.autolockSealedText
+    val autolockActivityOffText: String get() = panels.autolockActivityOffText
+    val autolockNoWalkText: String get() = panels.autolockNoWalkText
+    val autolockStillBesideText: String get() = panels.autolockStillBesideText
+    val autolockEventsChannelName: String get() = panels.autolockEventsChannelName
+    val autolockEventsChannelDesc: String get() = panels.autolockEventsChannelDesc
+    val autolockLockedTitleTpl: String get() = panels.autolockLockedTitleTpl
+    val autolockWouldLockTitleTpl: String get() = panels.autolockWouldLockTitleTpl
+    val autolockLockedText: String get() = panels.autolockLockedText
+    val autolockDryRunText: String get() = panels.autolockDryRunText
     val countdownChannelName: String get() = panels.countdownChannelName
     val countdownChannelDesc: String get() = panels.countdownChannelDesc
     val lockNowWord: String get() = panels.lockNowWord
@@ -3540,6 +3563,17 @@ val StringsEn = BlooStrings(
         updateAvailableTextTpl = "%1\$s. Open Bloo to download and install.",
         buildFallbackTpl = "Build #%1\$s",
         watcherChannelDesc = "Shows while AutoLock is deciding whether to lock your car",
+        autolockSealedTitle = "AutoLock didn't run",
+        autolockSealedText = "Your car left, but Bloo has been waiting for you to unlock it since the phone restarted. Open Bloo and unlock it to turn AutoLock back on.",
+        autolockActivityOffText = "Activity Recognition is off, so AutoLock can't tell that you walked away. Turn it on in Settings.",
+        autolockNoWalkText = "No walk was detected after you left the car, so it was not locked. Lock it from here, or turn off Wait for a walk in AutoLock settings to lock on the disconnect alone.",
+        autolockStillBesideText = "You were still beside it, so AutoLock didn't lock it. Lock it yourself when you leave.",
+        autolockEventsChannelName = "AutoLock events",
+        autolockEventsChannelDesc = "Your car was locked automatically (or, in testing mode, would have been)",
+        autolockLockedTitleTpl = "Locked %1\$s",
+        autolockWouldLockTitleTpl = "Would have locked %1\$s",
+        autolockLockedText = "AutoLock sent the lock command after you walked away.",
+        autolockDryRunText = "Testing mode: AutoLock would have sent the lock command, but nothing was sent.",
         countdownChannelName = "AutoLock countdown",
         countdownChannelDesc = "The few seconds before AutoLock locks your car, so you can cancel",
         lockNowWord = "Lock now",
@@ -4763,6 +4797,17 @@ val StringsEs = BlooStrings(
         updateAvailableTextTpl = "%1\$s. Abre Bloo para descargar e instalar.",
         buildFallbackTpl = "Compilación #%1\$s",
         watcherChannelDesc = "Se muestra mientras AutoLock decide si bloquear tu vehículo",
+        autolockSealedTitle = "AutoLock no se ejecutó",
+        autolockSealedText = "Tu vehículo se fue, pero Bloo ha estado esperando que lo desbloquees desde el reinicio del teléfono. Abre Bloo y desbloquéalo para volver a activar AutoLock.",
+        autolockActivityOffText = "La detección de actividad está desactivada, así que AutoLock no puede saber que te alejaste. Actívala en Ajustes.",
+        autolockNoWalkText = "No se detectó que caminaras después de salir del vehículo, así que no se bloqueó. Bloquéalo desde aquí o desactiva Esperar a que camine en los ajustes de AutoLock para bloquear solo con la desconexión.",
+        autolockStillBesideText = "Seguías junto al vehículo, así que AutoLock no lo bloqueó. Bloquéalo tú mismo cuando te vayas.",
+        autolockEventsChannelName = "Eventos de AutoLock",
+        autolockEventsChannelDesc = "Tu vehículo se bloqueó automáticamente (o, en modo de prueba, se habría bloqueado)",
+        autolockLockedTitleTpl = "%1\$s se bloqueó",
+        autolockWouldLockTitleTpl = "%1\$s se habría bloqueado",
+        autolockLockedText = "AutoLock envió el comando de bloqueo después de que te alejaste.",
+        autolockDryRunText = "Modo de prueba: AutoLock habría enviado el comando de bloqueo, pero no se envió nada.",
         countdownChannelName = "Cuenta atrás de AutoLock",
         countdownChannelDesc = "Los segundos antes de que AutoLock bloquee tu vehículo, para que puedas cancelar",
         lockNowWord = "Bloquear ahora",

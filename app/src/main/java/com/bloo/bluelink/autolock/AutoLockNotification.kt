@@ -52,8 +52,8 @@ object AutoLockNotification {
         state: DetectionState,
         graceRemaining: Int,
         countdownStarted: Boolean = false,
+        strings: com.bloo.bluelink.ui.strings.BlooStrings,
     ): Notification {
-        val strings = com.bloo.bluelink.data.notificationStrings(context)
         ensureChannel(context, strings)
         val countdown = state == DetectionState.GRACE
         if (countdown) ensureCountdownChannel(context, strings)

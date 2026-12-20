@@ -44,6 +44,7 @@ class AlertWorker(context: Context, params: WorkerParameters) : BlooWorker(conte
         ) {
             return Result.success()
         }
+        val strings = com.bloo.bluelink.data.notificationStringsPref(applicationContext, settings)
         // Logged so a slow foreground status fetch can be told apart from this worker holding the shared mutex.
         val workerStartedAt = System.currentTimeMillis()
         AppLog.log("AlertWorker: starting")
@@ -81,7 +82,7 @@ class AlertWorker(context: Context, params: WorkerParameters) : BlooWorker(conte
                         // The status's own speed when it carries a location (it is the newest reading); the snapshot's otherwise.
                         driving = if (status?.vehicleLocation != null) status.isDriving else snapshotDriving[v.vin],
                     ).forEach {
-                        Notifications.post(applicationContext, it.id, it.title, it.text, it.actions, it.channelId, it.localOnly)
+                        Notifications.post(applicationContext, it.id, it.title, it.text, it.actions, it.channelId, it.localOnly, strings = strings)
                     }
                 }
                 // The live charging bar rides this poll too. `status != null`: a failed fetch would read as

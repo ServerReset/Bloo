@@ -2,7 +2,6 @@ package com.bloo.bluelink.autolock
 
 import com.bloo.bluelink.data.hasPermission
 import androidx.core.net.toUri
-import com.bloo.bluelink.data.ChannelOnce
 import com.bloo.bluelink.data.clearsAfterAWhile
 import android.app.NotificationManager
 import android.content.Context
@@ -27,41 +26,35 @@ object AutoLockEventNotifier {
     /** Versioned: Android ignores sound/importance changes to an existing channel, so a change needs a new id. */
     private const val CHANNEL_ID = "bloo_autolock_events_v1"
 
-    private val channel = ChannelOnce()
-
     /** The bundled car-door-lock clip as a notification-sound URI. */
     fun carLockSound(context: Context): Uri =
         "android.resource://${context.packageName}/${R.raw.car_door_lock}".toUri()
 
-    private fun ensureChannel(context: Context) = channel.ensure {
-        ensureNotificationChannel(
-            context,
-            id = CHANNEL_ID,
-            name = "AutoLock events",
-            importance = NotificationManager.IMPORTANCE_DEFAULT,
-            description = "Your car was locked automatically (or, in testing mode, would have been)",
-            showBadge = true,
-            sound = carLockSound(context),
-        )
-    }
+    // No ChannelOnce: the channel label follows the in-app language, so it is re-ensured (and
+    // renamed when it moved) on every post; ensureNotificationChannel is a cheap check otherwise.
+    private fun ensureChannel(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) = ensureNotificationChannel(
+        context,
+        id = CHANNEL_ID,
+        name = strings.autolockEventsChannelName,
+        importance = NotificationManager.IMPORTANCE_DEFAULT,
+        description = strings.autolockEventsChannelDesc,
+        showBadge = true,
+        sound = carLockSound(context),
+    )
 
     /** A notification id per car, in a range of its own (0x42...) so it can never collide
      *  with the in-flight notification (0x41...) or with the per-alert ids. */
     fun notificationId(vin: String): Int = 0x42_0000 or (vin.hashCode() and 0xFFFF)
 
     /** Posts the outcome for [vin]; a [dryRun] notice must not read as if anything happened to the car. */
-    fun notifyLocked(context: Context, vin: String, carName: String, dryRun: Boolean) {
+    fun notifyLocked(context: Context, vin: String, carName: String, dryRun: Boolean, strings: com.bloo.bluelink.ui.strings.BlooStrings) {
         // The usual three-way permission gate (grant, app enabled, channel not blocked).
         if (!Notifications.hasPermission(context, CHANNEL_ID)) return
-        ensureChannel(context)
+        ensureChannel(context, strings)
 
-        val title = if (dryRun) "Would have locked $carName" else "Locked $carName"
+        val title = if (dryRun) strings.autolockWouldLockTitleTpl.replace("%1\$s", carName) else strings.autolockLockedTitleTpl.replace("%1\$s", carName)
         // Both wordings name the command: sent, or would have been sent (and nothing was).
-        val text = if (dryRun) {
-            "Testing mode: AutoLock would have sent the lock command, but nothing was sent."
-        } else {
-            "AutoLock sent the lock command after you walked away."
-        }
+        val text = if (dryRun) strings.autolockDryRunText else strings.autolockLockedText
 
         val contentIntent = Shortcuts.openCardPendingIntent(context, vin, requestCode = notificationId(vin))
 
@@ -75,10 +68,10 @@ object AutoLockEventNotifier {
         builder.setContentIntent(contentIntent)
         // Lock on this one too, so every AutoLock notification carries it: in testing mode nothing was sent, and otherwise a second
         // lock is a quick way to be sure.
-        builder.addAction(Notifications.commandAction(context, notificationId(vin), 0, Notifications.Action("Lock", vin, CarAction.LOCK)))
+        builder.addAction(Notifications.commandAction(context, notificationId(vin), 0, Notifications.Action(strings.lockAction, vin, CarAction.LOCK)))
 
         if (postBuilt(context, notificationId(vin), builder)) {
-            WatchAlerts.send(context, WatchAlert(notificationId(vin), title, text, vin = vin, action = CarAction.LOCK, actionLabel = "Lock"))
+            WatchAlerts.send(context, WatchAlert(notificationId(vin), title, text, vin = vin, action = CarAction.LOCK, actionLabel = strings.lockAction))
         }
     }
 

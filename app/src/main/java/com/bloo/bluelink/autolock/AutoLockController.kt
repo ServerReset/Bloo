@@ -210,6 +210,7 @@ object AutoLockController {
             // A walk confirmed by Activity Recognition must follow the disconnect, unless the user turned that off for this car.
             val settings = SettingsStore(context).autoLockConfig(vin)
             if (!settings.enabled) return@withLock
+            val strings = com.bloo.bluelink.data.notificationStringsPref(context, SettingsStore(context))
 
             // Without Activity Recognition no walk can ever be confirmed, so every evaluation would end in silence. Say so instead.
             if (settings.requireWalk && !walkCounted && !ActivityRecognitionManager.hasPermission(context)) {
@@ -221,7 +222,7 @@ object AutoLockController {
                     ))
                 }
                 AppLog.log("AutoLock: Activity Recognition permission is off, so $vin cannot be locked.")
-                AutoLockNotices.notDetected(context, vin, carName, "Activity Recognition is off, so AutoLock can't tell that you walked away. Turn it on in Settings.")
+                AutoLockNotices.notDetected(context, strings, vin, carName, strings.autolockActivityOffText)
                 return@withLock
             }
 
@@ -257,7 +258,7 @@ object AutoLockController {
                             ))
                         }
                         AppLog.log("AutoLock: no walk-away confirmation for $vin — not locking.")
-                        AutoLockNotices.notDetected(context, vin, carNameFor(context, vin), "No walk was detected after you left the car, so it was not locked. Lock it from here, or turn off Wait for a walk in AutoLock settings to lock on the disconnect alone.")
+                        AutoLockNotices.notDetected(context, strings, vin, carNameFor(context, vin), strings.autolockNoWalkText)
                         return@withLock
                     }
                     advance(vin, DetectionState.GRACE)
@@ -299,7 +300,7 @@ object AutoLockController {
                         ))
                     }
                     AppLog.log("AutoLock: still beside $vin after ${BESIDE_WAIT_MS / 1000}s; not locking.")
-                    AutoLockNotices.notDetected(context, vin, carNameFor(context, vin), "You were still beside it, so AutoLock didn't lock it. Lock it yourself when you leave.")
+                    AutoLockNotices.notDetected(context, strings, vin, carNameFor(context, vin), strings.autolockStillBesideText)
                     return@withLock
                 }
             }
@@ -308,15 +309,15 @@ object AutoLockController {
             // Cached status: never wake the car for the pre-lock check.
             val v = ensureVehicleCached(context, vin)?.toVehicle()
             if (v == null) {
-                fail(context, vin, "Car no longer found.")
+                fail(context, vin, "Car no longer found.", strings)
                 return@withLock
             }
             val status = suspendRunCatching { statusFor(context, v) }.getOrElse {
-                fail(context, vin, "Could not read the car's status: ${it.message}")
+                fail(context, vin, "Could not read the car's status: ${it.message}", strings)
                 return@withLock
             }
             if (status == null) {
-                fail(context, vin, "Could not read the car's status.")
+                fail(context, vin, "Could not read the car's status.", strings)
                 return@withLock
             }
 
@@ -333,12 +334,12 @@ object AutoLockController {
                     }
                     AppLog.log("AutoLock: skipped for $vin — ${decision.reason}.")
                 }
-                LockDecision.Lock -> performLock(context, vin, v.name, settings)
+                LockDecision.Lock -> performLock(context, vin, v.name, settings, strings)
             }
         } catch (c: kotlinx.coroutines.CancellationException) {
             throw c
         } catch (t: Throwable) {
-            fail(context, vin, "AutoLock hit an error: ${t.message ?: t.javaClass.simpleName}")
+            fail(context, vin, "AutoLock hit an error: ${t.message ?: t.javaClass.simpleName}", com.bloo.bluelink.data.notificationStringsPref(context, SettingsStore(context)))
         } finally {
             // NonCancellable: after cancel(vin) a plain suspend here would throw and leave Activity Recognition registered.
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
@@ -385,7 +386,7 @@ object AutoLockController {
         return withTimeoutOrNull(30_000) { BlueLinkGate.statusMutex.withLock { repo.status(v, refresh = false) } }
     }
 
-    private suspend fun performLock(context: Context, vin: String, carName: String, settings: AutoLockConfig) {
+    private suspend fun performLock(context: Context, vin: String, carName: String, settings: AutoLockConfig, strings: com.bloo.bluelink.ui.strings.BlooStrings) {
         // The outcome notification is the user's to silence (Settings -> Notifications); a failure
         // notification below is not.
         val announce = suspendRunCatching { SettingsStore(context).notificationPrefs().autoLockAlerts }.getOrDefault(true)
@@ -393,7 +394,7 @@ object AutoLockController {
         if (settings.dryRun) {
             AppLog.log("AutoLock DRY RUN: would have locked $vin now. (No command sent.)")
             // The "it would have locked" notification, so a dry run is noticeable.
-            if (announce) AutoLockEventNotifier.notifyLocked(context, vin, carName, dryRun = true)
+            if (announce) AutoLockEventNotifier.notifyLocked(context, vin, carName, dryRun = true, strings = strings)
             _state.update {
                 it + (vin to AutoLockEvalState(
                     detection = DetectionState.LOCKED,
@@ -422,7 +423,7 @@ object AutoLockController {
         }
         if (result?.ok == true) {
             AppLog.log("AutoLock: car locked automatically ($vin).")
-            if (announce) AutoLockEventNotifier.notifyLocked(context, vin, carName, dryRun = false)
+            if (announce) AutoLockEventNotifier.notifyLocked(context, vin, carName, dryRun = false, strings = strings)
             _state.update {
                 it + (vin to AutoLockEvalState(
                     detection = DetectionState.LOCKED,
@@ -432,8 +433,8 @@ object AutoLockController {
             }
         } else {
             // notifyLockFailed below is this failure's notification; fail() must not post a second one for it.
-            fail(context, vin, "AutoLock: lock command failed after $attempt attempts${result?.message?.let { " - $it" } ?: ""}.", notify = false)
-            AutoLockNotices.lockFailed(context, vin, carName, result?.message)
+            fail(context, vin, "AutoLock: lock command failed after $attempt attempts${result?.message?.let { " - $it" } ?: ""}.", strings, notify = false)
+            AutoLockNotices.lockFailed(context, strings, vin, carName, result?.message)
         }
     }
 
@@ -443,10 +444,10 @@ object AutoLockController {
     private suspend fun carNameFor(context: Context, vin: String): String =
         suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.name }.getOrNull() ?: "Your car"
 
-    private fun fail(context: Context, vin: String, message: String, notify: Boolean = true) {
+    private suspend fun fail(context: Context, vin: String, message: String, strings: com.bloo.bluelink.ui.strings.BlooStrings, notify: Boolean = true) {
         AppLog.log("⚠ $message")
         _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.ERROR, lastOutcome = message)) }
-        if (notify) AutoLockNotices.couldNotLock(context, vin, message)
+        if (notify) AutoLockNotices.couldNotLock(context, strings, vin, message)
     }
 
     private fun advance(vin: String, next: DetectionState) {

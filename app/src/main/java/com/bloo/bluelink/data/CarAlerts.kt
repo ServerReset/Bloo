@@ -46,12 +46,7 @@ object CarAlerts {
          */
         driving: Boolean? = null,
     ): List<Alert> {
-        val strings = com.bloo.bluelink.ui.strings.stringsFor(
-            com.bloo.bluelink.ui.strings.resolveLanguage(
-                suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
-                settings.context.resources.configuration.locales[0]?.language ?: "",
-            ),
-        )
+        val strings = notificationStringsPref(settings.context, settings)
         val prefs = prefs ?: settings.notificationPrefs()
         val out = mutableListOf<Alert>()
         // The shared powertrain rule: an EV has no "engine" for the wording below.

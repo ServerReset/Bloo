@@ -6,7 +6,12 @@ import android.content.Context
 import android.content.Intent
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.Notifications
+import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.hasPermission
+import com.bloo.bluelink.data.notificationStringsPref
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * The "left the car" trigger: fires when the phone disconnects from a car's paired Bluetooth device
@@ -36,7 +41,7 @@ class AutoLockBluetoothReceiver : BroadcastReceiver() {
             // Without BLUETOOTH_CONNECT the address is null and nothing can match a car: say so, and tell the person.
             if (!context.hasPermission(android.Manifest.permission.BLUETOOTH_CONNECT, android.os.Build.VERSION_CODES.S)) {
                 AppLog.log("⚠ AutoLock: BLUETOOTH_CONNECT is not granted, so a car's Bluetooth disconnect cannot be matched to a car. Grant it from Settings, then AutoLock can see it.")
-                AutoLockNotices.permissionMissing(context)
+                postPermissionMissing(context)
             }
             return
         }
@@ -54,20 +59,43 @@ class AutoLockBluetoothReceiver : BroadcastReceiver() {
         }
     }
 
+    /** Terminal notice path (no service start follows), so holding the broadcast open for a settings read is safe. */
+    private fun postPermissionMissing(context: Context) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                AutoLockNotices.permissionMissing(app, notificationStringsPref(app, SettingsStore(app)))
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
     /** Tells the person that a departure happened while the app is sealed after a restart, so auto-lock could not run. */
     private fun notifySealed(context: Context, intent: Intent) {
         @Suppress("DEPRECATION")
         val device: BluetoothDevice = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE) ?: return
         val mac = runCatching { device.address }.getOrNull() ?: return
         val vin = AutoLockAddresses.vinFor(context, mac) ?: return
-        Notifications.post(
-            context,
-            id = AutoLockNotification.notificationId(vin) + 3,
-            title = "AutoLock didn't run",
-            text = "Your car left, but Bloo has been waiting for you to unlock it since the phone restarted. Open Bloo and unlock it to turn AutoLock back on.",
-            clears = false,
-            channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
-        )
+        val app = context.applicationContext
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val s = notificationStringsPref(app, SettingsStore(app))
+                Notifications.post(
+                    app,
+                    id = AutoLockNotification.notificationId(vin) + 3,
+                    title = s.autolockSealedTitle,
+                    text = s.autolockSealedText,
+                    clears = false,
+                    channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
+                    strings = s,
+                )
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     internal companion object {
