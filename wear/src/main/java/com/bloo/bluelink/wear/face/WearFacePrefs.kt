@@ -11,8 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
  * the watch in plain prefs. A control the car cannot do leaves its quarter quiet.
  */
 object WearFacePrefs {
-    val positions = listOf("Top left", "Top right", "Bottom left", "Bottom right")
-
     private fun prefs(context: Context) =
         context.privatePrefs("bloo_watch_face")
 
