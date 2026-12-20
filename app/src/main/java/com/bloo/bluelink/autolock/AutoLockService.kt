@@ -273,7 +273,7 @@ class AutoLockService : Service() {
      * false once this car already holds the foreground: a plain `notify` avoids a Binder round trip per countdown tick.
      */
     private fun postNotification(vin: String, state: DetectionState, grace: Int, promote: Boolean): Boolean {
-        val carName = carNames[vin] ?: "your car"
+        val carName = carNames[vin] ?: notificationStrings().yourCarWord
         val countdownStarted = state == DetectionState.GRACE && lastShown.put(vin, state) != DetectionState.GRACE
         if (state != DetectionState.GRACE) lastShown[vin] = state
         val notification = AutoLockNotification.build(this, vin, carName, state, grace, countdownStarted, strings = notificationStrings())

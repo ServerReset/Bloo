@@ -191,7 +191,7 @@ private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
         Spacer(Modifier.width(6.dp))
-        DsText(car?.name ?: "Your car", weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
     }
 }

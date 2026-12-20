@@ -120,7 +120,7 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
         }
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                DsText(car?.name ?: "Your car", role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 DsText(car?.bigValue() ?: "82%", role = DsTextRole.WidgetValue, weight = FontWeight.Bold, maxLines = 1)
             }
             choice.stripControls.take(count).forEach { c ->

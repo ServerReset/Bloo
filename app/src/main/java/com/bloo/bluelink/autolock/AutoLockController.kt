@@ -229,7 +229,7 @@ object AutoLockController {
 
             // Without Activity Recognition no walk can ever be confirmed, so every evaluation would end in silence. Say so instead.
             if (settings.requireWalk && !walkCounted && !ActivityRecognitionManager.hasPermission(context)) {
-                val carName = carNameFor(context, vin)
+                val carName = carNameFor(context, vin, strings)
                 _state.update {
                     it + (vin to AutoLockEvalState(
                         detection = DetectionState.ERROR,
@@ -275,7 +275,7 @@ object AutoLockController {
                             ))
                         }
                         AppLog.log("AutoLock: no walk-away confirmation for $vin — not locking.")
-                        AutoLockNotices.notDetected(context, strings, vin, carNameFor(context, vin), strings.autolockNoWalkText)
+                        AutoLockNotices.notDetected(context, strings, vin, carNameFor(context, vin, strings), strings.autolockNoWalkText)
                         return@withLock
                     }
                     advance(vin, DetectionState.GRACE)
@@ -318,7 +318,7 @@ object AutoLockController {
                         ))
                     }
                     AppLog.log("AutoLock: still beside $vin after ${BESIDE_WAIT_MS / 1000}s; not locking.")
-                    AutoLockNotices.notDetected(context, strings, vin, carNameFor(context, vin), strings.autolockStillBesideText)
+                    AutoLockNotices.notDetected(context, strings, vin, carNameFor(context, vin, strings), strings.autolockStillBesideText)
                     return@withLock
                 }
             }
@@ -461,8 +461,8 @@ object AutoLockController {
     /**
      * Records a failure that stopped an evaluation from locking the car, and tells the user about it.
      */
-    private suspend fun carNameFor(context: Context, vin: String): String =
-        suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.name }.getOrNull() ?: "Your car"
+    private suspend fun carNameFor(context: Context, vin: String, strings: com.bloo.bluelink.ui.strings.BlooStrings): String =
+        suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.name }.getOrNull() ?: strings.yourCarWord
 
     private suspend fun fail(context: Context, vin: String, message: String, strings: com.bloo.bluelink.ui.strings.BlooStrings, outcome: AutoLockOutcome, outcomeArgs: List<String> = emptyList(), notify: Boolean = true) {
         AppLog.log("⚠ $message")
