@@ -505,7 +505,10 @@ data class FlowStrings(
     val widgetDetailServiceTpl: String,
     val widgetUpdatedTpl: String,
     val openBlooWord: String,
-    val chargeLeftTpl: String
+    val chargeLeftTpl: String,
+    val chargingTitleTpl: String,
+    val toLimitTpl: String,
+    val liveChargeChannelDesc: String
 )
 
 // AutoLock setup and settings (split from SettingsStrings at the 255-argument limit).
@@ -1678,6 +1681,9 @@ data class BlooStrings(
     val widgetUpdatedTpl: String get() = flow.widgetUpdatedTpl
     val openBlooWord: String get() = flow.openBlooWord
     val chargeLeftTpl: String get() = flow.chargeLeftTpl
+    val chargingTitleTpl: String get() = flow.chargingTitleTpl
+    val toLimitTpl: String get() = flow.toLimitTpl
+    val liveChargeChannelDesc: String get() = flow.liveChargeChannelDesc
     val autolockTitle: String get() = autolock.autolockTitle
     val autolockGroupDescTpl: String get() = autolock.autolockGroupDescTpl
     val autolockFinishSteps: String get() = autolock.autolockFinishSteps
@@ -3500,6 +3506,9 @@ val StringsEn = BlooStrings(
         widgetUpdatedTpl = "Updated %1\$s",
         openBlooWord = "Open Bloo",
         chargeLeftTpl = "%1\$s left",
+        chargingTitleTpl = "%1\$s is charging",
+        toLimitTpl = "to %1\$s%%",
+        liveChargeChannelDesc = "Live progress while your car is charging",
     )
 )
 
@@ -4652,6 +4661,9 @@ val StringsEs = BlooStrings(
         widgetUpdatedTpl = "Actualizado %1\$s",
         openBlooWord = "Abrir Bloo",
         chargeLeftTpl = "quedan %1\$s",
+        chargingTitleTpl = "%1\$s está cargando",
+        toLimitTpl = "hasta %1\$s%%",
+        liveChargeChannelDesc = "Progreso en vivo mientras tu vehículo carga",
     )
 )
 

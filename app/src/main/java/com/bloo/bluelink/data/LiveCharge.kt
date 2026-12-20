@@ -12,6 +12,7 @@ import com.bloo.bluelink.Shortcuts
 import com.bloo.bluelink.wear.WatchPresence
 import com.bloo.bluelink.R
 import com.bloo.bluelink.suspendRunCatching
+import kotlinx.coroutines.flow.first
 
 /**
  * Android 16's "Live Update" notification for an actively-charging car -- the ongoing progress bar
@@ -36,13 +37,13 @@ object LiveCharge {
 
     internal fun idFor(vin: String) = ("live_charge_$vin").hashCode()
 
-    internal fun ensureChannel(context: Context) {
+    internal fun ensureChannel(context: Context, strings: com.bloo.bluelink.ui.strings.BlooStrings) {
         ensureNotificationChannel(
             context,
             id = CHANNEL,
-            name = "Charging",
+            name = strings.chargingGroup,
             importance = NotificationManager.IMPORTANCE_LOW,
-            description = "Live progress while your car is charging",
+            description = strings.liveChargeChannelDesc,
             // No launcher badge: a persistent live-progress bar shouldn't dot the app icon.
             showBadge = false,
         )
@@ -94,10 +95,16 @@ object LiveCharge {
         pluggedInLabel: String? = null,
         chargeLimit: Int? = null,
     ) {
+        val strings = com.bloo.bluelink.ui.strings.stringsFor(
+            com.bloo.bluelink.ui.strings.resolveLanguage(
+                suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
+                context.resources.configuration.locales[0]?.language ?: "",
+            ),
+        )
         if (!charging) {
             // Guarded: every write is a full-file fsync, and this runs per car on every poll.
             suspendRunCatching { if (settings.liveChargeDismissed(vin)) settings.setLiveChargeDismissed(vin, false) }
-            update(context, vin, carName, charging = false)
+            update(context, vin, carName, charging = false, strings = strings)
             return
         }
         if (suspendRunCatching { settings.liveChargeDismissed(vin) }.getOrDefault(false)) return
@@ -105,6 +112,7 @@ object LiveCharge {
             context = context,
             vin = vin,
             carName = carName,
+            strings = strings,
             charging = true,
             percent = percent,
             minutesToFull = minutesToFull,
@@ -119,6 +127,7 @@ object LiveCharge {
         context: Context,
         vin: String,
         carName: String,
+        strings: com.bloo.bluelink.ui.strings.BlooStrings,
         charging: Boolean,
         percent: Int? = null,
         minutesToFull: Int? = null,
@@ -132,7 +141,7 @@ object LiveCharge {
             runCatching { NotificationManagerCompat.from(context).cancel(id) }
             return
         }
-        ensureChannel(context)
+        ensureChannel(context, strings)
 
         val style = NotificationCompat.ProgressStyle()
         val limit = chargeLimit?.takeIf { it in 1..99 }
@@ -161,8 +170,8 @@ object LiveCharge {
 
         val detail = listOfNotNull(
             percent?.let { "$it%" },
-            limit?.takeIf { percent == null || percent < it }?.let { "to $it%" },
-            minutesToFull?.takeIf { it > 0 }?.let { "${fmtMinutes(it)} left" },
+            limit?.takeIf { percent == null || percent < it }?.let { strings.toLimitTpl.replace("%1\$s", it.toString()) },
+            minutesToFull?.takeIf { it > 0 }?.let { strings.chargeLeftTpl.replace("%1\$s", fmtMinutes(it)) },
             pluggedInLabel?.takeIf { it.isNotBlank() && !it.startsWith("Not ") },
         ).joinToString(" · ")
 
@@ -175,7 +184,7 @@ object LiveCharge {
             putExtra(AlertActionReceiver.EXTRA_NOTIF_ID, id)
             // The confirmation must NOT land on `id`.
             putExtra(AlertActionReceiver.EXTRA_CONFIRM_ID, ("live_charge_confirm_$vin").hashCode())
-            putExtra(AlertActionReceiver.EXTRA_LABEL, CarLabels.STOP_CHARGING)
+            putExtra(AlertActionReceiver.EXTRA_LABEL, strings.cmdStopCharging)
         }
         val stopPi = PendingIntent.getBroadcast(
             context, id, stopIntent,
@@ -197,8 +206,8 @@ object LiveCharge {
             .setLocalOnly(WatchPresence.appInstalled(context))
             .setSmallIcon(R.drawable.ic_stat_bloo)
             .setColor(ACCENT)
-            .setContentTitle("$carName is charging")
-            .setContentText(detail.ifBlank { "Charging" })
+            .setContentTitle(strings.chargingTitleTpl.replace("%1\$s", carName))
+            .setContentText(detail.ifBlank { strings.charging })
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             // Public, or a secured lock screen and AOD hide a Live Update's content. No RemoteViews: they block promotion.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -207,7 +216,7 @@ object LiveCharge {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setRequestPromotedOngoing(true)
             .setStyle(style)
-            .addAction(androidx.core.app.NotificationCompat.Action.Builder(0, CarLabels.STOP_CHARGING, stopPi).setAuthenticationRequired(true).build())
+            .addAction(androidx.core.app.NotificationCompat.Action.Builder(0, strings.cmdStopCharging, stopPi).setAuthenticationRequired(true).build())
             .setDeleteIntent(dismissPi)
             .setContentIntent(contentPi)
             // The status bar chip's text, paired with setShowWhen(false).

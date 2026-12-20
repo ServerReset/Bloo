@@ -140,6 +140,7 @@ class ResolveLanguageTest {
             s.loginHeroSubtitle, s.garageNotSignedInBody, s.garageNoConnectionTitle, s.garageNoConnectionBody, s.garageLoadFailedTitle, s.pullToRetryTpl, s.garageNoCarsTitle, s.garageNoCarsBody, s.chargeHistoryFetchFailed, s.paidSessionsMonthTpl, s.noPaidSessions, s.sessionsCountOneTpl, s.sessionsCountManyTpl, s.chargingSessionFallback, s.remoteLockUnavailableCaption, s.scheduledAtTpl, s.scheduledLateSuffix,
             s.widgetOpenToSignIn, s.widgetRestartedDetail, s.widgetNoCarYet, s.widgetOpenToAddOne, s.widgetDetailLimitTpl, s.widgetDetailOdoTpl, s.widgetDetailServiceTpl, s.widgetUpdatedTpl, s.openBlooWord,
             s.chargeLeftTpl,
+            s.chargingTitleTpl, s.toLimitTpl, s.liveChargeChannelDesc,
             s.languageTitle, s.languageSystem,
         )
         assertTrue(fields(StringsEs).all { it.isNotBlank() })
