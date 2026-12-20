@@ -284,5 +284,5 @@ internal fun EuApi.signinRejection(location: String, passwordLength: Int): Strin
 }
 
 /** The parameter names of [url]'s query, without their values, for the log. */
-private fun queryNames(url: String): String =
+internal fun queryNames(url: String): String =
     url.substringAfter('?', "").split('&').filter { it.isNotBlank() }.joinToString(",") { it.substringBefore('=') }.ifBlank { "no query" }
