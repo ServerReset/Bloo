@@ -38,6 +38,7 @@ internal object UpdateRuntime {
         val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             pm.getInstallSourceInfo(context.packageName).installingPackageName
         } else {
+            // The only spelling below API 30, where getInstallSourceInfo (above) does not exist.
             @Suppress("DEPRECATION")
             pm.getInstallerPackageName(context.packageName)
         }

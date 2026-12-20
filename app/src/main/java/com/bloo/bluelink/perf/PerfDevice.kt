@@ -29,8 +29,13 @@ internal object PerfDevice {
         val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
         val metrics = context.resources.displayMetrics
-        @Suppress("DEPRECATION")
-        val refresh = context.getSystemService(android.view.WindowManager::class.java)?.defaultDisplay?.refreshRate ?: 0f
+        val refresh = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.display.refreshRate
+        } else {
+            // defaultDisplay is the only way to read the refresh rate below API 30.
+            @Suppress("DEPRECATION")
+            context.getSystemService(android.view.WindowManager::class.java)?.defaultDisplay?.refreshRate ?: 0f
+        }
         val animatorScale = runCatching {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         }.getOrDefault(1f)
