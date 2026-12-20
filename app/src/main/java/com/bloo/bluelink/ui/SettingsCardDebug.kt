@@ -56,6 +56,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -302,6 +304,12 @@ internal fun CreditsCardContent(vm: AppViewModel) {
                                     AppIcons.DirectionsCar,
                                 ),
                                 CreditEntry(
+                                    "Filament",
+                                    strings.creditFilamentDesc,
+                                    "https://github.com/google/filament",
+                                    Icons.Filled.ViewInAr,
+                                ),
+                                CreditEntry(
                                     "Haze",
                                     strings.creditHazeDesc,
                                     "https://github.com/chrisbanes/haze",
@@ -336,6 +344,12 @@ internal fun CreditsCardContent(vm: AppViewModel) {
                                     strings.creditOkHttpDesc,
                                     "https://square.github.io/okhttp",
                                     Icons.Filled.Language,
+                                ),
+                                CreditEntry(
+                                    "ONNX Runtime",
+                                    strings.creditOnnxDesc,
+                                    "https://github.com/microsoft/onnxruntime",
+                                    Icons.Filled.Memory,
                                 ),
                                 CreditEntry(
                                     "OpenStreetMap",

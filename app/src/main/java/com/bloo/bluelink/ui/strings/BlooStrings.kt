@@ -231,12 +231,14 @@ data class SettingsStrings(
     val creditsTitle: String,
     val creditCoilDesc: String,
     val creditCarModelDesc: String,
+    val creditFilamentDesc: String,
     val creditHazeDesc: String,
     val creditAutoLockDesc: String,
     val creditComposeDesc: String,
     val creditKotlinDesc: String,
     val creditSerializationDesc: String,
     val creditOkHttpDesc: String,
+    val creditOnnxDesc: String,
     val creditOsmDesc: String,
     val creditShizukuDesc: String,
     val openLinkDesc: String,
@@ -1666,12 +1668,14 @@ data class BlooStrings(
     val creditsTitle: String get() = settings.creditsTitle
     val creditCoilDesc: String get() = settings.creditCoilDesc
     val creditCarModelDesc: String get() = settings.creditCarModelDesc
+    val creditFilamentDesc: String get() = settings.creditFilamentDesc
     val creditHazeDesc: String get() = settings.creditHazeDesc
     val creditAutoLockDesc: String get() = settings.creditAutoLockDesc
     val creditComposeDesc: String get() = settings.creditComposeDesc
     val creditKotlinDesc: String get() = settings.creditKotlinDesc
     val creditSerializationDesc: String get() = settings.creditSerializationDesc
     val creditOkHttpDesc: String get() = settings.creditOkHttpDesc
+    val creditOnnxDesc: String get() = settings.creditOnnxDesc
     val creditOsmDesc: String get() = settings.creditOsmDesc
     val creditShizukuDesc: String get() = settings.creditShizukuDesc
     val openLinkDesc: String get() = settings.openLinkDesc
