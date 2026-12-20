@@ -43,7 +43,7 @@ class SearchIndexFallbackTest {
     }
 
     @Test fun coveredFamiliesAreNotDuplicated() {
-        val entries = fallback(covered = setOf("platform_", "ptrain_", "plate_"))
+        val entries = fallback(covered = setOf("head_unit_", "ptrain_", "plate_"))
         val titles = entries.map { it.title }
         assertFalse(titles.any { it.startsWith("Head-unit generation") }, titles.toString())
         assertFalse(titles.any { it.startsWith("Powertrain") }, titles.toString())

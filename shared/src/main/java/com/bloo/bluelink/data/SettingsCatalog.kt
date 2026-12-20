@@ -95,14 +95,20 @@ object SettingsCatalog {
 
         // --- Per-car, synced (suffix: the car's VIN) -----------------------------------------
         car("img_", Kind.IMAGE, "Car photo", "photo picture image hero"),
+        car("auto_img_", Kind.STATE),
         // Set on each car's own card in Settings, so it has no search title of its own. It still syncs.
         car("text_clear_", Kind.TOGGLE, "", "floating photo text clear padding hero card edge"),
         // What smart climate has learned for a car: a few numbers, synced so every device plans from the same model.
         car("climate_model_", Kind.TEXT, "", "smart climate learned model feel"),
+        // The last-used climate settings and the saved presets per car: synced JSON, no search title.
+        car("climate_", Kind.TEXT),
+        car("climate_presets_", Kind.LIST),
         // What smart comfort has learned for a car (seats, wheel, defrost): synced, so every device comforts the same way.
         car("comfort_model_", Kind.TEXT, "", "smart comfort learned seats wheel defrost heat cool"),
         car("plate_", Kind.TEXT, "Licence plate", "plate licence registration"),
-        car("platform_", Kind.CHOICE, "Head-unit generation", "gen5w ccnc platform generation"),
+        car("head_unit_", Kind.CHOICE, "Head-unit generation", "gen5w ccnc platform generation head unit"),
+        car("surround_", Kind.CHOICE, "Surround view", "surround view 360 cameras photos"),
+        car("surround_refused_", Kind.STATE),
         car("ptrain_", Kind.CHOICE, "Powertrain", "ev gas hybrid phev"),
         car("seat_", Kind.TOGGLE, "Seat heat and cooling", "seat heat cool ventilated climate steering wheel"),
         car("svc_last_", Kind.NUMBER, "Last service", "service maintenance mileage serviced"),
@@ -114,6 +120,7 @@ object SettingsCatalog {
         car("autolock_enabled_", Kind.TOGGLE, "AutoLock", "autolock automatic lock walk away"),
         car("autolock_dry_run_", Kind.TOGGLE, "AutoLock dry run", "autolock dry run test"),
         car("autolock_grace_", Kind.NUMBER, "AutoLock grace period", "autolock grace seconds countdown"),
+        car("autolock_require_walk_", Kind.TOGGLE, "Wait for a walk", "autolock wait walk activity recognition disconnect confirmed"),
         car("autolock_device_addr_", Kind.TEXT),
         // Picked in a dialog from the car's AutoLock card, so it is not offered as a search result of its own.
         car("autolock_device_name_", Kind.TEXT),
@@ -136,6 +143,10 @@ object SettingsCatalog {
         local("settings_schema"),
         // "Already fired" flags and wall-clock starts: a peer's would suppress or skew this device's alerts.
         local("alert_", Scope.CAR), local("door_since_", Scope.CAR), local("engine_since_", Scope.CAR),
+        // Retired AutoLock keys (still cleared on sign-out): device-local now, so they never travel again.
+        local("autolock_use_bt_", Scope.CAR), local("autolock_use_activity_", Scope.CAR),
+        local("autolock_use_geofence_", Scope.CAR), local("autolock_geofence_radius_", Scope.CAR),
+        local("autolock_dont_lock_if_open_", Scope.CAR),
         local("unlocked_since_", Scope.CAR), local("tile_refreshed_", Scope.CAR),
         // Charging-notification "sent" flags, local for the same reason as alert_*.
         local("notif_start_sent_", Scope.CAR), local("notif_complete_sent_", Scope.CAR),

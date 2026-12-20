@@ -139,7 +139,7 @@ internal fun buildSettingsSearchEntries(
         add(strings.powertrainForTpl.replace("%1\$s", v.name), "powertrain ev gas hybrid phev ${v.name}") {
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
         }
-        covered += "platform_"
+        covered += "head_unit_"
         add(strings.headUnitLabel + " · " + v.name, "head unit generation gen5w ccnc platform ${v.name}", modeKey = "Head-unit generation · ${v.name}") {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                 DsCaption(if (v.platformOverridable) strings.headUnitReadCaption else strings.headUnitPickCaption)
@@ -154,6 +154,7 @@ internal fun buildSettingsSearchEntries(
                 }
             }
         }
+        covered += "surround_"
         if (v.brand.capabilities.surroundView) {
             add(strings.surroundForTpl.replace("%1\$s", v.name), "surround view 360 cameras photos limited trims always off ${v.name}") {
                 SurroundViewPicker(current = state.surroundAccessOf(v)) { a -> vm.setSurroundView(v, a) }
@@ -206,6 +207,12 @@ internal fun buildSettingsSearchEntries(
         add(strings.dryRunForTpl.replace("%1\$s", v.name), "autolock dry run test simulate safety ${v.name}") {
             AutoLockSearchToggle(v, vm, strings.dryRunSearchTitle, { it.dryRun }, { c, x -> c.copy(dryRun = x) }) {
                 strings.dryRunSearchDescTpl.replace("%1\$s", v.name)
+            }
+        }
+        covered += "autolock_require_walk_"
+        add(strings.waitForWalkTitle, "autolock wait walk activity recognition disconnect ${v.name}") {
+            AutoLockSearchToggle(v, vm, strings.waitForWalkTitle, { it.requireWalk }, { c, x -> c.copy(requireWalk = x) }) {
+                if (it.requireWalk) strings.waitForWalkOnDesc else strings.waitForWalkOffDesc
             }
         }
     }
