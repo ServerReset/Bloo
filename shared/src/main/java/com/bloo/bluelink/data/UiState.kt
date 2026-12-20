@@ -226,10 +226,6 @@ data class UiState(
     }
 
 
-    /** The learned comfort of the driver who is driving [vin] now. */
-    fun comfortModelOf(vin: String): ComfortModel? =
-        comfortModels[vin]
-
     fun sectionsFor(v: Vehicle): List<String> = sectionOrders[v.vin] ?: DEFAULT_SECTIONS
 
     /**
@@ -263,12 +259,6 @@ data class UiState(
     /** The person's surround-view choice for [v]. */
     fun surroundAccessOf(v: Vehicle): SurroundViewAccess =
         surroundViews[v.vin] ?: SurroundViewAccess.AUTO
-
-    /** Whether a surround-view feature shows for [v], given whether its brand has it ([hasFeature]). The 3D surroundings share the choice. */
-    fun surroundOn(v: Vehicle, hasFeature: Boolean): Boolean =
-        surroundViewShown(
-            hasFeature, platformOf(v), v.trim, surroundViews[v.vin], refused = surroundRefused[v.vin] == true,
-        )
 
     /** [com.bloo.bluelink.data.isGen5W] honouring the user override; all UI gates read this. */
     fun isGen5WEffective(v: Vehicle): Boolean = isGen5WEffective(v, headUnitChoices)

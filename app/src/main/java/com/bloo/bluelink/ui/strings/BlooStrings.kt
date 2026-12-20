@@ -12,11 +12,7 @@ package com.bloo.bluelink.ui.strings
 enum class Language(val prefValue: String) {
     SYSTEM("system"),
     ENGLISH("en"),
-    SPANISH("es");
-
-    companion object {
-        fun fromPref(value: String?): Language = entries.firstOrNull { it.prefValue == value } ?: SYSTEM
-    }
+    SPANISH("es")
 }
 
 /** Resolves a stored preference to the language to speak, given the device's language tag. */
