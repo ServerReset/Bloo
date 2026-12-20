@@ -10,6 +10,15 @@ enum class Powertrain { GAS, HYBRID, PHEV, EV }
 fun resolvePowertrain(v: Vehicle, override: Powertrain?): Powertrain =
     override ?: if (v.isEv) Powertrain.EV else Powertrain.GAS
 
+/** The powertrain word, for a caller holding the powertrain map. */
+fun powertrainLabelFor(v: Vehicle, powertrains: Map<String, Powertrain>): String =
+    when (resolvePowertrain(v, powertrains[v.vin])) {
+        Powertrain.GAS -> "Gas"
+        Powertrain.HYBRID -> "Hybrid"
+        Powertrain.PHEV -> "PHEV"
+        Powertrain.EV -> "EV"
+    }
+
 /** User-confirmed head-unit generation for a Hyundai/Genesis US car. */
 enum class VehiclePlatform { GEN5W, CCNC }
 

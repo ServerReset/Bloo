@@ -58,6 +58,7 @@ import com.bloo.bluelink.data.setDefaultClimatePreset
 import com.bloo.bluelink.data.setLastServiceMiles
 import com.bloo.bluelink.data.setLicensePlate
 import com.bloo.bluelink.data.setPowertrain
+import com.bloo.bluelink.data.powertrainLabelFor
 import com.bloo.bluelink.data.platformOverridable
 import com.bloo.bluelink.data.setSeatFlag
 import com.bloo.bluelink.data.setServiceIntervalMiles

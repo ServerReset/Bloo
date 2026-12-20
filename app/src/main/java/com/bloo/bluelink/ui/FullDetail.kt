@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.UiState
+import com.bloo.bluelink.data.powertrainLabelFor
 
 import com.bloo.uicommon.LastUpdatedLabel
 import com.bloo.uicommon.MetaChip

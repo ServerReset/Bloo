@@ -342,12 +342,7 @@ data class UiState(
         locations[v.vin]?.speed ?: statusFor(v)?.vehicleLocation?.speed?.value
 
     /** Powertrain label for the header. */
-    fun powertrainLabel(v: Vehicle): String = when (resolvePowertrain(v, powertrains[v.vin])) {
-        Powertrain.GAS -> "Gas"
-        Powertrain.HYBRID -> "Hybrid"
-        Powertrain.PHEV -> "PHEV"
-        Powertrain.EV -> "EV"
-    }
+    fun powertrainLabel(v: Vehicle): String = powertrainLabelFor(v, powertrains)
 }
 
 /** The pebble sections, in their default order. */

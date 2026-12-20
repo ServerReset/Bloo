@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.Powertrain
+import com.bloo.bluelink.data.powertrainLabelFor
 import com.bloo.bluelink.data.Vehicle
 import kotlin.test.Test
 import kotlin.test.assertEquals
