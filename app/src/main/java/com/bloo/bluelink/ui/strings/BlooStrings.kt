@@ -17,7 +17,8 @@ enum class Language(val prefValue: String) {
     ENGLISH("en"),
     SPANISH("es"),
     FRENCH("fr"),
-    PORTUGUESE("pt")
+    PORTUGUESE("pt"),
+    HINDI("hi")
 }
 
 /** Resolves a stored preference to the language to speak, given the device's language tag. */
@@ -2883,6 +2884,7 @@ private val languageRecords: Map<Language, BlooStrings> = mapOf(
     Language.SPANISH to StringsEs,
     Language.FRENCH to StringsFr,
     Language.PORTUGUESE to StringsPt,
+    Language.HINDI to StringsHi,
 )
 
 /** The strings for a resolved [language]. */
