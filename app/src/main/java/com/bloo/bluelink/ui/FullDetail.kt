@@ -232,14 +232,13 @@ internal fun ExpandedCar(
                                     icon = AppIcons.DirectionsCar,
                                     title = strings.carSettingsTitle,
                                     text = {
-                                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                                            CarSettingsCard(
-                                                v = v, state = state.value, vm = vm,
-                                                expanded = true, dragging = false, modifier = Modifier,
-                                                collapsible = false,
-                                                onToggle = {}, onPickPhoto = { vm.requestPhotoPick(v.vin) },
-                                            )
-                                        }
+                                        // The dialog body already scrolls (DsDialogCard); no nested scroll column.
+                                        CarSettingsCard(
+                                            v = v, state = state.value, vm = vm,
+                                            expanded = true, dragging = false, modifier = Modifier,
+                                            collapsible = false,
+                                            onToggle = {}, onPickPhoto = { vm.requestPhotoPick(v.vin) },
+                                        )
                                     },
                                     buttons = { DialogButton(strings.doneWord, { showCarSettings = false }) },
                                 )
