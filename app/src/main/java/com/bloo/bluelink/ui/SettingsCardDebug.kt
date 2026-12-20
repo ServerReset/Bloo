@@ -170,7 +170,7 @@ internal fun DebugCardContent(
                         }))
                     add(UiAction(strings.copyActionReport, onClick = {
                         withReport { text ->
-                            val whole = clipboard.copyText(strings.blooReport, text)
+                            val whole = clipboard.copyText(strings.blooReport, text, leftOutTemplate = strings.clipLeftOutTpl)
                             vm.reportInfo(if (whole) strings.reportCopied else strings.reportCopiedShort)
                         }
                     }))
@@ -203,7 +203,7 @@ internal fun DebugCardContent(
                             keepPrivateNext = false
                             scope.launch {
                                 val report = LogReport.build(context, keepPrivate = keep)
-                                clipboard.copyText(strings.blooReport, report)
+                                clipboard.copyText(strings.blooReport, report, leftOutTemplate = strings.clipLeftOutTpl)
                                 openUrl(context, GitHubIssue.url(withLog = report))
                                 vm.reportInfo(strings.wholeReportCopiedMsg)
                             }
@@ -230,7 +230,7 @@ internal fun DebugCardContent(
                     }
                     DsGroup(strings.thisDevice) {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
-                            clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text)) }
+                            clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text), leftOutTemplate = strings.clipLeftOutTpl) }
                         })
                         StatusRow(strings.onDeviceAiLabel, aiAvailability?.describe() ?: strings.checking)
                         MorphTextButton(strings.checkAgainButton, onClick = { vm.reprobeAi() })

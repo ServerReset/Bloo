@@ -1208,6 +1208,7 @@ val StringsEs = BlooStrings(
         climateOnWord = "Climatización activada",
         notChargingWord = "Sin cargar",
         widgetChargeLimitTpl = "Límite %1\$s%",
+        clipLeftOutTpl = "… Se omitieron %1\$s caracteres (el informe es demasiado grande para copiar: usa Guardar en Descargas para obtenerlo todo) …",
         surround3dUnavailable = "El 3D no está disponible en este dispositivo.",
         mapCarTab = "Vehículo",
         mapMeTab = "Yo",

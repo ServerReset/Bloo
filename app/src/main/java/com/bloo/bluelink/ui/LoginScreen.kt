@@ -380,7 +380,7 @@ internal fun LoginScreen(
                         // Private details stay out (keepPrivate = false): this copy is for someone who cannot sign in to send a log.
                         add(UiAction(strings.copyLogs, quiet = true) {
                             scope.launch {
-                                val whole = clipboard.copyText(strings.blooReport, LogReport.build(context, keepPrivate = false))
+                                val whole = clipboard.copyText(strings.blooReport, LogReport.build(context, keepPrivate = false), leftOutTemplate = strings.clipLeftOutTpl)
                                 onInfo(if (whole) strings.logsCopied else strings.logsCopiedShort)
                             }
                         })

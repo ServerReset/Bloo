@@ -1208,6 +1208,7 @@ val StringsEn = BlooStrings(
         climateOnWord = "Climate on",
         notChargingWord = "Not charging",
         widgetChargeLimitTpl = "Limit %1\$s%",
+        clipLeftOutTpl = "… %1\$s characters left out (the report is too big to copy: use Save to Downloads for all of it) …",
         surround3dUnavailable = "3D isn't available on this device.",
         mapCarTab = "Car",
         mapMeTab = "Me",

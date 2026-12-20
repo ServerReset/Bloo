@@ -194,6 +194,7 @@ internal fun ScreenScaffold(
         snackbarHost = {},
     ) { padding ->
         // Hoisted above the screen switch: the aurora pauses while search is open.
+        val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
         var searchOpen by remember { mutableStateOf(false) }
         // The search panel's IME animation freezes the tilt, sparing the redraws it would cause under the blur.
         SideEffect { tilt.paused = searchOpen }
@@ -215,7 +216,7 @@ internal fun ScreenScaffold(
         }
         // Toasts pop up from BEHIND the search element, so they are drawn before it (and after the page).
         ToastLayer(toasts, searchHazeState) { text ->
-            scope.launch { clipboard.copyText("bloo", text) }
+            scope.launch { clipboard.copyText("bloo", text, leftOutTemplate = strings.clipLeftOutTpl) }
         }
         // Search lives above the AnimatedContent so one element survives the transition (corner
         // bubble morphing into the settings pill). Only the garage is searchable.

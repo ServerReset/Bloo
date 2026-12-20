@@ -19,15 +19,15 @@ private const val ClipboardFallbackChars = 20_000
  * newest activity) with a marker between, and a refused copy retries smaller. Returns whether the WHOLE text was copied; false means it was
  * shortened or could not be copied, so the caller can say so.
  */
-public suspend fun Clipboard.copyText(label: String, text: String): Boolean {
+public suspend fun Clipboard.copyText(label: String, text: String, leftOutTemplate: String = "… %1\$s characters left out (the report is too big to copy: use Save to Downloads for all of it) …"): Boolean {
     val whole = text.length <= ClipboardMaxChars
-    val clipped = if (whole) text else shorten(text, ClipboardMaxChars)
+    val clipped = if (whole) text else shorten(text, ClipboardMaxChars, leftOutTemplate)
     return try {
         setClipEntry(ClipEntry(ClipData.newPlainText(label, clipped)))
         whole
     } catch (e: RuntimeException) {
         try {
-            setClipEntry(ClipEntry(ClipData.newPlainText(label, shorten(text, ClipboardFallbackChars))))
+            setClipEntry(ClipEntry(ClipData.newPlainText(label, shorten(text, ClipboardFallbackChars, leftOutTemplate))))
         } catch (_: RuntimeException) {
             // Nothing more to try: a failed copy must never take the app down.
         }
@@ -36,10 +36,10 @@ public suspend fun Clipboard.copyText(label: String, text: String): Boolean {
 }
 
 /** [text] cut to about [max] characters: its first tenth and its last nine tenths, with a marker where the middle was. */
-public fun shorten(text: String, max: Int): String {
+public fun shorten(text: String, max: Int, leftOutTemplate: String = "… %1\$s characters left out (the report is too big to copy: use Save to Downloads for all of it) …"): String {
     if (text.length <= max) return text
     val head = max / 10
     val tail = max - head
     val cut = text.length - head - tail
-    return text.take(head) + "\n\n… $cut characters left out (the report is too big to copy: use Save to Downloads for all of it) …\n\n" + text.takeLast(tail)
+    return text.take(head) + "\n\n" + leftOutTemplate.replace("%1\$s", cut.toString()) + "\n\n" + text.takeLast(tail)
 }

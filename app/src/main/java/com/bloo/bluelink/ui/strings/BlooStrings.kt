@@ -567,7 +567,8 @@ data class PanelsExtraStrings(
     val climateOnWord: String,
     val notChargingWord: String,
     val widgetChargeLimitTpl: String,
-    val surround3dUnavailable: String
+    val surround3dUnavailable: String,
+    val clipLeftOutTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1978,6 +1979,7 @@ data class BlooStrings(
     val notChargingWord: String get() = panelsExtra.notChargingWord
     val widgetChargeLimitTpl: String get() = panelsExtra.widgetChargeLimitTpl
     val surround3dUnavailable: String get() = panelsExtra.surround3dUnavailable
+    val clipLeftOutTpl: String get() = panelsExtra.clipLeftOutTpl
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord

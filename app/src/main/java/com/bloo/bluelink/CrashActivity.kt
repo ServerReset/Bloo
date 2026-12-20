@@ -278,7 +278,7 @@ class CrashActivity : ComponentActivity() {
                 strings.copyWord,
                 icon = Icons.Filled.ContentCopy,
                 onClick = {
-                    clipboardScope.launch { clipboard.copyText("bloo crash log", report) }
+                    clipboardScope.launch { clipboard.copyText("bloo crash log", report, leftOutTemplate = strings.clipLeftOutTpl) }
                 },
             )
             SelectionContainer {
