@@ -56,6 +56,7 @@ val StringsFr = BlooStrings(
         reauthChannelDesc = "Vous demande de vous reconnecter à Bloo après le redémarrage du téléphone.",
         reauthTitle = "Se reconnecter à Bloo",
         reauthText = "Votre téléphone a redémarré. Ouvrez Bloo pour vous reconnecter.",
+        backWord = "Retour",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",

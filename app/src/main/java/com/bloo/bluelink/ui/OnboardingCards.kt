@@ -234,7 +234,7 @@ internal fun OnboardingBottomBar(
                 }
             }
             DsActionList(actions = buildList {
-                onBack?.let { back -> add(UiAction("Back", onClick = back)) }
+                onBack?.let { back -> add(UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.backWord, onClick = back)) }
                 add(UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext))
             })
             hint?.let { DsCaption(it) }
