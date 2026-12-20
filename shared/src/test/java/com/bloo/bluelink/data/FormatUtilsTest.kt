@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 /**
  * Pure-JVM tests for the FormatUtils helpers that had NO coverage at all before
  * this file: [smartClimateTargetF]/[smartClimateIsCooling],
- * [tripDate], [maskEmail], [formatSpeedMph] and
+ * [tripDate], [maskEmail], [formatSpeed], [formatSpeedMph] and
  * [parseOdometerMiles]. Several of these functions' own doc comments describe a
  * real historical bug they were written to fix (a flat-offset smart-climate target
  * clamping to the WRONG end of the range on an extreme day, a phone trip-date parser
@@ -154,6 +154,22 @@ class FormatUtilsTest {
         assertEquals("***", maskEmail("noatsign"))
         // '@' as the very first character: no local part to keep either.
         assertEquals("***", maskEmail("@gmail.com"))
+    }
+
+    // ---- formatSpeed (km/h input, unlike formatSpeedMph below) ----
+
+    @Test
+    fun formatSpeed_metric_passesKmhThrough() {
+        assertEquals("100 km/h", formatSpeed(100.0, metric = true))
+        // Fractional speeds truncate, like every other whole-unit formatter here.
+        assertEquals("62 km/h", formatSpeed(62.9, metric = true))
+    }
+
+    @Test
+    fun formatSpeed_imperial_convertsKmhToMph() {
+        // 100 km/h is 62 mph: dividing by KM_PER_MI, not passing the number through.
+        assertEquals("62 mph", formatSpeed(100.0, metric = false))
+        assertEquals("0 mph", formatSpeed(0.0, metric = false))
     }
 
     // ---- formatSpeedMph ----
