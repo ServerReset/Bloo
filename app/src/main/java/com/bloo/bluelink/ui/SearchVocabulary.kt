@@ -126,15 +126,15 @@ internal fun expandToken(t: String): List<String> {
     return buildList { add(t); addAll(extra) }
 }
 
-/** A runner command id as a sentence fragment, for the confirm card. */
-internal fun aiCommandLabel(cmd: String): String = when (cmd) {
-    CarCommandIds.LOCK -> "Lock"
-    CarCommandIds.UNLOCK -> "Unlock"
-    CarCommandIds.CHARGE_ON -> CarLabels.START_CHARGING
-    CarCommandIds.CHARGE_OFF -> CarLabels.STOP_CHARGING
-    CarCommandIds.LIGHTS -> "Flash the lights on"
-    CarCommandIds.HORN -> "Sound the horn on"
-    CarCommandIds.CLIMATE_ON -> "Start climate on"
-    CarCommandIds.CLIMATE_OFF -> "Stop climate on"
-    else -> "Run on"
+/** A runner command id as a sentence fragment, for the confirm card. Localized: it is shown. */
+internal fun aiCommandLabel(cmd: String, strings: com.bloo.bluelink.ui.strings.BlooStrings): String = when (cmd) {
+    CarCommandIds.LOCK -> strings.lockAction
+    CarCommandIds.UNLOCK -> strings.unlockAction
+    CarCommandIds.CHARGE_ON -> strings.cmdStartCharging
+    CarCommandIds.CHARGE_OFF -> strings.cmdStopCharging
+    CarCommandIds.LIGHTS -> strings.cmdFlashLightsDesc
+    CarCommandIds.HORN -> strings.cmdSoundHorn
+    CarCommandIds.CLIMATE_ON -> strings.cmdStartClimate
+    CarCommandIds.CLIMATE_OFF -> strings.stopClimate
+    else -> strings.runButton
 }

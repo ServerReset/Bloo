@@ -96,7 +96,8 @@ data class CoreStrings(
     val layoutDirectionTitle: String,
     val layoutLtr: String,
     val layoutRtl: String,
-    val layoutDirectionHint: String
+    val layoutDirectionHint: String,
+    val tapToSelectCarTpl: String
 )
 
 // Settings: Visuals card and its delegated rows, pickers, and the per-car card.
@@ -1543,6 +1544,7 @@ data class BlooStrings(
     val layoutLtr: String get() = core.layoutLtr
     val layoutRtl: String get() = core.layoutRtl
     val layoutDirectionHint: String get() = core.layoutDirectionHint
+    val tapToSelectCarTpl: String get() = core.tapToSelectCarTpl
     val visualsTitle: String get() = settings.visualsTitle
     val unitsAutoNote: String get() = settings.unitsAutoNote
     val sizeGroup: String get() = settings.sizeGroup

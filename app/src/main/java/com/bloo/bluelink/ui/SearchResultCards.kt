@@ -88,7 +88,7 @@ internal fun AiCommandProposal(
         DsResultCard(hazeState) {
             DsResultCardColumn(AppIcons.Bolt, strings.didYouMean) {
                 DsText(
-                    ran ?: "${aiCommandLabel(p.first)} ${car?.name ?: strings.aiCommandFallbackName}",
+                    ran ?: "${aiCommandLabel(p.first, strings)} ${car?.name ?: strings.aiCommandFallbackName}",
                     role = DsTextRole.Secondary,
                 )
                 if (ran == null && car != null) {

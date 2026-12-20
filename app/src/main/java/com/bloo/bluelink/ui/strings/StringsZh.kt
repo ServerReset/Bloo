@@ -61,6 +61,7 @@ val StringsZh = BlooStrings(
         layoutLtr = "从左到右",
         layoutRtl = "从右到左",
         layoutDirectionHint = "“自动”跟随您的系统语言设置。",
+        tapToSelectCarTpl = "%1\$s。点按以选择它",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "通知",

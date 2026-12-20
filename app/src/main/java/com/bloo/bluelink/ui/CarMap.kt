@@ -343,7 +343,7 @@ internal fun BoxScope.CarIconLayer(
                 CarPhotoTile(
                     photo = car.photo,
                     tint = if (car.vin == anchorVin) tint else tint.copy(alpha = com.bloo.uicommon.BlooAlpha.NotFocused),
-                    contentDescription = "${car.name}. Tap to select it",
+                    contentDescription = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.tapToSelectCarTpl.replace("%1\$s", car.name),
                     onClick = { onCarTap(car.vin) },
                     size = DpSize(CarIconWidth, CarIconHeight),
                     selected = car.vin == selectedVin,

@@ -1,32 +1,38 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.bluelink.data.CarCommandIds
-import com.bloo.bluelink.data.CarLabels
+import com.bloo.bluelink.ui.strings.StringsEn
+import com.bloo.bluelink.ui.strings.StringsEs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * [aiCommandLabel]: the sentence fragment the AI confirm card speaks ("Lock Daisy", "Start
- * charging Daisy"). Canonical English ids in, canonical English fragments out, with the neutral
- * "Run on" for any command the card does not name specifically.
+ * charging Daisy"), in the active language's words.
  */
 class AiCommandLabelTest {
 
     @Test fun everyNamedCommandReadsAsAFragment() {
-        assertEquals("Lock", aiCommandLabel(CarCommandIds.LOCK))
-        assertEquals("Unlock", aiCommandLabel(CarCommandIds.UNLOCK))
-        assertEquals(CarLabels.START_CHARGING, aiCommandLabel(CarCommandIds.CHARGE_ON))
-        assertEquals(CarLabels.STOP_CHARGING, aiCommandLabel(CarCommandIds.CHARGE_OFF))
-        assertEquals("Flash the lights on", aiCommandLabel(CarCommandIds.LIGHTS))
-        assertEquals("Sound the horn on", aiCommandLabel(CarCommandIds.HORN))
-        assertEquals("Start climate on", aiCommandLabel(CarCommandIds.CLIMATE_ON))
-        assertEquals("Stop climate on", aiCommandLabel(CarCommandIds.CLIMATE_OFF))
+        assertEquals("Lock", aiCommandLabel(CarCommandIds.LOCK, StringsEn))
+        assertEquals("Unlock", aiCommandLabel(CarCommandIds.UNLOCK, StringsEn))
+        assertEquals("Start charging", aiCommandLabel(CarCommandIds.CHARGE_ON, StringsEn))
+        assertEquals("Stop charging", aiCommandLabel(CarCommandIds.CHARGE_OFF, StringsEn))
+        assertEquals("Flash the headlights", aiCommandLabel(CarCommandIds.LIGHTS, StringsEn))
+        assertEquals("Sound horn", aiCommandLabel(CarCommandIds.HORN, StringsEn))
+        assertEquals("Start climate", aiCommandLabel(CarCommandIds.CLIMATE_ON, StringsEn))
+        assertEquals("Stop climate", aiCommandLabel(CarCommandIds.CLIMATE_OFF, StringsEn))
     }
 
-    @Test fun anythingElseRunsOn() {
-        assertEquals("Run on", aiCommandLabel(CarCommandIds.DEFROST))
-        assertEquals("Run on", aiCommandLabel(CarCommandIds.LOCATE))
-        assertEquals("Run on", aiCommandLabel("charge_limit"))
-        assertEquals("Run on", aiCommandLabel(""))
+    @Test fun fragmentsFollowTheActiveLanguage() {
+        assertEquals("Bloquear", aiCommandLabel(CarCommandIds.LOCK, StringsEs))
+        assertEquals("Destellar los faros", aiCommandLabel(CarCommandIds.LIGHTS, StringsEs))
+        assertEquals("Iniciar climatización", aiCommandLabel(CarCommandIds.CLIMATE_ON, StringsEs))
+    }
+
+    @Test fun anythingElseRuns() {
+        assertEquals("Run", aiCommandLabel(CarCommandIds.DEFROST, StringsEn))
+        assertEquals("Run", aiCommandLabel(CarCommandIds.LOCATE, StringsEn))
+        assertEquals("Run", aiCommandLabel("charge_limit", StringsEn))
+        assertEquals("Run", aiCommandLabel("", StringsEn))
     }
 }

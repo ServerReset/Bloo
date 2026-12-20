@@ -332,7 +332,7 @@ internal fun OnboardingWatchPage() {
     DsCaption(strings.watchCaption)
     DsButton(strings.watchButton, onClick = { show = true }, icon = Icons.Filled.Watch, tone = DsButtonTone.Confirm)
     DsSubtle(strings.watchNoWatch)
-    if (show) SetupWatchDialog(phoneName = "this phone", onDismiss = { show = false })
+    if (show) SetupWatchDialog(phoneName = strings.thisPhone, onDismiss = { show = false })
 }
 
 /**
