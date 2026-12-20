@@ -562,7 +562,10 @@ data class PanelsExtraStrings(
     val shortcutLockUnlockTpl: String,
     val shortcutClimateWord: String,
     val shortcutClimateTpl: String,
-    val shortcutOpenTpl: String
+    val shortcutOpenTpl: String,
+    val climateOnWord: String,
+    val notChargingWord: String,
+    val widgetChargeLimitTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1946,6 +1949,9 @@ data class BlooStrings(
     val shortcutClimateWord: String get() = panelsExtra.shortcutClimateWord
     val shortcutClimateTpl: String get() = panelsExtra.shortcutClimateTpl
     val shortcutOpenTpl: String get() = panelsExtra.shortcutOpenTpl
+    val climateOnWord: String get() = panelsExtra.climateOnWord
+    val notChargingWord: String get() = panelsExtra.notChargingWord
+    val widgetChargeLimitTpl: String get() = panelsExtra.widgetChargeLimitTpl
     val countdownChannelName: String get() = panelsExtra.countdownChannelName
     val countdownChannelDesc: String get() = panelsExtra.countdownChannelDesc
     val lockNowWord: String get() = panelsExtra.lockNowWord

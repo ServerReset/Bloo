@@ -247,9 +247,10 @@ private fun PreviewControls(choice: Choice, car: VehicleSnapshot?, plan: WidgetP
 private fun PreviewChips(car: VehicleSnapshot?, max: Int) {
     val scheme = MaterialTheme.colorScheme
     val chips = buildList {
-        add(com.bloo.bluelink.data.climateLabel(car?.climateOn == true) to (car?.climateOn == true))
-        if (car?.hasBattery != false) add(chargingLabel(car?.charging == true) to (car?.charging == true))
-        car?.chargeLimitPct?.let { add("Limit $it%" to false) }
+        val ws = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+        add((if (car?.climateOn == true) ws.climateOnWord else ws.climateOffWord) to (car?.climateOn == true))
+        if (car?.hasBattery != false) add((if (car?.charging == true) ws.charging else ws.notChargingWord) to (car?.charging == true))
+        car?.chargeLimitPct?.let { add(ws.widgetChargeLimitTpl.replace("%1\$s", "$it") to false) }
     }.take(max)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         chips.forEach { (text, on) ->

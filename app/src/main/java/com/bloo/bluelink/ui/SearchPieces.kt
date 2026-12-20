@@ -39,7 +39,6 @@ import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.degLabel
 import com.bloo.bluelink.data.doorLockLabel
-import com.bloo.bluelink.data.engineLabel
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.openLabels
 import com.bloo.bluelink.data.parseOdometerMiles
@@ -91,7 +90,7 @@ internal fun SearchPieceView(
             }
             FactTopic.DOORS -> DoorsPiece(v, status, state, vm)
             FactTopic.CLIMATE -> ClimatePiece(v, status, state, vm, appearance)
-            FactTopic.ENGINE -> engineLabel(status.engine)?.let { StatusRow(strings.rowEngine, it) }
+            FactTopic.ENGINE -> status.engine?.let { StatusRow(strings.rowEngine, if (it) strings.runningWord else strings.parkedWord) }
             FactTopic.ODOMETER -> parseOdometerMiles(v.odometer)?.let { StatusRow(strings.statOdometer, formatDistance(it, appearance.metricDistance)) }
             FactTopic.LOCATION -> LocationPiece(v, state)
             FactTopic.PEBBLE -> StatusRow(strings.sectionRow, piece.label)
