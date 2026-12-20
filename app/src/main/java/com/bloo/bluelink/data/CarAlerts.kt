@@ -1,6 +1,8 @@
 package com.bloo.bluelink.data
 
 import com.bloo.bluelink.wear.WatchPresence
+import com.bloo.bluelink.suspendRunCatching
+import kotlinx.coroutines.flow.first
 
 /**
  * Evaluates per-car alert conditions, persisting bookkeeping so each fires once.
@@ -44,13 +46,19 @@ object CarAlerts {
          */
         driving: Boolean? = null,
     ): List<Alert> {
+        val strings = com.bloo.bluelink.ui.strings.stringsFor(
+            com.bloo.bluelink.ui.strings.resolveLanguage(
+                suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
+                settings.context.resources.configuration.locales[0]?.language ?: "",
+            ),
+        )
         val prefs = prefs ?: settings.notificationPrefs()
         val out = mutableListOf<Alert>()
         // The shared powertrain rule: an EV has no "engine" for the wording below.
         val powertrain = resolvePowertrain(v, settings.powertrain(v.vin))
         val isDriving = driving ?: (status?.isDriving == true)
 
-        with(Check(settings, v, status, prefs, canDeliver, isDriving, powertrain, out)) {
+        with(Check(settings, v, status, prefs, canDeliver, isDriving, powertrain, out, strings)) {
             checkService()
             // A null status is a failed fetch, not "closed": the checks below skip rather than reset their timers.
             checkDoorOpen()
@@ -73,6 +81,7 @@ object CarAlerts {
     private class Check(
         val settings: SettingsStore, val v: Vehicle, val status: VehicleStatus?, val prefs: SettingsStore.NotificationPrefs,
         val canDeliver: Boolean, val isDriving: Boolean, val powertrain: Powertrain, val out: MutableList<Alert>,
+        val strings: com.bloo.bluelink.ui.strings.BlooStrings,
     )
 
     /**
@@ -128,8 +137,8 @@ object CarAlerts {
             // odo and due are non-null whenever remaining is; the empty fallbacks are unreachable.
             Alert(
                 serviceId(v),
-                "${v.name} is due for service",
-                "Odometer ${odo?.let { formatDistance(it, metric) } ?: ""} is past the ${due?.let { formatDistance(it, metric) } ?: ""} service interval.",
+                strings.serviceDueTitleTpl.replace("%1\$s", v.name),
+                strings.serviceDueTextTpl.replace("%1\$s", odo?.let { formatDistance(it, metric) } ?: "").replace("%2\$s", due?.let { formatDistance(it, metric) } ?: ""),
             )
         }
     }
@@ -141,9 +150,9 @@ object CarAlerts {
         lastedLatch("door_${v.vin}", open, prefs.doorOpenMinutes, { settings.doorOpenSince(v.vin) }, { settings.setDoorOpenSince(v.vin, it) }) {
             Alert(
                 doorId(v),
-                "${v.name} door is open",
-                "A door/trunk/hood has been open for over ${prefs.doorOpenMinutes} min.",
-                actions = listOf(Notifications.Action("Lock", v.vin, CarAction.LOCK)),
+                strings.doorOpenTitleTpl.replace("%1\$s", v.name),
+                strings.doorOpenTextTpl.replace("%1\$s", prefs.doorOpenMinutes.toString()),
+                actions = listOf(Notifications.Action(strings.lockAction, v.vin, CarAction.LOCK)),
             )
         }
     }
@@ -155,9 +164,9 @@ object CarAlerts {
         lastedLatch("unlocked_${v.vin}", status.doorLock == false, prefs.unlockedMinutes, { settings.unlockedSince(v.vin) }, { settings.setUnlockedSince(v.vin, it) }) {
             Alert(
                 unlockedId(v),
-                "${v.name} is unlocked",
-                "It's been left unlocked for over ${prefs.unlockedMinutes} min.",
-                actions = listOf(Notifications.Action("Lock", v.vin, CarAction.LOCK)),
+                strings.unlockedTitleTpl.replace("%1\$s", v.name),
+                strings.unlockedTextTpl.replace("%1\$s", prefs.unlockedMinutes.toString()),
+                actions = listOf(Notifications.Action(strings.lockAction, v.vin, CarAction.LOCK)),
             )
         }
     }
@@ -170,14 +179,11 @@ object CarAlerts {
         lastedLatch("running_${v.vin}", on, prefs.runningMinutes, { settings.engineOnSince(v.vin) }, { settings.setEngineOnSince(v.vin, it) }) {
             Alert(
                 runningId(v),
-                "${v.name} is running",
+                strings.runningTitleTpl.replace("%1\$s", v.name),
                 // A pure EV has no engine to mention; every other powertrain keeps "engine/climate" (airCtrlOn can be either).
-                if (powertrain == Powertrain.EV) {
-                    "The climate has been running for over ${prefs.runningMinutes} min."
-                } else {
-                    "The engine/climate has been running for over ${prefs.runningMinutes} min."
-                },
-                actions = listOf(Notifications.Action("Turn off", v.vin, CarAction.CLIMATE_OFF)),
+                strings.runningEvTextTpl.replace("%1\$s", prefs.runningMinutes.toString()).takeIf { powertrain == Powertrain.EV }
+                    ?: strings.runningIceTextTpl.replace("%1\$s", prefs.runningMinutes.toString()),
+                actions = listOf(Notifications.Action(strings.turnOffWord, v.vin, CarAction.CLIMATE_OFF)),
             )
         }
     }
@@ -194,9 +200,9 @@ object CarAlerts {
             } else if (canDeliver) {
                 out += Alert(
                     carStartedId(v),
-                    "${v.name} has been started",
+                    strings.carStartedTitleTpl.replace("%1\$s", v.name),
                     // An EV has no engine to call "running".
-                    if (powertrain == Powertrain.EV) "Your car is now on." else "Your car's engine is now running.",
+                    if (powertrain == Powertrain.EV) strings.carStartedEvText else strings.carStartedIceText,
                     // An event, not a state alert: own channel so it can be silenced independently.
                     channelId = Notifications.CHANNEL_EVENTS,
                 )
@@ -224,8 +230,8 @@ object CarAlerts {
                 val reached = pct == null || pct >= limit - 1
                 out += Alert(
                     chargeCompleteId(v),
-                    if (reached) "${v.name} charging is complete" else "${v.name} stopped charging",
-                    if (reached) "Your car has finished charging." else "Charging stopped at $pct%, short of its $limit% limit.",
+                    if (reached) strings.chargeCompleteTitleTpl.replace("%1\$s", v.name) else strings.chargeStoppedTitleTpl.replace("%1\$s", v.name),
+                    if (reached) strings.chargeCompleteText else strings.chargeStoppedShortTpl.replace("%1\$s", pct.toString()).replace("%2\$s", limit.toString()),
                     channelId = Notifications.CHANNEL_EVENTS,
                     // The watch raises its own "charged" alert, so don't also bridge this one.
                     localOnly = WatchPresence.appInstalled(settings.context),
@@ -246,8 +252,8 @@ object CarAlerts {
         latch("low12v_${v.vin}", level < LOW_12V_PERCENT) {
             Alert(
                 low12vId(v),
-                "${v.name}: 12V battery is low",
-                "The car's 12V battery is at $level%. Start the car or charge it before it goes flat.",
+                strings.low12vTitleTpl.replace("%1\$s", v.name),
+                strings.low12vTextTpl.replace("%1\$s", level.toString()),
                 channelId = Notifications.CHANNEL_EVENTS,
             )
         }
@@ -261,8 +267,8 @@ object CarAlerts {
         latch("tire_${v.vin}", warning) {
             Alert(
                 tireId(v),
-                "${v.name}: tyre pressure warning",
-                "The car is showing a tyre pressure warning. Check the tyres when you can.",
+                strings.tireTitleTpl.replace("%1\$s", v.name),
+                strings.tireText,
                 channelId = Notifications.CHANNEL_EVENTS,
             )
         }

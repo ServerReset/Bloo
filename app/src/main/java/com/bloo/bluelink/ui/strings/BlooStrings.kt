@@ -355,7 +355,28 @@ data class PanelsStrings(
     val heatedWheelForTpl: String,
     val minutesUnlockedLabel: String,
     val minutesDoorLabel: String,
-    val minutesRunningLabel: String
+    val minutesRunningLabel: String,
+    val serviceDueTitleTpl: String,
+    val serviceDueTextTpl: String,
+    val doorOpenTitleTpl: String,
+    val doorOpenTextTpl: String,
+    val unlockedTitleTpl: String,
+    val unlockedTextTpl: String,
+    val runningTitleTpl: String,
+    val runningEvTextTpl: String,
+    val runningIceTextTpl: String,
+    val carStartedTitleTpl: String,
+    val carStartedEvText: String,
+    val carStartedIceText: String,
+    val chargeCompleteTitleTpl: String,
+    val chargeStoppedTitleTpl: String,
+    val chargeCompleteText: String,
+    val chargeStoppedShortTpl: String,
+    val low12vTitleTpl: String,
+    val low12vTextTpl: String,
+    val tireTitleTpl: String,
+    val tireText: String,
+    val turnOffWord: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1535,6 +1556,27 @@ data class BlooStrings(
     val minutesUnlockedLabel: String get() = panels.minutesUnlockedLabel
     val minutesDoorLabel: String get() = panels.minutesDoorLabel
     val minutesRunningLabel: String get() = panels.minutesRunningLabel
+    val serviceDueTitleTpl: String get() = panels.serviceDueTitleTpl
+    val serviceDueTextTpl: String get() = panels.serviceDueTextTpl
+    val doorOpenTitleTpl: String get() = panels.doorOpenTitleTpl
+    val doorOpenTextTpl: String get() = panels.doorOpenTextTpl
+    val unlockedTitleTpl: String get() = panels.unlockedTitleTpl
+    val unlockedTextTpl: String get() = panels.unlockedTextTpl
+    val runningTitleTpl: String get() = panels.runningTitleTpl
+    val runningEvTextTpl: String get() = panels.runningEvTextTpl
+    val runningIceTextTpl: String get() = panels.runningIceTextTpl
+    val carStartedTitleTpl: String get() = panels.carStartedTitleTpl
+    val carStartedEvText: String get() = panels.carStartedEvText
+    val carStartedIceText: String get() = panels.carStartedIceText
+    val chargeCompleteTitleTpl: String get() = panels.chargeCompleteTitleTpl
+    val chargeStoppedTitleTpl: String get() = panels.chargeStoppedTitleTpl
+    val chargeCompleteText: String get() = panels.chargeCompleteText
+    val chargeStoppedShortTpl: String get() = panels.chargeStoppedShortTpl
+    val low12vTitleTpl: String get() = panels.low12vTitleTpl
+    val low12vTextTpl: String get() = panels.low12vTextTpl
+    val tireTitleTpl: String get() = panels.tireTitleTpl
+    val tireText: String get() = panels.tireText
+    val turnOffWord: String get() = panels.turnOffWord
     val cmdStartCharging: String get() = flow.cmdStartCharging
     val cmdStopCharging: String get() = flow.cmdStopCharging
     val cmdStartClimate: String get() = flow.cmdStartClimate
@@ -3358,6 +3400,27 @@ val StringsEn = BlooStrings(
         minutesUnlockedLabel = "Left unlocked: minutes before alerting",
         minutesDoorLabel = "Door left open: minutes before alerting",
         minutesRunningLabel = "Car left running: minutes before alerting",
+        serviceDueTitleTpl = "%1\$s is due for service",
+        serviceDueTextTpl = "Odometer %1\$s is past the %2\$s service interval.",
+        doorOpenTitleTpl = "%1\$s door is open",
+        doorOpenTextTpl = "A door/trunk/hood has been open for over %1\$s min.",
+        unlockedTitleTpl = "%1\$s is unlocked",
+        unlockedTextTpl = "It's been left unlocked for over %1\$s min.",
+        runningTitleTpl = "%1\$s is running",
+        runningEvTextTpl = "The climate has been running for over %1\$s min.",
+        runningIceTextTpl = "The engine/climate has been running for over %1\$s min.",
+        carStartedTitleTpl = "%1\$s has been started",
+        carStartedEvText = "Your car is now on.",
+        carStartedIceText = "Your car's engine is now running.",
+        chargeCompleteTitleTpl = "%1\$s charging is complete",
+        chargeStoppedTitleTpl = "%1\$s stopped charging",
+        chargeCompleteText = "Your car has finished charging.",
+        chargeStoppedShortTpl = "Charging stopped at %1\$s%%, short of its %2\$s%% limit.",
+        low12vTitleTpl = "%1\$s: 12V battery is low",
+        low12vTextTpl = "The car's 12V battery is at %1\$s%%. Start the car or charge it before it goes flat.",
+        tireTitleTpl = "%1\$s: tyre pressure warning",
+        tireText = "The car is showing a tyre pressure warning. Check the tyres when you can.",
+        turnOffWord = "Turn off",
     ),
     flow = FlowStrings(
         cmdStartCharging = "Start charging",
@@ -4513,6 +4576,27 @@ val StringsEs = BlooStrings(
         minutesUnlockedLabel = "Sin bloquear: minutos antes de alertar",
         minutesDoorLabel = "Puerta abierta: minutos antes de alertar",
         minutesRunningLabel = "Vehículo en marcha: minutos antes de alertar",
+        serviceDueTitleTpl = "%1\$s necesita servicio",
+        serviceDueTextTpl = "El odómetro %1\$s supera el intervalo de servicio de %2\$s.",
+        doorOpenTitleTpl = "%1\$s tiene una puerta abierta",
+        doorOpenTextTpl = "Una puerta/maletero/capó lleva abierto más de %1\$s min.",
+        unlockedTitleTpl = "%1\$s está desbloqueado",
+        unlockedTextTpl = "Lleva desbloqueado más de %1\$s min.",
+        runningTitleTpl = "%1\$s está en marcha",
+        runningEvTextTpl = "La climatización lleva en marcha más de %1\$s min.",
+        runningIceTextTpl = "El motor/clima lleva en marcha más de %1\$s min.",
+        carStartedTitleTpl = "%1\$s se ha encendido",
+        carStartedEvText = "Tu vehículo ya está encendido.",
+        carStartedIceText = "El motor de tu vehículo ya está en marcha.",
+        chargeCompleteTitleTpl = "%1\$s terminó de cargar",
+        chargeStoppedTitleTpl = "%1\$s dejó de cargar",
+        chargeCompleteText = "Tu vehículo terminó de cargar.",
+        chargeStoppedShortTpl = "La carga se detuvo al %1\$s%, por debajo de su límite del %2\$s%.",
+        low12vTitleTpl = "%1\$s: batería de 12V baja",
+        low12vTextTpl = "La batería de 12V del vehículo está al %1\$s%. Enciende el vehículo o cárgalo antes de que se descargue.",
+        tireTitleTpl = "%1\$s: advertencia de presión de neumáticos",
+        tireText = "El vehículo muestra una advertencia de presión de neumáticos. Revisa las llantas cuando puedas.",
+        turnOffWord = "Apagar",
     ),
     flow = FlowStrings(
         cmdStartCharging = "Iniciar carga",
