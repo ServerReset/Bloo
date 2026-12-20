@@ -12,6 +12,12 @@ import androidx.core.app.NotificationManagerCompat
 import com.bloo.bluelink.R
 import com.bloo.bluelink.Shortcuts
 
+/** Strings for notifications built outside composition, following the Configuration locale. */
+internal fun notificationStrings(context: Context): com.bloo.bluelink.ui.strings.BlooStrings =
+    com.bloo.bluelink.ui.strings.stringsFor(
+        com.bloo.bluelink.ui.strings.resolveLanguage("system", context.resources.configuration.locales[0]?.language ?: ""),
+    )
+
 /** Posts Bloo's local alerts (service due, door left open, car left running). */
 object Notifications {
     /**
@@ -49,13 +55,16 @@ object Notifications {
     data class Action(val label: String, val vin: String, val carAction: String)
 
     /** Makes sure the "bloo_alerts" channel exists before posting to it. */
-    private fun ensureChannel(context: Context) = ensureNotificationChannel(
-        context,
-        id = CHANNEL_ALERTS,
-        name = "Car alerts",
-        importance = NotificationManager.IMPORTANCE_DEFAULT,
-        description = "Service-due, door-open and car-running alerts",
-    )
+    private fun ensureChannel(context: Context) {
+        val s = notificationStrings(context)
+        ensureNotificationChannel(
+            context,
+            id = CHANNEL_ALERTS,
+            name = s.carAlertsGroup,
+            importance = NotificationManager.IMPORTANCE_DEFAULT,
+            description = s.channelAlertsDesc,
+        )
+    }
 
     /** Idempotently creates [channelId], so only channels actually posted to are created. */
     private fun ensureChannel(context: Context, channelId: String) {
@@ -63,23 +72,23 @@ object Notifications {
             CHANNEL_EVENTS -> ensureNotificationChannel(
                 context,
                 id = CHANNEL_EVENTS,
-                name = "Car events",
+                name = notificationStrings(context).channelEventsName,
                 importance = NotificationManager.IMPORTANCE_DEFAULT,
-                description = "Your car was started, or a charge session finished",
+                description = notificationStrings(context).channelEventsDesc,
             )
             CHANNEL_AUTOLOCK_PROBLEMS -> ensureNotificationChannel(
                 context,
                 id = CHANNEL_AUTOLOCK_PROBLEMS,
-                name = "AutoLock problems",
+                name = notificationStrings(context).channelAutolockProblemsName,
                 importance = NotificationManager.IMPORTANCE_HIGH,
-                description = "AutoLock couldn't lock your car, or couldn't run",
+                description = notificationStrings(context).channelAutolockProblemsDesc,
             )
             CHANNEL_UPDATES -> ensureNotificationChannel(
                 context,
                 id = CHANNEL_UPDATES,
-                name = "App updates",
+                name = notificationStrings(context).channelUpdatesName,
                 importance = NotificationManager.IMPORTANCE_DEFAULT,
-                description = "A newer Bloo build is available or was downloaded",
+                description = notificationStrings(context).channelUpdatesDesc,
             )
             else -> ensureChannel(context)
         }
@@ -186,8 +195,8 @@ internal fun postBuilt(context: Context, id: Int, builder: androidx.core.app.Not
 internal fun postUpdateAvailable(context: Context, id: Int, run: WorkflowRun): Boolean = Notifications.post(
     context,
     id = id,
-    title = "Bloo update available",
-    text = (run.displayTitle?.takeIf { it.isNotBlank() } ?: "Build #${run.runNumber}") + ". Open Bloo to download and install.",
+    title = notificationStrings(context).updateAvailableTitle,
+    text = notificationStrings(context).updateAvailableTextTpl.replace("%1\$s", run.displayTitle?.takeIf { it.isNotBlank() } ?: notificationStrings(context).buildFallbackTpl.replace("%1\$s", run.runNumber.toString())),
     channelId = Notifications.CHANNEL_UPDATES,
     // An update stays on offer until it is taken or replaced.
     clears = false,

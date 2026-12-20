@@ -12,20 +12,21 @@ import com.bloo.bluelink.data.Notifications
 internal object AutoLockNotices {
     /** AutoLock did not lock a car when it should have been able to, with the reason. */
     fun notDetected(context: Context, vin: String, carName: String, text: String) =
-        post(context, vin, 3, "AutoLock didn't lock $carName", text)
+        post(context, vin, 3, com.bloo.bluelink.data.notificationStrings(context).autolockDidntLockTpl.replace("%1\$s", carName), text)
 
     /** An evaluation failed before it could lock. */
     fun couldNotLock(context: Context, vin: String, message: String) =
-        post(context, vin, 2, "AutoLock couldn't lock your car", message)
+        post(context, vin, 2, com.bloo.bluelink.data.notificationStrings(context).autolockCouldntLockCar, message)
 
     /** The automatic lock was sent and failed; [reason] is the server's message, checked for the daily-limit wording. */
     fun lockFailed(context: Context, vin: String, carName: String, reason: String?) {
+        val s = com.bloo.bluelink.data.notificationStrings(context)
         val text = if (LockRetry.isLimit(reason)) {
-            "$carName may be over today's command limit. Lock it manually."
+            s.autolockLimitTextTpl.replace("%1\$s", carName)
         } else {
-            "AutoLock couldn't lock $carName" + (reason?.let { " ($it)" } ?: "") + ". Lock it manually if needed."
+            s.autolockFailedTextTpl.replace("%1\$s", carName).replace("%2\$s", reason?.let { " ($it)" } ?: "")
         }
-        post(context, vin, 1, "$carName didn't lock", text)
+        post(context, vin, 1, s.carDidntLockTitleTpl.replace("%1\$s", carName), text)
     }
 
     /**
@@ -37,8 +38,8 @@ internal object AutoLockNotices {
         Notifications.post(
             context,
             id = PERMISSION_NOTIFICATION_ID,
-            title = "AutoLock can't see your car's Bluetooth",
-            text = "Bloo needs the Nearby devices permission to notice when you leave the car. Grant it in Settings.",
+            title = com.bloo.bluelink.data.notificationStrings(context).autolockNoBluetoothTitle,
+            text = com.bloo.bluelink.data.notificationStrings(context).autolockNoBluetoothText,
             clears = false,
             channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
         )
@@ -55,7 +56,7 @@ internal object AutoLockNotices {
             text = text,
             clears = false,
             channelId = Notifications.CHANNEL_AUTOLOCK_PROBLEMS,
-            actions = listOf(Notifications.Action("Lock", vin, CarAction.LOCK)),
+            actions = listOf(Notifications.Action(com.bloo.bluelink.data.notificationStrings(context).lockAction, vin, CarAction.LOCK)),
         )
     }
 }

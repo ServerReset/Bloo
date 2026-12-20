@@ -376,7 +376,31 @@ data class PanelsStrings(
     val low12vTextTpl: String,
     val tireTitleTpl: String,
     val tireText: String,
-    val turnOffWord: String
+    val turnOffWord: String,
+    val channelAlertsDesc: String,
+    val channelEventsName: String,
+    val channelEventsDesc: String,
+    val channelAutolockProblemsName: String,
+    val channelAutolockProblemsDesc: String,
+    val channelUpdatesName: String,
+    val channelUpdatesDesc: String,
+    val autolockDidntLockTpl: String,
+    val autolockCouldntLockCar: String,
+    val autolockLimitTextTpl: String,
+    val autolockFailedTextTpl: String,
+    val autolockNoBluetoothTitle: String,
+    val autolockNoBluetoothText: String,
+    val carDidntLockTitleTpl: String,
+    val commandSentTitleTpl: String,
+    val commandFailedTitleTpl: String,
+    val commandSentText: String,
+    val couldntReachCarText: String,
+    val scheduledFailedTitleTpl: String,
+    val scheduledFailedTextTpl: String,
+    val yourCarWord: String,
+    val updateAvailableTitle: String,
+    val updateAvailableTextTpl: String,
+    val buildFallbackTpl: String
 )
 
 // Command palette, ViewModel reports, hero/search/share surfaces (split from PanelsStrings at the limit).
@@ -1577,6 +1601,30 @@ data class BlooStrings(
     val tireTitleTpl: String get() = panels.tireTitleTpl
     val tireText: String get() = panels.tireText
     val turnOffWord: String get() = panels.turnOffWord
+    val channelAlertsDesc: String get() = panels.channelAlertsDesc
+    val channelEventsName: String get() = panels.channelEventsName
+    val channelEventsDesc: String get() = panels.channelEventsDesc
+    val channelAutolockProblemsName: String get() = panels.channelAutolockProblemsName
+    val channelAutolockProblemsDesc: String get() = panels.channelAutolockProblemsDesc
+    val channelUpdatesName: String get() = panels.channelUpdatesName
+    val channelUpdatesDesc: String get() = panels.channelUpdatesDesc
+    val autolockDidntLockTpl: String get() = panels.autolockDidntLockTpl
+    val autolockCouldntLockCar: String get() = panels.autolockCouldntLockCar
+    val autolockLimitTextTpl: String get() = panels.autolockLimitTextTpl
+    val autolockFailedTextTpl: String get() = panels.autolockFailedTextTpl
+    val autolockNoBluetoothTitle: String get() = panels.autolockNoBluetoothTitle
+    val autolockNoBluetoothText: String get() = panels.autolockNoBluetoothText
+    val carDidntLockTitleTpl: String get() = panels.carDidntLockTitleTpl
+    val commandSentTitleTpl: String get() = panels.commandSentTitleTpl
+    val commandFailedTitleTpl: String get() = panels.commandFailedTitleTpl
+    val commandSentText: String get() = panels.commandSentText
+    val couldntReachCarText: String get() = panels.couldntReachCarText
+    val scheduledFailedTitleTpl: String get() = panels.scheduledFailedTitleTpl
+    val scheduledFailedTextTpl: String get() = panels.scheduledFailedTextTpl
+    val yourCarWord: String get() = panels.yourCarWord
+    val updateAvailableTitle: String get() = panels.updateAvailableTitle
+    val updateAvailableTextTpl: String get() = panels.updateAvailableTextTpl
+    val buildFallbackTpl: String get() = panels.buildFallbackTpl
     val cmdStartCharging: String get() = flow.cmdStartCharging
     val cmdStopCharging: String get() = flow.cmdStopCharging
     val cmdStartClimate: String get() = flow.cmdStartClimate
@@ -3421,6 +3469,30 @@ val StringsEn = BlooStrings(
         tireTitleTpl = "%1\$s: tyre pressure warning",
         tireText = "The car is showing a tyre pressure warning. Check the tyres when you can.",
         turnOffWord = "Turn off",
+        channelAlertsDesc = "Service-due, door-open and car-running alerts",
+        channelEventsName = "Car events",
+        channelEventsDesc = "Your car was started, or a charge session finished",
+        channelAutolockProblemsName = "AutoLock problems",
+        channelAutolockProblemsDesc = "AutoLock couldn't lock your car, or couldn't run",
+        channelUpdatesName = "App updates",
+        channelUpdatesDesc = "A newer Bloo build is available or was downloaded",
+        autolockDidntLockTpl = "AutoLock didn't lock %1\$s",
+        autolockCouldntLockCar = "AutoLock couldn't lock your car",
+        autolockLimitTextTpl = "%1\$s may be over today's command limit. Lock it manually.",
+        autolockFailedTextTpl = "AutoLock couldn't lock %1\$s%2\$s. Lock it manually if needed.",
+        autolockNoBluetoothTitle = "AutoLock can't see your car's Bluetooth",
+        autolockNoBluetoothText = "Bloo needs the Nearby devices permission to notice when you leave the car. Grant it in Settings.",
+        carDidntLockTitleTpl = "%1\$s didn't lock",
+        commandSentTitleTpl = "%1\$s sent",
+        commandFailedTitleTpl = "%1\$s failed",
+        commandSentText = "Bloo sent the command to your car.",
+        couldntReachCarText = "Couldn't reach the car. Try again from the app.",
+        scheduledFailedTitleTpl = "Scheduled %1\$s for %2\$s didn't run",
+        scheduledFailedTextTpl = "%1\$s. Open Bloo to do it now.",
+        yourCarWord = "your car",
+        updateAvailableTitle = "Bloo update available",
+        updateAvailableTextTpl = "%1\$s. Open Bloo to download and install.",
+        buildFallbackTpl = "Build #%1\$s",
     ),
     flow = FlowStrings(
         cmdStartCharging = "Start charging",
@@ -4597,6 +4669,30 @@ val StringsEs = BlooStrings(
         tireTitleTpl = "%1\$s: advertencia de presión de neumáticos",
         tireText = "El vehículo muestra una advertencia de presión de neumáticos. Revisa las llantas cuando puedas.",
         turnOffWord = "Apagar",
+        channelAlertsDesc = "Alertas de servicio vencido, puerta abierta y vehículo en marcha",
+        channelEventsName = "Eventos del vehículo",
+        channelEventsDesc = "Tu vehículo se encendió o terminó una carga",
+        channelAutolockProblemsName = "Problemas de AutoLock",
+        channelAutolockProblemsDesc = "AutoLock no pudo bloquear tu vehículo o no pudo ejecutarse",
+        channelUpdatesName = "Actualizaciones de la app",
+        channelUpdatesDesc = "Hay una versión más reciente de Bloo disponible o descargada",
+        autolockDidntLockTpl = "AutoLock no bloqueó %1\$s",
+        autolockCouldntLockCar = "AutoLock no pudo bloquear tu vehículo",
+        autolockLimitTextTpl = "%1\$s podría haber alcanzado el límite diario de comandos. Bloquéalo manualmente.",
+        autolockFailedTextTpl = "AutoLock no pudo bloquear %1\$s%2\$s. Bloquéalo manualmente si hace falta.",
+        autolockNoBluetoothTitle = "AutoLock no puede ver el Bluetooth de tu vehículo",
+        autolockNoBluetoothText = "Bloo necesita el permiso de dispositivos cercanos para notar cuando te alejas del vehículo. Concédele en Ajustes.",
+        carDidntLockTitleTpl = "%1\$s no se bloqueó",
+        commandSentTitleTpl = "%1\$s enviado",
+        commandFailedTitleTpl = "%1\$s falló",
+        commandSentText = "Bloo envió el comando a tu vehículo.",
+        couldntReachCarText = "No se pudo contactar el vehículo. Inténtalo de nuevo desde la app.",
+        scheduledFailedTitleTpl = "%1\$s programado para %2\$s no se ejecutó",
+        scheduledFailedTextTpl = "%1\$s. Abre Bloo para hacerlo ahora.",
+        yourCarWord = "tu vehículo",
+        updateAvailableTitle = "Actualización de Bloo disponible",
+        updateAvailableTextTpl = "%1\$s. Abre Bloo para descargar e instalar.",
+        buildFallbackTpl = "Compilación #%1\$s",
     ),
     flow = FlowStrings(
         cmdStartCharging = "Iniciar carga",

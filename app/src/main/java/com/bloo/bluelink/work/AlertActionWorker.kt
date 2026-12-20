@@ -29,7 +29,7 @@ class AlertActionWorker(context: Context, params: WorkerParameters) : BlooWorker
         // Cleared first so the tap feels responsive, as it did when this ran in the receiver.
         if (notifId != -1) runCatching { NotificationManagerCompat.from(applicationContext).cancel(notifId) }
         val result = runCatching { CarCommandRunner.execute(applicationContext, CarCommand(vin, action)) }.getOrNull()
-        val (title, text) = alertConfirmation(label, result) ?: return Result.success()
+        val (title, text) = alertConfirmation(label, result, com.bloo.bluelink.data.notificationStrings(applicationContext)) ?: return Result.success()
         if (confirmId != -1) Notifications.post(applicationContext, confirmId, title, text)
         return Result.success()
     }
@@ -69,14 +69,14 @@ class AlertActionWorker(context: Context, params: WorkerParameters) : BlooWorker
  * say: a refused tap sent nothing, and the command already in flight is the one that reports.
  * Pure, pinned by test.
  */
-internal fun alertConfirmation(label: String, result: CarCommandResult?): Pair<String, String>? {
+internal fun alertConfirmation(label: String, result: CarCommandResult?, strings: com.bloo.bluelink.ui.strings.BlooStrings): Pair<String, String>? {
     if (result?.refused == true) return null
     val ok = result?.ok == true
-    val title = if (ok) "$label sent" else "$label failed"
+    val title = if (ok) strings.commandSentTitleTpl.replace("%1\$s", label) else strings.commandFailedTitleTpl.replace("%1\$s", label)
     val text = if (ok) {
-        "Bloo sent the command to your car."
+        strings.commandSentText
     } else {
-        result?.message ?: "Couldn't reach the car. Try again from the app."
+        result?.message ?: strings.couldntReachCarText
     }
     return title to text
 }
