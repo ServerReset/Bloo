@@ -107,7 +107,7 @@ fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
     return this.graphicsLayer {
         val a = amount.value
         if (a > MotionLiveEpsilon) {
-            val r = InertBlurRadius.toPx() * a
+            val r = BlooGlass.InertBlur.toPx() * a
             renderEffect = if (canBlur) softBlur(r) else null
             alpha = 1f - (if (canBlur) MotionInertDimBlur else MotionInertDimFlat) * a
             // An inert control stays faded for as long as it is inert: modulated per draw, not an offscreen copy every frame (a blur, where
@@ -121,7 +121,6 @@ fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
 }
 
 /** The small blur an inert control wears: enough to read as "off", not enough to be unreadable. */
-private val InertBlurRadius = BlooGlass.InertBlur
 
 /** A uniform blur of [radiusPx] that fades to nothing at the layer's edge, shared by every focus/frost effect. */
 fun softBlur(radiusPx: Float): androidx.compose.ui.graphics.RenderEffect =

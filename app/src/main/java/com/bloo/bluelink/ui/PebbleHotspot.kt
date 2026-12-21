@@ -73,7 +73,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 
 /** How far right the pinned pebble must be dragged before releasing unpins it. */
-private val UnpinTravel = com.bloo.uicommon.BlooSize.UnpinTravel
 
 /**
  * The spring an unpinned pebble flies back into its stack slot on. Mirrors the ReorderableRows's own
@@ -202,7 +201,7 @@ internal fun HotspotSlot(
 internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewModel, section: String, hotDrag: HotSeatDrag?) {
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
-    val unpinPx = with(LocalDensity.current) { UnpinTravel.toPx() }
+    val unpinPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.UnpinTravel.toPx() }
     // A pinned pebble is always open: it lives in the hot seat, so it stays expanded on every page the wearer swipes to. The
     // stored state (what it was in the stack) is only read to decide, on the way home, whether it folds back up.
     val storedExpanded = remember(v.vin, section) { stateSource.value.isPebbleExpanded(v.vin, section) }

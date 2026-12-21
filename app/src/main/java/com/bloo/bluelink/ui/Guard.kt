@@ -61,14 +61,13 @@ import com.bloo.uicommon.MorphButton
 internal fun LockBlurLayer(locked: Boolean, content: @Composable () -> Unit) {
     // Both directions SNAP, neither animates the radius.
     val lockBlur = remember { Animatable(0f) }
-    LaunchedEffect(locked) { lockBlur.snapTo(if (locked) LOCK_BLUR_DP else 0f) }
+    LaunchedEffect(locked) { lockBlur.snapTo(if (locked) com.bloo.uicommon.BlooGlass.LockBlurDp else 0f) }
     // Applied only while there is a blur: even blur(0) forces the whole app into its own graphicsLayer every frame.
     Box(Modifier.fillMaxSize().then(if (lockBlur.value > 0f) Modifier.blur(lockBlur.value.dp) else Modifier)) {
         content()
     }
 }
 
-private const val LOCK_BLUR_DP = com.bloo.uicommon.BlooGlass.LockBlurDp
 
 @Composable
 internal fun LockAlphaOverlay(locked: Boolean, vm: AppViewModel, opaqueBackdrop: Boolean = false) {

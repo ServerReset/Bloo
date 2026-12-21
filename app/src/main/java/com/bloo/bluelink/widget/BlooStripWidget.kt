@@ -135,7 +135,7 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
                 .ifEmpty { listOf(StripControl.LOCK) }
                 .take(plan.controlCount)
             controls.forEach { control ->
-                Spacer(GlanceModifier.width(WidgetGap))
+                Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
                 ActionButton(car, control.action, pending, armed, heightDp = plan.buttonDp)
             }
         }

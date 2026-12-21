@@ -16,7 +16,6 @@ import kotlin.math.roundToInt
  * Extra room a collapsed line must find before its labels come back: hysteresis so a row at the
  * threshold doesn't flicker between words and glyphs.
  */
-private val CollapseReturnMargin = BlooSize.CollapseReturnMargin
 
 /**
  * A row of buttons where the pressed one takes extra width ([ExpressivePressGrowth]) and its neighbours
@@ -77,7 +76,7 @@ fun ExpressiveButtonGroup(
             // A lone button's press-to-fill is capped here, not stretched across a whole row.
             val maxSinglePx = MaxSingleButtonWidth.roundToPx()
             // See CollapseReturnMargin. Read once per pass; the sticky state is updated at the end.
-            val collapseReturnMarginPx = CollapseReturnMargin.roundToPx()
+            val collapseReturnMarginPx = BlooSize.CollapseReturnMargin.roundToPx()
 
             // Press fractions are read at layout time so a press invalidates layout only. Only children
             // carrying ExpressiveGroupData are members; others keep their natural width.

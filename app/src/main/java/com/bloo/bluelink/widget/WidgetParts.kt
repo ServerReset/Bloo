@@ -97,10 +97,10 @@ internal fun ControlGrid(car: VehicleSnapshot, pending: String?, armed: Boolean,
     val cols = plan.gridColumns.coerceAtLeast(1)
     Column(verticalAlignment = Alignment.CenterVertically) {
         actions.chunked(cols).forEachIndexed { r, rowActions ->
-            if (r > 0) Spacer(GlanceModifier.height(WidgetGap))
+            if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
             Row {
                 rowActions.forEachIndexed { i, action ->
-                    if (i > 0) Spacer(GlanceModifier.width(WidgetGap))
+                    if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
                     ActionButton(car, action, pending, armed, heightDp = plan.buttonHeightDp)
                 }
             }
@@ -182,10 +182,10 @@ internal fun Actions(car: VehicleSnapshot, pending: String?, armed: Boolean, opt
         // lone last control taking its whole row.
         Column(GlanceModifier.fillMaxWidth()) {
             actions.chunked(gridColumns).forEachIndexed { r, rowActions ->
-                if (r > 0) Spacer(GlanceModifier.height(WidgetGap))
+                if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     rowActions.forEachIndexed { i, a ->
-                        if (i > 0) Spacer(GlanceModifier.width(WidgetGap))
+                        if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
                         ActionButton(car, a, pending, armed, modifier = GlanceModifier.defaultWeight(), heightDp = heightDp)
                     }
                 }
@@ -195,7 +195,7 @@ internal fun Actions(car: VehicleSnapshot, pending: String?, armed: Boolean, opt
     }
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         actions.forEachIndexed { i, a ->
-            if (i > 0) Spacer(GlanceModifier.width(WidgetGap))
+            if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
             ActionButton(car, a, pending, armed, modifier = GlanceModifier.defaultWeight(), heightDp = heightDp)
         }
     }

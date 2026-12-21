@@ -165,7 +165,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                 WearCompanionRow(
                     name = watch.name,
                     detail = if (signedIn) strings.watchSignedInDetail else strings.watchConnectedDetail,
-                    modifier = Modifier.padding(start = CompanionIndent),
+                    modifier = Modifier.padding(start = com.bloo.uicommon.BlooSize.CompanionIndent),
                     onRemove = null,
                     // Only while there is something to do: a watch that is already signed in has no sign-in button.
                     action = if (signedIn) null else {
@@ -186,7 +186,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                     name = watch.name,
                     detail = listOf(watch.model, relativeLabel(watch.lastSeenMs))
                         .filter { it.isNotBlank() }.joinToString(" · "),
-                    modifier = Modifier.padding(start = CompanionIndent),
+                    modifier = Modifier.padding(start = com.bloo.uicommon.BlooSize.CompanionIndent),
                     onRemove = { removal = Removal(watch.id, watch.name, watch = true) },
                 )
             }
@@ -195,7 +195,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
                 CompanionActionRow(
                     label = strings.setupWatchTitle,
                     caption = strings.connectsToTpl.replace("%1\$s", device.name.ifBlank { strings.thisPhone }),
-                    modifier = Modifier.padding(start = CompanionIndent),
+                    modifier = Modifier.padding(start = com.bloo.uicommon.BlooSize.CompanionIndent),
                     onClick = { showSetupWatch = true },
                 )
             }
@@ -271,7 +271,6 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
 private data class Removal(val id: String, val name: String, val watch: Boolean)
 
 /** How far a companion is inset under its phone row. */
-private val CompanionIndent = com.bloo.uicommon.BlooSize.CompanionIndent
 
 private const val WATCH_REFRESH_MS = 6_000L
 

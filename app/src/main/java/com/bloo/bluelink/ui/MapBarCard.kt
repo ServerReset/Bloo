@@ -62,7 +62,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 
-private val DetailsPanelCorner = com.bloo.uicommon.BlooSize.DetailsPanelCorner
 
 /**
  * The bar's corner, between the pill it is as a handle or a line (radius half its height) and the rounded panel its details open into
@@ -74,7 +73,7 @@ private val DetailsPanelCorner = com.bloo.uicommon.BlooSize.DetailsPanelCorner
 private class BlendCornerSize(private val detailsT: State<Float>) : CornerSize {
     override fun toPx(shapeSize: Size, density: Density): Float {
         val pill = shapeSize.height / 2f
-        val panel = with(density) { DetailsPanelCorner.toPx() }
+        val panel = with(density) { com.bloo.uicommon.BlooSize.DetailsPanelCorner.toPx() }
         return (pill + (panel - pill) * detailsT.value).coerceIn(0f, shapeSize.minDimension / 2f)
     }
 }

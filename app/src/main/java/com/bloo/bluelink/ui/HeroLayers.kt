@@ -100,7 +100,7 @@ internal fun BoxScope.HeroBackground(
         enter = expandEnterSized() +
             slideInVertically(
                 animationSpec = bounceSpring(stiffness = Spring.StiffnessLow),
-            ) { with(heroPhotoDensity) { -HeroPhotoSlideDistance.roundToPx() } } +
+            ) { with(heroPhotoDensity) { -com.bloo.uicommon.BlooSize.HeroPhotoSlideDistance.roundToPx() } } +
             scaleIn(
                 initialScale = com.bloo.uicommon.MotionPopScale,
                 animationSpec = bounceSpring(stiffness = Spring.StiffnessLow),
@@ -108,7 +108,7 @@ internal fun BoxScope.HeroBackground(
         exit = expandExitSized() +
             slideOutVertically(
                 animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-            ) { with(heroPhotoDensity) { -HeroPhotoSlideDistance.roundToPx() } } +
+            ) { with(heroPhotoDensity) { -com.bloo.uicommon.BlooSize.HeroPhotoSlideDistance.roundToPx() } } +
             scaleOut(targetScale = com.bloo.uicommon.MotionExitScale, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())) {
         HeroPhotoBackdrop(v, imageUrl, height, aspectRatio = 16f / 9f, clearT = clearT, contained = !clearOfText)
     }

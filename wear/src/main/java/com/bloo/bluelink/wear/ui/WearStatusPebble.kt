@@ -18,7 +18,7 @@ import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.isStale
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.ListInset
+
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.fitRound
 import com.bloo.uicommon.rememberRelativeTime
@@ -30,7 +30,7 @@ import com.bloo.uicommon.rememberRelativeTime
 @Composable
 internal fun WearHero(value: String, caption: String?, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxWidth().padding(horizontal = ListInset).fitRound(),
+        modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WatchListInset).fitRound(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         RevealText(

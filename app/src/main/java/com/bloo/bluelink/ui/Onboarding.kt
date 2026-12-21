@@ -288,7 +288,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                     // Centred and width-capped so a wide screen doesn't stretch the card into a wall of text.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     Column(
-                        Modifier.fillMaxSize().widthIn(max = OnboardingCardMaxWidth).verticalScroll(rememberScrollState())
+                        Modifier.fillMaxSize().widthIn(max = com.bloo.uicommon.BlooSize.OnboardingCardMaxWidth).verticalScroll(rememberScrollState())
                             .pageTurn(
                                 offset = { pageOffsetFraction(deck.currentPage, idx, deck.currentPageOffsetFraction) },
                                 strength = 0.7f,
@@ -370,4 +370,3 @@ internal const val DECK_STEP_TAG = "onboardingDeckStep"
 /**
  * How wide an onboarding card may grow; on wide displays the deck centres its cards and caps them here.
  */
-private val OnboardingCardMaxWidth = com.bloo.uicommon.BlooSize.OnboardingCardMaxWidth

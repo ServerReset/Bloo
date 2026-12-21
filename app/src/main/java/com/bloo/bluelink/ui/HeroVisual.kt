@@ -160,8 +160,8 @@ internal fun HeroPhotoBackdrop(
     // The inset is read in layout, not composition, so the per-frame value does not recompose the photo.
     Box(
         Modifier.fillMaxWidth().layout { measurable, constraints ->
-            val top = (HeroTextClearTop.toPx() * clearT.value).roundToInt()
-            val bottom = (HeroTextClearBottom.toPx() * clearT.value).roundToInt()
+            val top = (com.bloo.uicommon.BlooSize.HeroTextClearTop.toPx() * clearT.value).roundToInt()
+            val bottom = (com.bloo.uicommon.BlooSize.HeroTextClearBottom.toPx() * clearT.value).roundToInt()
             val inset = top + bottom
             val p = measurable.measure(
                 constraints.copy(
@@ -177,8 +177,6 @@ internal fun HeroPhotoBackdrop(
 }
 
 /** The space above the photo for the header, and below it for the charge readout, when the text sits clear of the car. Tuned by eye. */
-private val HeroTextClearTop = com.bloo.uicommon.BlooSize.HeroTextClearTop
-private val HeroTextClearBottom = com.bloo.uicommon.BlooSize.HeroTextClearBottom
 
 /**
  * Spaces out hero photo loads that start close together so several bitmaps are not decoded and uploaded in one frame
@@ -217,7 +215,7 @@ internal fun HeroVisual(
     val density = LocalDensity.current
     val sizeModifier = when {
         // 16:9 but height-capped: a plain aspect ratio made a slab on wide columns, a fixed height cut the text on a phone.
-        aspectRatio != null -> Modifier.fillMaxWidth().cappedAspect(aspectRatio, with(density) { MaxHeroPhotoHeight.toPx() })
+        aspectRatio != null -> Modifier.fillMaxWidth().cappedAspect(aspectRatio, with(density) { com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight.toPx() })
         else -> Modifier.fillMaxWidth().height(height)
     }
     if (imageUrl.isNullOrBlank()) {
@@ -330,5 +328,4 @@ internal fun ChargeFuelBar(
 // Shared colours, sizes and motion specs live in UiTokens.kt; the floating/card edge (glassRim) in GlassChrome.kt.
 
 /** The tallest the hero photo may get, however wide its column is (a wide column must not make it a slab). */
-private val MaxHeroPhotoHeight = com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight
 

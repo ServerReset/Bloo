@@ -122,19 +122,17 @@ internal class WearPullRefresh(
 @Composable
 internal fun BoxScope.WearPullDisc(pull: WearPullRefresh, refreshing: Boolean, backdrop: HazeState) {
     val density = LocalDensity.current
-    val restPx = with(density) { DiscRestDp.toPx() }
+    val restPx = with(density) { com.bloo.uicommon.BlooSize.DiscRestDp.toPx() }
     Box(
         Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = if (pull.onFace()) 1f else 0f },
     ) {
-        PullRefreshDisc(pull = pull.progress(), active = refreshing, restPx = restPx, size = DiscDp) { discModifier, content ->
+        PullRefreshDisc(pull = pull.progress(), active = refreshing, restPx = restPx, size = com.bloo.uicommon.BlooSize.DiscDp) { discModifier, content ->
             WearGlassDisc(discModifier, content, backdrop)
         }
     }
 }
 
 /** The disc's size, and where it rests below the top of the display, clear of the time. */
-private val DiscDp = com.bloo.uicommon.BlooSize.DiscDp
-private val DiscRestDp = com.bloo.uicommon.BlooSize.DiscRestDp
 
 /** The watch's disc: a translucent glass pane with a light rim, since the watch has no blur to draw with. */
 @Composable

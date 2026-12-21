@@ -45,7 +45,7 @@ fun WearCarFace(
     onHubHold: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val unit = minOf(maxWidth, maxHeight) / ReferenceFace
+        val unit = minOf(maxWidth, maxHeight) / com.bloo.uicommon.BlooSize.WearReferenceFace
         val press = rememberQuadrantPress()
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
@@ -54,7 +54,7 @@ fun WearCarFace(
                 progress = progress,
                 limitPct = limitPct,
                 tint = tint,
-                stroke = RingStroke * unit,
+                stroke = com.bloo.uicommon.BlooSize.WearRingStroke * unit,
                 modifier = Modifier.fillMaxSize().alpha(if (stale) 0.5f else 1f),
             )
             // The quarters fill the circle inside the ring; a long press on the hub changes them.

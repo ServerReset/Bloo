@@ -55,7 +55,6 @@ fun WearRoundButton(
 }
 
 /** The watch list's side inset. */
-val ListInset = BlooSize.WatchListInset
 
 /** The gap between a watch section's rows, and between sections. */
 val SectionGap: Dp @Composable get() = GapBlock

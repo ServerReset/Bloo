@@ -89,9 +89,7 @@ private const val MapCloseMs = 440
 private val MapOpenEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
 /** The pebble map's corner radius (its clip, StandardShape) and the sheet's top corners, which the map's own corners ease between. */
-private val PebbleMapCorner = com.bloo.uicommon.BlooSize.PebbleMapCorner
 
-private val SheetCorner = com.bloo.uicommon.BlooSize.SheetCorner
 
 @Composable
 internal fun ExpandableMapLayer(
@@ -174,7 +172,7 @@ internal fun ExpandableMapLayer(
     // The bar's gutter, from the screen's edges and from the top, read here for the same reason.
     val barInsetPx = with(density) { GapSection.toPx() }
     // The handle-only bar's width, and how far the bar has opened to its single line for a selected car (0 handle, 1 line).
-    val handleWidthPx = with(density) { MapBarHandleWidth.toPx() }
+    val handleWidthPx = with(density) { com.bloo.uicommon.BlooSize.MapBarHandleWidth.toPx() }
     val barSelectedT by animateFloatAsState(
         targetValue = if (barSelected) 1f else 0f,
         animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
@@ -289,8 +287,8 @@ internal fun ExpandableMapLayer(
 
         // THE MAP: the pebble's own element, sized each frame from the pebble's rect to the sheet's, so its box grows while
         // tiles keep their scale. Closing runs it back down to the pebble.
-        val sheetCornerPx = with(density) { SheetCorner.toPx() }
-        val pebbleCornerPx = with(density) { PebbleMapCorner.toPx() }
+        val sheetCornerPx = with(density) { com.bloo.uicommon.BlooSize.SheetCorner.toPx() }
+        val pebbleCornerPx = with(density) { com.bloo.uicommon.BlooSize.PebbleMapCorner.toPx() }
         // Closed, the visible part is cut to the band between status and search bars; opening lifts the cut.
         val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
         val searchClearPx = with(density) { searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback).toPx() }

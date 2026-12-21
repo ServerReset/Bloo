@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** The spinner's size inside the disc. */
-private val SpinnerDp = BlooSize.SpinnerDp
 
 /**
  * The pull-to-refresh disc, shared by phone and watch: drops in as the pull grows, settles at [restPx],
@@ -85,10 +84,10 @@ fun PullRefreshDisc(
             },
         ) {
             if (active || retracting) {
-                LoadingIndicator(Modifier.size(SpinnerDp))
+                LoadingIndicator(Modifier.size(BlooSize.SpinnerDp))
             } else {
                 // While pulling, the expressive spinner's own progress follows the pull exactly.
-                LoadingIndicator(progress = { pull.coerceIn(0f, 1f) }, modifier = Modifier.size(SpinnerDp))
+                LoadingIndicator(progress = { pull.coerceIn(0f, 1f) }, modifier = Modifier.size(BlooSize.SpinnerDp))
             }
         }
     }

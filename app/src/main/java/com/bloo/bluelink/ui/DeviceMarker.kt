@@ -60,15 +60,14 @@ internal fun BoxScope.DeviceMarker(
                 scaleX = pin.scale
                 scaleY = pin.scale
             }
-            .size(DotSize)
+            .size(com.bloo.uicommon.BlooSize.DeviceMarkerSize)
             .semantics { contentDescription = strings.yourLocation },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(DotSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), CircleShape))
+        Box(Modifier.size(com.bloo.uicommon.BlooSize.DeviceMarkerSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), CircleShape))
         Box(
             Modifier.size(com.bloo.uicommon.BlooSize.MapMarkerDot).background(Color.White, CircleShape).padding(com.bloo.uicommon.BlooSize.MicroGap3).background(color, CircleShape),
         )
     }
 }
 
-private val DotSize = com.bloo.uicommon.BlooSize.DeviceMarkerSize

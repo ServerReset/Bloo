@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 // --- Soft scroll edges and edge bleed for horizontal strips ---
 
 /** How wide the strip's soft edge is: cells blur and fade as they slide into it and sharpen as they leave it. */
-private val ScrollEdgeFade = BlooSize.ScrollEdgeFade
 
 /**
  * A cell of a horizontally scrolling strip that melts into blur as it nears an edge that has more
@@ -39,7 +38,7 @@ fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.compose.ru
     var x by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var w by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val fadePx = with(density) { ScrollEdgeFade.toPx() }
+    val fadePx = with(density) { BlooSize.ScrollEdgeFade.toPx() }
     val maxBlurPx = with(density) { com.bloo.uicommon.BlooGlass.EdgeBlurStrip.toPx() }
     return this
         .onPlaced { x = it.positionInParent().x; w = it.size.width.toFloat() }

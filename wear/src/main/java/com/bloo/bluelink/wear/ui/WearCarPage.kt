@@ -117,7 +117,7 @@ internal fun WearCarPage(
     // A pull down on the face refreshes the car once it is pulled past the threshold (see WearPullRefresh).
     val latestUi by rememberUpdatedState(ui)
     val editingNow by rememberUpdatedState(editingFace)
-    val pullThreshold = with(LocalDensity.current) { PullRefreshDistance.toPx() }
+    val pullThreshold = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.PullRefreshDistance.toPx() }
     val pullScope = rememberCoroutineScope()
     // The pages are the backdrop the floating glass blurs (see WearBackdrop).
     val backdrop = remember { HazeState() }
@@ -206,7 +206,7 @@ internal fun WearCarPage(
     )
     // The face unit is measured once for the whole screen, not per page: every page and the name share it.
     BoxWithConstraints(Modifier.fillMaxSize()) {
-    val faceUnit = minOf(maxWidth, maxHeight) / ReferenceFace
+    val faceUnit = minOf(maxWidth, maxHeight) / com.bloo.uicommon.BlooSize.WearReferenceFace
     Box(Modifier.fillMaxSize()) {
         if (editT > com.bloo.uicommon.MotionLiveEpsilon) {
             Box(Modifier.fillMaxSize().graphicsLayer {
@@ -275,7 +275,6 @@ private const val BusyHoldMs = 12_000L
 private const val ToastMs = 3_000L
 
 /** How far the face must be pulled down to refresh the car. */
-private val PullRefreshDistance = com.bloo.uicommon.BlooSize.PullRefreshDistance
 
 /** How close to a whole page the pager must be for the face to count as at rest: a settle can leave a sliver short of exact. */
 private const val RestFraction = 0.001f

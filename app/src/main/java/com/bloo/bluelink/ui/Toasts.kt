@@ -60,7 +60,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 /** The screen-edge inset the search element and the toast stack share. */
 
 /** The narrowest a toast beside the search may get before it lifts above instead. */
-private val MinBesideWidth = com.bloo.uicommon.BlooSize.MinBesideWidth
 
 /** The widest a toast gets, however wide the display (a comfortable reading width). */
 
@@ -143,9 +142,9 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
     val window = LocalWindowInfo.current.containerSize
     val imeBottomPx = WindowInsets.ime.getBottom(density).toFloat()
     val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
-    val edgePx = with(density) { SearchEdge.toPx() }
+    val edgePx = with(density) { com.bloo.uicommon.BlooSize.SearchEdge.toPx() }
     val gapPx = with(density) { GapRow.toPx() }
-    val minWidthPx = with(density) { MinBesideWidth.toPx() }
+    val minWidthPx = with(density) { com.bloo.uicommon.BlooSize.MinBesideWidth.toPx() }
 
     val clearance = toastClearance(
         searchRect = searchRect,
@@ -186,7 +185,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
             }
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = SearchEdge, end = SearchEdge, bottom = SearchEdge),
+            .padding(start = com.bloo.uicommon.BlooSize.SearchEdge, end = com.bloo.uicommon.BlooSize.SearchEdge, bottom = com.bloo.uicommon.BlooSize.SearchEdge),
     ) {
         visible.forEachIndexed { i, toast ->
             key(toast.id) {

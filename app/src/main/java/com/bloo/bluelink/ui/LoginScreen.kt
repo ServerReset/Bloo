@@ -270,7 +270,7 @@ internal fun LoginScreen(
             val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val visibleHeight = maxHeight - topInset - bottomInset - GapHairline - GapGroup
             // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
-            val cramped = !wide && formHeight + GapGroup * 3 + MinLogoSize * 1.5f > visibleHeight
+            val cramped = !wide && formHeight + GapGroup * 3 + com.bloo.uicommon.BlooSize.LoginLogoMin * 1.5f > visibleHeight
             Column(
                 Modifier
                     .fillMaxSize()
@@ -458,7 +458,7 @@ internal fun LoginScreen(
                 } else {
                     // The logo and name side by side. Logo layout is 1.5x its size (BlooLogo's halo), so the size is the room left
                     // after the form (and the gaps) divided by 1.5, clamped to [MinLogoSize, MaxLogoSize].
-                    val logoSize = ((visibleHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
+                    val logoSize = ((visibleHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(com.bloo.uicommon.BlooSize.LoginLogoMin, com.bloo.uicommon.BlooSize.LoginLogoMax)
                     Column(
                         Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth),
                         verticalArrangement = Arrangement.spacedBy(GapRow),
@@ -499,10 +499,8 @@ internal fun LoginScreen(
 }
 
 /** The smallest the sign-in logo gets on a cramped screen; below it the form scrolls rather than shrinking further. */
-private val MinLogoSize = com.bloo.uicommon.BlooSize.LoginLogoMin
 /** The sign-in logo's largest size: deliberately smaller than the lock/welcome mark, so the
  * whole form (language row included) fits one phone screen without scrolling. */
-private val MaxLogoSize = com.bloo.uicommon.BlooSize.LoginLogoMax
 
 /**
  * The hero: the app's own logo in its circle (see [BlooLogo]), springing in and breathing, over the app's name in the classic serif.

@@ -69,7 +69,6 @@ internal var inMultiWindowMode by mutableStateOf(false)
  * thin band the system icons have to read against, and the backdrop under it (the aurora's own top,
  * which is its faintest part) is dark: at the shared glass weight the band simply read as black.
  */
-private const val StatusStripTintAlpha = com.bloo.uicommon.BlooGlass.StatusStripTint
 
 /**
  * Whether the status strip may be drawn: only when the app owns the window's top edge (not in
@@ -93,7 +92,7 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val dark = appIsDarkTheme()
     val tint = if (dark) Color.White else MaterialTheme.colorScheme.surfaceContainer
-    val topAlpha = if (dark) StatusStripTintAlpha else StatusStripTintAlpha * 2f
+    val topAlpha = if (dark) com.bloo.uicommon.BlooGlass.StatusStripTint else com.bloo.uicommon.BlooGlass.StatusStripTint * 2f
     // While the big map is open the whole app is blurred evenly (MapBlurLayer), so the strip cross-fades from its tapering frost to the
     // same even blur over the map's own duration: the status bar then continues the blur with no seam.
     val mapAmount = androidx.compose.animation.core.animateFloatAsState(
@@ -170,14 +169,12 @@ internal fun SettingsModeTab(
 @Composable
 internal fun settingsModeTabNaturalWidth(): Dp {
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-    return SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp
+    return com.bloo.uicommon.BlooSize.SettingsModeTabWidth * fontScale + ((fontScale - 1f) * 40f).dp
 }
 
 /** The Simple/Advanced tab's width at normal text size: both labels with their margins, and room for the chosen one to widen. */
-private val SettingsModeTabWidth = com.bloo.uicommon.BlooSize.SettingsModeTabWidth
 
 /** The shared gap below the status bar that free-floating header elements align to. */
-internal val HeaderCornerGap = com.bloo.uicommon.BlooSize.HeaderCornerGap
 
 /**
  * The one shared size every free-floating header BUTTON -- [FloatingIcon]'s circle, and anything
@@ -222,7 +219,7 @@ internal fun FloatingIcon(
     GlassSurface(
         shape = CircleShape,
         modifier = modifier
-            .padding(HeaderCornerGap)
+            .padding(com.bloo.uicommon.BlooSize.HeaderCornerGap)
             .size(HeaderButtonSize)
             // Lambda form: the press spring is read at DRAW time, so the animation never recomposes this button.
             .graphicsLayer {

@@ -54,11 +54,10 @@ fun secondaryTextColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha
 fun secondaryTextShadow(): Shadow {
     val color = MaterialTheme.colorScheme.surface.copy(alpha = BlooAlpha.TextHalo)
     if (PerfOverrides.textHaloOff) return Shadow.None
-    return remember(color) { Shadow(color = color, blurRadius = SecondaryHaloBlurPx) }
+    return remember(color) { Shadow(color = color, blurRadius = BlooGlass.TextHaloBlurPx) }
 }
 
 /** A decently strong halo, in device px (text shadows are not density-scaled). */
-internal const val SecondaryHaloBlurPx = BlooGlass.TextHaloBlurPx
 
 /** The PRIMARY role as text: what a line says, in the full text colour. */
 @Composable

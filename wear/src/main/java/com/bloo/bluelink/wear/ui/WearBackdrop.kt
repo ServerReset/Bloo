@@ -28,12 +28,11 @@ import dev.chrisbanes.haze.blur.hazeBlur
  */
 
 /** How soft the watch's floating glass is: a small kernel, since the round display is small. */
-private val WearBlurRadius = com.bloo.uicommon.BlooGlass.WatchBlur
 
 /** Blurs whatever [backdrop] has drawn under this element. */
 internal fun Modifier.wearBlur(backdrop: HazeState): Modifier = this.hazeBlur(
     input = HazeInput.Sources(backdrop),
-    style = HazeBlurStyle { blurRadius(WearBlurRadius) },
+    style = HazeBlurStyle { blurRadius(com.bloo.uicommon.BlooGlass.WatchBlur) },
     // The lowest sample resolution: a watch's GPU is small, and this band is re-blurred every frame a page swipes under it. A soft
     // blur on a thin band looks the same sampled at a quarter of the pixels, as the phone's cards already are.
     performanceMode = HazePerformanceMode.Performance,

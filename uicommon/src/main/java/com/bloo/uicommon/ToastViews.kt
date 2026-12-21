@@ -70,10 +70,8 @@ private val ExitSpring = calmSpring<Float>(Spring.StiffnessMedium)
 private val ReflowSpring = spring<Float>(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMedium)
 
 /** How much of each older toast peeks out above the newest while the pile is folded. */
-private val PeekHeight = BlooSize.PeekHeight
 
 /** How far a vertical drag must go to fan the pile out (up) or fold it (down). */
-private val StackSwipe = BlooSize.StackSwipe
 
 /**
  * One toast: it owns its expiry clock, rises in from below the screen into its slot and slides back off the screen on the
@@ -146,9 +144,9 @@ fun BoxScope.ToastSlot(
     val startInset = with(density) { startInsetPx.coerceAtLeast(0f).toDp() }
     val endInset = with(density) { endInsetPx.coerceAtLeast(0f).toDp() }
     val lift = liftPx.coerceAtLeast(0f)
-    val peekPx = with(density) { PeekHeight.toPx() }
+    val peekPx = with(density) { BlooSize.PeekHeight.toPx() }
     val barPx = with(density) { BlooSize.ChromeBar.toPx() }
-    val swipePx = with(density) { StackSwipe.toPx() }
+    val swipePx = with(density) { BlooSize.StackSwipe.toPx() }
     // Read through derivedStateOf: composition only hears the fold/fan flip, not every frame of the animation.
     val folded by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { expandFrac() < MotionMidpoint } }
     val foldedNow by androidx.compose.runtime.rememberUpdatedState(folded)
@@ -229,7 +227,7 @@ fun BoxScope.ToastSlot(
         Box(
             Modifier.layout { measurable, constraints ->
                 val avail = constraints.maxWidth
-                val capped = minOf(avail, MaxToastWidth.roundToPx())
+                val capped = minOf(avail, BlooSize.FormColumnMaxWidth.roundToPx())
                 val w = (capped + (avail - capped) * besideFrac.value).roundToInt().coerceIn(0, avail)
                 val p = measurable.measure(constraints.copy(minWidth = w, maxWidth = w))
                 layout(avail, p.height) { p.place(Alignment.CenterHorizontally.align(p.width, avail, layoutDirection), 0) }
@@ -326,7 +324,6 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit, co
 }
 
 /** The widest a toast gets, however wide the display (a comfortable reading width). */
-val MaxToastWidth = BlooSize.FormColumnMaxWidth
 
 /** The toast card's root, so a test can pin its height to the search element's. */
 const val ToastCardTag = "toastCard"

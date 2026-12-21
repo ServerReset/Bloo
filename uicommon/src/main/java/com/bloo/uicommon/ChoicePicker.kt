@@ -41,7 +41,7 @@ fun ChoicePicker(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val windowWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
     var measuredRoom by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val room = if (measuredRoom > 0) measuredRoom else (windowWidth - with(density) { PickerGuessInset.roundToPx() }).coerceAtLeast(1)
+    val room = if (measuredRoom > 0) measuredRoom else (windowWidth - with(density) { BlooSize.PickerGuessInset.roundToPx() }).coerceAtLeast(1)
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth().onSizeChanged { if (it.width > 0) measuredRoom = it.width }) {
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val style = ButtonLabelStyle
@@ -70,7 +70,6 @@ fun ChoicePicker(
     }
 }
 /** A first guess at the insets around a picker inside a settings card (page gutters, card and group padding), before it is measured. */
-private val PickerGuessInset = BlooSize.PickerGuessInset
 
 /** More options than this never go side by side: past five, even short labels make a slider hard to hit. */
 // Above this many segments a track is never used (the measured width check below still

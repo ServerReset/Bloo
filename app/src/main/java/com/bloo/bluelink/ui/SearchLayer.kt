@@ -90,10 +90,8 @@ internal fun searchFormFor(open: Boolean, onSettings: Boolean, dock: SearchDock)
 }
 
 /** The screen-edge inset the search element rests at. */
-internal val SearchEdge = com.bloo.uicommon.BlooSize.SearchEdge
 
 /** The widest the open search bar gets. */
-private val MaxSearchBarWidth = com.bloo.uicommon.BlooSize.SearchBarMaxWidth
 
 /**
  * The search UI: a scrim, a results panel, and the one morphing search element (bubble / pill /
@@ -167,7 +165,7 @@ internal fun SearchLayer(
         .asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val barH = com.bloo.uicommon.BlooSize.ChromeBar
-        val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
+        val barW = minOf(maxWidth - com.bloo.uicommon.BlooSize.SearchEdge * 2, com.bloo.uicommon.BlooSize.SearchBarMaxWidth)
         val form = searchFormFor(open, onSettings, dock)
         val settingsRow = onSettings && !open
         // Settings' bottom row, closed: the search bubble (pinned to the start corner) and the mode tab, sharing the
@@ -175,7 +173,7 @@ internal fun SearchLayer(
         val rowGap = GapRow
         // The closed row's width budget: the tab takes its natural width, but never so much that the bar drops
         // below its minimum (at a large font scale the tab's natural width alone would overflow the row).
-        val rowAvail = maxWidth - SearchEdge * 2 - rowGap
+        val rowAvail = maxWidth - com.bloo.uicommon.BlooSize.SearchEdge * 2 - rowGap
         val tabW = if (onSettings) {
             minOf(settingsModeTabNaturalWidth(), (rowAvail - com.bloo.uicommon.BlooSize.SearchBarMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth))
         } else com.bloo.uicommon.BlooSize.Zero
@@ -217,7 +215,7 @@ internal fun SearchLayer(
             val frostVeil = MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid)
             val panelPadding = androidx.compose.foundation.layout.PaddingValues(
                 top = topInset + GapSection,
-                bottom = barH + SearchEdge + bottomInset + GapRow,
+                bottom = barH + com.bloo.uicommon.BlooSize.SearchEdge + bottomInset + GapRow,
             )
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.width(barW).fillMaxHeight()) {
@@ -255,7 +253,7 @@ internal fun SearchLayer(
             )
             Box(
                 Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.SearchFadeHeight).align(Alignment.BottomCenter)
-                    .padding(bottom = barH + SearchEdge + bottomInset)
+                    .padding(bottom = barH + com.bloo.uicommon.BlooSize.SearchEdge + bottomInset)
                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, frostVeil))),
             )
             }
@@ -273,7 +271,7 @@ internal fun SearchLayer(
                 scaleOut(tween(com.bloo.uicommon.MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
                 fadeOut(tween(com.bloo.uicommon.MotionFast)),
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = SearchEdge, bottom = SearchEdge + bottomInset),
+                .padding(end = com.bloo.uicommon.BlooSize.SearchEdge, bottom = com.bloo.uicommon.BlooSize.SearchEdge + bottomInset),
         ) {
             val mode by vm.settingsMode.collectAsStateWithLifecycle()
             SettingsModeTab(
@@ -345,16 +343,16 @@ private fun BoxScope.SearchElement(
     val targetH = com.bloo.uicommon.BlooSize.ChromeBar
 
     // Resting position (top-left) for the current form/dock.
-    val minX = SearchEdge
-    val maxX = (containerWidth - bubble - SearchEdge).coerceAtLeast(SearchEdge)
+    val minX = com.bloo.uicommon.BlooSize.SearchEdge
+    val maxX = (containerWidth - bubble - com.bloo.uicommon.BlooSize.SearchEdge).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchEdge)
     val bubbleX = if (dock == SearchDock.LEFT) minX else maxX
     // How far right a drag may take the element's left edge: by ITS width. The pill is wider than the bubble, and
     // clamping it by the bubble's width let its right edge be dragged off the screen.
-    val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - SearchEdge).coerceAtLeast(minX)
-    val bubbleY = (containerHeight - bubble - SearchEdge - bottomInset).coerceAtLeast(SearchEdge)
+    val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - com.bloo.uicommon.BlooSize.SearchEdge).coerceAtLeast(minX)
+    val bubbleY = (containerHeight - bubble - com.bloo.uicommon.BlooSize.SearchEdge - bottomInset).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchEdge)
     // Pinned in Settings' bottom row, the bar sits at the start corner rather than centred.
-    val barX = if (pinned) (if (dock == SearchDock.LEFT) minX else containerWidth - targetW - SearchEdge) else (containerWidth - targetW) / 2
-    val barY = containerHeight - targetH - SearchEdge - bottomInset
+    val barX = if (pinned) (if (dock == SearchDock.LEFT) minX else containerWidth - targetW - com.bloo.uicommon.BlooSize.SearchEdge) else (containerWidth - targetW) / 2
+    val barY = containerHeight - targetH - com.bloo.uicommon.BlooSize.SearchEdge - bottomInset
     val restX = if (form == SearchForm.BUBBLE) bubbleX else barX
     val restY = if (form == SearchForm.BUBBLE) bubbleY else barY
 

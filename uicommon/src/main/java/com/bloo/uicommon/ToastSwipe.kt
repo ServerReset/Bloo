@@ -24,7 +24,6 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val DismissDistance = BlooSize.DismissDistance
 
 /** How long the fly-off takes: quick, and speeding up as it goes, like something being thrown. */
 private const val FlyOffMs = 220
@@ -40,7 +39,7 @@ fun Modifier.rememberSwipeToDismiss(key: Any, onDismiss: () -> Unit): Modifier {
     val dragPx = remember(key) { mutableFloatStateOf(0f) }
     val settle = remember(key) { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val dismissPx = with(LocalDensity.current) { DismissDistance.toPx() }
+    val dismissPx = with(LocalDensity.current) { BlooSize.DismissDistance.toPx() }
     // Far enough to be fully past the edge of the window, whichever side it started on.
     val flyPx = LocalWindowInfo.current.containerSize.width.toFloat() + dismissPx
     val offsetX by remember { derivedStateOf { if (dragging) dragPx.floatValue else settle.value } }

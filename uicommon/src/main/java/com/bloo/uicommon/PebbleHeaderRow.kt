@@ -49,7 +49,6 @@ import kotlin.math.max
  * Minimum width left for the title before the action button. Zero on purpose: the weighted title
  * already yields, and any fixed floor forces icon-only on a narrow card.
  */
-private val HeaderActionTitleFloor = BlooSize.Zero
 
 /**
  * The pebble's header row: glyph, title, summary, and at the far end the split action button or the
@@ -83,7 +82,7 @@ fun PebbleHeaderRow(
     // headerActionMaxWidth is the row less what sits outside the action (padding, glyph, gap, title floor, chevron
     // padding), kept tight so the action keeps its label while there is room.
     val headerActionMaxWidth = (
-        rowWidthDp - BlooSize.MicroGap12 - BlooSize.MicroGap18 - ButtonIconGap - BlooSize.MicroGap8 - BlooSize.MicroGap10 - HeaderActionTitleFloor
+        rowWidthDp - BlooSize.MicroGap12 - BlooSize.MicroGap18 - ButtonIconGap - BlooSize.MicroGap8 - BlooSize.MicroGap10 - BlooSize.Zero
         ).coerceAtLeast(BlooSize.Zero)
     Row(
         Modifier.fillMaxWidth()

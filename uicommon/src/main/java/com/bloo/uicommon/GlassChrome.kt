@@ -193,7 +193,7 @@ fun Modifier.appHazeEffect(
         input = HazeInput.Sources(state),
         style = HazeBlurStyle {
             // [cheap] for surfaces there are many of: a smaller kernel and no grain pass.
-            blurRadius(if (cheap) CardBlurRadius else StandardBlurRadius)
+            blurRadius(if (cheap) com.bloo.uicommon.BlooGlass.CardBlurRadius else com.bloo.uicommon.BlooGlass.BlurRadius)
             if (cheap) noiseFactor(0f)
             if (fadeMask != null) mask(fadeMask)
             if (progressive) {
@@ -218,7 +218,6 @@ val LocalPebbleFloating = androidx.compose.runtime.staticCompositionLocalOf { fa
 val LocalBackdropHaze = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
 
 /** Tint kept by a glass card over the blur: enough to read text on, little enough to look frosted. */
-private const val GlassCardTintAlpha = com.bloo.uicommon.BlooGlass.CardVeil
 
 /**
  * The one glass-sheen brush: light from the top-left fading across. [glassSheen] lays it behind a surface; the
@@ -270,8 +269,8 @@ fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false
         // Light mode: one flat colour; the gradient is a shader run over every pixel of every card on screen, on every frame.
         val light = com.bloo.uicommon.PerfOverrides.light
         val veilAndSheen = remember(tint, ultra, light) {
-            if (light) androidx.compose.ui.graphics.SolidColor(tint.copy(alpha = GlassCardTintAlpha))
-            else if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = GlassCardTintAlpha))
+            if (light) androidx.compose.ui.graphics.SolidColor(tint.copy(alpha = com.bloo.uicommon.BlooGlass.CardVeil))
+            else if (ultra) GlassSheen else veilWithSheen(tint.copy(alpha = com.bloo.uicommon.BlooGlass.CardVeil))
         }
         Box(Modifier.matchParentSize().background(veilAndSheen))
     } else {
@@ -284,10 +283,8 @@ fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false
 }
 
 /** The radius every glass surface blurs its backdrop by (Haze 2.0's 20dp default). */
-private val StandardBlurRadius = com.bloo.uicommon.BlooGlass.BlurRadius
 
 /** The blur radius cards use; see [appHazeEffect]'s `cheap`. */
-private val CardBlurRadius = com.bloo.uicommon.BlooGlass.CardBlurRadius
 
 /** Strong at the top (status-bar legibility), none at the bottom. */
 val StandardBlurProgressive

@@ -5,11 +5,11 @@ import com.bloo.uicommon.DsTextRole
 
 
 
-import com.bloo.uicommon.EdgeMarginDp
+
 import com.bloo.uicommon.rememberEdgeWindow
-import com.bloo.uicommon.PillGroupRadiusDp
+
 import com.bloo.uicommon.PillMaxPhotos
-import com.bloo.uicommon.PillPhotoSize
+
 import com.bloo.uicommon.CarMarker
 import com.bloo.uicommon.spreadApart
 import com.bloo.uicommon.pillLeaders
@@ -232,8 +232,6 @@ internal fun CarMap(
 }
 
 /** A car's icon on the map: the size of its photo tile. */
-private val CarIconWidth = com.bloo.uicommon.BlooSize.CarIconWidth
-private val CarIconHeight = com.bloo.uicommon.BlooSize.CarIconHeight
 
 /** How much smaller a car's picture gets once it is pinned at the edge (a fraction of its size). */
 private const val PinShrink = 0.1f
@@ -262,16 +260,16 @@ internal fun BoxScope.CarIconLayer(
     // The map's own size, read in the layout and draw phases only, so a resize or a move never recomposes the markers.
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val edge = rememberEdgeWindow()
-    val radiusPx = with(LocalDensity.current) { PillGroupRadiusDp.toPx() }
-    val edgeMarginPx = with(LocalDensity.current) { EdgeMarginDp.toPx() }
+    val radiusPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.MapPillGroupRadius.toPx() }
+    val edgeMarginPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.MapEdgeMargin.toPx() }
     // Every car's marker this frame, read in layout and draw so a pan moves the set together. Overlapping cars sit side by
     // side, one icon's width and a small gap apart.
     //
     // One derived value, not a function: the offset and graphicsLayer lambdas below used to call markers() again for
     // EVERY car, so a frame with k cars ran spreadApart() (itself O(k^2)) k+2 times. derivedStateOf caches the list and
     // invalidates it only when a state it read actually changed.
-    val spacingPx = with(LocalDensity.current) { CarIconWidth.toPx() + com.bloo.uicommon.BlooSize.MicroGap8.toPx() }
-    val rowHeightPx = with(LocalDensity.current) { CarIconHeight.toPx() }
+    val spacingPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.CarIconWidth.toPx() + com.bloo.uicommon.BlooSize.MicroGap8.toPx() }
+    val rowHeightPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.CarIconHeight.toPx() }
     val markerState = remember(cars, spacingPx, rowHeightPx, edge, zoom, xTileF, yTileF, tilePx, state) {
         derivedStateOf {
             spreadApart(
@@ -313,8 +311,8 @@ internal fun BoxScope.CarIconLayer(
                 .offset {
                     // The icon's visible half-size, at its scale, keeps it whole inside the map, whatever the window says.
                     val m = markerState.value[index]
-                    val hw = CarIconWidth.toPx() / 2f * m.scale
-                    val hh = CarIconHeight.toPx() / 2f * m.scale
+                    val hw = com.bloo.uicommon.BlooSize.CarIconWidth.toPx() / 2f * m.scale
+                    val hh = com.bloo.uicommon.BlooSize.CarIconHeight.toPx() / 2f * m.scale
                     val limX = kotlin.math.max(0f, viewport.width / 2f - hw - edgeMarginPx)
                     val limY = kotlin.math.max(0f, viewport.height / 2f - hh - edgeMarginPx)
                     val cx = m.x.coerceIn(-limX, limX)
@@ -345,7 +343,7 @@ internal fun BoxScope.CarIconLayer(
                     tint = if (car.vin == anchorVin) tint else tint.copy(alpha = com.bloo.uicommon.BlooAlpha.NotFocused),
                     contentDescription = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.tapToSelectCarTpl.replace("%1\$s", car.name),
                     onClick = { onCarTap(car.vin) },
-                    size = DpSize(CarIconWidth, CarIconHeight),
+                    size = DpSize(com.bloo.uicommon.BlooSize.CarIconWidth, com.bloo.uicommon.BlooSize.CarIconHeight),
                     selected = car.vin == selectedVin,
                     glyphSize = com.bloo.uicommon.IconSize.Row,
                     modifier = tileModifier,
@@ -393,7 +391,7 @@ private fun CarPillCluster(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.CenterVertically) {
                 for (photo in shown) {
-                    CarPhotoTile(photo = photo, tint = tint, contentDescription = null, onClick = null, size = PillPhotoSize, glyphSize = com.bloo.uicommon.IconSize.Chip)
+                    CarPhotoTile(photo = photo, tint = tint, contentDescription = null, onClick = null, size = com.bloo.uicommon.BlooSize.MapPillPhotoSize, glyphSize = com.bloo.uicommon.IconSize.Chip)
                 }
                 if (extra > 0) {
                     DsText("+$extra", role = DsTextRole.ChipLabel, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = GapRow))

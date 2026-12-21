@@ -42,10 +42,8 @@ public class RefreshIndicatorState : PullRefreshState() {
 public val LocalRefreshIndicator =
     staticCompositionLocalOf<RefreshIndicatorState?> { null }
 
-private val IndicatorSize = BlooSize.IndicatorSize
 
 /** How far below the status bar's lower edge the indicator rests. */
-private val RestBelowStatusBar = BlooSize.RestBelowStatusBar
 
 /**
  * The single floating indicator: the shared pull-to-refresh disc, in the phone's liquid glass. What the phone adds to the shared motion is the
@@ -77,12 +75,12 @@ public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: Haz
     val density = LocalDensity.current
     // Rests well clear of the status bar's glass, in the middle of the content it refreshes.
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val restPx = with(density) { (topInset + RestBelowStatusBar).toPx() }
+    val restPx = with(density) { (topInset + BlooSize.RestBelowStatusBar).toPx() }
     PullRefreshDisc(
         pull = state.pull,
         active = active,
         restPx = restPx,
-        size = IndicatorSize,
+        size = BlooSize.IndicatorSize,
         modifier = modifier,
     ) { discModifier, content ->
         GlassSurface(

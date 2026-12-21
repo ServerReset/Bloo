@@ -195,11 +195,11 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                     }
                 }
                 if (plan.showBar && opts.extras) {
-                    Spacer(GlanceModifier.height(WidgetGap * 2))
+                    Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap * 2))
                     ChargeBar(car, levelColor)
                 }
                 if (plan.showChips && opts.extras) {
-                    Spacer(GlanceModifier.height(WidgetGap))
+                    Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
                     StatusChips(car, plan.maxChips)
                 }
             }
@@ -212,7 +212,6 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
 }
 
 /** The gap between the widget's controls and lines (its padding is [widgetPad]). */
-internal val WidgetGap = com.bloo.uicommon.BlooSize.WidgetGap
 
 // --- The car's words ---------------------------------------------------------------------------
 

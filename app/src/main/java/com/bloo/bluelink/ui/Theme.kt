@@ -137,9 +137,7 @@ internal fun ColorScheme.applyPalette(palette: ColorPalette): ColorScheme {
 // A vibrant, high-emphasis Material 3 palette used when dynamic color
 // (Material You) is unavailable or disabled.
 
-private val LightExpressive = com.bloo.uicommon.BlooPalette.Light
 
-private val DarkExpressive = com.bloo.uicommon.BlooPalette.Dark
 
 // Expressive shapes live in :uicommon (BlooShapes.kt), so the watch sets the same scale.
 
@@ -178,10 +176,10 @@ fun blooColorScheme(
     val base = when {
         canDynamic && dark -> dynamicDarkColorScheme(context)
         canDynamic && !dark -> dynamicLightColorScheme(context)
-        customPalette != null && dark -> DarkExpressive.applyCustomPalette(customPalette)
-        customPalette != null && !dark -> LightExpressive.applyCustomPalette(customPalette)
-        dark -> DarkExpressive.applyPalette(colorPalette)
-        else -> LightExpressive.applyPalette(colorPalette)
+        customPalette != null && dark -> com.bloo.uicommon.BlooPalette.Dark.applyCustomPalette(customPalette)
+        customPalette != null && !dark -> com.bloo.uicommon.BlooPalette.Light.applyCustomPalette(customPalette)
+        dark -> com.bloo.uicommon.BlooPalette.Dark.applyPalette(colorPalette)
+        else -> com.bloo.uicommon.BlooPalette.Light.applyPalette(colorPalette)
     }
 
     // Dark: only the background/surface tiers go to (near-)true black for OLED; every other role stays as resolved.
