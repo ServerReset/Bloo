@@ -291,7 +291,7 @@ fun MorphSegmented(
                             painter = rememberVectorPainter(icon), contentDescription = null,
                             colorFilter = ColorFilter.tint(fg), modifier = Modifier.size(16.dp),
                         )
-                        if (!iconsOnly) Spacer(Modifier.width(6.dp))
+                        if (!iconsOnly) Spacer(Modifier.width(BlooSize.MicroGap6))
                     }
                     if (!iconsOnly) {
                         BasicText(

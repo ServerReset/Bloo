@@ -140,7 +140,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
         Column(
             // Top-anchored under the status bar instead of centred: centred left a large empty
             // band above the logo, which read as unbalanced against the form below.
-            Modifier.align(Alignment.TopCenter).statusBarsPadding().widthIn(max = 420.dp).padding(start = GapHero, end = GapHero, top = GapGroup),
+            Modifier.align(Alignment.TopCenter).statusBarsPadding().widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth).padding(start = GapHero, end = GapHero, top = GapGroup),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
@@ -185,7 +185,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
                 contentPadding = PaddingValues(horizontal = 40.dp, vertical = 18.dp),
                 expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
             ) {
-                MorphButtonLabel(Icons.Filled.Fingerprint, strings.unlockAction, pending = false, iconSize = 24.dp)
+                MorphButtonLabel(Icons.Filled.Fingerprint, strings.unlockAction, pending = false, iconSize = com.bloo.uicommon.IconSize.Standard)
             }
             DsButton(strings.backToSignIn, onClick = { haptics?.click(); vm.lockToLogin() })
         }
