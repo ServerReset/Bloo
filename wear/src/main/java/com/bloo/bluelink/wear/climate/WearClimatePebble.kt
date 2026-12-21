@@ -40,6 +40,7 @@ import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.CarLabels
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.uicommon.AppIcons
+import com.bloo.uicommon.fitRound
 
 /**
  * The car's climate in ONE standard group: smart climate (saying what it will set), then the phone's presets for this car,
@@ -58,10 +59,11 @@ internal fun WearClimatePebble(
     val saved = presets[v.vin].orEmpty()
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
     Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
-        ListHeader { Text(LocalWearStrings.current.groupClimate) }
+        ListHeader(modifier = Modifier.fitRound()) { Text(LocalWearStrings.current.groupClimate) }
         if (v.climateOn == true) {
             Button(
                 onClick = { requestCommand { repo.command(v.vin, CarAction.CLIMATE_OFF) } },
+                modifier = Modifier.fitRound(),
                 label = { Text(LocalWearStrings.current.stopClimateWord) },
                 icon = { Icon(AppIcons.Close, contentDescription = null) },
             )
@@ -83,7 +85,7 @@ internal fun WearClimatePebble(
             val step = feel.roundToInt().coerceIn(-1, 1)
             val target = hint.targetF + step * FEEL_STEP_F
             val fahrenheit = WearPresets.fahrenheit
-            Row(Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().fitRound().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(feelLabel(step), style = MaterialTheme.typography.bodySmall)
                 Text(degLabel(target.toString(), fahrenheit), style = MaterialTheme.typography.bodySmall)
             }
@@ -92,7 +94,7 @@ internal fun WearClimatePebble(
                 onValueChange = { feel = it },
                 valueRange = -1f..1f,
                 steps = 1,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().fitRound(),
                 enabled = !busy(CarAction.CLIMATE_ON),
             )
             // Seats, wheel and defrost, switched on or off from the smart choice, for what the car has. Only what the car has is shown.
@@ -121,6 +123,7 @@ internal fun WearClimatePebble(
                     }
                     requestCommand { repo.command(v.vin, CarAction.CLIMATE_ON, request) }
                 },
+                modifier = Modifier.fitRound(),
                 enabled = !busy(CarAction.CLIMATE_ON),
                 label = { Text(LocalWearStrings.current.setWord) },
                 icon = { Icon(AppIcons.SmartClimate, contentDescription = null) },
@@ -132,7 +135,7 @@ internal fun WearClimatePebble(
 /** A comfort switch as the standard toggle row. */
 @Composable
 private fun ComfortSwitch(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    SwitchButton(checked = checked, onCheckedChange = onCheckedChange, label = { Text(label) })
+    SwitchButton(modifier = Modifier.fitRound(), checked = checked, onCheckedChange = onCheckedChange, label = { Text(label) })
 }
 
 /**
@@ -151,6 +154,7 @@ internal fun WearClimateRows(
 ) {
     Button(
         onClick = onSmart,
+        modifier = Modifier.fitRound(),
         enabled = !smartPending,
         label = { Text(CarLabels.SMART_CLIMATE) },
         icon = { Icon(AppIcons.SmartClimate, contentDescription = null) },
@@ -158,6 +162,7 @@ internal fun WearClimateRows(
     saved.forEach { preset ->
         Button(
             onClick = { onPreset(preset) },
+            modifier = Modifier.fitRound(),
             enabled = !presetPending,
             label = { Text(preset.name) },
             icon = { Icon(AppIcons.Thermostat, contentDescription = null) },

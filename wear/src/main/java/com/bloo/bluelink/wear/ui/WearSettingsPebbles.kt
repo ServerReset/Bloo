@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
+import com.bloo.uicommon.fitRound
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.SwitchButton
@@ -44,7 +45,7 @@ private fun AlertsSettings() {
     var autoLockAlert by remember { mutableStateOf(alerts.autoLock) }
 
     Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
-        ListHeader { Text(LocalWearStrings.current.watchSettingsTitle) }
+        ListHeader(modifier = Modifier.fitRound()) { Text(LocalWearStrings.current.watchSettingsTitle) }
         SettingSwitch(LocalWearStrings.current.notifChargingWord, AppIcons.Bolt, charging) {
             charging = it; alerts.charging = it; alerts.sendToPhone(context)
         }
@@ -67,7 +68,7 @@ private fun EffectsSettings() {
     val context = LocalContext.current
     var reduced by remember { mutableStateOf(WearLook.reduceEffects(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
-        ListHeader { Text(LocalWearStrings.current.effectsWord) }
+        ListHeader(modifier = Modifier.fitRound()) { Text(LocalWearStrings.current.effectsWord) }
         SettingSwitch(
             LocalWearStrings.current.reduceEffectsWord, AppIcons.AutoAwesome, reduced,
             description = if (reduced) LocalWearStrings.current.lessMotionDesc else LocalWearStrings.current.offInBatterySaverDesc,
@@ -85,7 +86,7 @@ private fun AutoLockSettings(signedIn: Boolean) {
     val context = LocalContext.current
     var autoLock by remember { mutableStateOf(WearAutoLock.isEnabled(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
-        ListHeader { Text(if (WearAutoLock.BETA) LocalWearStrings.current.autolockBetaTitle else LocalWearStrings.current.autolockWord) }
+        ListHeader(modifier = Modifier.fitRound()) { Text(if (WearAutoLock.BETA) LocalWearStrings.current.autolockBetaTitle else LocalWearStrings.current.autolockWord) }
         if (signedIn) {
             SettingSwitch(LocalWearStrings.current.lockWhenWalkAway, AppIcons.Lock, autoLock) {
                 autoLock = it
@@ -112,6 +113,7 @@ private fun SettingSwitch(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     SwitchButton(
+        modifier = Modifier.fitRound(),
         checked = checked,
         onCheckedChange = onCheckedChange,
         label = { Text(label) },
