@@ -17,7 +17,7 @@ object BlooColors {
     // ---- Every other fixed colour the apps draw, named here so the look is set in one place --------------------------------
 
     /** Confirm and deny buttons (ButtonEmphasis): the fill and the label on it, in the dark and the light theme. */
-    const val confirmDark     = 0xFF7BD389.toInt()
+    const val confirmDark     = chargeGreen // dark-theme confirm fill is the charge green (onConfirmDark still contrasts ~7:1 on it)
     const val onConfirmDark   = 0xFF06290E.toInt()
     const val confirmLight    = chargeGreenDark // the light-theme confirm fill is the dark charge green
     const val denyDark        = 0xFFFF8A80.toInt()

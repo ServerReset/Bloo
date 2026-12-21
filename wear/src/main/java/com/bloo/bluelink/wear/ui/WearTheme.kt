@@ -41,17 +41,17 @@ internal fun WearTheme(content: @Composable () -> Unit) {
             onPrimary = onPrimary,
             primaryContainer = com.bloo.uicommon.BlooPalette.Dark.primaryContainer,
             onPrimaryContainer = com.bloo.uicommon.BlooPalette.Dark.onPrimaryContainer,
-            secondary = accent?.let { Color(it.secondary) } ?: WearSecondary,
-            tertiary = accent?.let { Color(it.tertiary) } ?: WearTertiary,
+            secondary = accent?.let { Color(it.secondary) } ?: com.bloo.uicommon.BlooPalette.WatchSecondary,
+            tertiary = accent?.let { Color(it.tertiary) } ?: com.bloo.uicommon.BlooPalette.WatchTertiary,
             tertiaryContainer = com.bloo.uicommon.BlooPalette.Dark.tertiaryContainer,
             onTertiaryContainer = com.bloo.uicommon.BlooPalette.Dark.onTertiaryContainer,
-            secondaryContainer = WearSecondaryContainer,
+            secondaryContainer = com.bloo.uicommon.BlooPalette.WatchSecondaryContainer,
             onSecondaryContainer = Color.White,
-            surfaceContainer = WearSurfaceContainer,
-            surfaceContainerHigh = WearSurfaceContainer,
-            surfaceContainerHighest = WearSurfaceContainer,
-            surfaceVariant = WearSurfaceContainer,
-            outlineVariant = WearSurfaceContainer,
+            surfaceContainer = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
+            surfaceContainerHigh = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
+            surfaceContainerHighest = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
+            surfaceVariant = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
+            outlineVariant = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
             error = com.bloo.uicommon.BlooPalette.Dark.error,
             surface = Color.Black,
             onSurface = Color.White,
@@ -91,12 +91,12 @@ internal fun WearTheme(content: @Composable () -> Unit) {
                 tertiary = scheme.tertiary,
                 tertiaryContainer = scheme.tertiaryContainer,
                 onTertiaryContainer = scheme.onTertiaryContainer,
-                secondaryContainer = WearSecondaryContainer,
+                secondaryContainer = com.bloo.uicommon.BlooPalette.WatchSecondaryContainer,
                 onSecondaryContainer = Color.White,
                 background = Color.Black,
                 onBackground = Color.White,
                 onSurface = Color.White,
-                surfaceContainer = WearSurfaceContainer,
+                surfaceContainer = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
                 onSurfaceVariant = Color.White.copy(alpha = com.bloo.uicommon.BlooAlpha.WearMutedText),
             ),
             motionScheme = androidx.wear.compose.material3.MotionScheme.expressive(),
@@ -106,12 +106,9 @@ internal fun WearTheme(content: @Composable () -> Unit) {
     }
 }
 
-// The watch's dark palette beyond the user's accent: the one place these values live. The accent (primary, onPrimary, and the watch's
-// secondary and tertiary when the phone sends them) comes from WearAccent; these are the fallbacks and the surfaces.
-private val WearSecondary = com.bloo.uicommon.BlooPalette.WatchSecondary
-private val WearTertiary = com.bloo.uicommon.BlooPalette.WatchTertiary
-private val WearSecondaryContainer = com.bloo.uicommon.BlooPalette.WatchSecondaryContainer
-private val WearSurfaceContainer = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer
+// The watch's dark palette beyond the user's accent comes from BlooPalette (WatchSecondary,
+// WatchTertiary, WatchSecondaryContainer, WatchSurfaceContainer); the accent itself (primary,
+// onPrimary, and the watch's secondary and tertiary when the phone sends them) comes from WearAccent.
 
 /** The background behind every watch screen: plain, so the face's own colours carry the screen. */
 @Composable
