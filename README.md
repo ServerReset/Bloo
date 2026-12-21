@@ -87,6 +87,7 @@ and ports the watch shows.
 - **Sync:** settings and photos can follow you between devices through a file in your own Google Drive (optional).
 - **Big screens:** layouts for foldables and tablets.
 - **Accessibility:** works with reduced motion and screen readers, and has keyboard shortcuts (Ctrl + / lists them).
+- **Languages:** English, Español, Français, Português, हिन्दी, العربية and 中文 — following your system language by default, or pick your own (and left-to-right or right-to-left layout) in the app.
 
 ---
 
@@ -94,7 +95,7 @@ and ports the watch shows.
 
 - Your password, PINs and sign-in tokens are encrypted on the phone with a hardware-backed Android Keystore key.
 - The app can lock behind your phone's own fingerprint, face, PIN or pattern.
-- The only things that leave the phone are requests to your car brand's servers and the update check. The app collects no data.
+- What leaves the phone: requests to your car brand's servers, map tiles for the location map, weather lookups for the car's location, and the update check — plus, only if you turn them on, Drive sync and the optional 3D model's one-time download. The app collects no data and has no server of its own.
 
 The full [privacy policy](https://serverreset.github.io/Bloo/privacy.html) is on the website ([plain version](https://serverreset.github.io/Bloo/privacy-plain.html)) and in the app.
 
