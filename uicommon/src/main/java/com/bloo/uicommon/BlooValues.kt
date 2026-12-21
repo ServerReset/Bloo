@@ -892,9 +892,9 @@ object BlooPalette {
     )
 
     /** The built-in palettes' swatches (and their seed colours). */
-    val SwatchBlue = androidx.compose.ui.graphics.Color(0xFF005AC1)
-    val SwatchViolet = androidx.compose.ui.graphics.Color(0xFF7B4DFF)
-    val SwatchTeal = androidx.compose.ui.graphics.Color(0xFF00696E)
+    val SwatchBlue = Light.primary
+    val SwatchViolet = Light.secondary
+    val SwatchTeal = Light.tertiary
     val SwatchForest = androidx.compose.ui.graphics.Color(0xFF3A6A2E)
     val SwatchAmber = androidx.compose.ui.graphics.Color(0xFFB26A00)
     val SwatchRose = androidx.compose.ui.graphics.Color(0xFFB02E55)

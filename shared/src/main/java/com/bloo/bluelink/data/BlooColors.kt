@@ -8,9 +8,9 @@ object BlooColors {
     const val chargeBlue      = 0xFF0A84FF.toInt()
     const val chargeBlueDark  = 0xFF0A5FBF.toInt() // darker variant for dark backgrounds/contrast
     const val heat            = 0xFFE5484D.toInt() // heating indicator / hot temp warning
-    const val cool            = 0xFF2E78FF.toInt() // cooling indicator / cold temp
-    const val tempMid         = 0xFF66BB6A.toInt() // mid-range cabin/outside temperature
-    const val tempHot         = 0xFFFF5722.toInt() // high temperature alert color
+    const val cool            = chargeBlue // cooling indicator / cold temp: the charging blue, not a second blue
+    const val tempMid         = chargeGreen // mid-range temperature reads as the "good" green
+    const val tempHot         = heat // high temperature is the heat red, not a fourth red
     const val warn            = 0xFFF5A623.toInt() // generic warning/caution color
     const val brandAccent     = 0xFFADC6FF.toInt() // Bloo brand accent: the phone palette's dark primary (BlooPalette.Dark); notification tint
 
@@ -19,7 +19,7 @@ object BlooColors {
     /** Confirm and deny buttons (ButtonEmphasis): the fill and the label on it, in the dark and the light theme. */
     const val confirmDark     = 0xFF7BD389.toInt()
     const val onConfirmDark   = 0xFF06290E.toInt()
-    const val confirmLight    = 0xFF1E7B34.toInt()
+    const val confirmLight    = chargeGreenDark // the light-theme confirm fill is the dark charge green
     const val denyDark        = 0xFFFF8A80.toInt()
     const val onDenyDark      = 0xFF4A0507.toInt()
     const val denyLight       = 0xFFC62828.toInt()
@@ -53,9 +53,9 @@ object BlooColors {
 
     /** Weather icons (a clear day uses [warn]). */
     const val weatherClearNight = 0xFFB0BEC5.toInt()
-    const val weatherCloud      = 0xFF90A4AE.toInt()
+    const val weatherCloud      = weatherClearNight // one grey-blue for clear night and cloud
     const val weatherRain       = 0xFF4FC3F7.toInt()
-    const val weatherSnow       = 0xFF81D4FA.toInt()
+    const val weatherSnow       = weatherRain // one light blue for rain and snow; the glyph differs
     const val weatherStorm      = 0xFF9575CD.toInt()
 
     /** Levels below which a charge or fuel reading warns (amber) and then alarms (red). */
