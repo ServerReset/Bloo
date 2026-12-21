@@ -92,6 +92,8 @@ class BlooValuesTest {
         assertEquals(18.dp, BlooSize.MapBadgeHeight)
         assertEquals(24.dp, BlooSize.MapHandleBarWidth)
         assertEquals(4.dp, BlooSize.MapHandleBarHeight)
+        assertEquals(16.dp, BlooSize.MapMarkerDot)
+        assertEquals(6.dp, BlooSize.DayRangeBarHeight)
         assertEquals(520.dp, BlooSize.ShortScreenMaxHeight)
         assertEquals(28.dp, BlooSize.StatusCardPad)
         assertEquals(180.dp, BlooSize.PaletteSquareHeight)

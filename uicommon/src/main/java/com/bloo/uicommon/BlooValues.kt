@@ -631,6 +631,8 @@ object BlooSize {
     val MapBadgeHeight = 18.dp
     val MapHandleBarWidth = 24.dp
     val MapHandleBarHeight = 4.dp
+    val MapMarkerDot = 16.dp
+    val DayRangeBarHeight = 6.dp
     val StatusCardPad = 28.dp
     val PaletteSquareHeight = 180.dp
     val PaletteHueBarHeight = 34.dp

@@ -266,7 +266,7 @@ private fun dayTemp(c: Double?, fahrenheit: Boolean): Int? =
 private fun DayRangeBar(low: Int?, high: Int?, weekLow: Int?, weekHigh: Int?, modifier: Modifier = Modifier) {
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track)
     val accent = MaterialTheme.colorScheme.primary
-    Canvas(modifier.height(6.dp)) {
+    Canvas(modifier.height(com.bloo.uicommon.BlooSize.DayRangeBarHeight)) {
         val r = size.height / 2f
         drawRoundRect(color = track, size = size, cornerRadius = CornerRadius(r))
         if (low == null || high == null || weekLow == null || weekHigh == null) return@Canvas

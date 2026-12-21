@@ -77,7 +77,7 @@ internal fun TroubleshootStep(number: Int, text: String) {
             role = DsTextRole.Secondary,
             weight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.width(20.dp),
+            modifier = Modifier.width(com.bloo.uicommon.BlooSize.HeaderIconSlot),
         )
         DsText(text, role = DsTextRole.Secondary)
     }

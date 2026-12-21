@@ -66,7 +66,7 @@ internal fun BoxScope.DeviceMarker(
     ) {
         Box(Modifier.size(DotSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), CircleShape))
         Box(
-            Modifier.size(16.dp).background(Color.White, CircleShape).padding(com.bloo.uicommon.BlooSize.MicroGap3).background(color, CircleShape),
+            Modifier.size(com.bloo.uicommon.BlooSize.MapMarkerDot).background(Color.White, CircleShape).padding(com.bloo.uicommon.BlooSize.MicroGap3).background(color, CircleShape),
         )
     }
 }
