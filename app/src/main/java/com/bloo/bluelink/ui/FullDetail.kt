@@ -75,6 +75,10 @@ import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapPage
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import com.bloo.uicommon.GapSection
 
 private const val FrameRateVoteSettleDelayMs = 800L
 
@@ -122,6 +126,7 @@ internal fun ExpandedCar(
     // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
     // is what the badge's tap-to-scroll-to-top needs.
     val pebblesScroll = rememberScrollState()
+    val leadScroll = rememberScrollState()
     // The Debug card's effects benchmark runs on the car page centred on screen (the pager can compose a car twice).
     val centred = remember { mutableStateOf(false) }
     var showCarSettings by remember { mutableStateOf(false) }
@@ -172,59 +177,12 @@ internal fun ExpandedCar(
     // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it
     // recomposes only at the midpoint flip.
     val expanded by remember { derivedStateOf { expandedT.value >= com.bloo.uicommon.MotionMidpoint } }
-    // Composed when the expand starts, not at the flip, so composing the heavy seat does not hitch mid-animation; it stays
-    // hidden until the midpoint (see [hotSeatReveal]).
-    val hotSeatPresent by remember { derivedStateOf { expandedT.value > com.bloo.uicommon.MotionLiveEpsilon } }
     // One column wide, held constant through the animation so nothing re-wraps (see ReflowPair).
     val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), com.bloo.uicommon.BlooSize.PageColumnMaxWidth) - ScreenGutter * 2).coerceAtLeast(com.bloo.uicommon.BlooSize.HairlineStroke) }
-    CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {
-    Refreshable(refreshing, onRefresh = { vm.refreshStatus(v) }) {
-        // One scrolling page whose blocks reflow by [expandedT]: pebbles under the hero collapsed, beside it expanded, in place.
-        // The window position is read only in the hot seat's offset (layout), or every swipe frame recomposed the page.
-        // The page's scrolling edges for the liquid-glass distortion under the status and bottom bars, in window coordinates.
-        val edgeViewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        val edgeWindowTop = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-        val edgeScroll = remember(pebblesScroll) { EdgeScroll(pebblesScroll, edgeViewportPx, edgeWindowTop) }
-        val edgeDensity = LocalDensity.current
-        val edgeTopPx = with(edgeDensity) { topInset.toPx() }
-        val edgeBottomPx = with(edgeDensity) { bottomInset.toPx() }
-        val pagerIdle = LocalPagerIdle.current
-        CompositionLocalProvider(LocalEdgeScroll provides edgeScroll) {
-        Box(
-            Modifier.fillMaxSize().onGloballyPositioned {
-                val origin = it.localToWindow(Offset.Zero)
-                // The pin target reaches from the slot to the bottom of the page.
-                hotDrag.zoneBottom = origin.y + it.size.height
-                // Not mid-swipe: the page's window position moves with the swipe (see glassEdgeFocus).
-                if (pagerIdle?.value != false) {
-                    edgeWindowTop.floatValue = origin.y + edgeTopPx
-                    edgeViewportPx.intValue = (it.size.height - edgeTopPx - edgeBottomPx).toInt().coerceAtLeast(0)
-                }
-            },
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
-                Modifier.fillMaxSize().widthIn(max = com.bloo.uicommon.BlooSize.PageColumnMaxWidth)
-                    .onGloballyPositioned { c ->
-                        val w = c.size.width.toFloat()
-                        val mid = c.positionInWindow().x + w / 2f
-                        val screenMid = c.findRootCoordinates().size.width / 2f
-                        val now = kotlin.math.abs(mid - screenMid) < w / 4f
-                        if (centred.value != now) centred.value = now
-                    }
-                    .verticalScroll(pebblesScroll)
-                    .padding(horizontal = ScreenGutter),
-            ) {
-              // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
-              androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
-                Spacer(Modifier.height(topInset))
-                ReflowPair(
-                    expandedT = { expandedT.value },
-                    blockWidth = blockWidth,
-                    // A little air above the pebble column, so beside the hero it is not flush under the status bar.
-                    trailInset = GapPage,
-                    lead = {
-                        Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+    // The two columns as standalone contents. The lead (header, hero, controls, hot seat) stays fixed in the
+    // two-column view and scrolls only when taller than the page; the trail (every other pebble) scrolls on its own.
+    val leadContent: @Composable (includeHotSeat: Boolean) -> Unit = { includeHotSeat ->
+        Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
                             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
                             com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrainLabel = powertrainLabelFor(v, powerNow), onOpenSettings = { showCarSettings = true }) }
@@ -248,51 +206,91 @@ internal fun ExpandedCar(
                             }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
-                            if (hotSeatPresent) {
-                                Box(Modifier.hotSeatReveal { expandedT.value }) {
-                                    com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm, expanded) }
-                                }
+                            if (includeHotSeat) {
+                                com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm, expanded) }
+                            }
+        }
+    }
+    val trailContent: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, scroll = pebblesScroll, exclude = setOf("summary"), pinHotspot = expanded) }
+        }
+    }
+    CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {
+    Refreshable(refreshing, onRefresh = { vm.refreshStatus(v) }) {
+        // The columns are separate scrolls in the two-column view (see ExpandedCar's lead/trail contents); one stacked scroll when narrow.
+        // The window position is read only in the hot seat's offset (layout), or every swipe frame recomposed the page.
+        // The page's scrolling edges for the liquid-glass distortion under the status and bottom bars, in window coordinates.
+        val edgeViewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val edgeWindowTop = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+        val edgeScroll = remember(pebblesScroll) { EdgeScroll(pebblesScroll, edgeViewportPx, edgeWindowTop) }
+        val edgeDensity = LocalDensity.current
+        val edgeTopPx = with(edgeDensity) { topInset.toPx() }
+        val edgeBottomPx = with(edgeDensity) { bottomInset.toPx() }
+        val pagerIdle = LocalPagerIdle.current
+        CompositionLocalProvider(LocalEdgeScroll provides edgeScroll) {
+        Box(
+            Modifier.fillMaxSize().onGloballyPositioned {
+                val origin = it.localToWindow(Offset.Zero)
+                // The pin target reaches from the slot to the bottom of the page.
+                hotDrag.zoneBottom = origin.y + it.size.height
+                // Not mid-swipe: the page's window position moves with the swipe (see glassEdgeFocus).
+                if (pagerIdle?.value != false) {
+                    edgeWindowTop.floatValue = origin.y + edgeTopPx
+                    edgeViewportPx.intValue = (it.size.height - edgeTopPx - edgeBottomPx).toInt().coerceAtLeast(0)
+                }
+            },
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(
+                Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.PageColumnMaxWidth).fillMaxHeight()
+                    .onGloballyPositioned { c ->
+                        val w = c.size.width.toFloat()
+                        val mid = c.positionInWindow().x + w / 2f
+                        val screenMid = c.findRootCoordinates().size.width / 2f
+                        val now = kotlin.math.abs(mid - screenMid) < w / 4f
+                        if (centred.value != now) centred.value = now
+                    },
+            ) {
+                if (!expanded) {
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(pebblesScroll).padding(horizontal = ScreenGutter),
+                    ) {
+                        // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
+                        androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
+                            Spacer(Modifier.height(topInset))
+                            leadContent(false)
+                            Spacer(Modifier.height(GapSection))
+                            trailContent()
+                            Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
+                        }
+                    }
+                } else {
+                    // Two columns, each scrolling on its own: the lead fixed at one column's width (it scrolls only
+                    // when its pinned content outgrows the page), the trail taking the rest and scrolling with the pebbles.
+                    androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = ScreenGutter),
+                            horizontalArrangement = Arrangement.spacedBy(GapSection),
+                        ) {
+                            Column(Modifier.width(blockWidth()).fillMaxHeight().verticalScroll(leadScroll)) {
+                                Spacer(Modifier.height(topInset))
+                                leadContent(true)
+                                Spacer(Modifier.height(bottomInset + GapSection))
+                            }
+                            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(pebblesScroll)) {
+                                Spacer(Modifier.height(topInset + GapPage))
+                                trailContent()
+                                Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
                             }
                         }
-                    },
-                    trail = {
-                        Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, scroll = pebblesScroll, exclude = setOf("summary"), pinHotspot = expanded) }
-                        }
-                    },
-                )
-                Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
-              }
+                    }
+                }
             }
         }
         }
     }
     }
-}
-
-/**
- * Reveals the hot seat past the reflow's midpoint, growing and fading in. Read only in measure and draw, so an expand
- * never recomposes it; its height ramps too, so the trail below moves smoothly instead of jumping.
- */
-private fun Modifier.hotSeatReveal(t: () -> Float): Modifier = this
-    .graphicsLayer {
-        val f = hotSeatFraction(t())
-        alpha = f
-        // Clipped only while arriving, so a settled seat's shadow is whole and a dragged-out pebble is not cropped.
-        clip = f < 1f
-    }
-    .layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val f = hotSeatFraction(t())
-        layout(placeable.width, (placeable.height * f).roundToInt().coerceAtLeast(0)) {
-            placeable.place(0, 0)
-        }
-    }
-
-/** 0 until the reflow's midpoint, then a smoothstep up to 1 at the end. */
-private fun hotSeatFraction(t: Float): Float {
-    val x = ((t - 0.5f) / 0.5f).coerceIn(0f, 1f)
-    return x * x * (3f - 2f * x)
 }
 
 /** The car's fact-chip row. The name is drawn only once, on the hero photo card, so this row is just the chips. */

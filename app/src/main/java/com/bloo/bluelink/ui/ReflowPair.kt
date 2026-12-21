@@ -10,58 +10,6 @@ import kotlin.math.roundToInt
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.content
 
-/**
- * The garage's in-place expand/collapse reflow: a "lead" block (header, hero, controls, hot-seat slot)
- * and a "trail" block (the pebble list) sit under each other at [expandedT] 0 and beside each other at 1.
- *
- * Both are measured at one column's [blockWidth] so they never re-wrap; only positions animate. The caller
- * eases the width when a car widens to full screen, and owns the scrolling.
- *
- * [expandedT] is a SUPPLIER read only in measure, so a running reflow re-lays-out without recomposing.
- */
-@Composable
-internal fun ReflowPair(
-    expandedT: () -> Float,
-    /** One column's width, read in the measure phase: it may change every frame (a car widening to full screen). */
-    blockWidth: () -> Dp,
-    modifier: Modifier = Modifier,
-    gap: Dp = GapSection,
-    /** Extra space above the trail block when it sits BESIDE the lead (scaled by the reflow), so it does not start flush with the page top. */
-    trailInset: Dp = com.bloo.uicommon.BlooSize.Zero,
-    lead: @Composable () -> Unit,
-    trail: @Composable () -> Unit,
-) {
-    Layout(
-        modifier = modifier,
-        content = {
-            lead()
-            trail()
-        },
-    ) { measurables, constraints ->
-        val t = expandedT().coerceIn(0f, 1f)
-        val gapPx = gap.roundToPx()
-        // Snapped to 6 dp steps so wrapping texts re-lay out only about a sixth as often while a car widens.
-        val stepPx = WidthStep.roundToPx()
-        val rawW = blockWidth().roundToPx()
-        val w = ((rawW + stepPx / 2) / stepPx * stepPx).coerceIn(0, constraints.maxWidth)
-        val blockConstraints = constraints.copy(minWidth = w, maxWidth = w, minHeight = 0)
-        val leadPlaceable = measurables[0].measure(blockConstraints)
-        val trailPlaceable = measurables[1].measure(blockConstraints)
-        // Under the lead when collapsed (0), even with it when expanded (1).
-        val stackedY = leadPlaceable.height + gapPx
-        val y = (stackedY * (1f - t) + trailInset.toPx() * t).roundToInt()
-        val x = ((w + gapPx) * t).roundToInt()
-        val height = maxOf(leadPlaceable.height, y + trailPlaceable.height)
-        layout(constraints.maxWidth, height) {
-            leadPlaceable.place(0, 0)
-            trailPlaceable.place(x, y)
-        }
-    }
-}
-
-/** The width step, in dp, that a block's measured width snaps to while a car widens (see [ReflowPair]). */
-private val WidthStep = com.bloo.uicommon.BlooSize.MicroGap6
-
 /** How wide, in dp, the band is over which a car's columns turn into two: the reflow eases across it rather than switching at its edge. */
 private const val TwoColumnRampDp = 12f
 
