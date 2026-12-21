@@ -205,13 +205,15 @@ internal fun OnboardingStepCard(spec: OnboardingCardSpec, content: @Composable (
 /**
  * The onboarding's progress and navigation, together on one liquid-glass bar at the bottom of the
  * screen. A segment per step across the top, then Back/Next, then the reason Next is disabled (if
- * it is). The bar is the only way forward: the deck never swipes.
+ * it is). The deck swipes the whole way; the bar is the button alternative, and its segments
+ * jump (the caller applies the setup gate).
  */
 @Composable
 internal fun OnboardingBottomBar(
     current: Int,
     total: Int,
     accent: Color,
+    modifier: Modifier = Modifier,
     onBack: (() -> Unit)?,
     onNext: () -> Unit,
     nextLabel: String,
@@ -219,7 +221,6 @@ internal fun OnboardingBottomBar(
     nextEnabled: Boolean,
     hint: String?,
     hazeState: HazeState? = null,
-    modifier: Modifier = Modifier,
     /** Tap a progress segment to jump there (the caller applies the setup gate); null = display only. */
     onSegmentTap: ((Int) -> Unit)? = null,
     /** Spoken names for the segments, from the step card titles. */
