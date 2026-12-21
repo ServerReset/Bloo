@@ -95,8 +95,6 @@ internal val SearchEdge = com.bloo.uicommon.BlooSize.SearchEdge
 /** The widest the open search bar gets. */
 private val MaxSearchBarWidth = com.bloo.uicommon.BlooSize.SearchBarMaxWidth
 
-/** The width of the medium "pill" form. */
-
 /**
  * The search UI: a scrim, a results panel, and the one morphing search element (bubble / pill /
  * bar). Hoisted to the app root so the element outlives screen transitions.
@@ -352,7 +350,6 @@ private fun BoxScope.SearchElement(
     val bubbleX = if (dock == SearchDock.LEFT) minX else maxX
     // How far right a drag may take the element's left edge: by ITS width. The pill is wider than the bubble, and
     // clamping it by the bubble's width let its right edge be dragged off the screen.
-    // How far right a drag may take the element's left edge: by ITS width (the pill is wider than the bubble).
     val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - SearchEdge).coerceAtLeast(minX)
     val bubbleY = (containerHeight - bubble - SearchEdge - bottomInset).coerceAtLeast(SearchEdge)
     // Pinned in Settings' bottom row, the bar sits at the start corner rather than centred.
