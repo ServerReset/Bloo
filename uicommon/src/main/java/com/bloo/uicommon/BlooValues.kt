@@ -416,6 +416,20 @@ const val MotionRevealIn = 360       // a card's content arriving as it opens, a
 const val MotionRevealDelay = 150
 const val MotionRevealOut = 220      // and leaving as it closes
 const val MotionScrim = 300          // hero photo scrims easing between tones
+
+// Animation scale factors (the springs' companions): pops start small and settle at 1, exits shrink away.
+const val MotionPopScale = 0.85f            // a card/title settling in from a slight shrink
+const val MotionExitScale = 0.9f            // a card shrinking away as it leaves
+const val MotionBadgePopScale = 0.6f        // the update badge's pop in and out
+const val MotionSearchInScale = 0.82f       // the search bar scaling in from its edge
+const val MotionSearchSlideDamping = 0.78f  // the search bar's slide spring
+const val MotionSearchScaleDamping = 0.8f   // the search bar's scale spring
+const val MotionSearchSlideFraction = 0.6f  // how far the search bar travels in from its edge
+const val MotionPillRestScale = 0.92f       // the centred pill at rest, before it grows on open
+const val MotionPillGrowDelta = 0.08f       // ...and the grow to full size (rest + delta = 1)
+const val MotionCascadeStartScale = 0.82f   // a cascading row's first frame
+const val MotionCascadeGrowDelta = 0.18f    // ...and its grow to full size (start + delta = 1)
+const val MotionRevealStretch = 1.04f       // a revealed line's slight horizontal stretch as it lands
 const val MotionAmbientFade = 500    // the ambient backdrop fading in or out
 const val MotionOnboardIn = 650      // an onboarding page arriving, after MotionOnboardDelay
 const val MotionOnboardDelay = 350

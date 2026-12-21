@@ -157,8 +157,8 @@ fun PebbleTitleRow(
     if (titleTrailing != null) lastTitleTrailing = titleTrailing
     AnimatedVisibility(
         visible = titleTrailing != null,
-        enter = fadeIn(tween(MotionShort)) + scaleIn(tween(MotionShort), initialScale = 0.85f),
-        exit = fadeOut(tween(MotionFast)) + scaleOut(tween(MotionFast), targetScale = 0.85f),
+        enter = fadeIn(tween(MotionShort)) + scaleIn(tween(MotionShort), initialScale = MotionPopScale),
+        exit = fadeOut(tween(MotionFast)) + scaleOut(tween(MotionFast), targetScale = MotionPopScale),
     ) {
         lastTitleTrailing?.let { Box { it() } }
     }

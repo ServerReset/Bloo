@@ -257,4 +257,18 @@ class BlooValuesTest {
         assertEquals(Color(0xFF1C1C22), BlooPalette.WatchSurfaceContainer)
         assertEquals(Color(0xFFFFB4AB), BlooPalette.Dark.error)
     }
+    @Test fun motionScaleFactorsPinned() {
+        assertEquals(0.85f, MotionPopScale)
+        assertEquals(0.9f, MotionExitScale)
+        assertEquals(0.6f, MotionBadgePopScale)
+        assertEquals(0.82f, MotionSearchInScale)
+        assertEquals(0.78f, MotionSearchSlideDamping)
+        assertEquals(0.8f, MotionSearchScaleDamping)
+        assertEquals(0.6f, MotionSearchSlideFraction)
+        assertEquals(0.92f, MotionPillRestScale)
+        assertEquals(0.08f, MotionPillGrowDelta)
+        assertEquals(0.82f, MotionCascadeStartScale)
+        assertEquals(0.18f, MotionCascadeGrowDelta)
+        assertEquals(1.04f, MotionRevealStretch)
+    }
 }

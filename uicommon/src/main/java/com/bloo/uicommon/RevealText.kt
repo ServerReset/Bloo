@@ -91,8 +91,8 @@ private const val ClassicHeadingMinSp = 26f
  */
 private fun Modifier.classicHeadingDistortion(): Modifier = this
     .graphicsLayer {
-        scaleX = 1.04f
-        scaleY = 1.0f
+        scaleX = MotionRevealStretch
+        scaleY = 1f
     }
     .drawWithContent {
         // withSkew saves and restores the canvas around the block.

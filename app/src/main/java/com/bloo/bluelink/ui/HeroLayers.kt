@@ -102,14 +102,14 @@ internal fun BoxScope.HeroBackground(
                 animationSpec = bounceSpring(stiffness = Spring.StiffnessLow),
             ) { with(heroPhotoDensity) { -HeroPhotoSlideDistance.roundToPx() } } +
             scaleIn(
-                initialScale = 0.85f,
+                initialScale = com.bloo.uicommon.MotionPopScale,
                 animationSpec = bounceSpring(stiffness = Spring.StiffnessLow),
             ),
         exit = expandExitSized() +
             slideOutVertically(
                 animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             ) { with(heroPhotoDensity) { -HeroPhotoSlideDistance.roundToPx() } } +
-            scaleOut(targetScale = 0.9f, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())) {
+            scaleOut(targetScale = com.bloo.uicommon.MotionExitScale, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())) {
         HeroPhotoBackdrop(v, imageUrl, height, aspectRatio = 16f / 9f, clearT = clearT, contained = !clearOfText)
     }
     // A soft, contrast-aware scrim behind the title and readout, only as strong as the photo needs: none on a calm photo, up to half

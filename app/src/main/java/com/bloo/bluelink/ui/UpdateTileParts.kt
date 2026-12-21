@@ -123,7 +123,7 @@ internal fun UpdateStatusLine(
         IconBadgeContainer(containerColor = animatedStatusTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill), size = com.bloo.uicommon.BadgeSize.Medium.disc) {
             AnimatedContent(
                 targetState = statusIcon,
-                transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },
+                transitionSpec = { (fadeIn() + scaleIn(initialScale = com.bloo.uicommon.MotionBadgePopScale)) togetherWith (fadeOut() + scaleOut(targetScale = com.bloo.uicommon.MotionBadgePopScale)) },
                 label = "updateStatusIcon",
             ) { icon ->
                 com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Row, tint = animatedStatusTint)

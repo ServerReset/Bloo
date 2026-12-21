@@ -74,8 +74,8 @@ internal fun LiftedPiece(
                 val t = lift.value
                 val rest = 1f - t
                 translationY = rest * com.bloo.uicommon.BlooSize.MicroGap36.toPx()
-                scaleX = 0.92f + 0.08f * t
-                scaleY = 0.92f + 0.08f * t
+                scaleX = com.bloo.uicommon.MotionPillRestScale + com.bloo.uicommon.MotionPillGrowDelta * t
+                scaleY = com.bloo.uicommon.MotionPillRestScale + com.bloo.uicommon.MotionPillGrowDelta * t
                 rotationZ = tilt + rest * -4f
                 alpha = minOf(1f, t * 1.6f)
             },

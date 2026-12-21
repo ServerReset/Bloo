@@ -236,11 +236,11 @@ internal fun SearchLayer(
             visible = settingsRow,
             // Arrives from the edge it lives against: it slides in and settles with a soft overshoot while it grows from that corner and
             // fades up, a beat after the search pill has begun to move aside for it. It leaves the same way, quicker and without the bounce.
-            enter = slideInHorizontally(spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)) { full -> (full * 0.6f).toInt() * edgeSign } +
-                scaleIn(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.82f, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 0.5f)) +
+            enter = slideInHorizontally(spring(dampingRatio = com.bloo.uicommon.MotionSearchSlideDamping, stiffness = Spring.StiffnessMediumLow)) { full -> (full * com.bloo.uicommon.MotionSearchSlideFraction).toInt() * edgeSign } +
+                scaleIn(spring(dampingRatio = com.bloo.uicommon.MotionSearchScaleDamping, stiffness = Spring.StiffnessMediumLow), initialScale = com.bloo.uicommon.MotionSearchInScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 0.5f)) +
                 fadeIn(tween(MotionMedium, delayMillis = 70)),
             exit = slideOutHorizontally(tween(MotionFast)) { full -> (full * 0.35f).toInt() * edgeSign } +
-                scaleOut(tween(MotionFast), targetScale = 0.9f, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 0.5f)) +
+                scaleOut(tween(MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 0.5f)) +
                 fadeOut(tween(MotionFast)),
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(end = SearchEdge, bottom = SearchEdge + bottomInset),
