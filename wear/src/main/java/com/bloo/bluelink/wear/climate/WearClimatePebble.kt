@@ -57,7 +57,7 @@ internal fun WearClimatePebble(
     LaunchedEffect(v.vin, v.lat, v.lon) { WearSmartClimate.refresh(v) }
     val saved = presets[v.vin].orEmpty()
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
         ListHeader { Text(LocalWearStrings.current.groupClimate) }
         if (v.climateOn == true) {
             Button(
@@ -83,7 +83,7 @@ internal fun WearClimatePebble(
             val step = feel.roundToInt().coerceIn(-1, 1)
             val target = hint.targetF + step * FEEL_STEP_F
             val fahrenheit = WearPresets.fahrenheit
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(feelLabel(step), style = MaterialTheme.typography.bodySmall)
                 Text(degLabel(target.toString(), fahrenheit), style = MaterialTheme.typography.bodySmall)
             }
@@ -166,7 +166,7 @@ internal fun WearClimateRows(
     if (saved.isEmpty()) {
         Text(
             LocalWearStrings.current.presetsFromPhoneNote,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH, vertical = com.bloo.uicommon.BlooSize.WearTightGap),
             style = if (smallCaption) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

@@ -39,7 +39,7 @@ import androidx.activity.compose.BackHandler
 @Composable
 fun WearListScreen(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(vertical = 28.dp),
+    contentPadding: PaddingValues = PaddingValues(vertical = com.bloo.uicommon.BlooSize.WearListVerticalPad),
     content: TransformingLazyColumnScope.() -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()

@@ -57,7 +57,7 @@ internal fun WearHero(value: String, caption: String?, modifier: Modifier = Modi
 private fun WearFact(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color? = null) {
     Text(
         "$label · $value",
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
         style = MaterialTheme.typography.bodyMedium,
         color = valueColor ?: MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
@@ -72,7 +72,7 @@ private fun WearFact(label: String, value: String, valueColor: androidx.compose.
 internal fun WearStatusPebble(v: VehicleSnapshot) {
     val strings = LocalWearStrings.current
     val facts = WearCarFacts.status(v, strings = strings).toMap()
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
         val battery = facts["Battery"]
         if (battery != null) {
             WearHero(battery, facts["Range"]?.let { range -> strings.rangeCaptionTpl.replace("%1\$s", range) })
@@ -104,7 +104,7 @@ internal fun WearCarCarePebble(
     val strings = LocalWearStrings.current
     val care = WearCarFacts.care(v, strings = strings).toMap()
     val service = care["Service"]
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
         // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
         val hero = service ?: care["Odometer"]
         if (hero != null) WearHero(hero, caption = if (service != null) strings.serviceCaption else strings.odometerCaption)
@@ -118,7 +118,7 @@ internal fun WearCarCarePebble(
         if (hero == null && car.isEmpty() && !refreshing && updated == null && !canRefresh) {
             Text(
                 strings.mileageEmptyText,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

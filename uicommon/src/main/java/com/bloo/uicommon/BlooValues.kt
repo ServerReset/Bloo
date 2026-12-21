@@ -580,6 +580,10 @@ object BlooSize {
     val WidgetGlyphSmall = 16.dp
     val WidgetGlyphLarge = 28.dp
     val WidgetPreviewBar = 8.dp
+    /** Wear content horizontal padding and tight row gap (the watch's denser spacing scale). */
+    val WearContentPadH = 16.dp
+    val WearTightGap = 2.dp
+    val WearListVerticalPad = 28.dp
     val ProgressSegment = 5.dp
     val ProgressSegmentHit = 20.dp
     val PageDotHeight = 6.dp

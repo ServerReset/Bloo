@@ -43,7 +43,7 @@ private fun AlertsSettings() {
     var low by remember { mutableStateOf(alerts.lowBattery) }
     var autoLockAlert by remember { mutableStateOf(alerts.autoLock) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
         ListHeader { Text(LocalWearStrings.current.watchSettingsTitle) }
         SettingSwitch(LocalWearStrings.current.notifChargingWord, AppIcons.Bolt, charging) {
             charging = it; alerts.charging = it; alerts.sendToPhone(context)
@@ -66,7 +66,7 @@ private fun AlertsSettings() {
 private fun EffectsSettings() {
     val context = LocalContext.current
     var reduced by remember { mutableStateOf(WearLook.reduceEffects(context)) }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
         ListHeader { Text(LocalWearStrings.current.effectsWord) }
         SettingSwitch(
             LocalWearStrings.current.reduceEffectsWord, AppIcons.AutoAwesome, reduced,
@@ -84,7 +84,7 @@ private fun EffectsSettings() {
 private fun AutoLockSettings(signedIn: Boolean) {
     val context = LocalContext.current
     var autoLock by remember { mutableStateOf(WearAutoLock.isEnabled(context)) }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
         ListHeader { Text(if (WearAutoLock.BETA) LocalWearStrings.current.autolockBetaTitle else LocalWearStrings.current.autolockWord) }
         if (signedIn) {
             SettingSwitch(LocalWearStrings.current.lockWhenWalkAway, AppIcons.Lock, autoLock) {

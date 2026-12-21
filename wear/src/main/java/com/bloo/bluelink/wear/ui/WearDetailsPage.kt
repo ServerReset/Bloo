@@ -54,7 +54,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
             item(key = "failure") {
                 Text(
                     failure.message ?: LocalWearStrings.current.commandFailedWord,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center,
@@ -78,7 +78,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
                     item(key = "update-error") {
                         Text(
                             message,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center,
