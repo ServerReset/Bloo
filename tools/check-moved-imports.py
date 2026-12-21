@@ -148,7 +148,11 @@ def locals_of(body):
     copies disagreeing about what counts as local.
     """
     out = {d.group(1) for line in body.split('\n') if (d := ANY_DECL_RE.match(line))}
-    out |= set(re.findall(r'\b(\w+)\s*:\s*(?:@\w+(?:\([^)]*\))?\s*)*[A-Z(]', body))
+    # Fully-qualified parameter types start lowercase (`powertrain:
+    # com.bloo.bluelink.data.Powertrain`): without the `[\w]+\.` arm such a
+    # parameter is invisible here, and its own uses read as a lost import of
+    # whatever top-level symbol shares its name.
+    out |= set(re.findall(r'\b(\w+)\s*:\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:[A-Z(]|[\w]+\.)', body))
     # Function-type parameters: `onClick: () -> Unit`, `onSelect: (String) -> Unit`.
     # The rule above only recognises a parameter whose type starts with an
     # uppercase letter, so these were invisible as locals -- and a body that then
