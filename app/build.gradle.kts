@@ -94,6 +94,9 @@ android {
         create("sideload") {
             dimension = "distribution"
             buildConfigField("boolean", "PLAY_DISTRIBUTION", "false")
+            // Sideload APKs ship to the Pixel (arm64) and the x86_64 emulators only: carrying the
+            // x86 and armeabi ONNX runtimes (~65 MB) buys nothing there. Play bundles still split per ABI.
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         }
         create("play") {
             dimension = "distribution"
