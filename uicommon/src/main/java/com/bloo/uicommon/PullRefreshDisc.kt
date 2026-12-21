@@ -41,6 +41,7 @@ fun PullRefreshDisc(
     restPx: Float,
     size: Dp,
     modifier: Modifier = Modifier,
+    showWordmark: Boolean = true,
     surface: @Composable (Modifier, @Composable () -> Unit) -> Unit,
 ) {
     // Driven 1:1 by the finger while pulling (a spring lag reads as disconnected); only refreshing and the retract spring.
@@ -97,7 +98,7 @@ fun PullRefreshDisc(
         }
         // The wordmark rides under the disc in the space the pull opens, fading in as the pull grows.
         val wordAlpha = if (active || retracting) t.coerceIn(0f, 1f) else ((pull - 0.55f) / 0.45f).coerceIn(0f, 1f)
-        if (wordAlpha > MotionVisibleEpsilon) {
+        if (showWordmark && wordAlpha > MotionVisibleEpsilon) {
             val gapPx = with(LocalDensity.current) { GapHairline.toPx() }
             Box(
                 Modifier.align(Alignment.TopCenter).graphicsLayer {
