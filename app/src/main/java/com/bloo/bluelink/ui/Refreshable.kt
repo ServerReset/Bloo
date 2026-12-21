@@ -12,11 +12,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.LocalRefreshIndicator
 import com.bloo.uicommon.content
 
-/** Wraps content with the pull-to-refresh gesture -- no visual indicator at all, app-wide. */
+/** Wraps content with the pull-to-refresh gesture -- no visual indicator of its own (the app-wide disc draws it);
+ * the content rides DOWN with the pull, opening the space the disc drops into. */
 @Composable
 internal fun Refreshable(
     // Just this field, NOT the whole UiState, which would subscribe every live pager page to every emission.
@@ -47,6 +49,7 @@ internal fun Refreshable(
         onDispose { indicator?.setRefreshing(indicatorKey, false) }
     }
 
+    val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) { com.bloo.uicommon.BlooSize.IndicatorSize.toPx() }
     PullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = {
@@ -57,11 +60,11 @@ internal fun Refreshable(
             onRefresh()
         },
         state = ptrState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().graphicsLayer { translationY = ptrState.distanceFraction.coerceIn(0f, 1.25f) * travelPx },
         // No per-page indicator: the one app-wide disc is drawn by PullRefreshIndicatorHost.
         indicator = {},
     ) {
-        // Content stays full-size and edge-to-edge; never shifted down.
+        // Content stays full-size and edge-to-edge, translated down by the pull itself (see the modifier above).
         content()
     }
 }

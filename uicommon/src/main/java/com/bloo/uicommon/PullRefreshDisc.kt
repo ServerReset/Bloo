@@ -73,27 +73,39 @@ fun PullRefreshDisc(
     if (t <= MotionVisibleEpsilon) return
 
     val sizePx = with(LocalDensity.current) { size.toPx() }
+    val discY = -sizePx + t * (sizePx + restPx)
     Box(modifier.fillMaxSize()) {
         surface(
             Modifier.align(Alignment.TopCenter).size(size).graphicsLayer {
                 // Drops from off the top edge as the pull grows, and lands at the rest point.
-                translationY = -sizePx + t * (sizePx + restPx)
+                translationY = discY
                 // Past the arm point the disc stretches downward, then springs back on release.
                 transformOrigin = TransformOrigin(0.5f, 0f)
                 scaleY = 1f + 0.45f * stretch
             },
         ) {
-            if (active || retracting) {
-                LoadingIndicator(Modifier.size(SpinnerDp))
-            } else {
-                // While pulling, the brand rides the disc: the blue mark over its wordmark, still (the finger drives it).
-                androidx.compose.foundation.layout.Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapHairline),
-                ) {
-                    BlooLogo(size = BlooSize.PullLogoSize, alive = false)
-                    DsText("Bloo", role = DsTextRole.Secondary, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
+            Box(contentAlignment = Alignment.Center) {
+                if (active || retracting) {
+                    LoadingIndicator(Modifier.size(SpinnerDp))
+                } else {
+                    // While pulling, the expressive spinner's own progress follows the pull exactly.
+                    LoadingIndicator(progress = { pull.coerceIn(0f, 1f) }, modifier = Modifier.size(SpinnerDp))
                 }
+                // The brand rides at the spinner's heart, still: the finger drives the disc, not a breath.
+                BlooLogo(size = BlooSize.PullLogoSize, alive = false)
+            }
+        }
+        // The wordmark rides under the disc in the space the pull opens, fading in as the pull grows.
+        val wordAlpha = if (active || retracting) t.coerceIn(0f, 1f) else ((pull - 0.25f) / 0.75f).coerceIn(0f, 1f)
+        if (wordAlpha > MotionVisibleEpsilon) {
+            val gapPx = with(LocalDensity.current) { GapHairline.toPx() }
+            Box(
+                Modifier.align(Alignment.TopCenter).graphicsLayer {
+                    translationY = discY + sizePx + gapPx
+                    alpha = wordAlpha
+                },
+            ) {
+                DsText("Bloo", role = DsTextRole.Secondary, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
             }
         }
     }
