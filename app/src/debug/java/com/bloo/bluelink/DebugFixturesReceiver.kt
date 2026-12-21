@@ -103,6 +103,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
             }
+            // Pebbles composed the moment a car page arrives (the rest fill in after), for A/B captures.
+            "eager3", "eagerall" -> {
+                com.bloo.uicommon.PerfOverrides.eagerPebbles = if (cmd == "eagerall") 99 else 3
+                AppLog.log("DebugFixturesReceiver: cmd=")
+                return
+            }
             // Neighbour pages kept composed beside the current one (0 = composed on arrival), for A/B captures.
             "beyond0", "beyond1" -> {
                 com.bloo.uicommon.PerfOverrides.pagerBeyond = if (cmd == "beyond1") 1 else 0
