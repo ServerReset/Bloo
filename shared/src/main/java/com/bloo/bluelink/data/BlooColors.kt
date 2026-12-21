@@ -12,7 +12,7 @@ object BlooColors {
     const val tempMid         = 0xFF66BB6A.toInt() // mid-range cabin/outside temperature
     const val tempHot         = 0xFFFF5722.toInt() // high temperature alert color
     const val warn            = 0xFFF5A623.toInt() // generic warning/caution color
-    const val brandAccent     = 0xFF7B83EB.toInt() // Bloo brand accent: notification tint
+    const val brandAccent     = 0xFFADC6FF.toInt() // Bloo brand accent: the phone palette's dark primary (BlooPalette.Dark); notification tint
 
     // ---- Every other fixed colour the apps draw, named here so the look is set in one place --------------------------------
 

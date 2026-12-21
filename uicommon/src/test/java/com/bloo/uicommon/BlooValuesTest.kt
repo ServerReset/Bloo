@@ -1,6 +1,8 @@
 package com.bloo.uicommon
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.bloo.bluelink.data.BlooColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -128,5 +130,10 @@ class BlooValuesTest {
         assertEquals(107f, BlooPalette.HueForest)
         assertEquals(36f, BlooPalette.HueAmber)
         assertEquals(338f, BlooPalette.HueRose)
+        // The watch fallbacks and the shared brand accent are pulled from the phone palette itself.
+        assertEquals(BlooPalette.Dark.secondary, BlooPalette.WatchSecondary)
+        assertEquals(BlooPalette.Dark.tertiary, BlooPalette.WatchTertiary)
+        assertEquals(BlooPalette.Dark.primary, Color(BlooColors.brandAccent))
+        assertEquals(BlooPalette.Dark.onPrimary, Color(0xFF002E69))
     }
 }

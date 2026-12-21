@@ -15,6 +15,12 @@ class WatchAccentTest {
         assertEquals(accent, back.accent)
     }
 
+    @Test fun theBrandAccentIsThePhonePalettesBlue() {
+        // Pulled from the phone palette (BlooPalette.Dark primary) so an unpaired watch and the
+        // notifications match the phone's blue instead of drifting violet.
+        assertEquals(0xFFADC6FF.toInt(), BlooColors.brandAccent)
+    }
+
     @Test fun aPayloadFromAnOlderPhoneHasNoColours() {
         // No `accent` field at all: the watch keeps the brand's colours rather than taking defaults from a phone that has none.
         val payload = json.decodeFromString(WatchSyncPayload.serializer(), "{}")

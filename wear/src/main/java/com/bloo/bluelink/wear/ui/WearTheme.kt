@@ -34,7 +34,7 @@ internal fun WearTheme(content: @Composable () -> Unit) {
     val typography = remember(type) { blooTypography(type.font, type.classicHeadings) }
     val accent by WearAccent.accent.collectAsStateWithLifecycle()
     val primary = accent?.let { Color(it.primary) } ?: Color(BlooColors.brandAccent)
-    val onPrimary = accent?.let { Color(it.onPrimary) } ?: Color.White
+    val onPrimary = accent?.let { Color(it.onPrimary) } ?: com.bloo.uicommon.BlooPalette.Dark.onPrimary
     val scheme = remember(accent) {
         darkColorScheme(
             primary = primary,

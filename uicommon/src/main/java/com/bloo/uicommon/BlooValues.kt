@@ -741,9 +741,10 @@ object BlooPalette {
     val OledHigh = androidx.compose.ui.graphics.Color(0xFF161618)
     val OledHighest = androidx.compose.ui.graphics.Color(0xFF1D1D1F)
 
-    /** The watch's secondary and tertiary accents and its raised surface. */
-    val WatchSecondary = androidx.compose.ui.graphics.Color(0xFFCCC2DC)
-    val WatchTertiary = androidx.compose.ui.graphics.Color(0xFFEFB8C8)
+    /** The watch's secondary and tertiary accents: the phone palette's own dark secondary/tertiary,
+     * so an unpaired watch wears the phone's colours. Its raised surface stays its own. */
+    val WatchSecondary = Dark.secondary
+    val WatchTertiary = Dark.tertiary
     val WatchSurfaceContainer = androidx.compose.ui.graphics.Color(0xFF1C1C22)
 }
 
