@@ -75,11 +75,15 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
 
 /** Which shape the search control is in: a bubble, a pill, or the full bar. */
-internal enum class SearchForm { BUBBLE, BAR }
+internal enum class SearchForm { BUBBLE, PILL, BAR }
 
-/** The search element's form: the floating icon bubble while closed (corner-docked, draggable); the expanded bar while open. */
-internal fun searchFormFor(open: Boolean, onSettings: Boolean): SearchForm =
-    if (open) SearchForm.BAR else SearchForm.BUBBLE
+/** The search element's form: the expanded bar while open; while closed, the pill on Settings and in the
+ * middle dock, the icon bubble in a corner dock (see SearchDock). */
+internal fun searchFormFor(open: Boolean, onSettings: Boolean, dock: SearchDock): SearchForm = when {
+    open -> SearchForm.BAR
+    onSettings || dock == SearchDock.CENTER -> SearchForm.PILL
+    else -> SearchForm.BUBBLE
+}
 
 /** The screen-edge inset the search element rests at. */
 internal val SearchEdge = com.bloo.uicommon.BlooSize.SearchEdge
@@ -162,11 +166,16 @@ internal fun SearchLayer(
         val barH = ChromeBarHeight
         val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
         val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - com.bloo.uicommon.GapBlock).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchFreeMinHeight)
-        val form = searchFormFor(open, onSettings)
+        val form = searchFormFor(open, onSettings, dock)
         val settingsRow = onSettings && !open
         // Settings' bottom row, closed: the search bubble (pinned to the start corner) and the mode tab, sharing the
         // width. Open, the bar takes the full width and the tab leaves.
         val rowGap = GapRow
+        val tabW = if (onSettings) {
+            val tabMax = (maxWidth - SearchEdge * 2 - rowGap - barH).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth)
+            minOf(settingsModeTabNaturalWidth(), tabMax)
+        } else com.bloo.uicommon.BlooSize.Zero
+        val settingsBarW = if (onSettings) (maxWidth - SearchEdge * 2 - rowGap - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
         // Restore the persisted dock once.
@@ -247,7 +256,7 @@ internal fun SearchLayer(
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
-                maxWidth = (maxWidth - SearchEdge * 2 - rowGap - barH).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth),
+                maxWidth = tabW,
                 hazeState = hazeState,
             )
         }
@@ -265,6 +274,7 @@ internal fun SearchLayer(
             containerHeight = maxHeight,
             bottomInset = bottomInset,
             barWidth = barW,
+            pillWidth = if (settingsRow) settingsBarW else minOf(com.bloo.uicommon.BlooSize.SearchPillWidth, barW),
             onQueryChange = { query = it },
             onFocusChange = { focused = it },
             onSubmit = { submitted = query },
@@ -295,6 +305,7 @@ private fun BoxScope.SearchElement(
     containerHeight: Dp,
     bottomInset: Dp,
     barWidth: Dp,
+    pillWidth: Dp,
     onQueryChange: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
@@ -305,6 +316,7 @@ private fun BoxScope.SearchElement(
     val bubble = ChromeBarHeight
     val targetW = when (form) {
         SearchForm.BAR -> barWidth
+        SearchForm.PILL -> pillWidth
         SearchForm.BUBBLE -> bubble
     }
     val targetH = ChromeBarHeight
@@ -315,7 +327,8 @@ private fun BoxScope.SearchElement(
     val bubbleX = if (dock == SearchDock.LEFT) minX else maxX
     // How far right a drag may take the element's left edge: by ITS width. The pill is wider than the bubble, and
     // clamping it by the bubble's width let its right edge be dragged off the screen.
-    val dragMaxX = (containerWidth - bubble - SearchEdge).coerceAtLeast(minX)
+    // How far right a drag may take the element's left edge: by ITS width (the pill is wider than the bubble).
+    val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - SearchEdge).coerceAtLeast(minX)
     val bubbleY = (containerHeight - bubble - SearchEdge - bottomInset).coerceAtLeast(SearchEdge)
     // Pinned in Settings' bottom row, the bar sits at the start corner rather than centred.
     val barX = if (pinned) (if (dock == SearchDock.LEFT) minX else containerWidth - targetW - SearchEdge) else (containerWidth - targetW) / 2
@@ -365,7 +378,7 @@ private fun BoxScope.SearchElement(
         onQueryChange = onQueryChange,
         onFocusChange = onFocusChange,
         onSubmit = onSubmit,
-        onDrag = if (form == SearchForm.BUBBLE && !pinned) {
+        onDrag = if ((form == SearchForm.BUBBLE || form == SearchForm.PILL) && !pinned) {
             { dx, _ ->
                 dragX = ((if (dragX.isNaN()) x.value else dragX.dp) + dx).coerceIn(minX, dragMaxX).value
                 lastDx = dx.value
@@ -377,7 +390,7 @@ private fun BoxScope.SearchElement(
             lastDx = 0f
         },
         onDragEnd = {
-            val widthNow = bubble
+            val widthNow = if (form == SearchForm.PILL) pillWidth else bubble
             val center = (if (dragX.isNaN()) x.value else dragX.dp) + widthNow / 2
             onDockChange(SearchDock.landing((center / containerWidth).coerceIn(0f, 1f), lastDx, dock))
             dragX = Float.NaN

@@ -737,6 +737,7 @@ object BlooSize {
     val KeyboardUpThreshold = 80.dp
     val SearchFreeMinHeight = 96.dp
     val SearchBarMinWidth = 112.dp
+    val SearchPillWidth = 168.dp
     val SearchTabMinWidth = 120.dp
     val HeroDefaultHeight = 150.dp
     val HeroCollapsedPadStart = 46.dp
