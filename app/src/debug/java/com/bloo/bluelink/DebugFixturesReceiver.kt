@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.ui.DebugSampleGarage
+import kotlinx.coroutines.launch
+import com.bloo.bluelink.data.setImageUrl
 
 /**
  * DEBUG-ONLY switch for the sample garage (lives in the debug source set, so it is absent from a
@@ -32,6 +34,38 @@ class DebugFixturesReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val cmd = intent.getStringExtra("cmd") ?: "garage"
         when (cmd) {
+            // Seed (or clear) a real generated hero photo on both sample cars, for photo-vs-gradient fill A/Bs.
+            "herophoto", "herophotooff" -> {
+                val appCtx = context.applicationContext
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    runCatching {
+                        val store = com.bloo.bluelink.data.SettingsStore(appCtx)
+                        val vins = listOf(DebugSampleGarage.SAMPLE_VIN, "SAMPLEVIN00000002")
+                        if (cmd == "herophoto") {
+                            val f = java.io.File(appCtx.cacheDir, "bench-hero.jpg")
+                            if (!f.exists()) {
+                                val bmp = android.graphics.Bitmap.createBitmap(1920, 1080, android.graphics.Bitmap.Config.ARGB_8888)
+                                val canvas = android.graphics.Canvas(bmp)
+                                val grad = android.graphics.LinearGradient(0f, 0f, 1920f, 1080f, android.graphics.Color.rgb(30, 80, 200), android.graphics.Color.rgb(200, 90, 40), android.graphics.Shader.TileMode.CLAMP)
+                                canvas.drawRect(0f, 0f, 1920f, 1080f, android.graphics.Paint().apply { shader = grad })
+                                val rnd = kotlin.random.Random(42)
+                                val p2 = android.graphics.Paint().apply { alpha = 120 }
+                                repeat(400) {
+                                    p2.color = android.graphics.Color.rgb(rnd.nextInt(256), rnd.nextInt(256), rnd.nextInt(256))
+                                    canvas.drawCircle(rnd.nextFloat() * 1920, rnd.nextFloat() * 1080, 4f + rnd.nextFloat() * 40, p2)
+                                }
+                                f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+                                bmp.recycle()
+                            }
+                            vins.forEach { store.setImageUrl(it, f.absolutePath) }
+                        } else {
+                            vins.forEach { store.setImageUrl(it, "") }
+                        }
+                        AppLog.log("DebugFixturesReceiver: cmd=$cmd")
+                    }
+                }
+                return
+            }
             "garage" -> DebugSampleGarage.set(context, garage = true, lock = false, full = false)
             // Two cars on the map, for checking the app's own look and motion (never a store capture: it has locations).
             "full" -> DebugSampleGarage.set(context, garage = true, lock = false, full = true)

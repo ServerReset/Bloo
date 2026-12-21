@@ -75,6 +75,9 @@ internal fun AppViewModel.coldStartAutoLogin(
         _vehicles.value = sample.vehicles
         _locked.value = sample.locked
         _state.value = sample.copy(statuses = emptyMap(), locations = emptyMap(), vehicles = emptyList(), locked = false)
+        // The sample path returns before the garage load, so per-car config (photos included) is folded in here:
+        // the bench then honours the same seeded prefs a real cold start would.
+        viewModelScope.launch { refreshLocalCarConfig() }
         return
     }
     if (com.bloo.bluelink.data.BootGate.isLocked(getApplication())) {
