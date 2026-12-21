@@ -22,6 +22,8 @@ import com.bloo.bluelink.data.GeoLocation
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.MapTiles
 
+private const val MapSlotTimeoutMs = 5_000L
+
 /*
  * The app's one map: screens use this controller to open, select and dismiss it; [CentralMapHost] draws it once at
  * the app root, above the status bar's blur.
@@ -83,7 +85,7 @@ internal class CentralMap {
     suspend fun bringCardTo(car: String, target: Float) {
         // Generous: it runs behind the open map, and a page slow to arrive (a busy phone) missed a shorter wait, so the close landed at
         // the far end of the other car's page.
-        val slot = kotlinx.coroutines.withTimeoutOrNull(5_000) {
+        val slot = kotlinx.coroutines.withTimeoutOrNull(MapSlotTimeoutMs) {
             snapshotFlow { bestSlot(car)?.takeIf { s -> s.scrollPage != null && s.bounds?.let { onScreenAcross(it) } == true } }
                 .first { it != null }
         } ?: return

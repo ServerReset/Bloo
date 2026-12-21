@@ -34,6 +34,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import com.bloo.bluelink.suspendRunCatching
 
+private const val AutoLockPollMs = 250L
+private const val AutoLockGraceTickMs = 1000L
+private const val LocationTimeoutMs = 10_000L
+private const val StatusTimeoutMs = 30_000L
+
 /** Snapshot the UI/notification observe for one car's in-flight (or last) evaluation. */
 /**
  * [AutoLockEvalState.graceRemaining] while the lock is held because the phone is still beside the car. Its own value, not 0: every
@@ -281,7 +286,7 @@ object AutoLockController {
                     advance(vin, DetectionState.GRACE)
                     break
                 }
-                delay(250)
+                delay(AutoLockPollMs)
             }
             if (stateFor(vin).detection == DetectionState.ABORTED) {
                 AppLog.log("AutoLock: aborted before grace period ($vin).")
@@ -293,7 +298,7 @@ object AutoLockController {
                 if (stateFor(vin).detection == DetectionState.ABORTED) return@withLock
                 if (skipGrace.contains(vin)) break
                 _state.update { it + (vin to AutoLockEvalState(detection = DetectionState.GRACE, graceRemaining = remaining)) }
-                delay(1000)
+                delay(AutoLockGraceTickMs)
             }
             if (stateFor(vin).detection == DetectionState.ABORTED) return@withLock
             // Still beside the car (unloading)? Hold and look again. Only good evidence holds it (see WalkAwayGeometry).
@@ -374,7 +379,7 @@ object AutoLockController {
     /** Whether a fresh, trustworthy location fix shows the phone beside [vin]'s last known place (see WalkAwayGeometry). */
     private suspend fun besideCar(context: Context, vin: String): Boolean {
         val car = suspendRunCatching { SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin } }.getOrNull() ?: return false
-        val loc = withTimeoutOrNull(10_000) { suspendRunCatching { LocationHelper.currentLocation(context) }.getOrNull() } ?: return false
+        val loc = withTimeoutOrNull(LocationTimeoutMs) { suspendRunCatching { LocationHelper.currentLocation(context) }.getOrNull() } ?: return false
         val ageMs = (android.os.SystemClock.elapsedRealtimeNanos() - loc.elapsedRealtimeNanos) / 1_000_000L
         val mock = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) loc.isMock else @Suppress("DEPRECATION") loc.isFromMockProvider
         // No accuracy reported is "unknown", which is too vague to hold a lock back.
@@ -401,7 +406,7 @@ object AutoLockController {
 
     private suspend fun statusFor(context: Context, v: Vehicle): VehicleStatus? {
         val repo = repositoryFor(v.brand, SessionStore(context), CredentialStore(context))
-        return withTimeoutOrNull(30_000) { BlueLinkGate.statusMutex.withLock { repo.status(v, refresh = false) } }
+        return withTimeoutOrNull(StatusTimeoutMs) { BlueLinkGate.statusMutex.withLock { repo.status(v, refresh = false) } }
     }
 
     private suspend fun performLock(context: Context, vin: String, carName: String, settings: AutoLockConfig, strings: com.bloo.bluelink.ui.strings.BlooStrings) {

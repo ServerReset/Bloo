@@ -9,6 +9,9 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.uicommon.PerfOverrides
 import kotlinx.coroutines.delay
 
+private const val BenchWarmupDelayMs = 1_500L
+private const val BenchSettleDelayMs = 600L
+
 /**
  * The Debug card's effects benchmark: the current car's page scrolls down and up the same way once with everything on and once
  * with each costly kind of drawing off in turn, each pass filed in the performance report under its own name ("bench-noblur" and
@@ -79,14 +82,14 @@ internal object PerfBench {
                 apply(s)
                 scroll.scrollTo(0)
                 // Let the switch's first, heavier frames (layers rebuilt) pass before measuring.
-                delay(1_500)
+                delay(BenchWarmupDelayMs)
                 PerfMonitor.scope("bench-$name-scroll", (2 * SWEEP_MS + 400).toLong())
                 scroll.animateScrollTo(scroll.maxValue, tween(SWEEP_MS, easing = LinearEasing))
                 scroll.animateScrollTo(0, tween(SWEEP_MS, easing = LinearEasing))
-                delay(600)
+                delay(BenchSettleDelayMs)
                 PerfMonitor.scope("bench-$name-swipe", SWIPE_PASS_MS)
                 swipe()
-                delay(600)
+                delay(BenchSettleDelayMs)
             }
         } finally {
             apply(Switches())

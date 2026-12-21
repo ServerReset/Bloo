@@ -3,6 +3,8 @@ package com.bloo.bluelink.data
 import com.bloo.bluelink.rethrowIfCancellation
 import com.bloo.bluelink.suspendRunCatching
 
+private const val CommandFollowPollMs = 5_000L
+
 /** [VehicleRepository] for Hyundai/Genesis/Kia Canada. The shared account, control-token and session plumbing is in [ControlledAccountRepository]. */
 class CanadaRepository(
     private val api: CanadaApi,
@@ -74,7 +76,7 @@ class CanadaRepository(
      */
     private suspend fun follow(s: CanadaSession, summary: CanadaVehicleSummary, pAuth: String, tid: String, verb: String) {
         repeat(12) {
-            kotlinx.coroutines.delay(5_000L)
+            kotlinx.coroutines.delay(CommandFollowPollMs)
             when (val r = com.bloo.bluelink.suspendRunCatching { api.commandStatus(s, summary, pAuth, tid) }.getOrNull()) {
                 "C" -> { AppLog.log("Door command ($verb): the server says the car did it"); return }
                 null, "P" -> Unit

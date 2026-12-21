@@ -14,6 +14,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.bloo.bluelink.data.ClimateRequest
 import kotlinx.coroutines.launch
 
+private const val RefreshWaitTimeoutMs = 10_000L
+private const val CommandWaitTimeoutMs = 20_000L
+
 /**
  * The watch's one gateway to car state and commands. Commands run on the watch once signed in ([WearCredentialSync]),
  * else go to the phone; vehicles arrive from [WearDataLayerSync].
@@ -37,7 +40,7 @@ class WearSnapshotRepository(private val context: Context) {
                     // and hold the pull's spinner until its answer arrives (or a few seconds pass).
                     val before = WearDataLayerSync.lastCommandResult.value
                     WearDataLayerSync.sendCommand(context, "", CarAction.REFRESH)
-                    withTimeoutOrNull(10_000L) {
+                    withTimeoutOrNull(RefreshWaitTimeoutMs) {
                         WearDataLayerSync.lastCommandResult.first { it != before && it?.action == CarAction.REFRESH }
                     }
                 }
@@ -116,7 +119,7 @@ internal object WearCommands {
             val before = WearDataLayerSync.lastCommandResult.value
             val ranHere = block()
             if (!ranHere) {
-                withTimeoutOrNull(20_000L) {
+                withTimeoutOrNull(CommandWaitTimeoutMs) {
                     // Its own answer only: another command's result for the same car used to clear this one's pending.
                     WearDataLayerSync.lastCommandResult.first { answers(it, before, vin, action) }
                 }

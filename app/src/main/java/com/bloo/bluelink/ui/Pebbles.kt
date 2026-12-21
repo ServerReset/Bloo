@@ -64,6 +64,8 @@ import com.bloo.uicommon.rememberDisplayedItems
 import com.bloo.bluelink.data.AppLog
 import com.bloo.uicommon.LocalHaptics
 
+private const val DropZoneRestoreDelayMs = 1500L
+
 /**
  * The reorderable pebble stack for a car. With [pinHotspot] (the wide [ExpandedCar]), "controls" and any
  * secondary pin are left to [HotspotSlot]; a one-column car passes false so they flow in at their
@@ -119,7 +121,7 @@ internal fun PebbleList(
             hotDrag.pendingPin = null
         } else {
             // A drop that was never committed must not leave the drop zone hidden.
-            delay(1500)
+            delay(DropZoneRestoreDelayMs)
             hotDrag.pendingPin = null
         }
     }

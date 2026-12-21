@@ -24,6 +24,7 @@ import com.bloo.uicommon.LocalPagerIdle
 
 import com.bloo.uicommon.searchBarClearance
 
+
 /** The car's detail view: [ExpandedCar] (one column, or two when wide) and the shared [CarHeaderRow] chips. */
 
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +75,8 @@ import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapPage
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
+
+private const val FrameRateVoteSettleDelayMs = 800L
 
 // --- Full detail ----------------------------------------------------------
 
@@ -133,7 +136,7 @@ internal fun ExpandedCar(
             // for it itself, and a measurement runs at the rate a real scroll gets.
             val activity = com.bloo.bluelink.MainActivity.current
             activity?.let { com.bloo.bluelink.perf.AdaptiveFrameRate.vote(it, 120f) }
-            kotlinx.coroutines.delay(800)
+            kotlinx.coroutines.delay(FrameRateVoteSettleDelayMs)
             try {
                 while (com.bloo.bluelink.perf.PerfBench.autoSweeps > 0) {
                     com.bloo.bluelink.perf.PerfBench.sweep(pebblesScroll)

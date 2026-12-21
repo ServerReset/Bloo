@@ -114,6 +114,8 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
 
+private const val SignInAutofillDelayMs = 800L
+
 /**
  * Sign-in form for every brand (US, Canada, Europe) on one screen. Field state is local until
  * [onLogin] fires, so switching brands keeps typed values. Only email and password are autofill fields.
@@ -223,7 +225,7 @@ internal fun LoginScreen(
     LaunchedEffect(Unit) {
         if (!askedOnce) {
             askedOnce = true
-            delay(800)
+            delay(SignInAutofillDelayMs)
             fillFromManager(quiet = true)
         }
     }

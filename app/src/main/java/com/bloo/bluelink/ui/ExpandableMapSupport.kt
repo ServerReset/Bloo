@@ -21,6 +21,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.AppLog
 
+private const val MapChromeSettleDelayMs = 500L
+
 /** One entry in the full-screen map's bottom toolbar: an icon, a label and an action. */
 internal data class MapFeature(
     val icon: ImageVector,
@@ -62,7 +64,7 @@ internal fun KeepRefreshSpinning(owner: Any, refreshing: Boolean) {
 internal fun LogMapChromeWhenSettled(shown: Boolean, detailsOpen: Boolean, chromeInsets: MapChromeInsets?) {
     LaunchedEffect(shown, detailsOpen) {
         if (shown) {
-            kotlinx.coroutines.delay(500)
+            kotlinx.coroutines.delay(MapChromeSettleDelayMs)
             chromeInsets?.let {
                 AppLog.log(
                     "Map chrome: mapBottom=${it.mapBottom} rowTop=${it.rowTop} topPx=${it.topPx()} bottomPx=${it.bottomPx()}",

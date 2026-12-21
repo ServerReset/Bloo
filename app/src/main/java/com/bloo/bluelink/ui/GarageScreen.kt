@@ -29,6 +29,8 @@ import com.bloo.uicommon.lowPowerBounce
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
 
+private const val StaleTipDelayMs = 25_000L
+
 /** Top-level garage screen: picks a layout by screen size and owns the pager(s) for swiping between cars. */
 @Composable
 internal fun GarageScreen(
@@ -61,7 +63,7 @@ internal fun GarageScreen(
             fetchedAt < sessionStartMs &&
             System.currentTimeMillis() - fetchedAt > STALE_STATUS_MS) {
             // Gives the background fetch time to land; fresh data restarts this effect and cancels the "stale" toast.
-            delay(25_000)
+            delay(StaleTipDelayMs)
             vm.reportInfo(strings.dataStaleTip)
         }
     }

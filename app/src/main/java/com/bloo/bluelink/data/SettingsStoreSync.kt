@@ -16,6 +16,8 @@ import com.bloo.bluelink.rethrowIfCancellation
 import kotlinx.coroutines.async
 import com.bloo.bluelink.suspendRunCatching
 
+private const val SyncRetryDelayMs = 1000L
+
 // --- Drive main-to-main sync engine --
 
 suspend fun SettingsStore.resetSyncStateForNewFile() {
@@ -421,7 +423,7 @@ internal suspend fun <T> driveRetry(block: suspend () -> T): T = try {
     block()
 } catch (e: CancellationException) {
     if (e is TimeoutCancellationException) {
-        kotlinx.coroutines.delay(1000)
+        kotlinx.coroutines.delay(SyncRetryDelayMs)
         block()
     } else {
         throw e
@@ -429,7 +431,7 @@ internal suspend fun <T> driveRetry(block: suspend () -> T): T = try {
 } catch (e: Exception) {
     // A cancelled caller stays cancelled: only a real failure is retried.
     rethrowIfCancellation(e)
-    kotlinx.coroutines.delay(1000)
+    kotlinx.coroutines.delay(SyncRetryDelayMs)
     block()
 }
 

@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val ClimateSaveDebounceMs = 400L
+
 /**
  * The climate slice of the app: the saved draft, the presets and the cross-composition climate mirror. It reads and writes the same
  * [UiState] as [AppViewModel] (no state of its own), so the screens see one truth.
@@ -43,7 +45,7 @@ internal class ClimateController(
     fun saveClimateDebounced(v: Vehicle, req: ClimateRequest, activePresetId: String?) {
         saveJobs[v.vin]?.cancel()
         saveJobs[v.vin] = scope.launch {
-            delay(400)
+            delay(ClimateSaveDebounceMs)
             publishClimateState(v.vin, activePresetId, req)
         }
     }

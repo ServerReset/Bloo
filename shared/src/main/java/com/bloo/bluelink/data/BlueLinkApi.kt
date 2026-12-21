@@ -19,6 +19,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import com.bloo.bluelink.suspendRunCatching
 
+private const val ApiRetryDelayMs = 1500L
+
 /** The endpoint and client values a brand's API reads from its [Brand], shared by the US and Canada clients. */
 interface BrandEndpoints {
     val brand: Brand
@@ -309,7 +311,7 @@ class BlueLinkApi(override val brand: Brand = Brand.HYUNDAI) : BrandEndpoints {
             val transient = e.code != null && e.code in 500..599
             if (!transient) throw e
             AppLog.log("Retrying ${request.method} ${request.url.encodedPath} after ${e.code}…")
-            delay(1500)
+            delay(ApiRetryDelayMs)
             call(request)
         } catch (t: Throwable) {
             // An unframeable body means the connection is suspect; retry GETs only (a POST could fire twice).

@@ -17,6 +17,9 @@ import com.bloo.bluelink.work.LiveChargePollWorker
 import kotlinx.coroutines.sync.withLock
 import com.bloo.bluelink.suspendRunCatching
 
+private const val WeatherInitialDelayMs = 2_000L
+private const val WeatherFetchPacingMs = 500L
+
 // --- Per-car status loading and the live-charge bar --
 
 /**
@@ -26,10 +29,10 @@ import com.bloo.bluelink.suspendRunCatching
  */
 internal fun AppViewModel.prefetchCardWeather(vehicles: List<Vehicle>) {
     viewModelScope.launch {
-        kotlinx.coroutines.delay(2_000)
+        kotlinx.coroutines.delay(WeatherInitialDelayMs)
         for (v in vehicles) {
             if (_weather.value.car[v.vin] == null && !_pending.value.isPending(v.vin, "carWeather")) loadCarWeather(v)
-            kotlinx.coroutines.delay(500)
+            kotlinx.coroutines.delay(WeatherFetchPacingMs)
         }
         if (_weather.value.home == null) loadHomeWeather()
     }
