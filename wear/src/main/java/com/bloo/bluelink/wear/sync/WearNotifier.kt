@@ -67,7 +67,7 @@ class WearNotificationPrefs(context: Context) {
 object WearNotifier {
     /** The strings for [context]'s locale (notifications are built outside composition). */
     private fun strings(context: Context): WearStrings =
-        wearStringsFor(context.applicationContext.resources.configuration.locales[0]?.language)
+        wearStringsResolved(context.applicationContext.resources.configuration.locales[0]?.language)
 
     private const val CHANNEL_CHARGING = "watch_charging"
     private const val CHANNEL_ALERTS = "watch_alerts"

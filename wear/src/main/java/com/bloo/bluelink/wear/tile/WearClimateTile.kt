@@ -84,7 +84,7 @@ class BlooClimateTileService : TileService() {
                     mainSlot = {
                         centered(
                             text(
-                                LayoutString(wearStringsFor(applicationContext.resources.configuration.locales[0]?.language).addCarOnPhoneShort),
+                                LayoutString(wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language).addCarOnPhoneShort),
                                 typography = Typography.BODY_MEDIUM,
                                 maxLines = 2,
                             ),
@@ -94,9 +94,9 @@ class BlooClimateTileService : TileService() {
                 )
             } else {
                 WearPresets.ensureLoaded(applicationContext)
-                val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail, wearStringsFor(applicationContext.resources.configuration.locales[0]?.language))
+                val rows = WearClimateTileRows.rows(car, WearPresets.presets.value[car.vin].orEmpty(), WearPresets::detail, wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language))
                 primaryLayout(
-                    titleSlot = { text(LayoutString(wearStringsFor(applicationContext.resources.configuration.locales[0]?.language).groupClimate), typography = Typography.TITLE_SMALL) },
+                    titleSlot = { text(LayoutString(wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language).groupClimate), typography = Typography.TITLE_SMALL) },
                     mainSlot = { climateRows(rows, car) },
                     onClick = open,
                 )

@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.bloo.bluelink.data.DeviceStatus
 import com.bloo.bluelink.data.afterFirstFrame
 import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * The watch's only Activity, hosting [WearApp]. It also receives the Tile's actions (extras on launch) and runs them
@@ -45,9 +46,10 @@ class WearMainActivity : ComponentActivity() {
         // Only on a fresh start: a recreated activity is handed the SAME intent and would run the action again.
         if (savedInstanceState == null) readTileRequest(intent)
         setContent {
-            // The watch follows its Configuration locale (a per-app pick applies); there is no wrist setting.
+            // The watch follows its Configuration locale (a per-app pick applies) unless the wearer picked a language on the wrist.
+            val languageTag by WearLanguage.language.collectAsStateWithLifecycle()
             androidx.compose.runtime.CompositionLocalProvider(
-                LocalWearStrings provides wearStringsFor(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language),
+                LocalWearStrings provides wearStringsFor(languageTag.takeIf { it.isNotEmpty() } ?: androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language),
             ) {
             WearTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

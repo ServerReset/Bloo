@@ -64,15 +64,15 @@ object WearUpdateChecker {
                 UpdateApi.downloadApk(url, dest) { _progress.value = it }
             }
             if (!ok) {
-                _error.value = wearStringsFor(context.resources.configuration.locales[0]?.language).downloadFailedWord
+                _error.value = wearStringsResolved(context.resources.configuration.locales[0]?.language).downloadFailedWord
                 return
             }
             // False when it could only send the user to the "install unknown apps" toggle: report that rather than doing nothing.
-            if (!installDownloadedApk(context, dest)) _error.value = wearStringsFor(context.resources.configuration.locales[0]?.language).allowInstallsWord
+            if (!installDownloadedApk(context, dest)) _error.value = wearStringsResolved(context.resources.configuration.locales[0]?.language).allowInstallsWord
         } catch (t: Throwable) {
             // A cancelled download is not a failed one.
             rethrowIfCancellation(t)
-            _error.value = t.message ?: wearStringsFor(context.resources.configuration.locales[0]?.language).updateFailedWord
+            _error.value = t.message ?: wearStringsResolved(context.resources.configuration.locales[0]?.language).updateFailedWord
         } finally {
             _downloading.value = false
         }

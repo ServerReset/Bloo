@@ -167,4 +167,6 @@ val WearStringsHi = WearStrings(
     cmdCarNotFound = "कार नहीं मिली",
     cmdUnknownAction = "अज्ञात कार्रवाई",
     cmdCouldntRefresh = "रिफ़्रेश नहीं हो सका",
+    languageWord = "भाषा",
+    systemWord = "सिस्टम",
 )

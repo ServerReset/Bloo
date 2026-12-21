@@ -180,7 +180,9 @@ data class WearStrings(
     val cmdNoAnswer: String,
     val cmdCarNotFound: String,
     val cmdUnknownAction: String,
-    val cmdCouldntRefresh: String
+    val cmdCouldntRefresh: String,
+    val languageWord: String,
+    val systemWord: String
 )
 
 /** The record for a language tag ("es" and friends get Spanish; everything else English). */
@@ -193,6 +195,17 @@ private val wearLanguageRecords: List<Pair<String, WearStrings>> = listOf(
     "ar" to WearStringsAr,
     "zh" to WearStringsZh,
     "en" to WearStringsEn,
+)
+
+/** Every language the watch speaks, as (tag, endonym) for the wrist picker. Tags mirror the registry above. */
+val wearLanguageOptions: List<Pair<String, String>> = listOf(
+    "en" to "English",
+    "es" to "Español",
+    "fr" to "Français",
+    "pt" to "Português",
+    "hi" to "हिन्दी",
+    "ar" to "العربية",
+    "zh" to "中文",
 )
 
 fun wearStringsFor(language: String?): WearStrings =

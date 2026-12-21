@@ -22,6 +22,7 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import com.bloo.uicommon.AppIcons
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * The watch's own settings as standard Wear M3 list items: a header per group and a [SwitchButton]
@@ -33,6 +34,7 @@ internal fun TransformingLazyColumnScope.WearSettingsItems(signedIn: Boolean) {
     item(key = "settings-alerts") { AlertsSettings() }
     item(key = "settings-effects") { EffectsSettings() }
     item(key = "settings-autolock") { AutoLockSettings(signedIn) }
+    item(key = "settings-language") { LanguageSettings() }
 }
 
 /** The alert switches, in one standard group. */
@@ -100,6 +102,33 @@ private fun AutoLockSettings(signedIn: Boolean) {
             )
         } else {
             SettingCaption(LocalWearStrings.current.autolockNeedsSignIn)
+        }
+    }
+}
+
+/** The wrist language picker: follow the system, or pin one of the shipped languages. */
+@Composable
+private fun LanguageSettings() {
+    val context = LocalContext.current
+    val strings = LocalWearStrings.current
+    val current by WearLanguage.language.collectAsStateWithLifecycle()
+    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap), horizontalAlignment = Alignment.CenterHorizontally) {
+        ListHeader(modifier = Modifier.fitRound()) { Text(strings.languageWord) }
+        androidx.wear.compose.material3.RadioButton(
+            modifier = Modifier.fitRound(),
+            selected = current.isEmpty(),
+            onSelect = { WearLanguage.set(context, "") },
+            label = { Text(strings.systemWord) },
+            icon = { androidx.wear.compose.material3.Icon(com.bloo.uicommon.AppIcons.Language, contentDescription = null) },
+        )
+        wearLanguageOptions.forEach { (tag, endonym) ->
+            androidx.wear.compose.material3.RadioButton(
+                modifier = Modifier.fitRound(),
+                selected = current == tag,
+                onSelect = { WearLanguage.set(context, tag) },
+                label = { Text(endonym) },
+                icon = { androidx.wear.compose.material3.Icon(com.bloo.uicommon.AppIcons.Language, contentDescription = null) },
+            )
         }
     }
 }

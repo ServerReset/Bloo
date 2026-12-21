@@ -167,4 +167,6 @@ val WearStringsEn = WearStrings(
     cmdCarNotFound = "Car not found",
     cmdUnknownAction = "Unknown action",
     cmdCouldntRefresh = "Couldn't refresh",
+    languageWord = "Language",
+    systemWord = "System",
 )
