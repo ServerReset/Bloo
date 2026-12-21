@@ -77,9 +77,9 @@ import com.bloo.uicommon.LocalHaptics
 /** Which shape the search control is in: a bubble, a pill, or the full bar. */
 internal enum class SearchForm { BUBBLE, PILL, BAR }
 
-/** The search element's form: the expanded bar by default; the compact pill only closed in Settings. */
+/** The search element's form: the narrow centred pill while closed; the expanded bar while open. */
 internal fun searchFormFor(open: Boolean, onSettings: Boolean): SearchForm =
-    if (onSettings && !open) SearchForm.PILL else SearchForm.BAR
+    if (open) SearchForm.BAR else SearchForm.PILL
 
 /** The screen-edge inset the search element rests at. */
 internal val SearchEdge = 16.dp
@@ -358,7 +358,7 @@ private fun BoxScope.SearchElement(
         val right = left + with(density) { targetW.toPx() }
         val bottom = top + with(density) { targetH.toPx() }
         // Pinned beside the mode tab, the row is full: toasts lift above it exactly as for a centred search.
-        anchor.publish(Rect(left, top, right, bottom), if (pinned || form == SearchForm.BAR) SearchDock.CENTER else if (mirrored) dock.mirrored() else dock)
+        anchor.publish(Rect(left, top, right, bottom), SearchDock.CENTER)
     }
 
     SearchPill(
@@ -370,7 +370,7 @@ private fun BoxScope.SearchElement(
         onQueryChange = onQueryChange,
         onFocusChange = onFocusChange,
         onSubmit = onSubmit,
-        onDrag = if (form != SearchForm.BAR && !pinned) {
+        onDrag = if (form == SearchForm.BUBBLE && !pinned) {
             { dx, _ ->
                 dragX = ((if (dragX.isNaN()) x.value else dragX.dp) + dx).coerceIn(minX, dragMaxX).value
                 lastDx = dx.value
