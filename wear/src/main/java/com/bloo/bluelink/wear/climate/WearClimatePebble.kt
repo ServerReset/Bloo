@@ -58,7 +58,7 @@ internal fun WearClimatePebble(
     LaunchedEffect(v.vin, v.lat, v.lon) { WearSmartClimate.refresh(v) }
     val saved = presets[v.vin].orEmpty()
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
-    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap), horizontalAlignment = Alignment.CenterHorizontally) {
         ListHeader(modifier = Modifier.fitRound()) { Text(LocalWearStrings.current.groupClimate) }
         if (v.climateOn == true) {
             Button(
