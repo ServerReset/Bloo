@@ -189,7 +189,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             // large accessibility fonts.
             Box(Modifier.fillMaxWidth().heightIn(min = ControlHeight).padding(start = GapGroup, end = GapHairline)) {
                 // 4.dp + this Box's 12.dp == PebbleContentInset, lining the lock icon up with every other pebble's header icon.
-                PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = PebbleContentInset - 12.dp, end = 8.dp))
+                PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = PebbleContentInset - 12.dp, end = GapRow))
             }
             // Gated on the toggle alone: RemoteActionsInline draws its own empty state, and a
             // silent no-op reads as a missing gesture.
@@ -211,7 +211,7 @@ internal fun PrimaryActions(
     v: Vehicle,
     state: UiState,
     vm: AppViewModel,
-    contentPadding: PaddingValues = PaddingValues(start = 26.dp, end = 8.dp),
+    contentPadding: PaddingValues = PaddingValues(start = 26.dp, end = GapRow),
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val status = vm.statuses.collectAsStateWithLifecycle().value[v.vin]

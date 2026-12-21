@@ -101,10 +101,10 @@ internal fun MapBarCard(
     // value only when the outline is drawn, so the details spring does not recompose the bar on every frame.
     val barShape = remember(detailsTState) { RoundedCornerShape(BlendCornerSize(detailsTState)) }
     val density = LocalDensity.current
-    val handleHeightPx = with(density) { 22.dp.toPx() }
-    val lineHeightPx = with(density) { 60.dp.toPx() }
+    val handleHeightPx = with(density) { com.bloo.uicommon.BlooSize.MapHandleHeight.toPx() }
+    val lineHeightPx = with(density) { com.bloo.uicommon.BlooSize.MapDragLineHeight.toPx() }
     val gutterPx = with(density) { GapPage.toPx() }
-    val slidePx = with(density) { 24.dp.toPx() }
+    val slidePx = with(density) { com.bloo.uicommon.BlooSize.MapSlideDistance.toPx() }
     GlassSurface(
         // The corners ease between the pill and the rounded details panel on the same spring.
         shape = barShape,
@@ -172,10 +172,10 @@ internal fun MapBarCard(
                     }
                 }
                 // The drag handle, centred: a short bar on the bar's own glass, with no glass of its own inside. Purely visual.
-                Box(Modifier.size(width = 36.dp, height = 18.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(width = com.bloo.uicommon.BlooSize.MapBadgeWidth, height = com.bloo.uicommon.BlooSize.MapBadgeHeight), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier
-                            .size(width = 24.dp, height = 4.dp)
+                            .size(width = com.bloo.uicommon.BlooSize.MapHandleBarWidth, height = com.bloo.uicommon.BlooSize.MapHandleBarHeight)
                             .background(LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Handle), RoundedCornerShape(com.bloo.uicommon.BlooShape.Handle)),
                     )
                 }

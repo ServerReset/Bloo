@@ -161,11 +161,11 @@ internal fun LoginScreen(
     // LocalWindowInfo, not LocalConfiguration: containerSize is the app's window, correct in
     // multi-window.
     val shortScreen = with(LocalDensity.current) {
-        LocalWindowInfo.current.containerSize.height.toDp() < 520.dp
+        LocalWindowInfo.current.containerSize.height.toDp() < com.bloo.uicommon.BlooSize.ShortScreenMaxHeight
     }
     // A tablet, a foldable open, a desktop window, a phone on its side: two columns instead of one tall one (from 600 dp, the
     // medium width class).
-    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 600.dp }
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= com.bloo.uicommon.BlooSize.WideLayoutMinWidth }
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val focus = LocalFocusManager.current
@@ -403,7 +403,7 @@ internal fun LoginScreen(
                 if (wide) {
                     // A large display: the app on the left, the sign-in on the right, side by side and centred.
                     Row(
-                        Modifier.fillMaxWidth().widthIn(max = 1040.dp),
+                        Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.LoginWideRowMaxWidth),
                         horizontalArrangement = Arrangement.spacedBy(GapHero),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -412,21 +412,21 @@ internal fun LoginScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(GapSection),
                         ) {
-                            LoginHero(modifier = Modifier.fillMaxWidth(), large = true, logoSize = if (shortScreen) 88.dp else 132.dp)
+                            LoginHero(modifier = Modifier.fillMaxWidth(), large = true, logoSize = if (shortScreen) com.bloo.uicommon.BlooSize.HeroLogoMedium else com.bloo.uicommon.BlooSize.HeroLogoLarge)
                             DsText(
                                 strings.loginHeroSubtitle,
                                 role = DsTextRole.Intro,
                                 color = scheme.onSurfaceVariant,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                modifier = Modifier.widthIn(max = 420.dp),
+                                modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth),
                             )
-                            Box(Modifier.widthIn(max = 460.dp)) { privacyCard() }
+                            Box(Modifier.widthIn(max = com.bloo.uicommon.BlooSize.LoginPrivacyMaxWidth)) { privacyCard() }
                         }
                         Box(
                             Modifier.width(com.bloo.uicommon.BlooSize.HairlineStroke).height(com.bloo.uicommon.BlooSize.SigninDividerHeight)
                                 .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
                         )
-                        Column(Modifier.weight(1f).widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+                        Column(Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             regionCard()
                             loginCard()
                             quietActions()
@@ -437,7 +437,7 @@ internal fun LoginScreen(
                     // after the form (and the gaps) divided by 1.5, clamped to [MinLogoSize, MaxLogoSize].
                     val logoSize = ((availableHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
                     Column(
-                        Modifier.fillMaxWidth().widthIn(max = 420.dp),
+                        Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth),
                         verticalArrangement = Arrangement.spacedBy(GapRow),
                     ) {
                         // The app's logo and name: the only decoration on the screen.
@@ -466,10 +466,10 @@ internal fun LoginScreen(
 }
 
 /** The smallest the sign-in logo gets on a cramped screen; below it the form scrolls rather than shrinking further. */
-private val MinLogoSize = 40.dp
+private val MinLogoSize = com.bloo.uicommon.BlooSize.LoginLogoMin
 /** The sign-in logo's largest size: deliberately smaller than the lock/welcome mark, so the
  * whole form (language row included) fits one phone screen without scrolling. */
-private val MaxLogoSize = 64.dp
+private val MaxLogoSize = com.bloo.uicommon.BlooSize.LoginLogoMax
 
 /**
  * The hero: the app's own logo in its circle (see [BlooLogo]), springing in and breathing, over the app's name in the classic serif.
@@ -480,7 +480,7 @@ private val MaxLogoSize = 64.dp
 internal fun LoginHero(
     modifier: Modifier = Modifier,
     large: Boolean = false,
-    logoSize: Dp = if (large) 132.dp else 88.dp,
+    logoSize: Dp = if (large) com.bloo.uicommon.BlooSize.HeroLogoLarge else com.bloo.uicommon.BlooSize.HeroLogoMedium,
     sideBySide: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme

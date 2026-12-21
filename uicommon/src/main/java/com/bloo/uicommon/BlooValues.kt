@@ -612,6 +612,25 @@ object BlooSize {
     val SliderThumbHeight = 44.dp
     val SliderDotRadius = 2.5.dp
     val SliderEdgePad = 14.dp
+    /** Sign-in layout breakpoints and column widths. */
+    val ShortScreenMaxHeight = 520.dp
+    val WideLayoutMinWidth = 600.dp
+    val LoginWideRowMaxWidth = 1040.dp
+    val FormColumnMaxWidth = 420.dp
+    val LoginWideFormMaxWidth = 480.dp
+    val LoginPrivacyMaxWidth = 460.dp
+    val LoginLogoMin = 40.dp
+    val LoginLogoMax = 64.dp
+    val HeroLogoLarge = 132.dp
+    val HeroLogoMedium = 88.dp
+    /** Map sheet drag geometry. */
+    val MapHandleHeight = 22.dp
+    val MapDragLineHeight = 60.dp
+    val MapSlideDistance = 24.dp
+    val MapBadgeWidth = 36.dp
+    val MapBadgeHeight = 18.dp
+    val MapHandleBarWidth = 24.dp
+    val MapHandleBarHeight = 4.dp
     val StatusCardPad = 28.dp
     val PaletteSquareHeight = 180.dp
     val PaletteHueBarHeight = 34.dp
