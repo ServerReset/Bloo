@@ -103,6 +103,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
             }
+            // Neighbour pages kept composed beside the current one (0 = composed on arrival), for A/B captures.
+            "beyond0", "beyond1" -> {
+                com.bloo.uicommon.PerfOverrides.pagerBeyond = if (cmd == "beyond1") 1 else 0
+                AppLog.log("DebugFixturesReceiver: cmd=")
+                return
+            }
             // The garage page-turn pull-back, on or off, for A/B captures.
             "noturnfx", "turnfx" -> {
                 com.bloo.uicommon.PerfOverrides.pageTurnFx = cmd == "turnfx"
