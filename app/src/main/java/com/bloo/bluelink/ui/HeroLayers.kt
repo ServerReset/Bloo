@@ -150,7 +150,7 @@ internal fun BoxScope.HeroBackground(
                 start = lerp(com.bloo.uicommon.BlooSize.HeroCollapsedPadStart, GapSection, heroT),
                 // Clears the chevron (76dp), the expand action when present, and one more gap.
                 end = lerp(if (hasExpandAction) com.bloo.uicommon.BlooSize.HeroCollapsedEndInset + HeaderButtonSize + GapRow else com.bloo.uicommon.BlooSize.HeroCollapsedEndInset, GapSection, heroT),
-                bottom = lerp(HeroReadoutBottomInset, GapSection, heroT),
+                bottom = lerp(com.bloo.uicommon.BlooSize.HeroReadoutBottom, GapSection, heroT),
             ),
     ) {
         // The readout reads LocalContentColor over the photo, so it needs this provider.

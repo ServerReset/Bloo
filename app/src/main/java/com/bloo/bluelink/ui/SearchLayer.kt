@@ -166,7 +166,7 @@ internal fun SearchLayer(
     val bottomInset = WindowInsets.navigationBars.union(WindowInsets.ime)
         .asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val barH = ChromeBarHeight
+        val barH = com.bloo.uicommon.BlooSize.ChromeBar
         val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
         val form = searchFormFor(open, onSettings, dock)
         val settingsRow = onSettings && !open
@@ -226,9 +226,9 @@ internal fun SearchLayer(
             AnimatedContent(
                 targetState = query.isNotBlank(),
                 transitionSpec = {
-                    (fadeIn(tween(MotionMedium, delayMillis = MotionFast)) +
-                        slideInVertically(tween(MotionMedium, delayMillis = MotionFast)) { it / 14 }) togetherWith
-                        fadeOut(tween(MotionFast)) using SizeTransform(clip = false)
+                    (fadeIn(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionFast)) +
+                        slideInVertically(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionFast)) { it / 14 }) togetherWith
+                        fadeOut(tween(com.bloo.uicommon.MotionFast)) using SizeTransform(clip = false)
                 },
                 label = "searchPanelState",
             ) { hasQuery ->
@@ -269,9 +269,9 @@ internal fun SearchLayer(
             enter = slideInHorizontally(tween(MotionMedium)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
                 scaleIn(com.bloo.uicommon.lowPowerBounce(Spring.StiffnessLow), initialScale = com.bloo.uicommon.MotionPopScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
                 fadeIn(tween(MotionMedium)),
-            exit = slideOutHorizontally(tween(MotionFast)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
-                scaleOut(tween(MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
-                fadeOut(tween(MotionFast)),
+            exit = slideOutHorizontally(tween(com.bloo.uicommon.MotionFast)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
+                scaleOut(tween(com.bloo.uicommon.MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
+                fadeOut(tween(com.bloo.uicommon.MotionFast)),
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(end = SearchEdge, bottom = SearchEdge + bottomInset),
         ) {
@@ -336,13 +336,13 @@ private fun BoxScope.SearchElement(
     hazeState: HazeState?,
 ) {
     val mirrored = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val bubble = ChromeBarHeight
+    val bubble = com.bloo.uicommon.BlooSize.ChromeBar
     val targetW = when (form) {
         SearchForm.BAR -> barWidth
         SearchForm.PILL -> pillWidth
         SearchForm.BUBBLE -> bubble
     }
-    val targetH = ChromeBarHeight
+    val targetH = com.bloo.uicommon.BlooSize.ChromeBar
 
     // Resting position (top-left) for the current form/dock.
     val minX = SearchEdge

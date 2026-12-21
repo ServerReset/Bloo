@@ -108,7 +108,7 @@ private fun ChargePiece(v: Vehicle, status: VehicleStatus, state: UiState, appea
         stuckAtLimit = readout.stuckAtLimit,
         charging = readout.charging,
         plugged = readout.plugged,
-        modifier = Modifier.fillMaxWidth().height(ChargeBarHeight),
+        modifier = Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.ChargeBar),
         collapsed = true,
     )
 }

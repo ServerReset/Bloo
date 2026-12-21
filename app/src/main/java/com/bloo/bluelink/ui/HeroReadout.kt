@@ -137,7 +137,7 @@ internal fun chargeReadoutOf(
             else -> if (hasBattery) strings.batteryWord else strings.pebbleFuel
         },
         statusColor = when {
-            charging -> ChargeGreen
+            charging -> Color(com.bloo.bluelink.data.BlooColors.chargeGreen)
             drivingLabel == "Driving" || drivingLabel == "Running" -> MaterialTheme.colorScheme.primary
             // Unspecified: resolved to LocalContentColor at render, so "Parked" tracks the on-photo colour through the morph.
             drivingLabel == "Parked" -> Color.Unspecified
@@ -249,7 +249,7 @@ internal fun HeroNumbers(
             pctStyle,
             FontWeight.Bold,
             // Collapsed charging shows in colour (no room for the word), fading to content colour on open.
-            color = (if (data.charging) lerp(ChargeGreen, LocalContentColor.current, t) else LocalContentColor.current).legible(),
+            color = (if (data.charging) lerp(Color(com.bloo.bluelink.data.BlooColors.chargeGreen), LocalContentColor.current, t) else LocalContentColor.current).legible(),
         )
         Spacer(Modifier.width(lerp(com.bloo.uicommon.BlooSize.MicroGap8, com.bloo.uicommon.BlooSize.MicroGap14, t)))
         Column(horizontalAlignment = Alignment.End) {

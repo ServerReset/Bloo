@@ -228,7 +228,7 @@ internal fun OnboardingBottomBar(
 ) {
     GlassSurface(
         // Match the step cards it sits under (PebbleShell's expanded corner), not the dialog radius.
-        shape = RoundedCornerShape(PebbleCornerExpanded),
+        shape = RoundedCornerShape(com.bloo.uicommon.BlooShape.CardCorner),
         hazeState = hazeState,
         modifier = modifier.fillMaxWidth().padding(horizontal = GapPage, vertical = GapGroup),
     ) {

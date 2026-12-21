@@ -155,10 +155,10 @@ private fun WeatherHourlyStrip(weather: Weather, fahrenheit: Boolean) {
         val blurOk = canBlurBackdrops()
         // The strip runs to the pebble's edges, so cards melt out at the card's true edge, not the inset text column.
         Row(
-            Modifier.fillMaxWidth().bleedHorizontally(PebbleContentInset)
+            Modifier.fillMaxWidth().bleedHorizontally(com.bloo.uicommon.GapGroup)
                 .onSizeChanged { viewportPx.intValue = it.width }
                 .horizontalScroll(scroll)
-                .padding(horizontal = PebbleContentInset),
+                .padding(horizontal = com.bloo.uicommon.GapGroup),
             horizontalArrangement = Arrangement.spacedBy(GapRow),
         ) {
             hours.forEachIndexed { i, h ->

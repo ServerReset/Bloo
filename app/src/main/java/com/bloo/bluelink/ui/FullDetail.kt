@@ -181,7 +181,7 @@ internal fun ExpandedCar(
     // recomposes only at the midpoint flip.
     val expanded by remember { derivedStateOf { expandedT.value >= com.bloo.uicommon.MotionMidpoint } }
     // One column wide, held constant through the animation so nothing re-wraps (see ReflowPair).
-    val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), com.bloo.uicommon.BlooSize.PageColumnMaxWidth) - ScreenGutter * 2).coerceAtLeast(com.bloo.uicommon.BlooSize.HairlineStroke) }
+    val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), com.bloo.uicommon.BlooSize.PageColumnMaxWidth) - com.bloo.uicommon.BlooSize.ScreenGutter * 2).coerceAtLeast(com.bloo.uicommon.BlooSize.HairlineStroke) }
     // The two columns as standalone contents. The lead (header, hero, controls, hot seat) stays fixed in the
     // two-column view and scrolls only when taller than the page; the trail (every other pebble) scrolls on its own.
     val leadContent: @Composable (includeHotSeat: Boolean) -> Unit = { includeHotSeat ->
@@ -239,7 +239,7 @@ internal fun ExpandedCar(
             ) {
                 if (!expanded) {
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(pebblesScroll).padding(horizontal = ScreenGutter),
+                        Modifier.fillMaxSize().verticalScroll(pebblesScroll).padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
                     ) {
                         // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
                         androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
@@ -255,7 +255,7 @@ internal fun ExpandedCar(
                     // when its pinned content outgrows the page), the trail taking the rest and scrolling with the pebbles.
                     androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
                         Row(
-                            Modifier.fillMaxSize().padding(horizontal = ScreenGutter),
+                            Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
                             horizontalArrangement = Arrangement.spacedBy(GapSection),
                         ) {
                             Column(Modifier.measuredWidth { blockWidth() }.fillMaxHeight().verticalScroll(leadScroll)) {

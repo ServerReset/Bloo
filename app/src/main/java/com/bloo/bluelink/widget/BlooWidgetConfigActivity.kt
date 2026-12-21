@@ -75,7 +75,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.bloo.bluelink.ui.BlooTheme
-import com.bloo.bluelink.ui.ScreenGutter
+import com.bloo.uicommon.BlooSize.ScreenGutter
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
@@ -235,7 +235,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenGutter),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {
             Spacer(Modifier.height(GapRow))
@@ -330,7 +330,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 UiAction(strings.cancel) { finish(Activity.RESULT_CANCELED) },
                 UiAction(if (loaded.cars.isEmpty()) strings.addWidgetButton else strings.doneWord, emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
             ),
-            modifier = Modifier.padding(horizontal = ScreenGutter, vertical = GapGroup),
+            modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter, vertical = GapGroup),
         )
     }
 }

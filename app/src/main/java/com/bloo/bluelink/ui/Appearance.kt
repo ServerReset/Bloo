@@ -120,7 +120,7 @@ internal fun CustomPaletteSwatch(palette: CustomPaletteData, selected: Boolean, 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         SwatchDisc(Color(palette.primaryArgb.toLong() and 0xFFFFFFFFL), selected, palette.name, onClick)
         Spacer(Modifier.height(GapHairline))
-        Row(horizontalArrangement = Arrangement.spacedBy(SplitSeam), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.SplitSeam), verticalAlignment = Alignment.CenterVertically) {
             DsText(palette.name, role = DsTextRole.Secondary, color = swatchLabelColor(selected))
             // 32dp: it sits in a caption row inside a tight 58dp swatch column.
             MorphIconButton(onClick = onEdit, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.editPaletteDesc, modifier = Modifier.size(com.bloo.uicommon.BlooSize.SwatchEditButton)) {

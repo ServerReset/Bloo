@@ -60,6 +60,7 @@ import com.bloo.uicommon.ProgressBar
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.ButtonEmphasis
+import androidx.compose.ui.graphics.Color
 
 
 
@@ -106,8 +107,8 @@ internal fun UpdateStatusLine(
     val (statusIcon, statusKind, statusTint) = when {
         state.updateInstalling -> Triple(Icons.Filled.SystemUpdate, "installing", scheme.onSurfaceVariant)
         state.updateDownloading -> Triple(Icons.Filled.Download, "downloading", scheme.onSurfaceVariant)
-        state.updateApkReady && seamless -> Triple(AppIcons.CheckCircle, "ready_seamless", ChargeGreen)
-        state.updateApkReady -> Triple(AppIcons.CheckCircle, "ready", ChargeGreen)
+        state.updateApkReady && seamless -> Triple(AppIcons.CheckCircle, "ready_seamless", Color(com.bloo.bluelink.data.BlooColors.chargeGreen))
+        state.updateApkReady -> Triple(AppIcons.CheckCircle, "ready", Color(com.bloo.bluelink.data.BlooColors.chargeGreen))
         seamless -> Triple(AppIcons.Bolt, "seamless", scheme.onSurfaceVariant)
         else -> Triple(Icons.Filled.SystemUpdate, "update", scheme.primary)
     }

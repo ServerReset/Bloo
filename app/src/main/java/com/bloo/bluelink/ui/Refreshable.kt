@@ -65,7 +65,7 @@ internal fun Refreshable(
         // itself (its alpha rides the pull distance, read in draw) -- detached from the indicator's own animation.
         androidx.compose.foundation.layout.Row(
             Modifier.align(androidx.compose.ui.Alignment.TopStart)
-                .padding(start = ScreenGutter, top = topInset + com.bloo.uicommon.GapGroup)
+                .padding(start = com.bloo.uicommon.BlooSize.ScreenGutter, top = topInset + com.bloo.uicommon.GapGroup)
                 .graphicsLayer { alpha = (ptrState.distanceFraction * 1.6f).coerceIn(0f, 1f) },
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),

@@ -121,7 +121,7 @@ internal fun SettingsScreen(
                 // Edge-to-edge disables adjustResize; imePadding shrinks the list so focused fields
                 // scroll into view.
                 .imePadding()
-                .padding(horizontal = ScreenGutter),
+                .padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
             verticalArrangement = Arrangement.spacedBy(GapGroup),
         ) {
             // Leading spacer, not a card.

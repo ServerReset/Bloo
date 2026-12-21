@@ -148,7 +148,7 @@ internal fun HeroPhotoBackdrop(
     imageUrl: String?,
     height: Dp,
     aspectRatio: Float? = null,
-    corner: Dp = PebbleCornerExpanded,
+    corner: Dp = com.bloo.uicommon.BlooShape.CardCorner,
     /**
      * How far the name and charge have moved off the photo, 0..1; the photo is inset by that share of the gap. The caller
      * animates it.

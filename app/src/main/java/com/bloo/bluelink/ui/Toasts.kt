@@ -169,7 +169,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
     val lift by animateFloatAsState(clearance.bottomLiftPx, placeSpec, label = "toastLift")
 
     // Every toast gets its own full slot; oldest above, newest at the bottom, nothing tucked.
-    val step = with(density) { (ChromeBarHeight + GapRow).toPx() }
+    val step = with(density) { (com.bloo.uicommon.BlooSize.ChromeBar + GapRow).toPx() }
 
     // While the search results are up the toasts fade out and step aside (kept alive, just not placed
     // or hit-tested), so they never sit over the panel; they return when it closes.

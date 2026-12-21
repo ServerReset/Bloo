@@ -247,14 +247,14 @@ internal fun PebbleList(
                 // Fade the row back in when a pinned pebble RETURNS (unpin). On PIN the row must
                 // vanish INSTANTLY (exit = None): the dropped node has just FLOWN to the hot seat, so
                 // a fade-out here would draw a second copy behind the flight.
-                enter = fadeIn(tween(MotionFast / 2)) + expandVertically(
+                enter = fadeIn(tween(com.bloo.uicommon.MotionFast / 2)) + expandVertically(
                     expandFrom = Alignment.Top,
                     animationSpec = calmSpring(Spring.StiffnessMedium),
                 ),
                 exit = if (hotDrag?.pendingPin == section) {
                     ExitTransition.None
                 } else {
-                    shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(tween(MotionFast))
+                    shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(tween(com.bloo.uicommon.MotionFast))
                 },
             ) {
                 val ready by remember(section) {
@@ -282,10 +282,10 @@ internal fun PebbleList(
                     val estPx = PebbleHeights.heights[section]
                     Box(
                         Modifier.fillMaxWidth()
-                            .then(if (estPx != null) Modifier.height(with(density) { estPx.toDp() }) else Modifier.heightIn(min = PebbleHeaderHeight))
+                            .then(if (estPx != null) Modifier.height(with(density) { estPx.toDp() }) else Modifier.heightIn(min = com.bloo.uicommon.BlooSize.Control))
                             // A quiet pill, not a hole: on a tall screen these rows ARE on screen for the
                             // length of a swipe, and an empty gap reads as broken.
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), RoundedCornerShape(PebbleCornerCollapsed))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), RoundedCornerShape((com.bloo.uicommon.BlooSize.Control / 2)))
                             .then(itemDragHandle),
                     )
                 }

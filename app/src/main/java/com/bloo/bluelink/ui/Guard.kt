@@ -168,7 +168,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             val ring = MaterialTheme.colorScheme.primary
             MorphButton(
                 onClick = { vm.promptBiometricUnlock(context) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = ControlHeight).arrive(2)
+                modifier = Modifier.fillMaxWidth().heightIn(min = com.bloo.uicommon.BlooSize.Control).arrive(2)
                     .drawBehind {
                         val t = pulse?.value ?: return@drawBehind
                         val grow = com.bloo.uicommon.BlooSize.MicroGap10.toPx() * t

@@ -88,7 +88,7 @@ internal fun ChargeSegmentBar(
         null
     }
     // One Canvas pass: no per-frame cost beyond the fill's own animation.
-    Canvas(modifier.fillMaxWidth().height(ChargeBarHeight)) {
+    Canvas(modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.ChargeBar)) {
         val h = size.height
         val radius = CornerRadius(h / 2f)
         // The segment math lives in chargeBarLayout, a plain function, so it is unit-testable.
@@ -98,7 +98,7 @@ internal fun ChargeSegmentBar(
             filledFrac = frac(),
             limitFrac = limit?.let { limitAnim.value },
             stuckAtLimit = stuckAtLimit,
-            gap = ChargeSegmentGap.toPx(),
+            gap = com.bloo.uicommon.BlooSize.ChargeSegmentGap.toPx(),
         )
         if (layout.fillWidth > 0f) {
             drawRoundRect(

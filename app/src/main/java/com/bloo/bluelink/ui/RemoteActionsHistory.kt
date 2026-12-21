@@ -107,7 +107,7 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // The panel owns its insets: the pebble's content inset on the sides and real bottom clearance
     // for the corner radius.
-    Column(Modifier.fillMaxWidth().padding(start = PebbleContentInset, end = PebbleContentInset, bottom = GapSection)) {
+    Column(Modifier.fillMaxWidth().padding(start = com.bloo.uicommon.GapGroup, end = com.bloo.uicommon.GapGroup, bottom = GapSection)) {
         // A hairline separating the controls from the history.
         SectionDivider(alpha = com.bloo.uicommon.BlooAlpha.DividerFaint, modifier = Modifier.padding(bottom = GapRow))
         if (actions.isEmpty()) {

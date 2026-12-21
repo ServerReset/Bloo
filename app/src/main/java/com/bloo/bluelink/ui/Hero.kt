@@ -174,9 +174,9 @@ internal fun HeroHeader(
             summary = null,
             headerContent = {
                 // A reservation, not content, keeping header text off the readout; derived from the readout's tokens.
-                val collapsedReadoutHeight = com.bloo.uicommon.BlooSize.MicroGap + ChargeBarHeight
+                val collapsedReadoutHeight = com.bloo.uicommon.BlooSize.MicroGap + com.bloo.uicommon.BlooSize.ChargeBar
                 // Plus the readout's bottom inset, or the reservation is one gap short and the readout crosses the title row.
-                val full = collapsedReadoutHeight + HeroReadoutBottomInset
+                val full = collapsedReadoutHeight + com.bloo.uicommon.BlooSize.HeroReadoutBottom
                 // Shrinks in the layout phase, so the header is re-measured per frame but never recomposed. No graphicsLayer: an
                 // alpha on an empty Box allocates a layer per frame.
                 Spacer(

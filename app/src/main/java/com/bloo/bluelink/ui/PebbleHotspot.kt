@@ -163,7 +163,7 @@ internal fun HotspotSlot(
                 // column of pebbles -- not two cards jammed together.
                 Spacer(Modifier.height(GapGroup))
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = PebbleHeaderHeight)
+                    Modifier.fillMaxWidth().heightIn(min = com.bloo.uicommon.BlooSize.Control)
                         .onGloballyPositioned {
                             hotDrag?.let { d ->
                                 d.slotTopLeft = it.localToWindow(Offset.Zero)
@@ -315,14 +315,14 @@ private fun EmptyDropZone(hovered: Boolean) {
     val tone = lerp(scheme.onSurfaceVariant, scheme.primary, glow)
     val outline = lerp(scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.DropTargetRim), scheme.primary, glow)
     val fill = scheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill * glow)
-    val shape = RoundedCornerShape(PebbleCornerCollapsed)
+    val shape = RoundedCornerShape((com.bloo.uicommon.BlooSize.Control / 2))
     val dash = with(LocalDensity.current) { floatArrayOf(com.bloo.uicommon.BlooSize.MicroGap8.toPx(), com.bloo.uicommon.BlooSize.MicroGap6.toPx()) }
     // The dash effect is a native Skia object: made once per dash array, not once per draw
     // (the glow animates the stroke width, so the Stroke itself still follows it).
     val dashEffect = remember(dash) { PathEffect.dashPathEffect(dash) }
     val stroke = with(LocalDensity.current) { (1f + glow).dp.toPx() }
     Box(
-        Modifier.fillMaxWidth().heightIn(min = PebbleHeaderHeight)
+        Modifier.fillMaxWidth().heightIn(min = com.bloo.uicommon.BlooSize.Control)
             .graphicsLayer {
                 val s = 1f + 0.02f * glow
                 scaleX = s
@@ -331,7 +331,7 @@ private fun EmptyDropZone(hovered: Boolean) {
             .clip(shape)
             .background(fill)
             .drawBehind {
-                val r = size.height.coerceAtMost(PebbleCornerCollapsed.toPx() * 2) / 2f
+                val r = size.height.coerceAtMost((com.bloo.uicommon.BlooSize.Control / 2).toPx() * 2) / 2f
                 drawRoundRect(
                     color = outline,
                     cornerRadius = CornerRadius(r),

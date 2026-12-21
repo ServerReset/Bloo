@@ -150,7 +150,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
     // disclose it would otherwise show expanded corners while collapsed.
     val expanded = showHistory
     val corner = animateDpAsState(
-        targetValue = if (expanded) PebbleCornerExpanded else PebbleCornerCollapsed,
+        targetValue = if (expanded) com.bloo.uicommon.BlooShape.CardCorner else (com.bloo.uicommon.BlooSize.Control / 2),
         animationSpec = if (expanded) {
             lowPowerBounce(stiffness = Spring.StiffnessLow)
         } else {
@@ -187,9 +187,9 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             // Asymmetric padding matches pebble header alignment. Height lives here, not on the
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with
             // large accessibility fonts.
-            Box(Modifier.fillMaxWidth().heightIn(min = ControlHeight).padding(start = GapGroup, end = GapHairline)) {
+            Box(Modifier.fillMaxWidth().heightIn(min = com.bloo.uicommon.BlooSize.Control).padding(start = GapGroup, end = GapHairline)) {
                 // The hairline step + this Box's gap step == PebbleContentInset, lining the lock icon up with every other pebble's header icon.
-                PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = PebbleContentInset - GapGroup, end = GapRow))
+                PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = com.bloo.uicommon.GapGroup - GapGroup, end = GapRow))
             }
             // Gated on the toggle alone: RemoteActionsInline draws its own empty state, and a
             // silent no-op reads as a missing gesture.
@@ -250,7 +250,7 @@ internal fun PrimaryActions(
     Row(
         Modifier.fillMaxWidth().padding(contentPadding)
             // heightIn(min): the status and button text outgrow ControlHeight at large font sizes.
-            .heightIn(min = ControlHeight)
+            .heightIn(min = com.bloo.uicommon.BlooSize.Control)
             .onSizeChanged { rowWidthDp = with(density) { it.width.toDp() } },
         verticalAlignment = Alignment.CenterVertically,
     ) {

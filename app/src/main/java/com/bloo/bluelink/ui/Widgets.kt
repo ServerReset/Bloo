@@ -145,7 +145,7 @@ internal fun SettingsModeTab(
     GlassSurface(
         // The same full pill and the same glass fill as the search pill beside it.
         shape = androidx.compose.foundation.shape.CircleShape,
-        modifier = modifier.width(minOf(natural, maxWidth)).height(ChromeBarHeight),
+        modifier = modifier.width(minOf(natural, maxWidth)).height(com.bloo.uicommon.BlooSize.ChromeBar),
         hazeState = hazeState,
         // The shared glass tint, same as the search pill beside it: real blur behind, clarity from the slider.
         tint = com.bloo.uicommon.glassTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
@@ -158,7 +158,7 @@ internal fun SettingsModeTab(
                 containerColor = Color.Transparent,
                 textStyle = ButtonLabelStyle,
                 onTick = { haptics?.tick() },
-                trackHeight = ChromeBarHeight - com.bloo.uicommon.GapGroup,
+                trackHeight = com.bloo.uicommon.BlooSize.ChromeBar - com.bloo.uicommon.GapGroup,
                 segmentShape = androidx.compose.foundation.shape.RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt()),
                 borderColor = null,
             )
