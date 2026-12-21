@@ -1,5 +1,6 @@
 package com.bloo.uicommon
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.BlooColors
@@ -19,6 +20,13 @@ class BlooValuesTest {
         assertEquals(16.dp, BlooShape.Field)
         assertEquals(12.dp, BlooShape.Segment)
         assertEquals(30.dp, BlooShape.SearchPill)
+        // The BlooSize corner steps derive from the same base, not raw dp.
+        assertEquals(BlooShape.Radius + 12.dp, BlooSize.DetailsPanelCorner)
+        assertEquals(BlooShape.Radius + 12.dp, BlooSize.SheetCorner)
+        assertEquals(BlooShape.Radius + 12.dp, BlooSize.MapPillGroupRadius)
+        assertEquals(BlooShape.Radius, BlooSize.PebbleMapCorner)
+        assertEquals(BlooShape.Radius - 10.dp, BlooSize.MaterialExtraSmallCut)
+        assertEquals(2.dp, BlooShape.Handle)
         assertEquals(24.dp, BlooShape.SearchResult)
         assertEquals(24.dp, BlooShape.WidgetPreview)
         assertEquals(8.dp, BlooShape.Photo)
@@ -290,6 +298,9 @@ class BlooValuesTest {
         assertEquals(0.7f, MotionHapticBrightGate)
         assertEquals(0.34f, MotionSearchDockLeftGate)
         assertEquals(0.66f, MotionSearchDockRightGate)
+        assertEquals(0.95f, PebbleCloseDamping)
+        assertEquals(0.88f, PressDamping)
+        assertEquals(Spring.StiffnessMediumLow, PebbleOpenStiffness)
         assertEquals(70, MotionSearchFadeDelay)
         assertEquals(1.15f, MotionWidgetPreviewScale)
     }

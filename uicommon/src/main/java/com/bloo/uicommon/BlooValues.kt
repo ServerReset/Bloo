@@ -312,7 +312,7 @@ object BlooShape {
     /** A photo thumbnail, the map bar's car thumbnail, its drag handle, and a caption over a watch photo. */
     val Photo = Radius - androidx.compose.ui.unit.Dp(8f)
     val Thumbnail = Radius - androidx.compose.ui.unit.Dp(6f)
-    val Handle = androidx.compose.ui.unit.Dp(2f)
+    val Handle = Radius - androidx.compose.ui.unit.Dp(14f)
     val WatchCaption = Radius + androidx.compose.ui.unit.Dp(2f)
 }
 
@@ -333,6 +333,15 @@ const val BounceDamping = 0.6f
 
 /** A value landing with a small overshoot: a slider thumb settling, a toast arriving, a segment sliding over. */
 const val SettleDamping = 0.75f
+
+/** Slightly underdamped (0.95) for a smoother pebble close that isn't stiff. */
+const val PebbleCloseDamping = 0.95f
+
+/** The stiffness a pebble's body opens with (its staggered rows run on the same spring). */
+val PebbleOpenStiffness = Spring.StiffnessMediumLow
+
+/** Damping for the press spring: high enough not to ring. */
+const val PressDamping = 0.88f
 
 /** A calm, almost-critically damped spring: the default for settles that must not wobble. */
 const val GentleDamping = 0.9f
@@ -682,9 +691,9 @@ object BlooSize {
     val HeroTextClearBottom = 72.dp
     val MaxHeroPhotoHeight = 300.dp
     val SettingsModeTabWidth = 200.dp
-    val DetailsPanelCorner = 28.dp
-    val PebbleMapCorner = 16.dp
-    val SheetCorner = 28.dp
+    val DetailsPanelCorner = BlooShape.Radius + 12.dp
+    val PebbleMapCorner = BlooShape.Radius
+    val SheetCorner = BlooShape.Radius + 12.dp
     val CarIconWidth = 72.dp
     val CarIconHeight = 48.dp
     val UnpinTravel = 88.dp
@@ -748,7 +757,7 @@ object BlooSize {
     val SettingsMenuMaxWidth = 168.dp
     val MapEdgeInsetSides = 44.dp
     val MapEdgeMargin = 8.dp
-    val MapPillGroupRadius = 28.dp
+    val MapPillGroupRadius = BlooShape.Radius + 12.dp
     val MapCoverTravel = 120.dp
     val MapDismissThreshold = 96.dp
     val MapFlingPx = 400.dp
@@ -816,7 +825,7 @@ object BlooSize {
     val CornerStandard = BlooShape.Radius
     val CornerDialog = BlooShape.Radius + 12.dp
     /** Material's own shape slots (extra small is a cut corner, for the intentional contrast of mixed geometry). */
-    val MaterialExtraSmallCut = 6.dp
+    val MaterialExtraSmallCut = BlooShape.Radius - 10.dp
 }
 
 // ======================================================================================================================

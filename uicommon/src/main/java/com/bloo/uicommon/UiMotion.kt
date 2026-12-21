@@ -55,8 +55,6 @@ import androidx.compose.ui.layout.VerticalAlignmentLine
 // one.
 /** The springs the app settles things with, named so the same feel is one value everywhere. */
 
-// Slightly underdamped (0.95) for a smoother close that isn't stiff.
-public val PebbleCloseDamping = 0.95f
 
 /**
  * Standard enter animation for expanding surfaces: a fade-in. Nothing slides: the surface grows
@@ -80,7 +78,6 @@ public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): Ent
  * The spring a pebble's body opens with. [StaggeredRevealColumn] runs its own progress on the SAME
  * spring, so a row pops at the moment the growing body reaches it.
  */
-public val PebbleOpenStiffness = Spring.StiffnessMediumLow
 public fun pebbleOpenSizeSpec(): FiniteAnimationSpec<IntSize> =
     spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = PebbleOpenStiffness)
 

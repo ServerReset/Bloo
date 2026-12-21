@@ -38,9 +38,6 @@ const val ExpressivePressGrowth = 0.42f
  * with.
  */
 
-/** Damping for the press spring. High enough not to ring: see expressivePressFraction. */
-private const val PressDamping = 0.88f
-
 /**
  * 0 at rest, 1 fully pushed. Driven by the interaction stream, not a held boolean, so a quick tap
  * still runs the push to completion before the release runs it back.
