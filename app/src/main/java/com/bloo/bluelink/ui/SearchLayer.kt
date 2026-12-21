@@ -163,15 +163,10 @@ internal fun SearchLayer(
         val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
         val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - com.bloo.uicommon.GapBlock).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchFreeMinHeight)
         val form = searchFormFor(open, onSettings)
-        val settingsRow = onSettings
-        // Settings' bottom row: the search bubble (pinned to the start corner; open, it grows into the bar beside
-        // the mode tab, which stays put) and the mode tab, sharing the width between them.
+        val settingsRow = onSettings && !open
+        // Settings' bottom row, closed: the search bubble (pinned to the start corner) and the mode tab, sharing the
+        // width. Open, the bar takes the full width and the tab leaves.
         val rowGap = GapRow
-        val tabW = if (onSettings) {
-            val tabMax = (maxWidth - SearchEdge * 2 - rowGap - barH).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth)
-            minOf(settingsModeTabNaturalWidth(), tabMax)
-        } else com.bloo.uicommon.BlooSize.Zero
-        val settingsBarW = if (onSettings) (maxWidth - SearchEdge * 2 - rowGap - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
         // Restore the persisted dock once.
@@ -204,13 +199,10 @@ internal fun SearchLayer(
             visible = open,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + slideInVertically(tween(MotionMedium)) { it / 8 },
             exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + slideOutVertically(tween(MotionFast)) { it / 8 },
-            modifier = if (onSettings) {
-                Modifier.align(Alignment.BottomStart).padding(start = SearchEdge, bottom = barH + SearchEdge + bottomInset + GapRow)
-            } else {
-                Modifier.align(Alignment.BottomCenter).padding(bottom = barH + SearchEdge + bottomInset + GapRow)
-            },
+            modifier = Modifier.align(Alignment.BottomCenter)
+                .padding(bottom = barH + SearchEdge + bottomInset + GapRow),
         ) {
-            val panel = Modifier.width(if (onSettings) settingsBarW else barW).heightIn(max = minOf(com.bloo.uicommon.BlooSize.SearchPanelMaxHeight, freeAbovePill))
+            val panel = Modifier.width(barW).heightIn(max = minOf(com.bloo.uicommon.BlooSize.SearchPanelMaxHeight, freeAbovePill))
             // Suggestions and results are two states of one list: they cross-fade into each other.
             AnimatedContent(
                 targetState = query.isNotBlank(),
@@ -255,7 +247,7 @@ internal fun SearchLayer(
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
-                maxWidth = tabW,
+                maxWidth = (maxWidth - SearchEdge * 2 - rowGap - barH).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth),
                 hazeState = hazeState,
             )
         }
@@ -272,7 +264,7 @@ internal fun SearchLayer(
             containerWidth = maxWidth,
             containerHeight = maxHeight,
             bottomInset = bottomInset,
-            barWidth = if (onSettings) settingsBarW else barW,
+            barWidth = barW,
             onQueryChange = { query = it },
             onFocusChange = { focused = it },
             onSubmit = { submitted = query },
