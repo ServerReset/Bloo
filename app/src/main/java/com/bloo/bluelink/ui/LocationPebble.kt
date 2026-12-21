@@ -327,6 +327,11 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                         }
                     }
                 }
+                if (!glance) {
+                    // The weather place is edited where the weather is shown (the same controls
+                    // as Settings -> Location), instead of only deep in Settings.
+                    WeatherPlaceControls(appearance, vm)
+                }
                 // "Open in maps" + "Expand" render under the map, via the MapFeatureRow above.
                 }
             }
