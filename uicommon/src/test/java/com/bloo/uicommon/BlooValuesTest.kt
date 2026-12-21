@@ -195,6 +195,7 @@ class BlooValuesTest {
         assertEquals(420.dp, BlooSize.CameraDistance)
         assertEquals(26.dp, BlooSize.PebbleActionsStartPad)
         assertEquals(120.dp, BlooSize.PebbleActionsReserve)
+        assertEquals(160.dp, BlooSize.ClusterCompactMinWidth)
         assertEquals(1000.dp, BlooSize.WideMeasureGuess)
         assertEquals(1.5.dp, BlooSize.SearchPillExpandedStroke)
         assertEquals(30.dp, BlooSize.WeatherGlyphLarge)

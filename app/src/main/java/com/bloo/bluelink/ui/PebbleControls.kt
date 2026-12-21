@@ -238,7 +238,12 @@ internal fun PrimaryActions(
     // would otherwise squeeze the lock label to a glyph. Reserves room for the status column.
     var rowWidthDp by remember { mutableStateOf(com.bloo.uicommon.BlooSize.WideMeasureGuess) }
     val density = LocalDensity.current
-    val groupMaxWidth = (rowWidthDp - com.bloo.uicommon.BlooSize.PebbleActionsReserve - GapGroup).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero)
+    // The reserve shrinks on narrow rows so the compacted cluster always fits: its glyph-only floor wins over the status column.
+    val reserve = minOf(
+        com.bloo.uicommon.BlooSize.PebbleActionsReserve,
+        (rowWidthDp - GapGroup - com.bloo.uicommon.BlooSize.ClusterCompactMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero),
+    )
+    val groupMaxWidth = (rowWidthDp - reserve - GapGroup).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero)
     // This account was found unable to lock or unlock the car remotely: the button is greyed, with why under it.
     val noRemoteLock = v.vin in state.remoteLockUnavailable
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {

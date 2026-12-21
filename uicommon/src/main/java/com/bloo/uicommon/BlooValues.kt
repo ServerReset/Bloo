@@ -774,6 +774,8 @@ object BlooSize {
     val CameraDistance = 420.dp
     val PebbleActionsStartPad = 26.dp
     val PebbleActionsReserve = 120.dp
+    /** The lock cluster compacted to glyphs: the narrowest it can ever be, so the row budget never overflows. */
+    val ClusterCompactMinWidth = 160.dp
     val WideMeasureGuess = 1000.dp
     val SearchPillExpandedStroke = 1.5.dp
     val WeatherGlyphLarge = 30.dp
