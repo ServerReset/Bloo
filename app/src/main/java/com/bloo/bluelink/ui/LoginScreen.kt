@@ -268,7 +268,7 @@ internal fun LoginScreen(
             // top, dissolved by the bottom veil below).
             val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val visibleHeight = maxHeight - topInset - bottomInset
+            val visibleHeight = maxHeight - topInset - bottomInset - GapHairline - GapGroup
             // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
             val cramped = !wide && formHeight + GapGroup * 3 + MinLogoSize * 1.5f > visibleHeight
             Column(
