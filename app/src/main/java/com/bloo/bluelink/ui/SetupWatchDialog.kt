@@ -55,6 +55,7 @@ import com.bloo.uicommon.ActionRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.bluelink.update.UpdateRuntime
 import com.bloo.uicommon.MorphActionButton
+import com.bloo.uicommon.GlassAlertDialog
 
 private enum class WatchSetupStep { Prepare, Pair, Install, Done }
 

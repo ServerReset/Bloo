@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.wear.WatchSignIn
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.MorphActionButton
+import com.bloo.uicommon.GlassAlertDialog
 
 /**
  * Signs the watch in so it works on its own. Shows whatever step [WatchSignIn] is on; renders

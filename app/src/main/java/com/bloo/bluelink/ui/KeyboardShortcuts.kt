@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapRow
+import com.bloo.uicommon.GlassAlertDialog
 
 /** What a keyboard shortcut asks the app to do. Pure data: [shortcutFor] maps keys to these, [onShortcut] carries them out. */
 internal sealed interface Shortcut {

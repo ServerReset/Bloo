@@ -39,6 +39,7 @@ import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.MorphActionButton
+import com.bloo.uicommon.GlassAlertDialog
 
 /** Dialog to create or edit a [CustomPaletteData]. */
 @Composable

@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.GlassAlertDialog
 
 /**
  * The watch, as one card under the phone it belongs to: its glyph, its name and status (PRIMARY and SECONDARY text), a remove

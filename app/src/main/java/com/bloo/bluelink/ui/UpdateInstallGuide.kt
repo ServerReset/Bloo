@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.ButtonEmphasis
+import com.bloo.uicommon.GlassAlertDialog
 
 /**
  * Shown before the system installer runs when Shizuku (seamless install) is off.

@@ -93,6 +93,7 @@ import com.bloo.bluelink.data.saveToDownloads
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.MorphChip
+import com.bloo.uicommon.GlassAlertDialog
 
 /**
  * The "Logs & reports" card: one report to send (the device, the activity log and, with Advanced logging, the performance log), private

@@ -1,41 +1,27 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
-import com.bloo.uicommon.GlassSurface
-import com.bloo.uicommon.DialogEntry
-import com.bloo.uicommon.LocalDialogHost
-
-
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import kotlin.math.max
-import com.bloo.uicommon.DsDialogCard
-import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.content
-
-/** Shared app-wide chrome: the glass dialog shell and the animated aurora background. */
 
 /**
  * The shared dialog shell: one elevated card per the M3 basic-dialog layout, not AlertDialog's slots, which render as
- * disconnected clipped boxes.
+ * disconnected clipped boxes. Drawn by the host dialog layer when one is present (glass over the live app);
+ * an ordinary platform dialog otherwise (a preview, a secondary window).
  */
 @Composable
-internal fun GlassAlertDialog(
+fun GlassAlertDialog(
     onDismissRequest: () -> Unit,
     title: String,
     text: @Composable ColumnScope.() -> Unit,
@@ -63,17 +49,10 @@ internal fun GlassAlertDialog(
     // No layer to draw into (a preview, a secondary window): an ordinary platform dialog.
     Dialog(onDismissRequest = onDismissRequest, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         GlassSurface(
-            shape = ExtraLargeShape,
+            shape = RoundedCornerShape(BlooSize.CornerDialog),
             // Fills the screen: a small inset on a phone, a wider card on a tablet.
-            modifier = Modifier.padding(horizontal = GapGroup).widthIn(max = com.bloo.uicommon.BlooSize.SearchBarMaxWidth).fillMaxWidth(),
-            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.TabTint),
+            modifier = Modifier.padding(horizontal = GapGroup).widthIn(max = BlooSize.SearchBarMaxWidth).fillMaxWidth(),
+            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = BlooGlass.TabTint),
         ) { card() }
     }
 }
-
-/**
- * How far the lean must move before it is written: it is read in the draw phase, so each write repaints the backdrop.
- * This step is invisible but cuts ~120 repaints per swipe to ~20.
- */
-
-/** How long with no touch before the ambient drift stops, sparing the idle phone the redraw. */

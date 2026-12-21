@@ -56,6 +56,7 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.TitleSubtitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.bloo.uicommon.GlassAlertDialog
 
 /** Public chargers within 25 km of the car's last position. */
 private const val NEARBY_RADIUS_KM = 25
