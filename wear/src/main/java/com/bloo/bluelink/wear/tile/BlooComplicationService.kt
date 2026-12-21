@@ -23,7 +23,7 @@ import com.bloo.bluelink.suspendRunCatching
  */
 class BlooComplicationService : SuspendingComplicationDataSourceService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        val s = wearStringsFor(applicationContext.resources.configuration.locales[0]?.language)
+        val s = wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language)
         return when (type) {
             ComplicationType.RANGED_VALUE -> rangedData(80f, "80%", s.factBattery, null, tap())
             ComplicationType.SHORT_TEXT -> shortTextData("80%", s.factBattery, bolt(), tap())
@@ -34,7 +34,7 @@ class BlooComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        val strings = wearStringsFor(applicationContext.resources.configuration.locales[0]?.language)
+        val strings = wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language)
         // The unit choice lives with the presets, which the process warms on another thread: read them here so a cold
         // request cannot show miles to a metric wearer before that thread finishes.
         WearPresets.ensureLoaded(applicationContext)
@@ -83,7 +83,7 @@ abstract class BlooTextComplication(
     protected abstract fun icon(car: VehicleSnapshot): Int
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        val preview = previewText(wearStringsFor(applicationContext.resources.configuration.locales[0]?.language))
+        val preview = previewText(wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language))
         return when (type) {
             ComplicationType.SHORT_TEXT -> shortTextData(preview.first, preview.second, glyph(previewIcon), tap())
             ComplicationType.MONOCHROMATIC_IMAGE -> glyphData(glyph(previewIcon), preview.second, tap())
@@ -92,7 +92,7 @@ abstract class BlooTextComplication(
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
-        val strings = wearStringsFor(applicationContext.resources.configuration.locales[0]?.language)
+        val strings = wearStringsResolved(applicationContext.resources.configuration.locales[0]?.language)
         // See BlooComplicationService: the range reads the unit choice, which must be loaded before it is read.
         WearPresets.ensureLoaded(applicationContext)
         val glyphOnly = request.complicationType == ComplicationType.MONOCHROMATIC_IMAGE
