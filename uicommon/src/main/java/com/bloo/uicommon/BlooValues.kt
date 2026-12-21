@@ -781,7 +781,7 @@ object BlooSize {
     val WeatherGlyphLarge = 30.dp
     val WeatherGlyphHero = 64.dp
     val WeatherGlyphHour = 22.dp
-    val WearListTopPad = 34.dp
+    val WearListTopPad = 44.dp
     val WearListBottomPad = 22.dp
     val WearControlsPadH = 22.dp
     val FaceUnitDivisor = 201.dp

@@ -201,7 +201,7 @@ class BlooValuesTest {
         assertEquals(30.dp, BlooSize.WeatherGlyphLarge)
         assertEquals(64.dp, BlooSize.WeatherGlyphHero)
         assertEquals(22.dp, BlooSize.WeatherGlyphHour)
-        assertEquals(34.dp, BlooSize.WearListTopPad)
+        assertEquals(44.dp, BlooSize.WearListTopPad)
         assertEquals(22.dp, BlooSize.WearListBottomPad)
         assertEquals(22.dp, BlooSize.WearControlsPadH)
         assertEquals(201.dp, BlooSize.FaceUnitDivisor)
