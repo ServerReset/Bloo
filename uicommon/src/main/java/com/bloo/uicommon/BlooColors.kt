@@ -19,6 +19,10 @@ object BlooColors {
         return if (dark) lerp(surface, onSurface, 0.18f)
         else lerp(surface, onSurface, 0.20f)
     }
+
+    /** The hero's two text colours, matching the dark and light tones the card has always used. */
+    val HeroDarkText = Color(com.bloo.bluelink.data.BlooColors.heroDarkText)
+    val HeroLightText = Color(com.bloo.bluelink.data.BlooColors.heroLightText)
 }
 
 /**

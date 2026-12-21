@@ -24,6 +24,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.bloo.bluelink.suspendRunCatching
+import com.bloo.uicommon.BlooColors.HeroDarkText
+import com.bloo.uicommon.BlooColors.HeroLightText
 
 /*
  * The hero's text colour follows the photo. The photo is sampled once where the text sits -- the title band at the top and the
@@ -52,9 +54,6 @@ internal data class BandOverlay(val darkText: Boolean, val behind: BandLuma) {
     val textColor: Color get() = if (darkText) HeroDarkText else HeroLightText
 }
 
-/** The hero's two text colours, matching the dark and light tones the card has always used. */
-internal val HeroDarkText = Color(com.bloo.bluelink.data.BlooColors.heroDarkText)
-internal val HeroLightText = Color(com.bloo.bluelink.data.BlooColors.heroLightText)
 /**
  * How much of a soft scrim (0..0.5) this band needs to keep its text readable: none when the text already has WCAG-AA contrast with
  * the worst part of the photo behind it, rising as contrast drops. The scrim is the opposite tone of the text.

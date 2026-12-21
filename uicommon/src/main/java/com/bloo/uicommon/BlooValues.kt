@@ -911,6 +911,8 @@ object BlooPalette {
     val WatchSecondary = Dark.secondary
     val WatchTertiary = Dark.tertiary
     val WatchSurfaceContainer = androidx.compose.ui.graphics.Color(0xFF1C1C22)
+    /** The watch's secondary container: a neutral dark tone (deliberately not the phone's purple secondaryContainer). */
+    val WatchSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF2A2A33)
 }
 
 /** True where a pebble is rendered in an always-open context (the hot seat, a glance). */

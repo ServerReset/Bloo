@@ -110,7 +110,7 @@ internal fun WearTheme(content: @Composable () -> Unit) {
 // secondary and tertiary when the phone sends them) comes from WearAccent; these are the fallbacks and the surfaces.
 private val WearSecondary = com.bloo.uicommon.BlooPalette.WatchSecondary
 private val WearTertiary = com.bloo.uicommon.BlooPalette.WatchTertiary
-private val WearSecondaryContainer = Color(TilePalette.BUTTON)
+private val WearSecondaryContainer = com.bloo.uicommon.BlooPalette.WatchSecondaryContainer
 private val WearSurfaceContainer = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer
 
 /** The background behind every watch screen: plain, so the face's own colours carry the screen. */
