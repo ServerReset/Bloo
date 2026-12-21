@@ -7,6 +7,7 @@ import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.ui.DebugSampleGarage
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.data.setImageUrl
+import androidx.core.graphics.createBitmap
 
 /**
  * DEBUG-ONLY switch for the sample garage (lives in the debug source set, so it is absent from a
@@ -44,7 +45,7 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                         if (cmd == "herophoto") {
                             val f = java.io.File(appCtx.cacheDir, "bench-hero.jpg")
                             if (!f.exists()) {
-                                val bmp = android.graphics.Bitmap.createBitmap(1920, 1080, android.graphics.Bitmap.Config.ARGB_8888)
+                                val bmp = androidx.core.graphics.createBitmap(1920, 1080)
                                 val canvas = android.graphics.Canvas(bmp)
                                 val grad = android.graphics.LinearGradient(0f, 0f, 1920f, 1080f, android.graphics.Color.rgb(30, 80, 200), android.graphics.Color.rgb(200, 90, 40), android.graphics.Shader.TileMode.CLAMP)
                                 canvas.drawRect(0f, 0f, 1920f, 1080f, android.graphics.Paint().apply { shader = grad })
