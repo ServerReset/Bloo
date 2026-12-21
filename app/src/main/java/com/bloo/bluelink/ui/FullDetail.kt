@@ -316,8 +316,8 @@ internal fun CarHeaderRow(
     }
     FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalArrangement = Arrangement.spacedBy(GapHairline),
+        horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         MetaChip(v.model, hazeState = hazeState)
         MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
