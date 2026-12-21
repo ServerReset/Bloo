@@ -314,21 +314,14 @@ internal fun CarHeaderRow(
         com.bloo.bluelink.data.Powertrain.HYBRID -> strings.powertrainHybridWord to AppIcons.Fuel
         com.bloo.bluelink.data.Powertrain.GAS -> strings.powertrainGasWord to AppIcons.Fuel
     }
-    val paint = listOfNotNull(v.colour, v.trim).joinToString(" · ")
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GapHairline)) {
-            DsText(v.model, role = DsTextRole.Title, maxLines = 1)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(GapRow),
-                verticalArrangement = Arrangement.spacedBy(GapHairline),
-            ) {
-                MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
-                v.modelYear?.let { MetaChip(it, hazeState = hazeState) }
-                if (paint.isNotEmpty()) MetaChip(paint, hazeState = hazeState)
-                v.odometer?.let { MetaChip(it, hazeState = hazeState) }
-                LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
-            }
-        }
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(GapRow),
+    ) {
+        DsText(v.model, role = DsTextRole.Title, maxLines = 1, modifier = Modifier.weight(1f))
+        MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
+        LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
         if (onOpenSettings != null) {
             MorphIconButton(onClick = onOpenSettings, description = strings.carSettingsTitle) {
                 com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Standard, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = strings.carSettingsTitle)
