@@ -14,7 +14,7 @@
         android:id="@+id/preview_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Daisy"
+        android:text="@string/widget_preview_car_name"
         android:textColor="#FF1D1B20"
         android:textSize="15sp"
         android:textStyle="bold" />
@@ -24,7 +24,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_above="@+id/preview_state"
-        android:text="92%"
+        android:text="@string/widget_preview_charge"
         android:textColor="#FF1D1B20"
         android:textSize="34sp"
         android:textStyle="bold" />
@@ -34,7 +34,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:text="Locked · 277 mi"
+        android:text="@string/widget_preview_status"
         android:textColor="#FF49454F"
         android:textSize="12sp" />
 

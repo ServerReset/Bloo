@@ -1,0 +1,6 @@
+<resources>
+    <string name="widget_strip_label">شريط Bloo</string>
+    <string name="widget_strip_description">صف رفيع: شحن سيارتك، مع أزرار القفل والتكييف والشحن.</string>
+    <string name="widget_description">سيارتك في لمحة: الشحن والمدى والقفل، مع أزرار القفل والتكييف والشحن.</string>
+    <string name="widget_preview_status">مقفل · 277 mi</string>
+</resources>
