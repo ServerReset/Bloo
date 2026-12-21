@@ -245,7 +245,7 @@ internal fun ActionButton(
     val armedHere = armed && action == CarAction.TOGGLE_LOCK
     val text = when {
         busy -> "..."
-        armedHere -> "OK?"
+        armedHere -> ws.armedOkWord
         else -> null
     }
     val lit = active || armedHere

@@ -995,6 +995,7 @@ val StringsPt = BlooStrings(
         wrongPinCaption = "Tentativas com PIN errado o bloqueiam por alguns minutos.",
         updatePinAction = "Atualizar PIN",
         tapAgainConfirm = "Toque de novo para confirmar",
+        armedOkWord = "OK?",
         signOutAction = "Sair",
         addAnotherAccount = "Adicionar outra conta",
         deviceLocationStatus = "Localização do aparelho",

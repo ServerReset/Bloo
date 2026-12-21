@@ -995,6 +995,7 @@ val StringsAr = BlooStrings(
         wrongPinCaption = "محاولات الرقم الخاطئ تقفله دقائق.",
         updatePinAction = "حدّث الرقم",
         tapAgainConfirm = "انقر مجددًا للتأكيد",
+        armedOkWord = "حسناً؟",
         signOutAction = "سجّل الخروج",
         addAnotherAccount = "أضف حسابًا آخر",
         deviceLocationStatus = "موقع الجهاز",

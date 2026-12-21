@@ -995,6 +995,7 @@ val StringsZh = BlooStrings(
         wrongPinCaption = "PIN 错误尝试会将其锁定数分钟。",
         updatePinAction = "更新 PIN",
         tapAgainConfirm = "再次点按确认",
+        armedOkWord = "确定?",
         signOutAction = "退出登录",
         addAnotherAccount = "添加另一个账号",
         deviceLocationStatus = "设备位置",
