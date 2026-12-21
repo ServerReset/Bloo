@@ -64,8 +64,13 @@ internal fun BandOverlay.scrimStrength(): Float {
     return ((4.5f - contrastRatio(textLuma, worst)) / 3f).coerceIn(0f, 1f) * 0.5f
 }
 
-private val DarkTextLuma = relativeLuminance(0x1A, 0x1B, 0x20)
-private val LightTextLuma = relativeLuminance(0xE2, 0xE2, 0xE9)
+// Derived from the hero text colours themselves, so the contrast maths can never drift from them.
+private val DarkTextLuma = relativeLuminance(
+    (HeroDarkText.red * 255).roundToInt(), (HeroDarkText.green * 255).roundToInt(), (HeroDarkText.blue * 255).roundToInt(),
+)
+private val LightTextLuma = relativeLuminance(
+    (HeroLightText.red * 255).roundToInt(), (HeroLightText.green * 255).roundToInt(), (HeroLightText.blue * 255).roundToInt(),
+)
 
 /**
  * Dark or light text for [band]: whichever has the better contrast against the worst part of the pixels behind it (their 10th and
