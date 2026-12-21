@@ -87,7 +87,7 @@ internal fun OnboardingFeaturesPage(state: UiState) {
 internal fun OnboardingTipCard(icon: ImageVector, title: String, body: String) {
     val scheme = MaterialTheme.colorScheme
     // The app's one inner glass panel (innerGlassPanel), like the settings groups and onboarding items.
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().innerGlassPanel(0.dp)) {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().innerGlassPanel(com.bloo.uicommon.BlooSize.Zero)) {
         // Same leading-circle icon badge as search results, the update pebble and the settings hero
         // stats.
         IconLeadRow(
@@ -95,7 +95,7 @@ internal fun OnboardingTipCard(icon: ImageVector, title: String, body: String) {
             tint = scheme.primary,
             title = title,
             subtitle = body,
-            badgeSize = 28.dp,
+            badgeSize = com.bloo.uicommon.BadgeSize.Small.disc,
             modifier = Modifier.padding(GapSection),
         )
     }

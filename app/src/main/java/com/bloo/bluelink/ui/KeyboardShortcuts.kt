@@ -138,7 +138,7 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
         title = strings.keyboardShortcutsTitle,
         text = {
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.KeyboardShortcutsMaxHeight).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(GapRow),
             ) {
                 shortcutHelp(strings).forEach { (keys, what) ->

@@ -522,6 +522,9 @@ enum class BadgeSize(val disc: Dp, val glyph: Dp) {
 
     /** The one badge of an empty or a welcome state. */
     Hero(48.dp, 24.dp),
+
+    /** The garage status card's badge. */
+    XLarge(64.dp, 32.dp),
 }
 
 // ======================================================================================================================
@@ -665,6 +668,81 @@ object BlooSize {
     val CollapseReturnMargin = 24.dp
     val RestBelowStatusBar = 12.dp
     val HeaderCornerGap = 12.dp
+    /** The last literals: draw-scope geometry, thresholds and one-off component sizes, pulled in wholesale. */
+    val Zero = 0.dp
+    val MicroGap4 = 4.dp
+    val MicroGap7 = 7.dp
+    val MicroGap8 = 8.dp
+    val MicroGap9 = 9.dp
+    val MicroGap10 = 10.dp
+    val MicroGap11 = 11.dp
+    val MicroGap12 = 12.dp
+    val MicroGap14 = 14.dp
+    val MicroGap16 = 16.dp
+    val MicroGap18 = 18.dp
+    val MicroGap20 = 20.dp
+    val MicroGap24 = 24.dp
+    val MicroGap28 = 28.dp
+    val MicroGap32 = 32.dp
+    val MicroGap36 = 36.dp
+    val MicroGap40 = 40.dp
+    val MicroGap48 = 48.dp
+    val MicroGap64 = 64.dp
+    val KeyboardUpThreshold = 80.dp
+    val SearchFreeMinHeight = 96.dp
+    val SearchPillMinWidth = 112.dp
+    val SearchTabMinWidth = 120.dp
+    val HeroDefaultHeight = 150.dp
+    val HeroCollapsedPadStart = 46.dp
+    val HeroCollapsedEndInset = 76.dp
+    val ClimateTileMinH = 76.dp
+    val LocationGlanceHeight = 130.dp
+    val LocationFullHeight = 220.dp
+    val BlooLogoDefaultSize = 96.dp
+    val KeyboardShortcutsMaxHeight = 380.dp
+    val DialogListMaxHeight = 300.dp
+    val SettingsScreenMaxWidth = 1100.dp
+    val PageColumnMaxWidth = 960.dp
+    val StatusCardMaxWidth = 400.dp
+    val SettingsMenuMaxWidth = 168.dp
+    val MapEdgeInsetSides = 44.dp
+    val MapEdgeMargin = 8.dp
+    val MapPillGroupRadius = 28.dp
+    val MapCoverTravel = 120.dp
+    val MapDismissThreshold = 96.dp
+    val MapFlingPx = 400.dp
+    val WatchListInset = 18.dp
+    val SwitchRoundTrackW = 36.dp
+    val SwitchRoundTrackH = 22.dp
+    val SwitchTrackW = 44.dp
+    val SwitchTrackH = 26.dp
+    val SwitchRoundInset = 2.dp
+    val SwitchInset = 3.dp
+    val SwitchRoundThumbOn = 16.dp
+    val SwitchRoundThumbOff = 13.dp
+    val SwitchThumbOn = 20.dp
+    val SwitchThumbOff = 16.dp
+    val PageDotActiveW = 18.dp
+    val SliderGlowRadius = 30.dp
+    val PaletteDotOuter = 11.dp
+    val CameraDistance = 420.dp
+    val PebbleActionsStartPad = 26.dp
+    val PebbleActionsReserve = 120.dp
+    val WideMeasureGuess = 1000.dp
+    val SearchPillExpandedStroke = 1.5.dp
+    val WeatherGlyphLarge = 30.dp
+    val WeatherGlyphHero = 64.dp
+    val WeatherGlyphHour = 22.dp
+    val WearListTopPad = 34.dp
+    val WearListBottomPad = 22.dp
+    val WearControlsPadH = 22.dp
+    val FaceUnitDivisor = 201.dp
+    val OnboardingBarGuessHeight = 120.dp
+    val PagerWindowBuffer = 800.dp
+    val PagerDefaultEstimate = 220.dp
+    val PhotoTileSize = androidx.compose.ui.unit.DpSize(44.dp, 32.dp)
+    val MapPillPhotoSize = androidx.compose.ui.unit.DpSize(34.dp, 24.dp)
+    val DialogMaxWidth = 560.dp
     val StatusCardPad = 28.dp
     val PaletteSquareHeight = 180.dp
     val PaletteHueBarHeight = 34.dp

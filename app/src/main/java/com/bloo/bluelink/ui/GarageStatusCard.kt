@@ -124,7 +124,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
             // The shared GlassSurface card shell, blurring the real Aurora behind it.
             GlassSurface(
                 shape = ExtraLargeShape,
-                modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth()
+                modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.StatusCardMaxWidth).fillMaxWidth()
                     .graphicsLayer {
                         alpha = contentAlpha.value
                         // .dp.toPx(): translationY is in pixels, not dp.
@@ -143,8 +143,8 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                         icon,
                         tint = badgeTint,
                         containerColor = badgeTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
-                        size = 64.dp,
-                        iconSize = 32.dp,
+                        size = com.bloo.uicommon.BadgeSize.XLarge.disc,
+                        iconSize = com.bloo.uicommon.BadgeSize.XLarge.glyph,
                     )
                     // One spoken message (headline and body together), announced when it changes (loading, then failed).
                     Column(

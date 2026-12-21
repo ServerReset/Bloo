@@ -316,7 +316,7 @@ private fun EmptyDropZone(hovered: Boolean) {
     val outline = lerp(scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.DropTargetRim), scheme.primary, glow)
     val fill = scheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill * glow)
     val shape = RoundedCornerShape(PebbleCornerCollapsed)
-    val dash = with(LocalDensity.current) { floatArrayOf(8.dp.toPx(), 6.dp.toPx()) }
+    val dash = with(LocalDensity.current) { floatArrayOf(com.bloo.uicommon.BlooSize.MicroGap8.toPx(), com.bloo.uicommon.BlooSize.MicroGap6.toPx()) }
     // The dash effect is a native Skia object: made once per dash array, not once per draw
     // (the glow animates the stroke width, so the Stroke itself still follows it).
     val dashEffect = remember(dash) { PathEffect.dashPathEffect(dash) }

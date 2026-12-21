@@ -73,7 +73,7 @@ fun LazyListScope.pillItem(key: Any, listState: LazyListState, content: @Composa
 private fun Modifier.pillEdgeFocus(state: LazyListState, key: Any): Modifier = graphicsLayer {
     val info = state.layoutInfo
     val item = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return@graphicsLayer
-    val zone = 64.dp.toPx()
+    val zone = BlooSize.MicroGap64.toPx()
     val top = (item.offset - info.viewportStartOffset).toFloat()
     val bottom = top + item.size
     val viewport = (info.viewportEndOffset - info.viewportStartOffset).toFloat()

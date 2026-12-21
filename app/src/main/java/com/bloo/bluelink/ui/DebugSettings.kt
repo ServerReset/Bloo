@@ -143,7 +143,7 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
         Spacer(Modifier.height(GapRow))
 
         // heightIn is required: the Settings LazyColumn measures with unbounded height, which a scrollable child cannot take.
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.DialogListMaxHeight)) {
             items(debugInfo) { info ->
                 DebugInfoItem(
                     info = info,

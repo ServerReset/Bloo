@@ -77,7 +77,7 @@ private const val StatusStripTintAlpha = com.bloo.uicommon.BlooGlass.StatusStrip
  */
 @Composable
 private fun statusStripAllowed(): Boolean =
-    !inMultiWindowMode && WindowInsets.statusBars.asPaddingValues().calculateTopPadding() > 0.dp
+    !inMultiWindowMode && WindowInsets.statusBars.asPaddingValues().calculateTopPadding() > com.bloo.uicommon.BlooSize.Zero
 
 /**
  * The status bar: clear, with the app running behind it, frosted most at the top edge and tapering to nothing at the bottom,
@@ -158,7 +158,7 @@ internal fun SettingsModeTab(
                 containerColor = Color.Transparent,
                 textStyle = ButtonLabelStyle,
                 onTick = { haptics?.tick() },
-                trackHeight = ChromeBarHeight - 12.dp,
+                trackHeight = ChromeBarHeight - com.bloo.uicommon.GapGroup,
                 segmentShape = androidx.compose.foundation.shape.RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt()),
                 borderColor = null,
             )

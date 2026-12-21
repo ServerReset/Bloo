@@ -251,14 +251,14 @@ internal fun HeroNumbers(
             // Collapsed charging shows in colour (no room for the word), fading to content colour on open.
             color = (if (data.charging) lerp(ChargeGreen, LocalContentColor.current, t) else LocalContentColor.current).legible(),
         )
-        Spacer(Modifier.width(lerp(8.dp, 14.dp, t)))
+        Spacer(Modifier.width(lerp(com.bloo.uicommon.BlooSize.MicroGap8, com.bloo.uicommon.BlooSize.MicroGap14, t)))
         Column(horizontalAlignment = Alignment.End) {
             // LocalContentColor so the range picks up the on-photo colour like the percentage.
             RollingNumber(data.rangeText ?: "--", rangeStyle, FontWeight.Bold, color = LocalContentColor.current)
             // The status line ("Parked", "Charging - 25 min - DC") travels under the range, right-aligned.
             val density = LocalDensity.current
             val statusSlot = remember(type, density) { with(density) { type.labelLarge.lineHeight.toDp() } }
-            Box(Modifier.height(lerp(0.dp, statusSlot, t)).clipToBounds()) {
+            Box(Modifier.height(lerp(com.bloo.uicommon.BlooSize.Zero, statusSlot, t)).clipToBounds()) {
                 if (t > 0.01f) {
                     val statusColor by androidx.compose.animation.animateColorAsState(
                         data.statusColor.takeOrElse { LocalContentColor.current }.legible(),

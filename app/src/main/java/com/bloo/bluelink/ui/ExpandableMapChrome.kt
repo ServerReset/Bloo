@@ -83,7 +83,7 @@ internal fun rememberShowMyLocation(
 @Composable
 /** [inset]: its own side margin, for the open map; off inside a card, whose content already has one, so the row lines up with the rest. */
 internal fun MapFeatureRow(features: List<MapFeature>, modifier: Modifier = Modifier, inset: Boolean = true) {
-    Box(modifier.padding(horizontal = if (inset) GapGroup else 0.dp, vertical = GapRow)) {
+    Box(modifier.padding(horizontal = if (inset) GapGroup else com.bloo.uicommon.BlooSize.Zero, vertical = GapRow)) {
         // Never wraps onto a second line: when the labels do not all fit, every button drops to its icon, so the row stays one set.
         ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, wrap = false, collapseTogether = true) {
             features.forEach { feature ->
@@ -114,7 +114,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MapBottomButtons(
         modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth()
             .then(Modifier.navigationBarsPadding())
             .then(Modifier.imePadding())
-            .graphicsLayer { translationY = (1f - shown()) * (size.height + 120.dp.toPx()) }
+            .graphicsLayer { translationY = (1f - shown()) * (size.height + com.bloo.uicommon.BlooSize.MapCoverTravel.toPx()) }
             .onGloballyPositioned { c -> chromeInsets?.rowTop = c.positionOnScreen().y },
     ) {
         MapFeatureRow(
@@ -151,9 +151,9 @@ internal fun Modifier.pullToRefreshOrDismiss(
     close: () -> Unit,
     refresh: () -> Unit,
 ): Modifier = this.pointerInput(gapPx) {
-    val overPx = with(density) { 28.dp.toPx() }
+    val overPx = with(density) { com.bloo.uicommon.BlooSize.MicroGap28.toPx() }
     val notchPx = (gapPx / 14f).coerceAtLeast(1f)
-    val slopPx = 10.dp.toPx()
+    val slopPx = with(density) { com.bloo.uicommon.BlooSize.MicroGap10.toPx() }
     var raw = 0f
     var lastNotch = 0
 
@@ -188,7 +188,7 @@ internal fun Modifier.pullToRefreshOrDismiss(
             lastNotch = 0
             scope.launch { pull.up.animateTo(0f, bounceSpring(stiffness = Spring.StiffnessLow)) }
         } else {
-            val thresholdPx = with(density) { 96.dp.toPx() }
+            val thresholdPx = with(density) { com.bloo.uicommon.BlooSize.MapDismissThreshold.toPx() }
             if (shownDrag > thresholdPx) close() else scope.launch { dragPx.animateTo(0f, spring) }
         }
     }

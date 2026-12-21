@@ -79,7 +79,7 @@ fun GlassSurface(
     // surfaces draw no blur; it changes only at the edge, with a margin, so moves do not recompose.
     val windowSize = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
-    val marginPx = with(density) { 32.dp.toPx() }
+    val marginPx = with(density) { BlooSize.MicroGap32.toPx() }
     val windowW = windowSize.width.toFloat()
     val windowH = windowSize.height.toFloat()
     var inView by remember { mutableStateOf(true) }

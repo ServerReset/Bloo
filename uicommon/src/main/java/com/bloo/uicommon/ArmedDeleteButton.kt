@@ -19,7 +19,7 @@ fun ArmedDeleteButton(
     name: String,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-    glyphSize: androidx.compose.ui.unit.Dp = 20.dp,
+    glyphSize: androidx.compose.ui.unit.Dp = IconSize.Row,
 ) {
     val confirm = rememberConfirmArm()
     MorphIconButton(

@@ -41,12 +41,12 @@ fun WearMessageScreen(
     extra: (@Composable () -> Unit)? = null,
 ) {
     ScreenScaffold(timeText = { TimeText() }) {
-        Box(Modifier.fillMaxSize().padding(horizontal = 22.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.WearControlsPadH), contentAlignment = Alignment.Center) {
             // Scrolls: at a large font setting the badge, the words and the round buttons are taller than a small display.
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.GapRow),
             ) {
                 IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.BadgeFill))
                 Text(
@@ -86,7 +86,7 @@ fun WearConfirmScreen(
     val strings = com.bloo.bluelink.wear.LocalWearStrings.current
     val scheme = MaterialTheme.colorScheme
     WearMessageScreen(icon = icon, title = title, detail = detail, tint = if (destructive) scheme.error else scheme.primary) {
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.padding(top = com.bloo.uicommon.BlooSize.MicroGap6), horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap14)) {
             IconButton(onClick = onCancel) {
                 Icon(AppIcons.Close, contentDescription = strings.cancelWord)
             }

@@ -27,7 +27,7 @@ internal fun ReflowPair(
     modifier: Modifier = Modifier,
     gap: Dp = GapSection,
     /** Extra space above the trail block when it sits BESIDE the lead (scaled by the reflow), so it does not start flush with the page top. */
-    trailInset: Dp = 0.dp,
+    trailInset: Dp = com.bloo.uicommon.BlooSize.Zero,
     lead: @Composable () -> Unit,
     trail: @Composable () -> Unit,
 ) {

@@ -40,11 +40,11 @@ fun SwitchTrack(
     val thumbColor by animateColorAsState(if (checked) thumbOn else thumbOff, animationSpec = spec, label = "toggleThumbFg")
     // A round face gets a smaller switch: the same pill, drawn to the room a watch row has.
     val round = LocalSurfaceProfile.current == SurfaceProfile.ROUND
-    val trackWidth = if (round) 36.dp else 44.dp
-    val trackHeight = if (round) 22.dp else 26.dp
-    val inset = if (round) 2.dp else 3.dp
+    val trackWidth = if (round) BlooSize.SwitchRoundTrackW else BlooSize.SwitchTrackW
+    val trackHeight = if (round) BlooSize.SwitchRoundTrackH else BlooSize.SwitchTrackH
+    val inset = if (round) BlooSize.SwitchRoundInset else BlooSize.SwitchInset
     val thumbSize by animateDpAsState(
-        if (checked) (if (round) 16.dp else 20.dp) else (if (round) 13.dp else 16.dp),
+        if (checked) (if (round) BlooSize.SwitchRoundThumbOn else BlooSize.SwitchThumbOn) else (if (round) BlooSize.SwitchRoundThumbOff else BlooSize.SwitchThumbOff),
         animationSpec = lowPowerSoft(Spring.StiffnessMediumLow),
         label = "toggleThumbSize",
     )

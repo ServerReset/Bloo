@@ -79,11 +79,11 @@ internal fun weatherTint(code: WeatherCode, isDay: Boolean): Color =
 @Composable
 internal fun WeatherStripe(weather: Weather, fahrenheit: Boolean, caption: String?) {
     Row(
-        Modifier.fillMaxWidth().outlinedPanel(14.dp),
+        Modifier.fillMaxWidth().outlinedPanel(com.bloo.uicommon.BlooSize.MicroGap14),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(GapGroup),
     ) {
-        WeatherGlyph(weather.condition, weather.isDay, 30.dp, describe = false)
+        WeatherGlyph(weather.condition, weather.isDay, com.bloo.uicommon.BlooSize.WeatherGlyphLarge, describe = false)
         Column(Modifier.weight(1f)) {
             DsText(weather.condition.label, weight = FontWeight.SemiBold, role = DsTextRole.Body)
             caption?.let { DsSubtle(it) }
@@ -117,7 +117,7 @@ internal fun WeatherBlock(
 @Composable
 private fun WeatherLocationHeading(title: String, subtitle: String?, weather: Weather) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-        WeatherGlyph(weather.condition, weather.isDay, 16.dp, describe = false)
+        WeatherGlyph(weather.condition, weather.isDay, com.bloo.uicommon.IconSize.Inline, describe = false)
         com.bloo.uicommon.DsLabel(title)
         if (!subtitle.isNullOrBlank()) {
             DsText(subtitle, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -129,7 +129,7 @@ private fun WeatherLocationHeading(title: String, subtitle: String?, weather: We
 @Composable
 private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapSection)) {
-        com.bloo.uicommon.BlooIcon(weatherIcon(weather.condition, weather.isDay), size = 64.dp, tint = tint, description = weather.condition.label)
+        com.bloo.uicommon.BlooIcon(weatherIcon(weather.condition, weather.isDay), size = com.bloo.uicommon.BlooSize.WeatherGlyphHero, tint = tint, description = weather.condition.label)
         Column(Modifier.weight(1f)) {
             RollingNumber(
                 text = weather.tempLabel(fahrenheit),
@@ -185,7 +185,7 @@ private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifi
         verticalArrangement = Arrangement.spacedBy(GapHairline),
     ) {
         DsText(label, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        WeatherGlyph(hour.condition, true, 22.dp)
+        WeatherGlyph(hour.condition, true, com.bloo.uicommon.BlooSize.WeatherGlyphHour)
         // Bare degrees on one line, as the week rows show them: "39°F" broke the unit onto its own line in the cell.
         com.bloo.uicommon.DsLabel(weatherDegrees(hour.tempC, fahrenheit),
             maxLines = 1,
@@ -240,7 +240,7 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
                     modifier = Modifier.width(com.bloo.uicommon.BlooSize.WeatherDayLabel),
                     maxLines = 1,
                 )
-                WeatherGlyph(day.condition, true, 20.dp)
+                WeatherGlyph(day.condition, true, com.bloo.uicommon.IconSize.Row)
                 DayRangeBar(low = lo, high = hi, weekLow = weekLow, weekHigh = weekHigh, modifier = Modifier.weight(1f))
                 DsText(
                     buildString {

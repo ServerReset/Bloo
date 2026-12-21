@@ -73,12 +73,12 @@ private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
         if (max <= 0) return@drawWithContent
         val trackH = size.height
         val contentH = trackH + max
-        val w = 4.dp.toPx()
-        val thumbH = (trackH * (trackH / contentH)).coerceIn(24.dp.toPx().coerceAtMost(trackH), trackH)
+        val w = BlooSize.MicroGap4.toPx()
+        val thumbH = (trackH * (trackH / contentH)).coerceIn(BlooSize.MicroGap24.toPx().coerceAtMost(trackH), trackH)
         val y = (trackH - thumbH) * (state.value.toFloat() / max).coerceIn(0f, 1f)
         drawRoundRect(
             color = thumb,
-            topLeft = Offset(size.width - w - 3.dp.toPx(), y),
+            topLeft = Offset(size.width - w - BlooSize.MicroGap3.toPx(), y),
             size = Size(w, thumbH),
             cornerRadius = CornerRadius(w / 2f),
         )

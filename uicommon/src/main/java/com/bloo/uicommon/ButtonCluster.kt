@@ -60,10 +60,10 @@ fun ButtonCluster(
     if (buttons.isEmpty()) return
     val density = LocalDensity.current
     // Every button is at least as wide as the row is tall, so a collapsed pill is a true circle; a wider label grows it.
-    var rowHeight by remember { mutableStateOf(0.dp) }
+    var rowHeight by remember { mutableStateOf(BlooSize.Zero) }
     val scheme = MaterialTheme.colorScheme
-    // 10.dp horizontal: at the bigger type scale 14 ate the header title beside it.
-    val standardPadding = PaddingValues(horizontal = 10.dp, vertical = GapRow)
+    // Micro-gap horizontal: at the bigger type scale the wider step ate the header title beside it.
+    val standardPadding = PaddingValues(horizontal = BlooSize.MicroGap10, vertical = GapRow)
     ExpressiveButtonGroup(
         modifier = modifier
             .height(IntrinsicSize.Min)
@@ -101,7 +101,7 @@ fun ButtonCluster(
                     },
                     pillCornerPercent = PillCornerPercent,
                     morphedCornerPercent = MorphedCornerPercent,
-                    minHeight = 0.dp,
+                    minHeight = BlooSize.Zero,
                     groupWeight = b.weight,
                     modifier = Modifier.fillMaxHeight()
                         // Never narrower than the row is tall: a collapsed button is a circle.

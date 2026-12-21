@@ -121,7 +121,7 @@ fun PebbleShell(
      */
     foreground: (@Composable BoxScope.() -> Unit)? = null,
     /**
-     * Vertical gap between [content]'s top-level rows; pass 0.dp if the content spaces itself with
+     * Vertical gap between [content]'s top-level rows; pass BlooSize.Zero if the content spaces itself with
      * [Spacer]s.
      */
     contentGap: Dp = GapRow,
@@ -137,9 +137,9 @@ fun PebbleShell(
     // springs collapseEnter/collapseExit use for height so corners and height read as one card.
     var headerRowHeightPx by remember { mutableIntStateOf(0) }
     // Row width from onSizeChanged (not BoxWithConstraints: a SubcomposeLayout's deferred pass is
-    // costly per pebble header). Default 1000.dp, not 0: it caps SplitExpandButton, so a low
+    // costly per pebble header). Default the wide guess, not zero: it caps SplitExpandButton, so a low
     // default would force compact on the first frame.
-    var headerRowWidthDp by remember { mutableStateOf(1000.dp) }
+    var headerRowWidthDp by remember { mutableStateOf(BlooSize.WideMeasureGuess) }
     val density = LocalDensity.current
     // Collapsed, the card is a true pill: half the HEADER ROW's height, not the card's (a closing card starts at
     // its expanded height, which made the corners jump).
@@ -192,7 +192,7 @@ fun PebbleShell(
             shape = cardShape,
             // No shadow elevation: the card is scaled in a graphicsLayer (drag lift, intro), so a baked spot shadow
             // would re-rasterize on every frame of the lift.
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = BlooSize.Zero),
             colors = CardDefaults.cardColors(
                 // Slightly translucent so the aurora reads faintly through; 0.9 keeps text
                 // contrast.

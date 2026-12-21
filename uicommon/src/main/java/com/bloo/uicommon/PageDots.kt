@@ -34,7 +34,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     ) {
         repeat(count) { i ->
             val active = i == current
-            val width by animateDpAsState(if (active) 18.dp else 6.dp, widthSpec, label = "dotWidth")
+            val width by animateDpAsState(if (active) BlooSize.PageDotActiveW else BlooSize.MicroGap6, widthSpec, label = "dotWidth")
             val color by animateColorAsState(
                 if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = BlooAlpha.InactiveDot),
                 colorSpec,

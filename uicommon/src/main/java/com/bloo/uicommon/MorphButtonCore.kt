@@ -54,7 +54,7 @@ fun MorphButtonCore(
     active: Boolean = false,
     containerColor: Color,
     activeContainerColor: Color,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = BlooSize.MicroGap12, vertical = BlooSize.MicroGap8),
     border: BorderStroke? = null,
     /**
      * When null, the disabled container keeps the idle/active fill ("only the label fades").

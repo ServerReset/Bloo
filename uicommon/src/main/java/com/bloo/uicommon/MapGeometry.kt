@@ -26,10 +26,10 @@ import kotlinx.coroutines.flow.first
 const val EdgePinScale = 0.9f
 
 /** Where a car's icon is kept clear of the map's edges, in dp: the top and bottom carry the bar and the buttons. */
-val EdgeInsetSidesDp = 44.dp
+val EdgeInsetSidesDp = BlooSize.MapEdgeInsetSides
 
 /** The gap an off-edge marker keeps from the map's edge, past the bars where the map has them. */
-val EdgeMarginDp = 8.dp
+val EdgeMarginDp = BlooSize.MapEdgeMargin
 
 /**
  * Where a car shows, for its place [x], [y] from the map's centre in pixels, and a window of [halfW] by [halfTop]/[halfBottom] round that
@@ -78,13 +78,13 @@ fun rememberEdgeWindow(): EdgeWindow {
 }
 
 /** Off-edge markers this close on screen, in dp, share one pill: the first of them in list order leads it. */
-val PillGroupRadiusDp = 28.dp
+val PillGroupRadiusDp = BlooSize.MapPillGroupRadius
 
 /** The most photos one pill shows; a larger group shows the first of them and a count of the rest. */
 const val PillMaxPhotos = 10
 
 /** A small photo in a pill. */
-val PillPhotoSize = DpSize(34.dp, 24.dp)
+val PillPhotoSize = BlooSize.MapPillPhotoSize
 
 /** One car's marker this frame: where its icon's centre sits, the pin scale, and whether it is past the edge (moved off its own place). */
 class CarMarker(val vin: String, val x: Float, val y: Float, val scale: Float, val offEdge: Boolean)

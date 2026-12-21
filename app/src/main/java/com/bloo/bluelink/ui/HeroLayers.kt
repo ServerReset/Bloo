@@ -147,10 +147,10 @@ internal fun BoxScope.HeroBackground(
             // action), `bottom` sits on the reserved readout slot.
             .padding(
                 // Clears the car icon only; the name offset belongs to the numbers Row (`numbersStart`).
-                start = lerp(46.dp, 16.dp, heroT),
+                start = lerp(com.bloo.uicommon.BlooSize.HeroCollapsedPadStart, GapSection, heroT),
                 // Clears the chevron (76dp), the expand action when present, and one more gap.
-                end = lerp(if (hasExpandAction) 76.dp + HeaderButtonSize + GapRow else 76.dp, 16.dp, heroT),
-                bottom = lerp(HeroReadoutBottomInset, 16.dp, heroT),
+                end = lerp(if (hasExpandAction) com.bloo.uicommon.BlooSize.HeroCollapsedEndInset + HeaderButtonSize + GapRow else com.bloo.uicommon.BlooSize.HeroCollapsedEndInset, GapSection, heroT),
+                bottom = lerp(HeroReadoutBottomInset, GapSection, heroT),
             ),
     ) {
         // The readout reads LocalContentColor over the photo, so it needs this provider.
@@ -166,7 +166,7 @@ internal fun BoxScope.HeroBackground(
                 numbersHoisted = hoisted,
                 statusAlpha = statusAlpha,
                 // Zero: this copy only shows expanded, where it owns the lower-left.
-                numbersStart = 0.dp,
+                numbersStart = com.bloo.uicommon.BlooSize.Zero,
             )
         }
     }
@@ -231,7 +231,7 @@ internal fun HeroPhotoPreview(
                 v = v,
                 imageUrl = imageUrl,
                 photoExpanded = true,
-                height = 0.dp,
+                height = com.bloo.uicommon.BlooSize.Zero,
                 heroT = 1f,
                 hasExpandAction = false,
                 readout = readout,

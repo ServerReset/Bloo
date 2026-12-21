@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
  * onboarding item). No fill: cards are glass, and a solid dark box dropped on them read as a hole.
  */
 @Composable
-fun Modifier.outlinedPanel(padding: Dp = 12.dp): Modifier =
+fun Modifier.outlinedPanel(padding: Dp = BlooSize.MicroGap12): Modifier =
     this.clip(StandardShape)
-        .border(1.dp, hairlineColor(), StandardShape)
+        .border(BlooSize.HairlineStroke, hairlineColor(), StandardShape)
         .padding(padding)
 
 /**

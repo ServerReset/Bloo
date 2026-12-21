@@ -113,7 +113,7 @@ internal fun SettingsScreen(
         val advTransition1 = rememberGridItemVisibility(advVisible[1])
         LazyColumn(
             state = settingsListState,
-            modifier = Modifier.widthIn(max = 1100.dp).fillMaxWidth()
+            modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.SettingsScreenMaxWidth).fillMaxWidth()
                 // Rows scroll right up under the status bar and tab, clipped by the list; the status bar's own blur covers that edge.
                 .hazeSource(hazeState)
                 // Edge-to-edge disables adjustResize; imePadding shrinks the list so focused fields

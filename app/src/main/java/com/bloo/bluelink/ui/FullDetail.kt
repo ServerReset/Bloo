@@ -173,7 +173,7 @@ internal fun ExpandedCar(
     // hidden until the midpoint (see [hotSeatReveal]).
     val hotSeatPresent by remember { derivedStateOf { expandedT.value > 0.001f } }
     // One column wide, held constant through the animation so nothing re-wraps (see ReflowPair).
-    val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), 960.dp) - ScreenGutter * 2).coerceAtLeast(1.dp) }
+    val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), com.bloo.uicommon.BlooSize.PageColumnMaxWidth) - ScreenGutter * 2).coerceAtLeast(com.bloo.uicommon.BlooSize.HairlineStroke) }
     CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {
     Refreshable(refreshing, onRefresh = { vm.refreshStatus(v) }) {
         // One scrolling page whose blocks reflow by [expandedT]: pebbles under the hero collapsed, beside it expanded, in place.
@@ -201,7 +201,7 @@ internal fun ExpandedCar(
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
-                Modifier.fillMaxSize().widthIn(max = 960.dp)
+                Modifier.fillMaxSize().widthIn(max = com.bloo.uicommon.BlooSize.PageColumnMaxWidth)
                     .onGloballyPositioned { c ->
                         val w = c.size.width.toFloat()
                         val mid = c.positionInWindow().x + w / 2f

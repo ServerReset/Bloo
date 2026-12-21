@@ -157,7 +157,7 @@ internal fun LoginScreen(
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
     // The height the sign-in form takes, measured as it lays out; the single-column logo takes what the form leaves.
-    var formHeight by remember { mutableStateOf(0.dp) }
+    var formHeight by remember { mutableStateOf(com.bloo.uicommon.BlooSize.Zero) }
     // LocalWindowInfo, not LocalConfiguration: containerSize is the app's window, correct in
     // multi-window.
     val shortScreen = with(LocalDensity.current) {
@@ -497,7 +497,7 @@ internal fun LoginHero(
             name()
         }
     } else {
-        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) GapSection else 0.dp)) {
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) GapSection else com.bloo.uicommon.BlooSize.Zero)) {
             BlooLogo(size = logoSize)
             name()
         }

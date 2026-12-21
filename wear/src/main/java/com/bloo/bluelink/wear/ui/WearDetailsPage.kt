@@ -49,7 +49,7 @@ internal fun rememberWearUpdateState(): WearUpdateState {
 internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: CarSection) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    WearListScreen(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 34.dp, bottom = 22.dp)) {
+    WearListScreen(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = com.bloo.uicommon.BlooSize.WearListTopPad, bottom = com.bloo.uicommon.BlooSize.WearListBottomPad)) {
         ui.lastResult?.takeIf { it.vin == ui.car.vin && !it.ok }?.let { failure ->
             item(key = "failure") {
                 Text(
@@ -92,7 +92,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
                             LinearProgressIndicator(progress = { update.progress }, modifier = Modifier.fillMaxWidth())
                             Text(
                                 "${LocalWearStrings.current.downloadingWord} ${(update.progress * 100).toInt()}%",
-                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                modifier = Modifier.fillMaxWidth().padding(top = com.bloo.uicommon.BlooSize.MicroGap6),
                                 style = MaterialTheme.typography.bodySmall,
                                 textAlign = TextAlign.Center,
                             )

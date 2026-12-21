@@ -33,7 +33,7 @@ fun SectionHeading(
     modifier: Modifier = Modifier,
     centered: Boolean = false,
     iconTint: Color = LocalContentColor.current.copy(alpha = BlooAlpha.MutedIcon),
-    iconSize: Dp = 18.dp,
+    iconSize: Dp = ButtonIconSize,
     titleStyle: TextStyle = PrimaryTextStyle(),
     titleColor: Color = LocalContentColor.current.copy(alpha = BlooAlpha.Heading),
     titleWeight: FontWeight = FontWeight.Bold,
@@ -46,7 +46,7 @@ fun SectionHeading(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         com.bloo.uicommon.BlooIcon(icon, size = iconSize, tint = iconTint)
-        Spacer(Modifier.width(if (centered) 6.dp else GapRow))
+        Spacer(Modifier.width(if (centered) BlooSize.MicroGap6 else GapRow))
         val titleText: @Composable () -> Unit = {
             RevealText(
                 title,

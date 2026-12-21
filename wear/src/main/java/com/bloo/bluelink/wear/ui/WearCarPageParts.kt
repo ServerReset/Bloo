@@ -39,12 +39,12 @@ internal fun WearToast(text: String, backdrop: HazeState) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Box(
             Modifier
-                .padding(bottom = 22.dp)
+                .padding(bottom = com.bloo.uicommon.BlooSize.WearListBottomPad)
                 .fillMaxWidth(0.78f)
                 .clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WatchCaption))
                 .wearBlur(backdrop)
                 .background(Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.PhotoScrim))
-                .padding(horizontal = 14.dp, vertical = 9.dp),
+                .padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap14, vertical = com.bloo.uicommon.BlooSize.MicroGap9),
             contentAlignment = Alignment.Center,
         ) {
             Text(

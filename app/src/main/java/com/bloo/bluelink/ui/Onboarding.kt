@@ -263,7 +263,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         // The glassy backdrop: a wash of the colour of the step you are on, easing from one accent to
         // the next. This whole layer is the Haze source the cards and the bottom bar blur.
         val backdropHaze = remember { HazeState() }
-        var bottomBarHeight by remember { mutableStateOf(120.dp) }
+        var bottomBarHeight by remember { mutableStateOf(com.bloo.uicommon.BlooSize.OnboardingBarGuessHeight) }
         val density = LocalDensity.current
         val accent by androidx.compose.animation.animateColorAsState(
             onboardingAccent(steps.getOrNull(pageIndex)?.kind ?: OnboardingStepKind.LANGUAGE),

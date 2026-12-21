@@ -73,7 +73,7 @@ internal fun LiftedPiece(
             .graphicsLayer {
                 val t = lift.value
                 val rest = 1f - t
-                translationY = rest * 36.dp.toPx()
+                translationY = rest * com.bloo.uicommon.BlooSize.MicroGap36.toPx()
                 scaleX = 0.92f + 0.08f * t
                 scaleY = 0.92f + 0.08f * t
                 rotationZ = tilt + rest * -4f

@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 fun StaggeredRevealColumn(
     transition: Transition<EnterExitState>,
     modifier: Modifier = Modifier,
-    verticalGap: Dp = 8.dp,
+    verticalGap: Dp = BlooSize.MicroGap8,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // targetValueByState: for a freshly entering pebble the transition's current state is PreEnter

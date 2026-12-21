@@ -183,7 +183,7 @@ fun <T> ReorderableRows(
                             // The dragged pebble follows the finger on both axes so it can be carried
                             // to the hot-seat column; the vertical part drives the reorder.
                             translationX = if (dragging) offsetX else 0f
-                            translationY = if (dragging) offsetY else (1f - intro.value) * 28.dp.toPx()
+                            translationY = if (dragging) offsetY else (1f - intro.value) * BlooSize.MicroGap28.toPx()
                             scaleX = lift
                             scaleY = lift
                             // Scale about the centre: a top-left pivot made a wide, short pebble look

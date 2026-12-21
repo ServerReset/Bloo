@@ -270,7 +270,7 @@ internal fun BoxScope.CarIconLayer(
     // One derived value, not a function: the offset and graphicsLayer lambdas below used to call markers() again for
     // EVERY car, so a frame with k cars ran spreadApart() (itself O(k^2)) k+2 times. derivedStateOf caches the list and
     // invalidates it only when a state it read actually changed.
-    val spacingPx = with(LocalDensity.current) { CarIconWidth.toPx() + 8.dp.toPx() }
+    val spacingPx = with(LocalDensity.current) { CarIconWidth.toPx() + com.bloo.uicommon.BlooSize.MicroGap8.toPx() }
     val rowHeightPx = with(LocalDensity.current) { CarIconHeight.toPx() }
     val markerState = remember(cars, spacingPx, rowHeightPx, edge, zoom, xTileF, yTileF, tilePx, state) {
         derivedStateOf {
@@ -347,7 +347,7 @@ internal fun BoxScope.CarIconLayer(
                     onClick = { onCarTap(car.vin) },
                     size = DpSize(CarIconWidth, CarIconHeight),
                     selected = car.vin == selectedVin,
-                    glyphSize = 20.dp,
+                    glyphSize = com.bloo.uicommon.IconSize.Row,
                     modifier = tileModifier,
                 )
             }
@@ -393,7 +393,7 @@ private fun CarPillCluster(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.CenterVertically) {
                 for (photo in shown) {
-                    CarPhotoTile(photo = photo, tint = tint, contentDescription = null, onClick = null, size = PillPhotoSize, glyphSize = 12.dp)
+                    CarPhotoTile(photo = photo, tint = tint, contentDescription = null, onClick = null, size = PillPhotoSize, glyphSize = com.bloo.uicommon.IconSize.Chip)
                 }
                 if (extra > 0) {
                     DsText("+$extra", role = DsTextRole.ChipLabel, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = GapRow))

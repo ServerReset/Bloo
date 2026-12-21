@@ -163,7 +163,7 @@ internal fun SearchPill(
             // tick. Made once per state, not on every recomposition of the pill.
             border = remember(expanded, scheme.primary) {
                 BorderStroke(
-                    if (expanded) 1.5.dp else 1.dp,
+                    if (expanded) com.bloo.uicommon.BlooSize.SearchPillExpandedStroke else com.bloo.uicommon.BlooSize.HairlineStroke,
                     Brush.verticalGradient(
                         listOf(
                             scheme.primary.copy(alpha = if (expanded) com.bloo.uicommon.BlooGlass.SearchGlowOpen else com.bloo.uicommon.BlooGlass.SearchGlowRest),

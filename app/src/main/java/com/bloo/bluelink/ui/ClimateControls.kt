@@ -203,7 +203,7 @@ private fun PresetEditor(
             .fillMaxWidth()
             .clip(panel)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.SelectedRim), panel)
+            .border(com.bloo.uicommon.BlooSize.HairlineStroke, MaterialTheme.colorScheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.SelectedRim), panel)
             .padding(GapGroup),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {

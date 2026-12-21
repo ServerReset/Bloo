@@ -71,7 +71,7 @@ internal fun AccountsCardContent(state: UiState, vm: AppViewModel) {
 private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boolean) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val signOut = rememberConfirmArm()
-    Column(Modifier.fillMaxWidth().outlinedPanel(14.dp), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+    Column(Modifier.fillMaxWidth().outlinedPanel(com.bloo.uicommon.BlooSize.MicroGap14), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         IconLeadRow(
             Icons.Filled.Person,
             tint = MaterialTheme.colorScheme.primary,

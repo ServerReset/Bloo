@@ -49,7 +49,7 @@ private fun RemoteActionItem(action: RemoteAction, use24Hour: Boolean) {
         // A failed command is recorded under what it would have done ("Unlocked"), so it is struck through and its reason is in the
         // error colour: next to a card that says "Locked", a plain "Unlocked" read as the car's state rather than an attempt that failed.
         val failed = action.status == "Failed"
-        Dot(statusColor(action.status), 6.dp)
+        Dot(statusColor(action.status), com.bloo.uicommon.BlooSize.MicroGap6)
         Spacer(Modifier.width(GapRow))
         DsText(
             text = action.action, role = DsTextRole.Secondary,

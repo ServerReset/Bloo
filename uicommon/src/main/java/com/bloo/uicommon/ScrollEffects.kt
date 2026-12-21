@@ -188,7 +188,7 @@ fun Modifier.glassEdgeFocus(): Modifier {
 @Composable
 fun Modifier.cullOffscreenDraw(): Modifier {
     val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
-    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { BlooSize.MicroGap48.toPx() }
     var onScreen by remember { mutableStateOf(true) }
     return this
         .onGloballyPositioned { c ->

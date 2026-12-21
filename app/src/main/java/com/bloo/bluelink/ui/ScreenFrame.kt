@@ -127,8 +127,8 @@ private fun Modifier.screenTurnLayer(turn: () -> Float): Modifier = graphicsLaye
     scaleX = s
     scaleY = s
     alpha = 1f - 0.4f * away
-    translationY = away * 8.dp.toPx()
-    cameraDistance = 420.dp.toPx()
+    translationY = away * com.bloo.uicommon.BlooSize.MicroGap8.toPx()
+    cameraDistance = com.bloo.uicommon.BlooSize.CameraDistance.toPx()
 }
 
 /** The page for one screen, under the scaffold's padding: each screen's own page, drawn by the screen switch. */

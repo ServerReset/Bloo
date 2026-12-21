@@ -43,7 +43,7 @@ fun WearRoundButton(
         modifier = modifier.size(size).semantics { contentDescription = description },
         containerColor = color,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        contentPadding = PaddingValues(0.dp),
+        contentPadding = PaddingValues(BlooSize.Zero),
         minHeight = size,
         pillCornerPercent = 50f,
         morphedCornerPercent = 50f,
@@ -55,7 +55,7 @@ fun WearRoundButton(
 }
 
 /** The watch list's side inset. */
-val ListInset = 18.dp
+val ListInset = BlooSize.WatchListInset
 
 /** The gap between a watch section's rows, and between sections. */
 val SectionGap: Dp @Composable get() = GapBlock

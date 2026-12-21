@@ -128,7 +128,7 @@ private fun SettingSwitch(
 private fun SettingCaption(text: String) {
     Text(
         text,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap20, vertical = com.bloo.uicommon.GapHairline),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,

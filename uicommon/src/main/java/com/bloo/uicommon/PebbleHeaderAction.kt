@@ -120,7 +120,7 @@ fun SplitExpandButton(
         // toggles -- only a tap does.
         onLongClick = { chevron.spin(); haptics?.heavy() },
         active = expanded,
-        contentPadding = PaddingValues(start = 10.dp, end = 9.dp),
+        contentPadding = PaddingValues(start = BlooSize.MicroGap10, end = BlooSize.MicroGap9),
         interactionSource = chevronSource,
         // The icon's own description is the NEXT action; this announces the CURRENT state on focus.
         modifier = Modifier.semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" },

@@ -205,7 +205,7 @@ internal fun HeroVisual(
     v: Vehicle,
     imageUrl: String?,
     height: Dp,
-    corner: Dp = 18.dp,
+    corner: Dp = com.bloo.uicommon.BlooSize.MicroGap18,
     /** When set, size by aspect ratio instead of [height] (16:9 on the phone hero). */
     aspectRatio: Float? = null,
     /** The photo sits inside the card (not floating), so even a cut-out is clipped to the card's corners. */
@@ -298,7 +298,7 @@ internal fun HeroVisual(
                     .graphicsLayer {
                         alpha = entrance.value
                         // A short upward drift and 0.97-1 scale: settling into a place the photo already occupies.
-                        translationY = (1f - entrance.value) * 10.dp.toPx()
+                        translationY = (1f - entrance.value) * com.bloo.uicommon.BlooSize.MicroGap10.toPx()
                         val s = 0.97f + 0.03f * entrance.value
                         scaleX = s
                         scaleY = s

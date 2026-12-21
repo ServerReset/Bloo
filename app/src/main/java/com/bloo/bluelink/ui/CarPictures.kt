@@ -208,9 +208,9 @@ internal fun CarPhotoTile(
     contentDescription: String?,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    size: DpSize = DpSize(44.dp, 32.dp),
+    size: DpSize = com.bloo.uicommon.BlooSize.PhotoTileSize,
     selected: Boolean = false,
-    glyphSize: Dp = 18.dp,
+    glyphSize: Dp = com.bloo.uicommon.ButtonIconSize,
 ) {
     PhotoTile(
         hasPhoto = photo != null,

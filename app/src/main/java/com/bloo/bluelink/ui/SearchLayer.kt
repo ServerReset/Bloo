@@ -156,13 +156,13 @@ internal fun SearchLayer(
     // IME/nav insets are read here, outside the BoxWithConstraints lambda, so keystroke-driven
     // re-runs of that lambda do not resubscribe; the panel re-measures only when the keyboard
     // crosses open/closed.
-    val keyboardUp = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 80.dp
+    val keyboardUp = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > com.bloo.uicommon.BlooSize.KeyboardUpThreshold
     val bottomInset = WindowInsets.navigationBars.union(WindowInsets.ime)
         .asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val barH = ChromeBarHeight
         val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
-        val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - 24.dp).coerceAtLeast(96.dp)
+        val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - com.bloo.uicommon.GapBlock).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchFreeMinHeight)
         val form = searchFormFor(open, onSettings)
         val settingsRow = onSettings && !open
         // Settings' bottom row: the search pill and the mode tab, side by side, sharing the width.
@@ -170,7 +170,7 @@ internal fun SearchLayer(
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
         val tabNatural = settingsModeTabNaturalWidth()
-        val rowPillW = (maxWidth - SearchEdge * 2 - rowGap - tabNatural).coerceIn(112.dp, SearchPillWidth)
+        val rowPillW = (maxWidth - SearchEdge * 2 - rowGap - tabNatural).coerceIn(com.bloo.uicommon.BlooSize.SearchPillMinWidth, SearchPillWidth)
         // Restore the persisted dock once.
         LaunchedEffect(Unit) {
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
@@ -249,7 +249,7 @@ internal fun SearchLayer(
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
-                maxWidth = (maxWidth - SearchEdge * 2 - rowGap - rowPillW).coerceAtLeast(120.dp),
+                maxWidth = (maxWidth - SearchEdge * 2 - rowGap - rowPillW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth),
                 hazeState = hazeState,
             )
         }

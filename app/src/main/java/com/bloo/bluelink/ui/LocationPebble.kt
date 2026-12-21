@@ -220,7 +220,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                         onDispose { host.removeCard(cardSlot) }
                     }
                 }
-                val slot = Modifier.fillMaxWidth().height(if (glance) 130.dp else 220.dp)
+                val slot = Modifier.fillMaxWidth().height(if (glance) com.bloo.uicommon.BlooSize.LocationGlanceHeight else com.bloo.uicommon.BlooSize.LocationFullHeight)
                     .then(
                         if (host == null) Modifier else Modifier
                             .onGloballyPositioned {

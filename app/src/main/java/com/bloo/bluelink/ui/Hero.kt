@@ -55,7 +55,7 @@ internal fun HeroHeader(
     vm: AppViewModel,
     modifier: Modifier = Modifier,
     drivingLabel: String? = null,
-    height: Dp = 150.dp,
+    height: Dp = com.bloo.uicommon.BlooSize.HeroDefaultHeight,
     metric: Boolean = false,
     /** The stored choice for [text clear of the photo][setTextClearPhoto]; null leaves it to the photo (a cut-out is clear by default). */
     textClear: Boolean? = null,
@@ -174,14 +174,14 @@ internal fun HeroHeader(
             summary = null,
             headerContent = {
                 // A reservation, not content, keeping header text off the readout; derived from the readout's tokens.
-                val collapsedReadoutHeight = 2.dp + ChargeBarHeight
+                val collapsedReadoutHeight = com.bloo.uicommon.BlooSize.MicroGap + ChargeBarHeight
                 // Plus the readout's bottom inset, or the reservation is one gap short and the readout crosses the title row.
                 val full = collapsedReadoutHeight + HeroReadoutBottomInset
                 // Shrinks in the layout phase, so the header is re-measured per frame but never recomposed. No graphicsLayer: an
                 // alpha on an empty Box allocates a layer per frame.
                 Spacer(
                     Modifier.fillMaxWidth().layout { measurable, constraints ->
-                        val h = lerp(full, 0.dp, heroTState.value).roundToPx().coerceAtLeast(0)
+                        val h = lerp(full, com.bloo.uicommon.BlooSize.Zero, heroTState.value).roundToPx().coerceAtLeast(0)
                         val p = measurable.measure(constraints.copy(minHeight = h, maxHeight = h))
                         layout(p.width, h) { p.place(0, 0) }
                     },
@@ -189,7 +189,7 @@ internal fun HeroHeader(
             },
         ) {
             // Empty by design: the expanded photo and readout are in `background`, positioned against the image.
-            Spacer(Modifier.height(0.dp))
+            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.Zero))
         }
     }
 }

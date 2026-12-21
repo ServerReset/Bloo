@@ -190,8 +190,8 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
                     AppIcons.Settings,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    size = 48.dp,
-                    iconSize = 24.dp,
+                    size = com.bloo.uicommon.BadgeSize.Hero.disc,
+                    iconSize = com.bloo.uicommon.BadgeSize.Hero.glyph,
                 )
                 Spacer(Modifier.width(GapGroup))
                 Column(Modifier.weight(1f)) {

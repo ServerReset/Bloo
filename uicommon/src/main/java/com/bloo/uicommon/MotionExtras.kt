@@ -30,7 +30,7 @@ fun Modifier.entrance(key: String): Modifier {
         .graphicsLayer {
             val p = progress.value
             alpha = p
-            translationY = (1f - p) * 14.dp.toPx()
+            translationY = (1f - p) * BlooSize.MicroGap14.toPx()
         }
 }
 
@@ -54,7 +54,7 @@ fun Modifier.pageTurn(offset: () -> Float, strength: Float = 1f, pullBack: Boole
     // Layer properties are set only while turned, so a page at rest draws flat with no offscreen buffer.
     if (away > 0f) {
         // No 3D tilt: a perspective rotation re-walks the page subtree each frame and knocks shadows off their fast path.
-        translationY = away * 12.dp.toPx() * strength
+        translationY = away * BlooSize.MicroGap12.toPx() * strength
         if (pullBack) {
             compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
             val s = 1f - PullBackShrink * away * strength

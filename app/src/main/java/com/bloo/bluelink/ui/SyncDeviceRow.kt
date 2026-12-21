@@ -121,7 +121,7 @@ internal fun SyncDeviceRow(
                     DeviceHealth.STALE -> scheme.error
                     DeviceHealth.UNKNOWN -> scheme.outlineVariant
                 }
-                Dot(dot, 7.dp)
+                Dot(dot, com.bloo.uicommon.BlooSize.MicroGap7)
                 Spacer(Modifier.width(GapRow))
                 val seen = when {
                     isSelf || health == DeviceHealth.ACTIVE -> strings.activeNow

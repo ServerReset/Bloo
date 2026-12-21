@@ -234,7 +234,7 @@ internal fun SettingsCard(
             // Hard right like every other settings control (titleTrailingAtEnd).
             titleTrailingAtEnd = true,
             // Settings cards space their own rows with Spacers, so the shell must not add its default row gap too.
-            contentGap = 0.dp,
+            contentGap = com.bloo.uicommon.BlooSize.Zero,
             // The same haze glass backdrop garage pebbles get through Pebble (PebbleShell.kt): without
             // it the shell falls back to its empty default and settings cards render as flat fills.
             glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
@@ -261,7 +261,7 @@ internal fun SecretRow(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 168.dp),
+            modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.SettingsMenuMaxWidth),
         )
         Spacer(Modifier.width(GapGroup))
         RevealToggle(show, label) { show = !show }

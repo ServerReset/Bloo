@@ -85,7 +85,7 @@ internal fun ChargeLimitPill(
                     onClick = step,
                     onClickHaptic = { haptics?.tick() },
                     enabled = enabled,
-                    contentPadding = PaddingValues(horizontal = ChipPaddingH, vertical = 11.dp),
+                    contentPadding = PaddingValues(horizontal = ChipPaddingH, vertical = com.bloo.uicommon.BlooSize.MicroGap11),
                     weight = 1f,
                     // TalkBack hears both the value and that this half is itself a stepper, distinct from "Set".
                     modifier = Modifier.semantics(mergeDescendants = true) {

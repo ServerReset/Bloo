@@ -326,7 +326,7 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit, co
 }
 
 /** The widest a toast gets, however wide the display (a comfortable reading width). */
-val MaxToastWidth = 420.dp
+val MaxToastWidth = BlooSize.FormColumnMaxWidth
 
 /** The toast card's root, so a test can pin its height to the search element's. */
 const val ToastCardTag = "toastCard"

@@ -52,5 +52,5 @@ public fun searchBarClearance(fallback: Dp): Dp {
     val rect = LocalSearchAnchor.current.rect ?: return fallback
     val windowHeightPx = LocalWindowInfo.current.containerSize.height
     val density = LocalDensity.current
-    return with(density) { (windowHeightPx - rect.top).coerceAtLeast(0f).toDp() } + 16.dp
+    return with(density) { (windowHeightPx - rect.top).coerceAtLeast(0f).toDp() } + BlooSize.MicroGap16
 }

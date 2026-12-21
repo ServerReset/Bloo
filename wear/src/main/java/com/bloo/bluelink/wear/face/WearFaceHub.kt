@@ -54,7 +54,7 @@ fun WearFaceHub(
             .clip(CircleShape)
             .background(scheme.background)
             // The text keeps clear of the circle's curve: the value and its lines sit inside the middle of the hub.
-            .padding(horizontal = size * 0.12f, vertical = 4.dp),
+            .padding(horizontal = size * 0.12f, vertical = com.bloo.uicommon.GapHairline),
         contentAlignment = Alignment.Center,
     ) {
         // The value and its lines are one centred stack, so two state lines can't grow up into the value.

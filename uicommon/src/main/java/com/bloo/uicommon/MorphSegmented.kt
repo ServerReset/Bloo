@@ -148,7 +148,7 @@ fun MorphSegmented(
     }
     fun weightsNow(): FloatArray = segmentWeights(n, posNow(), shown.value * stretch.value, ratio)
 
-    val gap = 4.dp
+    val gap = BlooSize.MicroGap4
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(
@@ -158,9 +158,9 @@ fun MorphSegmented(
         val gapPx = with(density) { gap.toPx() }
         // At a large display size, fall back to the options' icons when labels don't fit; a text-only
         // picker keeps its labels, ellipsized.
-        val iconPx = with(density) { 16.dp.toPx() }
-        val iconGapPx = with(density) { 6.dp.toPx() }
-        val padPx = with(density) { 4.dp.toPx() }
+        val iconPx = with(density) { IconSize.Inline.toPx() }
+        val iconGapPx = with(density) { BlooSize.MicroGap6.toPx() }
+        val padPx = with(density) { BlooSize.MicroGap4.toPx() }
         val usablePx = with(density) { maxWidth.toPx() } - 2 * padPx - gapPx * (n - 1)
         // Remembered: this body re-runs on every spring frame, and each measure is a real text layout per label.
         val needWithLabels = remember(options, textStyle, density) {
@@ -194,7 +194,7 @@ fun MorphSegmented(
             // The chosen segment's fill is painted behind the labels at that segment's live size.
             indicatorColor = indicatorColor,
             segmentShape = segmentShape,
-            modifier = Modifier.padding(4.dp)
+            modifier = Modifier.padding(GapHairline)
                 .pointerInput(n) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -285,11 +285,11 @@ fun MorphSegmented(
                 contentAlignment = Alignment.Center,
             ) {
                 // A margin each side that counts toward the width a squeezed segment keeps, so its label never touches the edge.
-                Row(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = BlooSize.MicroGap10), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     opt.icon?.let { icon ->
                         Image(
                             painter = rememberVectorPainter(icon), contentDescription = null,
-                            colorFilter = ColorFilter.tint(fg), modifier = Modifier.size(16.dp),
+                            colorFilter = ColorFilter.tint(fg), modifier = Modifier.size(IconSize.Inline),
                         )
                         if (!iconsOnly) Spacer(Modifier.width(BlooSize.MicroGap6))
                     }

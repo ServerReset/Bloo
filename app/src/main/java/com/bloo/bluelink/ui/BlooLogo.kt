@@ -35,7 +35,7 @@ import com.bloo.uicommon.bounceSpring
  * It springs in when it first appears and, with [alive], breathes slowly with a soft halo round it. Still under reduced motion.
  */
 @Composable
-internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = 96.dp, alive: Boolean = true) {
+internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = com.bloo.uicommon.BlooSize.BlooLogoDefaultSize, alive: Boolean = true) {
     val blue = colorResource(R.color.ic_launcher_background)
     val still = LocalReduceMotion.current || !alive
     // The arrival: from small and clear to full size, with the app's bounce.

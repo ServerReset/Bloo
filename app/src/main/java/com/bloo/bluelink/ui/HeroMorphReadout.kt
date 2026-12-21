@@ -42,7 +42,7 @@ internal fun HeroMorphReadout(
     t: Float,
     modifier: Modifier = Modifier,
     /** Start inset for the numbers row only, so it can sit after the name while the bar spans the card. */
-    numbersStart: Dp = 0.dp,
+    numbersStart: Dp = com.bloo.uicommon.BlooSize.Zero,
     /** Reports where the numbers row landed, for the travelling overlay (see [HeroCollapsedNumbers.onPositioned]). */
     onNumbersPositioned: (LayoutCoordinates) -> Unit = {},
     /** True once the overlay draws the real numbers; this row keeps measuring as an anchor but stops painting. */
@@ -56,7 +56,7 @@ internal fun HeroMorphReadout(
     Column(
         // No alpha ramp: one bar and one pair of numbers that move and reshape, never two copies crossfading.
         modifier,
-        verticalArrangement = Arrangement.spacedBy(lerp(2.dp, 6.dp, t)),
+        verticalArrangement = Arrangement.spacedBy(lerp(com.bloo.uicommon.BlooSize.MicroGap, com.bloo.uicommon.BlooSize.MicroGap6, t)),
     ) {
         // Fades in on the back half only: the collapsed numbers are drawn on the name's line by the header (HeroCollapsedNumbers),
         // so this copy must wait or the morph reads as a double image.

@@ -29,7 +29,7 @@ fun Modifier.keyboardActivate(shape: Shape, ringColor: Color, enabled: Boolean =
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     return this
-        .then(if (focused) Modifier.border(2.dp, ringColor, shape) else Modifier)
+        .then(if (focused) Modifier.border(BlooSize.RingStroke, ringColor, shape) else Modifier)
         .focusable(enabled, source)
         .onKeyEvent { event ->
             if (enabled && event.type == KeyEventType.KeyDown && event.key in ActivationKeys) {

@@ -24,7 +24,7 @@ fun Modifier.dropShadow(
     color: Color = Color.Black.copy(alpha = BlooGlass.Shadow.Dark.alpha),
     blurRadius: Dp = BlooGlass.Shadow.Dark.blur,
     offsetY: Dp = BlooGlass.Shadow.Dark.dropY,
-    offsetX: Dp = 0.dp,
+    offsetX: Dp = BlooSize.Zero,
 ): Modifier = this.drawWithCache {
     // Built only when a draw needs it: a rounded card's shadow comes from a tile and never touches the paint, and this block reruns on
     // every frame of a corner animation, so an eager paint (and its native blur filter) was allocated each time for nothing.
@@ -32,7 +32,7 @@ fun Modifier.dropShadow(
         android.graphics.Paint().apply {
             this.color = color.toArgb()
             isAntiAlias = true
-            if (blurRadius > 0.dp) maskFilter = BlurMaskFilter(blurRadius.toPx(), BlurMaskFilter.Blur.NORMAL)
+            if (blurRadius > BlooSize.Zero) maskFilter = BlurMaskFilter(blurRadius.toPx(), BlurMaskFilter.Blur.NORMAL)
         }
     }
     val outline = shape.createOutline(size, layoutDirection, this)
@@ -57,7 +57,7 @@ fun Modifier.dropShadow(
     }
     // A rounded rectangle's shadow comes from a pre-blurred tile (see ShadowTiles): the pager scales pages every frame of a swipe,
     // and a blurred draw was re-blurred at each new scale. Null for shapes the tile cannot express; those keep the blurred draw.
-    val tile = rr?.let { ShadowTiles.tile(color.toArgb(), if (blurRadius > 0.dp) blurRadius.toPx() else 0f, it.topLeftCornerRadius.x, it.width, it.height) }
+    val tile = rr?.let { ShadowTiles.tile(color.toArgb(), if (blurRadius > BlooSize.Zero) blurRadius.toPx() else 0f, it.topLeftCornerRadius.x, it.width, it.height) }
     val offXPx = offsetX.toPx()
     val offYPx = offsetY.toPx()
     onDrawBehind {

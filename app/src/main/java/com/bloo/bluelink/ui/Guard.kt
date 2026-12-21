@@ -62,7 +62,7 @@ internal fun LockBlurLayer(locked: Boolean, content: @Composable () -> Unit) {
     // Both directions SNAP, neither animates the radius.
     val lockBlur = remember { Animatable(0f) }
     LaunchedEffect(locked) { lockBlur.snapTo(if (locked) LOCK_BLUR_DP else 0f) }
-    // Applied only while there is a blur: even blur(0.dp) forces the whole app into its own graphicsLayer every frame.
+    // Applied only while there is a blur: even blur(0) forces the whole app into its own graphicsLayer every frame.
     Box(Modifier.fillMaxSize().then(if (lockBlur.value > 0f) Modifier.blur(lockBlur.value.dp) else Modifier)) {
         content()
     }
@@ -135,7 +135,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
         fun Modifier.arrive(i: Int) = graphicsLayer {
             val t = enter[i].value
             alpha = t.coerceIn(0f, 1f)
-            translationY = (1f - t) * 48.dp.toPx()
+            translationY = (1f - t) * com.bloo.uicommon.BlooSize.MicroGap48.toPx()
         }
         Column(
             // Top-anchored under the status bar instead of centred: centred left a large empty
@@ -171,7 +171,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = ControlHeight).arrive(2)
                     .drawBehind {
                         val t = pulse?.value ?: return@drawBehind
-                        val grow = 10.dp.toPx() * t
+                        val grow = com.bloo.uicommon.BlooSize.MicroGap10.toPx() * t
                         drawRoundRect(
                             ring.copy(alpha = com.bloo.uicommon.BlooAlpha.PulsePeak * (1f - t)),
                             topLeft = androidx.compose.ui.geometry.Offset(-grow, -grow),
@@ -182,7 +182,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
                 interactionSource = unlockSource,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                contentPadding = PaddingValues(horizontal = 40.dp, vertical = 18.dp),
+                contentPadding = PaddingValues(horizontal = com.bloo.uicommon.BlooSize.MicroGap40, vertical = com.bloo.uicommon.BlooSize.MicroGap18),
                 expressive = true, fillOnPress = true, groupWeight = GroupWeightProportional,
             ) {
                 MorphButtonLabel(Icons.Filled.Fingerprint, strings.unlockAction, pending = false, iconSize = com.bloo.uicommon.IconSize.Standard)

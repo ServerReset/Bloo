@@ -38,9 +38,9 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 // The face, at two thirds of the display; its fixed sizes scale with it as they do on the main screen.
                 val face = minOf(maxWidth, maxHeight) * 0.6f
-                CompositionLocalProvider(LocalFaceUnit provides face / 201.dp) {
+                CompositionLocalProvider(LocalFaceUnit provides face / com.bloo.uicommon.BlooSize.FaceUnitDivisor) {
                     // Clear of the clock above, and of the bezel below at a large font setting.
-                    Column(Modifier.padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.padding(top = com.bloo.uicommon.BlooSize.MicroGap14), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(face)) {
                             val actions = (0 until 4).map { i ->
                                 val control = slots.getOrNull(i)?.let { WearFaceControls.byKey(it, LocalWearStrings.current) }?.takeIf { it.available(car) }
@@ -68,7 +68,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                         }
                         RevealText(
                             LocalWearStrings.current.tapQuarterHint,
-                            modifier = Modifier.padding(top = 8.dp, start = 28.dp, end = 28.dp).fitRound(),
+                            modifier = Modifier.padding(top = com.bloo.uicommon.GapRow, start = com.bloo.uicommon.BlooSize.MicroGap28, end = com.bloo.uicommon.BlooSize.MicroGap28).fitRound(),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = scheme.onSurfaceVariant,

@@ -118,7 +118,7 @@ private fun SegmentTrackLtr(
                 drawRoundRect(
                     rim,
                     topLeft, sz, corner,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(BlooSize.HairlineStroke.toPx()),
                     alpha = vis,
                 )
                 }

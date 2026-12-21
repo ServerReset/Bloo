@@ -25,7 +25,7 @@ private val CollapseReturnMargin = BlooSize.CollapseReturnMargin
 @Composable
 fun ExpressiveButtonGroup(
     modifier: Modifier = Modifier,
-    spacing: Dp = 3.dp,
+    spacing: Dp = BlooSize.MicroGap3,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     /**
      * Give every member an equal share of the row instead of its natural width. Lives here because

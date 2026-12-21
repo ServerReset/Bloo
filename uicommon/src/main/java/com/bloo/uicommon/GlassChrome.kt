@@ -41,7 +41,7 @@ private val rimStrokes = java.util.concurrent.ConcurrentHashMap<Color, BorderStr
 
 private fun rimStroke(onSurface: Color): BorderStroke = rimStrokes.getOrPut(onSurface) {
     BorderStroke(
-        1.dp,
+        BlooSize.HairlineStroke,
         Brush.verticalGradient(
             listOf(
                 onSurface.copy(alpha = BlooGlass.RimTop),
@@ -59,7 +59,7 @@ private fun rimStroke(onSurface: Color): BorderStroke = rimStrokes.getOrPut(onSu
 @Composable
 fun Modifier.ambientRing(shape: Shape): Modifier {
     val shadow = if (LocalIsDarkTheme.current) BlooGlass.Shadow.HaloDark else BlooGlass.Shadow.HaloLight
-    return this.dropShadow(shape, color = Color.Black.copy(alpha = shadow.alpha), blurRadius = shadow.blur, offsetY = shadow.dropY, offsetX = 0.dp)
+    return this.dropShadow(shape, color = Color.Black.copy(alpha = shadow.alpha), blurRadius = shadow.blur, offsetY = shadow.dropY, offsetX = BlooSize.Zero)
 }
 
 /**

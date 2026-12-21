@@ -231,7 +231,7 @@ internal fun DebugCardContent(
                             val logStyle = SecondaryTextStyle()
                             SelectionContainer {
                                 androidx.compose.foundation.lazy.LazyColumn(
-                                    Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                                    Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.DialogListMaxHeight),
                                     state = androidx.compose.foundation.lazy.rememberLazyListState(),
                                 ) {
                                     items(logs.size) { i ->
@@ -388,8 +388,8 @@ private fun CreditRow(entry: CreditEntry) {
             entry.icon,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            size = 40.dp,
-            iconSize = 20.dp,
+            size = com.bloo.uicommon.BadgeSize.Standard.disc,
+            iconSize = com.bloo.uicommon.BadgeSize.Standard.glyph,
         )
         Column(Modifier.weight(1f)) {
             com.bloo.uicommon.TitleText(entry.name, color = MaterialTheme.colorScheme.onSurface)

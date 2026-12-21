@@ -53,7 +53,7 @@ fun SettingsCardShell(
             titleTrailingAtEnd = true,
             glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
             // Settings cards space their own rows with Spacers, so the shell must not add its default row gap too.
-            contentGap = 0.dp,
+            contentGap = BlooSize.Zero,
             content = { content() },
         )
     }

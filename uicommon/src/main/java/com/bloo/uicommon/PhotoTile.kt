@@ -33,9 +33,9 @@ fun PhotoTile(
     contentDescription: String?,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    size: DpSize = DpSize(44.dp, 32.dp),
+    size: DpSize = BlooSize.PhotoTileSize,
     selected: Boolean = false,
-    glyphSize: Dp = 18.dp,
+    glyphSize: Dp = ButtonIconSize,
     photo: @Composable (Modifier) -> Unit,
 ) {
     val shape = RoundedCornerShape(BlooShape.Photo)
@@ -44,7 +44,7 @@ fun PhotoTile(
             .size(size)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(if (selected) 2.dp else 1.dp, if (selected) tint else Color.White.copy(alpha = BlooAlpha.PhotoEdge), shape)
+            .border(if (selected) BlooSize.RingStroke else BlooSize.HairlineStroke, if (selected) tint else Color.White.copy(alpha = BlooAlpha.PhotoEdge), shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         contentAlignment = Alignment.Center,

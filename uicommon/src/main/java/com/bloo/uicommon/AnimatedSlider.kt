@@ -189,7 +189,7 @@ fun AnimatedSlider(
         modifier
             .fillMaxWidth()
             .height(thumbH)
-            .then(if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(thumbH / 2)) else Modifier)
+            .then(if (focused) Modifier.border(BlooSize.RingStroke, accent, RoundedCornerShape(thumbH / 2)) else Modifier)
             .then(if (enabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
             .focusable(enabled, focusSource)
             .onKeyEvent { event ->
@@ -288,7 +288,7 @@ fun AnimatedSlider(
                     if (i % every != 0 && i != n - 1) continue
                     val tf = i.toFloat() / (n - 1)
                     val x = padPx + travel * tf
-                    if (abs(x - thumbX) < halfThumb + 4.dp.toPx()) continue
+                    if (abs(x - thumbX) < halfThumb + BlooSize.MicroGap4.toPx()) continue
                     // Near the held thumb the dots swell.
                     val near = (1f - abs(x - thumbX) / (padPx * 4f)).coerceIn(0f, 1f)
                     val onFill = x >= fillLeft && x <= fillRight
@@ -301,17 +301,17 @@ fun AnimatedSlider(
                     androidx.compose.ui.graphics.Brush.radialGradient(
                         listOf(accent.copy(alpha = BlooGlass.SliderGlow * press), Color.Transparent),
                         center = Offset(thumbX, cy),
-                        radius = 30.dp.toPx(),
+                        radius = BlooSize.SliderGlowRadius.toPx(),
                     ),
-                    radius = 30.dp.toPx(),
+                    radius = BlooSize.SliderGlowRadius.toPx(),
                     center = Offset(thumbX, cy),
                 )
             }
             val twPx = thumbW.toPx() * (1f - 0.25f * press)
             drawRoundRect(
                 accent,
-                topLeft = Offset(thumbX - twPx / 2f, -2.dp.toPx() * press),
-                size = Size(twPx, size.height + 4.dp.toPx() * press),
+                topLeft = Offset(thumbX - twPx / 2f, -BlooSize.MicroGap.toPx() * press),
+                size = Size(twPx, size.height + BlooSize.MicroGap4.toPx() * press),
                 cornerRadius = CornerRadius(twPx / 2f),
             )
         }

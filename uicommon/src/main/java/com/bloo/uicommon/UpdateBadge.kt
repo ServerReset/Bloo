@@ -29,7 +29,7 @@ private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
             .size(BlooSize.UpdateBadge)
             .background(Color(com.bloo.bluelink.data.BlooColors.warn), CircleShape)
             // A hairline ring in the card's tone, so the dot's edge stands apart from whatever is behind the card's corner.
-            .border(2.dp, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+            .border(BlooSize.RingStroke, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
     )
 }
 
@@ -55,7 +55,7 @@ fun UpdateBadgedCard(
             exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
             // On the card's rounded corner, not the corner of its bounding box: a pill's box corner is empty space, and the dot
             // floated beside the card there. 6 dp in sits on a collapsed pebble's curve and just inside an open one's.
-            modifier = Modifier.align(Alignment.TopEnd).offset(x = (-6).dp, y = 6.dp),
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = -BlooSize.MicroGap6, y = BlooSize.MicroGap6),
         ) {
             UpdateAvailableDot()
         }

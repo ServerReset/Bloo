@@ -255,7 +255,7 @@ internal fun ExpandableMapLayer(
     }
 
     // The blur behind fades over the first 24dp of a closing drag; it returns if let go short, and a close keeps it faded.
-    val dismissFadeDp = with(density) { 24.dp.toPx() }
+    val dismissFadeDp = with(density) { com.bloo.uicommon.BlooSize.MicroGap24.toPx() }
     LaunchedEffect(Unit) {
         snapshotFlow { dragPx.value }.collect { drag ->
             if (!closing) onDismissDrag((drag / dismissFadeDp).coerceIn(0f, 1f))
@@ -292,7 +292,7 @@ internal fun ExpandableMapLayer(
         val pebbleCornerPx = with(density) { PebbleMapCorner.toPx() }
         // Closed, the visible part is cut to the band between status and search bars; opening lifts the cut.
         val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
-        val searchClearPx = with(density) { searchBarClearance(fallback = 132.dp).toPx() }
+        val searchClearPx = with(density) { searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback).toPx() }
         val windowH = windowSize.height.toFloat()
         val mapInputs = MapInputs(location, deviceLocation, interactive = isExpanded, tileArea = windowSize, panWeight = { progress().coerceIn(0f, 1f) })
         onPanWeight(mapInputs.panWeight)
@@ -354,7 +354,7 @@ internal fun ExpandableMapLayer(
         }
 
         // Whether the car itself is still on screen: its details fold away once the map has scrolled it out of view.
-        val carMargin = with(LocalDensity.current) { 40.dp.toPx() }
+        val carMargin = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.MicroGap40.toPx() }
         // The car's place is read with the same partial pan the map draws with, so an opening map does not judge it off
         // screen by its final position. Measured from the bar's car, not the anchor.
         val latestSelectedPan = rememberUpdatedState(selectedPan)

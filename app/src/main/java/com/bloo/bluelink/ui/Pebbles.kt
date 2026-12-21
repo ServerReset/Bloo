@@ -160,8 +160,8 @@ internal fun PebbleList(
     // always inside the window, so nothing un-composes while scrolling back up.
     val density = LocalDensity.current
     var viewportPx by remember { mutableIntStateOf(0) }
-    val windowBufferPx = with(density) { 800.dp.toPx() }.toInt()
-    val defaultEstPx = with(density) { 220.dp.toPx() }.toInt()
+    val windowBufferPx = with(density) { com.bloo.uicommon.BlooSize.PagerWindowBuffer.toPx() }.toInt()
+    val defaultEstPx = with(density) { com.bloo.uicommon.BlooSize.PagerDefaultEstimate.toPx() }.toInt()
     val windowEnd by remember(sections, scroll) {
         derivedStateOf {
             PebbleHeights.version.intValue // read so a newly measured height re-windows the list

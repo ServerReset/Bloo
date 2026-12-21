@@ -83,7 +83,7 @@ fun MorphButton(
     pillCornerPercent: Float = PillCornerPercent,
     morphedCornerPercent: Float = MorphedCornerPercent,
     /**
-     * The app's one button height ([ButtonTargetHeight]); pass 0.dp to let a short pill keep its
+     * The app's one button height ([ButtonTargetHeight]); pass BlooSize.Zero to let a short pill keep its
      * natural height.
      */
     minHeight: Dp = ButtonTargetHeight,
@@ -144,7 +144,7 @@ fun MorphButton(
                         },
                     )
                     // Never narrower than tall: the smallest a button gets (symbol only) is a circle.
-                    .then(if (minHeight > 0.dp) Modifier.heightIn(min = minHeight).widthIn(min = minHeight) else Modifier),
+                    .then(if (minHeight > BlooSize.Zero) Modifier.heightIn(min = minHeight).widthIn(min = minHeight) else Modifier),
                 enabled = enabled,
                 active = active,
                 containerColor = containerColor,

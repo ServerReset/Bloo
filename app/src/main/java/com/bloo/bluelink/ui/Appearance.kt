@@ -69,7 +69,7 @@ import com.bloo.uicommon.GapRow
 /** The round colour disc shared by every palette swatch: the colour, plus a ring, check and small pop when selected. */
 @Composable
 private fun SwatchDisc(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {
-    val ring by animateDpAsState(if (selected) 3.dp else 0.dp, spring(stiffness = Spring.StiffnessMediumLow), label = "swatchRing")
+    val ring by animateDpAsState(if (selected) com.bloo.uicommon.BlooSize.MicroGap3 else com.bloo.uicommon.BlooSize.Zero, spring(stiffness = Spring.StiffnessMediumLow), label = "swatchRing")
     val scale by animateFloatAsState(
         if (selected) 1.12f else 1f,
         bounceSpring(stiffness = Spring.StiffnessLow),
@@ -193,8 +193,8 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
             val cx = sat * size.width
             val cy = (1f - value) * size.height
-            drawCircle(Color.White, 11.dp.toPx(), Offset(cx, cy))
-            drawCircle(picked, 8.dp.toPx(), Offset(cx, cy))
+            drawCircle(Color.White, com.bloo.uicommon.BlooSize.PaletteDotOuter.toPx(), Offset(cx, cy))
+            drawCircle(picked, com.bloo.uicommon.BlooSize.MicroGap8.toPx(), Offset(cx, cy))
         }
 
         // Hue bar
@@ -210,8 +210,8 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
         ) {
             drawRect(hueBrush)
             val tx = (hue / 360f) * size.width
-            drawCircle(Color.White, 14.dp.toPx(), Offset(tx, size.height / 2f))
-            drawCircle(pureHue, 11.dp.toPx(), Offset(tx, size.height / 2f))
+            drawCircle(Color.White, com.bloo.uicommon.BlooSize.MicroGap14.toPx(), Offset(tx, size.height / 2f))
+            drawCircle(pureHue, com.bloo.uicommon.BlooSize.PaletteDotOuter.toPx(), Offset(tx, size.height / 2f))
         }
 
         // Preview swatch

@@ -53,13 +53,13 @@ private class FocusRingNode(private val source: InteractionSource) : Modifier.No
     override fun ContentDrawScope.draw() {
         drawContent()
         if (!focused) return
-        val width = 2.dp.toPx()
+        val width = BlooSize.RingStroke.toPx()
         val inset = width / 2f
         drawRoundRect(
             color = currentValueOf(LocalContentColor),
             topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
             size = androidx.compose.ui.geometry.Size(size.width - width, size.height - width),
-            cornerRadius = CornerRadius(minOf(size.minDimension / 2f, 16.dp.toPx())),
+            cornerRadius = CornerRadius(minOf(size.minDimension / 2f, BlooSize.MicroGap16.toPx())),
             style = Stroke(width),
         )
     }

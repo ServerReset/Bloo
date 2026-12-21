@@ -72,7 +72,7 @@ private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
     val ink = if (tile.active) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     Column(
         modifier
-            .heightIn(min = 76.dp)
+            .heightIn(min = com.bloo.uicommon.BlooSize.ClimateTileMinH)
             .clip(PanelShape)
             .drawBehind { drawRect(fill.value) }
             .clickable(role = Role.Button, onClickLabel = tile.label, onClick = tile.onTap)

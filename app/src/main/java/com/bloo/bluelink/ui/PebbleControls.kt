@@ -177,7 +177,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
         contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceVariant),
         // Card's default 1dp elevation, which a bare Surface lacks (nothing else covers it in light
         // mode); tonal elevation stays 0 as it would be a no-op.
-        shadowElevation = 0.dp,
+        shadowElevation = com.bloo.uicommon.BlooSize.Zero,
     ) {
         // The same glass fill as every PebbleShell card, as the first child so its blur is skipped while the
         // pager moves.
@@ -188,8 +188,8 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with
             // large accessibility fonts.
             Box(Modifier.fillMaxWidth().heightIn(min = ControlHeight).padding(start = GapGroup, end = GapHairline)) {
-                // 4.dp + this Box's 12.dp == PebbleContentInset, lining the lock icon up with every other pebble's header icon.
-                PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = PebbleContentInset - 12.dp, end = GapRow))
+                // The hairline step + this Box's gap step == PebbleContentInset, lining the lock icon up with every other pebble's header icon.
+                PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = PebbleContentInset - GapGroup, end = GapRow))
             }
             // Gated on the toggle alone: RemoteActionsInline draws its own empty state, and a
             // silent no-op reads as a missing gesture.
@@ -211,7 +211,7 @@ internal fun PrimaryActions(
     v: Vehicle,
     state: UiState,
     vm: AppViewModel,
-    contentPadding: PaddingValues = PaddingValues(start = 26.dp, end = GapRow),
+    contentPadding: PaddingValues = PaddingValues(start = com.bloo.uicommon.BlooSize.PebbleActionsStartPad, end = GapRow),
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val status = vm.statuses.collectAsStateWithLifecycle().value[v.vin]
@@ -236,9 +236,9 @@ internal fun PrimaryActions(
     }
     // Caps the cluster's width: the status is weighted, but a long "Unlocked" plus a wide cluster
     // would otherwise squeeze the lock label to a glyph. Reserves room for the status column.
-    var rowWidthDp by remember { mutableStateOf(1000.dp) }
+    var rowWidthDp by remember { mutableStateOf(com.bloo.uicommon.BlooSize.WideMeasureGuess) }
     val density = LocalDensity.current
-    val groupMaxWidth = (rowWidthDp - 120.dp - GapGroup).coerceAtLeast(0.dp)
+    val groupMaxWidth = (rowWidthDp - com.bloo.uicommon.BlooSize.PebbleActionsReserve - GapGroup).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero)
     // This account was found unable to lock or unlock the car remotely: the button is greyed, with why under it.
     val noRemoteLock = v.vin in state.remoteLockUnavailable
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
@@ -287,14 +287,14 @@ internal fun PrimaryActions(
                         ClusterButton(
                             onClick = { vm.flashLights(v) },
                             enabled = !hlPending,
-                            contentPadding = PaddingValues(0.dp),
+                            contentPadding = PaddingValues(com.bloo.uicommon.BlooSize.Zero),
                         ) { com.bloo.uicommon.BlooIcon(AppIcons.Flash, size = com.bloo.uicommon.IconSize.Feature, description = strings.flashLightsDesc) },
                     )
                     add(
                         ClusterButton(
                             onClick = { vm.hornAndLights(v) },
                             enabled = !hlPending,
-                            contentPadding = PaddingValues(0.dp),
+                            contentPadding = PaddingValues(com.bloo.uicommon.BlooSize.Zero),
                         ) { com.bloo.uicommon.BlooIcon(Icons.Filled.Campaign, size = com.bloo.uicommon.IconSize.Feature, description = strings.hornLightsDesc) },
                     )
                 }

@@ -54,10 +54,10 @@ fun ChoicePicker(
                 var each = 0
                 for (o in options) {
                     val label: Int = measurer.measure(o.label, chosenStyle).size.width
-                    val icon: Int = if (o.icon != null) (16.dp + 6.dp).roundToPx() else 0
-                    each += label + icon + 20.dp.roundToPx()
+                    val icon: Int = if (o.icon != null) (BlooSize.MicroGap16 + BlooSize.MicroGap6).roundToPx() else 0
+                    each += label + icon + BlooSize.MicroGap20.roundToPx()
                 }
-                val chrome = 8.dp.roundToPx() + (options.size - 1) * 4.dp.roundToPx()
+                val chrome = BlooSize.MicroGap8.roundToPx() + (options.size - 1) * BlooSize.MicroGap4.roundToPx()
                 (each + chrome).toFloat() <= room * PICKER_FILL
             }
         }

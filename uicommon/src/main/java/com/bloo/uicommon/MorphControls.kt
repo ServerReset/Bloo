@@ -46,8 +46,8 @@ fun MorphIconButton(
         containerColor = if (filled) emphasis.container() else Color.Transparent,
         contentColor = if (filled) emphasis.content() else LocalContentColor.current,
         border = if (filled) BorderStroke(BlooSize.HairlineStroke, scheme.outline.copy(alpha = BlooAlpha.Hairline)) else null,
-        contentPadding = PaddingValues(0.dp),
-        minHeight = 0.dp,
+        contentPadding = PaddingValues(BlooSize.Zero),
+        minHeight = BlooSize.Zero,
         groupWeight = 0f,
     ) { content() }
 }

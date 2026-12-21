@@ -50,7 +50,7 @@ fun IconLeadRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     containerColor: Color = tint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
-    badgeSize: Dp = 40.dp,
+    badgeSize: Dp = BadgeSize.Standard.disc,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     trailing: @Composable (() -> Unit)? = null,
 ) {

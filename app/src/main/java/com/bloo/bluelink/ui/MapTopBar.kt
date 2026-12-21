@@ -261,8 +261,8 @@ internal fun MapTopBar(
             .pointerInput(Unit) {
                 // Read in the INITIAL pass so the expanded map's own pan doesn't claim sideways drags first. Nothing is claimed
                 // before the slop (taps pass through) and mostly vertical drags are left to the pull.
-                val slopPx = 10.dp.toPx()
-                val flingPx = 400.dp.toPx()
+                val slopPx = com.bloo.uicommon.BlooSize.MicroGap10.toPx()
+                val flingPx = com.bloo.uicommon.BlooSize.MapFlingPx.toPx()
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     // Only a car's line swipes: the handle alone has no car to swipe from, and one car has none to swipe to.
