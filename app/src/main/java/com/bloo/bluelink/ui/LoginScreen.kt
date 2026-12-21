@@ -42,14 +42,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -117,6 +115,12 @@ import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.fillMaxHeight
 import com.bloo.uicommon.ExpressiveShapes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 
 private const val SignInAutofillDelayMs = 800L
 
@@ -256,16 +260,22 @@ internal fun LoginScreen(
             enter = fadeIn(tween(MotionLong)) + slideInVertically(tween(MotionLong)) { it / 8 },
         ) {
             // The room left after the bars and the keyboard: the single-column logo sizes itself to what the form leaves.
-            BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
             // Read once here: the logo size below sits in a nested layout where the box's own maxHeight is not in implicit scope.
             val availableHeight = maxHeight
+            // The bars' insets: content pads by these INSIDE its scroll, so at rest it clears the
+            // bars but scrolling carries it behind them (frosted by the app-wide status strip on
+            // top, dissolved by the bottom veil below).
+            val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val visibleHeight = maxHeight - topInset - bottomInset
             // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
-            val cramped = !wide && formHeight + GapGroup * 3 + MinLogoSize * 1.5f > maxHeight
+            val cramped = !wide && formHeight + GapGroup * 3 + MinLogoSize * 1.5f > visibleHeight
             Column(
                 Modifier
                     .fillMaxSize()
                     .then(if (shortScreen || cramped) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(start = GapSection, end = GapSection, top = if (wide) GapGroup else GapHairline, bottom = GapGroup),
+                    .padding(start = GapSection, end = GapSection, top = topInset + if (wide) GapGroup else GapHairline, bottom = bottomInset + GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (!shortScreen && !cramped) Arrangement.Center else Arrangement.spacedBy(GapGroup),
             ) {
@@ -417,7 +427,7 @@ internal fun LoginScreen(
                         // screen: centred by the Box when they fit, top-aligned and scrollable when they do not.
                         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                             Column(
-                                Modifier.verticalScroll(rememberScrollState()),
+                                Modifier.verticalScroll(rememberScrollState()).padding(top = topInset + GapGroup, bottom = bottomInset + GapGroup),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(GapSection),
                             ) {
@@ -437,7 +447,7 @@ internal fun LoginScreen(
                                 .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
                         )
                         Column(
-                            Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
+                            Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = topInset + GapGroup, bottom = bottomInset + GapGroup),
                             verticalArrangement = Arrangement.spacedBy(GapGroup),
                         ) {
                             regionCard()
@@ -448,7 +458,7 @@ internal fun LoginScreen(
                 } else {
                     // The logo and name side by side. Logo layout is 1.5x its size (BlooLogo's halo), so the size is the room left
                     // after the form (and the gaps) divided by 1.5, clamped to [MinLogoSize, MaxLogoSize].
-                    val logoSize = ((availableHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
+                    val logoSize = ((visibleHeight - GapGroup * 3 - formHeight) / 1.5f).coerceIn(MinLogoSize, MaxLogoSize)
                     Column(
                         Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth),
                         verticalArrangement = Arrangement.spacedBy(GapRow),
@@ -471,6 +481,16 @@ internal fun LoginScreen(
                     }
                 }
             }
+            // Rows dissolve into the veil as they scroll behind the navigation bar, mirroring
+            // the search panel's edge fades (SearchLayer); the top edge is the app-wide strip.
+            val loginVeil = MaterialTheme.colorScheme.surface.copy(
+                alpha = if (com.bloo.uicommon.canBlurBackdrops()) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid,
+            )
+            Box(
+                Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.SearchFadeHeight)
+                    .padding(top = maxHeight - com.bloo.uicommon.BlooSize.SearchFadeHeight)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, loginVeil))),
+            )
             }
         }
         // The hero wordmark draws under the status bar (no top inset, deliberate); the app-wide

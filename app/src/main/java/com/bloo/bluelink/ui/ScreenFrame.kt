@@ -83,7 +83,9 @@ private fun LoginPage(
 ) {
     val kiaOtp = stateHolder.value.kiaOtp
     val canadaOtp = stateHolder.value.canadaOtp
-    Box(Modifier.padding(padding)) {
+    // Full-bleed like the garage: LoginScreen pads its own scroll content for the bars and
+    // draws the bottom veil, so rows flow behind both bars instead of stopping at them.
+    Box(Modifier.fillMaxSize()) {
             StartupTrace.once("screen-login", StartupLabels.SCREEN_LOGIN_COMPOSED)
             val loginUpdateAvailable by remember { derivedStateOf { stateHolder.value.updateAvailable } }
             val loginUpdateChecking by remember { derivedStateOf { stateHolder.value.updateChecking } }
