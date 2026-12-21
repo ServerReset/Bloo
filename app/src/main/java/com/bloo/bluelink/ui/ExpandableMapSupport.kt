@@ -74,13 +74,6 @@ internal fun LogMapChromeWhenSettled(shown: Boolean, detailsOpen: Boolean, chrom
     }
 }
 
-/** While [enabled], takes every touch that reaches this node, so nothing under it (the cards behind the open map) gets one. */
-internal fun Modifier.consumeAllTouches(enabled: Boolean): Modifier =
-    if (!enabled) this else pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) awaitPointerEvent().changes.forEach { it.consume() }
-        }
-    }
 
 /** Opening asks for location once per run if there is no fix, and always fetches a fresh one so the dot is current. */
 @Composable

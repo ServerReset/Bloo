@@ -20,12 +20,4 @@ import androidx.compose.ui.unit.Dp
 /** [GlassSurface]'s fill colour, also used directly where only a `Color` or `Modifier.background()` is available. */
 
 
-/** A drop shadow at the theme's weight: full in dark, a soft contact shadow in light (heavy black on pale smudges). */
-@Composable
-internal fun Modifier.themedDropShadow(shape: Shape, blurRadius: Dp = com.bloo.uicommon.BlooGlass.Shadow.DarkRaised.blur, offsetY: Dp = com.bloo.uicommon.BlooGlass.Shadow.DarkRaised.dropY): Modifier = this.dropShadow(
-    shape,
-    color = Color.Black.copy(alpha = if (appIsDarkTheme()) com.bloo.uicommon.BlooGlass.Shadow.DarkRaised.alpha else com.bloo.uicommon.BlooGlass.Shadow.LightContact.alpha),
-    blurRadius = blurRadius,
-    offsetY = offsetY,
-)
 

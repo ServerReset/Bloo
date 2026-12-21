@@ -47,6 +47,7 @@ import com.bloo.bluelink.data.VehicleStatus
 import kotlinx.coroutines.delay
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.MotionLong
+import com.bloo.uicommon.cappedAspect
 
 /** The hero's car-photo rendering: tonal fallback, photo backdrop, and the shared charge/fuel bar (also on the Charge pebble). */
 
@@ -331,13 +332,3 @@ internal fun ChargeFuelBar(
 /** The tallest the hero photo may get, however wide its column is (a wide column must not make it a slab). */
 private val MaxHeroPhotoHeight = com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight
 
-/**
- * Lays content out at [ratio] to its width, but no taller than [maxHeightPx], so the photo stays a band on any width.
- * A plain [layout] modifier, not a SubcomposeLayout, so it is cheap.
- */
-private fun Modifier.cappedAspect(ratio: Float, maxHeightPx: Float): Modifier = layout { measurable, constraints ->
-    val w = constraints.maxWidth.coerceAtLeast(0)
-    val h = (w / ratio).toInt().coerceIn(0, maxHeightPx.toInt().coerceAtLeast(0))
-    val p = measurable.measure(Constraints.fixed(w, h))
-    layout(w, h) { p.place(0, 0) }
-}

@@ -43,6 +43,7 @@ import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.STALE_DEVICE_MS
 import com.bloo.bluelink.data.relativeLabel
 import com.bloo.uicommon.SecondaryTextStyle
+import com.bloo.uicommon.themedDropShadow
 
 private const val ACTIVE_DEVICE_MS = 10L * 60 * 1000
 
@@ -83,7 +84,7 @@ internal fun SyncDeviceRow(
     Row(
         Modifier.fillMaxWidth().then(
                 if (dragging) {
-                    Modifier.themedDropShadow(shape)
+                    Modifier.themedDropShadow(shape, appIsDarkTheme())
                 } else {
                     Modifier
                 },

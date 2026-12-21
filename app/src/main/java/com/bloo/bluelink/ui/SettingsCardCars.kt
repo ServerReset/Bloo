@@ -17,6 +17,7 @@ import com.bloo.uicommon.ReorderableRows
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.LocalHaptics
+import com.bloo.uicommon.settingsCardSlot
 
 /** "Cars" section content -- see the call site in [SettingsScreen] for context. */
 @Composable

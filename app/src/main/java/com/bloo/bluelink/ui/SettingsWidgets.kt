@@ -72,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.SETTINGS_CARD_VIN
 import com.bloo.bluelink.data.SettingsPseudoVehicle
 import com.bloo.uicommon.SettingsSegmentedRow
+import com.bloo.uicommon.settingsCardSlot
 
 /** One option in a [DsSegmented] control; re-exported from :uicommon. */
 typealias SegmentOption = SegmentOption
@@ -151,15 +152,6 @@ fun ThemeModeSegmentedRow(appearance: SettingsStore.Appearance, modifier: Modifi
  * bounce/close springs, [StaggeredRevealColumn], tonal fill).
  */
 
-/**
- * The outer wrapper every top-level Settings pebble sits in: full width, inter-card gap and
- * TalkBack heading semantics. Shared with the single-car case in SettingsScreen.
- */
-@Composable
-internal fun Modifier.settingsCardSlot(): Modifier =
-
-    fillMaxWidth()
-        .semantics { heading() }
 
 @Composable
 internal fun SettingsCard(

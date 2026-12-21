@@ -79,6 +79,7 @@ import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.lowPowerAwareSpring
 import androidx.compose.ui.semantics.Role
+import com.bloo.uicommon.consumeAllTouches
 
 /** How long the map takes to open and to close, and the curve: a ramp up and a slowing down, with no overshoot: the map does not bounce. */
 private const val MapOpenMs = 520
