@@ -40,6 +40,9 @@ object BlooAlpha {
     /** A hairline border on a control or a field (outline colour). */
     const val Hairline = 0.18f
 
+    /** A climate tile's tint blended toward the surface (cool and heat alike). */
+    const val ClimateTintBlend = 0.45f
+
     /** The tinted disc behind an icon badge (the badge's own colour). */
     const val BadgeFill = 0.15f
 
@@ -430,6 +433,15 @@ const val MotionPillGrowDelta = 0.08f       // ...and the grow to full size (res
 const val MotionCascadeStartScale = 0.82f   // a cascading row's first frame
 const val MotionCascadeGrowDelta = 0.18f    // ...and its grow to full size (start + delta = 1)
 const val MotionRevealStretch = 1.04f       // a revealed line's slight horizontal stretch as it lands
+const val MotionSelectRestScale = 0.94f     // an unselected car card in the widget picker, held slightly small
+const val MotionPressScale = 0.98f          // a watch face quadrant while pressed
+const val MotionPressBlend = 0.5f           // a pressed watch quadrant's fill halfway to its pressed colour
+const val MotionScreenAwayDim = 0.4f        // a screen leaving sideways dims by this much at full travel
+const val MotionEdgeFadeDim = 0.5f          // a row fading at a horizontal scroll edge (vertical: the stronger pair below)
+const val MotionEdgeFadeDimStrong = 0.55f   // a row fading at a vertical scroll edge
+const val MotionInertDimBlur = 0.08f        // an inert (blurred) control's dim: the blur already says it, so barely
+const val MotionInertDimFlat = 0.4f         // ...and without blur, the dim has to carry the meaning alone
+const val MotionSearchListDim = 0.7f        // a search result row at the list's edge, before it scrolls away
 const val MotionAmbientFade = 500    // the ambient backdrop fading in or out
 const val MotionOnboardIn = 650      // an onboarding page arriving, after MotionOnboardDelay
 const val MotionOnboardDelay = 350

@@ -53,7 +53,7 @@ fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.compose.ru
             val intoLeft = ((fadePx - left) / fadePx).coerceIn(0f, 1f) * leftGate
             val intoRight = ((right - (vp - fadePx)) / fadePx).coerceIn(0f, 1f) * rightGate
             val t = maxOf(intoLeft, intoRight)
-            alpha = 1f - 0.5f * t
+            alpha = 1f - MotionEdgeFadeDim * t
             renderEffect = if (blur && t > 0.03f) {
                 softBlur(maxBlurPx * t)
             } else {
@@ -152,7 +152,7 @@ fun Modifier.glassEdgeFocus(): Modifier {
             val signed = edgeSigned()
             val t = kotlin.math.abs(signed)
             val fromTop = signed >= 0f
-            alpha = 1f - 0.55f * t
+            alpha = 1f - MotionEdgeFadeDimStrong * t
             // The fade modulates each draw rather than going through an offscreen copy of the row: a tall card spends a scroll crossing
             // an edge, and as an alpha layer it was redrawn offscreen at full size every frame (the owner's Pixel trace, and the
             // emulator's). A blur still needs the layer, and a render effect makes one whatever this says.

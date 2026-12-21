@@ -80,7 +80,7 @@ private fun Modifier.pillEdgeFocus(state: LazyListState, key: Any): Modifier = g
     val intoTop = if (state.canScrollBackward) ((zone - bottom) / zone).coerceIn(0f, 1f) else 0f
     val intoBottom = if (state.canScrollForward) ((top - (viewport - zone)) / zone).coerceIn(0f, 1f) else 0f
     val t = maxOf(intoTop, intoBottom)
-    alpha = 1f - 0.7f * t
+    alpha = 1f - MotionSearchListDim * t
     scaleX = 1f - 0.08f * t
     scaleY = 1f - 0.2f * t
     transformOrigin = TransformOrigin(0.5f, if (intoTop >= intoBottom) 0f else 1f)

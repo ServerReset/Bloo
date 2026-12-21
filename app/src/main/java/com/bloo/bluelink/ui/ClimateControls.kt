@@ -90,12 +90,12 @@ import com.bloo.uicommon.content
 @Composable
 internal fun seatTint(level: SeatLevel): Color = when {
     level.isCool -> androidx.compose.ui.graphics.lerp(
-        androidx.compose.ui.graphics.lerp(Cool, MaterialTheme.colorScheme.surface, 0.45f),
+        androidx.compose.ui.graphics.lerp(Cool, MaterialTheme.colorScheme.surface, com.bloo.uicommon.BlooAlpha.ClimateTintBlend),
         Cool,
         ((level.apiValue - 3) / 2f).coerceIn(0f, 1f),
     )
     level.isHeat -> androidx.compose.ui.graphics.lerp(
-        androidx.compose.ui.graphics.lerp(Heat, MaterialTheme.colorScheme.surface, 0.45f),
+        androidx.compose.ui.graphics.lerp(Heat, MaterialTheme.colorScheme.surface, com.bloo.uicommon.BlooAlpha.ClimateTintBlend),
         Heat,
         ((level.apiValue - 6) / 2f).coerceIn(0f, 1f),
     )

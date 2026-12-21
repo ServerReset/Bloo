@@ -126,7 +126,7 @@ private fun Modifier.screenTurnLayer(turn: () -> Float): Modifier = graphicsLaye
     val s = 1f - 0.05f * away
     scaleX = s
     scaleY = s
-    alpha = 1f - 0.4f * away
+    alpha = 1f - com.bloo.uicommon.MotionScreenAwayDim * away
     translationY = away * com.bloo.uicommon.BlooSize.MicroGap8.toPx()
     cameraDistance = com.bloo.uicommon.BlooSize.CameraDistance.toPx()
 }

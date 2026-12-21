@@ -142,7 +142,7 @@ internal fun WearQuadrantGrid(
             val geometry = FaceGeometry(size.width, size.height, pxU, press)
             for (q in 0 until 4) {
                 val path = quarterPath(geometry, q, quarterPathBuffer)
-                val fill = if (geometry.pressed == q) lerp(fills[q].value, scheme.surfaceContainerHighest, 0.5f) else fills[q].value
+                val fill = if (geometry.pressed == q) lerp(fills[q].value, scheme.surfaceContainerHighest, com.bloo.uicommon.MotionPressBlend) else fills[q].value
                 // The polygon's corners are rounded by a round-joined stroke of the same colour.
                 drawPath(path, fill)
                 drawPath(path, fill, style = Stroke(width = 2 * CornerRadius * pxU, join = StrokeJoin.Round))
