@@ -68,6 +68,7 @@ import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.content
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.bloo.uicommon.GapHairline
+import com.bloo.uicommon.ExpressiveShapes
 
 /** What an onboarding card's header says: the same icon / title / summary a pebble carries. */
 internal data class OnboardingCardSpec(val icon: ImageVector, val title: String, val summary: String)
@@ -228,7 +229,7 @@ internal fun OnboardingBottomBar(
 ) {
     GlassSurface(
         // Match the step cards it sits under (PebbleShell's expanded corner), not the dialog radius.
-        shape = RoundedCornerShape(com.bloo.uicommon.BlooShape.CardCorner),
+        shape = ExpressiveShapes.large,
         hazeState = hazeState,
         modifier = modifier.fillMaxWidth().padding(horizontal = GapPage, vertical = GapGroup),
     ) {

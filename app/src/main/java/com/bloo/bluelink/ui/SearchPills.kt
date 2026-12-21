@@ -36,6 +36,7 @@ import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.uicommon.LocalReduceMotion
 import dev.chrisbanes.haze.HazeState
+import com.bloo.uicommon.ExpressiveShapes
 
 /*
  * The search results' look: every result is its own floating glass pill, on a page that is frosted uniformly behind them. The pieces
@@ -67,7 +68,7 @@ internal fun LiftedPiece(
     val tilt = 0f
     val blurred = hazeState != null && canBlurBackdrops()
     GlassSurface(
-        shape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchResult),
+        shape = ExpressiveShapes.large,
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {

@@ -61,6 +61,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.graphicsLayer
+import com.bloo.uicommon.ExpressiveShapes
 
 /** A note where a group's controls would be (no cars, or sealed): the app's standard group with one caption. */
 @Composable
@@ -74,8 +75,8 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     // Read in the layer, not here: the pick's bounce then redraws the card without recomposing it every frame.
     val lift = animateFloatAsState(if (selected) 1f else com.bloo.uicommon.MotionSelectRestScale, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
     Column(
-        Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
-            .border(BorderStroke(com.bloo.uicommon.BlooSize.RingStroke, ring), RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
+        Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(ExpressiveShapes.large)
+            .border(BorderStroke(com.bloo.uicommon.BlooSize.RingStroke, ring), ExpressiveShapes.large)
             .background(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
