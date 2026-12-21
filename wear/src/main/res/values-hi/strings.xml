@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_climate_label">Bloo क्लाइमेट</string>
+    <string name="complication_charge_label">Bloo चार्ज</string>
+    <string name="complication_lock_label">Bloo लॉक</string>
+    <string name="complication_range_label">Bloo रेंज</string>
+    <string name="complication_climate_label">Bloo क्लाइमेट</string>
+</resources>

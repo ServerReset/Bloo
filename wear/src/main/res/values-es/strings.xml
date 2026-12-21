@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_climate_label">Clima Bloo</string>
+    <string name="complication_charge_label">Carga Bloo</string>
+    <string name="complication_lock_label">Bloqueo Bloo</string>
+    <string name="complication_range_label">Autonomía Bloo</string>
+    <string name="complication_climate_label">Clima Bloo</string>
+</resources>

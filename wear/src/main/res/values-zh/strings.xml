@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_climate_label">Bloo 空调</string>
+    <string name="complication_charge_label">Bloo 电量</string>
+    <string name="complication_lock_label">Bloo 锁定</string>
+    <string name="complication_range_label">Bloo 续航</string>
+    <string name="complication_climate_label">Bloo 空调</string>
+</resources>

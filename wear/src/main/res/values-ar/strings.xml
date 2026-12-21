@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_climate_label">تكييف Bloo</string>
+    <string name="complication_charge_label">شحن Bloo</string>
+    <string name="complication_lock_label">قفل Bloo</string>
+    <string name="complication_range_label">مدى Bloo</string>
+    <string name="complication_climate_label">تكييف Bloo</string>
+</resources>
