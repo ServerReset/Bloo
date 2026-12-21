@@ -47,6 +47,10 @@ data class PowerPolicy(
     /** Real backdrop blur on glass surfaces (solid tinted fills when lean or on mid-range hardware; never dropped for a missed frame). */
     val blurBackdrops: Boolean get() = !lean && !lowTier
 
+    /** Pebble cards kept as their own textures while they move (a memory-for-speed trade: lean and mid-range
+     *  devices keep the memory and pay the re-draw instead; never dropped for a missed frame, layers help frames). */
+    val cardLayers: Boolean get() = !lean && !lowTier
+
     /** Springs and bounces (short plain fades when lean). */
     val bouncySprings: Boolean get() = !lean
 
