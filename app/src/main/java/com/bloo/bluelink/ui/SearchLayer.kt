@@ -175,11 +175,13 @@ internal fun SearchLayer(
         // Settings' bottom row, closed: the search bubble (pinned to the start corner) and the mode tab, sharing the
         // width. Open, the bar takes the full width and the tab leaves.
         val rowGap = GapRow
+        // The closed row's width budget: the tab takes its natural width, but never so much that the bar drops
+        // below its minimum (at a large font scale the tab's natural width alone would overflow the row).
+        val rowAvail = maxWidth - SearchEdge * 2 - rowGap
         val tabW = if (onSettings) {
-            val tabMax = (maxWidth - SearchEdge * 2 - rowGap - barH).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth)
-            minOf(settingsModeTabNaturalWidth(), tabMax)
+            minOf(settingsModeTabNaturalWidth(), (rowAvail - com.bloo.uicommon.BlooSize.SearchBarMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth))
         } else com.bloo.uicommon.BlooSize.Zero
-        val settingsBarW = if (onSettings) (maxWidth - SearchEdge * 2 - rowGap - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
+        val settingsBarW = if (onSettings) (rowAvail - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
         // Restore the persisted dock once.
