@@ -77,8 +77,8 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.width
 import com.bloo.uicommon.GapSection
+import com.bloo.uicommon.measuredWidth
 
 private const val FrameRateVoteSettleDelayMs = 800L
 
@@ -205,7 +205,7 @@ internal fun ExpandedCar(
                                 )
                             }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
-                            // The hot seat lives only in the two-column view; its reveal rides the reflow fraction (measure/draw only).
+                            // The hot seat lives only in the two-column view.
                             if (includeHotSeat) {
                                 com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm, expanded) }
                             }
@@ -273,7 +273,7 @@ internal fun ExpandedCar(
                             Modifier.fillMaxSize().padding(horizontal = ScreenGutter),
                             horizontalArrangement = Arrangement.spacedBy(GapSection),
                         ) {
-                            Column(Modifier.width(blockWidth()).fillMaxHeight().verticalScroll(leadScroll)) {
+                            Column(Modifier.measuredWidth { blockWidth() }.fillMaxHeight().verticalScroll(leadScroll)) {
                                 Spacer(Modifier.height(topInset))
                                 leadContent(true)
                                 Spacer(Modifier.height(bottomInset + GapSection))
