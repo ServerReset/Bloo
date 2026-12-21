@@ -270,7 +270,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
             androidx.compose.animation.core.tween(MotionLong),
             label = "deckAccent",
         )
-        Spacer(Modifier.matchParentSize().drawBehind { drawRect(accent.copy(alpha = 0.12f)) })
+        Spacer(Modifier.matchParentSize().drawBehind { drawRect(accent.copy(alpha = com.bloo.uicommon.BlooAlpha.DeckAccentWash)) })
         if (burst > 0 || leaving) androidx.compose.runtime.key(burst, leaving) { FireworksOverlay(Modifier.fillMaxSize(), bursts = if (burstBig || leaving) 16 else 7) }
 
         CompositionLocalProvider(LocalBackdropHaze provides backdropHaze) {

@@ -153,7 +153,7 @@ fun MorphSegmented(
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth().clip(trackShape).background(containerColor)
-            .then(if (borderColor != null) Modifier.border(BorderStroke(1.dp, borderColor), trackShape) else Modifier),
+            .then(if (borderColor != null) Modifier.border(BorderStroke(BlooSize.HairlineStroke, borderColor), trackShape) else Modifier),
     ) {
         val gapPx = with(density) { gap.toPx() }
         // At a large display size, fall back to the options' icons when labels don't fit; a text-only

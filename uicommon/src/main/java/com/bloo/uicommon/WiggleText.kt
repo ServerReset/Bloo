@@ -109,7 +109,7 @@ fun AnimatedValue(
             targetState = value,
             modifier = modifier,
             transitionSpec = {
-                if (reduceMotion) fadeIn(tween(1)) togetherWith fadeOut(tween(1))
+                if (reduceMotion) fadeIn(tween(MotionImmediate)) togetherWith fadeOut(tween(MotionImmediate))
                 else (fadeIn(effects) + slideInVertically(slide) { -it / 3 }) togetherWith
                     (fadeOut(effects) + slideOutVertically(slide) { it / 3 })
             },

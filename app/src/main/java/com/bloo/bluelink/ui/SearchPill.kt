@@ -159,7 +159,7 @@ internal fun SearchPill(
             // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
             shadow = !expanded,
             // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            tint = if (dense) scheme.surfaceContainerHigh.copy(alpha = 0.97f) else glassTint(blurred = canBlur),
+            tint = if (dense) scheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooAlpha.DensePillTint) else glassTint(blurred = canBlur),
             contentColor = scheme.onSurface,
             // Static: this is composition scope, so multiplying in glowPulse would recompose the whole pill and text field on every
             // tick. Made once per state, not on every recomposition of the pill.

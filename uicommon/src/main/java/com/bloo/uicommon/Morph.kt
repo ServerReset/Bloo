@@ -61,7 +61,7 @@ fun MorphButton(
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     activeContainerColor: Color = MaterialTheme.colorScheme.primary,
     activeContentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = BlooAlpha.Hairline)),
+    border: BorderStroke? = BorderStroke(BlooSize.HairlineStroke, MaterialTheme.colorScheme.outline.copy(alpha = BlooAlpha.Hairline)),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     /**
      * Overrides the disabled content tone (default: content at 38% alpha, so only the label fades).
@@ -153,7 +153,7 @@ fun MorphButton(
                 border = if (active) null else border,
                 // Disabled = the app's standard frosted glass (shared tint and rim), not a washed-out pill.
                 disabledContainerColor = glassTint(blurCapable()),
-                disabledBorder = BorderStroke(1.dp, hairlineColor()),
+                disabledBorder = BorderStroke(BlooSize.HairlineStroke, hairlineColor()),
                 interactionSource = interactionSource,
                 onLongClick = onLongClick,
                 pillCornerPercent = pillCornerPercent,

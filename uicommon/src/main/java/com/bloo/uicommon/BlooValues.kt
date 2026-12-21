@@ -80,6 +80,9 @@ object BlooAlpha {
 
     /** A coloured end of a track (the heat and cool ends of a two-way seat slider), and a bar that fades in to its colour. */
     const val TrackTint = 0.30f
+    const val DensePillTint = 0.97f
+    const val DeckAccentWash = 0.12f
+    const val WearMutedText = 0.72f
     const val FadeFrom = 0.45f
 
     /** A drop target's edge before it lights (it blends to the primary colour as a dragged row nears). */
@@ -396,6 +399,7 @@ val ChargeRampEasing: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 //
 // Every tween length the apps use, so the same kind of transition takes the same time everywhere. Springs above set their own timing.
 
+const val MotionImmediate = 1    // reduced-motion stand-in: effectively instant
 const val MotionInstant = 90   // a leaving element that should just be gone
 const val MotionQuick = 120    // the briefest fade (map chrome, plain-motion stand-ins)
 const val MotionFast = 140     // micro feedback, hints leaving
@@ -410,6 +414,7 @@ const val MotionScreenSwitch = 480   // one whole screen giving way to another
 const val MotionRevealIn = 360       // a card's content arriving as it opens, after MotionRevealDelay
 const val MotionRevealDelay = 150
 const val MotionRevealOut = 220      // and leaving as it closes
+const val MotionScrim = 300          // hero photo scrims easing between tones
 const val MotionAmbientFade = 500    // the ambient backdrop fading in or out
 const val MotionOnboardIn = 650      // an onboarding page arriving, after MotionOnboardDelay
 const val MotionOnboardDelay = 350
@@ -589,6 +594,8 @@ object BlooSize {
     val PageDotHeight = 6.dp
     val UpdateBadge = 12.dp
     val HeaderIconSlot = 20.dp
+    val HairlineStroke = 1.dp
+    val RingStroke = 2.dp
     /** The wide sign-in's column divider height (a fixed rule segment, centred between the columns). */
     val SigninDividerHeight = 320.dp
     /** A collapsed pebble and the lock button: one height, so they line up. */

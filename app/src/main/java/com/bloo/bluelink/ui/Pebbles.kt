@@ -265,7 +265,7 @@ internal fun PebbleList(
                     // One of the first (eager) ones is already there when its page arrives and does not fade. Read in the layer, so it
                     // recomposes nothing.
                     val reveal = remember(section) { androidx.compose.animation.core.Animatable(if (section in eager) 1f else 0.25f) }
-                    LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, tween(140)) }
+                    LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, tween(com.bloo.uicommon.MotionFast)) }
                     // Open but unseen while its pebble is still flying home; shown the frame it lands.
                     Box(
                         Modifier.graphicsLayer { alpha = (if (hotDrag?.returning == section) 0f else 1f) * reveal.value }

@@ -81,7 +81,7 @@ internal fun WearTheme(content: @Composable () -> Unit) {
                 onBackground = Color.White,
                 onSurface = Color.White,
                 surfaceContainer = WearSurfaceContainer,
-                onSurfaceVariant = Color.White.copy(alpha = 0.72f),
+                onSurfaceVariant = Color.White.copy(alpha = com.bloo.uicommon.BlooAlpha.WearMutedText),
             ),
             motionScheme = androidx.wear.compose.material3.MotionScheme.expressive(),
         ) {

@@ -75,7 +75,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     val lift = animateFloatAsState(if (selected) 1f else 0.94f, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
     Column(
         Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
-            .border(BorderStroke(2.dp, ring), RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
+            .border(BorderStroke(com.bloo.uicommon.BlooSize.RingStroke, ring), RoundedCornerShape(com.bloo.uicommon.BlooShape.WidgetPreview))
             .background(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {

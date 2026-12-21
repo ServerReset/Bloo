@@ -116,8 +116,8 @@ internal fun BoxScope.HeroBackground(
     // opacity where the text would otherwise sit on the same brightness. Drawn in the draw phase from animated values.
     if (photoExpanded && !clearOfText) {
         val scrimTone = LocalHeroTone.current
-        val topA = animateFloatAsState(scrimTone.top?.scrimStrength() ?: 0f, tween(300), label = "heroScrimTop")
-        val bottomA = animateFloatAsState(scrimTone.bottom?.scrimStrength() ?: 0f, tween(300), label = "heroScrimBottom")
+        val topA = animateFloatAsState(scrimTone.top?.scrimStrength() ?: 0f, tween(com.bloo.uicommon.MotionScrim), label = "heroScrimTop")
+        val bottomA = animateFloatAsState(scrimTone.bottom?.scrimStrength() ?: 0f, tween(com.bloo.uicommon.MotionScrim), label = "heroScrimBottom")
         val topC = if (scrimTone.top?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
         val bottomC = if (scrimTone.bottom?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
         val topScrim = remember(topC) { androidx.compose.ui.graphics.Brush.verticalGradient(listOf(topC, Color.Transparent)) }
