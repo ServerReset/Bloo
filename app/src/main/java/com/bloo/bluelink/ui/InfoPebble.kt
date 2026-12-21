@@ -78,6 +78,7 @@ import com.bloo.bluelink.data.targetForCurrentPlug
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.rememberRelativeTime
+import com.bloo.bluelink.data.formatDistanceGrouped
 
 // --- Car info (status + service + links combined) -------------------------
 
@@ -130,7 +131,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                     (when (status.doorLock) { true -> strings.locked; false -> strings.unlocked; null -> null })?.let { com.bloo.uicommon.StatTile(strings.statDoors, it, alert = status.doorLock == false) },
                     status.percentFor(hasBattery)?.let { com.bloo.uicommon.StatTile(if (hasBattery) strings.pebbleCharge else strings.pebbleFuel, "$it%", alert = it <= 15) },
                     status.rangeMiFor(hasBattery)?.let { com.bloo.uicommon.StatTile(strings.statRange, formatDistance(it, metric)) },
-                    odoInt?.let { com.bloo.uicommon.StatTile(strings.statOdometer, formatDistance(it, metric)) },
+                    odoInt?.let { com.bloo.uicommon.StatTile(strings.statOdometer, formatDistanceGrouped(it, metric)) },
                 ),
             )
             PebbleSection(strings.sectionStatus, AppIcons.Info) {
@@ -182,12 +183,12 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
 
         // Service/identity and owner links are lookup surfaces with no glance value, and they overflow a glance tile.
         if (glance) {
-            odoInt?.let { StatusRow(strings.statOdometer, formatDistance(it, metric)) }
+            odoInt?.let { StatusRow(strings.statOdometer, formatDistanceGrouped(it, metric)) }
         } else {
             PebbleSection(strings.sectionServiceIdentity, Icons.Filled.Build) {
                 SelectionContainer { StatusRow(strings.rowVin, v.vin, valueMono = true) }
                 if (!plate.isNullOrBlank()) StatusRow(strings.rowLicencePlate, plate)
-                odoInt?.let { StatusRow(strings.statOdometer, formatDistance(it, metric)) }
+                odoInt?.let { StatusRow(strings.statOdometer, formatDistanceGrouped(it, metric)) }
                 lastSvc?.let { StatusRow(strings.rowLastServiceAt, formatDistance(it, metric)) }
                 nextDue?.let {
                     val note = remaining?.let { r ->
