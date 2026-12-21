@@ -79,6 +79,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.measuredWidth
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.DsTextRole
 
 private const val FrameRateVoteSettleDelayMs = 800L
 
@@ -185,7 +187,7 @@ internal fun ExpandedCar(
         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
                             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrainLabel = powertrainLabelFor(v, powerNow), onOpenSettings = { showCarSettings = true }) }
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin]), onOpenSettings = { showCarSettings = true }) }
                             if (showCarSettings) {
                                 val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
                                 GlassAlertDialog(
@@ -301,23 +303,33 @@ internal fun CarHeaderRow(
     state: State<UiState>,
     hazeState: HazeState? = null,
     fetchedAt: Long? = null,
-    powertrainLabel: String = "",
+    powertrain: com.bloo.bluelink.data.Powertrain = com.bloo.bluelink.data.Powertrain.EV,
     /** Trailing gear opening this car's settings (the unified per-car card) in place. */
     onOpenSettings: (() -> Unit)? = null,
 ) {
-    val meta = "${v.model} · $powertrainLabel"
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val (powertrainWord, powertrainIcon) = when (powertrain) {
+        com.bloo.bluelink.data.Powertrain.EV -> strings.powertrainEvWord to AppIcons.Bolt
+        com.bloo.bluelink.data.Powertrain.PHEV -> strings.powertrainPhevWord to AppIcons.Bolt
+        com.bloo.bluelink.data.Powertrain.HYBRID -> strings.powertrainHybridWord to AppIcons.Fuel
+        com.bloo.bluelink.data.Powertrain.GAS -> strings.powertrainGasWord to AppIcons.Fuel
+    }
+    val paint = listOfNotNull(v.colour, v.trim).joinToString(" · ")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GapHairline)) {
+            DsText(v.model, role = DsTextRole.Title, maxLines = 1)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(GapRow),
                 verticalArrangement = Arrangement.spacedBy(GapHairline),
             ) {
-                MetaChip(meta, hazeState = hazeState)
-                LastUpdatedLabel(fetchedAt, hazeState = hazeState)
+                MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
+                v.modelYear?.let { MetaChip(it, hazeState = hazeState) }
+                if (paint.isNotEmpty()) MetaChip(paint, hazeState = hazeState)
+                v.odometer?.let { MetaChip(it, hazeState = hazeState) }
+                LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
             }
         }
         if (onOpenSettings != null) {
-            val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
             MorphIconButton(onClick = onOpenSettings, description = strings.carSettingsTitle) {
                 com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Standard, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = strings.carSettingsTitle)
             }

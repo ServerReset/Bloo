@@ -110,7 +110,12 @@ data class CoreStrings(
     val showLess: String,
     val showMoreTpl: String,
     val clipboardDebugLabel: String,
-    val clipboardCrashLabel: String
+    val clipboardCrashLabel: String,
+    val powertrainGasWord: String,
+    val powertrainHybridWord: String,
+    val powertrainPhevWord: String,
+    val powertrainEvWord: String,
+    val updatedTpl: String
 )
 
 // Settings: Visuals card and its delegated rows, pickers, and the per-car card.
@@ -1566,6 +1571,11 @@ data class BlooStrings(
     val showMoreTpl: String get() = core.showMoreTpl
     val clipboardDebugLabel: String get() = core.clipboardDebugLabel
     val clipboardCrashLabel: String get() = core.clipboardCrashLabel
+    val powertrainGasWord: String get() = core.powertrainGasWord
+    val powertrainHybridWord: String get() = core.powertrainHybridWord
+    val powertrainPhevWord: String get() = core.powertrainPhevWord
+    val powertrainEvWord: String get() = core.powertrainEvWord
+    val updatedTpl: String get() = core.updatedTpl
     val visualsTitle: String get() = settings.visualsTitle
     val unitsAutoNote: String get() = settings.unitsAutoNote
     val sizeGroup: String get() = settings.sizeGroup

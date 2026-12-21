@@ -67,6 +67,11 @@ val StringsAr = BlooStrings(
         showMoreTpl = "إظهار %1\$s أخرى",
         clipboardDebugLabel = "تصحيح Bloo",
         clipboardCrashLabel = "سجل أعطال Bloo",
+        powertrainGasWord = "بنزين",
+        powertrainHybridWord = "هجين",
+        powertrainPhevWord = "PHEV",
+        powertrainEvWord = "EV",
+        updatedTpl = "حُدّث %1\$s",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "الإشعارات",

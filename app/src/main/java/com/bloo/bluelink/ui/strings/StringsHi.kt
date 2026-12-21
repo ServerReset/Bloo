@@ -67,6 +67,11 @@ val StringsHi = BlooStrings(
         showMoreTpl = "%1\$s और दिखाएं",
         clipboardDebugLabel = "Bloo डीबग",
         clipboardCrashLabel = "Bloo क्रैश लॉग",
+        powertrainGasWord = "गैस",
+        powertrainHybridWord = "हाइब्रिड",
+        powertrainPhevWord = "PHEV",
+        powertrainEvWord = "EV",
+        updatedTpl = "अपडेट: %1\$s",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "सूचनाएँ",

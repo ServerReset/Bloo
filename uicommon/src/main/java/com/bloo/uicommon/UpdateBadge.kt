@@ -63,8 +63,8 @@ fun UpdateBadgedCard(
 }
 
 @Composable
-fun LastUpdatedLabel(fetchedAt: Long?, modifier: Modifier = Modifier, hazeState: HazeState? = null) {
+fun LastUpdatedLabel(fetchedAt: Long?, updatedTpl: String, modifier: Modifier = Modifier, hazeState: HazeState? = null) {
     val rel = rememberRelativeTime(fetchedAt) ?: return
-    MetaChip("Updated $rel", modifier, icon = Icons.Filled.Refresh, hazeState = hazeState)
+    MetaChip(updatedTpl.replace("%1\$s", rel), modifier, icon = Icons.Filled.Refresh, hazeState = hazeState)
 }
 

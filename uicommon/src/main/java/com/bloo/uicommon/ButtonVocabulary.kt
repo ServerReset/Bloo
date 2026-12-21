@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -63,6 +64,7 @@ object AppIcons {
   val CheckCircle = Icons.Filled.CheckCircle
   val Info = Icons.Filled.Info
   val Language = Icons.Filled.Language
+  val Fuel = Icons.Filled.LocalGasStation
   val DirectionsCar = Icons.Filled.DirectionsCar
   val AutoAwesome = Icons.Filled.AutoAwesome
   val Warning = Icons.Filled.Warning

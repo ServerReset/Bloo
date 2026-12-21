@@ -67,6 +67,11 @@ val StringsEn = BlooStrings(
         showMoreTpl = "Show %1\$s more",
         clipboardDebugLabel = "Bloo debug",
         clipboardCrashLabel = "Bloo crash log",
+        powertrainGasWord = "Gas",
+        powertrainHybridWord = "Hybrid",
+        powertrainPhevWord = "PHEV",
+        powertrainEvWord = "EV",
+        updatedTpl = "Updated %1\$s",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notifications",
