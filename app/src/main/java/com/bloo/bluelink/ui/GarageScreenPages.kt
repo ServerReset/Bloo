@@ -227,7 +227,7 @@ internal fun CollapsedGaragePager(
                         // No cars: the status card takes the one other slot (Guard.kt).
                         GarageStatusCard(state, vm, hazeState = hazeState)
                     } else {
-                        // The car reflows to two columns when its page is wide enough. In the grid its hero swaps the expand chevron for the
+                        // The car splits into two columns when its page is wide enough. In the grid its hero swaps the expand chevron for the
                         // full-screen button; on a single column there is nothing to open.
                         // Remembered on its inputs, so the car page sees the same instance and can skip.
                         val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current

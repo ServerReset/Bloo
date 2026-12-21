@@ -286,7 +286,7 @@ internal val FieldShape: RoundedCornerShape
 
 // --- Garage (main) --------------------------------------------------------
 
-/** Window width from which a car reflows to its OWN two columns (hero + pebbles side by side). */
+/** Window width from which a car switches to its OWN two columns (hero + pebbles side by side). */
 internal const val TWO_COLUMN_MIN_DP = 600
 
 /** Window width from which the garage shows two car columns side by side. */
@@ -298,7 +298,7 @@ internal const val FOUR_COLUMN_MIN_DP = 1500
 /**
  * How many car columns a window [widthDp] wide gets side by side: 1 on a phone, 2 on a foldable or
  * small tablet, 3 on a wide tablet or desktop. This is the GRID -- multiple cars visible at once.
- * Separately, each car reflows to its own two columns when its column is wide enough
+ * Separately, each car splits into its own two columns when its column is wide enough
  * (GarageScreen's `twoColumn`).
  */
 

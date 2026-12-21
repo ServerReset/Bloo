@@ -95,14 +95,14 @@ internal fun GarageScreen(
     val naturalColumns = carColumnsFor(widthDp.value).coerceIn(1, slots)
     // The full-screen button only with more than one column to expand away from.
     val multiColumn = naturalColumns >= 2
-    // Full screen: one car takes the whole window (reflowing to two columns). Grid only; a narrow window resets it.
+    // Full screen: one car takes the whole window (in two columns). Grid only; a narrow window resets it.
     var fullScreen by remember { mutableStateOf(false) }
     LaunchedEffect(multiColumn) { if (!multiColumn) fullScreen = false }
     if (com.bloo.bluelink.BuildConfig.DEBUG) {
         LaunchedEffect(multiColumn) { DebugSampleGarage.fullScreenRequests.collect { if (multiColumn) fullScreen = !fullScreen } }
     }
     val perPage = if (fullScreen && multiColumn) 1 else naturalColumns
-    // One experience scaling to the device: a car reflows to two columns when its page is wide enough. The full-screen
+    // One experience scaling to the device: a car splits into two columns when its page is wide enough. The full-screen
     // button only widens a car's page.
     // One motion drives it: perPageAnim springs and the page width, block width and reflow (expandedT) all derive from it
     // each frame, so they move as one.
