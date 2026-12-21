@@ -74,8 +74,9 @@ object PerfOverrides {
     /** The page-turn pull-back (see pageTurn); off from the shell to compare. */
     var pageTurnFx by androidx.compose.runtime.mutableStateOf(true)
 
-    /** How many pebbles a car page composes the moment it arrives (the rest fill in after the swipe); compared from the shell. */
-    var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(3)
+    /** How many pebbles a car page composes the moment it arrives (the rest fill in after the swipe); compared from the shell.
+     * One: only the top pebble is instant, which halves the settle-frame spike a fuller first screenful costs. */
+    var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(1)
 
     /** How many neighbour pages the garage pager keeps composed beside the current one (0 = none: a swipe composes the page as it arrives). */
     var pagerBeyond by androidx.compose.runtime.mutableIntStateOf(0)

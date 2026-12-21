@@ -104,8 +104,8 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 return
             }
             // Pebbles composed the moment a car page arrives (the rest fill in after), for A/B captures.
-            "eager3", "eagerall" -> {
-                com.bloo.uicommon.PerfOverrides.eagerPebbles = if (cmd == "eagerall") 99 else 3
+            "eager0", "eager1", "eager3", "eagerall" -> {
+                com.bloo.uicommon.PerfOverrides.eagerPebbles = when (cmd) { "eagerall" -> 99; "eager0" -> 0; "eager1" -> 1; else -> 3 }
                 AppLog.log("DebugFixturesReceiver: cmd=")
                 return
             }
