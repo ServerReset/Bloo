@@ -423,7 +423,7 @@ internal fun LoginScreen(
                             Box(Modifier.widthIn(max = 460.dp)) { privacyCard() }
                         }
                         Box(
-                            Modifier.width(1.dp).height(com.bloo.uicommon.BlooSize.SigninDividerHeight)
+                            Modifier.width(com.bloo.uicommon.BlooSize.HairlineStroke).height(com.bloo.uicommon.BlooSize.SigninDividerHeight)
                                 .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
                         )
                         Column(Modifier.weight(1f).widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(GapGroup)) {

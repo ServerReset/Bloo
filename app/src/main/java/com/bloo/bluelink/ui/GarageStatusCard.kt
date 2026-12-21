@@ -135,7 +135,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(GapSection),
-                    modifier = Modifier.padding(horizontal = 28.dp, vertical = GapHero),
+                    modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.StatusCardPad, vertical = GapHero),
                 ) {
                     // The tonal icon badge shared with SettingsCard headers.
                     val badgeTint = if (loadFailed) scheme.error else scheme.onSurfaceVariant

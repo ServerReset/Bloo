@@ -28,7 +28,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     val widthSpec = MaterialTheme.motionScheme.fastSpatialSpec<androidx.compose.ui.unit.Dp>()
     val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.graphics.Color>()
     Row(
-        modifier.fillMaxWidth().padding(bottom = 6.dp),
+        modifier.fillMaxWidth().padding(bottom = com.bloo.uicommon.BlooSize.MicroGap6),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

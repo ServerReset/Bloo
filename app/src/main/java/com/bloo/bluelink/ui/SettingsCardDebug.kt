@@ -393,7 +393,7 @@ private fun CreditRow(entry: CreditEntry) {
         )
         Column(Modifier.weight(1f)) {
             com.bloo.uicommon.TitleText(entry.name, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap))
             DsCaption(entry.description)
             Spacer(Modifier.height(GapHairline))
             // The link itself is the tap target (clip+clickable on this wrapContentWidth Row), so it doesn't stretch across

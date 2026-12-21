@@ -128,7 +128,7 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
                 text = strings.moreInLastDaysTpl.replace("%1\$s", (actions.size - max).toString()).replace("%2\$s", REMOTE_ACTION_HISTORY_DAYS.toString()),
                 role = DsTextRole.Secondary,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = com.bloo.uicommon.BlooSize.MicroGap),
             )
         }
     }

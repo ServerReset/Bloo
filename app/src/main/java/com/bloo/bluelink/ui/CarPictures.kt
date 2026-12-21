@@ -190,7 +190,7 @@ private fun CarPictureGrid(
             items(shown, key = { it.url }) { p ->
                 Column(
                     Modifier.clip(StandardShape).selectable(selected = p.url == current, role = Role.RadioButton) { onPick(p.url) },
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap),
                 ) {
                     AsyncImage(model = p.url, contentDescription = strings.pictureInColourTpl.replace("%1\$s", p.group).replace("%2\$s", p.colour), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.CarPictureThumb))
                     DsCaption(p.colour + if (p.url == current) " ✓" else "")

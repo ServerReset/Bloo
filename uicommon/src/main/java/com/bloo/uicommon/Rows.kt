@@ -83,7 +83,7 @@ fun StackedRow(label: String, value: String) {
 @Composable
 fun SectionLabel(text: String) {
     // The shared sub-heading (:uicommon's GroupHeading): a heading to screen readers, muted a little under its section's title.
-    GroupHeading(text, modifier = Modifier.padding(top = 2.dp), color = LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Heading))
+    GroupHeading(text, modifier = Modifier.padding(top = com.bloo.uicommon.BlooSize.MicroGap), color = LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Heading))
 }
 
 /**

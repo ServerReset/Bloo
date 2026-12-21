@@ -109,7 +109,7 @@ class CrashActivity : ComponentActivity() {
                             .fillMaxSize()
                             .windowInsetsPadding(WindowInsets.safeDrawing)
                             .verticalScroll(rememberScrollState())
-                            .padding(20.dp),
+                            .padding(com.bloo.uicommon.GapPage),
                         verticalArrangement = Arrangement.spacedBy(GapSection),
                     ) {
                         Header()
@@ -139,7 +139,7 @@ class CrashActivity : ComponentActivity() {
                 modifier = Modifier.size(com.bloo.uicommon.BlooSize.CrashIcon),
                 tint = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(com.bloo.uicommon.GapGroup))
             Text(strings.crashTitle, style = MaterialTheme.typography.headlineSmall)
         }
         Spacer(Modifier.height(GapSection))

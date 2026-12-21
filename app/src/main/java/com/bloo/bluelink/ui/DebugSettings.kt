@@ -154,7 +154,7 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
             item {
                 Spacer(Modifier.height(GapRow))
                 Row(horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.Top) {
-                    com.bloo.uicommon.BlooIcon(Icons.Filled.Security, modifier = Modifier.padding(top = 2.dp), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.error)
+                    com.bloo.uicommon.BlooIcon(Icons.Filled.Security, modifier = Modifier.padding(top = com.bloo.uicommon.BlooSize.MicroGap), size = com.bloo.uicommon.IconSize.Inline, tint = MaterialTheme.colorScheme.error)
                     DsText(
                         text = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.shareOnlyWhenAsked,
                         role = DsTextRole.Secondary,

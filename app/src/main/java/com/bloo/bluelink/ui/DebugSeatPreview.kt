@@ -49,8 +49,8 @@ internal fun DebugSeatPreview() {
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(com.bloo.uicommon.GapSection),
+        verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.GapGroup),
     ) {
         // The panel as a car without cooling shows it, with the button that adds cooling; then, once added, every state.
         SeatSliders(

@@ -150,7 +150,7 @@ internal fun SettingsModeTab(
         // Near-opaque: it floats over reading text, which must not ghost through the glass.
         tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooAlpha.DensePillTint),
     ) {
-        Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(com.bloo.uicommon.BlooSize.MicroGap6), contentAlignment = Alignment.Center) {
             MorphSegmented(
                 options = segmentsOf("simple" to strings.simpleModeWord, "advanced" to strings.advancedModeWord),
                 selectedKey = settingsMode,

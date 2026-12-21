@@ -179,7 +179,7 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
     Column(modifier, verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // Saturation × Value square
         Canvas(
-            Modifier.fillMaxWidth().height(180.dp).clip(SmallShape)
+            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PaletteSquareHeight).clip(SmallShape)
                 .semantics {
                     contentDescription = strings.saturationPickerDesc
                 }
@@ -199,7 +199,7 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
 
         // Hue bar
         Canvas(
-            Modifier.fillMaxWidth().height(34.dp).clip(CircleShape)
+            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PaletteHueBarHeight).clip(CircleShape)
                 .semantics {
                     contentDescription = strings.huePickerDesc
                 }
@@ -216,7 +216,7 @@ internal fun ColorPickerCanvas(color: Color, onColorChange: (Color) -> Unit, mod
 
         // Preview swatch
         Box(
-            Modifier.fillMaxWidth().height(36.dp).clip(TinyShape)
+            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PalettePreviewHeight).clip(TinyShape)
                 .background(picked)
         )
 

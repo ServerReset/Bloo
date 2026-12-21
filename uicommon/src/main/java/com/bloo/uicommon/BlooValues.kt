@@ -598,6 +598,12 @@ object BlooSize {
     val HeaderIconSlot = 20.dp
     val HairlineStroke = 1.dp
     val RingStroke = 2.dp
+    val MicroGap = 2.dp
+    val MicroGap6 = 6.dp
+    val StatusCardPad = 28.dp
+    val PaletteSquareHeight = 180.dp
+    val PaletteHueBarHeight = 34.dp
+    val PalettePreviewHeight = 36.dp
     /** The wide sign-in's column divider height (a fixed rule segment, centred between the columns). */
     val SigninDividerHeight = 320.dp
     /** A collapsed pebble and the lock button: one height, so they line up. */
