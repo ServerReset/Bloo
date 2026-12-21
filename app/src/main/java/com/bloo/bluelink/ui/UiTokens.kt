@@ -63,10 +63,12 @@ internal val HeroReadoutBottomInset = com.bloo.uicommon.BlooSize.HeroReadoutBott
 
 /**
  * The horizontal inset every pebble's content sits at (header icon, summary, revealed content); the
- * lock pebble reaches it as 4 + 8 through a nested Box. Kept tight so content reaches closer to the
- * card edge.
+ * lock pebble reaches it as 4 + 8 through a nested Box. It IS one group step (hairline + row), so it
+ * scales with the gaps: a fixed 12dp inset went negative against the scaled subtraction at large
+ * font scales and misaligned the header row's asymmetric padding the same way.
  */
-internal val PebbleContentInset = com.bloo.uicommon.BlooSize.PebbleInset
+internal val PebbleContentInset: androidx.compose.ui.unit.Dp
+    @Composable get() = com.bloo.uicommon.GapGroup
 
 /** The horizontal gutter a full page's content sits inside (car pages and Settings). */
 internal val ScreenGutter = com.bloo.uicommon.BlooSize.ScreenGutter

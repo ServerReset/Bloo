@@ -103,8 +103,8 @@ fun PebbleHeaderRow(
             )
             .then(modifier)
             .heightIn(min = BlooSize.Control)
-            // Asymmetric padding: BlooSize.PebbleInset left, GapGroup right.
-            .padding(start = BlooSize.PebbleInset, end = GapGroup, top = GapRow, bottom = GapRow),
+            // Asymmetric padding: the content inset left, one group step right.
+            .padding(start = GapGroup, end = GapGroup, top = GapRow, bottom = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Tinted with [titleColor]; takeOrElse because Unspecified would draw an untinted raw vector.

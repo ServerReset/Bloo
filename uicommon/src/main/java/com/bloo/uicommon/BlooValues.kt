@@ -811,7 +811,6 @@ object BlooSize {
     val ChargeSegmentGap = 5.dp
     /** The gap under the hero's collapsed readout, the inset a pebble's content sits at, and a page's side gutter. */
     val HeroReadoutBottom = 14.dp
-    val PebbleInset = 12.dp
     val ScreenGutter = 12.dp
     /** The seam between the two halves of a split button. */
     val SplitSeam = 3.dp
