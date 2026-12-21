@@ -99,7 +99,6 @@ class BlooValuesTest {
         assertEquals(180.dp, BlooSize.PaletteSquareHeight)
         assertEquals(34.dp, BlooSize.PaletteHueBarHeight)
         assertEquals(36.dp, BlooSize.PalettePreviewHeight)
-        assertEquals(0.97f, BlooAlpha.DensePillTint)
         assertEquals(0.12f, BlooAlpha.DeckAccentWash)
         assertEquals(0.72f, BlooAlpha.WearMutedText)
         assertEquals(0.35f, BlooAlpha.DividerFaint)

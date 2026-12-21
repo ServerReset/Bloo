@@ -106,8 +106,6 @@ internal fun SearchPill(
     onDragStart: () -> Unit = {},
     onDragEnd: () -> Unit = {},
     hazeState: HazeState? = null,
-    /** A near-opaque fill, for where the pill floats over reading text (the Settings bottom row). */
-    dense: Boolean = false,
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
@@ -159,7 +157,7 @@ internal fun SearchPill(
             // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
             shadow = !expanded,
             // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            tint = if (dense) scheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooAlpha.DensePillTint) else glassTint(blurred = canBlur),
+            tint = glassTint(blurred = canBlur),
             contentColor = scheme.onSurface,
             // Static: this is composition scope, so multiplying in glowPulse would recompose the whole pill and text field on every
             // tick. Made once per state, not on every recomposition of the pill.

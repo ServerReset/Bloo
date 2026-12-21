@@ -82,7 +82,6 @@ object BlooAlpha {
     const val TrackTint = 0.30f
     const val DividerFaint = 0.35f
     const val PulsePeak = 0.35f
-    const val DensePillTint = 0.97f
     const val DeckAccentWash = 0.12f
     const val WearMutedText = 0.72f
     const val FadeFrom = 0.45f
