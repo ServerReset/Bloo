@@ -86,8 +86,14 @@ fun PullRefreshDisc(
             if (active || retracting) {
                 LoadingIndicator(Modifier.size(SpinnerDp))
             } else {
-                // While pulling, the spinner's own progress follows the pull exactly.
-                LoadingIndicator(progress = { pull.coerceIn(0f, 1f) }, modifier = Modifier.size(SpinnerDp))
+                // While pulling, the brand rides the disc: the blue mark over its wordmark, still (the finger drives it).
+                androidx.compose.foundation.layout.Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapHairline),
+                ) {
+                    BlooLogo(size = BlooSize.PullLogoSize, alive = false)
+                    DsText("Bloo", role = DsTextRole.Secondary, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
+                }
             }
         }
     }

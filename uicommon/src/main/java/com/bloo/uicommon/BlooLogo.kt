@@ -1,4 +1,4 @@
-package com.bloo.bluelink.ui
+package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -26,16 +26,13 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bloo.bluelink.R
-import com.bloo.uicommon.LocalReduceMotion
-import com.bloo.uicommon.bounceSpring
 
 /**
  * The app's own logo, the launcher icon's white car on its blue, in a circle: the mark on the sign-in, fingerprint and lock screens.
  * It springs in when it first appears and, with [alive], breathes slowly with a soft halo round it. Still under reduced motion.
  */
 @Composable
-internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = com.bloo.uicommon.BlooSize.BlooLogoDefaultSize, alive: Boolean = true) {
+fun BlooLogo(modifier: Modifier = Modifier, size: Dp = BlooSize.BlooLogoDefaultSize, alive: Boolean = true) {
     val blue = colorResource(R.color.ic_launcher_background)
     val still = LocalReduceMotion.current || !alive
     // The arrival: from small and clear to full size, with the app's bounce.
@@ -44,7 +41,7 @@ internal fun BlooLogo(modifier: Modifier = Modifier, size: Dp = com.bloo.uicommo
     val breath = if (still) null else rememberInfiniteTransition(label = "logoBreath").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(com.bloo.uicommon.MotionLogoBreath, easing = LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(MotionLogoBreath, easing = LinearEasing), RepeatMode.Reverse),
         label = "logoBreathT",
     )
     val halo = remember(blue) { Brush.radialGradient(listOf(blue, Color.Transparent)) }
