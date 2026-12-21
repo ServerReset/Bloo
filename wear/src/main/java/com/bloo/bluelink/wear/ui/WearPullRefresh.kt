@@ -126,7 +126,7 @@ internal fun BoxScope.WearPullDisc(pull: WearPullRefresh, refreshing: Boolean, b
     Box(
         Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = if (pull.onFace()) 1f else 0f },
     ) {
-        PullRefreshDisc(pull = pull.progress(), active = refreshing, restPx = restPx, size = DiscDp, showWordmark = false) { discModifier, content ->
+        PullRefreshDisc(pull = pull.progress(), active = refreshing, restPx = restPx, size = DiscDp, showBrandLockup = false) { discModifier, content ->
             WearGlassDisc(discModifier, content, backdrop)
         }
     }
