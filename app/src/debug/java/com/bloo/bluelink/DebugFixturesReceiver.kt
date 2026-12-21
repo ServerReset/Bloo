@@ -155,6 +155,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=")
                 return
             }
+            // One extra full-screen blur pass, on or off: measures what a single backdrop blur costs per frame.
+            "extrablur", "noextrablur" -> {
+                com.bloo.uicommon.PerfOverrides.extraFullBlur = cmd == "extrablur"
+                AppLog.log("DebugFixturesReceiver: cmd=")
+                return
+            }
             // The per-card offscreen layer, on or off, for A/B captures.
             "nolayers", "layers" -> {
                 com.bloo.uicommon.PerfOverrides.noCardLayers = cmd == "nolayers"
