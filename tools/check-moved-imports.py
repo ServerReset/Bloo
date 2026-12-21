@@ -228,7 +228,11 @@ def moved_import_problems(raw, code, pkg_of, base='HEAD'):
         # other. Requiring a net loss keeps the rule pointed at moves.
         if int(deleted) > int(added):
             shrank.append(f)
-        if int(added) > 0:
+        # Mirror image for the receiving side: a file that net-shrank also
+        # "gained" lines (an import added while code left), and checking it
+        # against donor imports flags its own remaining type names (Map)
+        # as lost icon imports. Only a net gain counts as grew.
+        if int(added) > int(deleted):
             grew.append(f)
 
     def imports_of(f):
