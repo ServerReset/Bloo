@@ -43,7 +43,7 @@ internal fun addCardEntries(
         add(CardSpec(strings.carGroup, "car cars vehicle powertrain head unit surround camera seats climate steering wheel heated photo picture autolock automatic lock service garage plate licence") {
             CarsCardContent(state, vm) { vin -> vm.requestPhotoPick(vin) }
         })
-        add(CardSpec(strings.visualsTitle, "visuals look appearance theme dark light colour color palette font text size scale units metric imperial glass blur hand left handed right handed mirror layout flip welcome cards accessibility motion") {
+        add(CardSpec(strings.visualsTitle, "visuals look appearance theme dark light colour color palette font text size scale units metric imperial glass blur hand left handed right handed mirror layout flip welcome cards accessibility motion language locale translate translation") {
             VisualsCardContent(appearance, advanced, vm)
         })
         add(CardSpec(strings.pebbleLocation, "location weather place city gps my location device temperature forecast") { LocationCardContent(appearance, vm) })
