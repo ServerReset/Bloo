@@ -258,7 +258,7 @@ internal fun ExpandedCar(
                         }
                     },
                 )
-                Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + 132.dp)))
+                Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
               }
             }
         }

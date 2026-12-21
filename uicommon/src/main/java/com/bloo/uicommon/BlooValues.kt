@@ -600,6 +600,9 @@ object BlooSize {
     val RingStroke = 2.dp
     val MicroGap = 2.dp
     val MicroGap6 = 6.dp
+    val MicroGap3 = 3.dp
+    /** Assumed search-bar clearance before the bar first publishes its rect (see searchBarClearance fallbacks). */
+    val SearchClearanceFallback = 132.dp
     val StatusCardPad = 28.dp
     val PaletteSquareHeight = 180.dp
     val PaletteHueBarHeight = 34.dp

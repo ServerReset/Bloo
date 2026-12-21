@@ -214,7 +214,7 @@ internal fun SettingsScreen(
               modifier = Modifier.fillMaxWidth(),
           )
           // Reserve the floating search bar's measured height, not a flat guess.
-          Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + 132.dp)))
+          Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
           }
           }
         }

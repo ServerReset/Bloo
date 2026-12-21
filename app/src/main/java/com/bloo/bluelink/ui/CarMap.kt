@@ -389,7 +389,7 @@ private fun CarPillCluster(
                 .clip(RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt()))
                 .background(scheme.surfaceContainerHigh)
                 .clickable(role = Role.Button, onClickLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.showTheseCarsLabel, onClick = onClick)
-                .padding(horizontal = 4.dp, vertical = 3.dp),
+                .padding(horizontal = com.bloo.uicommon.GapHairline, vertical = com.bloo.uicommon.BlooSize.MicroGap3),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy((-6).dp), verticalAlignment = Alignment.CenterVertically) {
                 for (photo in shown) {

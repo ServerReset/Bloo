@@ -65,6 +65,8 @@ class BlooValuesTest {
         assertEquals(2.dp, BlooSize.RingStroke)
         assertEquals(2.dp, BlooSize.MicroGap)
         assertEquals(6.dp, BlooSize.MicroGap6)
+        assertEquals(3.dp, BlooSize.MicroGap3)
+        assertEquals(132.dp, BlooSize.SearchClearanceFallback)
         assertEquals(28.dp, BlooSize.StatusCardPad)
         assertEquals(180.dp, BlooSize.PaletteSquareHeight)
         assertEquals(34.dp, BlooSize.PaletteHueBarHeight)

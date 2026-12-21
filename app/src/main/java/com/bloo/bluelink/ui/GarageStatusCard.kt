@@ -118,7 +118,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(start = GapPage, end = GapPage, bottom = searchBarClearance(fallback = 132.dp)),
+                .padding(start = GapPage, end = GapPage, bottom = searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback)),
             contentAlignment = Alignment.Center,
         ) {
             // The shared GlassSurface card shell, blurring the real Aurora behind it.

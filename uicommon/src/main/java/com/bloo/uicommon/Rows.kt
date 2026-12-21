@@ -137,7 +137,7 @@ fun SettingsCaption(
     RevealText(
         text,
         style = secondaryTextStyle(),
-        modifier = modifier.cascadeItem().padding(top = 2.dp, bottom = bottomGap),
+        modifier = modifier.cascadeItem().padding(top = BlooSize.MicroGap, bottom = bottomGap),
         color = secondaryTextColor(),
     )
 }
