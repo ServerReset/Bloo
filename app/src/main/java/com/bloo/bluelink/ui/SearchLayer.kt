@@ -82,13 +82,13 @@ internal fun searchFormFor(open: Boolean, onSettings: Boolean): SearchForm =
     if (open) SearchForm.BAR else SearchForm.PILL
 
 /** The screen-edge inset the search element rests at. */
-internal val SearchEdge = 16.dp
+internal val SearchEdge = com.bloo.uicommon.BlooSize.SearchEdge
 
 /** The widest the open search bar gets. */
-private val MaxSearchBarWidth = 640.dp
+private val MaxSearchBarWidth = com.bloo.uicommon.BlooSize.SearchBarMaxWidth
 
 /** The width of the medium "pill" form. */
-private val SearchPillWidth = 168.dp
+private val SearchPillWidth = com.bloo.uicommon.BlooSize.SearchPillWidth
 
 /**
  * The search UI: a scrim, a results panel, and the one morphing search element (bubble / pill /
@@ -204,7 +204,7 @@ internal fun SearchLayer(
             modifier = Modifier.align(Alignment.BottomCenter)
                 .padding(bottom = barH + SearchEdge + bottomInset + GapRow),
         ) {
-            val panel = Modifier.width(barW).heightIn(max = minOf(560.dp, freeAbovePill))
+            val panel = Modifier.width(barW).heightIn(max = minOf(com.bloo.uicommon.BlooSize.SearchPanelMaxHeight, freeAbovePill))
             // Suggestions and results are two states of one list: they cross-fade into each other.
             AnimatedContent(
                 targetState = query.isNotBlank(),

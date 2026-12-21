@@ -118,12 +118,12 @@ fun AnimatedSlider(
         animationSpec = spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium),
         label = "sliderPress",
     )
-    val trackThickness = 14.dp
-    val thumbW = 6.dp
-    val thumbH = 44.dp
-    val gap = 6.dp
-    val dotR = 2.5.dp
-    val edgePad = 14.dp
+    val trackThickness = BlooSize.SliderTrackThickness
+    val thumbW = BlooSize.SliderThumbWidth
+    val thumbH = BlooSize.SliderThumbHeight
+    val gap = BlooSize.MicroGap6
+    val dotR = BlooSize.SliderDotRadius
+    val edgePad = BlooSize.SliderEdgePad
     val edgePadPx = with(density) { edgePad.toPx() }
 
     // Touch x (px) to a value on [valueRange], excluding edgePad insets. Not step-snapped.

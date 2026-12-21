@@ -603,6 +603,15 @@ object BlooSize {
     val MicroGap3 = 3.dp
     /** Assumed search-bar clearance before the bar first publishes its rect (see searchBarClearance fallbacks). */
     val SearchClearanceFallback = 132.dp
+    val SearchEdge = 16.dp
+    val SearchBarMaxWidth = 640.dp
+    val SearchPillWidth = 168.dp
+    val SearchPanelMaxHeight = 560.dp
+    val SliderTrackThickness = 14.dp
+    val SliderThumbWidth = 6.dp
+    val SliderThumbHeight = 44.dp
+    val SliderDotRadius = 2.5.dp
+    val SliderEdgePad = 14.dp
     val StatusCardPad = 28.dp
     val PaletteSquareHeight = 180.dp
     val PaletteHueBarHeight = 34.dp
