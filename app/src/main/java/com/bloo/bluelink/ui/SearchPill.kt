@@ -244,16 +244,6 @@ internal fun SearchPill(
                             com.bloo.uicommon.BlooIcon(AppIcons.Close, size = com.bloo.uicommon.IconSize.Standard, description = if (query.isNotEmpty()) strings.clearDesc else strings.close)
                         }
                     }
-                    // Closed PILL (Settings): the icon plus the word, centred.
-                    shape == SearchForm.PILL -> Row(
-                        Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
-                        Spacer(Modifier.width(GapGroup))
-                        DsText(strings.searchWord, role = DsTextRole.Body, maxLines = 1)
-                    }
                     // Closed BAR (the default form): the icon plus the placeholder hint; tapping
                     // the surface focuses the field.
                     shape == SearchForm.BAR -> Row(

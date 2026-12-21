@@ -79,7 +79,6 @@ class BlooValuesTest {
         assertEquals(132.dp, BlooSize.SearchClearanceFallback)
         assertEquals(16.dp, BlooSize.SearchEdge)
         assertEquals(640.dp, BlooSize.SearchBarMaxWidth)
-        assertEquals(168.dp, BlooSize.SearchPillWidth)
         assertEquals(560.dp, BlooSize.SearchPanelMaxHeight)
         assertEquals(14.dp, BlooSize.SliderTrackThickness)
         assertEquals(6.dp, BlooSize.SliderThumbWidth)

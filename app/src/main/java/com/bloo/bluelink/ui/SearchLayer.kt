@@ -75,7 +75,7 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
 
 /** Which shape the search control is in: a bubble, a pill, or the full bar. */
-internal enum class SearchForm { BUBBLE, PILL, BAR }
+internal enum class SearchForm { BUBBLE, BAR }
 
 /** The search element's form: the floating icon bubble while closed (corner-docked, draggable); the expanded bar while open. */
 internal fun searchFormFor(open: Boolean, onSettings: Boolean): SearchForm =
@@ -88,7 +88,6 @@ internal val SearchEdge = com.bloo.uicommon.BlooSize.SearchEdge
 private val MaxSearchBarWidth = com.bloo.uicommon.BlooSize.SearchBarMaxWidth
 
 /** The width of the medium "pill" form. */
-private val SearchPillWidth = com.bloo.uicommon.BlooSize.SearchPillWidth
 
 /**
  * The search UI: a scrim, a results panel, and the one morphing search element (bubble / pill /
@@ -274,7 +273,6 @@ internal fun SearchLayer(
             containerHeight = maxHeight,
             bottomInset = bottomInset,
             barWidth = if (onSettings) settingsBarW else barW,
-            pillWidth = minOf(SearchPillWidth, barW),
             onQueryChange = { query = it },
             onFocusChange = { focused = it },
             onSubmit = { submitted = query },
@@ -305,7 +303,6 @@ private fun BoxScope.SearchElement(
     containerHeight: Dp,
     bottomInset: Dp,
     barWidth: Dp,
-    pillWidth: Dp,
     onQueryChange: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
@@ -316,7 +313,6 @@ private fun BoxScope.SearchElement(
     val bubble = ChromeBarHeight
     val targetW = when (form) {
         SearchForm.BAR -> barWidth
-        SearchForm.PILL -> pillWidth
         SearchForm.BUBBLE -> bubble
     }
     val targetH = ChromeBarHeight
@@ -327,9 +323,9 @@ private fun BoxScope.SearchElement(
     val bubbleX = if (dock == SearchDock.LEFT) minX else maxX
     // How far right a drag may take the element's left edge: by ITS width. The pill is wider than the bubble, and
     // clamping it by the bubble's width let its right edge be dragged off the screen.
-    val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - SearchEdge).coerceAtLeast(minX)
+    val dragMaxX = (containerWidth - bubble - SearchEdge).coerceAtLeast(minX)
     val bubbleY = (containerHeight - bubble - SearchEdge - bottomInset).coerceAtLeast(SearchEdge)
-    // Pinned in Settings' bottom row, the pill sits at the start corner rather than centred.
+    // Pinned in Settings' bottom row, the bar sits at the start corner rather than centred.
     val barX = if (pinned) (if (dock == SearchDock.LEFT) minX else containerWidth - targetW - SearchEdge) else (containerWidth - targetW) / 2
     val barY = containerHeight - targetH - SearchEdge - bottomInset
     val restX = if (form == SearchForm.BUBBLE) bubbleX else barX
@@ -389,7 +385,7 @@ private fun BoxScope.SearchElement(
             lastDx = 0f
         },
         onDragEnd = {
-            val widthNow = if (form == SearchForm.PILL) pillWidth else bubble
+            val widthNow = bubble
             val center = (if (dragX.isNaN()) x.value else dragX.dp) + widthNow / 2
             onDockChange(SearchDock.landing((center / containerWidth).coerceIn(0f, 1f), lastDx, dock))
             dragX = Float.NaN
