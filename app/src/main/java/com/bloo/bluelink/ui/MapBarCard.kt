@@ -62,7 +62,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 
-private val DetailsPanelCorner = 28.dp
+private val DetailsPanelCorner = com.bloo.uicommon.BlooSize.DetailsPanelCorner
 
 /**
  * The bar's corner, between the pill it is as a handle or a line (radius half its height) and the rounded panel its details open into

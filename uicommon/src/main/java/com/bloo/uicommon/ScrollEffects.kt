@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 // --- Soft scroll edges and edge bleed for horizontal strips ---
 
 /** How wide the strip's soft edge is: cells blur and fade as they slide into it and sharpen as they leave it. */
-private val ScrollEdgeFade = 40.dp
+private val ScrollEdgeFade = BlooSize.ScrollEdgeFade
 
 /**
  * A cell of a horizontally scrolling strip that melts into blur as it nears an edge that has more

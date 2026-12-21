@@ -42,10 +42,10 @@ public class RefreshIndicatorState : PullRefreshState() {
 public val LocalRefreshIndicator =
     staticCompositionLocalOf<RefreshIndicatorState?> { null }
 
-private val IndicatorSize = 52.dp
+private val IndicatorSize = BlooSize.IndicatorSize
 
 /** How far below the status bar's lower edge the indicator rests. */
-private val RestBelowStatusBar = 12.dp
+private val RestBelowStatusBar = BlooSize.RestBelowStatusBar
 
 /**
  * The single floating indicator: the shared pull-to-refresh disc, in the phone's liquid glass. What the phone adds to the shared motion is the

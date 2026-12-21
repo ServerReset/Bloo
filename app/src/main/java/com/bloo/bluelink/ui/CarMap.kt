@@ -232,8 +232,8 @@ internal fun CarMap(
 }
 
 /** A car's icon on the map: the size of its photo tile. */
-private val CarIconWidth = 72.dp
-private val CarIconHeight = 48.dp
+private val CarIconWidth = com.bloo.uicommon.BlooSize.CarIconWidth
+private val CarIconHeight = com.bloo.uicommon.BlooSize.CarIconHeight
 
 /** How much smaller a car's picture gets once it is pinned at the edge (a fraction of its size). */
 private const val PinShrink = 0.1f

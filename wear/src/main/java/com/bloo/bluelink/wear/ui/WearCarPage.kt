@@ -275,7 +275,7 @@ private const val BusyHoldMs = 12_000L
 private const val ToastMs = 3_000L
 
 /** How far the face must be pulled down to refresh the car. */
-private val PullRefreshDistance = 56.dp
+private val PullRefreshDistance = com.bloo.uicommon.BlooSize.PullRefreshDistance
 
 /** How close to a whole page the pager must be for the face to count as at rest: a settle can leave a sliver short of exact. */
 private const val RestFraction = 0.001f

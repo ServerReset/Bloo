@@ -70,7 +70,7 @@ fun ChoicePicker(
     }
 }
 /** A first guess at the insets around a picker inside a settings card (page gutters, card and group padding), before it is measured. */
-private val PickerGuessInset = 72.dp
+private val PickerGuessInset = BlooSize.PickerGuessInset
 
 /** More options than this never go side by side: past five, even short labels make a slider hard to hit. */
 // Above this many segments a track is never used (the measured width check below still

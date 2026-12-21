@@ -212,7 +212,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
 }
 
 /** The gap between the widget's controls and lines (its padding is [widgetPad]). */
-internal val WidgetGap = 8.dp
+internal val WidgetGap = com.bloo.uicommon.BlooSize.WidgetGap
 
 // --- The car's words ---------------------------------------------------------------------------
 

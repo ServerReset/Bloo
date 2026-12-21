@@ -71,4 +71,4 @@ internal fun BoxScope.DeviceMarker(
     }
 }
 
-private val DotSize = 40.dp
+private val DotSize = com.bloo.uicommon.BlooSize.DeviceMarkerSize

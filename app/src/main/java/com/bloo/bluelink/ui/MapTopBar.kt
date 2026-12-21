@@ -55,7 +55,7 @@ import com.bloo.uicommon.LocalReduceMotion
 internal enum class MapBarMode { Handle, Line, Details }
 
 /** The handle-only bar's width: the handle with a little glass around it. The bar grows from this to the single line when a car is selected. */
-internal val MapBarHandleWidth = 64.dp
+internal val MapBarHandleWidth = com.bloo.uicommon.BlooSize.MapBarHandleWidth
 
 /** One car as the map's top bar shows it. */
 internal data class BarItem(

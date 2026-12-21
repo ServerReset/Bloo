@@ -70,10 +70,10 @@ private val ExitSpring = calmSpring<Float>(Spring.StiffnessMedium)
 private val ReflowSpring = spring<Float>(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMedium)
 
 /** How much of each older toast peeks out above the newest while the pile is folded. */
-private val PeekHeight = 9.dp
+private val PeekHeight = BlooSize.PeekHeight
 
 /** How far a vertical drag must go to fan the pile out (up) or fold it (down). */
-private val StackSwipe = 36.dp
+private val StackSwipe = BlooSize.StackSwipe
 
 /**
  * One toast: it owns its expiry clock, rises in from below the screen into its slot and slides back off the screen on the

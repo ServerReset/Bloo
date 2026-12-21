@@ -174,10 +174,10 @@ internal fun settingsModeTabNaturalWidth(): Dp {
 }
 
 /** The Simple/Advanced tab's width at normal text size: both labels with their margins, and room for the chosen one to widen. */
-private val SettingsModeTabWidth = 200.dp
+private val SettingsModeTabWidth = com.bloo.uicommon.BlooSize.SettingsModeTabWidth
 
 /** The shared gap below the status bar that free-floating header elements align to. */
-internal val HeaderCornerGap = 12.dp
+internal val HeaderCornerGap = com.bloo.uicommon.BlooSize.HeaderCornerGap
 
 /**
  * The one shared size every free-floating header BUTTON -- [FloatingIcon]'s circle, and anything

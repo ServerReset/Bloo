@@ -368,4 +368,4 @@ internal const val DECK_STEP_TAG = "onboardingDeckStep"
 /**
  * How wide an onboarding card may grow; on wide displays the deck centres its cards and caps them here.
  */
-private val OnboardingCardMaxWidth = 600.dp
+private val OnboardingCardMaxWidth = com.bloo.uicommon.BlooSize.OnboardingCardMaxWidth

@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
  * Extra room a collapsed line must find before its labels come back: hysteresis so a row at the
  * threshold doesn't flicker between words and glyphs.
  */
-private val CollapseReturnMargin = 24.dp
+private val CollapseReturnMargin = BlooSize.CollapseReturnMargin
 
 /**
  * A row of buttons where the pressed one takes extra width ([ExpressivePressGrowth]) and its neighbours

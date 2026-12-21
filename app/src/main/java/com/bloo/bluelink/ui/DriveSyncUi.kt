@@ -270,7 +270,7 @@ private fun SyncDevicesContent(state: UiState, vm: AppViewModel) {
 private data class Removal(val id: String, val name: String, val watch: Boolean)
 
 /** How far a companion is inset under its phone row. */
-private val CompanionIndent = 14.dp
+private val CompanionIndent = com.bloo.uicommon.BlooSize.CompanionIndent
 
 private const val WATCH_REFRESH_MS = 6_000L
 

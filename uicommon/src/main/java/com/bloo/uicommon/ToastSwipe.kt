@@ -24,7 +24,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val DismissDistance = 110.dp
+private val DismissDistance = BlooSize.DismissDistance
 
 /** How long the fly-off takes: quick, and speeding up as it goes, like something being thrown. */
 private const val FlyOffMs = 220

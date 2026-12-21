@@ -25,10 +25,10 @@ import kotlinx.coroutines.flow.collectLatest
  */
 
 /** The ring's stroke and the gap between it and the quarters inside it. */
-internal val RingStroke = 8.dp
+internal val RingStroke = com.bloo.uicommon.BlooSize.WearRingStroke
 
 /** The display the face's fixed sizes (ring, gaps, glyphs) were drawn for; every size scales by (real display / this). */
-internal val ReferenceFace = 227.dp
+internal val ReferenceFace = com.bloo.uicommon.BlooSize.WearReferenceFace
 
 /**
  * The face's size relative to the 227dp it was designed on, so every display size gets the same face proportionally.

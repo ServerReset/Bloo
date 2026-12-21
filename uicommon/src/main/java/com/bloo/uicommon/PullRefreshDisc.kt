@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** The spinner's size inside the disc. */
-private val SpinnerDp = 44.dp
+private val SpinnerDp = BlooSize.SpinnerDp
 
 /**
  * The pull-to-refresh disc, shared by phone and watch: drops in as the pull grows, settles at [restPx],

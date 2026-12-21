@@ -176,8 +176,8 @@ internal fun HeroPhotoBackdrop(
 }
 
 /** The space above the photo for the header, and below it for the charge readout, when the text sits clear of the car. Tuned by eye. */
-private val HeroTextClearTop = 60.dp
-private val HeroTextClearBottom = 72.dp
+private val HeroTextClearTop = com.bloo.uicommon.BlooSize.HeroTextClearTop
+private val HeroTextClearBottom = com.bloo.uicommon.BlooSize.HeroTextClearBottom
 
 /**
  * Spaces out hero photo loads that start close together so several bitmaps are not decoded and uploaded in one frame
@@ -329,7 +329,7 @@ internal fun ChargeFuelBar(
 // Shared colours, sizes and motion specs live in UiTokens.kt; the floating/card edge (glassRim) in GlassChrome.kt.
 
 /** The tallest the hero photo may get, however wide its column is (a wide column must not make it a slab). */
-private val MaxHeroPhotoHeight = 300.dp
+private val MaxHeroPhotoHeight = com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight
 
 /**
  * Lays content out at [ratio] to its width, but no taller than [maxHeightPx], so the photo stays a band on any width.

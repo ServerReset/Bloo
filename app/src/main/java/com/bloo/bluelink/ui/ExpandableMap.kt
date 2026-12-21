@@ -88,9 +88,9 @@ private const val MapCloseMs = 440
 private val MapOpenEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
 /** The pebble map's corner radius (its clip, StandardShape) and the sheet's top corners, which the map's own corners ease between. */
-private val PebbleMapCorner = 16.dp
+private val PebbleMapCorner = com.bloo.uicommon.BlooSize.PebbleMapCorner
 
-private val SheetCorner = 28.dp
+private val SheetCorner = com.bloo.uicommon.BlooSize.SheetCorner
 
 @Composable
 internal fun ExpandableMapLayer(

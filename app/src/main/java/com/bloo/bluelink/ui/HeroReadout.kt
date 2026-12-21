@@ -170,7 +170,7 @@ internal fun animatedChargeFrac(target: Float): State<Float> {
 }
 
 /** How far above its resting position the hero photo starts (entrance) or travels to (exit). */
-internal val HeroPhotoSlideDistance = 28.dp
+internal val HeroPhotoSlideDistance = com.bloo.uicommon.BlooSize.HeroPhotoSlideDistance
 
 /**
  * The collapsed percentage and range, drawn as the title Row's trailing content beside the name. A second copy lives in

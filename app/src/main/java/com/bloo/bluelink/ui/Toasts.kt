@@ -60,7 +60,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 /** The screen-edge inset the search element and the toast stack share. */
 
 /** The narrowest a toast beside the search may get before it lifts above instead. */
-private val MinBesideWidth = 220.dp
+private val MinBesideWidth = com.bloo.uicommon.BlooSize.MinBesideWidth
 
 /** The widest a toast gets, however wide the display (a comfortable reading width). */
 

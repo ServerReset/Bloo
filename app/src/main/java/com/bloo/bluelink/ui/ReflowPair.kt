@@ -60,7 +60,7 @@ internal fun ReflowPair(
 }
 
 /** The width step, in dp, that a block's measured width snaps to while a car widens (see [ReflowPair]). */
-private val WidthStep = 6.dp
+private val WidthStep = com.bloo.uicommon.BlooSize.MicroGap6
 
 /** How wide, in dp, the band is over which a car's columns turn into two: the reflow eases across it rather than switching at its edge. */
 private const val TwoColumnRampDp = 12f
