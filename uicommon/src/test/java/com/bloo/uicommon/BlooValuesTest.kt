@@ -124,7 +124,7 @@ class BlooValuesTest {
         assertEquals(110.dp, BlooSize.DismissDistance)
         assertEquals(52.dp, BlooSize.IndicatorSize)
         assertEquals(44.dp, BlooSize.SpinnerDp)
-        assertEquals(24.dp, BlooSize.PullLogoSize)
+        assertEquals(18.dp, BlooSize.PullLogoSize)
         assertEquals(9.dp, BlooSize.PeekHeight)
         assertEquals(36.dp, BlooSize.StackSwipe)
         assertEquals(72.dp, BlooSize.PickerGuessInset)

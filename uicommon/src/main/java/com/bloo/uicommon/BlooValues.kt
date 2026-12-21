@@ -702,7 +702,7 @@ object BlooSize {
     val DismissDistance = 110.dp
     val IndicatorSize = 52.dp
     val SpinnerDp = 44.dp
-    val PullLogoSize = 24.dp
+    val PullLogoSize = 18.dp
     val PeekHeight = 9.dp
     val StackSwipe = 36.dp
     val PickerGuessInset = 72.dp
