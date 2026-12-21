@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="widget_preview_name_size">15sp</dimen>
+    <dimen name="widget_preview_charge_size">34sp</dimen>
+    <dimen name="widget_preview_charge_size_strip">22sp</dimen>
+    <dimen name="widget_preview_status_size">12sp</dimen>
+    <dimen name="widget_preview_corner">28dp</dimen>
+</resources>
