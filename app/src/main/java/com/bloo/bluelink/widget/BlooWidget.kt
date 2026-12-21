@@ -127,7 +127,7 @@ private fun Message(root: GlanceModifier, title: String, detail: String) {
     Column(root, verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
         Image(
             ImageProvider(R.drawable.ic_widget_car), null,
-            modifier = GlanceModifier.size(28.dp),
+            modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetGlyphLarge),
             colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
         )
         Spacer(GlanceModifier.height(6.dp))

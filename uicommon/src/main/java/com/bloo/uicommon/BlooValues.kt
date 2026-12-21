@@ -577,6 +577,9 @@ object BlooSize {
     val CrashIcon = 40.dp
     val WidgetButtonDisc = 32.dp
     val WidgetButtonGlyph = 18.dp
+    val WidgetGlyphSmall = 16.dp
+    val WidgetGlyphLarge = 28.dp
+    val WidgetPreviewBar = 8.dp
     val ProgressSegment = 5.dp
     val ProgressSegmentHit = 20.dp
     val PageDotHeight = 6.dp

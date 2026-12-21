@@ -162,8 +162,8 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                         if (plan.showBar && choice.extras) {
                             Spacer(Modifier.height(16.dp))
                             val pct = (car?.percent ?: 80) / 100f
-                            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(scheme.secondaryContainer)) {
-                                Box(Modifier.fillMaxWidth(pct.coerceIn(0f, 1f)).height(8.dp).clip(CircleShape).background(if (choice.levelTint) levelColor else scheme.primary))
+                            Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.WidgetPreviewBar).clip(CircleShape).background(scheme.secondaryContainer)) {
+                                Box(Modifier.fillMaxWidth(pct.coerceIn(0f, 1f)).height(com.bloo.uicommon.BlooSize.WidgetPreviewBar).clip(CircleShape).background(if (choice.levelTint) levelColor else scheme.primary))
                             }
                         }
                         if (plan.showChips && choice.extras) {

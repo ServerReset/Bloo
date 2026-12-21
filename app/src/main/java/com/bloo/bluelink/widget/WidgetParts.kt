@@ -129,7 +129,7 @@ internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Image(
             ImageProvider(R.drawable.ic_widget_car), null,
-            modifier = GlanceModifier.size(16.dp),
+            modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetGlyphSmall),
             colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
         )
         Spacer(GlanceModifier.width(6.dp))
