@@ -290,5 +290,7 @@ class BlooValuesTest {
         assertEquals(0.7f, MotionHapticBrightGate)
         assertEquals(0.34f, MotionSearchDockLeftGate)
         assertEquals(0.66f, MotionSearchDockRightGate)
+        assertEquals(70, MotionSearchFadeDelay)
+        assertEquals(1.15f, MotionWidgetPreviewScale)
     }
 }

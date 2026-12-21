@@ -99,7 +99,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
             if (choice.photo && photoUrl != null) {
                 AsyncImage(
                     model = rememberPhotoModel(photoUrl), contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().scale(1.15f).then(if (blurRadius > com.bloo.uicommon.BlooSize.Zero) Modifier.blur(blurRadius) else Modifier),
+                    modifier = Modifier.fillMaxSize().scale(com.bloo.uicommon.MotionWidgetPreviewScale).then(if (blurRadius > com.bloo.uicommon.BlooSize.Zero) Modifier.blur(blurRadius) else Modifier),
                 )
                 Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = if (isSystemInDarkTheme()) 0.55f else 0.65f)))
                 // The soft band the real widget bakes into its photo under the text, in the veil's own colour.

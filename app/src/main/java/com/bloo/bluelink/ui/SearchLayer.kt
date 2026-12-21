@@ -238,7 +238,7 @@ internal fun SearchLayer(
             // fades up, a beat after the search pill has begun to move aside for it. It leaves the same way, quicker and without the bounce.
             enter = slideInHorizontally(spring(dampingRatio = com.bloo.uicommon.MotionSearchSlideDamping, stiffness = Spring.StiffnessMediumLow)) { full -> (full * com.bloo.uicommon.MotionSearchSlideFraction).toInt() * edgeSign } +
                 scaleIn(spring(dampingRatio = com.bloo.uicommon.MotionSearchScaleDamping, stiffness = Spring.StiffnessMediumLow), initialScale = com.bloo.uicommon.MotionSearchInScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 0.5f)) +
-                fadeIn(tween(MotionMedium, delayMillis = 70)),
+                fadeIn(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionSearchFadeDelay)),
             exit = slideOutHorizontally(tween(MotionFast)) { full -> (full * 0.35f).toInt() * edgeSign } +
                 scaleOut(tween(MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 0.5f)) +
                 fadeOut(tween(MotionFast)),

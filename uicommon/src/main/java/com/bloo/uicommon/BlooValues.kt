@@ -452,6 +452,8 @@ const val MotionEditNearEnd = 0.999f        // watch face edit not quite finishe
 const val MotionHapticBrightGate = 0.7f     // surface luminance above which a switch answers with a click, not a tick
 const val MotionSearchDockLeftGate = 0.34f  // dock anchor fractions either side of centre
 const val MotionSearchDockRightGate = 0.66f
+const val MotionSearchFadeDelay = 70        // the search bar's fade trailing its slide/scale by a breath
+const val MotionWidgetPreviewScale = 1.15f  // the widget preview's photo, zoomed a touch past the frame
 
 /** The bullet glyph every list and masked field draws. */
 const val BulletGlyph = "•"
