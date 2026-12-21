@@ -80,6 +80,8 @@ object BlooAlpha {
 
     /** A coloured end of a track (the heat and cool ends of a two-way seat slider), and a bar that fades in to its colour. */
     const val TrackTint = 0.30f
+    const val DividerFaint = 0.35f
+    const val PulsePeak = 0.35f
     const val DensePillTint = 0.97f
     const val DeckAccentWash = 0.12f
     const val WearMutedText = 0.72f

@@ -253,7 +253,7 @@ private fun PreviewChips(car: VehicleSnapshot?, max: Int) {
             Box(
                 Modifier.height(30.dp).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { DsText(text, fontSize = 12.sp, weight = FontWeight.Medium, maxLines = 1) }
+            ) { DsText(text, fontSize = com.bloo.uicommon.BlooWidgetText.Chip.sp, weight = FontWeight.Medium, maxLines = 1) }
         }
     }
 }

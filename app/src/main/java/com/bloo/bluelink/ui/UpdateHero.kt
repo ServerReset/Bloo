@@ -86,7 +86,7 @@ internal fun UpdateDeltaHero(currentBuild: Int, newBuild: Int, modifier: Modifie
                 .drawBehind {
                     // The fanfare: a ring of the accent colour blooms out from behind the new build and fades as it goes.
                     val t = bloom.value
-                    drawCircle(color = scheme.primary, radius = size.minDimension * (0.5f + 0.9f * t), alpha = 0.35f * (1f - t))
+                    drawCircle(color = scheme.primary, radius = size.minDimension * (0.5f + 0.9f * t), alpha = com.bloo.uicommon.BlooAlpha.PulsePeak * (1f - t))
                 }
                 .graphicsLayer {
                     scaleX = pop.value

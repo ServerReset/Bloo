@@ -66,6 +66,8 @@ class BlooValuesTest {
         assertEquals(0.97f, BlooAlpha.DensePillTint)
         assertEquals(0.12f, BlooAlpha.DeckAccentWash)
         assertEquals(0.72f, BlooAlpha.WearMutedText)
+        assertEquals(0.35f, BlooAlpha.DividerFaint)
+        assertEquals(0.35f, BlooAlpha.PulsePeak)
         assertEquals(1, MotionImmediate)
         assertEquals(300, MotionScrim)
         assertEquals(5.dp, BlooSize.ProgressSegment)

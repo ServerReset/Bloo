@@ -173,7 +173,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
                         val t = pulse?.value ?: return@drawBehind
                         val grow = 10.dp.toPx() * t
                         drawRoundRect(
-                            ring.copy(alpha = 0.35f * (1f - t)),
+                            ring.copy(alpha = com.bloo.uicommon.BlooAlpha.PulsePeak * (1f - t)),
                             topLeft = androidx.compose.ui.geometry.Offset(-grow, -grow),
                             size = androidx.compose.ui.geometry.Size(size.width + 2 * grow, size.height + 2 * grow),
                             cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2 + grow),

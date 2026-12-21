@@ -100,7 +100,7 @@ private fun SegmentedTrack(
         textStyle = ButtonLabelStyle,
         onTick = { haptics?.tick() },
         modifier = modifier,
-        trackHeight = trackHeight ?: (if (options.any { it.icon != null }) 48.dp else 44.dp),
+        trackHeight = trackHeight ?: (if (options.any { it.icon != null }) BlooSize.TrackWithIcon else BlooSize.TrackPlain),
         // Hairline rim like every other interactive surface.
         borderColor = scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.Hairline),
     )

@@ -109,7 +109,7 @@ internal fun RemoteActionsInline(actions: List<RemoteAction>, max: Int = 6) {
     // for the corner radius.
     Column(Modifier.fillMaxWidth().padding(start = PebbleContentInset, end = PebbleContentInset, bottom = GapSection)) {
         // A hairline separating the controls from the history.
-        SectionDivider(alpha = 0.35f, modifier = Modifier.padding(bottom = GapRow))
+        SectionDivider(alpha = com.bloo.uicommon.BlooAlpha.DividerFaint, modifier = Modifier.padding(bottom = GapRow))
         if (actions.isEmpty()) {
             // An empty state, not nothing: the press that reveals this has no chrome, so a blank looked like a dead gesture.
             DsText(
