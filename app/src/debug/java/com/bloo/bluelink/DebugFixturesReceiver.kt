@@ -103,6 +103,12 @@ class DebugFixturesReceiver : BroadcastReceiver() {
                 AppLog.log("DebugFixturesReceiver: cmd=$cmd")
                 return
             }
+            // The garage page-turn pull-back, on or off, for A/B captures.
+            "noturnfx", "turnfx" -> {
+                com.bloo.uicommon.PerfOverrides.pageTurnFx = cmd == "turnfx"
+                AppLog.log("DebugFixturesReceiver: cmd=")
+                return
+            }
             // The per-card offscreen layer, on or off, for A/B captures.
             "nolayers", "layers" -> {
                 com.bloo.uicommon.PerfOverrides.noCardLayers = cmd == "nolayers"
