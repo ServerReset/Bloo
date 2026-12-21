@@ -17,6 +17,7 @@
     <application
         android:name=".BlooWearApplication"
         android:localeConfig="@xml/locales_config"
+        tools:ignore="UnusedAttribute"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
