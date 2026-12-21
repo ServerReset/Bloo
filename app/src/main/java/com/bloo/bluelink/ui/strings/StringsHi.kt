@@ -62,6 +62,9 @@ val StringsHi = BlooStrings(
         layoutRtl = "दाएँ से बाएँ",
         layoutDirectionHint = "ऑटो आपकी सिस्टम भाषा सेटिंग का अनुसरण करता है।",
         tapToSelectCarTpl = "%1\$s। इसे चुनने के लिए टैप करें",
+        whatsNewTitle = "नया क्या है",
+        showLess = "कम दिखाएं",
+        showMoreTpl = "%1\$s और दिखाएं",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "सूचनाएँ",

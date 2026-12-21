@@ -62,6 +62,9 @@ val StringsPt = BlooStrings(
         layoutRtl = "Da direita para a esquerda",
         layoutDirectionHint = "Auto segue a configuração de idioma do sistema.",
         tapToSelectCarTpl = "%1\$s. Toque para selecioná-lo",
+        whatsNewTitle = "Novidades",
+        showLess = "Mostrar menos",
+        showMoreTpl = "Mostrar mais %1\$s",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificações",

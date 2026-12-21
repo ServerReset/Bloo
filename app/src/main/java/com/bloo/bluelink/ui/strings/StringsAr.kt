@@ -62,6 +62,9 @@ val StringsAr = BlooStrings(
         layoutRtl = "من اليمين إلى اليسار",
         layoutDirectionHint = "يتبع «تلقائي» إعداد لغة النظام لديك.",
         tapToSelectCarTpl = "%1\$s. انقر لتحديدها",
+        whatsNewTitle = "ما الجديد",
+        showLess = "إظهار أقل",
+        showMoreTpl = "إظهار %1\$s أخرى",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "الإشعارات",

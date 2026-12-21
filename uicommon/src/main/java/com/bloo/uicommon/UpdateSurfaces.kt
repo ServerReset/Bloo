@@ -40,13 +40,13 @@ fun NestedGlassPanel(hazeState: dev.chrisbanes.haze.HazeState?, content: @Compos
  * itself is how this copy updates.
  */
 @Composable
-fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze.HazeState? = null, flat: Boolean = false) {
+fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze.HazeState? = null, flat: Boolean = false, whatsNewTitle: String, showLessLabel: String, showMoreTpl: String) {
     val sections = remember(info.run.releaseNotes) { ReleaseNotes.sections(info.run.releaseNotes) }
     if (sections.isEmpty()) return
     NotesBlock(flat, hazeState) {
         Column(Modifier.padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            DsText("What's new", role = DsTextRole.Section, weight = FontWeight.SemiBold)
-            sections.forEach { NoteSectionBlock(it) }
+            DsText(whatsNewTitle, role = DsTextRole.Section, weight = FontWeight.SemiBold)
+            sections.forEach { NoteSectionBlock(it, showLessLabel, showMoreTpl) }
         }
     }
 }
@@ -55,7 +55,7 @@ fun UpdateReleaseNotes(info: UpdateInfo, hazeState: dev.chrisbanes.haze.HazeStat
 private const val NotesShownPerSection = 4
 
 @Composable
-private fun NoteSectionBlock(section: NoteSection) {
+private fun NoteSectionBlock(section: NoteSection, showLessLabel: String, showMoreTpl: String) {
     var showAll by rememberSaveable(section.title) { mutableStateOf(false) }
     val shown = if (showAll) section.items else section.items.take(NotesShownPerSection)
     val hidden = section.items.size - shown.size
@@ -69,7 +69,7 @@ private fun NoteSectionBlock(section: NoteSection) {
         }
         if (hidden > 0 || showAll && section.items.size > NotesShownPerSection) {
             MorphTextButton(
-                if (showAll) "Show less" else "Show $hidden more",
+                if (showAll) showLessLabel else showMoreTpl.replace("%1\$s", hidden.toString()),
                 onClick = { showAll = !showAll },
                 emphasis = ButtonEmphasis.Tonal,
             )

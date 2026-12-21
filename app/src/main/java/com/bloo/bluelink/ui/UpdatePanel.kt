@@ -159,7 +159,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                     if (info != null) {
-                        UpdateReleaseNotes(info, hazeState = hazeState, flat = true)
+                        UpdateReleaseNotes(info, hazeState = hazeState, flat = true, whatsNewTitle = strings.whatsNewTitle, showLessLabel = strings.showLess, showMoreTpl = strings.showMoreTpl)
                         if (!seamless) InstallHelp(state, info)
                     }
                     ShizukuSetting(state, vm)
