@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="10dp"
         android:text="@string/widget_preview_car_name"
-        android:textColor="#FF1D1B20"
+        android:textColor="@color/widget_preview_ink"
         android:textSize="@dimen/widget_preview_name_size"
         android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/widget_preview_charge"
-        android:textColor="#FF1D1B20"
+        android:textColor="@color/widget_preview_ink"
         android:textSize="@dimen/widget_preview_charge_size_strip"
         android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:text="@string/widget_preview_status"
-        android:textColor="#FF49454F"
+        android:textColor="@color/widget_preview_muted"
         android:textSize="@dimen/widget_preview_status_size" />
 
 </LinearLayout>

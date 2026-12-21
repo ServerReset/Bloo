@@ -2,6 +2,9 @@
 <resources>
     <color name="ic_launcher_background">#0B5FFF</color>
     <color name="widget_preview_bg">#FFF3EDF7</color>
+    <color name="widget_preview_ink">#FF1D1B20</color>
+    <color name="widget_preview_muted">#FF49454F</color>
+    <color name="widget_preview_accent">#FF6750A4</color>
 
     <!-- Matches LightExpressive.surface / DarkExpressive.surface in Theme.kt (this
          file's own values-night variant carries the dark counterpart). Used only as

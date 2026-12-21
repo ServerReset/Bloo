@@ -15,7 +15,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/widget_preview_car_name"
-        android:textColor="#FF1D1B20"
+        android:textColor="@color/widget_preview_ink"
         android:textSize="@dimen/widget_preview_name_size"
         android:textStyle="bold" />
 
@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:layout_above="@+id/preview_state"
         android:text="@string/widget_preview_charge"
-        android:textColor="#FF1D1B20"
+        android:textColor="@color/widget_preview_ink"
         android:textSize="@dimen/widget_preview_charge_size"
         android:textStyle="bold" />
 
@@ -34,11 +34,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
+        android:layout_marginEnd="8dp"
+        android:layout_toStartOf="@+id/preview_action"
         android:text="@string/widget_preview_status"
-        android:textColor="#FF49454F"
+        android:textColor="@color/widget_preview_muted"
         android:textSize="@dimen/widget_preview_status_size" />
 
     <ImageView
+        android:id="@+id/preview_action"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_alignParentEnd="true"
@@ -46,5 +49,5 @@
         android:background="@drawable/bloo_widget_preview_btn"
         android:padding="10dp"
         android:src="@drawable/ic_widget_lock"
-        android:tint="#FF6750A4" />
+        android:tint="@color/widget_preview_accent" />
 </RelativeLayout>
