@@ -46,6 +46,7 @@ import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 /**
  * True while the car pager is at rest. Expensive page content not needed to start a swipe waits for this, so its cost
@@ -244,6 +245,7 @@ internal fun CollapsedGaragePager(
                                 null
                             }
                         }
+                        val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
                         com.bloo.uicommon.Traced("Bloo:ExpandedCar") { ExpandedCar(
                             vehicles[real], state, vm,
                             // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
@@ -252,6 +254,7 @@ internal fun CollapsedGaragePager(
                             expandedT = expandedT,
                             hazeState = hazeState,
                             heroAction = heroAction,
+                            onOpenCarSettings = { pagerScope.launch { pager.animateScrollToPage(slots - 1) } },
                         ) }
                     }
                 }

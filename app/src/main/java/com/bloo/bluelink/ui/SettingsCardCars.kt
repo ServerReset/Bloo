@@ -21,18 +21,15 @@ import com.bloo.uicommon.LocalHaptics
 /** "Cars" section content -- see the call site in [SettingsScreen] for context. */
 @Composable
 internal fun CarsCardContent(state: UiState, vm: AppViewModel, pick: (String) -> Unit) {
-    var expandedCar by remember { mutableStateOf<String?>(null) }
+    var expandedCar by remember { mutableStateOf(state.vehicles.singleOrNull()?.vin) }
     val haptics = LocalHaptics.current
     if (state.vehicles.size == 1) {
-        // With one car, the car card IS the section -- forceExpanded gives it the same always-open,
-        // no-chevron header every other top-level Settings card has.
         val v = state.vehicles[0]
         Box(Modifier.settingsCardSlot()) {
             CarSettingsCard(
                 v = v, state = state, vm = vm,
-                expanded = true, dragging = false, modifier = Modifier,
-                collapsible = false,
-                onToggle = {}, onPickPhoto = { pick(v.vin) },
+                expanded = expandedCar == v.vin, dragging = false, modifier = Modifier,
+                onToggle = { expandedCar = if (expandedCar == v.vin) null else v.vin }, onPickPhoto = { pick(v.vin) },
             )
         }
     } else {

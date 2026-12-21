@@ -108,6 +108,8 @@ internal fun ExpandedCar(
     heroAction: PebbleHeaderAction? = null,
     /** See [CarHeaderRow]'s own doc -- forwarded through so its chips can blur. */
     hazeState: HazeState? = null,
+    /** The header's Car settings chip tap: scrolls the pager to Settings, where the car's settings live as a section. */
+    onOpenCarSettings: () -> Unit = {},
 ) {
     // Derived from the split flows (pin + order), so this recomposes only when those or refresh
     // change, not on every UiState emission.
@@ -131,7 +133,6 @@ internal fun ExpandedCar(
     val leadScroll = rememberScrollState()
     // The Debug card's effects benchmark runs on the car page centred on screen (the pager can compose a car twice).
     val centred = remember { mutableStateOf(false) }
-    var showCarSettings by remember { mutableStateOf(false) }
     val benchContext = androidx.compose.ui.platform.LocalContext.current
     val benchToasts = LocalToasts.current
     // A shell-requested automatic scroll (no touch needed): the centred page sweeps down and up while gfxinfo is read around it.
@@ -187,25 +188,7 @@ internal fun ExpandedCar(
         Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
                             // The car pager above owns every horizontal swipe; the columns scroll vertically only.
                             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin]), onOpenSettings = { showCarSettings = true }) }
-                            if (showCarSettings) {
-                                val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
-                                GlassAlertDialog(
-                                    onDismissRequest = { showCarSettings = false },
-                                    icon = AppIcons.DirectionsCar,
-                                    title = strings.carSettingsTitle,
-                                    text = {
-                                        // The dialog body already scrolls (DsDialogCard); no nested scroll column.
-                                        CarSettingsCard(
-                                            v = v, state = state.value, vm = vm,
-                                            expanded = true, dragging = false, modifier = Modifier,
-                                            collapsible = false,
-                                            onToggle = {}, onPickPhoto = { vm.requestPhotoPick(v.vin) },
-                                        )
-                                    },
-                                    buttons = { DialogButton(strings.doneWord, { showCarSettings = false }) },
-                                )
-                            }
+                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin]), onOpenSettings = onOpenCarSettings) }
                             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
                             // The hot seat lives only in the two-column view.
                             if (includeHotSeat) {
