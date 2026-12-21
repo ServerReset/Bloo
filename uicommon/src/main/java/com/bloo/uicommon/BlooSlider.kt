@@ -47,6 +47,10 @@ fun BlooSlider(
     fillFrom: Float? = null,
     /** See [AnimatedSlider]'s inactiveBrush. */
     trackBrush: androidx.compose.ui.graphics.Brush? = null,
+    /** Localized −/+ spoken templates ("Lower %1$s" / "Raise %1$s") and the fallback noun word for an unlabelled slider. */
+    lowerTpl: String,
+    raiseTpl: String,
+    valueWord: String,
 ) {
     val haptics = LocalHaptics.current
     val start = valueRange.start
@@ -74,7 +78,7 @@ fun BlooSlider(
             var minusRoll by remember { mutableIntStateOf(0) }
             MorphIconButton(
                 onClick = { minusRoll++; press(-1) },
-                description = "Lower ${label ?: "value"}",
+                description = lowerTpl.format(label ?: valueWord),
                 enabled = canDecrease,
                 filled = true,
             ) {
@@ -99,7 +103,7 @@ fun BlooSlider(
             var plusRoll by remember { mutableIntStateOf(0) }
             MorphIconButton(
                 onClick = { plusRoll++; press(1) },
-                description = "Raise ${label ?: "value"}",
+                description = raiseTpl.format(label ?: valueWord),
                 enabled = canIncrease,
                 filled = true,
             ) {

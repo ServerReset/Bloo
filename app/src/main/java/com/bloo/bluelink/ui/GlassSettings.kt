@@ -22,6 +22,9 @@ internal fun GlassClaritySlider(appearance: SettingsStore.Appearance, vm: AppVie
     // The last stop, Ultra, turns every glass effect past maximum everywhere; the rest set floating-glass transparency.
     BlooSlider(
         label = strings.glassLabel,
+        lowerTpl = strings.lowerTpl,
+        raiseTpl = strings.raiseTpl,
+        valueWord = strings.valueWord,
         value = (if (appearance.ultraGlass) GlassStops.lastIndex else nearestGlassStop(appearance.glassClarity)).toFloat(),
         valueRange = 0f..GlassStops.lastIndex.toFloat(),
         steps = GlassStops.size - 2,

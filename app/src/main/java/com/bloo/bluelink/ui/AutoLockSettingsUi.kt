@@ -253,6 +253,9 @@ private fun AutoLockSettings(
             )
             BlooSlider(
                 label = strings.gracePeriodLabel,
+                lowerTpl = strings.lowerTpl,
+                raiseTpl = strings.raiseTpl,
+                valueWord = strings.valueWord,
                 readout = { "${it.roundToInt()}s" },
                 value = grace,
                 valueRange = GraceMinSeconds.toFloat()..GraceMaxSeconds.toFloat(),

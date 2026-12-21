@@ -128,6 +128,9 @@ private fun SeatSliderRow(seat: SeatSlider) {
         }
         Spacer(Modifier.height(GapHairline))
         BlooSlider(
+            lowerTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lowerTpl,
+            raiseTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.raiseTpl,
+            valueWord = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.valueWord,
             value = step.toFloat(),
             valueRange = minOf(shownLow, step.toFloat())..high.toFloat(),
             // One stop per whole step between the two ends, as the climate sliders do.

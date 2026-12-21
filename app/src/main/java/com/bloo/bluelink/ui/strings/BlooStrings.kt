@@ -1468,6 +1468,10 @@ data class PebbleActionsStrings(
     val editPreset: String,
     val editTpl: String,
     val deleteTpl: String,
+    val confirmDeleteTpl: String,
+    val lowerTpl: String,
+    val raiseTpl: String,
+    val valueWord: String,
     val wheelLow: String,
     val wheelHigh: String,
     val nextHours: String,
@@ -2890,6 +2894,10 @@ data class BlooStrings(
     val editPreset: String get() = pebbleActions.editPreset
     val editTpl: String get() = pebbleActions.editTpl
     val deleteTpl: String get() = pebbleActions.deleteTpl
+    val confirmDeleteTpl: String get() = pebbleActions.confirmDeleteTpl
+    val lowerTpl: String get() = pebbleActions.lowerTpl
+    val raiseTpl: String get() = pebbleActions.raiseTpl
+    val valueWord: String get() = pebbleActions.valueWord
     val wheelLow: String get() = pebbleActions.wheelLow
     val wheelHigh: String get() = pebbleActions.wheelHigh
     val nextHours: String get() = pebbleActions.nextHours

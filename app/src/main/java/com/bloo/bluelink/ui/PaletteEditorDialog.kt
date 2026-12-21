@@ -68,7 +68,7 @@ internal fun PaletteEditorDialog(
         title = if (editing == null) strings.newPaletteTitle else strings.editPaletteTpl.replace("%1\$s", editing.name),
         titleTrailing = if (editing != null) {
             {
-                ArmedDeleteButton(name = editing.name, onConfirm = { onDelete(paletteId); onDismiss() })
+                ArmedDeleteButton(deleteLabel = strings.deleteTpl.format(editing.name), confirmDeleteLabel = strings.confirmDeleteTpl.format(editing.name), onConfirm = { onDelete(paletteId); onDismiss() })
             }
         } else null,
         text = {
@@ -136,6 +136,9 @@ internal fun VibrancySlider(appearance: SettingsStore.Appearance, vm: AppViewMod
     val vibrancyLabels = listOf(strings.vibrancyMuted, strings.vibrancyNormal, strings.vibrancyVivid)
     BlooSlider(
         label = strings.vibrancyLabel,
+        lowerTpl = strings.lowerTpl,
+        raiseTpl = strings.raiseTpl,
+        valueWord = strings.valueWord,
         value = vibrancyIndexFor(appearance.vibrancy).toFloat(),
         valueRange = 0f..2f,
         steps = 1,
@@ -149,6 +152,9 @@ internal fun VibrancySlider(appearance: SettingsStore.Appearance, vm: AppViewMod
 internal fun UiScaleSlider(appearance: SettingsStore.Appearance, vm: AppViewModel, label: String) {
     BlooSlider(
         label = label,
+        lowerTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lowerTpl,
+        raiseTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.raiseTpl,
+        valueWord = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.valueWord,
         value = appearance.uiScale,
         valueRange = 0.8f..1.3f,
         steps = 4,

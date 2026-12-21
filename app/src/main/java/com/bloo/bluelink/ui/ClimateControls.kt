@@ -314,6 +314,9 @@ internal fun ClimateStepper(
         DsCaption(caption, color = mutedContentColor())
         Spacer(Modifier.height(GapRow))
         BlooSlider(
+            lowerTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lowerTpl,
+            raiseTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.raiseTpl,
+            valueWord = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.valueWord,
             value = current.toFloat(),
             valueRange = range.first.toFloat()..range.last.toFloat(),
             // One stop per whole value: the stops in between the two ends.

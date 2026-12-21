@@ -120,6 +120,9 @@ internal fun ChargeLimitPill(
         )
         Spacer(Modifier.height(GapRow))
         BlooSlider(
+            lowerTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lowerTpl,
+            raiseTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.raiseTpl,
+            valueWord = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.valueWord,
             value = limit.toFloat(),
             valueRange = CHARGE_LIMIT_RANGE.first.toFloat()..CHARGE_LIMIT_RANGE.last.toFloat(),
             steps = 4,
