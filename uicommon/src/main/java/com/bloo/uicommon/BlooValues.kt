@@ -871,7 +871,7 @@ object BlooPalette {
     )
 
     val Dark = androidx.compose.material3.darkColorScheme(
-        primary = androidx.compose.ui.graphics.Color(0xFFADC6FF),
+        primary = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.brandAccent),
         onPrimary = androidx.compose.ui.graphics.Color(0xFF002E69),
         primaryContainer = androidx.compose.ui.graphics.Color(0xFF004494),
         onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFD8E2FF),
