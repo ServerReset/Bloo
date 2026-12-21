@@ -219,7 +219,7 @@ internal fun DebugCardContent(
                     }
                     DsGroup(strings.thisDevice) {
                         DebugSettingsPanel(onCopyToClipboard = { text ->
-                            clipboardScope.launch { clipboard.copyText("bloo debug", LogRedactor.redact(text), leftOutTemplate = strings.clipLeftOutTpl) }
+                            clipboardScope.launch { clipboard.copyText(strings.clipboardDebugLabel, LogRedactor.redact(text), leftOutTemplate = strings.clipLeftOutTpl) }
                         })
                         StatusRow(strings.onDeviceAiLabel, aiAvailability?.describe() ?: strings.checking)
                         MorphTextButton(strings.checkAgainButton, onClick = { vm.reprobeAi() })

@@ -65,6 +65,8 @@ val StringsEs = BlooStrings(
         whatsNewTitle = "Novedades",
         showLess = "Mostrar menos",
         showMoreTpl = "Mostrar %1\$s más",
+        clipboardDebugLabel = "Bloo depuración",
+        clipboardCrashLabel = "Registro de fallos de Bloo",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "Notificaciones",

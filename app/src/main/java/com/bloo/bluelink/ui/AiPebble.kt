@@ -84,7 +84,7 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
                 summary.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
                     val bulleted = line.startsWith("* ") || line.startsWith("- ")
                     Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                        if (bulleted) DsText("•", role = DsTextRole.Muted)
+                        if (bulleted) DsText(com.bloo.uicommon.BulletGlyph, role = DsTextRole.Muted)
                         DsText(if (bulleted) line.substring(2) else line, role = DsTextRole.Body)
                     }
                 }

@@ -65,6 +65,8 @@ val StringsHi = BlooStrings(
         whatsNewTitle = "नया क्या है",
         showLess = "कम दिखाएं",
         showMoreTpl = "%1\$s और दिखाएं",
+        clipboardDebugLabel = "Bloo डीबग",
+        clipboardCrashLabel = "Bloo क्रैश लॉग",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "सूचनाएँ",

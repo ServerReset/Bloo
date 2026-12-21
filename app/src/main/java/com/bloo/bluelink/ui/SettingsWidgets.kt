@@ -256,7 +256,7 @@ internal fun SecretRow(label: String, value: String) {
         RowLabel(label, Modifier.weight(1f))
         Spacer(Modifier.width(GapGroup))
         DsText(
-            if (show) value else "•".repeat(value.length.coerceIn(4, 10)),
+            if (show) value else com.bloo.uicommon.BulletGlyph.repeat(value.length.coerceIn(4, 10)),
             weight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

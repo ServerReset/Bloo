@@ -63,7 +63,7 @@ private fun NoteSectionBlock(section: NoteSection, showLessLabel: String, showMo
         DsText(section.title, role = DsTextRole.Secondary, weight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
         shown.forEach { item ->
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                DsText("•", role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                DsText(BulletGlyph, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 DsText(item, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             }
         }

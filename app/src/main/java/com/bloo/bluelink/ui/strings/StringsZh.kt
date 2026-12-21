@@ -65,6 +65,8 @@ val StringsZh = BlooStrings(
         whatsNewTitle = "新变化",
         showLess = "收起",
         showMoreTpl = "再显示 %1\$s 条",
+        clipboardDebugLabel = "Bloo 调试",
+        clipboardCrashLabel = "Bloo 崩溃日志",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "通知",

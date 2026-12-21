@@ -65,6 +65,8 @@ val StringsAr = BlooStrings(
         whatsNewTitle = "ما الجديد",
         showLess = "إظهار أقل",
         showMoreTpl = "إظهار %1\$s أخرى",
+        clipboardDebugLabel = "تصحيح Bloo",
+        clipboardCrashLabel = "سجل أعطال Bloo",
     ),
     onboardingSetup = OnboardingSetupStrings(
         setupNotifTitle = "الإشعارات",

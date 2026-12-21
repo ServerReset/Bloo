@@ -108,7 +108,9 @@ data class CoreStrings(
     val tapToSelectCarTpl: String,
     val whatsNewTitle: String,
     val showLess: String,
-    val showMoreTpl: String
+    val showMoreTpl: String,
+    val clipboardDebugLabel: String,
+    val clipboardCrashLabel: String
 )
 
 // Settings: Visuals card and its delegated rows, pickers, and the per-car card.
@@ -1562,6 +1564,8 @@ data class BlooStrings(
     val whatsNewTitle: String get() = core.whatsNewTitle
     val showLess: String get() = core.showLess
     val showMoreTpl: String get() = core.showMoreTpl
+    val clipboardDebugLabel: String get() = core.clipboardDebugLabel
+    val clipboardCrashLabel: String get() = core.clipboardCrashLabel
     val visualsTitle: String get() = settings.visualsTitle
     val unitsAutoNote: String get() = settings.unitsAutoNote
     val sizeGroup: String get() = settings.sizeGroup

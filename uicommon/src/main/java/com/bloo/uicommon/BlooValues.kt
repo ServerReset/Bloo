@@ -452,6 +452,9 @@ const val MotionEditNearEnd = 0.999f        // watch face edit not quite finishe
 const val MotionHapticBrightGate = 0.7f     // surface luminance above which a switch answers with a click, not a tick
 const val MotionSearchDockLeftGate = 0.34f  // dock anchor fractions either side of centre
 const val MotionSearchDockRightGate = 0.66f
+
+/** The bullet glyph every list and masked field draws. */
+const val BulletGlyph = "•"
 const val MotionAmbientFade = 500    // the ambient backdrop fading in or out
 const val MotionOnboardIn = 650      // an onboarding page arriving, after MotionOnboardDelay
 const val MotionOnboardDelay = 350
