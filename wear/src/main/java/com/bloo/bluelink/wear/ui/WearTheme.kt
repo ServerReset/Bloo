@@ -48,6 +48,12 @@ internal fun WearTheme(content: @Composable () -> Unit) {
             secondaryContainer = WearSecondaryContainer,
             onSecondaryContainer = Color.White,
             surfaceContainer = WearSurfaceContainer,
+            surfaceContainerHigh = WearSurfaceContainer,
+            surfaceContainerHighest = WearSurfaceContainer,
+            surfaceVariant = WearSurfaceContainer,
+            surface = Color.Black,
+            onSurface = Color.White,
+            onSurfaceVariant = Color.White.copy(alpha = com.bloo.uicommon.BlooAlpha.WearMutedText),
             background = Color.Black,
             onBackground = Color.White,
         )
