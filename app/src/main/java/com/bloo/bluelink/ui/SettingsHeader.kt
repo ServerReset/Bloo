@@ -77,6 +77,7 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.bluelink.BuildConfig
+import com.bloo.uicommon.ExpressiveShapes
 
 /**
  * Delays an advanced-only card's entrance by `index * STAGGER_STEP_MS` once [advanced] flips true, so
@@ -177,9 +178,9 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
     UpdateBadgedCard(visible = state.updateOffered(), modifier = Modifier.fillMaxWidth()) {
     Surface(
         // The same edge as every card below it (the liquid rim), so the page reads as one set; it was the one card without one.
-        modifier = Modifier.fillMaxWidth().semantics { heading() }.liquidRim(CardShape),
+        modifier = Modifier.fillMaxWidth().semantics { heading() }.liquidRim(ExpressiveShapes.large),
         // The garage hero's own corner, so Settings' hero matches the car's.
-        shape = CardShape,
+        shape = ExpressiveShapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         // The same inset as the cards below it, so their icons and buttons line up down the page.

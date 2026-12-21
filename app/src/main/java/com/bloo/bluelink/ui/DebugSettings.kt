@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.BuildConfig
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.TinyShape
 
 /** A debug information item shown in DebugSettingsPanel; [copyable] lets a tap copy the value. */
 data class DebugInfo(

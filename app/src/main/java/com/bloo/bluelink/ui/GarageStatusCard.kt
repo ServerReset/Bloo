@@ -61,6 +61,7 @@ import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.GapPage
 import com.bloo.uicommon.GapHero
+import com.bloo.uicommon.ExpressiveShapes
 
 // --- Garage status card -----------------------------------------------
 
@@ -123,7 +124,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
         ) {
             // The shared GlassSurface card shell, blurring the real Aurora behind it.
             GlassSurface(
-                shape = ExtraLargeShape,
+                shape = ExpressiveShapes.extraLarge,
                 modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.StatusCardMaxWidth).fillMaxWidth()
                     .graphicsLayer {
                         alpha = contentAlpha.value

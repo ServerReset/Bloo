@@ -23,3 +23,6 @@ val ExpressiveShapes = Shapes(
     extraLargeIncreased = RoundedCornerShape(BlooSize.CornerDialog + 4.dp),
     extraExtraLarge = RoundedCornerShape(BlooSize.CornerDialog + 8.dp),
 )
+
+/** Below the expressive scale's smallest slot: inline tap targets, swatches. */
+val TinyShape = RoundedCornerShape(BlooSize.CornerTiny)

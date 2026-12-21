@@ -116,6 +116,7 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.fillMaxHeight
+import com.bloo.uicommon.ExpressiveShapes
 
 private const val SignInAutofillDelayMs = 800L
 
@@ -271,7 +272,7 @@ internal fun LoginScreen(
                 val cardPad = if (wide) GapGroup else GapRow
                 val regionCard: @Composable () -> Unit = {
                     // Where the account lives, and which brand: two rows of segments.
-                    GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassSurface(shape = ExpressiveShapes.extraLarge, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(cardPad), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             DsSegmented(
                                 options = segmentsOf("US" to strings.regionUS, "CA" to strings.regionCA, "EU" to strings.regionEU),
@@ -292,7 +293,7 @@ internal fun LoginScreen(
                 }
                 val loginCard: @Composable () -> Unit = {
                     // Your login: the fields, the PIN when the brand wants one, the button, and the saved-login shortcut.
-                    GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassSurface(shape = ExpressiveShapes.extraLarge, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(cardPad), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             onFingerprint?.let { unlock ->
                                 DsButton(
@@ -370,7 +371,7 @@ internal fun LoginScreen(
                 }
                 val privacyCard: @Composable () -> Unit = {
                     // The privacy promise, in full, on the screen where the credentials are typed.
-                    GlassSurface(shape = ExtraLargeShape, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassSurface(shape = ExpressiveShapes.extraLarge, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         CredentialsPrivacyNote(brand.label, modifier = Modifier.padding(cardPad))
                     }
                 }

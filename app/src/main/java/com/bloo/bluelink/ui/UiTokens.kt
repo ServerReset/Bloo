@@ -89,13 +89,6 @@ internal val ChromeBarHeight = com.bloo.uicommon.BlooSize.ChromeBar
 /** The seam between the two halves of a split button (action + chevron, preset + menu). */
 internal val SplitSeam = com.bloo.uicommon.BlooSize.SplitSeam
 
-// ---- Shapes ---------------------------------------------------------------------
-//
-// Common corner radii; change a shape here, not per file.
-internal val TinyShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerTiny)    // Inline tap targets, swatches
-internal val SmallShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerSmall)   // Smaller components, chips
-internal val CardShape = RoundedCornerShape(PebbleCornerExpanded)   // An open card itself
-internal val ExtraLargeShape = RoundedCornerShape(com.bloo.uicommon.BlooSize.CornerDialog) // Modal dialogs
 
 // ---- Icons ----------------------------------------------------------------------
 //
