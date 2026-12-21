@@ -269,6 +269,14 @@ def moved_import_problems(raw, code, pkg_of, base='HEAD'):
             # broke this build, missed for exactly that reason.
             plain = re.search(r'(?<![\w.])' + re.escape(name) + r'(?![\w])', body)
             if plain:
+                # A NAMED ARGUMENT is a parameter's name, not a reference (the
+                # main rule below already exempts these; without the same guard
+                # here, `widthIn(max = ...)` in a file that merely gained an
+                # import line reads as a lost import of kotlin.math.max).
+                total = len(re.findall(r'(?<![\w.])' + re.escape(name) + r'(?![\w])', body))
+                as_named = len(re.findall(r'(?<![\w.])' + re.escape(name) + r'\s*=(?!=)', body))
+                if total and total == as_named:
+                    continue
                 out.append((f, name,
                             f'used here, imported by a file that shed code: {path}', True))
                 continue
