@@ -156,7 +156,7 @@ class BlooValuesTest {
         assertEquals(64.dp, BlooSize.MicroGap64)
         assertEquals(80.dp, BlooSize.KeyboardUpThreshold)
         assertEquals(96.dp, BlooSize.SearchFreeMinHeight)
-        assertEquals(112.dp, BlooSize.SearchPillMinWidth)
+        assertEquals(112.dp, BlooSize.SearchBarMinWidth)
         assertEquals(120.dp, BlooSize.SearchTabMinWidth)
         assertEquals(150.dp, BlooSize.HeroDefaultHeight)
         assertEquals(46.dp, BlooSize.HeroCollapsedPadStart)

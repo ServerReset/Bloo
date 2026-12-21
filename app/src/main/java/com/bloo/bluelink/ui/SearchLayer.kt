@@ -171,7 +171,7 @@ internal fun SearchLayer(
             val tabMax = (maxWidth - SearchEdge * 2 - rowGap - barH).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth)
             minOf(settingsModeTabNaturalWidth(), tabMax)
         } else com.bloo.uicommon.BlooSize.Zero
-        val settingsBarW = if (onSettings) (maxWidth - SearchEdge * 2 - rowGap - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchPillMinWidth) else barW
+        val settingsBarW = if (onSettings) (maxWidth - SearchEdge * 2 - rowGap - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
         // Restore the persisted dock once.
