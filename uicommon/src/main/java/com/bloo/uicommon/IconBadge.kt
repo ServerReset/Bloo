@@ -32,7 +32,7 @@ fun IconBadge(
 fun IconBadgeContainer(
     modifier: Modifier = Modifier,
     containerColor: Color,
-    size: Dp = 40.dp,
+    size: Dp = BadgeSize.Standard.disc,
     content: @Composable BoxScope.() -> Unit,
 ) {
     // M3 expressive: the signature squircle instead of a plain circle, so every badge in the
@@ -55,7 +55,7 @@ fun IconBadge(
     tint: Color,
     modifier: Modifier = Modifier,
     containerColor: Color = tint.copy(alpha = BlooAlpha.BadgeFill),
-    size: Dp = 40.dp,
+    size: Dp = BadgeSize.Standard.disc,
     iconSize: Dp = size * 0.5f,
 ) {
     IconBadgeContainer(modifier = modifier, containerColor = containerColor, size = size) {

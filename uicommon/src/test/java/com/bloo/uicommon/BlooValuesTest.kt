@@ -60,6 +60,8 @@ class BlooValuesTest {
         assertEquals(6.dp, BlooSize.PageDotHeight)
         assertEquals(12.dp, BlooSize.UpdateBadge)
         assertEquals(20.dp, BlooSize.HeaderIconSlot)
+        assertEquals(40.dp, BadgeSize.Standard.disc)
+        assertEquals(20.dp, BadgeSize.Standard.glyph)
         assertEquals(320.dp, BlooSize.SigninDividerHeight)
     }
 
