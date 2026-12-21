@@ -323,8 +323,8 @@ internal fun SearchSuggestions(
         if (!compact) {
             pillItem("head:settings", listState) { SearchHeading(strings.suggestionsSettingsHeading, hazeState) }
             // Titles read from the catalog, never typed here, so each suggestion finds itself (a unit test checks every one).
-            SuggestedSettingKeys.mapNotNull { SettingsCatalog.titleOf(it) }.forEach { label ->
-                pillItem("set:$label", listState) { ActionPill(AppIcons.Settings, label, null, scheme.primary, hazeState) { onPick(label, false) } }
+            SuggestedSettingKeys.mapNotNull { key -> SettingsCatalog.titleOf(key)?.let { key to it } }.forEach { (key, label) ->
+                pillItem("set:$key", listState) { ActionPill(AppIcons.Settings, label, null, scheme.primary, hazeState) { onPick(label, false) } }
             }
         }
     }

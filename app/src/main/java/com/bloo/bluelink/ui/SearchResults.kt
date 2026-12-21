@@ -141,8 +141,10 @@ internal fun SettingsSearchResults(
             }
             if (settings.isNotEmpty()) {
                 pillItem("head:settings", listState) { SearchHeading(if (settings.size > 1) "Settings · ${settings.size}" else "Settings", hazeState) }
+                val seenTitles = mutableMapOf<String, Int>()
                 settings.forEach { e ->
-                    pillItem("set:${e.title}", listState) {
+                    val dup = (seenTitles[e.title] ?: 0).also { seenTitles[e.title] = it + 1 }
+                    pillItem(if (dup == 0) "set:${e.title}" else "set:${e.title}#$dup", listState) {
                         ControlPill(e.title.substringAfter(" · ", "").takeIf { it.isNotBlank() }, hazeState, e.content)
                     }
                 }

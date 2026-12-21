@@ -210,7 +210,7 @@ internal fun buildSettingsSearchEntries(
             }
         }
         covered += "autolock_require_walk_"
-        add(strings.waitForWalkTitle, "autolock wait walk activity recognition disconnect ${v.name}") {
+        add(strings.waitForWalkTitle + " · " + v.name, "autolock wait walk activity recognition disconnect ${v.name}") {
             AutoLockSearchToggle(v, vm, strings.waitForWalkTitle, { it.requireWalk }, { c, x -> c.copy(requireWalk = x) }) {
                 if (it.requireWalk) strings.waitForWalkOnDesc else strings.waitForWalkOffDesc
             }
