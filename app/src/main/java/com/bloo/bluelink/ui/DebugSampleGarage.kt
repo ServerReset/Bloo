@@ -139,12 +139,21 @@ internal object DebugSampleGarage {
             dte = Dte(value = 118.0, unit = 1),
             evStatus = EvStatus(batteryCharge = true, batteryStatus = 45, batteryPlugin = 1),
         )
+        // A ccNC car (generation 3): the Gen5W gate hides Trips on the two cars above; this one shows it.
+        val third = Vehicle(
+            vin = "SAMPLEVIN00000003", regId = "sample-vehicle-3", name = "Roadtrip Car", model = "IONIQ 9", generation = "3",
+            brandIndicator = "H", isEv = true, odometer = "8,204 mi",
+        )
+        val thirdStatus = status.copy(
+            dte = Dte(value = 301.0, unit = 1),
+            evStatus = EvStatus(batteryCharge = true, batteryStatus = 64, batteryPlugin = 1),
+        )
         val now = System.currentTimeMillis()
         return state.copy(
             screen = Screen.Garage,
-            vehicles = listOf(car, second),
-            statuses = mapOf(car.vin to status, second.vin to secondStatus),
-            locations = mapOf(car.vin to GeoLocation(43.6426, -79.3871), second.vin to GeoLocation(43.6534, -79.3841)),
+            vehicles = listOf(car, second, third),
+            statuses = mapOf(car.vin to status, second.vin to secondStatus, third.vin to thirdStatus),
+            locations = mapOf(car.vin to GeoLocation(43.6426, -79.3871), second.vin to GeoLocation(43.6534, -79.3841), third.vin to GeoLocation(43.6710, -79.3800)),
             locked = locked,
             loading = false,
             garageLoadError = null,
