@@ -243,7 +243,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Large)
                 Column {
                     DsText(strings.yourBlooWidget, role = DsTextRole.PageTitle, weight = FontWeight.Bold)
-                    SettingsCaption(strings.widgetMakeItYours, bottomGap = 0.dp)
+                    SettingsCaption(strings.widgetMakeItYours, bottomGap = com.bloo.uicommon.BlooSize.Zero)
                 }
             }
 
@@ -301,7 +301,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
 
             DsGroup(strings.widgetControlsGroup) {
                 if (loaded.strip) {
-                    SettingsCaption(strings.widgetStripControlsHint, bottomGap = 0.dp)
+                    SettingsCaption(strings.widgetStripControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
                     DsActionList(actions = StripControl.entries.map { c ->
                         val index = choice.stripControls.indexOf(c)
                         UiAction(if (index >= 0) "${index + 1} ${stripControlWord(strings, c)}" else stripControlWord(strings, c), stripControlIcon(c), active = index >= 0) {
@@ -311,7 +311,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                         }
                     })
                 } else {
-                    SettingsCaption(strings.widgetControlsHint, bottomGap = 0.dp)
+                    SettingsCaption(strings.widgetControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
                     DsActionList(actions = 
                         listOf(
                             UiAction(strings.lockAction, Icons.Filled.Lock, active = true) {},

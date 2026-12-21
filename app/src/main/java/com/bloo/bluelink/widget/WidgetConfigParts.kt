@@ -64,7 +64,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 
 /** A note where a group's controls would be (no cars, or sealed): the app's standard group with one caption. */
 @Composable
-internal fun NoteGroup(text: String) = SettingsGroup { SettingsCaption(text, bottomGap = 0.dp) }
+internal fun NoteGroup(text: String) = SettingsGroup { SettingsCaption(text, bottomGap = com.bloo.uicommon.BlooSize.Zero) }
 
 /** A car to show, as a card with its photo (or the palette when it has none); the chosen one is ringed. */
 @Composable
@@ -89,7 +89,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
                 com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, modifier = Modifier.align(Alignment.Center), size = com.bloo.uicommon.IconSize.Hero, tint = scheme.onPrimary.copy(alpha = com.bloo.uicommon.BlooAlpha.IconOnFill))
             }
         }
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12, vertical = com.bloo.uicommon.BlooSize.MicroGap10)) {
             DsText(car.name, role = DsTextRole.WidgetTitle, weight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             DsText(car.bigValue(), role = DsTextRole.WidgetCaption, color = scheme.onSurfaceVariant, maxLines = 1)
         }
@@ -116,13 +116,13 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
             )
             Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = com.bloo.uicommon.BlooAlpha.PhotoDim)))
         }
-        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap18), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 DsText(car?.bigValue() ?: "82%", role = DsTextRole.WidgetValue, weight = FontWeight.Bold, maxLines = 1)
             }
             choice.stripControls.take(count).forEach { c ->
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap8))
                 Box(Modifier.size(com.bloo.uicommon.BlooSize.StripControlDisc).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
                     com.bloo.uicommon.BlooIcon(stripControlIcon(c), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
                 }

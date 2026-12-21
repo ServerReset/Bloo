@@ -130,7 +130,7 @@ private fun Message(root: GlanceModifier, title: String, detail: String) {
             modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetGlyphLarge),
             colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
         )
-        Spacer(GlanceModifier.height(6.dp))
+        Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap6))
         Text(title, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = com.bloo.uicommon.BlooWidgetText.Title.sp, fontWeight = FontWeight.Bold))
         Text(detail, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = com.bloo.uicommon.BlooWidgetText.Detail.sp))
     }
@@ -178,7 +178,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                 Text(car.localizedBigValue(strings), maxLines = 1, style = valueStyle)
                 if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
             }
-            Spacer(GlanceModifier.width(12.dp))
+            Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap12))
             ControlGrid(car, pending, armed, opts, plan)
         }
         WidgetArrangement.STACK -> Box(root) {
@@ -190,7 +190,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: VehicleSnapshot, pending: St
                 if (plan.showStatus) StatusText(car, note, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
                 if (plan.showDetails) {
                     car.detailLine(LocalWidgetMetric.current, strings)?.let { line ->
-                        Spacer(GlanceModifier.height(4.dp))
+                        Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap4))
                         Text(line, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (plan.detailSp * us).sp))
                     }
                 }

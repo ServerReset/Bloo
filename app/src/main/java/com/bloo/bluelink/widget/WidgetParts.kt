@@ -66,12 +66,12 @@ internal fun StatusChips(car: VehicleSnapshot, maxChips: Int = 3) {
     if (chips.isEmpty()) return
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         chips.forEachIndexed { i, (text, on) ->
-            if (i > 0) Spacer(GlanceModifier.width(6.dp))
+            if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
             Box(
                 GlanceModifier.height(WIDGET_CHIP_DP.dp)
                     .cornerRadius((WIDGET_CHIP_DP / 2).dp)
                     .background(if (on) GlanceTheme.colors.primaryContainer else GlanceTheme.colors.secondaryContainer)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -132,7 +132,7 @@ internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean
             modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetGlyphSmall),
             colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
         )
-        Spacer(GlanceModifier.width(6.dp))
+        Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
         Column(GlanceModifier.defaultWeight()) {
             Text(
                 car.name, maxLines = 1,
@@ -263,7 +263,7 @@ internal fun ActionButton(
             Image(
                 // Said aloud by a screen reader: the button's only content is this glyph.
                 ImageProvider(icon), spoken,
-                modifier = GlanceModifier.size(if (heightDp >= 56f) 26.dp else 22.dp),
+                modifier = GlanceModifier.size(if (heightDp >= 56f) com.bloo.uicommon.BlooSize.WidgetStripGlyphLarge else com.bloo.uicommon.BlooSize.WidgetStripGlyphSmall),
                 colorFilter = ColorFilter.tint(content),
             )
         } else {

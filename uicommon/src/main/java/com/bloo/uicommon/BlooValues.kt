@@ -743,6 +743,13 @@ object BlooSize {
     val PhotoTileSize = androidx.compose.ui.unit.DpSize(44.dp, 32.dp)
     val MapPillPhotoSize = androidx.compose.ui.unit.DpSize(34.dp, 24.dp)
     val DialogMaxWidth = 560.dp
+    val MicroGap5 = 5.dp
+    val MicroGap30 = 30.dp
+    val WidgetStripGlyphLarge = 26.dp
+    val WidgetStripGlyphSmall = 22.dp
+    val WidgetPreviewSmall = 110.dp
+    val WidgetPreviewTall = 250.dp
+    val WidgetPreviewHuge = 480.dp
     val StatusCardPad = 28.dp
     val PaletteSquareHeight = 180.dp
     val PaletteHueBarHeight = 34.dp

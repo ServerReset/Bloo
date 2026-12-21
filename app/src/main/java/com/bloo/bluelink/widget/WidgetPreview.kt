@@ -51,12 +51,12 @@ import com.bloo.bluelink.ui.ExtraLargeShape
 
 /** The widget sizes the settings preview can show: launcher cells as the widget sees them (110dp is 2 cells). */
 internal enum class PreviewSize(val label: String, val width: Dp, val height: Dp) {
-    SMALL("Small", 110.dp, 110.dp),
-    TALL("Tall", 110.dp, 250.dp),
-    WIDE("Wide", 250.dp, 110.dp),
-    LARGE("Large", 250.dp, 250.dp),
+    SMALL("Small", com.bloo.uicommon.BlooSize.WidgetPreviewSmall, com.bloo.uicommon.BlooSize.WidgetPreviewSmall),
+    TALL("Tall", com.bloo.uicommon.BlooSize.WidgetPreviewSmall, com.bloo.uicommon.BlooSize.WidgetPreviewTall),
+    WIDE("Wide", com.bloo.uicommon.BlooSize.WidgetPreviewTall, com.bloo.uicommon.BlooSize.WidgetPreviewSmall),
+    LARGE("Large", com.bloo.uicommon.BlooSize.WidgetPreviewTall, com.bloo.uicommon.BlooSize.WidgetPreviewTall),
     // The widget's real maximum since it was freed of the 320dp cap: a tablet or foldable span.
-    HUGE("Huge", 480.dp, 480.dp),
+    HUGE("Huge", com.bloo.uicommon.BlooSize.WidgetPreviewHuge, com.bloo.uicommon.BlooSize.WidgetPreviewHuge),
 }
 
 /**
@@ -77,7 +77,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
     val pad = widgetPad(choice.compact).dp
     // The real widget's photo is sharper than it was (see WidgetPhoto), so the preview blurs only a little.
     val blurRadius = when (choice.blur) {
-        WidgetPhoto.BLUR_LIGHT -> 0.dp
+        WidgetPhoto.BLUR_LIGHT -> com.bloo.uicommon.BlooSize.Zero
         WidgetPhoto.BLUR_STRONG -> com.bloo.uicommon.BlooGlass.WidgetPhotoBlurStrong
         else -> com.bloo.uicommon.BlooGlass.WidgetPhotoBlurSoft
     }
@@ -90,7 +90,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
     Box(
         Modifier.fillMaxWidth().clip(ExtraLargeShape)
             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer)))
-            .padding(18.dp),
+            .padding(com.bloo.uicommon.BlooSize.MicroGap18),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -99,7 +99,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
             if (choice.photo && photoUrl != null) {
                 AsyncImage(
                     model = rememberPhotoModel(photoUrl), contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().scale(1.15f).then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier),
+                    modifier = Modifier.fillMaxSize().scale(1.15f).then(if (blurRadius > com.bloo.uicommon.BlooSize.Zero) Modifier.blur(blurRadius) else Modifier),
                 )
                 Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = if (isSystemInDarkTheme()) 0.55f else 0.65f)))
                 // The soft band the real widget bakes into its photo under the text, in the veil's own colour.
@@ -143,7 +143,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                             value()
                             status()
                         }
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap12))
                         PreviewControls(choice, car, plan, circles = true)
                     }
                     // The controls are measured first and the rest takes what is left, as on the real widget (its controls are
@@ -152,27 +152,27 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                       Column(Modifier.weight(1f).clipToBounds()) {
                         header()
                         Spacer(Modifier.height((plan.spareDp / 2f).dp))
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
                         value()
                         status()
                         if (plan.showDetails) car?.detailLine(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)?.let {
-                            Spacer(Modifier.height(4.dp))
+                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap4))
                             DsText(it, fontSize = (plan.detailSp * us).sp, lineHeight = (plan.detailSp * us * LINE).sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (plan.showBar && choice.extras) {
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap16))
                             val pct = (car?.percent ?: 80) / 100f
                             Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.WidgetPreviewBar).clip(CircleShape).background(scheme.secondaryContainer)) {
                                 Box(Modifier.fillMaxWidth(pct.coerceIn(0f, 1f)).height(com.bloo.uicommon.BlooSize.WidgetPreviewBar).clip(CircleShape).background(if (choice.levelTint) levelColor else scheme.primary))
                             }
                         }
                         if (plan.showChips && choice.extras) {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
                             PreviewChips(car, plan.maxChips)
                         }
                         Spacer(Modifier.height((plan.spareDp / 2f).dp))
                       }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
                         PreviewControls(choice, car, plan, circles = false)
                     }
                 }
@@ -186,9 +186,9 @@ private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
         DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (refresh) PreviewButton(Icons.Filled.Refresh, 32.dp, Modifier)
+        if (refresh) PreviewButton(Icons.Filled.Refresh, com.bloo.uicommon.BlooSize.MicroGap32, Modifier)
     }
 }
 
@@ -215,17 +215,17 @@ private fun PreviewControls(choice: Choice, car: VehicleSnapshot?, plan: WidgetP
     val d = plan.buttonHeightDp.dp
     if (circles) {
         val cols = plan.gridColumns.coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8), horizontalAlignment = Alignment.CenterHorizontally) {
             items.chunked(cols).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { PreviewButton(it.first, d, Modifier) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) { row.forEach { PreviewButton(it.first, d, Modifier) } }
             }
         }
         return
     }
     val perRow = if (plan.gridColumns > 0) plan.gridColumns else items.size.coerceAtLeast(1)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) {
         items.chunked(perRow).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) {
                 row.forEach { (icon, _) ->
                     Box(
                         Modifier.weight(1f).height(d).clip(RoundedCornerShape(d / 2)).background(scheme.secondaryContainer),
@@ -248,10 +248,10 @@ private fun PreviewChips(car: VehicleSnapshot?, max: Int) {
         if (car?.hasBattery != false) add((if (car?.charging == true) ws.charging else ws.notChargingWord) to (car?.charging == true))
         car?.chargeLimitPct?.let { add(ws.widgetChargeLimitTpl.replace("%1\$s", "$it") to false) }
     }.take(max)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap6)) {
         chips.forEach { (text, on) ->
             Box(
-                Modifier.height(30.dp).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = 12.dp),
+                Modifier.height(com.bloo.uicommon.BlooSize.MicroGap30).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12),
                 contentAlignment = Alignment.Center,
             ) { DsText(text, fontSize = com.bloo.uicommon.BlooWidgetText.Chip.sp, weight = FontWeight.Medium, maxLines = 1) }
         }

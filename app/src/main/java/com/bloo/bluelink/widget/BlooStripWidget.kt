@@ -88,7 +88,7 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
     ) {
         WidgetPhotoLayer(car, opts)
         Row(
-            GlanceModifier.fillMaxSize().padding(horizontal = 14.dp, vertical = if (plan.tall) 10.dp else 6.dp),
+            GlanceModifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap14, vertical = if (plan.tall) com.bloo.uicommon.BlooSize.MicroGap10 else com.bloo.uicommon.BlooSize.MicroGap6),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (car == null) {
@@ -123,7 +123,7 @@ private fun StripContent(cars: List<VehicleSnapshot>) {
                         style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp),
                     )
                     if (opts.extras && car.percent != null && plan.showBar) {
-                        Spacer(GlanceModifier.height(5.dp))
+                        Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap5))
                         ChargeBar(car, levelColor)
                     }
                 }
