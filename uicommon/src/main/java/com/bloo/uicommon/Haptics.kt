@@ -113,7 +113,7 @@ class Haptics(context: Context) {
         val l = level.coerceIn(0f, 1f)
         if (composes) composed {
             add(
-                if (l > 0.7f) VibrationEffect.Composition.PRIMITIVE_CLICK else VibrationEffect.Composition.PRIMITIVE_TICK,
+                if (l > MotionHapticBrightGate) VibrationEffect.Composition.PRIMITIVE_CLICK else VibrationEffect.Composition.PRIMITIVE_TICK,
                 0.2f + 0.8f * l, 0,
             )
         } else oneShot(8 + (10 * l).toLong(), 40 + (210 * l).toInt())

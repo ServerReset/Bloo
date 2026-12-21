@@ -176,7 +176,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
     val showState = animateFloatAsState(if (anchor.searchOpen) 0f else 1f, tween(MotionShort), label = "toastShow")
     // The fade is read in the layer; composition sees only "parked or not", so the host does not recompose on
     // every frame of the search panel opening and closing.
-    val parked by remember { derivedStateOf { anchor.searchOpen && showState.value < 0.01f } }
+    val parked by remember { derivedStateOf { anchor.searchOpen && showState.value < com.bloo.uicommon.MotionVisibleEpsilon } }
     Box(
         modifier
             .graphicsLayer { alpha = showState.value }

@@ -82,7 +82,7 @@ private fun Color.extractHue(): Float {
  * expressive offset).
  */
 internal fun ColorScheme.applyCustomPalette(p: CustomPaletteData): ColorScheme {
-    val dark = surface.luminance() < 0.5f
+    val dark = surface.luminance() < com.bloo.uicommon.MotionMidpoint
     val (pri, onPri, priCont, onPriCont) = accentRoles(p.primaryArgb, dark)
     // Secondary and tertiary: their own colour when the palette has one, otherwise the base
     // scheme's own roles carried round to the primary's hue (so a one-colour palette still reads as

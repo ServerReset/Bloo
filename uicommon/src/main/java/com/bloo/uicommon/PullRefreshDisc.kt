@@ -52,9 +52,9 @@ fun PullRefreshDisc(
         if (active) {
             retracting = false
             // Continue from where the finger left the disc, including an over-pull, so it springs onto the rest point.
-            if (refreshSpring.value < 0.01f) refreshSpring.snapTo(finger)
+            if (refreshSpring.value < MotionVisibleEpsilon) refreshSpring.snapTo(finger)
             refreshSpring.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow))
-        } else if (refreshSpring.value > 0.01f) {
+        } else if (refreshSpring.value > MotionVisibleEpsilon) {
             retracting = true
             refreshSpring.animateTo(0f, spring(dampingRatio = SoftDamping, stiffness = Spring.StiffnessMediumLow))
             retracting = false
@@ -70,7 +70,7 @@ fun PullRefreshDisc(
         label = "refreshStretch",
     )
     val stretch = if (active || retracting) releaseStretch else liveStretch
-    if (t <= 0.01f) return
+    if (t <= MotionVisibleEpsilon) return
 
     val sizePx = with(LocalDensity.current) { size.toPx() }
     Box(modifier.fillMaxSize()) {

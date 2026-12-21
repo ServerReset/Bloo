@@ -105,7 +105,7 @@ fun Modifier.inertButtonFrost(inert: Boolean): Modifier {
     // Driven from the layer block, so the transition re-composites rather than rebuilding the chain.
     return this.graphicsLayer {
         val a = amount.value
-        if (a > 0.001f) {
+        if (a > MotionLiveEpsilon) {
             val r = InertBlurRadius.toPx() * a
             renderEffect = if (canBlur) softBlur(r) else null
             alpha = 1f - (if (canBlur) MotionInertDimBlur else MotionInertDimFlat) * a

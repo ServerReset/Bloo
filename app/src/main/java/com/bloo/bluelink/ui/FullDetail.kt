@@ -171,10 +171,10 @@ internal fun ExpandedCar(
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it
     // recomposes only at the midpoint flip.
-    val expanded by remember { derivedStateOf { expandedT.value >= 0.5f } }
+    val expanded by remember { derivedStateOf { expandedT.value >= com.bloo.uicommon.MotionMidpoint } }
     // Composed when the expand starts, not at the flip, so composing the heavy seat does not hitch mid-animation; it stays
     // hidden until the midpoint (see [hotSeatReveal]).
-    val hotSeatPresent by remember { derivedStateOf { expandedT.value > 0.001f } }
+    val hotSeatPresent by remember { derivedStateOf { expandedT.value > com.bloo.uicommon.MotionLiveEpsilon } }
     // One column wide, held constant through the animation so nothing re-wraps (see ReflowPair).
     val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), com.bloo.uicommon.BlooSize.PageColumnMaxWidth) - ScreenGutter * 2).coerceAtLeast(com.bloo.uicommon.BlooSize.HairlineStroke) }
     CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {

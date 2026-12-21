@@ -54,7 +54,7 @@ fun Modifier.scrollEdgeBlur(scroll: ScrollState, viewportPx: androidx.compose.ru
             val intoRight = ((right - (vp - fadePx)) / fadePx).coerceIn(0f, 1f) * rightGate
             val t = maxOf(intoLeft, intoRight)
             alpha = 1f - MotionEdgeFadeDim * t
-            renderEffect = if (blur && t > 0.03f) {
+            renderEffect = if (blur && t > MotionEdgeBlurGate) {
                 softBlur(maxBlurPx * t)
             } else {
                 null
@@ -117,7 +117,7 @@ fun Modifier.glassEdgeFocus(): Modifier {
     }
 
     /** The blur radius at [t], rounded to quarter pixels so a slow scroll does not build a new effect each frame. */
-    fun blurAt(t: Float): Float = if (blurOk && t > 0.03f) kotlin.math.round(maxBlurPx * t * 4f) / 4f else 0f
+    fun blurAt(t: Float): Float = if (blurOk && t > MotionEdgeBlurGate) kotlin.math.round(maxBlurPx * t * 4f) / 4f else 0f
 
     /** Whether the row reaches past the screen (a tall card): its blur is then drawn for the part on screen only. */
     fun reachesOffScreen(): Boolean = h > 0f && (y < -0.5f || y + h > screenH + 0.5f)

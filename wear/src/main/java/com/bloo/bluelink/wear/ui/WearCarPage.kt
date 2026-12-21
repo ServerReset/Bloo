@@ -208,7 +208,7 @@ internal fun WearCarPage(
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val faceUnit = minOf(maxWidth, maxHeight) / ReferenceFace
     Box(Modifier.fillMaxSize()) {
-        if (editT > 0.001f) {
+        if (editT > com.bloo.uicommon.MotionLiveEpsilon) {
             Box(Modifier.fillMaxSize().graphicsLayer {
                 val s = FaceEditFrom + (1f - FaceEditFrom) * editT
                 scaleX = s
@@ -218,7 +218,7 @@ internal fun WearCarPage(
                 WearFaceEditor(car = car, slots = slotKeys, onPickSlot = { choosingSlot = it }, onDone = { editingFace = false })
             }
         }
-        if (!editingFace || editT < 0.999f) {
+        if (!editingFace || editT < com.bloo.uicommon.MotionEditNearEnd) {
             // Page 0 is the face, full-bleed so its ring IS the display's edge; the rest are the car's sections, in CarSection order.
             Box(Modifier.fillMaxSize().graphicsLayer {
                 val s = 1f - (1f - FaceEditFrom) * editT

@@ -32,5 +32,5 @@ fun tempColorAt(tempF: Int, rangeStart: Float = 62f, rangeEnd: Float = 82f): Col
     val cool = Color(BlooColors.cool)
     val mid = Color(BlooColors.tempMid)
     val warm = Color(BlooColors.tempHot)
-    return if (t < 0.5f) lerp(cool, mid, t * 2f) else lerp(mid, warm, (t - 0.5f) * 2f)
+    return if (t < MotionMidpoint) lerp(cool, mid, t * 2f) else lerp(mid, warm, (t - MotionMidpoint) * 2f)
 }

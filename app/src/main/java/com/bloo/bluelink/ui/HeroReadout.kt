@@ -259,7 +259,7 @@ internal fun HeroNumbers(
             val density = LocalDensity.current
             val statusSlot = remember(type, density) { with(density) { type.labelLarge.lineHeight.toDp() } }
             Box(Modifier.height(lerp(com.bloo.uicommon.BlooSize.Zero, statusSlot, t)).clipToBounds()) {
-                if (t > 0.01f) {
+                if (t > com.bloo.uicommon.MotionVisibleEpsilon) {
                     val statusColor by androidx.compose.animation.animateColorAsState(
                         data.statusColor.takeOrElse { LocalContentColor.current }.legible(),
                         animationSpec = tween(MotionMedium), label = "statusLineColor",

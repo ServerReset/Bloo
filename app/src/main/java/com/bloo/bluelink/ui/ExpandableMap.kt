@@ -219,7 +219,7 @@ internal fun ExpandableMapLayer(
     var barDetailsOpen by remember { mutableStateOf(false) }
     val barMode = mapBarMode(barSelected, barDetailsOpen)
     // A derived boolean, so the sheet recomposes when the chrome flips, not every spring frame.
-    val chromeShown by remember { derivedStateOf { chrome.value > 0.01f } }
+    val chromeShown by remember { derivedStateOf { chrome.value > com.bloo.uicommon.MotionVisibleEpsilon } }
     // The markers' edge window counts the bars only while shown. The bar shows while open, or closed once a car is tapped.
     val barVisible = isExpanded || barSelected
     SideEffect { chromeInsets?.chromeOn = barVisible && chromeShown }
@@ -297,7 +297,7 @@ internal fun ExpandableMapLayer(
         val mapInputs = MapInputs(location, deviceLocation, interactive = isExpanded, tileArea = windowSize, panWeight = { progress().coerceIn(0f, 1f) })
         onPanWeight(mapInputs.panWeight)
     // The map is always drawn: closed, it floats over the whole app, so it is no longer hosted inside a car's card.
-    val mapLive by remember { androidx.compose.runtime.derivedStateOf { isExpanded || progress() > 0.001f } }
+    val mapLive by remember { androidx.compose.runtime.derivedStateOf { isExpanded || progress() > com.bloo.uicommon.MotionLiveEpsilon } }
         // The cut, in layout: the map sits in a box that clips to the band it may show (see [visibleBand]), so the cut hides its taps as well.
         Box(
             Modifier

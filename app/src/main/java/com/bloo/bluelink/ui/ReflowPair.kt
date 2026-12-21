@@ -91,7 +91,7 @@ internal class ColumnMotion(
     private fun progress(): Float {
         val a = from.value
         val b = to.value
-        if (kotlin.math.abs(b - a) < 0.001f) return 1f
+        if (kotlin.math.abs(b - a) < com.bloo.uicommon.MotionLiveEpsilon) return 1f
         return ((columns.value - a) / (b - a)).coerceIn(0f, 1f)
     }
 

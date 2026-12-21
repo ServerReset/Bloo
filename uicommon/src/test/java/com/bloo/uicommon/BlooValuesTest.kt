@@ -280,5 +280,15 @@ class BlooValuesTest {
         assertEquals(0.4f, MotionInertDimFlat)
         assertEquals(0.7f, MotionSearchListDim)
         assertEquals(0.45f, BlooAlpha.ClimateTintBlend)
+        assertEquals(0.01f, MotionVisibleEpsilon)
+        assertEquals(0.001f, MotionLiveEpsilon)
+        assertEquals(0.5f, MotionMidpoint)
+        assertEquals(0.5f, MotionHalfPixel)
+        assertEquals(0.35f, MotionHeroTrailingStart)
+        assertEquals(0.03f, MotionEdgeBlurGate)
+        assertEquals(0.999f, MotionEditNearEnd)
+        assertEquals(0.7f, MotionHapticBrightGate)
+        assertEquals(0.34f, MotionSearchDockLeftGate)
+        assertEquals(0.66f, MotionSearchDockRightGate)
     }
 }

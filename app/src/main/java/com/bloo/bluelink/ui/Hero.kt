@@ -76,7 +76,7 @@ internal fun HeroHeader(
     )
     // Not read in this body: each slot reads heroTState itself, so a morph frame recomposes only those slots. Thresholds
     // change once, not per frame.
-    val trailingGone by remember { androidx.compose.runtime.derivedStateOf { heroTState.value > 0.35f } }
+    val trailingGone by remember { androidx.compose.runtime.derivedStateOf { heroTState.value > com.bloo.uicommon.MotionHeroTrailingStart } }
 
     // Delayed only going in; collapsing fades at once. A wall-clock delay, since heroT is a spring with no fixed duration.
     fun statusAlpha(heroT: Float): Float {

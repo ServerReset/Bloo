@@ -85,7 +85,7 @@ private fun SegmentTrackLtr(
                 )
                 onDrawBehind {
                 val vis = shown()
-                if (vis <= 0.01f) return@onDrawBehind
+                if (vis <= MotionVisibleEpsilon) return@onDrawBehind
                 val g = gap.toPx()
                 // Left and right edge of every segment, from the widths the last layout settled on.
                 var x = 0f

@@ -179,7 +179,7 @@ internal fun MapBlurLayer(centralMap: CentralMap, content: @Composable () -> Uni
             // The drag toward closing fades the blur out (see CentralMap.dismissFade), and the release brings it back.
             val px = MapBlurDp * density * amount * (1f - centralMap.dismissFade)
             // Decal edges, so the blur fades at the layer's edge instead of smearing dark bands.
-            renderEffect = if (amount > 0.01f) {
+            renderEffect = if (amount > com.bloo.uicommon.MotionVisibleEpsilon) {
                 val step = kotlin.math.round(px * 4f) / 4f
                 val hit = cached[0]
                 if (hit != null && hit.first == step) {

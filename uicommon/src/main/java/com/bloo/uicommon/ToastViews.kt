@@ -150,7 +150,7 @@ fun BoxScope.ToastSlot(
     val barPx = with(density) { BlooSize.ChromeBar.toPx() }
     val swipePx = with(density) { StackSwipe.toPx() }
     // Read through derivedStateOf: composition only hears the fold/fan flip, not every frame of the animation.
-    val folded by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { expandFrac() < 0.5f } }
+    val folded by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { expandFrac() < MotionMidpoint } }
     val foldedNow by androidx.compose.runtime.rememberUpdatedState(folded)
     val toggle by androidx.compose.runtime.rememberUpdatedState(onSetExpanded)
     var vDrag by remember(toast.id) { androidx.compose.runtime.mutableFloatStateOf(0f) }

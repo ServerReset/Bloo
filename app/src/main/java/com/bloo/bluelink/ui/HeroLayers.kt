@@ -128,10 +128,10 @@ internal fun BoxScope.HeroBackground(
                 val b = bottomA.value
                 // The gradient spans the rect it is drawn into, so the brushes can be kept and
                 // the animated part applied as draw alpha instead of a new Brush every frame.
-                if (a > 0.01f) drawRect(
+                if (a > com.bloo.uicommon.MotionVisibleEpsilon) drawRect(
                     topScrim, size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.38f), alpha = a,
                 )
-                if (b > 0.01f) drawRect(
+                if (b > com.bloo.uicommon.MotionVisibleEpsilon) drawRect(
                     bottomScrim,
                     topLeft = androidx.compose.ui.geometry.Offset(0f, size.height * 0.5f),
                     size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.5f),

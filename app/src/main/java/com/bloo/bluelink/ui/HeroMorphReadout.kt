@@ -76,7 +76,7 @@ internal fun HeroMorphReadout(
             HeroNumbers(data, t, fillWidth = true, statusAlpha = statusAlpha)
         }
         // A plug-in hybrid's tank: expanded only, fading in over the back half; the pump icon marks it.
-        data.fuelPct?.takeIf { statusAlpha > 0.01f }?.let { fuelPct ->
+        data.fuelPct?.takeIf { statusAlpha > com.bloo.uicommon.MotionVisibleEpsilon }?.let { fuelPct ->
             // LocalContentColor, not onSurfaceVariant: always over the photo and scrim, where a surface role goes near-black.
             val fuelColor = LocalContentColor.current
                 .copy(alpha = statusAlpha * MutedContentAlpha)
@@ -94,7 +94,7 @@ internal fun HeroMorphReadout(
             charging = data.charging,
             plugged = data.plugged,
             // Darken the remaining track while collapsed so the fill reads against it.
-            collapsed = t < 0.5f,
+            collapsed = t < com.bloo.uicommon.MotionMidpoint,
         )
     }
 }

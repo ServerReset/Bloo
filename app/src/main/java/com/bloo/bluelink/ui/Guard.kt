@@ -78,7 +78,7 @@ internal fun LockAlphaOverlay(locked: Boolean, vm: AppViewModel, opaqueBackdrop:
         label = "lockAlpha",
     )
     // Composition only sees the on/off threshold; the per-frame fade is read in the layer block.
-    val visible by remember { androidx.compose.runtime.derivedStateOf { lockAlpha.value > 0.01f } }
+    val visible by remember { androidx.compose.runtime.derivedStateOf { lockAlpha.value > com.bloo.uicommon.MotionVisibleEpsilon } }
     if (visible) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = lockAlpha.value }) {
             LockOverlay(vm, opaqueBackdrop)

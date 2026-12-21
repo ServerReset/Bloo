@@ -265,7 +265,7 @@ fun AnimatedSlider(
             val originX = fillFrom?.let { padPx + travel * ((it - valueRange.start) / span).coerceIn(0f, 1f) } ?: 0f
             val fillLeft = minOf(originX, thumbX)
             val fillRight = maxOf(originX, thumbX)
-            if (fillRight - fillLeft > 0.5f) {
+            if (fillRight - fillLeft > MotionHalfPixel) {
                 clipRect(left = fillLeft, top = 0f, right = fillRight, bottom = size.height) {
                     drawRoundRect(
                         androidx.compose.ui.graphics.Brush.horizontalGradient(
@@ -296,7 +296,7 @@ fun AnimatedSlider(
                 }
             }
             // A glow under the thumb while held, then the thumb, narrowing as it is pressed.
-            if (press > 0.01f) {
+            if (press > MotionVisibleEpsilon) {
                 drawCircle(
                     androidx.compose.ui.graphics.Brush.radialGradient(
                         listOf(accent.copy(alpha = BlooGlass.SliderGlow * press), Color.Transparent),

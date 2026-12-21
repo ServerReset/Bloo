@@ -40,7 +40,7 @@ internal object ShadowTiles {
      * for the pieces to meet).
      */
     fun tile(argb: Int, blurPx: Float, radius: Float, width: Float, height: Float): Tile? {
-        if (blurPx < 0.5f) return null
+        if (blurPx < MotionHalfPixel) return null
         val pad = ceil(blurPx * REACH).toInt() + 1
         val r = ceil(radius).toInt()
         // A corner piece covers the corner's own curve and the blur on both sides of it, so the pixel after it is a plain edge.

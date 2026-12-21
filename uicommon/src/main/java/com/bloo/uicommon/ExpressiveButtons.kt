@@ -162,7 +162,7 @@ fun SafeExpansiveButton(
             // One measure per child per pass (measuring twice throws), so the resting width is cached.
             // minWidth is zeroed so a forced-width parent still records the natural size.
             val naturalConstraints = constraints.copy(minWidth = 0)
-            val placeables = if (p <= 0.001f || cached <= 0) {
+            val placeables = if (p <= MotionLiveEpsilon || cached <= 0) {
                 measurables.map { it.measure(naturalConstraints) }
                     .also { naturals.widths = intArrayOf(it.maxOf { pl -> pl.width }) }
             } else {
