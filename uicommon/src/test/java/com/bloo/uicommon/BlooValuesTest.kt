@@ -135,5 +135,7 @@ class BlooValuesTest {
         assertEquals(BlooPalette.Dark.tertiary, BlooPalette.WatchTertiary)
         assertEquals(BlooPalette.Dark.primary, Color(BlooColors.brandAccent))
         assertEquals(BlooPalette.Dark.onPrimary, Color(0xFF002E69))
+        assertEquals(Color(0xFF004494), BlooPalette.Dark.primaryContainer)
+        assertEquals(Color(0xFFD8E2FF), BlooPalette.Dark.onPrimaryContainer)
     }
 }
