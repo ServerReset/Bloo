@@ -115,6 +115,7 @@ import com.bloo.bluelink.ui.strings.LanguagePicker
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
+import androidx.compose.foundation.layout.fillMaxHeight
 
 private const val SignInAutofillDelayMs = 800L
 
@@ -407,30 +408,37 @@ internal fun LoginScreen(
                 if (wide) {
                     // A large display: the app on the left, the sign-in on the right, side by side and centred.
                     Row(
-                        Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.LoginWideRowMaxWidth),
+                        Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.LoginWideRowMaxWidth).fillMaxHeight(),
                         horizontalArrangement = Arrangement.spacedBy(GapHero),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(
-                            Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(GapSection),
-                        ) {
-                            LoginHero(modifier = Modifier.fillMaxWidth(), large = true, logoSize = if (shortScreen) com.bloo.uicommon.BlooSize.HeroLogoMedium else com.bloo.uicommon.BlooSize.HeroLogoLarge)
-                            DsText(
-                                strings.loginHeroSubtitle,
-                                role = DsTextRole.Intro,
-                                color = scheme.onSurfaceVariant,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth),
-                            )
-                            Box(Modifier.widthIn(max = com.bloo.uicommon.BlooSize.LoginPrivacyMaxWidth)) { privacyCard() }
+                        // Both columns scroll when a large font scale (or a short foldable) makes them taller than the
+                        // screen: centred by the Box when they fit, top-aligned and scrollable when they do not.
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            Column(
+                                Modifier.verticalScroll(rememberScrollState()),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(GapSection),
+                            ) {
+                                LoginHero(modifier = Modifier.fillMaxWidth(), large = true, logoSize = if (shortScreen) com.bloo.uicommon.BlooSize.HeroLogoMedium else com.bloo.uicommon.BlooSize.HeroLogoLarge)
+                                DsText(
+                                    strings.loginHeroSubtitle,
+                                    role = DsTextRole.Intro,
+                                    color = scheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth),
+                                )
+                                Box(Modifier.widthIn(max = com.bloo.uicommon.BlooSize.LoginPrivacyMaxWidth)) { privacyCard() }
+                            }
                         }
                         Box(
                             Modifier.width(com.bloo.uicommon.BlooSize.HairlineStroke).height(com.bloo.uicommon.BlooSize.SigninDividerHeight)
                                 .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
                         )
-                        Column(Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+                        Column(
+                            Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(GapGroup),
+                        ) {
                             regionCard()
                             loginCard()
                             quietActions()
