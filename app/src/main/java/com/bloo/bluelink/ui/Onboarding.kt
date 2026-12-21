@@ -76,6 +76,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.bloo.uicommon.FireworksOverlay
+import com.bloo.uicommon.Fireworks
 
 /**
  * Every setup flow in the app: first run, newly detected cars, and the welcome cards summoned again
