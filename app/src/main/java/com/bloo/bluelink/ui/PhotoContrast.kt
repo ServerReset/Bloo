@@ -66,7 +66,7 @@ internal fun BandOverlay.scrimStrength(): Float {
 }
 
 private val DarkTextLuma = relativeLuminance(0x1A, 0x1B, 0x20)
-private val LightTextLuma = relativeLuminance(0xF7, 0xF7, 0xFA)
+private val LightTextLuma = relativeLuminance(0xE2, 0xE2, 0xE9)
 
 /**
  * Dark or light text for [band]: whichever has the better contrast against the worst part of the pixels behind it (their 10th and

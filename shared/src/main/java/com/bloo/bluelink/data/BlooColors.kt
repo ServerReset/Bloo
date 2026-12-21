@@ -26,8 +26,8 @@ object BlooColors {
     const val onActionLight   = 0xFFFFFFFF.toInt()
 
     /** Text on the hero card, which is always the opposite tone of the theme. */
-    const val heroDarkText    = 0xFF1A1B20.toInt()
-    const val heroLightText   = 0xFFF7F7FA.toInt()
+    const val heroDarkText    = 0xFF1A1B20.toInt() // == light scheme onSurface
+    const val heroLightText   = 0xFFE2E2E9.toInt() // == dark scheme onSurface
 
     /** A map tile still loading. */
     const val mapPlaceholderLight = 0xFFF2EFE9.toInt()
@@ -35,10 +35,6 @@ object BlooColors {
 
     /** Behind the 3D surround view. */
     const val surroundBackdrop = 0xFF0A0B0D.toInt()
-
-    /** The AI card's text, in the dark and the light theme. */
-    const val aiInkDark       = 0xFFF4EFFF.toInt()
-    const val aiInkLight      = 0xFF1E1A2E.toInt()
 
     /** The veil over a car photo on the widget, by day and by night. */
     const val widgetVeilDay   = 0xB3FFFFFF.toInt()

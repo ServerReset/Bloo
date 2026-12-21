@@ -42,8 +42,9 @@ internal fun AiPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifier: Mo
     val scheme = MaterialTheme.colorScheme
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val dark = LocalIsDarkTheme.current
-    // Ink chosen for the tile's own colour, not a theme role (a "tertiary container" pair went dim purple on purple).
-    val ink = if (dark) Color(com.bloo.bluelink.data.BlooColors.aiInkDark) else Color(com.bloo.bluelink.data.BlooColors.aiInkLight)
+    // Ink is the theme's own onSurface: the tile gradient is toned from the containers, so the
+    // neutral ink reads on any of them (a tertiary-container pair went dim purple on purple).
+    val ink = scheme.onSurface
     CompositionLocalProvider(LocalContentColor provides ink) {
     DsPebble(
         v, "ai", com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pebbleAi, AppIcons.AutoAwesome, state, onToggle = { vm.togglePebble(v, "ai") }, modifier,
