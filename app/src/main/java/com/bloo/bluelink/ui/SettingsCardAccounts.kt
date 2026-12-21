@@ -37,6 +37,7 @@ import com.bloo.uicommon.rememberConfirmArm
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.ButtonEmphasis
+import com.bloo.uicommon.SecretRow
 
 /**
  * The "Accounts" card: one panel per signed-in account (each brand has its own sign-in, and Hyundai
@@ -78,7 +79,7 @@ private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boole
             title = creds.brand.label,
             subtitle = creds.email,
         )
-        SecretRow(strings.passwordLabel, creds.password)
+        SecretRow(strings.passwordLabel, creds.password, strings.hideThingTpl.format(strings.passwordLabel), strings.showThingTpl.format(strings.passwordLabel))
         // Kia US has no service PIN; its commands are session-keyed.
         var pin by remember(creds.brand, creds.pin) { mutableStateOf(creds.pin) }
         if (creds.brand.requiresPin) {

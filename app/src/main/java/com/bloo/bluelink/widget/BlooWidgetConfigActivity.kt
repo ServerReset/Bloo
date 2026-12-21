@@ -76,7 +76,6 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.bluelink.ui.ScreenGutter
-import com.bloo.bluelink.ui.SettingsSegmentedRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
@@ -89,6 +88,7 @@ import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.imageUrl
 import com.bloo.bluelink.suspendRunCatching
 import kotlinx.coroutines.flow.first
+import com.bloo.uicommon.SettingsSegmentedRow
 
 /**
  * The widget's settings: a live preview at the top that changes as you choose, then the car (as photo cards),

@@ -71,6 +71,7 @@ import com.bloo.uicommon.content
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.SETTINGS_CARD_VIN
 import com.bloo.bluelink.data.SettingsPseudoVehicle
+import com.bloo.uicommon.SettingsSegmentedRow
 
 /** One option in a [DsSegmented] control; re-exported from :uicommon. */
 typealias SegmentOption = SegmentOption
@@ -144,27 +145,6 @@ fun ThemeModeSegmentedRow(appearance: SettingsStore.Appearance, modifier: Modifi
     )
 }
 
-/**
- * A labelled [DsSegmented]: a caption above a full-width segmented control. Use instead of a
- * switch when the setting is a choice between two equal alternatives (°C/°F) rather than on/off.
- */
-@Composable
-fun SettingsSegmentedRow(
-    label: String,
-    options: List<SegmentOption>,
-    selectedKey: String,
-    modifier: Modifier = Modifier,
-    /** See ToggleRow's `description`. */
-    description: String? = null,
-    onSelect: (String) -> Unit,
-) {
-    Column(modifier.fillMaxWidth()) {
-        DsCaption(label)
-        Spacer(Modifier.height(GapRow))
-        DsSegmented(options = options, selectedKey = selectedKey, onSelect = onSelect)
-        if (description != null) SettingsCaption(description)
-    }
-}
 
 /**
  * A Settings card built on [PebbleShell], the same expandable-card system as garage pebbles (shared
@@ -243,30 +223,5 @@ internal fun SettingsCard(
     }
 }
 
-@Composable
-internal fun SecretRow(label: String, value: String) {
-    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
-    var show by remember { mutableStateOf(false) }
-    // Three-part row: label left, value hugging the button on the right. SpaceBetween, since
-    // `weight(1f, fill = false)` still reserves half the width.
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        RowLabel(label, Modifier.weight(1f))
-        Spacer(Modifier.width(GapGroup))
-        DsText(
-            if (show) value else com.bloo.uicommon.BulletGlyph.repeat(value.length.coerceIn(4, 10)),
-            weight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.SettingsMenuMaxWidth),
-        )
-        Spacer(Modifier.width(GapGroup))
-        RevealToggle(show, strings.hideThingTpl.format(label), strings.showThingTpl.format(label)) { show = !show }
-    }
-}
 
 

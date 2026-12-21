@@ -25,6 +25,7 @@ import com.bloo.bluelink.data.SettingsCatalog
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.content
+import com.bloo.uicommon.SettingsSegmentedRow
 
 /**
  * The searchable settings that are not plain on/off switches -- the ranges (sliders and minute

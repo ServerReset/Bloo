@@ -29,6 +29,7 @@ import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.data.BootGate
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.PopVisible
+import com.bloo.uicommon.SettingsSegmentedRow
 
 /** The "Security" card: the app lock, which the phone's own lock unlocks. */
 @Composable
