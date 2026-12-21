@@ -324,7 +324,7 @@ internal fun LoginScreen(
                                 label = { DsText(strings.passwordLabel) },
                                 singleLine = true,
                                 leadingIcon = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Row) },
-                                trailingIcon = { RevealToggle(showPassword, strings.passwordLabel) { showPassword = !showPassword } },
+                                trailingIcon = { RevealToggle(showPassword, strings.hideThingTpl.format(strings.passwordLabel), strings.showThingTpl.format(strings.passwordLabel)) { showPassword = !showPassword } },
                                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                                 // Next to the PIN when the brand has one, else Go signs in from the keyboard.
                                 keyboardOptions = KeyboardOptions(
@@ -348,7 +348,7 @@ internal fun LoginScreen(
                                         revealed = showPin,
                                         // An icon like the email and password above, so the three fields' text lines up.
                                         leadingIcon = { com.bloo.uicommon.BlooIcon(Icons.Filled.VpnKey, size = com.bloo.uicommon.IconSize.Row) },
-                                        trailingIcon = { RevealToggle(showPin, strings.servicePin) { showPin = !showPin } },
+                                        trailingIcon = { RevealToggle(showPin, strings.hideThingTpl.format(strings.servicePin), strings.showThingTpl.format(strings.servicePin)) { showPin = !showPin } },
                                         onDone = { submit() },
                                     )
                                     if (!brand.pinRequiredToSignIn) {

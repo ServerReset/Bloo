@@ -82,11 +82,12 @@ fun PinField(
     )
 }
 
-/** The eye button that shows or hides a secret ([noun] is what it reveals, for TalkBack): password fields and secret rows. */
+/** The eye button that shows or hides a secret ([hideLabel] is spoken while shown, [showLabel] while hidden): password fields and secret rows. */
 @Composable
-fun RevealToggle(shown: Boolean, noun: String, onToggle: () -> Unit) {
-    MorphIconButton(onClick = onToggle, description = if (shown) "Hide $noun" else "Show $noun") {
-        com.bloo.uicommon.BlooIcon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, size = com.bloo.uicommon.IconSize.Row, description = if (shown) "Hide $noun" else "Show $noun")
+fun RevealToggle(shown: Boolean, hideLabel: String, showLabel: String, onToggle: () -> Unit) {
+    val description = if (shown) hideLabel else showLabel
+    MorphIconButton(onClick = onToggle, description = description) {
+        com.bloo.uicommon.BlooIcon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, size = com.bloo.uicommon.IconSize.Row, description = description)
     }
 }
 

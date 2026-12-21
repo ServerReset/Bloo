@@ -245,6 +245,7 @@ internal fun SettingsCard(
 
 @Composable
 internal fun SecretRow(label: String, value: String) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     var show by remember { mutableStateOf(false) }
     // Three-part row: label left, value hugging the button on the right. SpaceBetween, since
     // `weight(1f, fill = false)` still reserves half the width.
@@ -264,7 +265,7 @@ internal fun SecretRow(label: String, value: String) {
             modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.SettingsMenuMaxWidth),
         )
         Spacer(Modifier.width(GapGroup))
-        RevealToggle(show, label) { show = !show }
+        RevealToggle(show, strings.hideThingTpl.format(label), strings.showThingTpl.format(label)) { show = !show }
     }
 }
 

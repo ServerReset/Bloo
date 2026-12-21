@@ -109,6 +109,8 @@ data class CoreStrings(
     val whatsNewTitle: String,
     val showLess: String,
     val showMoreTpl: String,
+    val hideThingTpl: String,
+    val showThingTpl: String,
     val clipboardDebugLabel: String,
     val clipboardCrashLabel: String,
     val powertrainGasWord: String,
@@ -1569,6 +1571,8 @@ data class BlooStrings(
     val whatsNewTitle: String get() = core.whatsNewTitle
     val showLess: String get() = core.showLess
     val showMoreTpl: String get() = core.showMoreTpl
+    val hideThingTpl: String get() = core.hideThingTpl
+    val showThingTpl: String get() = core.showThingTpl
     val clipboardDebugLabel: String get() = core.clipboardDebugLabel
     val clipboardCrashLabel: String get() = core.clipboardCrashLabel
     val powertrainGasWord: String get() = core.powertrainGasWord
