@@ -653,7 +653,6 @@ object BlooSize {
     val SearchClearanceFallback = 132.dp
     val SearchEdge = 16.dp
     val SearchBarMaxWidth = 640.dp
-    val SearchPanelMaxHeight = 560.dp
     val SliderTrackThickness = 14.dp
     val SliderThumbWidth = 6.dp
     val SliderThumbHeight = 44.dp
@@ -735,7 +734,6 @@ object BlooSize {
     val MicroGap48 = 48.dp
     val MicroGap64 = 64.dp
     val KeyboardUpThreshold = 80.dp
-    val SearchFreeMinHeight = 96.dp
     val SearchBarMinWidth = 112.dp
     val SearchFadeHeight = 36.dp
     val SearchPillWidth = 168.dp
