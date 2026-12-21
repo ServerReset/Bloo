@@ -280,7 +280,7 @@ private fun ToastCard(
         hazeState = hazeState,
         // A pile fans out or folds when tapped.
         onClick = onTap,
-        tint = scheme.surface.copy(alpha = if (blurCapable()) 0.16f else 0.96f),
+        tint = scheme.surface.copy(alpha = if (blurCapable()) ((1f - LocalGlassSettings.current.clarity) * 1.6f).coerceIn(0.08f, 0.96f) else 0.96f),
         modifier = Modifier.fillMaxWidth()
             // At least the search element's height: normally it is exactly the bar it emerged
             // from, but a long message may wrap to a second line and grow past it.
