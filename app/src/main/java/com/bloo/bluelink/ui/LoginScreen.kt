@@ -408,7 +408,7 @@ internal fun LoginScreen(
                 if (wide) {
                     // A large display: the app on the left, the sign-in on the right, side by side and centred.
                     Row(
-                        Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.LoginWideRowMaxWidth).fillMaxHeight(),
+                        Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.LoginWideRowMaxWidth).height(availableHeight),
                         horizontalArrangement = Arrangement.spacedBy(GapHero),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
