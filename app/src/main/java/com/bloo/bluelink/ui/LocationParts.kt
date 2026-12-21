@@ -61,6 +61,7 @@ import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.uicommon.weatherIcon
 import com.bloo.uicommon.weatherTint
 import com.bloo.bluelink.data.weatherDegrees
+import com.bloo.uicommon.RangeBar
 
 /** A weather symbol in its condition's own tint, as every weather surface draws it. */
 @Composable
@@ -241,7 +242,7 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
                     maxLines = 1,
                 )
                 WeatherGlyph(day.condition, true, com.bloo.uicommon.IconSize.Row)
-                DayRangeBar(low = lo, high = hi, weekLow = weekLow, weekHigh = weekHigh, modifier = Modifier.weight(1f))
+                RangeBar(low = lo, high = hi, weekLow = weekLow, weekHigh = weekHigh, modifier = Modifier.weight(1f))
                 DsText(
                     buildString {
                         if (hi != null) append("$hi°")
@@ -261,28 +262,6 @@ private fun WeatherForecastRow(weather: Weather, fahrenheit: Boolean) {
 private fun dayTemp(c: Double?, fahrenheit: Boolean): Int? =
     c?.let { (if (fahrenheit) cToF(it) else it).roundToInt() }
 
-/** One day's low-to-high on a shared track scaled to the week's extremes, so rows compare at a glance. */
-@Composable
-private fun DayRangeBar(low: Int?, high: Int?, weekLow: Int?, weekHigh: Int?, modifier: Modifier = Modifier) {
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track)
-    val accent = MaterialTheme.colorScheme.primary
-    Canvas(modifier.height(com.bloo.uicommon.BlooSize.DayRangeBarHeight)) {
-        val r = size.height / 2f
-        drawRoundRect(color = track, size = size, cornerRadius = CornerRadius(r))
-        if (low == null || high == null || weekLow == null || weekHigh == null) return@Canvas
-        val span = (weekHigh - weekLow).coerceAtLeast(1)
-        val start = ((low - weekLow).toFloat() / span).coerceIn(0f, 1f) * size.width
-        val end = ((high - weekLow).toFloat() / span).coerceIn(0f, 1f) * size.width
-        // A minimum, so a single-degree day still shows a mark rather than a hairline.
-        val w = (end - start).coerceAtLeast(r * 2f).coerceAtMost(size.width - start)
-        drawRoundRect(
-            brush = Brush.horizontalGradient(listOf(accent.copy(alpha = com.bloo.uicommon.BlooAlpha.FadeFrom), accent)),
-            topLeft = Offset(start, 0f),
-            size = Size(w, size.height),
-            cornerRadius = CornerRadius(r),
-        )
-    }
-}
 
 /** "Thu" for an ISO date, falling back to the raw string when it can't be parsed. */
 private fun weekdayName(date: String): String {

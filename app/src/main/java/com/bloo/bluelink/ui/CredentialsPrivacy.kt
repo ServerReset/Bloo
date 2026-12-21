@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
+import com.bloo.uicommon.hexCode
 
 /**
  * What happens to credentials, shared by the sign-in screen and Accounts card so the promise cannot drift. [brandLabel]

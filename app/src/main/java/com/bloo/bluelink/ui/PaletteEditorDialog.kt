@@ -40,6 +40,7 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.MorphActionButton
 import com.bloo.uicommon.GlassAlertDialog
+import com.bloo.uicommon.ColorPickerCanvas
 
 /** Dialog to create or edit a [CustomPaletteData]. */
 @Composable
@@ -168,8 +169,9 @@ internal fun UiScaleSlider(appearance: SettingsStore.Appearance, vm: AppViewMode
 /** A labelled colour picker. */
 @Composable
 private fun ColorPickerSection(label: String, color: Color, onColor: (Color) -> Unit) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         DsText(label, role = DsTextRole.Body, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        ColorPickerCanvas(color, onColor)
+        ColorPickerCanvas(color, onColor, strings.saturationPickerDesc, strings.huePickerDesc, strings.hexColourLabel, strings.hexColourInvalid)
     }
 }
