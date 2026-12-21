@@ -53,6 +53,7 @@ internal fun SettingsSearchResults(
     /** Show at most this many settings, best first (a keyboard leaves no room for a long list). */
     limit: Int = Int.MAX_VALUE,
     hazeState: dev.chrisbanes.haze.HazeState? = null,
+    contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(vertical = com.bloo.uicommon.GapSection),
     /** Fill the search box with this text, and run it when the flag is true. */
     onPick: (String, Boolean) -> Unit = { _, _ -> },
 ) {
@@ -116,7 +117,7 @@ internal fun SettingsSearchResults(
     val listState = rememberLazyListState()
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        SearchPillList(Modifier.weight(1f, fill = false), listState) {
+        SearchPillList(Modifier.weight(1f, fill = false), listState, contentPadding = contentPadding) {
             if (pieces.isEmpty() && settings.isEmpty() && suggestedCommands.isEmpty()) {
                 pillItem("none", listState) {
                     // Not a dead end: point at the kinds of thing the bar understands.

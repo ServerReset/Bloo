@@ -158,6 +158,7 @@ class BlooValuesTest {
         assertEquals(80.dp, BlooSize.KeyboardUpThreshold)
         assertEquals(96.dp, BlooSize.SearchFreeMinHeight)
         assertEquals(112.dp, BlooSize.SearchBarMinWidth)
+        assertEquals(36.dp, BlooSize.SearchFadeHeight)
         assertEquals(168.dp, BlooSize.SearchPillWidth)
         assertEquals(120.dp, BlooSize.SearchTabMinWidth)
         assertEquals(150.dp, BlooSize.HeroDefaultHeight)

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
@@ -73,6 +74,9 @@ import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.bloo.uicommon.GapSection
 
 /** Which shape the search control is in: a bubble, a pill, or the full bar. */
 internal enum class SearchForm { BUBBLE, PILL, BAR }
@@ -160,12 +164,12 @@ internal fun SearchLayer(
     // re-runs of that lambda do not resubscribe; the panel re-measures only when the keyboard
     // crosses open/closed.
     val keyboardUp = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > com.bloo.uicommon.BlooSize.KeyboardUpThreshold
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = WindowInsets.navigationBars.union(WindowInsets.ime)
         .asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val barH = ChromeBarHeight
         val barW = minOf(maxWidth - SearchEdge * 2, MaxSearchBarWidth)
-        val freeAbovePill = (maxHeight - bottomInset - barH - SearchEdge * 2 - com.bloo.uicommon.GapBlock).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchFreeMinHeight)
         val form = searchFormFor(open, onSettings, dock)
         val settingsRow = onSettings && !open
         // Settings' bottom row, closed: the search bubble (pinned to the start corner) and the mode tab, sharing the
@@ -183,6 +187,7 @@ internal fun SearchLayer(
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
         }
 
+        val frostScrim = hazeState != null && canBlurBackdrops()
         // Dismiss scrim, below the element so it never eats the element's taps.
         AnimatedVisibility(
             visible = open,
@@ -192,7 +197,6 @@ internal fun SearchLayer(
             // The whole search interface sits on ONE uniform frost: a full blur of the page plus an even veil of the theme's own
             // surface, so whatever is behind (pebbles, photos, the aurora) is softened the same everywhere and the pills read
             // cleanly on top of it. Without the blur (older phones, battery saver) the veil alone is denser.
-            val frostScrim = hazeState != null && canBlurBackdrops()
             Box(
                 Modifier
                     .fillMaxSize()
@@ -206,12 +210,18 @@ internal fun SearchLayer(
         // pill (see SearchPills.kt); there is no panel.
         AnimatedVisibility(
             visible = open,
-            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + slideInVertically(tween(MotionMedium)) { it / 8 },
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) + slideOutVertically(tween(MotionFast)) { it / 8 },
-            modifier = Modifier.align(Alignment.BottomCenter)
-                .padding(bottom = barH + SearchEdge + bottomInset + GapRow),
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            modifier = Modifier.fillMaxSize(),
         ) {
-            val panel = Modifier.width(barW).heightIn(max = minOf(com.bloo.uicommon.BlooSize.SearchPanelMaxHeight, freeAbovePill))
+            val frostVeil = MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid)
+            val panelPadding = androidx.compose.foundation.layout.PaddingValues(
+                top = topInset + GapSection,
+                bottom = barH + SearchEdge + bottomInset + GapRow,
+            )
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.width(barW).fillMaxHeight()) {
+                val panel = Modifier.fillMaxSize()
             // Suggestions and results are two states of one list: they cross-fade into each other.
             AnimatedContent(
                 targetState = query.isNotBlank(),
@@ -229,13 +239,26 @@ internal fun SearchLayer(
                         hazeState = hazeState,
                         onPick = { text, run -> query = text; if (run) submitted = text },
                         modifier = panel,
+                        contentPadding = panelPadding,
                     )
                 } else {
-                    SearchSuggestions(state.value, panel, compact = keyboardUp, hazeState = hazeState) { picked, run ->
+                    SearchSuggestions(state.value, panel, compact = keyboardUp, hazeState = hazeState, contentPadding = panelPadding) { picked, run ->
                         query = picked
                         if (run) submitted = picked
                     }
                 }
+            }
+            // Edge fades: rows dissolve into the frost as they scroll behind the top strip and the search bar.
+            Box(
+                Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.SearchFadeHeight).align(Alignment.TopCenter)
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(frostVeil, androidx.compose.ui.graphics.Color.Transparent))),
+            )
+            Box(
+                Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.SearchFadeHeight).align(Alignment.BottomCenter)
+                    .padding(bottom = barH + SearchEdge + bottomInset)
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, frostVeil))),
+            )
+            }
             }
         }
 

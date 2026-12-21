@@ -28,6 +28,7 @@ import com.bloo.bluelink.data.SearchUsage
 fun SearchPillList(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(vertical = GapSection),
     content: LazyListScope.() -> Unit,
 ) {
     // Every pill in the list reports its presses to the usage store, so the app learns what the person opens (see pillItem).
@@ -38,7 +39,7 @@ fun SearchPillList(
             modifier = modifier,
             state = listState,
             verticalArrangement = Arrangement.spacedBy(GapRow),
-            contentPadding = PaddingValues(vertical = GapSection),
+            contentPadding = contentPadding,
             content = content,
         )
     }

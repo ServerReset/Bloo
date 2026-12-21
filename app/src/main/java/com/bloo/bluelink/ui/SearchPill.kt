@@ -292,6 +292,7 @@ internal fun SearchSuggestions(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     hazeState: HazeState? = null,
+    contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(vertical = GapSection),
     onPick: (String, Boolean) -> Unit,
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
@@ -308,7 +309,7 @@ internal fun SearchSuggestions(
         }.take(if (compact) 2 else 4)
     }
     val listState = rememberLazyListState()
-    SearchPillList(modifier, listState) {
+    SearchPillList(modifier, listState, contentPadding = contentPadding) {
         pillItem("hello", listState) { MessagePill(strings.askAnything, null, hazeState) }
         if (actions.isNotEmpty()) {
             pillItem("head:actions", listState) { SearchHeading(strings.suggestionsActionsHeading, hazeState) }
