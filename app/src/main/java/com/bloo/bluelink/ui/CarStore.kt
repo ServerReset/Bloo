@@ -52,7 +52,7 @@ internal fun CarStoreDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> Unit)
             .onSuccess { access = it }
             .onFailure { error = it.message ?: strings.carStoreOpenError }
     }
-    FullScreenDialog(title = strings.carStore, onDismiss = onDismiss, edgeToEdge = true) {
+    FullScreenDialog(title = strings.carStore, onDismiss = onDismiss, closeLabel = strings.close, edgeToEdge = true) {
         DsNote(strings.carStoreNote, modifier = Modifier.padding(horizontal = GapSection))
         val token = access
         val failure = error

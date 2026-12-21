@@ -105,7 +105,7 @@ internal fun ChargersNearbyDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation,
             .onSuccess { stations = it }
             .onFailure { error = it.message ?: strings.chargersFetchFailed }
     }
-    FullScreenDialog(title = strings.chargersNearby, onDismiss = onDismiss) {
+    FullScreenDialog(title = strings.chargersNearby, onDismiss = onDismiss, closeLabel = strings.close) {
         DsNote(strings.chargersNearbyNoteTpl.replace("%1\$s", NEARBY_RADIUS_KM.toString()))
         // The map is Google Maps, centred on the car, searching for EV charging: the same hand-off the trip planner uses.
         DsButton(

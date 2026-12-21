@@ -92,7 +92,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
         refresh()
     }
 
-    FullScreenDialog(title = strings.surroundView, onDismiss = onDismiss) {
+    FullScreenDialog(title = strings.surroundView, onDismiss = onDismiss, closeLabel = strings.close) {
         DsNote(strings.surroundDialogIntro)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
             DsButton(

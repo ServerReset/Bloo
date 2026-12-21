@@ -100,7 +100,7 @@ internal fun TripPlannerDialog(vm: AppViewModel, v: Vehicle, at: GeoLocation, on
         }
     }
 
-    FullScreenDialog(title = strings.planTrip, onDismiss = onDismiss) {
+    FullScreenDialog(title = strings.planTrip, onDismiss = onDismiss, closeLabel = strings.close) {
         DsNote(strings.tripPlannerIntro)
         BlooTextField(
             value = query,

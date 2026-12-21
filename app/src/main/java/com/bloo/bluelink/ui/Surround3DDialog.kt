@@ -116,7 +116,7 @@ internal fun Surround3DDialog(v: Vehicle, onDismiss: () -> Unit) {
         }
     }
 
-    FullScreenDialog(title = strings.surround3d, onDismiss = onDismiss) {
+    FullScreenDialog(title = strings.surround3d, onDismiss = onDismiss, closeLabel = strings.close) {
         val current = scene
         when {
             !loaded -> SheetLoading()

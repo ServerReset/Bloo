@@ -45,7 +45,7 @@ internal fun ChargeHistoryDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> 
             .onFailure { error = it.message ?: strings.chargeHistoryFetchFailed }
     }
     val monthName = month.month.getDisplayName(java.time.format.TextStyle.FULL, androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
-    FullScreenDialog(title = strings.chargingHistory, onDismiss = onDismiss) {
+    FullScreenDialog(title = strings.chargingHistory, onDismiss = onDismiss, closeLabel = strings.close) {
         DsNote(strings.paidSessionsMonthTpl.replace("%1\$s", monthName).replace("%2\$s", month.year.toString()))
         SheetLoad(orders, error, empty = strings.noPaidSessions) { list ->
             val kwh = list.sumOf { it.kwh ?: 0.0 }

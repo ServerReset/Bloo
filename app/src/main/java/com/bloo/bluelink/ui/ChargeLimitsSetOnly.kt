@@ -44,7 +44,7 @@ internal fun ChargeLimitsSetOnlyDialog(vm: AppViewModel, v: Vehicle, onDismiss: 
                 modifier = Modifier.fillMaxWidth(),
                 emphasis = ButtonEmphasis.Confirm,
             )
-            MorphTextButton("Cancel", onDismiss, modifier = Modifier.fillMaxWidth())
+            MorphTextButton(strings.cancel, onDismiss, modifier = Modifier.fillMaxWidth())
         },
     )
 }

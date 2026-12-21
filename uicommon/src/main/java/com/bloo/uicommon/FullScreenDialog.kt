@@ -27,6 +27,7 @@ import androidx.compose.ui.window.DialogProperties
 fun FullScreenDialog(
     title: String,
     onDismiss: () -> Unit,
+    closeLabel: String,
     edgeToEdge: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -39,7 +40,7 @@ fun FullScreenDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DsText(title, role = DsTextRole.Headline, modifier = Modifier.weight(1f))
-                    DsButton("Close", onDismiss, icon = AppIcons.Close)
+                    DsButton(closeLabel, onDismiss, icon = AppIcons.Close)
                 }
                 Column(
                     Modifier
