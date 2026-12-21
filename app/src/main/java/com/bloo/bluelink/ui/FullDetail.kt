@@ -80,6 +80,7 @@ import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.measuredWidth
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
+import androidx.compose.foundation.layout.FlowRow
 
 private const val FrameRateVoteSettleDelayMs = 800L
 
@@ -313,18 +314,16 @@ internal fun CarHeaderRow(
         com.bloo.bluelink.data.Powertrain.HYBRID -> strings.powertrainHybridWord to AppIcons.Fuel
         com.bloo.bluelink.data.Powertrain.GAS -> strings.powertrainGasWord to AppIcons.Fuel
     }
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(GapRow),
+        horizontalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(GapHairline),
     ) {
-        DsText(v.model, role = DsTextRole.Title, maxLines = 1, modifier = Modifier.weight(1f))
+        MetaChip(v.model, hazeState = hazeState)
         MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
         LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
         if (onOpenSettings != null) {
-            MorphIconButton(onClick = onOpenSettings, description = strings.carSettingsTitle) {
-                com.bloo.uicommon.BlooIcon(AppIcons.Settings, size = com.bloo.uicommon.IconSize.Standard, tint = MaterialTheme.colorScheme.onSurfaceVariant, description = strings.carSettingsTitle)
-            }
+            MetaChip(strings.carSettingsTitle, icon = AppIcons.Settings, hazeState = hazeState, onClick = onOpenSettings)
         }
     }
 }

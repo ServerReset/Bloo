@@ -21,13 +21,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import dev.chrisbanes.haze.HazeState
 
 @Composable
-fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, hazeState: HazeState? = null) {
+fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, hazeState: HazeState? = null, onClick: (() -> Unit)? = null) {
     // GlassSurface (GlassChrome.kt): hazeState comes from the hero header's screen-level HazeState
     // for a real backdrop blur; callers without one fall back to the plain tint.
     GlassSurface(
         shape = CircleShape,
         modifier = modifier,
         hazeState = hazeState,
+        onClick = onClick,
+        contentDescription = if (onClick != null) text else null,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         // Small and numerous: a plain cheap blur, not the full liquid refraction (see GlassSurface).
     ) {
