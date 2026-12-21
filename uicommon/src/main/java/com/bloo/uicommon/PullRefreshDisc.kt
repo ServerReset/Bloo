@@ -96,7 +96,7 @@ fun PullRefreshDisc(
             }
         }
         // The wordmark rides under the disc in the space the pull opens, fading in as the pull grows.
-        val wordAlpha = if (active || retracting) t.coerceIn(0f, 1f) else ((pull - 0.25f) / 0.75f).coerceIn(0f, 1f)
+        val wordAlpha = if (active || retracting) t.coerceIn(0f, 1f) else ((pull - 0.55f) / 0.45f).coerceIn(0f, 1f)
         if (wordAlpha > MotionVisibleEpsilon) {
             val gapPx = with(LocalDensity.current) { GapHairline.toPx() }
             Box(
