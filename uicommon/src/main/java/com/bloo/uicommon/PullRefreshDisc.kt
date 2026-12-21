@@ -41,7 +41,6 @@ fun PullRefreshDisc(
     restPx: Float,
     size: Dp,
     modifier: Modifier = Modifier,
-    showBrandLockup: Boolean = true,
     surface: @Composable (Modifier, @Composable () -> Unit) -> Unit,
 ) {
     // Driven 1:1 by the finger while pulling (a spring lag reads as disconnected); only refreshing and the retract spring.
@@ -90,23 +89,6 @@ fun PullRefreshDisc(
             } else {
                 // While pulling, the expressive spinner's own progress follows the pull exactly.
                 LoadingIndicator(progress = { pull.coerceIn(0f, 1f) }, modifier = Modifier.size(SpinnerDp))
-            }
-        }
-        // The brand lockup sits on the background under the disc, in the space the pull opens: mark left, wordmark
-        // right, fading in only near the arm point so it never ghosts ahead of the disc.
-        val wordAlpha = if (active || retracting) t.coerceIn(0f, 1f) else ((pull - 0.55f) / 0.45f).coerceIn(0f, 1f)
-        if (showBrandLockup && wordAlpha > MotionVisibleEpsilon) {
-            val gapPx = with(LocalDensity.current) { GapHairline.toPx() }
-            androidx.compose.foundation.layout.Row(
-                Modifier.align(Alignment.TopCenter).graphicsLayer {
-                    translationY = discY + sizePx + gapPx
-                    alpha = wordAlpha
-                },
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(GapRow),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BlooLogo(size = BlooSize.PullLogoSize, alive = false)
-                DsText("Bloo", role = DsTextRole.Secondary, weight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
             }
         }
     }

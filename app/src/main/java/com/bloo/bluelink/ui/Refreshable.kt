@@ -16,6 +16,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.LocalRefreshIndicator
 import com.bloo.uicommon.content
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 
 /** Wraps content with the pull-to-refresh gesture -- no visual indicator of its own (the app-wide disc draws it);
  * the content rides DOWN with the pull, opening the space the disc drops into. */
@@ -49,7 +54,27 @@ internal fun Refreshable(
         onDispose { indicator?.setRefreshing(indicatorKey, false) }
     }
 
-    val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) { com.bloo.uicommon.BlooSize.IndicatorSize.toPx() }
+    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // Dead-space travel: at the arm point the content's top edge sits just below the disc's rest bottom, so the
+    // content pulls lower than the indicator at every point of the pull (the disc's own drop lags behind).
+    val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        topInset.toPx() + com.bloo.uicommon.BlooSize.RestBelowStatusBar.toPx() + com.bloo.uicommon.BlooSize.IndicatorSize.toPx() + com.bloo.uicommon.BlooSize.MicroGap8.toPx()
+    }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+        // The brand lockup on the background, above where the header chips sit: hidden at rest, revealed by the pull
+        // itself (its alpha rides the pull distance, read in draw) -- detached from the indicator's own animation.
+        androidx.compose.foundation.layout.Row(
+            Modifier.align(androidx.compose.ui.Alignment.TopStart)
+                .padding(start = ScreenGutter, top = topInset + com.bloo.uicommon.GapGroup)
+                .graphicsLayer { alpha = (ptrState.distanceFraction * 1.6f).coerceIn(0f, 1f) },
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),
+        ) {
+            com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false)
+            com.bloo.uicommon.DsText("Bloo", role = com.bloo.uicommon.DsTextRole.Title, maxLines = 1)
+            com.bloo.uicommon.DsText("·", role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            com.bloo.uicommon.DsText(com.bloo.bluelink.BuildConfig.VERSION_NAME, role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
     PullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = {
@@ -60,11 +85,14 @@ internal fun Refreshable(
             onRefresh()
         },
         state = ptrState,
-        modifier = Modifier.fillMaxSize().graphicsLayer { translationY = ptrState.distanceFraction.coerceIn(0f, 1.25f) * travelPx },
+        modifier = Modifier.fillMaxSize(),
         // No per-page indicator: the one app-wide disc is drawn by PullRefreshIndicatorHost.
         indicator = {},
     ) {
-        // Content stays full-size and edge-to-edge, translated down by the pull itself (see the modifier above).
-        content()
+        // Content stays full-size and edge-to-edge, translated down by the pull itself, uncovering the lockup above.
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxSize().graphicsLayer { translationY = ptrState.distanceFraction.coerceIn(0f, 1.25f) * travelPx },
+        ) { content() }
+    }
     }
 }

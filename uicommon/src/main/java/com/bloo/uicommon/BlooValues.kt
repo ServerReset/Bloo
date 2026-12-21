@@ -702,7 +702,7 @@ object BlooSize {
     val DismissDistance = 110.dp
     val IndicatorSize = 52.dp
     val SpinnerDp = 44.dp
-    val PullLogoSize = 24.dp
+    val BrandLockupLogoSize = 36.dp
     val PeekHeight = 9.dp
     val StackSwipe = 36.dp
     val PickerGuessInset = 72.dp
@@ -712,7 +712,7 @@ object BlooSize {
     val WearRingStroke = 8.dp
     val WearReferenceFace = 227.dp
     val CollapseReturnMargin = 24.dp
-    val RestBelowStatusBar = 12.dp
+    val RestBelowStatusBar = 56.dp
     val HeaderCornerGap = 12.dp
     /** The last literals: draw-scope geometry, thresholds and one-off component sizes, pulled in wholesale. */
     val Zero = 0.dp
