@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.toArgb
 import com.bloo.bluelink.data.FontChoice
 import com.bloo.bluelink.MainActivity
 import kotlinx.serialization.Serializable
+import com.bloo.uicommon.rotateHue
+import com.bloo.uicommon.extractHue
+import com.bloo.uicommon.saturate
 
 /** User-selectable appearance. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -60,20 +63,7 @@ data class CustomPaletteData(
 /** The Expressive scheme is authored around this primary hue (see [LightExpressive]). */
 private const val BasePaletteHue = 217f
 
-/** Rotate a colour's hue (HSV) by [degrees]; preserves saturation/value/alpha. */
-private fun Color.rotateHue(degrees: Float): Color {
-    if (degrees == 0f) return this
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(toArgb(), hsv)
-    hsv[0] = ((hsv[0] + degrees) % 360f + 360f) % 360f
-    return Color(android.graphics.Color.HSVToColor((alpha * 255).toInt(), hsv))
-}
 
-private fun Color.extractHue(): Float {
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(toArgb(), hsv)
-    return hsv[0]
-}
 
 /**
  * Recolour a scheme from a [CustomPaletteData]. Primary group rotates by however much the user's
@@ -146,14 +136,6 @@ internal fun ColorScheme.applyPalette(palette: ColorPalette): ColorScheme {
  * touch darker in light themes -- so it still reads clearly with no border of its own. Delegates to
  * the shared :uicommon helper.
  */
-/** Scale a colour's saturation (HSV) by [factor]; 1 = unchanged. */
-private fun Color.saturate(factor: Float): Color {
-    if (factor == 1f) return this
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(toArgb(), hsv)
-    hsv[1] = (hsv[1] * factor).coerceIn(0f, 1f)
-    return Color(android.graphics.Color.HSVToColor((alpha * 255).toInt(), hsv))
-}
 
 /**
  * Resolve the final Material 3 [ColorScheme] for the given appearance, outside composition.
