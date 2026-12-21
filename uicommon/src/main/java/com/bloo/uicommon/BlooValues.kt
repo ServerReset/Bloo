@@ -433,10 +433,6 @@ const val MotionScrim = 300          // hero photo scrims easing between tones
 const val MotionPopScale = 0.85f            // a card/title settling in from a slight shrink
 const val MotionExitScale = 0.9f            // a card shrinking away as it leaves
 const val MotionBadgePopScale = 0.6f        // the update badge's pop in and out
-const val MotionSearchInScale = 0.82f       // the search bar scaling in from its edge
-const val MotionSearchSlideDamping = 0.78f  // the search bar's slide spring
-const val MotionSearchScaleDamping = 0.8f   // the search bar's scale spring
-const val MotionSearchSlideFraction = 0.6f  // how far the search bar travels in from its edge
 const val MotionPillRestScale = 0.92f       // the centred pill at rest, before it grows on open
 const val MotionPillGrowDelta = 0.08f       // ...and the grow to full size (rest + delta = 1)
 const val MotionCascadeStartScale = 0.82f   // a cascading row's first frame
@@ -451,6 +447,7 @@ const val MotionEdgeFadeDimStrong = 0.55f   // a row fading at a vertical scroll
 const val MotionInertDimBlur = 0.08f        // an inert (blurred) control's dim: the blur already says it, so barely
 const val MotionInertDimFlat = 0.4f         // ...and without blur, the dim has to carry the meaning alone
 const val MotionSearchListDim = 0.7f        // a search result row at the list's edge, before it scrolls away
+const val MotionTabSlideFraction = 0.25f    // how far the settings mode tab travels in from its edge
 const val MotionVisibleEpsilon = 0.01f      // "barely on": an animation amount above this counts as visible
 const val MotionLiveEpsilon = 0.001f        // "barely started": above this an animation is live, not at rest
 const val MotionMidpoint = 0.5f             // halfway through an animation: expanded or not, folded or not
@@ -461,7 +458,6 @@ const val MotionEditNearEnd = 0.999f        // watch face edit not quite finishe
 const val MotionHapticBrightGate = 0.7f     // surface luminance above which a switch answers with a click, not a tick
 const val MotionSearchDockLeftGate = 0.34f  // dock anchor fractions either side of centre
 const val MotionSearchDockRightGate = 0.66f
-const val MotionSearchFadeDelay = 70        // the search bar's fade trailing its slide/scale by a breath
 const val MotionWidgetPreviewScale = 1.15f  // the widget preview's photo, zoomed a touch past the frame
 
 /** The bullet glyph every list and masked field draws. */

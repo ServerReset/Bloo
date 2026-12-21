@@ -269,10 +269,6 @@ class BlooValuesTest {
         assertEquals(0.85f, MotionPopScale)
         assertEquals(0.9f, MotionExitScale)
         assertEquals(0.6f, MotionBadgePopScale)
-        assertEquals(0.82f, MotionSearchInScale)
-        assertEquals(0.78f, MotionSearchSlideDamping)
-        assertEquals(0.8f, MotionSearchScaleDamping)
-        assertEquals(0.6f, MotionSearchSlideFraction)
         assertEquals(0.92f, MotionPillRestScale)
         assertEquals(0.08f, MotionPillGrowDelta)
         assertEquals(0.82f, MotionCascadeStartScale)
@@ -287,6 +283,7 @@ class BlooValuesTest {
         assertEquals(0.08f, MotionInertDimBlur)
         assertEquals(0.4f, MotionInertDimFlat)
         assertEquals(0.7f, MotionSearchListDim)
+        assertEquals(0.25f, MotionTabSlideFraction)
         assertEquals(0.45f, BlooAlpha.ClimateTintBlend)
         assertEquals(0.01f, MotionVisibleEpsilon)
         assertEquals(0.001f, MotionLiveEpsilon)
@@ -301,7 +298,6 @@ class BlooValuesTest {
         assertEquals(0.95f, PebbleCloseDamping)
         assertEquals(0.88f, PressDamping)
         assertEquals(Spring.StiffnessMediumLow, PebbleOpenStiffness)
-        assertEquals(70, MotionSearchFadeDelay)
         assertEquals(1.15f, MotionWidgetPreviewScale)
     }
 }

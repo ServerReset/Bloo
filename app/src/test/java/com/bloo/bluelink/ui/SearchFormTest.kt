@@ -5,9 +5,9 @@ import kotlin.test.assertEquals
 
 class SearchFormTest {
     @Test
-    fun closedIsTheNarrowPillEverywhere() {
-        assertEquals(SearchForm.PILL, searchFormFor(open = false, onSettings = false))
-        assertEquals(SearchForm.PILL, searchFormFor(open = false, onSettings = true))
+    fun closedIsTheFloatingBubbleEverywhere() {
+        assertEquals(SearchForm.BUBBLE, searchFormFor(open = false, onSettings = false))
+        assertEquals(SearchForm.BUBBLE, searchFormFor(open = false, onSettings = true))
     }
 
     @Test
