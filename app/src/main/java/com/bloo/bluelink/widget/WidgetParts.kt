@@ -233,11 +233,12 @@ internal fun ActionButton(
         else -> R.drawable.ic_widget_bolt
     }
     // What a tap will DO, in the app's own words, for a screen reader ("Climate" alone doesn't say start or stop).
+    val ws = LocalWidgetStrings.current
     val spoken = when (action) {
-        CarAction.TOGGLE_LOCK -> if (locked) "Unlock" else "Lock"
-        CarAction.TOGGLE_CLIMATE -> if (active) CarLabels.STOP_CLIMATE else CarLabels.START_CLIMATE
-        CarAction.TOGGLE_CHARGE -> if (active) CarLabels.STOP_CHARGING else CarLabels.START_CHARGING
-        CarAction.FLASH_LIGHTS -> CarLabels.FLASH_LIGHTS
+        CarAction.TOGGLE_LOCK -> if (locked) ws.unlockAction else ws.lockAction
+        CarAction.TOGGLE_CLIMATE -> if (active) ws.stopClimate else ws.cmdStartClimate
+        CarAction.TOGGLE_CHARGE -> if (active) ws.cmdStopCharging else ws.cmdStartCharging
+        CarAction.FLASH_LIGHTS -> ws.flashLightsDesc
         else -> action
     }
     // Armed is the pending UNLOCK: only the lock button is waiting on it.

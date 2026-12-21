@@ -156,7 +156,7 @@ internal fun WearClimateRows(
         onClick = onSmart,
         modifier = Modifier.fitRound(),
         enabled = !smartPending,
-        label = { Text(CarLabels.SMART_CLIMATE) },
+        label = { Text(LocalWearStrings.current.smartClimateWord) },
         icon = { Icon(AppIcons.SmartClimate, contentDescription = null) },
     )
     saved.forEach { preset ->
