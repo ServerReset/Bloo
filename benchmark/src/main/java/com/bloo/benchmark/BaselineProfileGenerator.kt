@@ -30,7 +30,9 @@ class BaselineProfileGenerator {
 
     @Test
     fun generate() {
-        rule.collect(packageName = pkg) {
+        // includeInStartupProfile: the startup profile is what cold launch reads before the first
+        // frame; without it the measured profile was ~16k hot rules and only a handful of startup ones.
+        rule.collect(packageName = pkg, includeInStartupProfile = true) {
             pressHome()
             device.executeShellCommand(launch)
             device.wait(Until.hasObject(By.pkg(pkg)), 15_000)
