@@ -4,6 +4,7 @@ import com.bloo.bluelink.data.UiState
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -17,6 +18,8 @@ import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.LocalRefreshIndicator
 import com.bloo.uicommon.content
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -55,25 +58,48 @@ internal fun Refreshable(
     }
 
     val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     // Dead-space travel: at the arm point the content's top edge sits just below the disc's rest bottom, so the
     // content pulls lower than the indicator at every point of the pull (the disc's own drop lags behind).
-    val travelPx = with(androidx.compose.ui.platform.LocalDensity.current) {
+    val travelPx = with(density) {
         topInset.toPx() + com.bloo.uicommon.BlooSize.RestBelowStatusBar.toPx() + com.bloo.uicommon.BlooSize.IndicatorSize.toPx() + com.bloo.uicommon.BlooSize.MicroGap8.toPx()
     }
+    // The disc's own drop-in geometry (see PullRefreshDisc): the lockup rides in the same band, so the logo stays
+    // left of the disc and the wordmark right of it at every point of the pull, not just at the rest point.
+    val discSizePx = with(density) { com.bloo.uicommon.BlooSize.IndicatorSize.toPx() }
+    val discRestPx = with(density) { (topInset + com.bloo.uicommon.BlooSize.RestBelowStatusBar).toPx() }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-        // The brand lockup on the background, above where the header chips sit: hidden at rest, revealed by the pull
-        // itself (its alpha rides the pull distance, read in draw) -- detached from the indicator's own animation.
+        // The brand lockup around the disc: logo to its left, wordmark and version to its right, with the disc in
+        // the gap between. It rides the disc's own drop-in transform, so it frames the disc at every point of the
+        // pull. Hidden at rest, revealed by the pull itself (both read in draw, so the pull recomposes nothing).
         androidx.compose.foundation.layout.Row(
-            Modifier.align(androidx.compose.ui.Alignment.TopStart)
-                .padding(start = com.bloo.uicommon.BlooSize.ScreenGutter, top = topInset + com.bloo.uicommon.GapGroup)
-                .graphicsLayer { alpha = (ptrState.distanceFraction * 1.6f).coerceIn(0f, 1f) },
+            Modifier.align(androidx.compose.ui.Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(com.bloo.uicommon.BlooSize.IndicatorSize)
+                .graphicsLayer {
+                    translationY = -discSizePx + com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * (discSizePx + discRestPx)
+                    alpha = (ptrState.distanceFraction * 1.6f).coerceIn(0f, 1f)
+                },
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),
         ) {
-            com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false)
-            com.bloo.uicommon.DsText("Bloo", role = com.bloo.uicommon.DsTextRole.Title, maxLines = 1)
-            com.bloo.uicommon.DsText("·", role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            com.bloo.uicommon.DsText(com.bloo.bluelink.BuildConfig.VERSION_NAME, role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            // Equal-weight sides keep the disc gap exactly on the screen centre, where the disc drops: the logo
+            // ends at its left edge and the wordmark starts at its right, whatever either side measures.
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.CenterEnd) {
+                com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false, modifier = Modifier.padding(end = com.bloo.uicommon.BlooSize.MicroGap8))
+            }
+            // Room for the disc, which drops through here as the pull grows.
+            androidx.compose.foundation.layout.Spacer(Modifier.width(com.bloo.uicommon.BlooSize.IndicatorSize))
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.padding(start = com.bloo.uicommon.BlooSize.MicroGap8),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),
+                ) {
+                    com.bloo.uicommon.DsText("Bloo", role = com.bloo.uicommon.DsTextRole.Title, maxLines = 1)
+                    com.bloo.uicommon.DsText("·", role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    com.bloo.uicommon.DsText(com.bloo.bluelink.BuildConfig.VERSION_NAME, role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
+            }
         }
     PullToRefreshBox(
         isRefreshing = refreshing,
@@ -90,8 +116,10 @@ internal fun Refreshable(
         indicator = {},
     ) {
         // Content stays full-size and edge-to-edge, translated down by the pull itself, uncovering the lockup above.
+        // Driven by the disc's own finger transform (resisted past the arm point), so the content's
+        // top edge rides locked just under the disc for the whole pull instead of racing ahead of it.
         androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxSize().graphicsLayer { translationY = ptrState.distanceFraction.coerceIn(0f, 1.25f) * travelPx },
+            Modifier.fillMaxSize().graphicsLayer { translationY = com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * travelPx },
         ) { content() }
     }
     }

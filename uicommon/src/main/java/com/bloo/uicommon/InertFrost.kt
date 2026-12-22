@@ -78,8 +78,8 @@ object PerfOverrides {
      * One: only the top pebble is instant, which halves the settle-frame spike a fuller first screenful costs. */
     var eagerPebbles by androidx.compose.runtime.mutableIntStateOf(1)
 
-    /** How many neighbour pages the garage pager keeps composed beside the current one (0 = none: a swipe composes the page as it arrives). */
-    var pagerBeyond by androidx.compose.runtime.mutableIntStateOf(0)
+    /** How many neighbour pages the garage pager keeps composed beside the current one: 1, so a swipe lands on an already-built page (its pebbles fill in behind the swipe, at rest, one per frame) instead of composing as it arrives. */
+    var pagerBeyond by androidx.compose.runtime.mutableIntStateOf(1)
 
     /** Draws every pebble card into its own kept layer (see [CardLayers]); off by default, switched on from the shell to compare. */
     var cardLayers by androidx.compose.runtime.mutableStateOf(false)

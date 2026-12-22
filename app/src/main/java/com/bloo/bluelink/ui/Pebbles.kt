@@ -12,8 +12,6 @@ import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.glassEdgeFocus
 
-import com.bloo.uicommon.LocalPagerIdle
-import com.bloo.uicommon.awaitIdle
 
 import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -128,20 +126,20 @@ internal fun PebbleList(
     // PERF: each pager page composes this stack; composing every pebble eagerly on the fling-settle frame is the
     // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
-    val pagerIdle = LocalPagerIdle.current
     val eagerCount = com.bloo.uicommon.PerfOverrides.eagerPebbles
     LaunchedEffect(v.vin, sections.size) {
-        // The rest fill one per frame in list order, and only once the pager has stopped (placeholders until then). The time from the pager
-        // stopping to the last one filled is logged ("page-fill"), so how long a page takes to complete is read off a report, not felt.
+        // The rest fill one per frame in list order, starting now: a pre-composed neighbour fills
+        // at rest behind the current page, and a page entering mid-swipe fills behind the swipe, so
+        // the page is complete by the time it settles (its rows step in as it slides up). The time to
+        // fill is logged ("page-fill") so completion speed stays read off a report, not felt.
         var startedAt = 0L
         fillSingles(sections.size, eagerCount).forEach { pair ->
-            pagerIdle.awaitIdle()
             if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
             withFrameNanos { }
             for (i in pair) filledSections.add(sections[i])
         }
         if (startedAt != 0L) {
-            com.bloo.bluelink.perf.PerfMonitor.event("page-fill", "${(sections.size - eagerCount).coerceAtLeast(0)} pebbles filled ${android.os.SystemClock.uptimeMillis() - startedAt} ms after the pager stopped")
+            com.bloo.bluelink.perf.PerfMonitor.event("page-fill", "${(sections.size - eagerCount).coerceAtLeast(0)} pebbles filled ${android.os.SystemClock.uptimeMillis() - startedAt} ms after the page composed")
         }
     }
     val eager = remember(sections) { sections.take(eagerCount).toSet() }
