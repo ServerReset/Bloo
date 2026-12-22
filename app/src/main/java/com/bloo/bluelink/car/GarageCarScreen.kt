@@ -39,7 +39,7 @@ class GarageCarScreen(
     carContext: CarContext,
     lines: Flow<List<CarLine>> = SnapshotStore(carContext).payload.map { snap ->
         // The snapshot alone does not say when each car was read: the status cache's fetch times do.
-        carLines(snap, StatusCache(carContext).load().fetched)
+        carLines(snap, StatusCache(carContext).load().fetched, carStrings(carContext))
     },
 ) : Screen(carContext) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -95,13 +95,14 @@ class GarageCarScreen(
 internal fun carLines(
     snap: SnapshotData,
     fetched: Map<String, Long> = emptyMap(),
+    strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn,
 ): List<CarLine> = snap.vehicles.map { v ->
     val parts = listOfNotNull(
         v.percent?.let { "$it%" },
         v.rangeMi?.let { "$it mi" },
-        v.locked?.let { if (it) "Locked" else "Unlocked" },
-        v.charging?.let { if (it) "Charging" else null },
-        v.climateOn?.let { if (it) "Climate on" else null },
+        v.locked?.let { if (it) strings.locked else strings.unlocked },
+        v.charging?.let { if (it) strings.charging else null },
+        v.climateOn?.let { if (it) strings.climateOnWord else null },
     )
     CarLine(v, parts.joinToString(" · ").ifEmpty { "No status yet" }, updatedAt = fetched[v.vin])
 }
