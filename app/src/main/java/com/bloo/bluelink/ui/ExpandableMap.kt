@@ -26,7 +26,11 @@ import androidx.compose.animation.core.animateFloatAsState
 import kotlin.math.roundToInt
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.activity.compose.BackHandler
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
@@ -198,6 +202,9 @@ internal fun ExpandableMapLayer(
 
     // How far the drag handle has been pulled down, in px (as CarMapSheetBody's `dragPx`).
     val dragPx = remember { Animatable(0f) }
+    // Predictive-back progress toward closing (see the back callback below): folded into
+    // progress() so the sheet shrinks along the gesture exactly as it does for a bar drag.
+    val predictiveFade = remember { mutableFloatStateOf(0f) }
     val pull = remember { MapPullState() }
     // The gap above the sheet: how far it can rise before it meets the top of the screen.
     val gapPx = LocalWindowInfo.current.containerSize.height * 0.15f
@@ -210,7 +217,7 @@ internal fun ExpandableMapLayer(
     val closeDistPx = LocalWindowInfo.current.containerSize.height * 0.4f
     // How open the map is, 0 (pebble) to 1 (sheet), slightly past either end in overshoot; partway down while dragged.
     fun progress(): Float {
-        val drag = (dragPx.value / closeDistPx).coerceIn(0f, 1f)
+        val drag = maxOf((dragPx.value / closeDistPx).coerceIn(0f, 1f), predictiveFade.floatValue)
         return expandFraction.value * (1f - 0.5f * drag)
     }
     var closing by remember { mutableStateOf(false) }
@@ -265,12 +272,61 @@ internal fun ExpandableMapLayer(
         if (isExpanded) {
             // A new opening starts a new close: the last close's guard must not block this one.
             closing = false
+            predictiveFade.floatValue = 0f
             onDismissDrag(0f)
         }
     }
 
-    // Back handler for closing
-    BackHandler(enabled = isExpanded) { close() }
+    // Predictive back for closing (the Android 13+ back gesture; the manifest opt-in landed
+    // with the platform declarations): as the gesture progresses, the garage blur behind the
+    // map fades exactly as it does for a bar drag toward closing (onDismissDrag above), a
+    // cancelled gesture eases the blur back where it was, and a committed gesture closes
+    // through the same close() a tap or a drag release runs. A plain BackHandler would get
+    // only the commit, with no preview along the way.
+    val currentClose by rememberUpdatedState({ close() })
+    val currentClosing by rememberUpdatedState(closing)
+    val currentOnDismissDrag by rememberUpdatedState(onDismissDrag)
+    val predictiveSettle = remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val backCallback = remember {
+        object : OnBackPressedCallback(true) {
+            private fun drive(backEvent: BackEventCompat) {
+                predictiveSettle.value?.cancel()
+                if (!currentClosing) {
+                    val fade = predictiveDismissFade(backEvent.progress)
+                    predictiveFade.floatValue = fade
+                    currentOnDismissDrag(fade)
+                }
+            }
+
+            override fun handleOnBackStarted(backEvent: BackEventCompat) = drive(backEvent)
+
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) = drive(backEvent)
+
+            override fun handleOnBackCancelled() {
+                if (currentClosing) return
+                val from = predictiveFade.floatValue
+                predictiveSettle.value = scope.launch {
+                    val settle = Animatable(from)
+                    settle.animateTo(0f, tween(com.bloo.uicommon.MotionPlain, easing = LinearEasing)) {
+                        val value = this.value
+                        predictiveFade.floatValue = value
+                        if (!currentClosing) currentOnDismissDrag(value)
+                    }
+                }
+            }
+
+            override fun handleOnBackPressed() {
+                currentClose()
+                predictiveFade.floatValue = 0f
+            }
+        }
+    }
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    DisposableEffect(backDispatcher, backCallback) {
+        backDispatcher?.addCallback(backCallback)
+        onDispose { backCallback.remove() }
+    }
+    SideEffect { backCallback.isEnabled = isExpanded }
 
     // The overlay takes every touch, so a tap on the open map cannot reach the card behind and open its map.
     Box(
@@ -465,3 +521,6 @@ internal fun ExpandableMapLayer(
 
 /** How long the open map's car must stay off screen before the bar folds its details away (see carOnScreen). */
 private const val CarOffScreenFoldMs = 700L
+
+/** How far the garage blur behind the map fades for a predictive-back gesture [progress] toward closing it: the gesture progress itself, 0 to 1, clamped. */
+internal fun predictiveDismissFade(progress: Float): Float = progress.coerceIn(0f, 1f)
