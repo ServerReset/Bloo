@@ -13,6 +13,9 @@ unit test, and each one fails silently in a different way if it regresses:
     required=true), even though Bloo drives fine from keyboard/trackpad/mouse.
   - resizeableActivity="true" on MainActivity: without it ChromeOS/Android
     freeform windows cannot resize the app properly.
+  - bloo:// VIEW/BROWSABLE filter: without it bloo://car/<vin> and
+    bloo://settings links from a browser/chat/other app (ChromeOS included)
+    cannot reach the app at all.
   - NO screenOrientation lock and NO maxAspectRatio: on large screens
     (smallest-width >= 600dp) Android 16 ignores orientation/aspect-ratio
     restrictions for targetSdk 36 apps anyway, and declaring them only breaks
@@ -59,6 +62,7 @@ def main() -> int:
         r'android:name\s*=\s*"\.MainActivity"[^>]*android:resizeableActivity\s*=\s*"true"',
         "resizeableActivity on MainActivity (ChromeOS/freeform windows)",
     )
+    need(r'android:scheme\s*=\s*"bloo"', "bloo:// deep-link VIEW filter (car/settings routes)")
     forbid(r"android:screenOrientation\s*=", "screenOrientation lock (ignored on large screens, breaks relayout)")
     forbid(r"android:maxAspectRatio\s*=", "maxAspectRatio (ignored on large screens, breaks relayout)")
 

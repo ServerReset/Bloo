@@ -34,6 +34,9 @@ import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.bluelink.ui.ensureAutoLockWatcher
 import com.bloo.bluelink.ui.ensureLiveDeviceLocation
 import com.bloo.bluelink.ui.handleShortcut
+import com.bloo.bluelink.ui.BlooLink
+import com.bloo.bluelink.ui.Shortcut
+import com.bloo.bluelink.ui.parseBlooLink
 import com.bloo.bluelink.ui.maybeRelock
 import com.bloo.bluelink.ui.onShizukuPermissionResult
 import com.bloo.bluelink.ui.refreshShizukuAvailable
@@ -150,6 +153,7 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) {
             handleShortcutIntent(intent)
             handleShareIntent(intent)
+            handleDeepLinkIntent(intent)
             setIntent(Intent())
         }
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_PRE_SET_CONTENT_DONE)
@@ -274,6 +278,7 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         handleShortcutIntent(intent)
         handleShareIntent(intent)
+        handleDeepLinkIntent(intent)
     }
 
     /** A picture or a settings file shared into the app from another app's share sheet; see ShareIntake.kt. */
@@ -283,6 +288,21 @@ class MainActivity : FragmentActivity() {
         viewModel.offerSharedFile(uri, intent.type ?: contentResolver.getType(uri))
         // Taken, so a later re-delivery of this same intent does not offer the file again.
         intent.action = null
+    }
+
+    /**
+     * Route a bloo:// deep link (see ui/DeepLinks.kt): navigation only. A car link reuses the
+     * shortcut path with the "open" command, so it selects the car and waits out the app lock
+     * exactly like a launcher shortcut tap; a settings link travels the pager the same way the
+     * Ctrl+, keyboard shortcut does. Anything unparsable is ignored.
+     */
+    private fun handleDeepLinkIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        when (val link = parseBlooLink(intent.data?.toString())) {
+            is BlooLink.Car -> viewModel.handleShortcut(link.vin, "open", backgroundedAt, screenOffAt > backgroundedAt)
+            BlooLink.Settings -> viewModel.shortcutEvents.tryEmit(Shortcut.Settings)
+            null -> Unit
+        }
     }
 
     /** Route an app-icon shortcut (lock/unlock/climate/open a car) to the VM. */

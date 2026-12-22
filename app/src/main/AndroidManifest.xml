@@ -122,6 +122,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Deep links (see ui/DeepLinks.kt): bloo://car/<vin> and bloo://settings open the
+                 matching page from a browser, chat or another app (ChromeOS included). Navigation
+                 only: no link runs a car command. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bloo" android:host="car" />
+                <data android:scheme="bloo" android:host="settings" />
+            </intent-filter>
             <!-- Share sheet: a picture (set as a car's photo) or a Bloo settings file (imported). See ShareIntake.kt. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
