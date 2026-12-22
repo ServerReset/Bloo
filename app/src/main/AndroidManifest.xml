@@ -246,6 +246,22 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <!-- Quick Settings lock tile: lock/unlock the first car from the QS panel.
+             Unlocking asks for a confirming second tap (see the service). -->
+        <service
+            android:name=".tile.LockTileService"
+            android:exported="true"
+            android:label="@string/qs_tile_lock_label"
+            android:icon="@drawable/ic_widget_lock"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
         <!-- Watch sync (see app/.../wear/). A WearableListenerService so a command the watch
              sends wakes this even when the phone app is closed; it also pushes the snapshot +
              lock config back. Only ever active when a watch is paired. -->

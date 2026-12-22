@@ -3,4 +3,8 @@
     <string name="widget_strip_description">Una fila delgada: la carga de tu coche, con botones de bloqueo, clima y carga.</string>
     <string name="widget_description">Tu coche de un vistazo: carga, autonomía y bloqueo, con botones de bloqueo, clima y carga.</string>
     <string name="widget_preview_status">Bloqueado · 277 mi</string>
+    <string name="qs_tile_lock_label">Bloquear coche</string>
+    <string name="qs_tile_locked">Bloqueado</string>
+    <string name="qs_tile_unlocked">Desbloqueado</string>
+    <string name="qs_tile_tap_again">Toca de nuevo para desbloquear</string>
 </resources>

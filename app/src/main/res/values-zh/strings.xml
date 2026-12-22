@@ -3,4 +3,8 @@
     <string name="widget_strip_description">一条窄条：汽车电量，带锁定、空调和充电按钮。</string>
     <string name="widget_description">一眼看清汽车：电量、续航和锁定，带锁定、空调和充电按钮。</string>
     <string name="widget_preview_status">已锁定 · 277 mi</string>
+    <string name="qs_tile_lock_label">锁车</string>
+    <string name="qs_tile_locked">已锁定</string>
+    <string name="qs_tile_unlocked">已解锁</string>
+    <string name="qs_tile_tap_again">再点一次解锁</string>
 </resources>

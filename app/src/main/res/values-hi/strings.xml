@@ -3,4 +3,8 @@
     <string name="widget_strip_description">एक पतली पंक्ति: आपकी कार का चार्ज, लॉक, क्लाइमेट और चार्ज बटन के साथ।</string>
     <string name="widget_description">एक नज़र में आपकी कार: चार्ज, रेंज और लॉक, लॉक, क्लाइमेट और चार्ज बटन के साथ।</string>
     <string name="widget_preview_status">लॉक · 277 mi</string>
+    <string name="qs_tile_lock_label">कार लॉक करें</string>
+    <string name="qs_tile_locked">लॉक है</string>
+    <string name="qs_tile_unlocked">अनलॉक है</string>
+    <string name="qs_tile_tap_again">फिर से टैप करके अनलॉक करें</string>
 </resources>

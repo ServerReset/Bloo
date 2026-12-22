@@ -6,4 +6,8 @@
     <string name="widget_preview_car_name" translatable="false">Daisy</string>
     <string name="widget_preview_charge" translatable="false">92%</string>
     <string name="widget_preview_status">Locked · 277 mi</string>
+    <string name="qs_tile_lock_label">Lock car</string>
+    <string name="qs_tile_locked">Locked</string>
+    <string name="qs_tile_unlocked">Unlocked</string>
+    <string name="qs_tile_tap_again">Tap again to unlock</string>
 </resources>

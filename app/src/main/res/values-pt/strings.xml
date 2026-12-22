@@ -3,4 +3,8 @@
     <string name="widget_strip_description">Uma linha fina: a carga do seu carro, com botões de bloqueio, clima e carga.</string>
     <string name="widget_description">Seu carro num relance: carga, autonomia e bloqueio, com botões de bloqueio, clima e carga.</string>
     <string name="widget_preview_status">Trancado · 277 mi</string>
+    <string name="qs_tile_lock_label">Trancar o carro</string>
+    <string name="qs_tile_locked">Trancado</string>
+    <string name="qs_tile_unlocked">Destrancado</string>
+    <string name="qs_tile_tap_again">Toque novamente para destrancar</string>
 </resources>

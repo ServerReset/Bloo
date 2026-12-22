@@ -75,6 +75,21 @@ internal object DebugSampleGarage {
             lock?.let { putBoolean(KEY_LOCK, it) }
             full?.let { putBoolean(KEY_FULL, it) }
         }
+        if (garage == true) {
+            // Mirror the garage load's snapshot publish, so snapshot-only surfaces (widget, QS
+            // tile) see the sample cars too instead of an empty store.
+            val appContext = context.applicationContext
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                runCatching {
+                    val fabricated = apply(UiState(), lock == true, full == true)
+                    com.bloo.bluelink.data.SnapshotStore(appContext).saveVehiclesKeepingStatus(
+                        fabricated.vehicles.map {
+                            snapshotOf(it, fabricated.statuses[it.vin], fabricated, location = fabricated.locations[it.vin])
+                        },
+                    )
+                }
+            }
+        }
     }
 
     private fun prefs(context: Context) = context.privatePrefs(PREFS)

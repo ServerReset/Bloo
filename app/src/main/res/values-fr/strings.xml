@@ -3,4 +3,8 @@
     <string name="widget_strip_description">Une rangée fine : la charge de votre voiture, avec les boutons de verrouillage, climatisation et charge.</string>
     <string name="widget_description">Votre voiture en un coup d\'œil : charge, autonomie et verrouillage, avec les boutons de verrouillage, climatisation et charge.</string>
     <string name="widget_preview_status">Verrouillé · 277 mi</string>
+    <string name="qs_tile_lock_label">Verrouiller la voiture</string>
+    <string name="qs_tile_locked">Verrouillée</string>
+    <string name="qs_tile_unlocked">Déverrouillée</string>
+    <string name="qs_tile_tap_again">Touchez à nouveau pour déverrouiller</string>
 </resources>

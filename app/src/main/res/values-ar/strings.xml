@@ -3,4 +3,8 @@
     <string name="widget_strip_description">صف رفيع: شحن سيارتك، مع أزرار القفل والتكييف والشحن.</string>
     <string name="widget_description">سيارتك في لمحة: الشحن والمدى والقفل، مع أزرار القفل والتكييف والشحن.</string>
     <string name="widget_preview_status">مقفل · 277 mi</string>
+    <string name="qs_tile_lock_label">قفل السيارة</string>
+    <string name="qs_tile_locked">مقفلة</string>
+    <string name="qs_tile_unlocked">مفتوحة</string>
+    <string name="qs_tile_tap_again">انقر مرة أخرى للفتح</string>
 </resources>
