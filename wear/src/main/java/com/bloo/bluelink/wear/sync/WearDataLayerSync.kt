@@ -44,6 +44,11 @@ object WearDataLayerSync {
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected
 
+    private val _selectedVin = MutableStateFlow<String?>(null)
+
+    /** The car selected on the phone, so the watch can open on the same one (see WearApp). */
+    val selectedVin: StateFlow<String?> = _selectedVin
+
     private val _lastCommandResult = MutableStateFlow<WatchCommandResult?>(null)
     val lastCommandResult: StateFlow<WatchCommandResult?> = _lastCommandResult
 
@@ -149,6 +154,7 @@ object WearDataLayerSync {
         val carsUnchanged = payload.vehicles == _vehicles.value
         _vehicles.value = payload.vehicles
         _connected.value = true
+        _selectedVin.value = payload.selectedVin
         // Offer an update only when the phone advertises a NEWER watch build. Never on a Play copy: a GitHub APK is
         // signed with a different key, so installing over it fails.
         _updateAdvice.value = payload.watchUpdateRunNumber
@@ -170,6 +176,7 @@ object WearDataLayerSync {
         if (snapshot.vehicles.isNotEmpty()) {
             WearNotifier.onVehicles(context, _vehicles.value, snapshot.vehicles)
             _vehicles.value = snapshot.vehicles
+            _selectedVin.value = snapshot.selectedVin
             WearSurfaces.refresh(context)
         }
         result?.let {

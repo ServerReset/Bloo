@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -106,12 +107,22 @@ private fun Cars(
 ) {
     val (send, tileRequest, onTileRequestHandled) = actions
     val context = LocalContext.current
+    val phoneVin by repo.selectedVin.collectAsStateWithLifecycle(initialValue = null)
     val startPage = remember {
         WearTileCar.saved(context)?.let { vin -> vehicles.indexOfFirst { it.vin == vin } }?.coerceAtLeast(0) ?: 0
     }
     // The cars wrap: swiping on from the last car brings up the first, and the other way round.
     val wrap = rememberWearWrap(realCount = vehicles.size, initialRealIndex = startPage)
     val pagerState = wrap.pager
+    // The cars can arrive after the first frame (a cold start reads them from the phone push). Once they
+    // do, open on the car the phone is showing: pick up on the watch where the phone left off.
+    var openedOnPhoneCar by remember { mutableStateOf(false) }
+    LaunchedEffect(vehicles, phoneVin) {
+        if (openedOnPhoneCar || vehicles.isEmpty()) return@LaunchedEffect
+        openedOnPhoneCar = true
+        val target = startCarIndex(vehicles, WearTileCar.saved(context), phoneVin)
+        if (target != wrap.wrap.real(pagerState.currentPage)) wrap.wrap.snapToReal(target)
+    }
     // The tile follows the car on screen: it shows this car, with this car's actions, as the face does.
     LaunchedEffect(pagerState.currentPage, vehicles) {
         vehicles.getOrNull(wrap.wrap.real(pagerState.currentPage))?.vin?.let { vin ->
@@ -144,4 +155,15 @@ private fun Cars(
         }
         if (vehicles.size > 1) PageDots(count = vehicles.size, current = wrap.wrap.real(pagerState.currentPage))
     }
+}
+
+/**
+ * The car the watch opens on: the tile's car (its buttons act on that one), else the car selected on the
+ * phone (continuity), else the first. Pure, so the rule is unit-tested.
+ */
+internal fun startCarIndex(vehicles: List<VehicleSnapshot>, tileVin: String?, phoneVin: String?): Int {
+    val tile = tileVin?.let { vin -> vehicles.indexOfFirst { it.vin == vin } } ?: -1
+    if (tile >= 0) return tile
+    val phone = phoneVin?.let { vin -> vehicles.indexOfFirst { it.vin == vin } } ?: -1
+    return phone.coerceAtLeast(0)
 }

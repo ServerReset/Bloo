@@ -27,6 +27,9 @@ class WearSnapshotRepository(private val context: Context) {
     /** Every car the phone has pushed, live. */
     val vehicles: Flow<List<VehicleSnapshot>> = WearDataLayerSync.vehicles
 
+    /** The car selected on the phone, live: the watch opens on it when its tile has no car of its own. */
+    val selectedVin: Flow<String?> = WearDataLayerSync.selectedVin
+
     /** Pull fresh status when the watch has its own session. */
     fun refresh() {
         if (_refreshing.value) return
