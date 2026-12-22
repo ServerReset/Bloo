@@ -9,6 +9,8 @@
 .cxx
 local.properties
 app/build/
+# Measured baseline profiles: the app ships src/main/baseline-prof.txt; regeneration writes a per-variant copy here.
+app/src/*/generated/baselineProfiles/
 build/
 .claude/*
 !.claude/skills/

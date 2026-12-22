@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("androidx.baselineprofile")
 }
 
 // The plain privacy policy the app's viewer shows comes from docs/ (the GitHub Pages site). It is copied into the build here, so
@@ -171,6 +172,10 @@ android {
             // the whole fix: Play reads them out of the AAB.
             ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
+        // The baseline-profile generator installs this variant beside an already-installed Bloo
+        // (which carries a different signing key), so it needs an application id of its own:
+        // otherwise the install fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+        maybeCreate("nonMinifiedRelease").apply { applicationIdSuffix = ".profile" }
     }
 
     compileOptions {
@@ -442,6 +447,7 @@ dependencies {
     // discovers them. Version = project Kotlin 2.2.20.
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
 
+    baselineProfile(project(":benchmark"))
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
     implementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
 }
