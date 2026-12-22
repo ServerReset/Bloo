@@ -252,9 +252,9 @@ internal fun WearCarPage(
                     }
                 }
                 WearPullDisc(pull, refreshing = ui.refreshing, backdrop = backdrop)
-                if (current) {
-                    // The car's name floats over every page as one element. Name only: "My Car · 72%" ran past the round
-                    // display's curve.
+                if (current && page == 0) {
+                    // The car's name floats over the face only: the section pages have their own headings, and a long
+                    // section ran into the name at the bottom. Name only: "My Car · 72%" ran past the round display's curve.
                     WearNameOverlay(
                         name = car.name,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

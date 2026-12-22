@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.bluelink.wear.BuildConfig
+
 import android.annotation.SuppressLint
 
 import android.content.Intent
@@ -45,6 +47,9 @@ class WearMainActivity : ComponentActivity() {
         startWork()
         // Only on a fresh start: a recreated activity is handed the SAME intent and would run the action again.
         if (savedInstanceState == null) readTileRequest(intent)
+        // Debug builds only: `adb shell am start ... --ei bloo_debug_page N` opens the car page on
+        // section N (0 is the face), so each page can be photographed on an emulator.
+        if (BuildConfig.DEBUG) WearPageMemory.page = intent?.getIntExtra("bloo_debug_page", 0) ?: 0
         setContent {
             // The watch follows its Configuration locale (a per-app pick applies) unless the wearer picked a language on the wrist.
             val languageTag by WearLanguage.language.collectAsStateWithLifecycle()
