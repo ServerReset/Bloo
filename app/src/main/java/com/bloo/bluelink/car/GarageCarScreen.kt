@@ -36,6 +36,13 @@ class GarageCarScreen(
 ) : Screen(carContext) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var cars: List<CarLine>? = null
+    // The same locale resolution as the app's notifications: the car host has no Compose theme.
+    private val strings = com.bloo.bluelink.ui.strings.stringsFor(
+        com.bloo.bluelink.ui.strings.resolveLanguage(
+            "system",
+            carContext.resources.configuration.locales[0]?.language ?: "",
+        ),
+    )
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -53,11 +60,11 @@ class GarageCarScreen(
         val pane = Pane.Builder()
         val current = cars
         when {
-            current == null -> pane.setLoading(true).addRow(Row.Builder().setTitle("Loading").build())
+            current == null -> pane.setLoading(true).addRow(Row.Builder().setTitle(strings.loading).build())
             current.isEmpty() -> pane.addRow(
                 Row.Builder()
-                    .setTitle("No cars yet")
-                    .addText("Sign in to Bloo on your phone first.")
+                    .setTitle(strings.noCarsYetHeader)
+                    .addText(strings.widgetSignInToSeeCar)
                     .build(),
             )
             else -> current.forEach { line ->

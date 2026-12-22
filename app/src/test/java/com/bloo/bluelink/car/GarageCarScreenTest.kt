@@ -43,7 +43,7 @@ class GarageCarScreenTest {
     fun anEmptyGarageExplainsItself() {
         val rows = template(GarageCarScreen(carContext, flowOf(emptyList()))).pane.rows
         assertEquals("No cars yet", rows[0].title.toString())
-        assertEquals("Sign in to Bloo on your phone first.", rows[0].texts.joinToString())
+        assertEquals("Sign in to see your car.", rows[0].texts.joinToString())
     }
 
     @Test
