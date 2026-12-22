@@ -52,6 +52,9 @@ object BlooAlpha {
     /** A tinted panel inside a card (a container colour; see the app's PanelTone). */
     const val Panel = 0.5f
 
+    /** How far a hovered button fill lightens toward white (mouse/trackpad hover on desktop-class windows; see MorphChrome). */
+    const val HoverTint = 0.12f
+
     /** The faintest panel: a breath of the content colour, so a group reads as one without a visible box. */
     const val Faint = 0.06f
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -72,6 +74,10 @@ fun MorphButtonCore(
     content: @Composable RowScope.() -> Unit,
 ) {
     val pressed by interactionSource.collectIsPressedAsState()
+    // Desktop pointer hover (mouse/trackpad on ChromeOS and tablet windows): the same
+    // interaction source the clickable reports presses to, so hover needs no extra listeners.
+    // Touch never hovers, so this is inert on phones.
+    val hovered by interactionSource.collectIsHoveredAsState()
 
     // The animated clickable half lives in `MorphChrome` (recomposes every morph frame); the content is a
     // stable sibling. Content decides the size and the chrome uses matchParentSize(): fillMaxSize()
@@ -97,7 +103,7 @@ fun MorphButtonCore(
         contentAlignment = Alignment.Center,
     ) {
         MorphChrome(
-            pressed = pressed, active = active, interactionSource = interactionSource,
+            pressed = pressed, hovered = hovered, active = active, interactionSource = interactionSource,
             pillCornerPercent = pillCornerPercent, morphedCornerPercent = morphedCornerPercent,
             shapeForCorner = shapeForCorner, activeContainerColor = activeContainerColor,
             containerColor = containerColor, disabledContainerColor = disabledContainerColor,
@@ -120,6 +126,7 @@ fun MorphButtonCore(
 @Composable
 private fun BoxScope.MorphChrome(
     pressed: Boolean,
+    hovered: Boolean,
     active: Boolean,
     interactionSource: MutableInteractionSource,
     pillCornerPercent: Float,
@@ -153,6 +160,9 @@ private fun BoxScope.MorphChrome(
         targetValue = when {
             !enabled && disabledContainerColor != null -> disabledContainerColor
             active -> activeContainerColor
+            // Hover lightens the fill one token step (the Hand cursor is set on the parent).
+            // Active fills keep theirs: connected halves must match at the seam.
+            hovered && enabled -> hoverFill(containerColor)
             else -> containerColor
         },
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -185,3 +195,6 @@ private fun BoxScope.MorphChrome(
             .clearAndSetSemantics {},
     )
 }
+
+/** The fill of a hovered enabled button: [container] lightened toward white by [BlooAlpha.HoverTint]. */
+internal fun hoverFill(container: Color): Color = lerp(container, Color.White, BlooAlpha.HoverTint)
