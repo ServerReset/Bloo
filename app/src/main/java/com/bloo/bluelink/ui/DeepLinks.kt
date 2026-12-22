@@ -4,9 +4,9 @@ package com.bloo.bluelink.ui
  * Bloo deep links (`bloo://...` and the verified HTTPS app link), declared as VIEW/BROWSABLE
  * intent filters on MainActivity. The HTTPS form (https://lordreset.duckdns.org/bloo/...) is
  * autoVerify-verified against the assetlinks.json served from that domain (canonical copy:
- * docs/assetlinks.json in this repo; it lists the upload-key fingerprint — the Play app-signing
- * fingerprint still has to be added from Play Console, which only the account owner can read,
- * before Play-distributed builds verify the link too).
+ * docs/assetlinks.json in this repo; it lists the upload-key fingerprint plus both Play
+ * app-signing fingerprints — classical and post-quantum — read from Play Console, so sideload
+ * and Play-distributed builds alike verify the link).
  *
  * Navigation only, deliberately: a link can open a car or the Settings page, never run a car
  * command. Links arrive from outside the app (a browser page, a chat message, another app, a

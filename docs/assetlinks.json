@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.bloo.bluelink",
       "sha256_cert_fingerprints": [
-        "FA:77:D2:8E:DD:48:89:D7:8C:12:0C:7E:C0:45:DA:F7:21:ED:AF:42:01:97:27:B2:08:F8:2A:8B:0B:93:F3:87"
+        "FA:77:D2:8E:DD:48:89:D7:8C:12:0C:7E:C0:45:DA:F7:21:ED:AF:42:01:97:27:B2:08:F8:2A:8B:0B:93:F3:87",
+        "13:2C:43:3E:AE:79:72:CF:FB:36:C7:05:D5:A9:E1:82:59:25:49:58:9D:88:A7:53:90:59:77:CF:57:36:B1:AA",
+        "E6:A2:C7:68:58:F8:7C:87:0B:3B:14:AD:EA:15:F9:97:0D:BB:59:67:E3:BD:CD:A2:78:6D:C9:83:D3:38:93:5F"
       ]
     }
   }
