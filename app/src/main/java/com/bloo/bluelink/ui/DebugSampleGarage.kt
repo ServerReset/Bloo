@@ -21,6 +21,8 @@ import com.bloo.bluelink.data.GeoLocation
 import com.bloo.bluelink.data.TempValue
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
+import com.bloo.bluelink.data.EvTrip
+import com.bloo.bluelink.data.TripMeasure
 
 /**
  * A sample garage, for store screenshots only. The real garage needs a saved login, and signing in would put a real
@@ -148,9 +150,31 @@ internal object DebugSampleGarage {
             dte = Dte(value = 301.0, unit = 1),
             evStatus = EvStatus(batteryCharge = true, batteryStatus = 64, batteryPlugin = 1),
         )
+        // Sample trips for the ccNC car, so its Trips pebble renders populated in captures.
+        val thirdTrips = listOf(
+            EvTrip(
+                startdate = "2026-12-21 08:15:00", distance = 18.4,
+                totalused = 620.0, regen = 130.0,
+                mileagetime = TripMeasure(2100.0), duration = TripMeasure(2400.0),
+                avgspeed = TripMeasure(31.0), maxspeed = TripMeasure(52.0),
+            ),
+            EvTrip(
+                startdate = "2026-12-20 17:40:00", distance = 6.2,
+                totalused = 210.0, regen = 80.0,
+                mileagetime = TripMeasure(780.0), duration = TripMeasure(900.0),
+                avgspeed = TripMeasure(28.0), maxspeed = TripMeasure(44.0),
+            ),
+            EvTrip(
+                startdate = "2026-12-19 12:05:00", distance = 42.7,
+                totalused = 1450.0, regen = 210.0,
+                mileagetime = TripMeasure(3300.0), duration = TripMeasure(3600.0),
+                avgspeed = TripMeasure(47.0), maxspeed = TripMeasure(71.0),
+            ),
+        )
         val now = System.currentTimeMillis()
         return state.copy(
             screen = Screen.Garage,
+            trips = mapOf(third.vin to thirdTrips),
             vehicles = listOf(car, second, third),
             statuses = mapOf(car.vin to status, second.vin to secondStatus, third.vin to thirdStatus),
             locations = mapOf(car.vin to GeoLocation(43.6426, -79.3871), second.vin to GeoLocation(43.6534, -79.3841), third.vin to GeoLocation(43.6710, -79.3800)),
