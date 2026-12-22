@@ -4,6 +4,7 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.VehicleSnapshot
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class CarLinesTest {
     private fun snap(vararg cars: VehicleSnapshot) =
@@ -37,6 +38,13 @@ class CarLinesTest {
             snap(VehicleSnapshot(vin = "V1", name = "A", model = "x", isEv = true, locked = false)),
         ).single()
         assertEquals("Unlocked", line.detail)
+    }
+
+    @Test
+    fun aCarCarriesWhenItsStatusWasFetched() {
+        val car = VehicleSnapshot(vin = "V1", name = "A", model = "x", isEv = true, percent = 72)
+        assertEquals(1234L, carLines(snap(car), fetched = mapOf("V1" to 1234L)).single().updatedAt)
+        assertNull(carLines(snap(car)).single().updatedAt, "no recorded fetch time")
     }
 
     @Test
