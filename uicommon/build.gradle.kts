@@ -21,6 +21,13 @@ android {
         compose = true
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric compose tests (MorphButtonHoverTest) need the merged resources/manifest.
+            isIncludeAndroidResources = true
+        }
+    }
+
     lint {
         // The same deliberate, non-actionable toolchain-noise ids :app, :wear and :shared
         // silence (see app/build.gradle.kts): a "newer dependency available" notice is a
@@ -89,4 +96,10 @@ dependencies {
     implementation("dev.chrisbanes.haze:haze-blur:2.0.0")
     implementation("dev.chrisbanes.haze:haze-glass:2.0.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
+    // Robolectric compose hover test: real mouse MotionEvents into MorphButtonCore (no mouse
+    // device exists on the lab hardware/emulators to dispatch them on a device).
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
