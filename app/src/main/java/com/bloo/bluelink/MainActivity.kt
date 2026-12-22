@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -39,6 +40,7 @@ import com.bloo.bluelink.ui.Shortcut
 import com.bloo.bluelink.ui.APP_ACTION_FEATURE
 import com.bloo.bluelink.ui.appActionLink
 import com.bloo.bluelink.ui.sharedTextLink
+import com.bloo.bluelink.ui.continueUri
 import com.bloo.bluelink.ui.parseBlooLink
 import com.bloo.bluelink.ui.maybeRelock
 import com.bloo.bluelink.ui.onShizukuPermissionResult
@@ -276,6 +278,18 @@ class MainActivity : FragmentActivity() {
     }
 
     /** A new launch Intent while running; [setIntent] so a later recreation doesn't re-process the old one. */
+    /**
+     * Cross-device continuation: what the system hands another device when the user picks this
+     * session up elsewhere (Assistant, ChromeOS resume). The car being viewed, as its verified
+     * HTTPS link, so the other device opens on the same car.
+     */
+    override fun onProvideAssistContent(outContent: android.app.assist.AssistContent) {
+        super.onProvideAssistContent(outContent)
+        val state = viewModel.state.value
+        continueUri(state.screen, state.vehicles.getOrNull(viewModel.currentIndex.value)?.vin)
+            ?.let { outContent.webUri = it.toUri() }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
