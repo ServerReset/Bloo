@@ -114,6 +114,17 @@ object WearNotifier {
      * The live charging card: an ongoing notification plus ongoing activity, so the charge shows on the watch
      * face and in Recents. Rebuilt on each state change; stopping the charge cancels it.
      */
+    /**
+     * Debug builds only: posts the real ongoing charging card for [v], so the live-update path can be
+     * exercised on an emulator with no paired phone (see WearDebugFixturesReceiver).
+     */
+    internal fun debugPostChargingCard(context: Context, v: VehicleSnapshot) {
+        val app = context.applicationContext
+        val s = strings(app)
+        ensureChannels(app, s)
+        app.getSystemService(NotificationManager::class.java).notify(idFor(v.vin, "charge"), chargingCard(app, v, s))
+    }
+
     private fun chargingCard(app: Context, v: VehicleSnapshot, s: WearStrings): Notification = ongoingCard(
         app, v, kind = "charging", channel = CHANNEL_CHARGING, category = NotificationCompat.CATEGORY_PROGRESS,
         title = s.chargingTitleTpl.replace("%1\$s", v.name),

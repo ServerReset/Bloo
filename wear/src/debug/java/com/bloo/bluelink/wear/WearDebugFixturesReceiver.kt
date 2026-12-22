@@ -36,6 +36,17 @@ class WearDebugFixturesReceiver : BroadcastReceiver() {
                     ),
                 )
                 WearDataLayerSync.reloadFromStore(app, null)
+                // Also exercise the watch's ongoing (live update) notification path: the card is
+                // normally posted from synced car state, which an unpaired emulator never has.
+                if (intent.getBooleanExtra("ongoing", false)) {
+                    WearNotifier.debugPostChargingCard(
+                        app,
+                        VehicleSnapshot(
+                            vin = "SAMPLEVIN00000002", name = "Weekend Car", model = "KONA Electric", isEv = true,
+                            percent = 45, rangeMi = 118, locked = false, charging = true, climateOn = false, engineOn = false,
+                        ),
+                    )
+                }
             } finally {
                 pending.finish()
             }
