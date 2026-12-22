@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Pin the platform declarations Bloo tablet / foldable / ChromeOS scaling relies on.
+
+These are manifest and theme facts, invisible to the Kotlin compiler and to every
+unit test, and each one fails silently in a different way if it regresses:
+
+  - android:enableOnBackInvokedCallback="true": predictive back. The default for
+    this attribute changed across Android 14/15/16 targetSdk rules; explicit is
+    the only stable spelling, and without it the BackHandlers (onboarding,
+    search, expanded map) lose the system predictive dispatch.
+  - android.hardware.touchscreen required="false": without it Play filters Bloo
+    out on keyboard-only Chromebooks/desktop devices (the platform default is
+    required=true), even though Bloo drives fine from keyboard/trackpad/mouse.
+  - resizeableActivity="true" on MainActivity: without it ChromeOS/Android
+    freeform windows cannot resize the app properly.
+  - NO screenOrientation lock and NO maxAspectRatio: on large screens
+    (smallest-width >= 600dp) Android 16 ignores orientation/aspect-ratio
+    restrictions for targetSdk 36 apps anyway, and declaring them only breaks
+    the resize/rotation relayout the wide garage columns depend on.
+  - values-v31 splash attributes: without them Android 12+ shows the system
+    default splash presentation instead of the app surface colour and icon.
+
+Exit 1 and print each missing declaration, so restoring it is mechanical.
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "app/src/main/AndroidManifest.xml"
+V31_THEME = ROOT / "app/src/main/res/values-v31/themes.xml"
+
+
+def strip_comments(xml: str) -> str:
+    """Drop <!-- ... --> so prose mentioning an attribute cannot satisfy (or trip) a check."""
+    return re.sub(r"<!--.*?-->", "", xml, flags=re.S)
+
+
+def main() -> int:
+    bad = []
+
+    manifest = MANIFEST.read_text(encoding="utf-8")
+    live = strip_comments(manifest)
+
+    def need(pattern, what):
+        if not re.search(pattern, live):
+            bad.append(f"{MANIFEST.relative_to(ROOT)}: missing {what}")
+
+    def forbid(pattern, what):
+        if re.search(pattern, live):
+            bad.append(f"{MANIFEST.relative_to(ROOT)}: forbidden {what}")
+
+    need(r'android:enableOnBackInvokedCallback\s*=\s*"true"', "predictive back opt-in (enableOnBackInvokedCallback)")
+    need(
+        r'<uses-feature[^>]*android:name\s*=\s*"android\.hardware\.touchscreen"[^>]*android:required\s*=\s*"false"',
+        "touchscreen-optional uses-feature (ChromeOS/keyboard-only devices)",
+    )
+    need(
+        r'android:name\s*=\s*"\.MainActivity"[^>]*android:resizeableActivity\s*=\s*"true"',
+        "resizeableActivity on MainActivity (ChromeOS/freeform windows)",
+    )
+    forbid(r"android:screenOrientation\s*=", "screenOrientation lock (ignored on large screens, breaks relayout)")
+    forbid(r"android:maxAspectRatio\s*=", "maxAspectRatio (ignored on large screens, breaks relayout)")
+
+    if not V31_THEME.exists():
+        bad.append("app/src/main/res/values-v31/themes.xml: missing Android 12+ splash theme")
+    else:
+        theme = strip_comments(V31_THEME.read_text(encoding="utf-8"))
+        for attr in ("windowSplashScreenBackground", "windowSplashScreenAnimatedIcon"):
+            if f"android:{attr}" not in theme:
+                bad.append(f"app/src/main/res/values-v31/themes.xml: missing android:{attr}")
+
+    if bad:
+        print("platform manifest check FAILED:")
+        for line in bad:
+            print("  " + line)
+        return 1
+    print("platform manifest check ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

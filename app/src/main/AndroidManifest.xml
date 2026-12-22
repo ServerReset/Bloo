@@ -41,6 +41,11 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <!-- Not required either: Bloo is fully usable with keyboard, trackpad and mouse (hardware
+         shortcuts in KeyboardShortcuts.kt, resizable windows below), so declaring the touchscreen
+         optional keeps Play from filtering Bloo out on keyboard-only Chromebooks and desktop-class
+         devices, where the platform default of required=true would hide it entirely. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <!-- So we can detect the official apps and open web/dial/custom-tab links.
          Android 11+ hides other packages unless declared here; without these the
@@ -77,6 +82,10 @@
          this app hits that a fixed image decode cap wouldn't reach (a big JSON
          payload, a wide multi car grid composing at once, a large screen's own
          RenderEffect buffers). -->
+    <!-- Predictive back (Android 13+ system back gesture/animation): explicit opt-in so the
+         BackHandlers (onboarding, search, expanded map, login cancel) get the system predictive
+         dispatch on every supported release instead of relying on the targetSdk default, which
+         changed across Android 14/15/16. Unknown to older platforms, which ignore it. -->
     <application
         android:name=".BlooApplication"
         android:localeConfig="@xml/locales_config"
@@ -90,6 +99,7 @@
         android:largeHeap="true"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.Bloo">
 
         <!-- Shown by BlooApplication's uncaught exception handler in place of a

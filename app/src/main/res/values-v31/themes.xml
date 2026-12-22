@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash screen. The base theme (values/themes.xml) only sets
+         windowBackground, which on API 31+ is still shown in the gap but the system
+         splash window wants its own colours/icon: without these it falls back to a
+         plain background with the app icon squeezed into the splash aperture, in the
+         system default presentation. Here the splash background is the same surface
+         colour the window background already paints (window_background, with its
+         values-night dark counterpart), and the icon is the adaptive launcher icon
+         itself: blue background plus the white car glyph, so it reads correctly on
+         both the light and the dark splash background with no dedicated drawable.
+         The style redeclares windowBackground because a qualified style replaces
+         (does not merge with) the default one. Pre-API-31 devices never see this
+         file and keep the windowBackground-only path. -->
+    <style name="Theme.Bloo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>
