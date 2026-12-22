@@ -119,7 +119,13 @@ private fun Cars(
         }
     }
     Box(Modifier.fillMaxSize()) {
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            // Keep the neighbour cars composed, as the phone pager does: a swipe then lands on a
+            // built page instead of composing and tearing one down mid-gesture.
+            beyondViewportPageCount = 1,
+        ) { page ->
             vehicles.getOrNull(wrap.wrap.real(page))?.let { car ->
                 WearCarPage(
                     repo = repo,
