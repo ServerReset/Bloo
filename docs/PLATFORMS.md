@@ -1,0 +1,69 @@
+# Platforms and system integrations
+
+What Bloo plugs into, per platform, and what is verified where. The short version: every
+platform integrates through the same standard Android APIs; vendors (Samsung, OPPO, vivo,
+Xiaomi, Honor, Google) expose no third-party SDK for their signature shell features, so the
+work is doing the standard surface well and not fighting the skins.
+
+## Android (all devices)
+
+| Feature | Mechanism |
+|---|---|
+| Home-screen widgets | 2 AppWidget providers + config activity |
+| Quick Settings tile | `LockTileService` |
+| Live Updates / promoted ongoing notification | `LiveCharge` (`setRequestPromotedOngoing`, API 36) with permission + settings deep link |
+| Launcher shortcuts | Dynamic per-car shortcuts (lock/unlock, climate, open) |
+| Share targets | `ACTION_SEND` for images and settings files |
+| Deep links / verified app links | `bloo://car/<vin>`, `bloo://settings`, `https://lordreset.duckdns.org/bloo/...` (navigation only) |
+| Predictive back | Opted in; map sheet drives blur/shrink from back progress |
+| Splash screen | Android 12+ splash theme |
+| Per-app language | `locales_config.xml` + in-app selector |
+| Dynamic color / Material You | Wallpaper palette with custom palette fallback |
+| Baseline profile | Measured on the Pixel, shipped in `src/main/baseline-prof.txt` |
+| Credentials / passkeys | Credential Manager in the login flow |
+| Haptics, notifications, FGS types | Standard APIs with typed foreground service |
+
+## Google
+
+- **App Actions**: `actions.intent.OPEN_APP_FEATURE` (`res/xml/shortcuts.xml`) lets
+  Gemini/Assistant open a Bloo feature by name; the feature routes through the same
+  navigation-only deep-link paths.
+- **Android Auto / Automotive**: `CarAppService` (IOT category) showing the garage as a
+  `PaneTemplate`; template rendering is asserted with the car `app-testing` artifacts.
+- **Play**: in-app updates via Play's In-App Updates API (play flavor only).
+
+## Samsung
+
+- **One UI / DeX / Multi-window**: standard windowing. Verified in freeform desktop windows
+  (388x690 dp and 1140x720 dp) with keyboard focus and mouse clicks.
+- **Samsung Pass**: comes through Credential Manager/autofill - nothing vendor-specific.
+- **Galaxy Watch**: the `:wear` module targets Wear OS, which Galaxy Watch runs.
+- **S Pen / pointer hover**: standard hover events (hover tint pinned by Robolectric tests).
+- **Routines**: can open the app or a deep link like any launcher action - no SDK exists.
+- **Knox / Secure Folder / Dual Messenger**: these are standard multi-user or cloned-install
+  scenarios; the app keeps all state per install and works in either space.
+
+## OPPO / OnePlus / vivo / Xiaomi / Honor
+
+ColorOS, OxygenOS, OriginOS, HyperOS and MagicOS expose no third-party SDK for their shell
+features. What matters is that the standard surface works on their skins:
+
+- Widgets, tile, notifications/Live Updates where the skin forwards them, shortcuts and deep
+  links (their "Routines"-style tools can open an app action).
+- Split-screen, floating windows and foldables: the app is resizable, has no orientation lock
+  and no max aspect ratio, so it adapts to any window.
+- Parallel Space / app cloning: each clone is its own install and data directory.
+- Per-app language and dark/dynamic color: standard APIs their settings expose.
+
+## ChromeOS ("google book")
+
+Runs the same APK in a resizable desktop window. Verified at tablet width and in freeform
+desktop windows; keyboard shortcuts (Tab/PageUp/PageDown for cars, Ctrl+, for Settings) and
+pointer clicks are supported.
+
+## What still needs hardware
+
+- Real ChromeOS hardware (only window emulation was possible in the lab).
+- A physical mouse for hover (hover is pinned by Robolectric tests instead).
+- Play-signed HTTPS app-link verification (assetlinks already carries all three fingerprints).
+- A Samsung tablet/DeX pass and a Galaxy Watch install.
