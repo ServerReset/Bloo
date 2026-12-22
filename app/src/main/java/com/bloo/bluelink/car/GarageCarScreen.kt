@@ -24,21 +24,26 @@ data class CarLine(val name: String, val detail: String)
 /**
  * The garage as a car template: one row per car, read from the same on-device snapshot the phone
  * app writes, so the car shows the last known status without a network call.
+ *
+ * [load] is injectable so the template can be rendered in a test without the app's stored data.
  */
-class GarageCarScreen(carContext: CarContext) : Screen(carContext) {
+class GarageCarScreen(
+    carContext: CarContext,
+    private val load: suspend () -> List<CarLine> = { carLines(SnapshotStore(carContext).current()) },
+) : Screen(carContext) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var lines: List<CarLine>? = null
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onCreate(owner: LifecycleOwner) = reload()
             override fun onDestroy(owner: LifecycleOwner) { scope.cancel() }
         })
+        reload()
     }
 
     private fun reload() {
         scope.launch {
-            lines = carLines(SnapshotStore(carContext).current())
+            lines = load()
             invalidate()
         }
     }

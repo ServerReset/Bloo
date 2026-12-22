@@ -191,6 +191,12 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            // Robolectric car-app tests (GarageCarScreenTest) need the merged resources/manifest.
+            isIncludeAndroidResources = true
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -449,11 +455,20 @@ dependencies {
     // and pulls JUnit transitively, so the Android unit-test task actually
     // discovers them. Version = project Kotlin 2.2.20.
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.car.app:app-testing:1.7.0")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 
     baselineProfile(project(":benchmark"))
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
     implementation("androidx.concurrent:concurrent-futures-ktx:1.2.0")
 }
+// Robolectric installs its own OpenSSL provider and cannot load the conscrypt JNI on the JVM,
+// so unit tests run without it (the phone build keeps it: it serves TLS on old Android versions).
+configurations.configureEach {
+    if (name.contains("UnitTest") && name.endsWith("RuntimeClasspath")) exclude(group = "org.conscrypt")
+}
+
 // conscrypt 16 KB advisory accepted: libadb loads Conscrypt when present (TLS 1.3 below Android 10), and its
 // libconscrypt_jni.so has an unaligned GNU_RELRO (2.5.3 and 2.10.0 alike; LOAD is aligned, so it loads).
 // The warning is for the sideload APK only: the Play build does not include that dependency.
