@@ -11,6 +11,8 @@ import com.bloo.uicommon.cullOffscreenDraw
 import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.glassEdgeFocus
+import com.bloo.uicommon.LocalPagerIdle
+import com.bloo.uicommon.awaitIdle
 
 
 import androidx.compose.material3.MaterialTheme
@@ -126,14 +128,16 @@ internal fun PebbleList(
     // PERF: each pager page composes this stack; composing every pebble eagerly on the fling-settle frame is the
     // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
+    val pagerIdle = com.bloo.uicommon.LocalPagerIdle.current
     val eagerCount = com.bloo.uicommon.PerfOverrides.eagerPebbles
     LaunchedEffect(v.vin, sections.size) {
-        // The rest fill one per frame in list order, starting now: a pre-composed neighbour fills
-        // at rest behind the current page, and a page entering mid-swipe fills behind the swipe, so
-        // the page is complete by the time it settles (its rows step in as it slides up). The time to
+        // The rest fill one per frame in list order once the pager is idle. With the neighbour
+        // preload that is at rest behind the current page, so a page is complete before a swipe
+        // lands on it, and no fill work competes with the swipe frames themselves. The time to
         // fill is logged ("page-fill") so completion speed stays read off a report, not felt.
         var startedAt = 0L
         fillSingles(sections.size, eagerCount).forEach { pair ->
+            pagerIdle.awaitIdle()
             if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
             withFrameNanos { }
             for (i in pair) filledSections.add(sections[i])

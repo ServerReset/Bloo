@@ -85,13 +85,13 @@ internal fun Refreshable(
             // Equal-weight sides keep the disc gap exactly on the screen centre, where the disc drops: the logo
             // ends at its left edge and the wordmark starts at its right, whatever either side measures.
             androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.CenterEnd) {
-                com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false, modifier = Modifier.padding(end = com.bloo.uicommon.BlooSize.MicroGap8))
+                com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false, modifier = Modifier.padding(end = com.bloo.uicommon.GapSection))
             }
             // Room for the disc, which drops through here as the pull grows.
             androidx.compose.foundation.layout.Spacer(Modifier.width(com.bloo.uicommon.BlooSize.IndicatorSize))
             androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                 androidx.compose.foundation.layout.Row(
-                    Modifier.padding(start = com.bloo.uicommon.BlooSize.MicroGap8),
+                    Modifier.padding(start = com.bloo.uicommon.GapSection),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),
                 ) {
