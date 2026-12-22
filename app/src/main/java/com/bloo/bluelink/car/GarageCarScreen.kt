@@ -4,8 +4,8 @@ import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
 import androidx.car.app.model.Header
-import androidx.car.app.model.Pane
-import androidx.car.app.model.PaneTemplate
+import androidx.car.app.model.ItemList
+import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -13,8 +13,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.SnapshotStore.SnapshotData
 import com.bloo.bluelink.data.StatusCache
-import android.text.format.DateFormat
-import java.util.Date
+import com.bloo.bluelink.data.VehicleSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,13 +22,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** One garage car as the car screen shows it: a name, a one-line status, and when it was fetched. */
-data class CarLine(val name: String, val detail: String, val updatedAt: Long? = null)
+/** One garage car as the car screen shows it: the car, a one-line status, and when it was fetched. */
+data class CarLine(val car: VehicleSnapshot, val detail: String, val updatedAt: Long? = null) {
+    val name: String get() = car.name
+}
 
 /**
  * The garage as a car template: one row per car, following the same on-device snapshot the phone
  * app writes. The snapshot is a DataStore flow that re-emits on every write (even from the phone
- * process), so the car display updates itself; there is nothing to refresh by hand.
+ * process), so the car display updates itself; there is nothing to refresh by hand. A row opens
+ * [CarDetailScreen] for that car.
  *
  * [lines] is injectable so the template can be rendered and updated in a test.
  */
@@ -42,14 +44,7 @@ class GarageCarScreen(
 ) : Screen(carContext) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var cars: List<CarLine>? = null
-    private val timeFormat = DateFormat.getTimeFormat(carContext)
-    // The same locale resolution as the app's notifications: the car host has no Compose theme.
-    private val strings = com.bloo.bluelink.ui.strings.stringsFor(
-        com.bloo.bluelink.ui.strings.resolveLanguage(
-            "system",
-            carContext.resources.configuration.locales[0]?.language ?: "",
-        ),
-    )
+    private val strings = carStrings(carContext)
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -64,32 +59,36 @@ class GarageCarScreen(
     }
 
     override fun onGetTemplate(): Template {
-        val pane = Pane.Builder()
+        val list = ItemList.Builder()
         val current = cars
-        when {
-            current == null -> pane.setLoading(true).addRow(Row.Builder().setTitle(strings.loading).build())
-            current.isEmpty() -> pane.addRow(
+        val loading = current == null
+        if (current.isNullOrEmpty()) {
+            if (current != null) list.setNoItemsMessage(strings.widgetSignInToSeeCar)
+            list.addItem(
                 Row.Builder()
-                    .setTitle(strings.noCarsYetHeader)
-                    .addText(strings.widgetSignInToSeeCar)
+                    .setTitle(if (loading) strings.loading else strings.noCarsYetHeader)
                     .build(),
             )
-            else -> current.forEach { line ->
-                val row = Row.Builder().setTitle(line.name).addText(line.detail)
+        } else {
+            current.forEach { line ->
+                val row = Row.Builder()
+                    .setTitle(line.name)
+                    .addText(line.detail)
+                    // A list row is selectable: it opens the car details.
+                    .setOnClickListener { screenManager.push(CarDetailScreen(carContext, line)) }
                 // How old the status is: the car display may show a snapshot hours old.
-                line.updatedAt?.let { row.addText(strings.updatedTpl.replace("%1\$s", timeFormat.format(Date(it)))) }
-                pane.addRow(row.build())
+                line.updatedAt?.let { row.addText(strings.updatedTpl.replace("%1\$s", timeFormat.format(java.util.Date(it)))) }
+                list.addItem(row.build())
             }
         }
-        return PaneTemplate.Builder(pane.build())
-            .setHeader(
-                Header.Builder()
-                    .setTitle("Bloo")
-                    .setStartHeaderAction(Action.APP_ICON)
-                    .build(),
-            )
+        return ListTemplate.Builder()
+            .setLoading(loading)
+            .setHeader(Header.Builder().setTitle("Bloo").setStartHeaderAction(Action.APP_ICON).build())
+            .setSingleList(list.build())
             .build()
     }
+
+    private val timeFormat = android.text.format.DateFormat.getTimeFormat(carContext)
 }
 
 /** The car screen's rows from the stored garage snapshot: pure, so the mapping is unit-tested. */
@@ -104,5 +103,5 @@ internal fun carLines(
         v.charging?.let { if (it) "Charging" else null },
         v.climateOn?.let { if (it) "Climate on" else null },
     )
-    CarLine(v.name, parts.joinToString(" · ").ifEmpty { "No status yet" }, updatedAt = fetched[v.vin])
+    CarLine(v, parts.joinToString(" · ").ifEmpty { "No status yet" }, updatedAt = fetched[v.vin])
 }
