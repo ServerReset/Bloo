@@ -22,6 +22,9 @@ unit test, and each one fails silently in a different way if it regresses:
     the resize/rotation relayout the wide garage columns depend on.
   - values-v31 splash attributes: without them Android 12+ shows the system
     default splash presentation instead of the app surface colour and icon.
+  - NO jniLibs exclusion of x86_64 in the sideload release variant: an
+    arm64-only APK on an x86_64 device (Chromebook, emulator) falls back to
+    Berberis ARM translation and segfaults in native code at launch.
 
 Exit 1 and print each missing declaration, so restoring it is mechanical.
 """
@@ -63,6 +66,8 @@ def main() -> int:
         "resizeableActivity on MainActivity (ChromeOS/freeform windows)",
     )
     need(r'android:scheme\s*=\s*"bloo"', "bloo:// deep-link VIEW filter (car/settings routes)")
+    need(r'android:autoVerify\s*=\s*"true"', "HTTPS app-link autoVerify filter")
+    need(r'android:host\s*=\s*"lordreset\.duckdns\.org"', "HTTPS app-link host (assetlinks.json served from the portal)")
     forbid(r"android:screenOrientation\s*=", "screenOrientation lock (ignored on large screens, breaks relayout)")
     forbid(r"android:maxAspectRatio\s*=", "maxAspectRatio (ignored on large screens, breaks relayout)")
 
@@ -73,6 +78,13 @@ def main() -> int:
         for attr in ("windowSplashScreenBackground", "windowSplashScreenAnimatedIcon"):
             if f"android:{attr}" not in theme:
                 bad.append(f"app/src/main/res/values-v31/themes.xml: missing android:{attr}")
+
+    build_gradle = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+    if "lib/x86_64/**" in build_gradle:
+        bad.append(
+            "app/build.gradle.kts: jniLibs excludes x86_64 (sideload release must ship x86_64 "
+            "for Chromebooks/emulators; arm64-only falls back to Berberis translation and crashes)"
+        )
 
     if bad:
         print("platform manifest check FAILED:")

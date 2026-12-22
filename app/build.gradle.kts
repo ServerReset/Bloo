@@ -221,12 +221,11 @@ androidComponents {
             source.set(rootProject.file("docs/privacy-plain.html"))
         }
         variant.sources.assets?.addGeneratedSourceDirectory(copyPrivacy, CopyPrivacyPolicy::outputDir)
-        // The sideload release APK is one file for every phone, downloaded whole by the updater: it leaves out the x86 libraries
-        // (emulators and a few Chromebooks), half its size once the 3D surroundings' ONNX Runtime came in. Play splits by ABI
-        // itself, and debug builds keep x86 for the emulators the screenshot runs use.
-        if (variant.flavorName == "sideload" && variant.buildType == "release") {
-            variant.packaging.jniLibs.excludes.addAll(listOf("lib/x86/**", "lib/x86_64/**"))
-        }
+        // No x86_64 exclusion here (there used to be one, to halve the sideload APK once the ONNX
+        // Runtime arrived): an arm64-only sideload APK on an x86_64 device (Chromebook, emulator)
+        // falls back to Berberis ARM translation, which segfaults in native code at launch. The
+        // flavor abiFilters above are the single source of which ABIs ship (arm64-v8a + x86_64);
+        // Play splits its own bundle per ABI.
         // The sideload APK keeps the plain name: it is what the rolling GitHub Release has always
         // attached, and the in-app updater matches on exactly that name (see UpdateApi). The Play
         // flavor is uploaded as an AAB, so its APK name only has to be distinct.
