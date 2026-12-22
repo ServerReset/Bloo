@@ -68,6 +68,7 @@ internal fun Refreshable(
     // left of the disc and the wordmark right of it at every point of the pull, not just at the rest point.
     val discSizePx = with(density) { com.bloo.uicommon.BlooSize.IndicatorSize.toPx() }
     val discRestPx = with(density) { (topInset + com.bloo.uicommon.BlooSize.RestBelowStatusBar).toPx() }
+    val topInsetPx = with(density) { topInset.toPx() }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         // The brand lockup around the disc: logo to its left, wordmark and version to its right, with the disc in
         // the gap between. It rides the disc's own drop-in transform, so it frames the disc at every point of the
@@ -77,21 +78,21 @@ internal fun Refreshable(
                 .fillMaxWidth()
                 .height(com.bloo.uicommon.BlooSize.IndicatorSize)
                 .graphicsLayer {
-                    translationY = -discSizePx + com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * (discSizePx + discRestPx)
-                    alpha = (ptrState.distanceFraction * 1.6f).coerceIn(0f, 1f)
+                    val bandTop = -discSizePx + com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * (discSizePx + discRestPx)
+                    translationY = bandTop
+                    alpha = lockupAlpha(bandTop, topInsetPx, discSizePx, ptrState.distanceFraction)
                 },
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
-            // Equal-weight sides keep the disc gap exactly on the screen centre, where the disc drops: the logo
-            // ends at its left edge and the wordmark starts at its right, whatever either side measures.
-            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.CenterEnd) {
-                com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false, modifier = Modifier.padding(end = com.bloo.uicommon.GapSection))
+            // Equal-weight sides keep the disc gap exactly on the screen centre, and each side is centered in
+            // its own space (screen edge to disc), so the lockup reads as balanced around the disc.
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false)
             }
             // Room for the disc, which drops through here as the pull grows.
             androidx.compose.foundation.layout.Spacer(Modifier.width(com.bloo.uicommon.BlooSize.IndicatorSize))
-            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
                 androidx.compose.foundation.layout.Row(
-                    Modifier.padding(start = com.bloo.uicommon.GapSection),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),
                 ) {
@@ -123,4 +124,13 @@ internal fun Refreshable(
         ) { content() }
     }
     }
+}
+
+/**
+ * The brand lockup's alpha: revealed by the pull, but only once its band (the disc's own drop-in band) has
+ * cleared the status bar, so the logo and wordmark are never drawn under the system chrome.
+ */
+internal fun lockupAlpha(bandTopPx: Float, topInsetPx: Float, bandSizePx: Float, pullFraction: Float): Float {
+    val clearance = ((bandTopPx - topInsetPx) / bandSizePx.coerceAtLeast(1f)).coerceIn(0f, 1f)
+    return (pullFraction * 1.6f).coerceIn(0f, 1f) * clearance
 }
