@@ -16,6 +16,16 @@ class DeepLinksTest {
         assertNull(appActionLink("something-else"))
     }
 
+    @Test fun aSharedTextLinkIsFound() {
+        assertEquals(BlooLink.Car("ABC123"), sharedTextLink("look https://lordreset.duckdns.org/bloo/car/ABC123 now"))
+        assertEquals(BlooLink.Settings, sharedTextLink("bloo://settings"))
+        assertEquals(BlooLink.Settings, sharedTextLink("open bloo://settings?utm=1 please"))
+        assertEquals(BlooLink.Car("ABC123"), sharedTextLink("see (bloo://car/ABC123)."))
+        assertNull(sharedTextLink("no link here"))
+        assertNull(sharedTextLink(null))
+        assertNull(sharedTextLink("https://example.com/bloo/settings"))
+    }
+
     @Test fun carLinkParses() {
         assertEquals(BlooLink.Car("ABC123"), parseBlooLink("bloo://car/ABC123"))
     }

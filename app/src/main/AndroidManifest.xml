@@ -159,6 +159,13 @@
                 <data android:mimeType="application/json" />
                 <data android:mimeType="text/json" />
             </intent-filter>
+            <!-- Text shares: a Bloo link shared from a chat or another app opens like any
+                 deep link (see ui/DeepLinks.kt: sharedTextLink). Text without a link is ignored. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- Grants a share-sheet target (Drive, Files, email, etc.) temporary read

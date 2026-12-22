@@ -38,6 +38,7 @@ import com.bloo.bluelink.ui.BlooLink
 import com.bloo.bluelink.ui.Shortcut
 import com.bloo.bluelink.ui.APP_ACTION_FEATURE
 import com.bloo.bluelink.ui.appActionLink
+import com.bloo.bluelink.ui.sharedTextLink
 import com.bloo.bluelink.ui.parseBlooLink
 import com.bloo.bluelink.ui.maybeRelock
 import com.bloo.bluelink.ui.onShizukuPermissionResult
@@ -286,7 +287,16 @@ class MainActivity : FragmentActivity() {
     /** A picture or a settings file shared into the app from another app's share sheet; see ShareIntake.kt. */
     private fun handleShareIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND) return
-        val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
+        val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+        if (uri == null) {
+            // A text share: only a Bloo link in it is acted on; anything else is ignored.
+            val link = sharedTextLink(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
+            if (link != null) {
+                routeLink(link)
+                intent.action = null
+            }
+            return
+        }
         viewModel.offerSharedFile(uri, intent.type ?: contentResolver.getType(uri))
         // Taken, so a later re-delivery of this same intent does not offer the file again.
         intent.action = null
@@ -303,6 +313,11 @@ class MainActivity : FragmentActivity() {
         // A bloo:// or verified HTTPS link, or an Assistant App Action's feature extra (see
         // res/xml/shortcuts.xml): both end on the same navigation-only routes.
         val link = parseBlooLink(intent.data?.toString()) ?: appActionLink(intent.getStringExtra(APP_ACTION_FEATURE))
+        routeLink(link)
+    }
+
+    /** Every inbound link (deep link, App Action, shared text) ends here: navigation only, never a car command. */
+    private fun routeLink(link: BlooLink?) {
         when (link) {
             is BlooLink.Car -> viewModel.handleShortcut(link.vin, "open", backgroundedAt, screenOffAt > backgroundedAt)
             BlooLink.Settings -> viewModel.shortcutEvents.tryEmit(Shortcut.Settings)

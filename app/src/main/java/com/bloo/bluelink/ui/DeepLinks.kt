@@ -69,3 +69,21 @@ internal fun appActionLink(feature: String?): BlooLink? {
     if (text.isEmpty()) return null
     return parseBlooLink("bloo://$text")
 }
+
+/**
+ * The Bloo link inside shared text (a chat message, a note), or null. Only the first link-looking
+ * token is tried, and trailing punctuation is dropped, so "look: https://.../car/ABC123." still
+ * routes. Pure string work, like [parseBlooLink], so it unit-tests on the JVM.
+ */
+internal fun sharedTextLink(text: String?): BlooLink? {
+    val raw = text?.trim().orEmpty()
+    if (raw.isEmpty()) return null
+    val starts = listOf("bloo://", "https://lordreset.duckdns.org/bloo/")
+    val at = starts
+        .mapNotNull { start -> raw.indexOf(start, ignoreCase = true).takeIf { it >= 0 } }
+        .minOrNull() ?: return null
+    val token = raw.substring(at)
+        .takeWhile { !it.isWhitespace() }
+        .trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}', '"', '\'')
+    return parseBlooLink(token)
+}
