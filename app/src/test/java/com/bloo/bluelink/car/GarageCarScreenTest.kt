@@ -34,6 +34,8 @@ class GarageCarScreenTest {
         assertEquals(1, rows.size)
         assertEquals("My Car", rows[0].title.toString())
         assertEquals("72% · 214 mi · Locked", rows[0].texts.joinToString())
+        // The car host has no live link: the screen offers a refresh of the phone's snapshot.
+        assertEquals("Refresh", template.header?.endHeaderActions?.single()?.title?.toString())
     }
 
     @Test

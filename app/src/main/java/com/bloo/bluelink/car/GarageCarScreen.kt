@@ -63,11 +63,18 @@ class GarageCarScreen(
                 pane.addRow(Row.Builder().setTitle(line.name).addText(line.detail).build())
             }
         }
+        // Refresh re-reads the phone's snapshot: the car's last status may have changed since this
+        // screen was built (the car app has no live link of its own).
+        val refresh = Action.Builder()
+            .setTitle("Refresh")
+            .setOnClickListener { reload() }
+            .build()
         return PaneTemplate.Builder(pane.build())
             .setHeader(
                 Header.Builder()
                     .setTitle("Bloo")
                     .setStartHeaderAction(Action.APP_ICON)
+                    .addEndHeaderAction(refresh)
                     .build(),
             )
             .build()
