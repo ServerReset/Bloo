@@ -132,6 +132,16 @@
                 <data android:scheme="bloo" android:host="car" />
                 <data android:scheme="bloo" android:host="settings" />
             </intent-filter>
+            <!-- Verified HTTPS app links to the same two routes (see ui/DeepLinks.kt). autoVerify
+                 checks the assetlinks.json served from the portal host (docs/assetlinks.json is the
+                 canonical copy); until Play app-signing fingerprint joins that file, only builds
+                 signed with the upload key (sideload) verify. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="lordreset.duckdns.org" android:pathPrefix="/bloo/" />
+            </intent-filter>
             <!-- Share sheet: a picture (set as a car's photo) or a Bloo settings file (imported). See ShareIntake.kt. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

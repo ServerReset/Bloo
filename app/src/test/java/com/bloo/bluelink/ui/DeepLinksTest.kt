@@ -19,6 +19,19 @@ class DeepLinksTest {
         assertEquals(BlooLink.Car("ABC123"), parseBlooLink("BLOO://CAR/ABC123"))
     }
 
+    @Test fun httpsAppLinksParse() {
+        assertEquals(BlooLink.Car("ABC123"), parseBlooLink("https://lordreset.duckdns.org/bloo/car/ABC123"))
+        assertEquals(BlooLink.Settings, parseBlooLink("https://lordreset.duckdns.org/bloo/settings"))
+        assertEquals(BlooLink.Settings, parseBlooLink("HTTPS://LORDRESET.DUCKDNS.ORG/bloo/settings"))
+    }
+
+    @Test fun lookalikeHttpsLinksAreRejected() {
+        assertNull(parseBlooLink("https://example.com/bloo/settings"))
+        assertNull(parseBlooLink("https://lordreset.duckdns.org/other/settings"))
+        assertNull(parseBlooLink("https://lordreset.duckdns.org.evil.com/bloo/settings"))
+        assertNull(parseBlooLink("http://lordreset.duckdns.org/bloo/settings"))
+    }
+
     @Test fun queryAndFragmentAreIgnored() {
         assertEquals(BlooLink.Car("ABC123"), parseBlooLink("bloo://car/ABC123?utm=x#top"))
         assertEquals(BlooLink.Settings, parseBlooLink("bloo://settings?from=widget"))

@@ -1,7 +1,12 @@
 package com.bloo.bluelink.ui
 
 /**
- * Bloo deep links (`bloo://...`), declared as a VIEW/BROWSABLE intent filter on MainActivity.
+ * Bloo deep links (`bloo://...` and the verified HTTPS app link), declared as VIEW/BROWSABLE
+ * intent filters on MainActivity. The HTTPS form (https://lordreset.duckdns.org/bloo/...) is
+ * autoVerify-verified against the assetlinks.json served from that domain (canonical copy:
+ * docs/assetlinks.json in this repo; it lists the upload-key fingerprint — the Play app-signing
+ * fingerprint still has to be added from Play Console, which only the account owner can read,
+ * before Play-distributed builds verify the link too).
  *
  * Navigation only, deliberately: a link can open a car or the Settings page, never run a car
  * command. Links arrive from outside the app (a browser page, a chat message, another app, a
@@ -25,9 +30,21 @@ internal sealed interface BlooLink {
  */
 internal fun parseBlooLink(raw: String?): BlooLink? {
     val text = raw?.trim().orEmpty()
-    val prefix = "bloo://"
-    if (!text.startsWith(prefix, ignoreCase = true)) return null
-    val path = text.substring(prefix.length).substringBefore('?').substringBefore('#')
+    // Two accepted spellings of the same routes: bloo://car/<vin> and the verified HTTPS app
+    // link https://lordreset.duckdns.org/bloo/car/<vin> (the manifest limits the HTTPS filter
+    // to that host and /bloo/ prefix; the parser checks both itself, since intent data can in
+    // principle arrive by other routes).
+    val rest = when {
+        text.startsWith("bloo://", ignoreCase = true) -> text.substring("bloo://".length)
+        text.startsWith("https://", ignoreCase = true) -> {
+            val afterScheme = text.substring("https://".length)
+            val hostAndPath = "lordreset.duckdns.org/bloo/"
+            if (!afterScheme.startsWith(hostAndPath, ignoreCase = true)) return null
+            afterScheme.substring(hostAndPath.length)
+        }
+        else -> return null
+    }
+    val path = rest.substringBefore('?').substringBefore('#')
     val segments = path.split('/').filter { it.isNotEmpty() }
     if (segments.isEmpty()) return null
     return when (segments.first().lowercase()) {

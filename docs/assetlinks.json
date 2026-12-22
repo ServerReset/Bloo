@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bloo.bluelink",
+      "sha256_cert_fingerprints": [
+        "FA:77:D2:8E:DD:48:89:D7:8C:12:0C:7E:C0:45:DA:F7:21:ED:AF:42:01:97:27:B2:08:F8:2A:8B:0B:93:F3:87"
+      ]
+    }
+  }
+]
