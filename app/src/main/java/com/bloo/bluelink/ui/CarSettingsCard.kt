@@ -105,6 +105,7 @@ internal fun CarSettingsCard(
         forceExpanded = !collapsible,
     ) {
         val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+        val context = androidx.compose.ui.platform.LocalContext.current
         val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
         val advanced = settingsModeNow == "advanced"
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
@@ -209,6 +210,10 @@ internal fun CarSettingsCard(
             if (advanced) {
                 SectionDivider()
                 SelectionContainer { StatusRow(strings.rowVin, v.vin) }
+                // The link another device can open: shares what the deep-link filters accept.
+                com.bloo.uicommon.MorphTextButton(strings.shareAction, onClick = {
+                    shareCarLink(context, v.vin, v.name)
+                })
                 LabeledField(serviceNow.plates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, strings.licencePlateLabel)
             }
         }

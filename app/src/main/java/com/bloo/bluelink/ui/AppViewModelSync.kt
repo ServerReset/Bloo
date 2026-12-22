@@ -52,6 +52,8 @@ fun AppViewModel.exportSettings(context: android.content.Context) = viewModelSco
         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "application/json"
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            // The grant travels with ClipData; EXTRA_STREAM alone is not enough for every target.
+            clipData = android.content.ClipData.newRawUri(strings().blooSettingsBackupSubject, uri)
             putExtra(android.content.Intent.EXTRA_SUBJECT, strings().blooSettingsBackupSubject)
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)

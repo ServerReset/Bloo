@@ -48,6 +48,23 @@ internal fun shareLocation(context: Context, location: GeoLocation, label: Strin
     )
 }
 
+/** The verified HTTPS deep link for a car: the form other devices and apps can open. A VIN is alphanumeric (ISO 3779), so it needs no escaping in the path. */
+internal fun carLink(vin: String): String = "https://lordreset.duckdns.org/bloo/car/$vin"
+
+/** Shares a car's link through the share sheet, so another device can open the same car. */
+internal fun shareCarLink(context: Context, vin: String, name: String) {
+    context.tryStart(
+        Intent.createChooser(
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, name)
+                putExtra(Intent.EXTRA_TEXT, carLink(vin))
+            },
+            "Share link",
+        ),
+    )
+}
+
 /** Opens [url] in the device's own browser app. Returns false when there is none to open it, so a caller can say so. */
 internal fun Context.openExternalUrl(url: String): Boolean = tryStart(Intent(Intent.ACTION_VIEW, url.toUri()))
 
