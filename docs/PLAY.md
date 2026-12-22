@@ -108,7 +108,7 @@ allowed to contain.
    release -> Testing -> Closed testing -> Manage track -> Countries/regions**, choose **Unsync
    countries/regions** (it follows production by default), **Edit countries**, select every country
    the testers are in (or all), save, then submit the release for review. Without this, testers
-   outside the listed countries see "This item isn not available in your country".
+   outside the listed countries see "This item is not available in your country".
 
 ---
 
