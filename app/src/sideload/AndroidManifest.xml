@@ -24,6 +24,10 @@
          restricts this permission, so the Play build opens the battery settings page instead. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <application>
+        <!-- Profileable for baseline-profile generation (the androidx.baselineprofile plugin only
+             generates for release variants, and collection requires profileable or debuggable)
+             and for shell-triggered profiling in the field. Shell-only access; no app surface. -->
+        <profileable android:shell="true" />
         <!-- Shizuku entry point, here and not in main: only this build has the library, the class and
              the runtime permission, and the Play build carries none of them.
 
