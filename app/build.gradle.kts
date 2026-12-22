@@ -431,6 +431,9 @@ dependencies {
     // The Play flavor's update path: Play's own In-App Updates API. Play owns the download and the
     // install, so that flavor carries no installer code of its own at all (see the flavors above).
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    // The car surface (Android Auto / Automotive templates): the garage shown on the car display.
+    implementation("androidx.car.app:app:1.7.0")
+    implementation("androidx.car.app:app-projected:1.7.0")
 
     // Shizuku (optional): silent APK install for the self-update flow via local ADB.
     // `api`/`provider` ship; `:hidden-api-stub` is compileOnly (framework PackageInstaller

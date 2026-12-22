@@ -320,6 +320,20 @@
             android:name="com.google.android.wearable"
             android:required="false" />
 
+
+        <!-- The car surface: Android Auto (projected) and Automotive discover this service.
+             IOT category: Bloo controls a connected vehicle (locks, climate, charging). -->
+        <service
+            android:name=".car.BlooCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.car.app.minCarApiLevel"
+                android:value="1" />
+        </service>
     </application>
 
 </manifest>
