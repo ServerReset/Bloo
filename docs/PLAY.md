@@ -102,6 +102,14 @@ allowed to contain.
    is submitted for review, so while the project stays on testing tracks there is nothing to find and
    nothing to fill in.
 
+8. **Countries/regions on the testing tracks** - the one console-only step left, because the Play
+   Developer API cannot change availability. Internal testing can be opted into from any location
+   (Google documents this), so quick testing needs no change. For the closed track: **Test and
+   release -> Testing -> Closed testing -> Manage track -> Countries/regions**, choose **Unsync
+   countries/regions** (it follows production by default), **Edit countries**, select every country
+   the testers are in (or all), save, then submit the release for review. Without this, testers
+   outside the listed countries see "This item isn not available in your country".
+
 ---
 
 ## 3. The upload key
