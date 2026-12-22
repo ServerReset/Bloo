@@ -16,41 +16,42 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** One garage car as the car screen shows it: a name and a one-line status. */
 data class CarLine(val name: String, val detail: String)
 
 /**
- * The garage as a car template: one row per car, read from the same on-device snapshot the phone
- * app writes, so the car shows the last known status without a network call.
+ * The garage as a car template: one row per car, following the same on-device snapshot the phone
+ * app writes. The snapshot is a DataStore flow that re-emits on every write (even from the phone
+ * process), so the car display updates itself; there is nothing to refresh by hand.
  *
- * [load] is injectable so the template can be rendered in a test without the app's stored data.
+ * [lines] is injectable so the template can be rendered and updated in a test.
  */
 class GarageCarScreen(
     carContext: CarContext,
-    private val load: suspend () -> List<CarLine> = { carLines(SnapshotStore(carContext).current()) },
+    lines: Flow<List<CarLine>> = SnapshotStore(carContext).payload.map { carLines(it) },
 ) : Screen(carContext) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var lines: List<CarLine>? = null
+    private var cars: List<CarLine>? = null
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) { scope.cancel() }
         })
-        reload()
-    }
-
-    private fun reload() {
         scope.launch {
-            lines = load()
-            invalidate()
+            lines.collect { latest ->
+                cars = latest
+                invalidate()
+            }
         }
     }
 
     override fun onGetTemplate(): Template {
         val pane = Pane.Builder()
-        val current = lines
+        val current = cars
         when {
             current == null -> pane.setLoading(true).addRow(Row.Builder().setTitle("Loading").build())
             current.isEmpty() -> pane.addRow(
@@ -63,18 +64,11 @@ class GarageCarScreen(
                 pane.addRow(Row.Builder().setTitle(line.name).addText(line.detail).build())
             }
         }
-        // Refresh re-reads the phone's snapshot: the car's last status may have changed since this
-        // screen was built (the car app has no live link of its own).
-        val refresh = Action.Builder()
-            .setTitle("Refresh")
-            .setOnClickListener { reload() }
-            .build()
         return PaneTemplate.Builder(pane.build())
             .setHeader(
                 Header.Builder()
                     .setTitle("Bloo")
                     .setStartHeaderAction(Action.APP_ICON)
-                    .addEndHeaderAction(refresh)
                     .build(),
             )
             .build()

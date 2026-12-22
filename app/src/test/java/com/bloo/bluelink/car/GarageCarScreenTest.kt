@@ -4,6 +4,8 @@ import android.os.Looper
 import androidx.car.app.model.PaneTemplate
 import androidx.car.app.testing.TestCarContext
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,33 +21,38 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class GarageCarScreenTest {
+    private val carContext = TestCarContext.createCarContext(ApplicationProvider.getApplicationContext())
+
+    private fun template(screen: GarageCarScreen): PaneTemplate {
+        shadowOf(Looper.getMainLooper()).idle()
+        return screen.onGetTemplate() as PaneTemplate
+    }
+
     @Test
     fun rendersTheGarageRowsAsACarTemplate() {
-        val carContext = TestCarContext.createCarContext(ApplicationProvider.getApplicationContext())
-        val screen = GarageCarScreen(carContext) {
-            listOf(CarLine("My Car", "72% · 214 mi · Locked"))
-        }
-        // The loader is a coroutine on the car's main looper; run it before reading the template.
-        shadowOf(Looper.getMainLooper()).idle()
-
-        val template = screen.onGetTemplate() as PaneTemplate
+        val screen = GarageCarScreen(carContext, flowOf(listOf(CarLine("My Car", "72% · 214 mi · Locked"))))
+        val template = template(screen)
         assertEquals("Bloo", template.header?.title?.toString())
         val rows = template.pane.rows
         assertEquals(1, rows.size)
         assertEquals("My Car", rows[0].title.toString())
         assertEquals("72% · 214 mi · Locked", rows[0].texts.joinToString())
-        // The car host has no live link: the screen offers a refresh of the phone's snapshot.
-        assertEquals("Refresh", template.header?.endHeaderActions?.single()?.title?.toString())
     }
 
     @Test
     fun anEmptyGarageExplainsItself() {
-        val carContext = TestCarContext.createCarContext(ApplicationProvider.getApplicationContext())
-        val screen = GarageCarScreen(carContext) { emptyList() }
-        shadowOf(Looper.getMainLooper()).idle()
-
-        val rows = (screen.onGetTemplate() as PaneTemplate).pane.rows
+        val rows = template(GarageCarScreen(carContext, flowOf(emptyList()))).pane.rows
         assertEquals("No cars yet", rows[0].title.toString())
         assertEquals("Sign in to Bloo on your phone first.", rows[0].texts.joinToString())
+    }
+
+    @Test
+    fun theTemplateFollowsTheStoredGarageLive() {
+        val lines = MutableStateFlow(listOf(CarLine("My Car", "72%")))
+        val screen = GarageCarScreen(carContext, lines)
+        assertEquals("My Car", template(screen).pane.rows[0].title.toString())
+        // A write from the phone process re-emits the flow: the car display updates itself.
+        lines.value = listOf(CarLine("Weekend Car", "45% · Charging"))
+        assertEquals("Weekend Car", template(screen).pane.rows[0].title.toString())
     }
 }
