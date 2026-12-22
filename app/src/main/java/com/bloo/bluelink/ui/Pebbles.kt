@@ -139,7 +139,10 @@ internal fun PebbleList(
         fillSingles(sections.size, eagerCount).forEach { pair ->
             pagerIdle.awaitIdle()
             if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
-            withFrameNanos { }
+            // One shared budget across every composed page, so preloaded neighbours cannot all
+            // compose a pebble in the same frame: wait for a frame with room instead.
+            var frame = withFrameNanos { it }
+            while (!com.bloo.uicommon.sharedFillBudget.claim(frame)) frame = withFrameNanos { it }
             for (i in pair) filledSections.add(sections[i])
         }
         if (startedAt != 0L) {
