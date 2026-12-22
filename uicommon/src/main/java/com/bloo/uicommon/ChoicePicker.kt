@@ -94,7 +94,9 @@ private fun SegmentedTrack(
         options = options,
         selectedKey = selectedKey,
         onSelect = onSelect,
-        containerColor = containerColor ?: buttonContainer(),
+        // The slider track tone (AnimatedSlider inactiveColor default): the highlight gradient
+        // blends over this base, so both controls then render the chosen tone identically.
+        containerColor = containerColor ?: scheme.surfaceContainerHighest,
         // The one button label style, so a picker matches the buttons beside it.
         textStyle = ButtonLabelStyle,
         onTick = { haptics?.tick() },
