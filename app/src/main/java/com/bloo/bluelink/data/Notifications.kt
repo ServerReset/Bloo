@@ -180,10 +180,11 @@ object Notifications {
                 WatchAlert(id, title, text, vin = first?.vin, action = first?.carAction, actionLabel = first?.label, lasting = !clears),
             )
         }
-        val pi = Shortcuts.openCardPendingIntent(context, vin = null)
+        // Tapping opens the car the alert is about, not always the garage.
+        val pi = Shortcuts.openCardPendingIntent(context, vin = alertTargetVin(actions))
         val builder = baseBuilder(context, channelId, title, text)
             .setLocalOnly(localOnly || toWatch)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setCategory(channelCategory(channelId))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .apply {
                 setContentIntent(pi)
@@ -194,6 +195,23 @@ object Notifications {
         // postBuilt re-reads the permission right before notify() (lint's contract at the call site) and guards the race.
         return postBuilt(context, id, builder)
     }
+}
+
+/**
+ * The car an alert's tap opens: the car its first action is for, else null (the garage). Pure, so
+ * the rule is unit-tested.
+ */
+internal fun alertTargetVin(actions: List<Notifications.Action>): String? = actions.firstOrNull()?.vin
+
+/**
+ * The notification category for a channel. The system reads it for DND, earbud announcements and
+ * Wear sorting, and every alert used to claim to be a reminder. Pure, so the mapping is unit-tested.
+ */
+internal fun channelCategory(channelId: String): String = when (channelId) {
+    Notifications.CHANNEL_EVENTS -> NotificationCompat.CATEGORY_STATUS
+    Notifications.CHANNEL_UPDATES -> NotificationCompat.CATEGORY_RECOMMENDATION
+    Notifications.CHANNEL_AUTOLOCK_PROBLEMS -> NotificationCompat.CATEGORY_ERROR
+    else -> NotificationCompat.CATEGORY_REMINDER
 }
 
 /**
