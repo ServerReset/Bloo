@@ -122,6 +122,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- App Actions (Gemini/Assistant): open a Bloo feature by name, routed like a
+                 deep link (see res/xml/shortcuts.xml and ui/DeepLinks.kt). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <!-- Deep links (see ui/DeepLinks.kt): bloo://car/<vin> and bloo://settings open the
                  matching page from a browser, chat or another app (ChromeOS included). Navigation
                  only: no link runs a car command. -->

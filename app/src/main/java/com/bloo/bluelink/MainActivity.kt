@@ -36,6 +36,8 @@ import com.bloo.bluelink.ui.ensureLiveDeviceLocation
 import com.bloo.bluelink.ui.handleShortcut
 import com.bloo.bluelink.ui.BlooLink
 import com.bloo.bluelink.ui.Shortcut
+import com.bloo.bluelink.ui.APP_ACTION_FEATURE
+import com.bloo.bluelink.ui.appActionLink
 import com.bloo.bluelink.ui.parseBlooLink
 import com.bloo.bluelink.ui.maybeRelock
 import com.bloo.bluelink.ui.onShizukuPermissionResult
@@ -298,7 +300,10 @@ class MainActivity : FragmentActivity() {
      */
     private fun handleDeepLinkIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
-        when (val link = parseBlooLink(intent.data?.toString())) {
+        // A bloo:// or verified HTTPS link, or an Assistant App Action's feature extra (see
+        // res/xml/shortcuts.xml): both end on the same navigation-only routes.
+        val link = parseBlooLink(intent.data?.toString()) ?: appActionLink(intent.getStringExtra(APP_ACTION_FEATURE))
+        when (link) {
             is BlooLink.Car -> viewModel.handleShortcut(link.vin, "open", backgroundedAt, screenOffAt > backgroundedAt)
             BlooLink.Settings -> viewModel.shortcutEvents.tryEmit(Shortcut.Settings)
             null -> Unit

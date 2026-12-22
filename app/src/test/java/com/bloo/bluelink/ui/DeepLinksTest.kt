@@ -6,6 +6,16 @@ import kotlin.test.assertNull
 
 /** The bloo:// link parser: two routes, everything else rejected (see DeepLinks.kt). */
 class DeepLinksTest {
+    @Test fun appActionFeaturesRouteLikeLinks() {
+        assertEquals(BlooLink.Settings, appActionLink("settings"))
+        assertEquals(BlooLink.Settings, appActionLink(" settings "))
+        assertEquals(BlooLink.Car("ABC123"), appActionLink("car/ABC123"))
+        assertNull(appActionLink(null))
+        assertNull(appActionLink(""))
+        assertNull(appActionLink("car"))
+        assertNull(appActionLink("something-else"))
+    }
+
     @Test fun carLinkParses() {
         assertEquals(BlooLink.Car("ABC123"), parseBlooLink("bloo://car/ABC123"))
     }

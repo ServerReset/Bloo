@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App Actions: Gemini/Assistant can open Bloo on a feature ("open settings in Bloo").
+     The feature text arrives as the "feature" extra, routed exactly like a bloo:// deep link
+     (see ui/DeepLinks.kt: appActionLink): navigation only, never a car command.
+     targetPackage is the release application id; the debug build (".debug" suffix) is not
+     addressed by Assistant, which is fine: App Actions belong to the shipped app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <capability android:name="actions.intent.OPEN_APP_FEATURE">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.bloo.bluelink"
+            android:targetClass="com.bloo.bluelink.MainActivity">
+            <parameter
+                android:name="feature"
+                android:key="feature" />
+        </intent>
+    </capability>
+</shortcuts>

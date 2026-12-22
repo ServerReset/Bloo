@@ -56,3 +56,16 @@ internal fun parseBlooLink(raw: String?): BlooLink? {
         else -> null
     }
 }
+
+/** The extra an Assistant App Action (res/xml/shortcuts.xml) passes the requested feature in. */
+internal const val APP_ACTION_FEATURE = "feature"
+
+/**
+ * The link a Gemini/Assistant App Action asked for, read as a bloo:// path ("settings",
+ * "car/<vin>"). Anything else is null. Navigation only, exactly like every other link.
+ */
+internal fun appActionLink(feature: String?): BlooLink? {
+    val text = feature?.trim().orEmpty()
+    if (text.isEmpty()) return null
+    return parseBlooLink("bloo://$text")
+}
