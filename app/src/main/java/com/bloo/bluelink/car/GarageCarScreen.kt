@@ -19,6 +19,7 @@ import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.SnapshotStore.SnapshotData
 import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.ui.strings.BlooStrings
 import java.util.Date
 import kotlinx.coroutines.CoroutineScope
@@ -29,9 +30,49 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** One garage car as the car screen shows it: the car, a one-line status, and when it was fetched. */
-data class CarLine(val car: VehicleSnapshot, val detail: String, val updatedAt: Long? = null) {
+/** One garage car as the car screen shows it: the car, a one-line status, when it was fetched, and its cached climate. */
+data class CarLine(
+    val car: VehicleSnapshot,
+    val detail: String,
+    val updatedAt: Long? = null,
+    val climate: CarClimate? = null,
+) {
     val name: String get() = car.name
+}
+
+/**
+ * Read-only climate facts from the LAST status the phone pulled and cached. Nothing here asks the
+ * car anything: while driving, a live pull would be slow and useless, so the display shows what is
+ * already on the phone.
+ */
+data class CarClimate(
+    val on: Boolean? = null,
+    /** The climate setpoint, as the car reported it (unit included). */
+    val setpoint: String? = null,
+    val defrost: Boolean? = null,
+    val wheelHeat: Int? = null,
+    /** Seat label to level, only the seats actually heating or venting. */
+    val seats: List<Pair<String, Int>> = emptyList(),
+)
+
+/** The climate a cached status carries, or null when it carries none. Pure, so it is unit-tested. */
+internal fun carClimate(status: VehicleStatus?, strings: BlooStrings): CarClimate? {
+    if (status == null) return null
+    val seat = status.seatHeaterVentState
+    val seats = listOf(
+        strings.seatDriver to seat?.flSeatHeatState,
+        strings.seatPassenger to seat?.frSeatHeatState,
+        strings.seatRearLeft to seat?.rlSeatHeatState,
+        strings.seatRearRight to seat?.rrSeatHeatState,
+    ).mapNotNull { (label, level) -> level?.takeIf { it > 0 }?.let { label to it } }
+    val climate = CarClimate(
+        on = status.airCtrlOn,
+        setpoint = status.airTemp?.let { temp -> temp.value?.let { v -> "$v°" + if (temp.unit == 0) "C" else "F" } },
+        defrost = status.defrost,
+        wheelHeat = status.steerWheelHeat?.takeIf { it > 0 },
+        seats = seats,
+    )
+    return climate.takeIf { it.on != null || it.setpoint != null || it.defrost != null || it.wheelHeat != null || it.seats.isNotEmpty() }
 }
 
 /** A titled group of cars on the car display. */
@@ -49,7 +90,9 @@ class GarageCarScreen(
     carContext: CarContext,
     lines: Flow<List<CarLine>> = SnapshotStore(carContext).payload.map { snap ->
         // The snapshot alone does not say when each car was read: the status cache's fetch times do.
-        carLines(snap, StatusCache(carContext).load().fetched, carStrings(carContext))
+        // Already-pulled data only: the snapshot, and the last status the phone cached.
+        val cached = StatusCache(carContext).load()
+        carLines(snap, cached.fetched, cached.statuses, carStrings(carContext))
     },
 ) : Screen(carContext) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -116,6 +159,7 @@ internal fun carSections(lines: List<CarLine>, strings: BlooStrings): List<CarSe
 internal fun carLines(
     snap: SnapshotData,
     fetched: Map<String, Long> = emptyMap(),
+    statuses: Map<String, VehicleStatus> = emptyMap(),
     strings: BlooStrings = com.bloo.bluelink.ui.strings.StringsEn,
 ): List<CarLine> = snap.vehicles.map { v ->
     val parts = listOfNotNull(
@@ -125,5 +169,5 @@ internal fun carLines(
         v.charging?.let { if (it) strings.charging else null },
         v.climateOn?.let { if (it) strings.climateOnWord else null },
     )
-    CarLine(v, parts.joinToString(" · ").ifEmpty { strings.noStatusYet }, updatedAt = fetched[v.vin])
+    CarLine(v, parts.joinToString(" · ").ifEmpty { strings.noStatusYet }, updatedAt = fetched[v.vin], climate = carClimate(statuses[v.vin], strings))
 }

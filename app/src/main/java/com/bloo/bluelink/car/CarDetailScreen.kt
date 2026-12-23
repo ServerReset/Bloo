@@ -26,7 +26,7 @@ class CarDetailScreen(carContext: CarContext, private val line: CarLine) : Scree
 
     override fun onGetTemplate(): Template {
         val pane = Pane.Builder()
-        carFacts(line.car, strings).forEach { fact ->
+        carFacts(line.car, strings, line.climate).forEach { fact ->
             val row = Row.Builder().setTitle(fact.title)
             fact.text?.let { row.addText(it) }
             pane.addRow(row.build())
@@ -49,11 +49,28 @@ class CarDetailScreen(carContext: CarContext, private val line: CarLine) : Scree
     }
 }
 
-/** The facts a car's detail page lists, from the snapshot: pure, so the mapping is unit-tested. */
-internal fun carFacts(car: VehicleSnapshot, strings: BlooStrings): List<CarFact> = listOfNotNull(
+/**
+ * The facts a car's detail page lists, from the snapshot and the cached climate: pure, so the
+ * mapping is unit-tested. Everything is read-only - there is no control to reach for while driving.
+ */
+internal fun carFacts(car: VehicleSnapshot, strings: BlooStrings, climate: CarClimate? = null): List<CarFact> = listOfNotNull(
     car.percent?.let { CarFact(strings.batteryWord, "$it%") },
     car.rangeMi?.let { CarFact(strings.statRange, "$it mi") },
     car.locked?.let { CarFact(if (it) strings.locked else strings.unlocked) },
     car.charging?.takeIf { it }?.let { CarFact(strings.charging) },
-    car.climateOn?.let { CarFact(if (it) strings.climateOnWord else strings.climateOffWord) },
-)
+    // Climate from the cached status when there is one (richer), else the snapshot's on/off.
+    if (climate == null) {
+        car.climateOn?.let { CarFact(if (it) strings.climateOnWord else strings.climateOffWord) }
+    } else {
+        val title = when (climate.on) {
+            true -> strings.climateOnWord
+            false -> strings.climateOffWord
+            null -> strings.climateSetpoint
+        }
+        CarFact(title, climate.setpoint)
+    },
+    climate?.defrost?.takeIf { it }?.let { CarFact(strings.rowDefrost, strings.on) },
+    climate?.wheelHeat?.let { CarFact(strings.rowSteeringWheelHeat, "$it") },
+) + climate?.seats.orEmpty().map { (seat, level) ->
+    CarFact(strings.seatHeatLabelTpl.replace("%1\$s", seat), "$level")
+}
