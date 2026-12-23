@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -8,11 +9,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.ui.ColorPalette
+import com.bloo.bluelink.ui.blooColorScheme
 import com.bloo.bluelink.ui.strings.LocalBlooStrings
 import com.bloo.bluelink.ui.strings.StringsEn
 import java.io.File
@@ -26,8 +28,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Draws the widget's Compose preview (the one the config screen shows, laid out from the SAME
- * plan as the live widget) for every preview size to /tmp/widget_content_<size>.png under
- * Robolectric, so its look can be judged and changed without a phone.
+ * plan as the live widget) for every preview size and state to /tmp/widget_content_*.png under
+ * Robolectric, in the app's real night palette, so its look can be judged and changed without a
+ * phone.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
@@ -37,39 +40,52 @@ class WidgetContentRenderTest {
         vin = "SAMPLEVIN00000001", name = "My Car", model = "IONIQ 5", isEv = true,
         percent = 72, rangeMi = 214, locked = true, charging = false, climateOn = false, engineOn = false,
     )
+    private val charging = car.copy(vin = "SAMPLEVIN00000002", name = "Weekend Car", percent = 45, charging = true, locked = false)
 
     @Test
     fun rendersEveryPreviewSize() {
-        PreviewSize.entries.forEach { size ->
-            val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-            val view = ComposeView(activity).apply {
-                setContent {
-                    // The app real palette, not a generic scheme: contrast can only be judged in its colours.
-                    MaterialTheme(
-                        colorScheme = com.bloo.bluelink.ui.blooColorScheme(
-                            context = activity,
-                            dark = true,
-                            dynamicColor = false,
-                            colorPalette = com.bloo.bluelink.ui.ColorPalette.BLUE,
-                            customPalette = null,
-                            vibrancy = 1f,
-                        ),
-                    ) {
-                        CompositionLocalProvider(LocalBlooStrings provides StringsEn) {
-                            Box(Modifier.size(size.width, size.height)) {
-                                WidgetPreview(car, null, Choice(), size)
-                            }
+        PreviewSize.entries.forEach { size -> render("${size.name.lowercase()}", car, size) }
+    }
+
+    @Test
+    fun rendersTheChargingState() {
+        render("charging", charging, PreviewSize.LARGE)
+    }
+
+    @Test
+    fun rendersTheEmptyState() {
+        render("empty", null, PreviewSize.LARGE)
+    }
+
+    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize) {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val view = ComposeView(activity).apply {
+            setContent {
+                // The app's real palette, not a generic scheme: contrast can only be judged in its colours.
+                MaterialTheme(
+                    colorScheme = blooColorScheme(
+                        context = activity,
+                        dark = true,
+                        dynamicColor = false,
+                        colorPalette = ColorPalette.BLUE,
+                        customPalette = null,
+                        vibrancy = 1f,
+                    ),
+                ) {
+                    CompositionLocalProvider(LocalBlooStrings provides StringsEn) {
+                        Box(Modifier.size(size.width, size.height)) {
+                            WidgetPreview(car, null, Choice(), size)
                         }
                     }
                 }
             }
-            activity.setContentView(view)
-            shadowOf(Looper.getMainLooper()).idle()
-            draw(view, size)
         }
+        activity.setContentView(view)
+        shadowOf(Looper.getMainLooper()).idle()
+        draw(view, size, "/tmp/widget_content_$name.png")
     }
 
-    private fun draw(view: ComposeView, size: PreviewSize) {
+    private fun draw(view: ComposeView, size: PreviewSize, out: String) {
         val density = view.resources.displayMetrics.density
         val width = (size.width.value * density).toInt()
         val height = (size.height.value * density).toInt()
@@ -77,7 +93,6 @@ class WidgetContentRenderTest {
         view.layout(0, 0, width, height)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        File("/tmp/widget_content_${size.name.lowercase()}.png").outputStream()
-            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(out).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
