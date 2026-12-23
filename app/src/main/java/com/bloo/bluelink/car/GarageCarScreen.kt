@@ -125,5 +125,5 @@ internal fun carLines(
         v.charging?.let { if (it) strings.charging else null },
         v.climateOn?.let { if (it) strings.climateOnWord else null },
     )
-    CarLine(v, parts.joinToString(" · ").ifEmpty { "No status yet" }, updatedAt = fetched[v.vin])
+    CarLine(v, parts.joinToString(" · ").ifEmpty { strings.noStatusYet }, updatedAt = fetched[v.vin])
 }

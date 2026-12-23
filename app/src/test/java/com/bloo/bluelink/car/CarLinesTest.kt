@@ -50,6 +50,6 @@ class CarLinesTest {
     @Test
     fun aCarWithoutStatusSaysSo() {
         val line = carLines(snap(VehicleSnapshot(vin = "V1", name = "New", model = "x", isEv = false))).single()
-        assertEquals("No status yet", line.detail)
+        assertEquals("No status yet.", line.detail)
     }
 }
