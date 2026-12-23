@@ -5,83 +5,84 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/**
+ * The frame governor's decision, with small numbers: when the costly drawing steps aside, when it
+ * comes back, and why a second step-aside is for the rest of the run.
+ */
 class FrameBudgetJudgeTest {
-    /** Feeds [n] frames of [ms] each, one 60 Hz tick apart from [from]; returns the time after the last and how many tripped. */
-    private fun FrameBudgetJudge.feed(n: Int, ms: Float, from: Long): Pair<Long, Int> {
-        var t = from
-        var trips = 0
-        repeat(n) {
-            if (onFrame(ms, t)) trips++
-            t += 17
-        }
-        return t to trips
-    }
+    private fun judge(settleMs: Long = 0) =
+        FrameBudgetJudge(budgetMs = 10f, window = 4, overToTrip = 3, settleMs = settleMs, recoverMs = 100, pauseMs = 500f)
 
-    private fun started() = FrameBudgetJudge().also { it.restart(0L) }
+    private val over = 20f
+    private val fine = 5f
 
-    @Test fun framesOnTime_neverStepAside() {
-        val j = started()
-        j.feed(1_000, 9f, 6_000L)
+    @Test
+    fun `frames right after start are not judged`() {
+        val j = judge(settleMs = 100)
+        assertFalse(j.onFrame(over, now = 50))
+        assertEquals(0, j.overInWindow, "a settling frame must not count")
         assertFalse(j.struggling)
     }
 
-    @Test fun mostFramesOverSixtyHz_stepAsideOnce() {
-        val j = started()
-        val (_, trips) = j.feed(48, 25f, 6_000L)
+    @Test
+    fun `it steps aside only when most of the window is over budget`() {
+        val j = judge()
+        var tripped = false
+        repeat(2) { tripped = j.onFrame(over, now = 1) || tripped }
+        tripped = j.onFrame(fine, now = 2) || tripped
+        assertFalse(tripped, "two of four is not most")
+        assertTrue(j.onFrame(over, now = 3), "three of four trips it")
         assertTrue(j.struggling)
-        assertEquals(1, trips)
         assertEquals(1, j.stepAsides)
     }
 
-    @Test fun aFewSlowFrames_doNotCount() {
-        val j = started()
-        var t = 6_000L
-        // One slow frame in every three: a third of the window, under the half that trips it.
-        repeat(300) { i -> j.onFrame(if (i % 3 == 0) 30f else 8f, t); t += 17 }
+    @Test
+    fun `a pause is not an overrun`() {
+        val j = judge()
+        repeat(4) { j.onFrame(600f, now = 1) }
+        assertEquals(0, j.overInWindow, "the first frame after idling reports the whole pause")
         assertFalse(j.struggling)
     }
 
-    @Test fun theFirstSecondsAfterStart_areNotJudged() {
-        val j = started()
-        j.feed(200, 40f, 0L) // all inside the 5 s settle
-        assertFalse(j.struggling)
+    @Test
+    fun `the window slides`() {
+        val j = judge()
+        repeat(2) { j.onFrame(over, now = 1) }
+        repeat(2) { j.onFrame(fine, now = 2) }
+        assertEquals(2, j.overInWindow)
+        repeat(2) { j.onFrame(over, now = 3) }
+        assertEquals(2, j.overInWindow, "the oldest two overruns aged out as the newest two arrived")
     }
 
-    @Test fun pauses_areNotOverruns() {
-        val j = started()
-        j.feed(100, 2_000f, 6_000L)
-        assertFalse(j.struggling)
-    }
-
-    @Test fun recoversOnlyAfterTwentyCalmSeconds() {
-        val j = started()
-        val (t, _) = j.feed(48, 25f, 6_000L)
+    @Test
+    fun `the first step-aside recovers after a calm stretch`() {
+        val j = judge()
+        repeat(3) { j.onFrame(over, now = 3) }
         assertTrue(j.struggling)
-        assertFalse(j.checkRecover(t + 10_000L))
-        assertTrue(j.struggling)
-        assertTrue(j.checkRecover(t + 20_000L))
+        assertFalse(j.checkRecover(now = 50), "not calm long enough")
+        assertTrue(j.checkRecover(now = 200))
         assertFalse(j.struggling)
+        assertEquals(0, j.overInWindow, "the window starts over")
     }
 
-    @Test fun aSecondStepAside_lastsTheRun() {
-        val j = started()
-        var (t, _) = j.feed(48, 25f, 6_000L)
-        assertTrue(j.checkRecover(t + 20_000L))
-        t += 20_000L
-        t = j.feed(48, 25f, t).first
+    @Test
+    fun `a second step-aside is for the rest of the run`() {
+        val j = judge()
+        repeat(3) { j.onFrame(over, now = 1) }
+        assertTrue(j.checkRecover(now = 101))
+        repeat(3) { j.onFrame(over, now = 200) }
         assertTrue(j.struggling)
         assertEquals(2, j.stepAsides)
-        assertFalse(j.canRecover)
-        assertFalse(j.checkRecover(t + 600_000L))
-        assertTrue(j.struggling)
+        assertFalse(j.canRecover, "the effects never flicker on and off twice")
+        assertFalse(j.checkRecover(now = 10_000))
     }
 
-    @Test fun aNewActivity_keepsTheVerdictButSettlesAgain() {
-        val j = started()
-        val (t, _) = j.feed(48, 25f, 6_000L)
-        j.restart(t)
-        assertTrue(j.struggling)
-        // Slow frames right after the restart are inside the new settle period and change nothing.
-        assertEquals(0, j.feed(100, 25f, t).second)
+    @Test
+    fun `a restart keeps the verdict`() {
+        val j = judge()
+        repeat(3) { j.onFrame(over, now = 1) }
+        j.restart(now = 500)
+        assertTrue(j.struggling, "a new activity does not undo a step-aside")
+        assertEquals(0, j.overInWindow)
     }
 }
