@@ -33,8 +33,12 @@ $ADB logcat -c
 $ADB shell am start -n "$APP/$APP.MainActivity" >/dev/null 2>&1 || fail "launch"
 sleep 10
 
-top=$($ADB shell dumpsys activity activities | grep topResumedActivity | head -1)
-echo "$top" | grep -q "$APP/.*MainActivity" || fail "not on top after launch: $top"
+# The record block runs ~35 lines; the FIRST nowVisible in it belongs to the top activity.
+top=$($ADB shell dumpsys activity activities | grep -A40 topResumedActivity | head -41)
+echo "$top" | grep -q "$APP/.*MainActivity" || fail "not on top after launch"
+# On top is not the same as drawn: a forever splash would also be on top.
+vis=$(echo "$top" | grep -m1 nowVisible)
+echo "$vis" | grep -q "nowVisible=true" || fail "the app never drew its first frame: $vis"
 
 # A deep link must route into the running app, not open a second activity.
 $ADB shell am start -a android.intent.action.VIEW -d "bloo://settings" "$APP" >/dev/null 2>&1
@@ -79,8 +83,10 @@ if [ -n "${WEAR_SERIAL:-}" ]; then
   $WADB logcat -c
   $WADB shell am start -n "$APP/$APP.wear.WearMainActivity" >/dev/null 2>&1 || fail "wear launch"
   sleep 10
-  wtop=$($WADB shell dumpsys activity activities | grep topResumedActivity | head -1)
-  echo "$wtop" | grep -q "$APP/.*WearMainActivity" || fail "the watch did not show the app: $wtop"
+  wtop=$($WADB shell dumpsys activity activities | grep -A40 topResumedActivity | head -41)
+  echo "$wtop" | grep -q "$APP/.*WearMainActivity" || fail "the watch did not show the app"
+  wvis=$(echo "$wtop" | grep -m1 nowVisible)
+  echo "$wvis" | grep -q "nowVisible=true" || fail "the watch app never drew its first frame: $wvis"
   wcrash=$($WADB logcat -d | grep -A2 "FATAL EXCEPTION" | grep -c "Process: $APP")
   [ "$wcrash" = "0" ] || fail "a crash in the wear release run"
 fi
