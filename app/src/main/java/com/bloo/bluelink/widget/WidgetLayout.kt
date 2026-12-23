@@ -63,7 +63,7 @@ private const val MIN_VALUE_SP = 24f
 private const val MIN_MINIMAL_VALUE_SP = 14f
 private const val GAP = 8f
 /** The tallest a grid control grows when a tall widget has room to spare. */
-private const val MAX_BUTTON_DP = 96f
+private const val MAX_BUTTON_DP = 220f
 /** The narrowest inner width whose header has room for the refresh button beside the car's name. */
 private const val HEADER_REFRESH_MIN_DP = 120f
 
@@ -134,7 +134,10 @@ internal fun planWidget(
             fun room() = (innerH - header(showUpdated) - GAP - (if (showStatus) line(statusSp) else 0f)) / (fs * VALUE_LINE)
             if (room() < 30f) showUpdated = false
             if (room() < MIN_VALUE_SP) showStatus = false
-            val value = minOf(room(), valueByWidth(infoW), 72f).coerceAtLeast(20f)
+            val value = minOf(room(), valueByWidth(infoW), 72f)
+            // A floor would overflow a short widget (the value was clipped at the bottom edge):
+            // try fewer control columns, and let MINIMAL take it if none leaves the value readable.
+            if (value < MIN_VALUE_SP) continue
             return WidgetPlan(
                 arrangement = WidgetArrangement.SIDE, valueSp = value, nameSp = nameSp, statusSp = statusSp, detailSp = detailSp,
                 showUpdated = showUpdated, showStatus = showStatus, showDetails = false, showBar = false, showChips = false,
@@ -150,8 +153,11 @@ internal fun planWidget(
         // The lock circle shrinks to the room left (never under 28dp) instead of overflowing it, and gives way to the value first: at
         // 2x2 a full-size lock left the value too little width, and its floor then pushed it past the edge ("80%" read "80").
         val minValueWidth = chars * VALUE_GLYPH * fs * MIN_MINIMAL_VALUE_SP
-        val lock = rowH.coerceIn(28f, 46f).coerceAtMost((innerW - GAP - minValueWidth).coerceAtLeast(28f))
-        val v = minOf(rowH / (fs * VALUE_LINE), valueByWidth(innerW - lock - GAP), 56f).coerceAtLeast(MIN_MINIMAL_VALUE_SP)
+        val lockRoom = innerW - GAP - minValueWidth
+        // No room for a lock beside a readable value: the value wins (a 2x2 showed "7" and a lock).
+        val lock = if (lockRoom < 28f) 0f else rowH.coerceIn(28f, 46f).coerceAtMost(lockRoom)
+        val valueWidth = innerW - lock - (if (lock > 0f) GAP else 0f)
+        val v = minOf(rowH / (fs * VALUE_LINE), valueByWidth(valueWidth), 56f).coerceAtLeast(MIN_MINIMAL_VALUE_SP)
         return WidgetPlan(
             arrangement = WidgetArrangement.MINIMAL, valueSp = v, nameSp = nameSp, statusSp = statusSp, detailSp = detailSp,
             showUpdated = false, showStatus = false, showDetails = false, showBar = false, showChips = false,
@@ -209,7 +215,7 @@ internal fun planWidget(
     val grown = if (spare0 > 0f) {
         // A single circle row grows too, but never past the width each circle has.
         val cap = if (useGrid) MAX_BUTTON_DP else minOf(MAX_BUTTON_DP, perButton)
-        val grow = minOf(spare0 * 0.7f / plan.stackRows(), cap - rowButtonH).coerceAtLeast(0f)
+        val grow = minOf(spare0 * 0.95f / plan.stackRows(), cap - rowButtonH).coerceAtLeast(0f)
         plan.copy(buttonHeightDp = rowButtonH + grow)
     } else plan
     // What is still left is the gap above the value; the controls are anchored to the bottom by the widget itself, so

@@ -57,8 +57,10 @@ class WidgetPlanTest {
     @Test fun aTallWidgetGrowsItsControlsToSpendTheHeight() {
         val short = planWidget(150f, 300f, 1f, false, valueChars = 3, actionCount = 4)
         val tall = planWidget(150f, 560f, 1f, false, valueChars = 3, actionCount = 4)
-        assertTrue(tall.buttonHeightDp > short.buttonHeightDp, "$short vs $tall")
-        assertTrue(tall.buttonHeightDp <= 96f, "$tall")
+        assertTrue(tall.buttonHeightDp >= short.buttonHeightDp, "$short vs $tall")
+        // No big gap left: the height becomes bigger controls, not empty space.
+        assertTrue(tall.spareDp <= 24f, "$tall")
+        assertTrue(tall.buttonHeightDp >= 96f, "$tall")
     }
 
     @Test fun aSideGridNeverTakesTheReadoutsWidth() {
@@ -137,5 +139,18 @@ class WidgetPlanTest {
         assertTrue(tablet.nameSp > phone.nameSp, "$phone vs $tablet")
         assertTrue(tablet.valueSp >= phone.valueSp, "$phone vs $tablet")
         assertTrue(tablet.statusSp > phone.statusSp, "$phone vs $tablet")
+    }
+
+    @Test fun aTinyWidgetDropsTheLockBeforeSqueezingTheValue() {
+        val plan = planWidget(110f, 110f, 1f, false, valueChars = 4, actionCount = 3)
+        // The value keeps a readable width: four glyphs at its size fit the inner width.
+        assertTrue(plan.buttonHeightDp == 0f || plan.valueSp * 4 * 0.62f <= 110f - 32f, "$plan")
+    }
+
+    @Test fun aWideShortWidgetNeverReturnsAClippedValue() {
+        for (w in listOf(250f, 320f, 400f)) for (h in listOf(110f, 130f, 150f)) {
+            val plan = planWidget(w, h, 1f, false, valueChars = 4, actionCount = 4)
+            assertTrue(plan.valueSp >= 24f, "w=$w h=$h $plan")
+        }
     }
 }
