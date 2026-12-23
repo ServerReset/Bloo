@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.MotionShort
@@ -250,6 +251,10 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         lastCarsDone = state.powertrains.size
     }
 
+    // The glassy backdrop is a wash of the colour of the step you are on, easing from one accent to
+    // the next. This whole layer is the Haze source the cards, the bottom bar and the status strip
+    // blur - without the source attached they had nothing to refract and drew as flat tint.
+    val backdropHaze = remember { HazeState() }
     Box(
         Modifier.fillMaxSize()
             // Opaque, and a pointer target of its own so touches never fall through to what the
@@ -260,11 +265,9 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                 scaleX = 1f + 0.12f * e; scaleY = scaleX
             }
             .background(scheme.background)
+            .hazeSource(backdropHaze)
             .pointerInput(Unit) {},
     ) {
-        // The glassy backdrop: a wash of the colour of the step you are on, easing from one accent to
-        // the next. This whole layer is the Haze source the cards and the bottom bar blur.
-        val backdropHaze = remember { HazeState() }
         var bottomBarHeight by remember { mutableStateOf(com.bloo.uicommon.BlooSize.OnboardingBarGuessHeight) }
         val density = LocalDensity.current
         val accent by androidx.compose.animation.animateColorAsState(
