@@ -231,6 +231,9 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")
+    // The rule needs a host activity in the debug manifest (see the app module).
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.12.1")
 }
 
 // The watch APK ships as "Bloo-watch.apk" both in CI and on the GitHub Release, so the
