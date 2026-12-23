@@ -1,5 +1,13 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.semantics.semantics
+
+import androidx.compose.ui.semantics.contentDescription
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+
+import androidx.compose.foundation.horizontalScroll
+
 import com.bloo.bluelink.data.UiState
 import com.bloo.bluelink.data.powertrainLabelFor
 
@@ -297,16 +305,56 @@ internal fun CarHeaderRow(
         com.bloo.bluelink.data.Powertrain.HYBRID -> strings.powertrainHybridWord to AppIcons.Fuel
         com.bloo.bluelink.data.Powertrain.GAS -> strings.powertrainGasWord to AppIcons.Fuel
     }
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(GapRow),
-    ) {
-        MetaChip(v.model, hazeState = hazeState)
-        MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
-        LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
-        if (onOpenSettings != null) {
-            MetaChip(strings.carSettingsTitle, icon = AppIcons.Settings, hazeState = hazeState, onClick = onOpenSettings)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val plan = headerChipPlan(maxWidth.value)
+        val chips: @Composable () -> Unit = {
+            if (plan.model) MetaChip(v.model, hazeState = hazeState)
+            MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
+            LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
+            if (onOpenSettings != null) {
+                MetaChip(
+                    if (plan.settingsLabel) strings.carSettingsTitle else "",
+                    icon = AppIcons.Settings,
+                    hazeState = hazeState,
+                    modifier = Modifier.semantics { contentDescription = strings.carSettingsTitle },
+                    onClick = onOpenSettings,
+                )
+            }
+        }
+        if (plan.overflow) {
+            // Nothing left to drop: one line that scrolls instead of wrapping.
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(GapGroup),
+            ) { chips() }
+        } else {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(GapRow),
+            ) { chips() }
         }
     }
+}
+
+/** How the car header's chips fit in [widthDp]: everything, then settings as its icon, then no model chip, then overflow. */
+internal data class HeaderChipPlan(
+    /** The settings chip shows its label; false is the icon alone (still named for a screen reader). */
+    val settingsLabel: Boolean,
+    /** The model chip is shown at all. */
+    val model: Boolean,
+    /** Not even that fits: one line that overflows (scrolls) rather than wrapping. */
+    val overflow: Boolean,
+)
+
+internal const val HeaderChipsFullDp = 360f
+internal const val HeaderChipsIconOnlyDp = 280f
+internal const val HeaderChipsMinimalDp = 220f
+
+/** Pure, so the fit rule is unit-tested (see HeaderChipPlanTest). */
+internal fun headerChipPlan(widthDp: Float): HeaderChipPlan = when {
+    widthDp >= HeaderChipsFullDp -> HeaderChipPlan(settingsLabel = true, model = true, overflow = false)
+    widthDp >= HeaderChipsIconOnlyDp -> HeaderChipPlan(settingsLabel = false, model = true, overflow = false)
+    widthDp >= HeaderChipsMinimalDp -> HeaderChipPlan(settingsLabel = false, model = false, overflow = false)
+    else -> HeaderChipPlan(settingsLabel = false, model = false, overflow = true)
 }
