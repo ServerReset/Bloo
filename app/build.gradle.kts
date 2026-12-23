@@ -440,6 +440,12 @@ dependencies {
     // The car surface (Android Auto / Automotive templates): the garage shown on the car display.
     implementation("androidx.car.app:app:1.7.0")
     implementation("androidx.car.app:app-projected:1.7.0")
+    // Android XR: spatial panels when the app runs in Full Space on an XR device (plain 2D elsewhere).
+    implementation("androidx.xr.compose:compose:1.1.0-alpha01")
+    implementation("androidx.xr.scenecore:scenecore:1.1.0-alpha03")
+    implementation("androidx.xr.runtime:runtime:1.1.0-alpha04")
+    // Only needed by the minified build: R8 resolves the XR extension classes through this stub.
+    compileOnly("com.android.extensions.xr:extensions-xr:1.5.0")
 
     // Shizuku (optional): silent APK install for the self-update flow via local ADB.
     // `api`/`provider` ship; `:hidden-api-stub` is compileOnly (framework PackageInstaller

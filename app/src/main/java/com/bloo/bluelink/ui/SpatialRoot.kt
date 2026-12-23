@@ -1,0 +1,26 @@
+package com.bloo.bluelink.ui
+
+import androidx.compose.runtime.Composable
+import androidx.xr.compose.platform.LocalSpatialCapabilities
+import androidx.xr.compose.spatial.Subspace
+import androidx.xr.compose.subspace.SpatialPanel
+import androidx.xr.compose.subspace.layout.SubspaceModifier
+import androidx.xr.compose.subspace.layout.movable
+import androidx.xr.compose.subspace.layout.resizable
+
+/**
+ * On Android XR in Full Space, the app is a movable, resizable spatial panel; everywhere else -
+ * phones, tablets, ChromeOS, Android Auto, the watch and XR Home Space - it is the plain app.
+ * The capability check (not a device check) is what the XR guidance asks for: spatial support
+ * can come and go on the same device.
+ */
+@Composable
+internal fun SpatialRoot(content: @Composable () -> Unit) {
+    if (LocalSpatialCapabilities.current.isSpatialUiEnabled) {
+        Subspace {
+            SpatialPanel(SubspaceModifier.movable().resizable()) { content() }
+        }
+    } else {
+        content()
+    }
+}
