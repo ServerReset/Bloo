@@ -9,13 +9,11 @@ import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 
 import com.bloo.uicommon.GlassSurface
+import com.bloo.uicommon.announcesChanges
 
 import com.bloo.uicommon.RollingNumber
 
 
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
@@ -151,7 +149,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(GapSection),
-                        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.announcesChanges(mergeDescendants = true),
                     ) {
                         RollingNumber(
                             headline,

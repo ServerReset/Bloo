@@ -117,5 +117,9 @@ private fun heldBecause(reason: OverrideReason, heldTexts: Pair<String, String>)
     OverrideReason.SYSTEM_SETTING -> heldTexts.second
 }
 
-/** Marks a status line a screen reader should announce politely when it changes, without taking focus. */
-fun Modifier.announcesChanges(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
+/**
+ * Marks a status line a screen reader should announce politely when it changes, without taking focus.
+ * [mergeDescendants] folds the line's own text into the announced node, for a card that reads as one.
+ */
+fun Modifier.announcesChanges(mergeDescendants: Boolean = false): Modifier =
+    semantics(mergeDescendants = mergeDescendants) { liveRegion = LiveRegionMode.Polite }
