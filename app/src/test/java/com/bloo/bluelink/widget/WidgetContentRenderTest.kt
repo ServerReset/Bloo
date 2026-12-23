@@ -53,6 +53,13 @@ class WidgetContentRenderTest {
     }
 
     @Test
+    fun rendersTheConfigurableLayouts() {
+        // The two options a user can pick in the widget config screen, at the common size.
+        render("compact", car, PreviewSize.LARGE, choice = Choice(compact = true))
+        render("textlarge", car, PreviewSize.LARGE, choice = Choice(textSize = com.bloo.bluelink.widget.WidgetTextSize.LARGE))
+    }
+
+    @Test
     fun rendersAGasCar() {
         // No battery: no charge ring, the lock state is the value, the fuel level is a chip.
         val gas = car.copy(vin = "SAMPLEVIN00000003", name = "Dads Car", isEv = false, hasBattery = false, percent = null, charging = null, locked = false)
@@ -104,6 +111,7 @@ class WidgetContentRenderTest {
         fontScale: Float? = null,
         strings: com.bloo.bluelink.ui.strings.BlooStrings = StringsEn,
         rtl: Boolean = false,
+        choice: Choice = Choice(),
     ) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
@@ -130,7 +138,7 @@ class WidgetContentRenderTest {
                         ),
                     ) {
                         Box(Modifier.size(size.width, size.height)) {
-                            WidgetPreview(car, null, Choice(), size)
+                            WidgetPreview(car, null, choice, size)
                         }
                     }
                 }
