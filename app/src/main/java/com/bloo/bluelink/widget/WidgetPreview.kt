@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -137,20 +138,19 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                     }
                 }
                 when (plan.arrangement) {
-                    WidgetArrangement.MINIMAL -> Column(Modifier.fillMaxSize()) {
-                        header()
-                        Spacer(Modifier.weight(1f))
+                    WidgetArrangement.MINIMAL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                        // No header: at this size it only ellipsized to "..." and took the value's room.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { value() }
-                            PreviewButton(Icons.Filled.Lock, plan.buttonHeightDp.dp, Modifier)
+                            if (plan.buttonHeightDp > 0f) PreviewButton(Icons.Filled.Lock, plan.buttonHeightDp.dp, Modifier)
                         }
+                        if (plan.showStatus) status()
                     }
                     WidgetArrangement.SIDE -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).fillMaxSize()) {
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
                             header()
-                            Spacer(Modifier.weight(1f))
                             value()
-                            status()
+                            if (plan.showStatus) status()
                         }
                         Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap12))
                         PreviewControls(choice, car, plan, circles = true)

@@ -46,6 +46,8 @@ class WidgetSizesTest {
                 }
                 awaitIdle()
                 onNode(hasText("My Car")).assertExists()
+                // The value is what a glance is for: it must be there at every size.
+                onNode(hasText("72%")).assertExists()
             }
         }
     }
