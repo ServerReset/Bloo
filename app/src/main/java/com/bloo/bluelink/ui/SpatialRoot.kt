@@ -14,11 +14,17 @@ import androidx.xr.compose.subspace.layout.resizable
  * The capability check (not a device check) is what the XR guidance asks for: spatial support
  * can come and go on the same device.
  */
+/** True while the app runs inside the XR spatial panel (Full Space), false everywhere else. */
+internal val LocalXrSpatial = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 internal fun SpatialRoot(content: @Composable () -> Unit) {
     if (LocalSpatialCapabilities.current.isSpatialUiEnabled) {
         Subspace {
-            SpatialPanel(SubspaceModifier.movable().resizable()) { content() }
+            SpatialPanel(SubspaceModifier.movable().resizable()) {
+                // The panel is space itself: no app backdrop, so only the glass surfaces draw.
+                androidx.compose.runtime.CompositionLocalProvider(LocalXrSpatial provides true) { content() }
+            }
         }
     } else {
         content()
