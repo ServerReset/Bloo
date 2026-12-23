@@ -58,13 +58,20 @@ class WidgetContentRenderTest {
     }
 
     @Test
+    fun rendersEveryPalette() {
+        com.bloo.bluelink.ui.ColorPalette.entries.forEach { palette ->
+            render("palette_${palette.name.lowercase()}", car, PreviewSize.LARGE, palette = palette)
+        }
+    }
+
+    @Test
     fun rendersTheLightTheme() {
         org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
         render("light", car, PreviewSize.LARGE, dark = false)
         org.robolectric.RuntimeEnvironment.setQualifiers("+night")
     }
 
-    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true) {
+    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true, palette: com.bloo.bluelink.ui.ColorPalette = ColorPalette.BLUE) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
             setContent {
@@ -74,7 +81,7 @@ class WidgetContentRenderTest {
                         context = activity,
                         dark = dark,
                         dynamicColor = false,
-                        colorPalette = ColorPalette.BLUE,
+                        colorPalette = palette,
                         customPalette = null,
                         vibrancy = 1f,
                     ),

@@ -83,4 +83,31 @@ class WidgetSizesTest {
             DpSize(390.dp, 390.dp),
         )
     }
+
+    @Test
+    fun everyStripSizeComposes() {
+        val stripSizes = listOf(
+            DpSize(250.dp, 56.dp), DpSize(300.dp, 56.dp), DpSize(400.dp, 56.dp),
+            DpSize(250.dp, 80.dp), DpSize(320.dp, 100.dp),
+        )
+        stripSizes.forEach { size ->
+            runGlanceAppWidgetUnitTest {
+                setAppWidgetSize(size)
+                setContext(ApplicationProvider.getApplicationContext())
+                setState(emptyPreferences())
+                provideComposable {
+                    CompositionLocalProvider(
+                        LocalWidgetStrings provides StringsEn,
+                        LocalWidgetMetric provides false,
+                    ) {
+                        GlanceTheme {
+                            BlooStripWidget().Content(WidgetCars(sealed = false, cars = listOf(car)))
+                        }
+                    }
+                }
+                awaitIdle()
+                onNode(hasText("My Car")).assertExists()
+            }
+        }
+    }
 }
