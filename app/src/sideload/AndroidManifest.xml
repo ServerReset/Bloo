@@ -15,7 +15,8 @@
   artifact's manifest cannot carry them at all, and nothing in the Play artifact's code can install
   anything (the whole install path lives in this flavor's own source set too).
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <!-- Lets Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS show its "Allow" dialog directly
@@ -27,7 +28,7 @@
         <!-- Profileable for baseline-profile generation (the androidx.baselineprofile plugin only
              generates for release variants, and collection requires profileable or debuggable)
              and for shell-triggered profiling in the field. Shell-only access; no app surface. -->
-        <profileable android:shell="true" />
+        <profileable android:shell="true" tools:ignore="UnusedAttribute" />
         <!-- Shizuku entry point, here and not in main: only this build has the library, the class and
              the runtime permission, and the Play build carries none of them.
 

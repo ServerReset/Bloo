@@ -135,7 +135,9 @@
             <!-- Deep links (see ui/DeepLinks.kt): bloo://car/<vin> and bloo://settings open the
                  matching page from a browser, chat or another app (ChromeOS included). Navigation
                  only: no link runs a car command. -->
-            <intent-filter>
+            <!-- Two deliberate scheme+host pairs, one route each: tools:ignore because lint cannot
+                 tell them from a confused filter. -->
+            <intent-filter tools:ignore="IntentFilterUniqueDataAttributes">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -340,9 +342,11 @@
 
         <!-- The car surface: Android Auto (projected) and Automotive discover this service.
              IOT category: Bloo controls a connected vehicle (locks, climate, charging). -->
+        <!-- Exported by necessity: the car host binds by intent, there is no permission to hold. -->
         <service
             android:name=".car.BlooCarAppService"
-            android:exported="true">
+            android:exported="true"
+            tools:ignore="ExportedService">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.IOT" />
