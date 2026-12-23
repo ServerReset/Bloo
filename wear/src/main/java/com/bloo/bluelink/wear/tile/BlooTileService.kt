@@ -46,6 +46,14 @@ internal fun glanceDetail(value: String, state: String?, next: String?): String 
 internal fun glanceValue(car: VehicleSnapshot, metric: Boolean): String =
     car.bigValueOrNull() ?: car.rangeLabel(metric) ?: "-"
 
+/**
+ * A reading kept left-to-right inside RTL text. Digits are weak and the percent sign is neutral, so
+ * in an RTL locale "72%" was laid out as "%72"; an isolate keeps the run in its own order while the
+ * words around it stay RTL. Applied where the text is drawn, not in the formatters (whose output is
+ * asserted as plain text). Pure, so it is unit-tested.
+ */
+internal fun ltrReading(text: String): String = if (text.any { it.isDigit() }) "\u2066$text\u2069" else text
+
 /** Everything the main tile says about a car before it is drawn: the value, the line under it, the ring and its tone. */
 internal data class Glance(
     val value: String,
@@ -175,7 +183,7 @@ class BlooTileService : TileService() {
             // 24sp fits a percentage; a word ("Unlocked") would be cut off, so it is smaller.
             .addContent(
                 text(
-                    LayoutString(glance.value),
+                    LayoutString(ltrReading(glance.value)),
                     typography = if (glance.value.length > 4) Typography.TITLE_LARGE else Typography.NUMERAL_EXTRA_LARGE,
                     color = LayoutColor(glance.color),
                     maxLines = 1,
@@ -185,9 +193,9 @@ class BlooTileService : TileService() {
                 if (glance.detail.isNotBlank()) {
                     // A stale age is a footnote in the warning tone; the car's state is a line of its own.
                     if (glance.stale) {
-                        addContent(text(LayoutString(glance.detail), typography = Typography.LABEL_SMALL, color = LayoutColor(STALE), maxLines = 1))
+                        addContent(text(LayoutString(ltrReading(glance.detail)), typography = Typography.LABEL_SMALL, color = LayoutColor(STALE), maxLines = 1))
                     } else {
-                        addContent(text(LayoutString(glance.detail), typography = Typography.BODY_MEDIUM, maxLines = 1))
+                        addContent(text(LayoutString(ltrReading(glance.detail)), typography = Typography.BODY_MEDIUM, maxLines = 1))
                     }
                 }
             }
