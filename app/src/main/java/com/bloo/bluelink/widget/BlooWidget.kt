@@ -93,7 +93,12 @@ private fun WidgetContent(data: WidgetCars) {
     val prefs = currentState<Preferences>()
     val context = androidx.glance.LocalContext.current
     val opts = WidgetOptions.of(prefs)
-    val car = if (data.sealed) null else data.cars.firstOrNull { it.vin == prefs[WidgetKeys.VIN] } ?: data.cars.firstOrNull()
+    val car = if (data.sealed) null else {
+        // This widget's own car, else the app's selected one (same car as the app and tile), else the first.
+        data.cars.firstOrNull { it.vin == prefs[WidgetKeys.VIN] }
+            ?: data.cars.firstOrNull { it.vin == data.selectedVin }
+            ?: data.cars.firstOrNull()
+    }
     // Tapping the widget opens the app on THIS car, not just the app.
     val open = actionStartActivity(openCarIntent(context, car?.vin))
     val pad = widgetPad(opts.compact).dp

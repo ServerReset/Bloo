@@ -14,7 +14,14 @@ import com.bloo.bluelink.suspendRunCatching
 import kotlinx.coroutines.flow.first
 
 /** What a home-screen widget draws from: the saved cars, and whether the app is sealed after a restart (then there are none to show). */
-internal data class WidgetCars(val sealed: Boolean, val cars: List<VehicleSnapshot>, val metric: Boolean = false, val language: String = "system")
+internal data class WidgetCars(
+    val sealed: Boolean,
+    val cars: List<VehicleSnapshot>,
+    val metric: Boolean = false,
+    val language: String = "system",
+    /** The car the app has selected, so a widget with no car of its own shows the same one. */
+    val selectedVin: String? = null,
+)
 
 /** Whether the widget shows distances in kilometres: the app's own unit setting, provided once at the widget's root. */
 internal val LocalWidgetMetric = androidx.compose.runtime.staticCompositionLocalOf { false }
@@ -22,10 +29,11 @@ internal val LocalWidgetMetric = androidx.compose.runtime.staticCompositionLocal
 /** Reads the widgets' cars. Both widgets load the same way, so the sealed check and the snapshot read live here once. */
 internal suspend fun loadWidgetCars(context: Context): WidgetCars {
     val sealed = BootGate.isLocked(context)
-    val cars = if (sealed) emptyList() else suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
+    val snapshot = if (sealed) null else suspendRunCatching { SnapshotStore(context).current() }.getOrNull()
+    val cars = snapshot?.vehicles.orEmpty()
     val metric = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).metricDistance() }.getOrDefault(false)
     val language = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).appearance.first().language }.getOrDefault("system")
-    return WidgetCars(sealed, cars, metric, language)
+    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin)
 }
 
 /**

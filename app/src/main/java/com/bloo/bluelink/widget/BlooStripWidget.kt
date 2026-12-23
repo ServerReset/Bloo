@@ -65,16 +65,19 @@ internal enum class StripControl(val key: String, val label: String, val action:
 class BlooStripWidget : BlooGlanceWidget() {
     // Exact: the strip lays itself out from its real size (a roomier one gains a state line and a charge bar).
     @Composable
-    override fun Content(data: WidgetCars) = StripContent(data.cars)
+    override fun Content(data: WidgetCars) = StripContent(data.cars, data.selectedVin)
 }
 
 @Composable
-private fun StripContent(cars: List<VehicleSnapshot>) {
+private fun StripContent(cars: List<VehicleSnapshot>, selectedVin: String?) {
     val prefs = currentState<Preferences>()
     val context = androidx.glance.LocalContext.current
     val opts = WidgetOptions.of(prefs)
     val size = androidx.glance.LocalSize.current
-    val car = cars.firstOrNull { it.vin == prefs[WidgetKeys.VIN] } ?: cars.firstOrNull()
+    // This widget's own car, else the app's selected one, else the first.
+    val car = cars.firstOrNull { it.vin == prefs[WidgetKeys.VIN] }
+        ?: cars.firstOrNull { it.vin == selectedVin }
+        ?: cars.firstOrNull()
     val open = actionStartActivity(openCarIntent(context, car?.vin))
     // The strip follows the same options as the full widget (corners, text size, photo, level colour, which controls),
     // set in the same settings screen, and lays itself out from its real size: a roomier strip adds a state line and a

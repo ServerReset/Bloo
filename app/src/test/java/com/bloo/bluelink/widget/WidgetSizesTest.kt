@@ -110,4 +110,26 @@ class WidgetSizesTest {
             }
         }
     }
+
+    @Test
+    fun theWidgetShowsTheAppsSelectedCarWhenItHasNoCarOfItsOwn() {
+        val other = car.copy(vin = "SAMPLEVIN00000002", name = "Other Car")
+        runGlanceAppWidgetUnitTest {
+            setAppWidgetSize(DpSize(250.dp, 250.dp))
+            setContext(ApplicationProvider.getApplicationContext())
+            setState(emptyPreferences())
+            provideComposable {
+                CompositionLocalProvider(
+                    LocalWidgetStrings provides StringsEn,
+                    LocalWidgetMetric provides false,
+                ) {
+                    GlanceTheme {
+                        BlooWidget().Content(WidgetCars(sealed = false, cars = listOf(car, other), selectedVin = other.vin))
+                    }
+                }
+            }
+            awaitIdle()
+            onNode(hasText("Other Car")).assertExists()
+        }
+    }
 }
