@@ -1,10 +1,13 @@
 package com.bloo.bluelink.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.xr.compose.platform.LocalSpatialCapabilities
 import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialPanel
 import androidx.xr.compose.subspace.layout.SubspaceModifier
+import androidx.xr.compose.subspace.layout.height
+import androidx.xr.compose.subspace.layout.width
 import androidx.xr.compose.subspace.layout.movable
 import androidx.xr.compose.subspace.layout.resizable
 
@@ -21,7 +24,14 @@ internal val LocalXrSpatial = androidx.compose.runtime.staticCompositionLocalOf 
 internal fun SpatialRoot(content: @Composable () -> Unit) {
     if (LocalSpatialCapabilities.current.isSpatialUiEnabled) {
         Subspace {
-            SpatialPanel(SubspaceModifier.movable().resizable()) {
+            SpatialPanel(
+                // A comfortable floating card rather than a panel stretched to the display.
+                SubspaceModifier
+                    .width(1024.dp)
+                    .height(768.dp)
+                    .movable()
+                    .resizable(),
+            ) {
                 // The panel is space itself: no app backdrop, so only the glass surfaces draw.
                 androidx.compose.runtime.CompositionLocalProvider(LocalXrSpatial provides true) { content() }
             }
