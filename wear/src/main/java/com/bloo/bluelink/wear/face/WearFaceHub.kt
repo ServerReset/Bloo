@@ -58,10 +58,12 @@ fun WearFaceHub(
         contentAlignment = Alignment.Center,
     ) {
         // The value and its lines are one centred stack, so two state lines can't grow up into the value.
-        val stateLines = if (status == null) state.split(" · ").filter { it.isNotBlank() } else emptyList()
+        // A really small hub keeps one state line: a second one was clipped by the circle there.
+        val maxStateLines = if (size < 58.dp) 1 else 2
+        val stateLines = if (status == null) state.split(" · ").filter { it.isNotBlank() }.take(maxStateLines) else emptyList()
         val lineCount = stateLines.size + if ((status?.text ?: caption).isNotBlank()) 1 else 0
         // With two or more lines under it the value takes a little less of the hub, so the whole stack fits inside the circle.
-        val valueShare = if (lineCount >= 2) 0.30f else 0.36f
+        val valueShare = when { lineCount >= 3 -> 0.24f; lineCount == 2 -> 0.30f; else -> 0.36f }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AnimatedValue(
                 value = value,
