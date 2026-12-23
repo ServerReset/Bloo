@@ -27,8 +27,8 @@ internal fun SpatialRoot(content: @Composable () -> Unit) {
             SpatialPanel(
                 // A comfortable floating card rather than a panel stretched to the display.
                 SubspaceModifier
-                    .width(1024.dp)
-                    .height(768.dp)
+                    .width(800.dp)
+                    .height(600.dp)
                     .movable()
                     .resizable(),
             ) {
