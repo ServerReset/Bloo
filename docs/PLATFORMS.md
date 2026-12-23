@@ -13,8 +13,12 @@ work is doing the standard surface well and not fighting the skins.
 | Quick Settings tile | `LockTileService` |
 | Live Updates / promoted ongoing notification | `LiveCharge` (`setRequestPromotedOngoing`, API 36) with permission + settings deep link |
 | Launcher shortcuts | Dynamic per-car shortcuts (lock/unlock, climate, open) |
-| Share targets | `ACTION_SEND` for images and settings files |
+| Share targets | `ACTION_SEND` for images, settings files and text (a Bloo link in it opens like a deep link) |
+| Share sources | A car link, the car location, a settings export, a debug report |
+| Open with Bloo | `ACTION_VIEW` for a settings JSON from Files/Drive; files can also be dropped onto the window (ChromeOS/DeX/desktop) |
 | Deep links / verified app links | `bloo://car/<vin>`, `bloo://settings`, `https://lordreset.duckdns.org/bloo/...` (navigation only) |
+| Continuation | `onProvideAssistContent` hands the viewed car to the system for pickup on another device |
+| Google App Actions | `actions.intent.OPEN_APP_FEATURE` opens a feature by name |
 | Predictive back | Opted in; map sheet drives blur/shrink from back progress |
 | Cross-device continuation | `onProvideAssistContent` hands the viewed car to the system as its verified HTTPS link, for picking the session up on another device |
 | Splash screen | Android 12+ splash theme |
@@ -66,7 +70,7 @@ features. What matters is that the standard surface works on their skins:
 
 ## ChromeOS ("google book")
 
-Runs the same APK in a resizable desktop window. Verified at tablet width and in freeform
+Runs the same APK in a resizable desktop window, including file drops onto it. Verified at tablet width and in freeform
 desktop windows; keyboard shortcuts (Tab/PageUp/PageDown for cars, Ctrl+, for Settings) and
 pointer clicks are supported.
 
