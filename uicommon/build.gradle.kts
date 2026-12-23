@@ -70,8 +70,10 @@ dependencies {
     // Wear OS companion app's own wear.compose.material3.
     val composeBom = platform("androidx.compose:compose-bom:2025.04.01")
     implementation(composeBom)
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.ui:ui")
+    // The SAME Compose :app ships. The BOM is older, so without these the shared glass would be
+    // tested here against a different Compose than it runs on.
+    implementation("androidx.compose.foundation:foundation:1.12.1")
+    implementation("androidx.compose.ui:ui:1.12.1")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.animation:animation-core")
     implementation("androidx.compose.runtime:runtime")
@@ -99,7 +101,7 @@ dependencies {
     // Robolectric compose hover test: real mouse MotionEvents into MorphButtonCore (no mouse
     // device exists on the lab hardware/emulators to dispatch them on a device).
     testImplementation(composeBom)
-    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")
     testImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.18.1")
 }
