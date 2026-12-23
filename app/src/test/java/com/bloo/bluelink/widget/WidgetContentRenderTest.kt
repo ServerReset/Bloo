@@ -30,7 +30,7 @@ import org.robolectric.annotation.GraphicsMode
  * Robolectric, so its look can be judged and changed without a phone.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WidgetContentRenderTest {
     private val car = VehicleSnapshot(
@@ -44,7 +44,17 @@ class WidgetContentRenderTest {
             val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
             val view = ComposeView(activity).apply {
                 setContent {
-                    MaterialTheme(colorScheme = darkColorScheme()) {
+                    // The app real palette, not a generic scheme: contrast can only be judged in its colours.
+                    MaterialTheme(
+                        colorScheme = com.bloo.bluelink.ui.blooColorScheme(
+                            context = activity,
+                            dark = true,
+                            dynamicColor = false,
+                            colorPalette = com.bloo.bluelink.ui.ColorPalette.BLUE,
+                            customPalette = null,
+                            vibrancy = 1f,
+                        ),
+                    ) {
                         CompositionLocalProvider(LocalBlooStrings provides StringsEn) {
                             Box(Modifier.size(size.width, size.height)) {
                                 WidgetPreview(car, null, Choice(), size)

@@ -199,7 +199,7 @@ private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float
             com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
             if (showName) {
                 Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
-                DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, weight = FontWeight.Bold, color = scheme.onSurface, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             } else {
                 Spacer(Modifier.weight(1f))
             }
