@@ -166,6 +166,11 @@ internal fun rollingTokens(value: String): List<RollToken> {
 private fun RollingTokenRow(value: String, style: TextStyle, modifier: Modifier = Modifier) {
     // Direction comes from each AnimatedContent's own initialState/targetState, not a tracked
     // previous value, so it can never lag the actual change.
+    // Only digit-bearing readings reach here, and a numeric reading is left-to-right even in an
+    // RTL layout: an RTL Row reverses the tokens, so "72%" read "%72".
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         for (t in rollingTokens(value)) {
             AnimatedContent(
@@ -180,5 +185,6 @@ private fun RollingTokenRow(value: String, style: TextStyle, modifier: Modifier 
                 label = if (t.digits) "rollDigit" else "rollStatic",
             ) { s -> WiggleText(s, style = style, maxLines = 1, reduceMotion = false) }
         }
+    }
     }
 }

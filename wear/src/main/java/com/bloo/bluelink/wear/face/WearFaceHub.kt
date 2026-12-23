@@ -73,6 +73,10 @@ fun WearFaceHub(
                     fontFamily = if (LocalHeroSerif.current) FontFamily.Serif else null,
                     color = tint,
                     textAlign = TextAlign.Center,
+                    // A reading with digits ("72%", "214 mi") keeps left-to-right order inside an RTL
+                    // layout: as RTL text the trailing percent sign jumped to the front ("%72").
+                    textDirection = if (value.any { it.isDigit() }) androidx.compose.ui.text.style.TextDirection.Ltr
+                        else androidx.compose.ui.text.style.TextDirection.Content,
                     // Dp-sized text: the hub is a fixed circle, so the value must not grow with the font setting.
                     // A long value ("Unlocked") shrinks to fit rather than breaking mid-word.
                     fontSize = with(LocalDensity.current) {
