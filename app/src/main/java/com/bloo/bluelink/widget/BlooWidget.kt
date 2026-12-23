@@ -100,6 +100,14 @@ private fun WidgetContent(data: WidgetCars) {
     Box(
         GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(opts.corner.dp.dp).clickable(open),
     ) {
+        // The car, faint, under everything: the photo covers it when there is one, and a
+        // photo-less widget is then not an empty middle.
+        Image(
+            provider = ImageProvider(R.drawable.ic_widget_car_faint),
+            contentDescription = null,
+            modifier = GlanceModifier.fillMaxSize().padding(com.bloo.uicommon.GapHero),
+            colorFilter = androidx.glance.ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant),
+        )
         WidgetPhotoLayer(car, opts)
         val root = GlanceModifier.fillMaxSize().padding(pad)
         val strings = LocalWidgetStrings.current
