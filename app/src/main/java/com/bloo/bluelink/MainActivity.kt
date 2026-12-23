@@ -62,6 +62,13 @@ import androidx.compose.runtime.LaunchedEffect
  * that only needs to happen once per launch -- scheduling the background workers and routing
  * shortcut intents into the ViewModel.
  */
+/** An intent extra asking for the widget pin dialog: adb ... --es bloo_pin widget. */
+private const val EXTRA_PIN = "bloo_pin"
+private const val PIN_WIDGET = "widget"
+
+/** Whether an intent extra asks for the widget pin dialog. Pure, so it is unit-tested. */
+internal fun wantsWidgetPin(extra: String?): Boolean = extra == PIN_WIDGET
+
 class MainActivity : FragmentActivity() {
     companion object {
         /** The most recently created MainActivity, for [StartupFrameMonitor]'s `reportFullyDrawn()`. */
@@ -161,6 +168,7 @@ class MainActivity : FragmentActivity() {
             handleShareIntent(intent)
             handleOpenWithIntent(intent)
             handleDeepLinkIntent(intent)
+            handlePinIntent(intent)
             setIntent(Intent())
         }
         StartupTrace.mark(StartupLabels.MAIN_ACTIVITY_PRE_SET_CONTENT_DONE)
@@ -299,6 +307,7 @@ class MainActivity : FragmentActivity() {
         handleShareIntent(intent)
         handleOpenWithIntent(intent)
         handleDeepLinkIntent(intent)
+        handlePinIntent(intent)
     }
 
     /** A picture or a settings file shared into the app from another app's share sheet; see ShareIntake.kt. */
@@ -340,6 +349,23 @@ class MainActivity : FragmentActivity() {
             BlooLink.Settings -> viewModel.shortcutEvents.tryEmit(Shortcut.Settings)
             null -> Unit
         }
+    }
+
+    /**
+     * An intent asking for the home-screen widget pin dialog (the system places it with one tap;
+     * a manual placement needs a launcher drag that automation cannot do).
+     */
+    private fun handlePinIntent(intent: Intent?) {
+        if (!wantsWidgetPin(intent?.getStringExtra(EXTRA_PIN))) return
+        intent?.removeExtra(EXTRA_PIN)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(android.appwidget.AppWidgetManager::class.java)
+        if (!manager.isRequestPinAppWidgetSupported) return
+        manager.requestPinAppWidget(
+            android.content.ComponentName(this, com.bloo.bluelink.widget.BlooWidgetReceiver::class.java),
+            null,
+            null,
+        )
     }
 
     /** "Open with Bloo" on a settings file: the same import as sharing it. */
