@@ -67,9 +67,28 @@ internal enum class PreviewSize(val label: String, val width: Dp, val height: Dp
  * whether controls run in a row or a grid, the chips, the spacing -- is what the widget does at that size, tall and
  * narrow included.
  */
+// After the no-car guard the rest of the body is non-null, so its defensive ?. calls are
+// "unnecessary" to the compiler but deliberate: they stay, for the next nullable field.
+@Suppress("UNNECESSARY_SAFE_CALL")
 @Composable
 internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choice, size: PreviewSize) {
     val scheme = MaterialTheme.colorScheme
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    if (car == null) {
+        // No car: the live widget shows a message, so the preview must not invent one.
+        Box(
+            Modifier.size(size.width, size.height).clip(RoundedCornerShape(choice.corner.dp.dp))
+                .background(scheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                com.bloo.uicommon.BlooIcon(com.bloo.uicommon.AppIcons.DirectionsCar, size = com.bloo.uicommon.IconSize.Row, tint = scheme.primary)
+                DsText(strings.widgetNoCarYet, color = scheme.onSurface)
+                DsText(strings.widgetOpenToAddOne, color = scheme.onSurfaceVariant)
+            }
+        }
+        return
+    }
     val us = choice.textSize.scale
     val valueText = car?.bigValue() ?: "80%"
     val actions = widgetActionKeys(choice.climate, choice.charge, choice.flash, car?.hasBattery != false).size
