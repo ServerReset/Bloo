@@ -71,6 +71,12 @@ class WidgetContentRenderTest {
     }
 
     @Test
+    fun rendersRightToLeft() {
+        // Arabic strings in a right-to-left layout: the widget must mirror, not overflow or misalign.
+        render("rtl", car, PreviewSize.LARGE, strings = com.bloo.bluelink.ui.strings.StringsAr, rtl = true)
+    }
+
+    @Test
     fun rendersTheLightTheme() {
         // The full qualifier string: setQualifiers replaces what it is given, and a bare
         // "notnight" also dropped the screen size and density.
@@ -82,7 +88,16 @@ class WidgetContentRenderTest {
         }
     }
 
-    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true, palette: com.bloo.bluelink.ui.ColorPalette = ColorPalette.BLUE, fontScale: Float? = null) {
+    private fun render(
+        name: String,
+        car: VehicleSnapshot?,
+        size: PreviewSize,
+        dark: Boolean = true,
+        palette: com.bloo.bluelink.ui.ColorPalette = ColorPalette.BLUE,
+        fontScale: Float? = null,
+        strings: com.bloo.bluelink.ui.strings.BlooStrings = StringsEn,
+        rtl: Boolean = false,
+    ) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
             setContent {
@@ -98,7 +113,9 @@ class WidgetContentRenderTest {
                     ),
                 ) {
                     CompositionLocalProvider(
-                        LocalBlooStrings provides StringsEn,
+                        LocalBlooStrings provides strings,
+                        androidx.compose.ui.platform.LocalLayoutDirection provides
+                            if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr,
                         // The accessibility font scale, as the system would apply it to sp text.
                         androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
                             androidx.compose.ui.platform.LocalDensity.current.density,
