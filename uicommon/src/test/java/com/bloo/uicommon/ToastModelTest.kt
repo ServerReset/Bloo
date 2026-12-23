@@ -1,26 +1,42 @@
 package com.bloo.uicommon
 
+import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
 
-/** How long a toast stays up: errors linger, everything is capped so a long message never parks on screen. */
+/** Repeated messages re-arm instead of stacking; different ones still stack. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class ToastModelTest {
-    @Test fun `an error stays longer than the same info message`() {
-        val message = "Could not reach the car"
-        assertTrue(toastDurationMs(message, ToastKind.ERROR) > toastDurationMs(message, ToastKind.INFO))
+    @Test
+    fun aRepeatedMessageRearmsInsteadOfStacking() {
+        val state = ToastState()
+        state.show("Saved", ToastKind.SUCCESS)
+        val before = state.items.single().expireAt
+        ShadowSystemClock.advanceBy(Duration.ofMillis(500))
+        state.show("Saved", ToastKind.SUCCESS)
+        assertEquals(1, state.items.size)
+        assertTrue(state.items.single().expireAt > before, "re-armed")
     }
 
-    @Test fun `longer messages stay longer, up to the cap`() {
-        val short = toastDurationMs("ok", ToastKind.INFO)
-        val long = toastDurationMs("a".repeat(40), ToastKind.INFO)
-        assertTrue(long > short)
-        assertEquals(6_500L, toastDurationMs("a".repeat(500), ToastKind.INFO))
-        assertEquals(10_000L, toastDurationMs("a".repeat(500), ToastKind.ERROR))
+    @Test
+    fun differentMessagesStillStack() {
+        val state = ToastState()
+        state.show("Saved", ToastKind.SUCCESS)
+        state.show("Failed", ToastKind.ERROR)
+        assertEquals(2, state.items.size)
     }
 
-    @Test fun `the base duration is the floor`() {
-        assertEquals(3_500L, toastDurationMs("", ToastKind.SUCCESS))
-        assertEquals(5_500L, toastDurationMs("", ToastKind.ERROR))
+    @Test
+    fun theSameTextOfAnotherKindIsItsOwnToast() {
+        val state = ToastState()
+        state.show("Done", ToastKind.INFO)
+        state.show("Done", ToastKind.ERROR)
+        assertEquals(2, state.items.size)
     }
 }

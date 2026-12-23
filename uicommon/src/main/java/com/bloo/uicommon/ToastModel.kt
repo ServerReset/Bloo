@@ -52,10 +52,19 @@ class ToastState {
         // Toasts that overstayed because no host was mounted to run their clocks (a show before the
         // UI exists, or a screen swap) are gone, not replayed as a burst later.
         items.removeAll { !paused && it.expireAt + StaleAfterMs < now }
+        val duration = toastDurationMs(message, type)
+        // The same message again re-arms the live one instead of stacking a twin: a retrying screen or a
+        // held button must not bury the app in identical pills (the system Toast behaves the same way).
+        val existing = items.lastOrNull { !it.leaving && it.message == message && it.type == type }
+        if (existing != null) {
+            existing.expireAt = maxOf(existing.expireAt, nextExpiry(now, duration) - (if (paused) now - pausedAt else 0L))
+            existing.hardExpireAt = maxOf(existing.hardExpireAt, now + duration + MaxLifetimeExtraMs)
+            return
+        }
         // Created while the clocks are paused: resuming adds the whole pause to every live toast, so this one
         // starts the pause already owed, and nets out to its intended duration.
-        val expire = nextExpiry(now, toastDurationMs(message, type)) - (if (paused) now - pausedAt else 0L)
-        items += Toast(nextId++, message, type, expire, now + toastDurationMs(message, type) + MaxLifetimeExtraMs)
+        val expire = nextExpiry(now, duration) - (if (paused) now - pausedAt else 0L)
+        items += Toast(nextId++, message, type, expire, now + duration + MaxLifetimeExtraMs)
         trimToLimit()
     }
 
