@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.Screen
@@ -219,6 +222,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         com.bloo.uicommon.LocalGlassSettings provides com.bloo.uicommon.GlassSettings(
             appearance.ultraGlass, appearance.glassClarity,
         ),
+        // In XR there is no app backdrop to blur: each floating panel draws its solid frosted fill.
+        com.bloo.uicommon.LocalGlassNoBackdrop provides LocalXrSpatial.current,
     ) {
     // Biometric lock overlay: blur the whole app behind it and fade the blur away once unlocked.
     // Hoisted into their own small composables below so only those tiny scopes recompose per frame;
@@ -243,8 +248,18 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     MapBlurLayer(centralMap) {
     Box(Modifier.fillMaxSize()) {
     // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
-    // In XR the spatial panel is the space itself: no opaque backdrop, so the glass floats.
-    if (!LocalXrSpatial.current) AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
+    if (LocalXrSpatial.current) {
+        // The spatial panel is itself a floating glass card: a translucent tint, not the opaque app
+        // gradient, so text stays readable while the environment shows around and faintly through it.
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .matchParentSize()
+                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
+        )
+    } else {
+        // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
+        AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
+    }
     ScreenScaffold(target, tilt, vm, stateHolder, appearance, loading, accounts.isNotEmpty(), refreshing, locked, unlockedThisSession,
         backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
     }

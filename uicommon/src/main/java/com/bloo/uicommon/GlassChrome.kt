@@ -217,6 +217,16 @@ val LocalPebbleFloating = androidx.compose.runtime.staticCompositionLocalOf { fa
 
 val LocalBackdropHaze = androidx.compose.runtime.staticCompositionLocalOf<HazeState?> { null }
 
+/**
+ * True where the glass has no backdrop of its own to blur (an XR spatial panel floating over the
+ * environment): cards then use their solid frosted fill, because a blur of nothing is transparent.
+ */
+val LocalGlassNoBackdrop = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** Whether a card takes the blur path: it needs a haze source, no lift, and a backdrop at all. Pure, so it is unit-tested. */
+internal fun glassUsesBlur(hazePresent: Boolean, floating: Boolean, noBackdrop: Boolean): Boolean =
+    hazePresent && !floating && !noBackdrop
+
 /** Tint kept by a glass card over the blur: enough to read text on, little enough to look frosted. */
 
 /**
@@ -262,7 +272,7 @@ fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false
     val floating = LocalPebbleFloating.current
     // A lifted pebble is scaled and moved and a blur smears under it, so it wears a flat but transparent fill.
     val haze = LocalBackdropHaze.current.takeUnless { floating }
-    if (haze != null && blurCapable()) {
+    if (glassUsesBlur(haze != null, floating, LocalGlassNoBackdrop.current) && blurCapable()) {
         // No backdrop blur under a card: the aurora behind is already smooth, so a 20dp blur looks identical at full cost.
         // The veil over it is the frosted look; veil and sheen are plain draws and stay on while moving.
         // Veil and sheen as ONE fill (the sheen blended over the veil at each stop): a card painted its whole area twice every frame.
