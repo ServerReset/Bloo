@@ -158,6 +158,9 @@ data class WearStrings(
     val carUnlockedTpl: String,
     val gripPreviewLockDesc: String,
     val rangePreviewDesc: String,
+    /** The charge complication: its preview description and its spoken form. Defaulted, so a language that has not translated them compiles. */
+    val chargePreviewDesc: String = "Charge",
+    val chargeSpokenTpl: String = "%1\$s charge %2\$s",
     val gripPreviewClimateDesc: String,
     val climateSpokenTpl: String,
     val rangeSpokenTpl: String,

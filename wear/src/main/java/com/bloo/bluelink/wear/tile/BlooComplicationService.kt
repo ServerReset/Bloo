@@ -127,6 +127,17 @@ class BlooRangeComplicationService : BlooTextComplication(R.drawable.ic_stat_blo
     override fun icon(car: VehicleSnapshot) = R.drawable.ic_stat_bloo
 }
 
+/** The charge ("72%") with the bolt; a tap runs the charge control. */
+class BlooChargeComplicationService : BlooTextComplication(R.drawable.tile_bolt, 4, "charge") {
+    override fun previewText(strings: WearStrings): Pair<String, String> = "72%" to strings.chargePreviewDesc
+    override fun text(car: VehicleSnapshot, strings: WearStrings): Pair<String, String>? = chargeComplication(car, strings)
+    override fun icon(car: VehicleSnapshot) = R.drawable.tile_bolt
+}
+
+/** The charge complication's reading: the percent, spoken with the car's name. Null when the car has no charge figure. Pure, so it is unit-tested. */
+internal fun chargeComplication(car: VehicleSnapshot, strings: WearStrings): Pair<String, String>? =
+    car.percent?.let { p -> "$p%" to strings.chargeSpokenTpl.replace("%1\$s", car.name).replace("%2\$s", "$p%") }
+
 /** The climate ("On" or "Off") with the snowflake; a tap runs the climate control. */
 class BlooClimateComplicationService : BlooTextComplication(R.drawable.tile_climate, 3, "climate") {
     override fun previewText(strings: WearStrings): Pair<String, String> = strings.offWord to strings.gripPreviewClimateDesc
