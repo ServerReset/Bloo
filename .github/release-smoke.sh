@@ -22,6 +22,7 @@ BT=$(ls "$HOME/Android/Sdk/build-tools" | sort -V | tail -1)
 export PATH="$HOME/Android/Sdk/platform-tools:$HOME/Android/Sdk/build-tools/$BT:$PATH"
 KS=$HOME/.android/debug.keystore
 [ -f "$KS" ] || fail "no debug keystore to sign the release with"
+rm -f /tmp/bloo-release-aligned.apk "$OUT"
 zipalign -p 4 "$APK" /tmp/bloo-release-aligned.apk || fail "zipalign"
 apksigner sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$OUT" /tmp/bloo-release-aligned.apk || fail "sign"
 
@@ -43,4 +44,21 @@ echo "$top" | grep -q "$APP/.*MainActivity" || fail "the deep link left the app:
 crash=$($ADB logcat -d | grep -c "FATAL EXCEPTION")
 [ "$crash" = "0" ] || fail "a crash in the release run"
 
-echo "RESULT: PASS - the release build launches, stays up and routes a deep link."
+# The widget is the most reflective surface (Glance builds its views by composition): pin it and
+# check the launcher really holds a NEW instance afterwards.
+count_widgets() {
+  $ADB shell dumpsys appwidget | grep -c "provider=ProviderId{.*$APP/com.bloo.bluelink.widget.BlooWidgetReceiver"
+}
+before=$(count_widgets)
+$ADB shell am start -n "$APP/$APP.MainActivity" --es bloo_pin widget >/dev/null 2>&1
+sleep 5
+$ADB shell uiautomator dump /sdcard/bloo-pin.xml >/dev/null 2>&1
+BOUNDS=$($ADB shell cat /sdcard/bloo-pin.xml | tr ">" "\n" | grep "Add to home screen" | grep -o "bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" | grep -o "[0-9]*" | tr "\n" " ")
+[ -n "$BOUNDS" ] || fail "no widget pin dialog (is the device unlocked?)"
+set -- $BOUNDS
+$ADB shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+sleep 5
+after=$(count_widgets)
+[ "$after" -gt "$before" ] || fail "the widget was not placed ($before -> $after)"
+
+echo "RESULT: PASS - the release build launches, stays up, routes a deep link and places its widget."
