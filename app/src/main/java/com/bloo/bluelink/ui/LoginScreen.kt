@@ -101,6 +101,7 @@ import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Brand
 import com.bloo.bluelink.data.brand
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import kotlin.math.max
 import kotlinx.coroutines.flow.first
 import com.bloo.uicommon.AppIcons
@@ -152,6 +153,8 @@ internal fun LoginScreen(
      * no Settings to change it in, and the welcome step's picker is behind sign-in. */
     languagePreference: String = "system",
     onLanguageChange: (String) -> Unit = {},
+    /** The app-wide haze state the toasts and the status strip sample: the form below is its source. */
+    hazeState: HazeState,
 ) {
     TrackRecompositions("LoginScreen")
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
@@ -251,9 +254,7 @@ internal fun LoginScreen(
 
     if (onCancel != null) BackHandler { onCancel() }
 
-    // Real backdrop blur of the Aurora background for the StatusBarScrim below (see its doc for why Modifier.blur won't do).
-    val hazeState = remember { HazeState() }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().hazeSource(hazeState)) {
         AnimatedVisibility(
             visible = shown,
             modifier = Modifier.fillMaxSize(),

@@ -80,6 +80,7 @@ private fun LoginPage(
     loading: Boolean,
     hasAccounts: Boolean,
     appearance: SettingsStore.Appearance,
+    hazeState: HazeState,
 ) {
     val kiaOtp = stateHolder.value.kiaOtp
     val canadaOtp = stateHolder.value.canadaOtp
@@ -109,6 +110,7 @@ private fun LoginPage(
                 onInfo = vm::reportInfo,
                 languagePreference = appearance.language,
                 onLanguageChange = vm::setLanguage,
+                hazeState = hazeState,
                 // After a restart there is no biometric way in: the account details come first, and the one prompt follows them (see
                 // reauthAfterRestart).
                 onFingerprint = if (fingerprintOffered) ({ vm.promptBiometricUnlock(loginContext) }) else null,
@@ -157,7 +159,7 @@ private fun ScreenPage(
             StartupTrace.once("screen-loading", StartupLabels.SCREEN_LOADING_COMPOSED)
             LoadingScreen(Modifier.padding(padding))
         }
-        Screen.Login -> LoginPage(vm, stateHolder, padding, loading, hasAccounts, appearance)
+        Screen.Login -> LoginPage(vm, stateHolder, padding, loading, hasAccounts, appearance, searchHazeState)
         // One deck of cards for every setup flow: first run (restore, setup, look, cars),
         // and the cars detected later.
         Screen.Onboarding -> OnboardingScreen(vm)
