@@ -53,6 +53,13 @@ class WidgetContentRenderTest {
     }
 
     @Test
+    fun rendersAGasCar() {
+        // No battery: no charge ring, the lock state is the value, the fuel level is a chip.
+        val gas = car.copy(vin = "SAMPLEVIN00000003", name = "Dads Car", isEv = false, hasBattery = false, percent = null, charging = null, locked = false)
+        render("gas", gas, PreviewSize.LARGE)
+    }
+
+    @Test
     fun rendersTheEmptyState() {
         render("empty", null, PreviewSize.LARGE)
     }
