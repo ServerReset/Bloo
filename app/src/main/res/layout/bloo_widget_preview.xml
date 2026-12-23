@@ -1,14 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The widget's static preview in the launcher's picker. Plain colours, not the platform's
      system_neutral*/system_accent* roles: those are API 31+, and this must render on every device
-     the app supports (minSdk 26). It is a picture, not the live widget. -->
+     the app supports (minSdk 26). It is a picture, not the live widget, and it mirrors the live
+     one's shape: car name and status, the big charge figure, a car watermark, and the control row. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bloo_widget_preview_bg"
-    android:padding="14dp"
+    android:padding="16dp"
     tools:ignore="ContentDescription,HardcodedText,UseAppTint">
+
+    <!-- The car, as a soft watermark behind the figures. -->
+    <ImageView
+        android:id="@+id/preview_car"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_centerInParent="true"
+        android:layout_marginEnd="12dp"
+        android:alpha="0.16"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_car"
+        android:tint="@color/widget_preview_accent" />
 
     <TextView
         android:id="@+id/preview_name"
@@ -20,34 +33,78 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/preview_state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/preview_name"
+        android:layout_marginTop="2dp"
+        android:text="@string/widget_preview_status"
+        android:textColor="@color/widget_preview_muted"
+        android:textSize="@dimen/widget_preview_status_size" />
+
+    <!-- The main control, top right, as the live widget has it. -->
+    <ImageView
+        android:id="@+id/preview_action"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_alignParentEnd="true"
+        android:background="@drawable/bloo_widget_preview_btn"
+        android:padding="11dp"
+        android:src="@drawable/ic_widget_lock"
+        android:tint="@color/widget_preview_accent" />
+
+    <TextView
         android:id="@+id/preview_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/preview_state"
+        android:layout_above="@+id/preview_actions"
+        android:layout_marginBottom="8dp"
         android:text="@string/widget_preview_charge"
         android:textColor="@color/widget_preview_ink"
         android:textSize="@dimen/widget_preview_charge_size"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/preview_state"
-        android:layout_width="wrap_content"
+    <!-- The row of controls the 4x3 widget has room for. -->
+    <LinearLayout
+        android:id="@+id/preview_actions"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_marginEnd="8dp"
-        android:layout_toStartOf="@+id/preview_action"
-        android:text="@string/widget_preview_status"
-        android:textColor="@color/widget_preview_muted"
-        android:textSize="@dimen/widget_preview_status_size" />
+        android:orientation="horizontal">
 
-    <ImageView
-        android:id="@+id/preview_action"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentBottom="true"
-        android:background="@drawable/bloo_widget_preview_btn"
-        android:padding="10dp"
-        android:src="@drawable/ic_widget_lock"
-        android:tint="@color/widget_preview_accent" />
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bloo_widget_preview_btn"
+            android:padding="10dp"
+            android:src="@drawable/ic_widget_climate"
+            android:tint="@color/widget_preview_accent" />
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bloo_widget_preview_btn"
+            android:padding="10dp"
+            android:src="@drawable/ic_widget_bolt"
+            android:tint="@color/widget_preview_accent" />
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bloo_widget_preview_btn"
+            android:padding="10dp"
+            android:src="@drawable/ic_widget_flash"
+            android:tint="@color/widget_preview_accent" />
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bloo_widget_preview_btn"
+            android:padding="10dp"
+            android:src="@drawable/ic_widget_refresh"
+            android:tint="@color/widget_preview_accent" />
+    </LinearLayout>
 </RelativeLayout>
