@@ -130,6 +130,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    testOptions {
+        unitTests {
+            // Robolectric tests (WearOngoingCardTest) need the merged resources/manifest.
+            isIncludeAndroidResources = true
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -220,6 +227,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.20")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 // The watch APK ships as "Bloo-watch.apk" both in CI and on the GitHub Release, so the
