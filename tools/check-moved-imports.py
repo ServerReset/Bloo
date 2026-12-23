@@ -68,6 +68,8 @@ _DECL_TAIL = (
 UNPROVABLE = {
     ("app/src/main/java/com/bloo/bluelink/data/DefaultClimateStart.kt", "action"):
         "member of the CarCommand receiver",
+    ("app/src/test/java/com/bloo/bluelink/widget/WidgetSizesTest.kt", "awaitIdle"):
+        "member of GlanceAppWidgetUnitTest (the test receiver), not the uicommon extension",
     ("app/src/main/java/com/bloo/bluelink/widget/BlooWidget.kt", "lastServiceMiles"):
         "member of the VehicleSnapshot receiver",
 }
