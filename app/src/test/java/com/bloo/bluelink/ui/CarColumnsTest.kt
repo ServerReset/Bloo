@@ -21,4 +21,13 @@ class CarColumnsTest {
         assertEquals(4, carColumnsFor(1500f))
         assertEquals(4, carColumnsFor(2560f))
     }
+
+    @Test
+    fun xrStaysAtTwoCarsUntilThePanelIsWide() {
+        assertEquals(2, carColumnsFor(640f, xr = true))
+        assertEquals(2, carColumnsFor(1024f, xr = true))
+        assertEquals(3, carColumnsFor(1280f, xr = true))
+        // Without XR the same widths keep the normal rules.
+        assertEquals(3, carColumnsFor(1024f))
+    }
 }

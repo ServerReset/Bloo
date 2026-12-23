@@ -92,7 +92,7 @@ internal fun GarageScreen(
     // See StatusBarScrim's doc for why plain Modifier.blur never worked here.
     DisposableEffect(Unit) { onDispose { vm.setMapExpanded(false) } }
     // As many whole two-column cars as fit side by side; capped at the number of items.
-    val naturalColumns = carColumnsFor(widthDp.value).coerceIn(1, slots)
+    val naturalColumns = carColumnsFor(widthDp.value, xr = LocalXrSpatial.current).coerceIn(1, slots)
     // The full-screen button only with more than one column to expand away from.
     val multiColumn = naturalColumns >= 2
     // Full screen: one car takes the whole window (in two columns). Grid only; a narrow window resets it.

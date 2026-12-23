@@ -310,10 +310,18 @@ internal const val FOUR_COLUMN_MIN_DP = 1500
  * (GarageScreen's `twoColumn`).
  */
 
-internal fun carColumnsFor(widthDp: Float): Int = when {
-    widthDp >= FOUR_COLUMN_MIN_DP -> 4
-    widthDp >= THREE_COLUMN_MIN_DP -> 3
-    widthDp >= TWO_COLUMN_MIN_DP -> 2
-    else -> 1
+internal fun carColumnsFor(widthDp: Float, xr: Boolean = false): Int {
+    val columns = when {
+        widthDp >= FOUR_COLUMN_MIN_DP -> 4
+        widthDp >= THREE_COLUMN_MIN_DP -> 3
+        widthDp >= TWO_COLUMN_MIN_DP -> 2
+        else -> 1
+    }
+    // In a headset the panel floats at a comfortable size: two cars read well, a third only once the
+    // panel is genuinely wide (it can be resized).
+    return if (xr && widthDp < XR_WIDE_MIN_DP) columns.coerceAtMost(2) else columns
 }
+
+/** In XR, wider than this gets the normal column count back (the panel is user-resizable). */
+internal const val XR_WIDE_MIN_DP = 1200f
 
