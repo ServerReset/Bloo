@@ -59,6 +59,8 @@ class WidgetPreviewRenderTest {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         File(out).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Every surface has a reference: a silent visual regression fails here.
+        WidgetGolden.check(File(out).nameWithoutExtension, bitmap)
     }
 
     private companion object {
