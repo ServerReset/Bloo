@@ -79,7 +79,8 @@ class LockTileService : TileService() {
             applyTile(tile, name = null, locked = null, armed = false)
             return
         }
-        val car = SnapshotStore(this).current().vehicles.firstOrNull()
+        // The selected car, not just the first: the tile is the app's lock in the shade.
+        val car = SnapshotStore(this).current().selected
         applyTile(tile, car?.name, car?.locked, armed = false)
     }
 
@@ -92,6 +93,14 @@ class LockTileService : TileService() {
             locked == null -> Tile.STATE_UNAVAILABLE
             locked -> Tile.STATE_ACTIVE
             else -> Tile.STATE_INACTIVE
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Spoken by TalkBack when the tile is focused, without crowding the visible subtitle.
+            tile.stateDescription = when {
+                locked == null -> null
+                armed -> getString(R.string.qs_tile_tap_again)
+                else -> getString(if (locked) R.string.qs_tile_locked else R.string.qs_tile_unlocked)
+            }
         }
         if (Build.VERSION.SDK_INT >= 29) {
             tile.subtitle = when {
