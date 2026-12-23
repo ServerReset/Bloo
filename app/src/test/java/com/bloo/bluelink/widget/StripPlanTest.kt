@@ -59,4 +59,23 @@ class StripPlanTest {
             }
         }
     }
+
+    @Test fun theBoundsHoldAtTheAccessibilityScale() {
+        for (w in listOf(110f, 200f, 330f, 480f, 800f)) {
+            for (h in listOf(40f, 56f, 72f, 96f, 140f)) {
+                for (fs in listOf(1.3f, 2f)) {
+                    val plan = planStrip(w, h, fs)
+                    assertTrue(plan.buttonDp in 32f..54f, "button ${plan.buttonDp} at ${w}x$h fs=$fs")
+                    assertTrue(plan.controlCount in 1..4, "controls ${plan.controlCount} at ${w}x$h fs=$fs")
+                    assertTrue(plan.valueSp in 22f..30f, "value ${plan.valueSp} at ${w}x$h fs=$fs")
+                }
+            }
+        }
+    }
+
+    @Test fun theSmallestStripStaysOneLineAtTheAccessibilityScale() {
+        val plan = planStrip(250f, 56f, 1.3f)
+        assertFalse(plan.tall, "one row at 1.3x: no state line or bar to clip")
+        assertFalse(plan.showState)
+    }
 }
