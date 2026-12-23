@@ -1,44 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The strip widget's static preview in the launcher's picker: a horizontal row with
-     the name, the value and the state, the way the live strip lays them out. Plain
-     colours, like the card's preview (see bloo_widget_preview.xml). It is a picture,
-     not the live widget. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The strip widget's static preview in the launcher's picker. The car fills it as the
+     background (as the live strip wears the car's photo behind its text), with the name, value
+     and state over it. Plain colours, like the card's preview (see bloo_widget_preview.xml). It
+     is a picture, not the live widget. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bloo_widget_preview_bg"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
     android:padding="12dp"
     tools:ignore="ContentDescription,HardcodedText,UseAppTint">
 
-    <TextView
-        android:id="@+id/preview_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="10dp"
-        android:text="@string/widget_preview_car_name"
-        android:textColor="@color/widget_preview_ink"
-        android:textSize="@dimen/widget_preview_name_size"
-        android:textStyle="bold" />
+    <!-- Mostly background: the car spans the strip, cropped, behind the text. -->
+    <ImageView
+        android:id="@+id/preview_car"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.30"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_widget_car"
+        android:tint="@color/widget_preview_accent" />
 
-    <TextView
-        android:id="@+id/preview_value"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/widget_preview_charge"
-        android:textColor="@color/widget_preview_ink"
-        android:textSize="@dimen/widget_preview_charge_size_strip"
-        android:textStyle="bold" />
+        android:layout_centerVertical="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/preview_state"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:text="@string/widget_preview_status"
-        android:textColor="@color/widget_preview_muted"
-        android:textSize="@dimen/widget_preview_status_size" />
+        <TextView
+            android:id="@+id/preview_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:text="@string/widget_preview_car_name"
+            android:textColor="@color/widget_preview_ink"
+            android:textSize="@dimen/widget_preview_name_size"
+            android:textStyle="bold" />
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/preview_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_preview_charge"
+            android:textColor="@color/widget_preview_ink"
+            android:textSize="@dimen/widget_preview_charge_size_strip"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/preview_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="@string/widget_preview_status"
+            android:textColor="@color/widget_preview_muted"
+            android:textSize="@dimen/widget_preview_status_size" />
+    </LinearLayout>
+</RelativeLayout>

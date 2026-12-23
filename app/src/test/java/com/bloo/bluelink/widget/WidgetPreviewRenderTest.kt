@@ -31,16 +31,25 @@ class WidgetPreviewRenderTest {
         draw(view, WIDTH, HEIGHT)
     }
 
-    private fun draw(view: View, width: Int, height: Int) {
+    @Test
+    fun rendersTheStripPreview() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val view = LayoutInflater.from(context).inflate(R.layout.bloo_strip_widget_preview, FrameLayout(context), false)
+        draw(view, STRIP_WIDTH, STRIP_HEIGHT, "/tmp/widget_strip_preview.png")
+    }
+
+    private fun draw(view: View, width: Int, height: Int, out: String = "/tmp/widget_preview.png") {
         view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
         view.layout(0, 0, width, height)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        File("/tmp/widget_preview.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(out).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private companion object {
         const val WIDTH = 1100
         const val HEIGHT = 700
+        const val STRIP_WIDTH = 1100
+        const val STRIP_HEIGHT = 300
     }
 }
