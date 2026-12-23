@@ -38,6 +38,21 @@ class WidgetPreviewRenderTest {
         draw(view, STRIP_WIDTH, STRIP_HEIGHT, "/tmp/widget_strip_preview.png")
     }
 
+    @Test
+    fun rendersTheStripPreviewRightToLeft() {
+        // Arabic + explicit RTL layout direction (qualifier order matters: locale first, then ldrtl).
+        org.robolectric.RuntimeEnvironment.setQualifiers("ar-rEG-ldrtl-w411dp-h891dp-night-xxhdpi")
+        try {
+            val context: Context = ApplicationProvider.getApplicationContext()
+            val view = LayoutInflater.from(context).inflate(R.layout.bloo_strip_widget_preview, FrameLayout(context), false)
+            // An unattached inflated view keeps LTR; the launcher attaches it, so say the direction here.
+            view.layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+            draw(view, STRIP_WIDTH, STRIP_HEIGHT, "/tmp/widget_strip_preview_rtl.png")
+        } finally {
+            org.robolectric.RuntimeEnvironment.setQualifiers("w411dp-h891dp-night-xxhdpi")
+        }
+    }
+
     private fun draw(view: View, width: Int, height: Int, out: String = "/tmp/widget_preview.png") {
         view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
         view.layout(0, 0, width, height)
