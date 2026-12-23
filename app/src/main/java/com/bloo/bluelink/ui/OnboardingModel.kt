@@ -127,12 +127,8 @@ internal fun buildOnboardingSteps(
         }
         OnboardingMode.FirstRun -> {
             add(OnboardingStep(OnboardingStepKind.LANGUAGE))
-            add(OnboardingStep(OnboardingStepKind.FEATURE_LIVE))
-            add(OnboardingStep(OnboardingStepKind.FEATURE_CLIMATE))
-            add(OnboardingStep(OnboardingStepKind.FEATURE_LOCK))
-            add(OnboardingStep(OnboardingStepKind.FEATURE_FIND))
-            add(OnboardingStep(OnboardingStepKind.FEATURE_WIDGETS))
-            add(OnboardingStep(OnboardingStepKind.FEATURE_CARS))
+            // The feature tour is Replay-only: on a first run it was six pages of marketing before
+            // anything could be done, and the deck is already long with the setup and car cards.
             add(OnboardingStep(OnboardingStepKind.SETUP))
             add(OnboardingStep(OnboardingStepKind.LOOK))
             add(OnboardingStep(OnboardingStepKind.ALERTS))

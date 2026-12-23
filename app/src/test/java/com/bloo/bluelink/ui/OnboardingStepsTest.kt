@@ -44,10 +44,9 @@ class OnboardingStepsTest {
 
     private fun OnboardingStepKind.isCarCard() = name.startsWith("CAR_") || this == OnboardingStepKind.AUTOLOCK
 
+    // The feature tour is Replay-only (see buildOnboardingSteps), so a first run starts with setup.
     private val firstRunHead = listOf(
-        OnboardingStepKind.LANGUAGE, OnboardingStepKind.FEATURE_LIVE, OnboardingStepKind.FEATURE_CLIMATE,
-        OnboardingStepKind.FEATURE_LOCK, OnboardingStepKind.FEATURE_FIND, OnboardingStepKind.FEATURE_WIDGETS,
-        OnboardingStepKind.FEATURE_CARS, OnboardingStepKind.SETUP, OnboardingStepKind.LOOK,
+        OnboardingStepKind.LANGUAGE, OnboardingStepKind.SETUP, OnboardingStepKind.LOOK,
         OnboardingStepKind.ALERTS, OnboardingStepKind.RESTORE,
     )
     /**
