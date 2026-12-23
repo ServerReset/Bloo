@@ -160,6 +160,12 @@ object BlooGlass {
 
     /** A card's fill where there is no blur: solid enough to read, and see-through while a card is picked up. */
     const val CardFillNoBlur = 0.82f
+
+    /**
+     * How solid a surface is where there is no backdrop to blur (an XR spatial panel floating over
+     * the environment): a thin blur tint would leave nothing to read against.
+     */
+    const val NoBackdropFill = 0.92f
     const val CardFillLifted = 0.30f
 
     /** The frosted rim on chrome: brightest at the top, faintest midway. */

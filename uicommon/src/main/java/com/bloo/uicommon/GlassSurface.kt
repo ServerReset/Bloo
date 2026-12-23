@@ -138,8 +138,14 @@ fun GlassSurface(
                     ),
             )
         }
-        // The tint and sheen, on top of the blur, as one fill (see veilWithSheen).
-        val tintAndSheen = remember(tint) { veilWithSheen(tint) }
+        // The tint and sheen, on top of the blur, as one fill (see veilWithSheen). With no backdrop
+        // at all (XR), a thin blur tint has nothing to read against, so it gets a real fill.
+        val fill = if (LocalGlassNoBackdrop.current) {
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = com.bloo.uicommon.BlooGlass.NoBackdropFill)
+        } else {
+            tint
+        }
+        val tintAndSheen = remember(fill) { veilWithSheen(fill) }
         Box(Modifier.matchParentSize().clip(shape).background(tintAndSheen))
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
