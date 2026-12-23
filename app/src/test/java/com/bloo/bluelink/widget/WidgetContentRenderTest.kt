@@ -65,6 +65,12 @@ class WidgetContentRenderTest {
     }
 
     @Test
+    fun rendersAtALargeFontScale() {
+        // Accessibility text size (1.3): the plan must still leave every line its room.
+        PreviewSize.entries.forEach { size -> render("font130_${size.name.lowercase()}", car, size, fontScale = 1.3f) }
+    }
+
+    @Test
     fun rendersTheLightTheme() {
         // The full qualifier string: setQualifiers replaces what it is given, and a bare
         // "notnight" also dropped the screen size and density.
@@ -76,7 +82,7 @@ class WidgetContentRenderTest {
         }
     }
 
-    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true, palette: com.bloo.bluelink.ui.ColorPalette = ColorPalette.BLUE) {
+    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true, palette: com.bloo.bluelink.ui.ColorPalette = ColorPalette.BLUE, fontScale: Float? = null) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
             setContent {
@@ -91,7 +97,14 @@ class WidgetContentRenderTest {
                         vibrancy = 1f,
                     ),
                 ) {
-                    CompositionLocalProvider(LocalBlooStrings provides StringsEn) {
+                    CompositionLocalProvider(
+                        LocalBlooStrings provides StringsEn,
+                        // The accessibility font scale, as the system would apply it to sp text.
+                        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                            androidx.compose.ui.platform.LocalDensity.current.density,
+                            fontScale ?: androidx.compose.ui.platform.LocalDensity.current.fontScale,
+                        ),
+                    ) {
                         Box(Modifier.size(size.width, size.height)) {
                             WidgetPreview(car, null, Choice(), size)
                         }
