@@ -48,9 +48,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -283,7 +280,8 @@ private fun ToastCard(
             // At least the search element's height: normally it is exactly the bar it emerged
             // from, but a long message may wrap to a second line and grow past it.
             .heightIn(min = BlooSize.ChromeBar)
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            // The one accessibility helper for an announced change, not inline semantics.
+            .announcesChanges()
             .testTag(ToastCardTag),
     ) {
         Row(
