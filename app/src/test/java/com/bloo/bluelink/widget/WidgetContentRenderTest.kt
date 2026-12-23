@@ -66,9 +66,14 @@ class WidgetContentRenderTest {
 
     @Test
     fun rendersTheLightTheme() {
-        org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
-        render("light", car, PreviewSize.LARGE, dark = false)
-        org.robolectric.RuntimeEnvironment.setQualifiers("+night")
+        // The full qualifier string: setQualifiers replaces what it is given, and a bare
+        // "notnight" also dropped the screen size and density.
+        org.robolectric.RuntimeEnvironment.setQualifiers("w411dp-h891dp-notnight-xxhdpi")
+        try {
+            PreviewSize.entries.forEach { size -> render("light_${size.name.lowercase()}", car, size, dark = false) }
+        } finally {
+            org.robolectric.RuntimeEnvironment.setQualifiers("w411dp-h891dp-night-xxhdpi")
+        }
     }
 
     private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true, palette: com.bloo.bluelink.ui.ColorPalette = ColorPalette.BLUE) {
