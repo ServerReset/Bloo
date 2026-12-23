@@ -229,7 +229,9 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // Hoisted into their own small composables below so only those tiny scopes recompose per frame;
     // everything else just gets redrawn under the blurred/faded layer.
     Box(
-        Modifier.fillMaxSize().observeUserActivity(ambientActivity).appShortcuts(enabled = !locked && a11y.keyboardShortcuts.value, onShortcut = vm::onShortcut),
+        Modifier.fillMaxSize().observeUserActivity(ambientActivity).appShortcuts(enabled = !locked && a11y.keyboardShortcuts.value, onShortcut = vm::onShortcut)
+            // A file dragged onto the window (ChromeOS, DeX, desktop) takes the share path.
+            .shareDropTarget(vm),
     ) {
     // "Content settled": the garage's first composition has finished. Until then the lock screen draws
     // an opaque backdrop and the full-screen lock blur stays off, so cold start never pays for a

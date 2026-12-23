@@ -25,6 +25,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropEvent
+import androidx.compose.ui.draganddrop.DragAndDropTarget
+import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.settingsBackupProblem
@@ -44,6 +49,41 @@ import com.bloo.uicommon.GlassAlertDialog
 // MainActivity hands the share to [offerSharedFile]; [ShareIntakeHost] shows the steps.
 
 private val JsonTypes = setOf("application/json", "text/json")
+
+/** Whether content of these MIME types is something Bloo takes (see [offerSharedFile]). Pure, so it is unit-tested. */
+internal fun acceptsShare(mimeTypes: List<String>): Boolean = mimeTypes.any {
+    val type = it.lowercase()
+    type.startsWith("image/") || type in JsonTypes
+}
+
+/**
+ * A drop target for the whole app: on ChromeOS, DeX or any desktop window a photo or a settings
+ * file can be dragged onto Bloo, and it takes the same path as a share.
+ */
+@Composable
+fun Modifier.shareDropTarget(vm: AppViewModel): Modifier {
+    val context = LocalContext.current
+    val target = remember(vm, context) {
+        object : DragAndDropTarget {
+            override fun onDrop(event: DragAndDropEvent): Boolean {
+                val drop = event.toAndroidDragEvent()
+                val clip = drop.clipData ?: return false
+                val item = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }.firstOrNull() ?: return false
+                val mime = clip.description?.let { d -> if (d.mimeTypeCount > 0) d.getMimeType(0) else null }
+                vm.offerSharedFile(item, mime ?: context.contentResolver.getType(item))
+                return true
+            }
+        }
+    }
+    return dragAndDropTarget(
+        shouldStartDragAndDrop = { event ->
+            val clip = event.toAndroidDragEvent().clipData
+            // API 37 dropped the no-arg getMimeType: read every type the clip declares.
+            clip != null && acceptsShare((0 until (clip.description?.mimeTypeCount ?: 0)).mapNotNull { clip.description?.getMimeType(it) })
+        },
+        target = target,
+    )
+}
 
 /** Takes a share that arrived with [mime] and starts the step it needs. Anything else is refused, with a reason. */
 fun AppViewModel.offerSharedFile(uri: Uri, mime: String?) {
