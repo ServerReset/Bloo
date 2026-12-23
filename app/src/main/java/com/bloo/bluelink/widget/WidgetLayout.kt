@@ -102,9 +102,9 @@ internal fun planWidget(
     // tablet or foldable span, where the phone-tuned caps would leave the widget looking empty.
     val ws = (innerW / 160f).coerceIn(0.8f, 1f)
     val big = (small / 160f).coerceIn(1f, 2f)
-    val nameSp = ((small * 0.085f).coerceIn(13f, 19f * big) * ws).coerceAtLeast(11.5f)
-    val statusSp = ((small * 0.075f).coerceIn(12f, 17f * big) * ws).coerceAtLeast(10.5f)
-    val detailSp = ((small * 0.062f).coerceIn(11f, 15f * big) * ws).coerceAtLeast(10f)
+    val nameSp = ((small * 0.095f).coerceIn(13f, 22f * big) * ws).coerceAtLeast(11.5f)
+    val statusSp = ((small * 0.085f).coerceIn(12f, 19f * big) * ws).coerceAtLeast(10.5f)
+    val detailSp = ((small * 0.070f).coerceIn(11f, 17f * big) * ws).coerceAtLeast(10f)
     fun line(sp: Float) = sp * fs * LINE
     val chars = valueChars.coerceAtLeast(3)
     fun valueByWidth(w: Float) = w / (chars * VALUE_GLYPH * fs)
@@ -206,8 +206,10 @@ internal fun planWidget(
     // (up to MAX_BUTTON_DP), so the room becomes bigger, easier targets instead of a gap. Circles in a single row stay
     // circles, so only the grid grows.
     val spare0 = innerH - plan.heightDp(fs)
-    val grown = if (useGrid && spare0 > 0f) {
-        val grow = minOf(spare0 * 0.7f / plan.stackRows(), MAX_BUTTON_DP - rowButtonH).coerceAtLeast(0f)
+    val grown = if (spare0 > 0f) {
+        // A single circle row grows too, but never past the width each circle has.
+        val cap = if (useGrid) MAX_BUTTON_DP else minOf(MAX_BUTTON_DP, perButton)
+        val grow = minOf(spare0 * 0.7f / plan.stackRows(), cap - rowButtonH).coerceAtLeast(0f)
         plan.copy(buttonHeightDp = rowButtonH + grow)
     } else plan
     // What is still left is the gap above the value; the controls are anchored to the bottom by the widget itself, so
