@@ -63,6 +63,14 @@ public class DialogHost(val hazeState: HazeState) {
 
 public val LocalDialogHost = staticCompositionLocalOf<DialogHost?> { null }
 
+/**
+ * How a dialog is hosted when the app runs in a spatial UI (Android XR): the system draws it as a
+ * spatial dialog instead of the app drawing it in its own window. Null everywhere else, so the
+ * shared components stay free of any XR dependency; the app provides it.
+ */
+public val LocalSpatialDialogHost =
+    staticCompositionLocalOf<(@Composable (onDismiss: () -> Unit, content: @Composable () -> Unit) -> Unit)?> { null }
+
 /** Draws every open dialog, oldest first. Put it last in the app's root so it covers everything. */
 @Composable
 public fun DialogLayer(host: DialogHost) {
@@ -75,6 +83,14 @@ public fun DialogLayer(host: DialogHost) {
 
 @Composable
 private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean) {
+    val spatialHost = LocalSpatialDialogHost.current
+    if (spatialHost != null) {
+        // Spatial (XR): the system hosts the dialog, so there is no in-app scrim, card or pop.
+        // A leaving entry is simply dropped once its caller stops showing it.
+        LaunchedEffect(entry.leaving) { if (entry.leaving) host.entries.remove(entry) }
+        spatialHost(entry.onDismiss) { entry.content() }
+        return
+    }
     val progress = rememberPop(entry.leaving) { host.entries.remove(entry) }
     BackHandler(enabled = isTop && !entry.leaving) { entry.onDismiss() }
 

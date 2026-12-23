@@ -40,3 +40,14 @@ internal fun SpatialRoot(content: @Composable () -> Unit) {
         content()
     }
 }
+
+/** The XR dialog host (see LocalSpatialDialogHost): a dialog floats in space like the panel does. */
+@Composable
+internal fun SpatialDialogHost(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    androidx.xr.compose.spatial.SpatialDialog(onDismissRequest = onDismiss) { content() }
+}
+
+/** The host to provide, or null where dialogs stay in the app's own window. */
+@Composable
+internal fun rememberSpatialDialogHost(): (@Composable (onDismiss: () -> Unit, content: @Composable () -> Unit) -> Unit)? =
+    if (LocalXrSpatial.current) ::SpatialDialogHost else null

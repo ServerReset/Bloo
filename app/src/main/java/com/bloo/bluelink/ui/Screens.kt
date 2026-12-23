@@ -224,6 +224,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         ),
         // In XR there is no app backdrop to blur: each floating panel draws its solid frosted fill.
         com.bloo.uicommon.LocalGlassNoBackdrop provides LocalXrSpatial.current,
+        // In XR the system hosts dialogs spatially instead of the app drawing them in its window.
+        com.bloo.uicommon.LocalSpatialDialogHost provides rememberSpatialDialogHost(),
     ) {
     // Biometric lock overlay: blur the whole app behind it and fade the blur away once unlocked.
     // Hoisted into their own small composables below so only those tiny scopes recompose per frame;
