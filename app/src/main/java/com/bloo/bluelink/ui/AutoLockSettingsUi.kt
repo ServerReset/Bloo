@@ -245,6 +245,10 @@ private fun AutoLockSettings(
                 DsCaption(
                     strings.silentWithoutCaption,
                 )
+            } else {
+                // Everything works: the watcher still posts an ongoing notification, so say how to hide it.
+                DsCaption(strings.watcherHideCaption)
+                MorphTextButton(strings.hideWatcherNotification, onClick = { context.openChannelSettings(AutoLockNotification.CHANNEL_ID) })
             }
 
             // Spelled out because the grace period is additional to Android's own walk-away confirmation (usually 10-20 s).

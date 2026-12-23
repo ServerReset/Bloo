@@ -288,12 +288,16 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                     // Centred and width-capped so a wide screen doesn't stretch the card into a wall of text.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     Column(
-                        Modifier.fillMaxSize().widthIn(max = com.bloo.uicommon.BlooSize.OnboardingCardMaxWidth).verticalScroll(rememberScrollState())
+                        Modifier.fillMaxSize().widthIn(max = com.bloo.uicommon.BlooSize.OnboardingCardMaxWidth)
+                            // The viewport itself ends above the bottom bar: padding INSIDE the scroll left
+                            // the last lines scrolling behind the bar, where they were clipped.
+                            .padding(bottom = bottomBarHeight + GapGroup)
+                            .verticalScroll(rememberScrollState())
                             .pageTurn(
                                 offset = { pageOffsetFraction(deck.currentPage, idx, deck.currentPageOffsetFraction) },
                                 strength = 0.7f,
                             )
-                            .padding(start = GapPage, end = GapPage, top = GapGroup, bottom = bottomBarHeight + GapGroup),
+                            .padding(start = GapPage, end = GapPage, top = GapGroup),
                     ) {
                         if (step != null) {
                             val vehicle = step.vin?.let { vin -> state.vehicles.firstOrNull { it.vin == vin } }
