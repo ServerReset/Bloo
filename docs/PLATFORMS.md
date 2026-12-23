@@ -16,6 +16,7 @@ work is doing the standard surface well and not fighting the skins.
 | Share targets | `ACTION_SEND` for images and settings files |
 | Deep links / verified app links | `bloo://car/<vin>`, `bloo://settings`, `https://lordreset.duckdns.org/bloo/...` (navigation only) |
 | Predictive back | Opted in; map sheet drives blur/shrink from back progress |
+| Cross-device continuation | `onProvideAssistContent` hands the viewed car to the system as its verified HTTPS link, for picking the session up on another device |
 | Splash screen | Android 12+ splash theme |
 | Per-app language | `locales_config.xml` + in-app selector |
 | Dynamic color / Material You | Wallpaper palette with custom palette fallback |
@@ -31,6 +32,14 @@ work is doing the standard surface well and not fighting the skins.
 - **Android Auto / Automotive**: `CarAppService` (IOT category) showing the garage as a
   `PaneTemplate`; template rendering is asserted with the car `app-testing` artifacts.
 - **Play**: in-app updates via Play's In-App Updates API (play flavor only).
+
+## Android XR
+
+- Runs as an ordinary 2D panel in Home Space, and in Full Space it hosts its UI in a
+  movable, resizable `SpatialPanel` (Jetpack Compose for XR). The spatial pane draws no
+  background: each glass surface carries its own, so the environment shows between them.
+- Two car columns below 1200dp of panel width, the normal rules above (the panel is resizable).
+- Verified on the Android XR emulator (`gms_sdk_xr64_x86_64`): installed, launched, rendered.
 
 ## Samsung
 
@@ -64,6 +73,8 @@ pointer clicks are supported.
 ## What still needs hardware
 
 - Real ChromeOS hardware (only window emulation was possible in the lab).
+- A second continuation-capable device for an end-to-end handoff.
+- A paired phone/watch for full watch interaction frames.
 - A physical mouse for hover (hover is pinned by Robolectric tests instead).
 - Play-signed HTTPS app-link verification (assetlinks already carries all three fingerprints).
 - A Samsung tablet/DeX pass and a Galaxy Watch install.
