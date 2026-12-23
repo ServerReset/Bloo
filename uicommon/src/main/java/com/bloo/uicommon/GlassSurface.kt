@@ -51,7 +51,8 @@ fun GlassSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
-    tint: Color = glassTint(hazeState != null && blurCapable()),
+    // No backdrop (XR spatial panel): take the solid no-blur tint, or the glass would be a faint blur tint over nothing.
+    tint: Color = glassTint(hazeState != null && blurCapable() && !LocalGlassNoBackdrop.current),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
@@ -73,7 +74,7 @@ fun GlassSurface(
     content: @Composable () -> Unit = {},
 ) {
     // blurCapable, not canBlurBackdrops: the blur is drawn whenever the device can, moving or not.
-    val canBlur = hazeState != null && blurCapable() && !com.bloo.uicommon.PerfOverrides.noChromeBlur
+    val canBlur = hazeState != null && blurCapable() && !com.bloo.uicommon.PerfOverrides.noChromeBlur && !LocalGlassNoBackdrop.current
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
     // Whether any of the surface is on screen, from its window position, so every layout is judged alike. Off-window
     // surfaces draw no blur; it changes only at the edge, with a margin, so moves do not recompose.

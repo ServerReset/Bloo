@@ -248,18 +248,10 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     MapBlurLayer(centralMap) {
     Box(Modifier.fillMaxSize()) {
     // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
-    if (LocalXrSpatial.current) {
-        // The spatial panel is itself a floating glass card: a translucent tint, not the opaque app
-        // gradient, so text stays readable while the environment shows around and faintly through it.
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .matchParentSize()
-                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
-        )
-    } else {
-        // The app's backdrop: the Haze source every glass card blurs (a sibling under everything).
-        AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
-    }
+    // The spatial pane has NO background of its own: in XR each element carries its own surface
+    // (see LocalGlassNoBackdrop) so the environment shows between them. Everywhere else the app's
+    // backdrop is the background, so the difference is invisible there.
+    if (!LocalXrSpatial.current) AppBackdrop(backdropHaze, Modifier.matchParentSize(), alsoInto = searchHazeState)
     ScreenScaffold(target, tilt, vm, stateHolder, appearance, loading, accounts.isNotEmpty(), refreshing, locked, unlockedThisSession,
         backdropHaze, searchHazeState, toasts, scope, clipboard, onSettingsPageSlot, searchRise, screenHeightPx)
     }
