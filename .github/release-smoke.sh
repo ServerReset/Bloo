@@ -4,8 +4,9 @@
 # deep link routes into the running app. The debug battery never runs a release artifact, so an
 # R8-only breakage (a stripped Glance or reflection class) would only ever show up here.
 #
-# Needs an UNLOCKED emulator/device, chosen with ANDROID_SERIAL when several are attached:
-#   ANDROID_SERIAL=emulator-5558 .github/release-smoke.sh
+# Needs an UNLOCKED emulator/device, chosen with ANDROID_SERIAL when several are attached. Set
+# WEAR_SERIAL too to smoke the watch companion on that (unlocked) wear device:
+#   ANDROID_SERIAL=emulator-5558 WEAR_SERIAL=emulator-5564 .github/release-smoke.sh
 set -u
 APP=com.bloo.bluelink
 APK=app/build/outputs/apk/sideload/release/Bloo.apk
@@ -41,7 +42,7 @@ sleep 4
 top=$($ADB shell dumpsys activity activities | grep topResumedActivity | head -1)
 echo "$top" | grep -q "$APP/.*MainActivity" || fail "the deep link left the app: $top"
 
-crash=$($ADB logcat -d | grep -c "FATAL EXCEPTION")
+crash=$($ADB logcat -d | grep -A2 "FATAL EXCEPTION" | grep -c "Process: $APP")
 [ "$crash" = "0" ] || fail "a crash in the release run"
 
 # The widget is the most reflective surface (Glance builds its views by composition): pin it and
@@ -61,4 +62,27 @@ sleep 5
 after=$(count_widgets)
 [ "$after" -gt "$before" ] || fail "the widget was not placed ($before -> $after)"
 
-echo "RESULT: PASS - the release build launches, stays up, routes a deep link and places its widget."
+# The watch companion, when a wear device is given.
+if [ -n "${WEAR_SERIAL:-}" ]; then
+  WADB="adb -s $WEAR_SERIAL"
+  echo "Building the wear release APK"
+  ./gradlew :wear:assembleSideloadRelease --console=plain -q || fail "wear release build"
+  WAPK=$(ls wear/build/outputs/apk/sideload/release/*.apk | head -1)
+  [ -f "$WAPK" ] || fail "no wear release APK"
+  rm -f /tmp/bloo-wear-aligned.apk /tmp/bloo-wear-signed.apk
+  zipalign -p 4 "$WAPK" /tmp/bloo-wear-aligned.apk || fail "wear zipalign"
+  apksigner sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out /tmp/bloo-wear-signed.apk /tmp/bloo-wear-aligned.apk || fail "wear sign"
+  $WADB uninstall $APP >/dev/null 2>&1
+  $WADB install /tmp/bloo-wear-signed.apk >/dev/null 2>&1 || fail "wear install"
+  # The first-launch dialog would sit on top of the app and hide it.
+  $WADB shell pm grant $APP android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  $WADB logcat -c
+  $WADB shell am start -n "$APP/$APP.wear.WearMainActivity" >/dev/null 2>&1 || fail "wear launch"
+  sleep 10
+  wtop=$($WADB shell dumpsys activity activities | grep topResumedActivity | head -1)
+  echo "$wtop" | grep -q "$APP/.*WearMainActivity" || fail "the watch did not show the app: $wtop"
+  wcrash=$($WADB logcat -d | grep -A2 "FATAL EXCEPTION" | grep -c "Process: $APP")
+  [ "$wcrash" = "0" ] || fail "a crash in the wear release run"
+fi
+
+echo "RESULT: PASS - the release build launches, stays up, routes a deep link and places its widget${WEAR_SERIAL:+; the wear release launches too}."
