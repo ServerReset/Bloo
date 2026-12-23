@@ -1,19 +1,26 @@
 package com.bloo.bluelink.car
 
+import android.text.format.DateFormat
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
+import androidx.car.app.model.CarIcon
 import androidx.car.app.model.Header
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
+import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
+import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.bloo.bluelink.R
 import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.SnapshotStore.SnapshotData
 import com.bloo.bluelink.data.StatusCache
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.ui.strings.BlooStrings
+import java.util.Date
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +33,9 @@ import kotlinx.coroutines.launch
 data class CarLine(val car: VehicleSnapshot, val detail: String, val updatedAt: Long? = null) {
     val name: String get() = car.name
 }
+
+/** A titled group of cars on the car display. */
+data class CarSection(val title: String, val lines: List<CarLine>)
 
 /**
  * The garage as a car template: one row per car, following the same on-device snapshot the phone
@@ -45,6 +55,7 @@ class GarageCarScreen(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var cars: List<CarLine>? = null
     private val strings = carStrings(carContext)
+    private val timeFormat = DateFormat.getTimeFormat(carContext)
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -59,43 +70,53 @@ class GarageCarScreen(
     }
 
     override fun onGetTemplate(): Template {
-        val list = ItemList.Builder()
         val current = cars
         val loading = current == null
-        if (current.isNullOrEmpty()) {
-            if (current != null) list.setNoItemsMessage(strings.widgetSignInToSeeCar)
-            list.addItem(
-                Row.Builder()
-                    .setTitle(if (loading) strings.loading else strings.noCarsYetHeader)
-                    .build(),
-            )
-        } else {
-            current.forEach { line ->
-                val row = Row.Builder()
-                    .setTitle(line.name)
-                    .addText(line.detail)
-                    // A list row is selectable: it opens the car details.
-                    .setOnClickListener { screenManager.push(CarDetailScreen(carContext, line)) }
-                // How old the status is: the car display may show a snapshot hours old.
-                line.updatedAt?.let { row.addText(strings.updatedTpl.replace("%1\$s", timeFormat.format(java.util.Date(it)))) }
-                list.addItem(row.build())
-            }
-        }
-        return ListTemplate.Builder()
+        val list = ListTemplate.Builder()
             .setLoading(loading)
             .setHeader(Header.Builder().setTitle("Bloo").setStartHeaderAction(Action.APP_ICON).build())
-            .setSingleList(list.build())
-            .build()
+        if (current.isNullOrEmpty()) {
+            val items = ItemList.Builder()
+            items.addItem(Row.Builder().setTitle(if (loading) strings.loading else strings.noCarsYetHeader).build())
+            if (current != null) items.setNoItemsMessage(strings.widgetSignInToSeeCar)
+            list.setSingleList(items.build())
+        } else {
+            // Charging cars get their own section first: that is the one thing worth a glance while driving.
+            carSections(current, strings).forEach { section ->
+                val items = ItemList.Builder()
+                section.lines.forEach { items.addItem(carRow(it)) }
+                list.addSectionedList(SectionedItemList.create(items.build(), section.title))
+            }
+        }
+        return list.build()
     }
 
-    private val timeFormat = android.text.format.DateFormat.getTimeFormat(carContext)
+    private fun carRow(line: CarLine): Row {
+        val row = Row.Builder()
+            .setTitle(line.name)
+            .addText(line.detail)
+            .setImage(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_launcher_foreground)).build())
+            .setOnClickListener { screenManager.push(CarDetailScreen(carContext, line)) }
+        // How old the status is: the car display may show a snapshot hours old.
+        line.updatedAt?.let { row.addText(strings.updatedTpl.replace("%1\$s", timeFormat.format(Date(it)))) }
+        return row.build()
+    }
+}
+
+/** The garage grouped for the car list: charging cars under their own header, the rest together. Pure, so it is unit-tested. */
+internal fun carSections(lines: List<CarLine>, strings: BlooStrings): List<CarSection> {
+    val (charging, rest) = lines.partition { it.car.charging == true }
+    return listOfNotNull(
+        charging.takeIf { it.isNotEmpty() }?.let { CarSection(strings.chargingGroup, it) },
+        rest.takeIf { it.isNotEmpty() }?.let { CarSection(strings.carGroup, it) },
+    )
 }
 
 /** The car screen's rows from the stored garage snapshot: pure, so the mapping is unit-tested. */
 internal fun carLines(
     snap: SnapshotData,
     fetched: Map<String, Long> = emptyMap(),
-    strings: com.bloo.bluelink.ui.strings.BlooStrings = com.bloo.bluelink.ui.strings.StringsEn,
+    strings: BlooStrings = com.bloo.bluelink.ui.strings.StringsEn,
 ): List<CarLine> = snap.vehicles.map { v ->
     val parts = listOfNotNull(
         v.percent?.let { "$it%" },
