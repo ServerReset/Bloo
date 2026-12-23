@@ -57,7 +57,14 @@ class WidgetContentRenderTest {
         render("empty", null, PreviewSize.LARGE)
     }
 
-    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize) {
+    @Test
+    fun rendersTheLightTheme() {
+        org.robolectric.RuntimeEnvironment.setQualifiers("notnight")
+        render("light", car, PreviewSize.LARGE, dark = false)
+        org.robolectric.RuntimeEnvironment.setQualifiers("+night")
+    }
+
+    private fun render(name: String, car: VehicleSnapshot?, size: PreviewSize, dark: Boolean = true) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
             setContent {
@@ -65,7 +72,7 @@ class WidgetContentRenderTest {
                 MaterialTheme(
                     colorScheme = blooColorScheme(
                         context = activity,
-                        dark = true,
+                        dark = dark,
                         dynamicColor = false,
                         colorPalette = ColorPalette.BLUE,
                         customPalette = null,
