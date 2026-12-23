@@ -102,6 +102,11 @@ class PhoneManifestTest {
             Regex("com\\.google\\.ar\\.core[\\s\\S]{0,160}?required=\"false\"").containsMatchIn(manifest),
             "the ARCore library is declared, optionally",
         )
+        // Play validates this meta-data as the dependency type; without it the upload is refused.
+        assertTrue(
+            Regex("com\\.google\\.ar\\.core[\\s\\S]{0,160}?value=\"optional\"").containsMatchIn(manifest),
+            "ARCore is declared optional for Play",
+        )
     }
 
     @Test

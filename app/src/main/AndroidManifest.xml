@@ -353,6 +353,11 @@
         <uses-library
             android:name="com.google.ar.core"
             android:required="false" />
+        <!-- What Play validates as the ARCore dependency type: the documented AR-Optional
+             declaration (optional, so no device is filtered and no ARCore install is forced). -->
+        <meta-data
+            android:name="com.google.ar.core"
+            android:value="optional" />
 
 
         <!-- The car surface: Android Auto (projected) and Automotive discover this service.
