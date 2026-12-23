@@ -93,6 +93,18 @@ class PhoneManifestTest {
     }
 
     @Test
+    fun arcoreStaysDeclaredOptional() {
+        // ARCore arrives transitively and its manifest adds the min_apk_version meta-data; Play
+        // refuses the bundle when the matching dependency type is not declared, so this line must
+        // survive every dependency change - and stay optional, or phones without ARCore lose the app.
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+        assertTrue(
+            Regex("com\\.google\\.ar\\.core[\\s\\S]{0,160}?required=\"false\"").containsMatchIn(manifest),
+            "the ARCore library is declared, optionally",
+        )
+    }
+
+    @Test
     fun theBootReceiversAreRegistered() {
         val boot = receivers(Intent(Intent.ACTION_BOOT_COMPLETED))
         assertTrue(ScheduledCommandBootReceiver::class.java.name in boot, "scheduled commands must survive a reboot")

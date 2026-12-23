@@ -346,6 +346,14 @@
             android:name="com.google.android.wearable"
             android:required="false" />
 
+        <!-- ARCore comes in transitively (com.google.ar:core, via the ML stack) and its manifest
+             adds the com.google.ar.core.min_apk_version meta-data. Play rejects the upload unless
+             the matching dependency type is declared too, and required=false keeps the app
+             installable on a phone without ARCore. -->
+        <uses-library
+            android:name="com.google.ar.core"
+            android:required="false" />
+
 
         <!-- The car surface: Android Auto (projected) and Automotive discover this service.
              IOT category: Bloo controls a connected vehicle (locks, climate, charging). -->
