@@ -50,6 +50,15 @@ import com.bloo.uicommon.GlassAlertDialog
 
 private val JsonTypes = setOf("application/json", "text/json")
 
+/**
+ * Whether an "Open with Bloo" intent is one we can read: a file URI (content or file) whose type
+ * Bloo takes. Pure string work, so it is unit-tested.
+ */
+internal fun acceptsOpenWith(uri: String?, mime: String?): Boolean {
+    val scheme = uri?.substringBefore("://")?.lowercase()
+    return (scheme == "content" || scheme == "file") && acceptsShare(listOf(mime.orEmpty()))
+}
+
 /** Whether content of these MIME types is something Bloo takes (see [offerSharedFile]). Pure, so it is unit-tested. */
 internal fun acceptsShare(mimeTypes: List<String>): Boolean = mimeTypes.any {
     val type = it.lowercase()

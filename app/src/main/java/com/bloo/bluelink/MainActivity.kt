@@ -40,6 +40,7 @@ import com.bloo.bluelink.ui.Shortcut
 import com.bloo.bluelink.ui.APP_ACTION_FEATURE
 import com.bloo.bluelink.ui.appActionLink
 import com.bloo.bluelink.ui.sharedTextLink
+import com.bloo.bluelink.ui.acceptsOpenWith
 import com.bloo.bluelink.ui.continueUri
 import com.bloo.bluelink.ui.parseBlooLink
 import com.bloo.bluelink.ui.maybeRelock
@@ -158,6 +159,7 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) {
             handleShortcutIntent(intent)
             handleShareIntent(intent)
+            handleOpenWithIntent(intent)
             handleDeepLinkIntent(intent)
             setIntent(Intent())
         }
@@ -295,6 +297,7 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         handleShortcutIntent(intent)
         handleShareIntent(intent)
+        handleOpenWithIntent(intent)
         handleDeepLinkIntent(intent)
     }
 
@@ -337,6 +340,17 @@ class MainActivity : FragmentActivity() {
             BlooLink.Settings -> viewModel.shortcutEvents.tryEmit(Shortcut.Settings)
             null -> Unit
         }
+    }
+
+    /** "Open with Bloo" on a settings file: the same import as sharing it. */
+    private fun handleOpenWithIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        val mime = intent.type ?: contentResolver.getType(uri)
+        if (!acceptsOpenWith(uri.toString(), mime)) return
+        viewModel.offerSharedFile(uri, mime)
+        // Taken, so a re-delivery of the same intent does not offer it again.
+        intent.action = null
     }
 
     /** Route an app-icon shortcut (lock/unlock/climate/open a car) to the VM. */

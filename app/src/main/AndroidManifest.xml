@@ -166,6 +166,13 @@
                 <data android:mimeType="application/json" />
                 <data android:mimeType="text/json" />
             </intent-filter>
+            <!-- Open with Bloo: a settings backup from Files or Drive, the same import as a share. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="text/json" />
+            </intent-filter>
             <!-- Text shares: a Bloo link shared from a chat or another app opens like any
                  deep link (see ui/DeepLinks.kt: sharedTextLink). Text without a link is ignored. -->
             <intent-filter>
