@@ -111,6 +111,15 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                         ),
                     ),
                 )
+            } else {
+                // No photo: the car itself, faint and large, so a photo-less widget is not an empty middle.
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(com.bloo.bluelink.R.drawable.ic_widget_car),
+                    contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(scheme.onSurfaceVariant.copy(alpha = 0.12f)),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().padding(com.bloo.uicommon.BlooSize.MicroGap32),
+                )
             }
             Box(Modifier.fillMaxSize().padding(pad)) {
                 val header: @Composable () -> Unit = { PreviewHeader(car, plan.refresh, plan.nameSp * us) }
