@@ -57,7 +57,7 @@ internal const val WIDGET_CHIP_DP = 30f
 internal const val LINE = 1.3f
 internal const val VALUE_LINE = 1.15f
 /** Average glyph width of the bold value, as a share of its size. */
-private const val VALUE_GLYPH = 0.76f
+private const val VALUE_GLYPH = 0.9f
 private const val MIN_VALUE_SP = 24f
 /** The smallest the value gets beside the lock in a 2x2 widget: smaller still, it would no longer fit whole. */
 private const val MIN_MINIMAL_VALUE_SP = 14f

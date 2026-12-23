@@ -8,6 +8,7 @@ import com.bloo.bluelink.ui.rememberPhotoModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -160,8 +161,7 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                     WidgetArrangement.STACK -> Column(Modifier.fillMaxSize()) {
                       Column(Modifier.weight(1f).clipToBounds()) {
                         header()
-                        Spacer(Modifier.height((plan.spareDp / 2f).dp))
-                        Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
+                        // No spacers of our own: the plan already distributed the height (spareDp is what is left).
                         value()
                         status()
                         if (plan.showDetails) car?.detailLine(com.bloo.bluelink.ui.LocalAppearance.current.metricDistance, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)?.let {
@@ -179,7 +179,6 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
                             Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
                             PreviewChips(car, plan.maxChips)
                         }
-                        Spacer(Modifier.height((plan.spareDp / 2f).dp))
                       }
                         Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
                         PreviewControls(choice, car, plan, circles = false)
@@ -193,11 +192,19 @@ internal fun WidgetPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Cho
 @Composable
 private fun PreviewHeader(car: VehicleSnapshot?, refresh: Boolean, nameSp: Float) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
-        Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
-        DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (refresh) PreviewButton(Icons.Filled.Refresh, com.bloo.uicommon.BlooSize.MicroGap32, Modifier)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Too narrow for a name: the glyph alone reads better than "..." in its place.
+        val showName = maxWidth >= 96.dp
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
+            if (showName) {
+                Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
+                DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, weight = FontWeight.Bold, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            if (refresh) PreviewButton(Icons.Filled.Refresh, com.bloo.uicommon.BlooSize.MicroGap32, Modifier)
+        }
     }
 }
 

@@ -153,4 +153,12 @@ class WidgetPlanTest {
             assertTrue(plan.valueSp >= 24f, "w=$w h=$h $plan")
         }
     }
+
+    @Test fun aTwoByTwoKeepsNoLockThatWouldClipTheValue() {
+        for (chars in 3..5) {
+            val plan = planWidget(110f, 110f, 1f, false, valueChars = chars, actionCount = 3)
+            val width = 110f - 32f - 8f
+            assertTrue(plan.valueSp * chars * 0.76f <= width - plan.buttonHeightDp, "chars=$chars $plan")
+        }
+    }
 }
