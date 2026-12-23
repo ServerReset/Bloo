@@ -15,6 +15,7 @@ import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 
 import com.bloo.uicommon.GlassSurface
+import com.bloo.uicommon.LocalBackdropHaze
 
 
 
@@ -360,6 +361,9 @@ internal fun OnboardingPebbleDemo() {
     GlassSurface(
         shape = StandardShape,
         shadow = false,
+        // Nested in an already-glass card: the flat blur of the same backdrop, not a second refraction.
+        hazeState = LocalBackdropHaze.current,
+        liquid = false,
         onClick = {
             open = !open
             if (open) haptics?.click() else haptics?.tick()
