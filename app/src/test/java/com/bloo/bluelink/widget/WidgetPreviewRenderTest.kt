@@ -9,6 +9,7 @@ import android.view.View.MeasureSpec
 import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import com.bloo.bluelink.R
+import com.bloo.bluelink.testing.GoldenImages
 import java.io.File
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,7 +61,7 @@ class WidgetPreviewRenderTest {
         view.draw(Canvas(bitmap))
         File(out).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         // Every surface has a reference: a silent visual regression fails here.
-        WidgetGolden.check(File(out).nameWithoutExtension, bitmap)
+        GoldenImages.check(File(out).nameWithoutExtension, bitmap, File("src/test/resources/widget-golden"))
     }
 
     private companion object {

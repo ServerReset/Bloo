@@ -466,7 +466,7 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.glance:glance-appwidget-testing:1.1.1")
     testImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")
-    testImplementation("androidx.compose.ui:ui-test-manifest:1.12.1")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.12.1")
 
     baselineProfile(project(":benchmark"))
     implementation("androidx.concurrent:concurrent-futures:1.2.0")

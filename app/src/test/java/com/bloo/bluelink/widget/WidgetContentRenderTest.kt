@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.testing.GoldenImages
 import com.bloo.bluelink.ui.ColorPalette
 import com.bloo.bluelink.ui.blooColorScheme
 import com.bloo.bluelink.ui.strings.LocalBlooStrings
@@ -159,6 +160,6 @@ class WidgetContentRenderTest {
         view.draw(Canvas(bitmap))
         File(out).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         // Every surface has a reference: a silent visual regression fails here.
-        WidgetGolden.check(File(out).nameWithoutExtension, bitmap)
+        GoldenImages.check(File(out).nameWithoutExtension, bitmap, File("src/test/resources/widget-golden"))
     }
 }

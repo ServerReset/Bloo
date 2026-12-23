@@ -1,4 +1,4 @@
-package com.bloo.bluelink.widget
+package com.bloo.bluelink.testing
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,23 +9,22 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Golden-image check for the offline widget renders: every surface the harnesses draw is compared
- * with a committed reference, so a layout, palette or text change that nobody meant fails a test
- * instead of only changing a PNG in /tmp that nobody looks at.
+ * Golden-image check for the offline render harnesses (the widget previews, the login screen):
+ * every surface a harness draws is compared with a committed reference, so a layout, palette or
+ * text change that nobody meant fails a test instead of only changing a PNG in /tmp that nobody
+ * looks at.
  *
- * References live in app/src/test/resources/widget-golden (Gradle runs unit tests from the module
- * directory). Regenerate them deliberately with UPDATE_GOLDENS=1 and review the changed PNGs.
+ * References live under app/src/test/resources (Gradle runs unit tests from the module directory).
+ * Regenerate them deliberately with UPDATE_GOLDENS=1 and review the changed PNGs.
  */
-object WidgetGolden {
-    private val dir = File("src/test/resources/widget-golden")
-
+object GoldenImages {
     /** A pixel whose channels all differ by no more than this is antialiasing jitter, not a change. */
     private const val CHANNEL_TOLERANCE = 12
 
     /** At most this share of the pixels may differ, for the same reason. */
     private const val MAX_DIFFERENT_FRACTION = 0.002
 
-    fun check(name: String, bitmap: Bitmap) {
+    fun check(name: String, bitmap: Bitmap, dir: File) {
         val file = File(dir, "$name.png")
         if (System.getenv("UPDATE_GOLDENS") == "1") {
             dir.mkdirs()
@@ -51,7 +50,7 @@ object WidgetGolden {
         }
         val allowed = (bitmap.width * bitmap.height * MAX_DIFFERENT_FRACTION).toInt()
         if (different > allowed) {
-            val actual = File("/tmp/widget_golden_actual_$name.png")
+            val actual = File("/tmp/golden_actual_$name.png")
             actual.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             assertTrue(
                 false,
