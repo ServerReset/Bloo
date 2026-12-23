@@ -14,8 +14,8 @@
     <!-- The car, as a soft watermark behind the figures. -->
     <ImageView
         android:id="@+id/preview_car"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
         android:layout_above="@+id/preview_value"
         android:layout_below="@+id/preview_state"
         android:layout_centerHorizontal="true"
@@ -28,6 +28,7 @@
         android:id="@+id/preview_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
         android:layout_toStartOf="@+id/preview_action"
         android:layout_marginEnd="8dp"
         android:ellipsize="end"
