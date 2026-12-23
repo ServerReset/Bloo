@@ -78,4 +78,26 @@ class LoginScreenRenderTest {
     @Test
     fun rendersLoading() = render("login_loading", loading = true)
 
+    @Test
+    fun rendersTheWideWindow() {
+        // Two columns from 600 dp: a tablet, a foldable open, a desktop window.
+        org.robolectric.RuntimeEnvironment.setQualifiers("w800dp-h600dp-night-mdpi")
+        try {
+            render("login_wide")
+        } finally {
+            org.robolectric.RuntimeEnvironment.setQualifiers("w411dp-h891dp-night-mdpi")
+        }
+    }
+
+    @Test
+    fun rendersTheShortWindow() {
+        // A phone on its side: the form scrolls instead of being cut off.
+        org.robolectric.RuntimeEnvironment.setQualifiers("w891dp-h411dp-night-mdpi")
+        try {
+            render("login_short")
+        } finally {
+            org.robolectric.RuntimeEnvironment.setQualifiers("w411dp-h891dp-night-mdpi")
+        }
+    }
+
 }
