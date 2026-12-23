@@ -83,12 +83,9 @@ internal object Hooks {
 
     private suspend fun applySwitches(context: Context, extras: Bundle) = withContext(Dispatchers.Main) {
         if (extras.getBoolean("reset", false)) {
-            PerfOverrides.noBlur = false; PerfOverrides.noShadows = false
-            PerfOverrides.noTextHalo = false; PerfOverrides.noEdgeBlur = false; PerfOverrides.noChromeBlur = false
-            PerfOverrides.noRims = false; PerfOverrides.noSearchBlur = false; PerfOverrides.noStatusBlur = false
-            PerfOverrides.cardLayers = false; PerfOverrides.staticCardClip = false
+            // The shipped defaults, in one place (see PerfOverrides.reset).
+            PerfOverrides.reset()
             com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = 1.0f
-            PerfOverrides.pagerBeyond = 0; PerfOverrides.eagerPebbles = 3; PerfOverrides.pageTurnFx = true
         }
         if (extras.containsKey("headroom")) com.bloo.bluelink.perf.AdaptiveFrameRate.headroom = extras.getFloat("headroom", 1f)
         if (extras.containsKey("pagerBeyond")) PerfOverrides.pagerBeyond = extras.getInt("pagerBeyond", 0)

@@ -86,6 +86,22 @@ object PerfOverrides {
 
     /** Test switch: one extra full-screen blur node over the garage, to measure what one more pass costs. */
     var extraFullBlur by androidx.compose.runtime.mutableStateOf(false)
+
+    /**
+     * Every switch back to what the app ships. The debug hooks reset through this, so a reset can
+     * never restore a stale tuning value (it used to put back pagerBeyond 0 / eager 3, which the
+     * A/B had already moved away from).
+     */
+    fun reset() {
+        noBlur = false; noShadows = false; noTextHalo = false; noEdgeBlur = false; noChromeBlur = false
+        noRims = false; noCascade = false; noCardLayers = false; staticCardClip = false
+        noSearchBlur = false; noStatusBlur = false; light = false
+        pageTurnFx = true
+        eagerPebbles = 1
+        pagerBeyond = 1
+        cardLayers = false
+        extraFullBlur = false
+    }
 }
 
 /**
