@@ -86,6 +86,27 @@ def main() -> int:
             "for Chromebooks/emulators; arm64-only falls back to Berberis translation and crashes)"
         )
 
+    # --- the share / open-with surface (the app as a target and a source) ---
+    share_src = (ROOT / "app/src/main/java/com/bloo/bluelink/ui/ShareIntake.kt").read_text(encoding="utf-8")
+    links_src = (ROOT / "app/src/main/java/com/bloo/bluelink/ui/DeepLinks.kt").read_text(encoding="utf-8")
+    mimes = set(re.findall(r'android:mimeType="([^"]+)"', live))
+    for mime in ("image/*", "application/json", "text/json", "text/plain"):
+        if mime not in mimes:
+            bad.append(f"share surface: no {mime} data filter (the app is no longer offered for it)")
+    for code_type in ('"application/json"', '"text/json"'):
+        if code_type not in share_src:
+            bad.append(f"share surface: ShareIntake.kt no longer knows {code_type}, which the manifest advertises")
+    if 'startsWith("image/")' not in share_src:
+        bad.append("share surface: ShareIntake.kt no longer accepts image/*, which the manifest advertises")
+    if "fun acceptsOpenWith" not in share_src:
+        bad.append("share surface: the Open with Bloo rule (acceptsOpenWith) is gone")
+    if "fun Modifier.shareDropTarget" not in share_src:
+        bad.append("share surface: the file drop target (shareDropTarget) is gone")
+    if ".shareDropTarget(vm)" not in (ROOT / "app/src/main/java/com/bloo/bluelink/ui/Screens.kt").read_text(encoding="utf-8"):
+        bad.append("share surface: the app root no longer accepts dropped files")
+    if "fun sharedTextLink" not in links_src:
+        bad.append("share surface: shared text links are no longer parsed")
+
     if bad:
         print("platform manifest check FAILED:")
         for line in bad:
