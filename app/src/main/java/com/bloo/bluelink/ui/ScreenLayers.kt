@@ -97,13 +97,19 @@ internal fun SearchRiseLayer(
 /** The toasts, drawn from behind the search element. Their copy action is the caller's. */
 @Composable
 internal fun ToastLayer(toasts: ToastState, searchHazeState: HazeState, onCopy: (String) -> Unit) {
-    Box(Modifier.fillMaxSize()) {
-        ToastHost(
-            state = toasts,
-            hazeState = searchHazeState,
-            onCopy = onCopy,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        val host: @Composable () -> Unit = {
+            ToastHost(state = toasts, hazeState = searchHazeState, onCopy = onCopy)
+        }
+        // Transient UI floats above the spatial panel in XR instead of sitting inside it. Everywhere
+        // else (no spatial UI) it is the plain layer.
+        if (LocalXrSpatial.current) {
+            androidx.xr.compose.spatial.SpatialElevation(
+                elevation = androidx.xr.compose.spatial.SpatialElevationLevel.Level4,
+            ) { host() }
+        } else {
+            host()
+        }
     }
 }
 
