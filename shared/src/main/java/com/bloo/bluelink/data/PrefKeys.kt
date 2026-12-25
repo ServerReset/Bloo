@@ -45,6 +45,7 @@ object PrefKeys {
     const val SHOW_REFRESH = "show_refresh"
     const val SNOOZE_UNTIL = "snooze_until"
     const val STRIP_CONTROLS = "strip_controls"
+    const val MODULES = "widget_modules"
     const val STRIP_SHAPE = "strip_shape"
     const val SYNC_DEVICE_ID = "sync_device_id"
     const val SYNC_DEVICE_NAME = "sync_device_name"

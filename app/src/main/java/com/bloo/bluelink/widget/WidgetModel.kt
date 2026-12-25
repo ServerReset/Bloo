@@ -29,7 +29,8 @@ internal data class WidgetOptions(
     val climate: Boolean = true,
     val charge: Boolean = true,
     val flash: Boolean = true,
-    val refresh: Boolean = true,
+    /** The full widget's readouts in the order they show; a module not listed is off. */
+    val modules: List<WidgetModule> = WidgetModule.DEFAULT,
     val compact: Boolean = false,
     val photo: Boolean = true,
     val blur: Int = WidgetPhoto.BLUR_MEDIUM,
@@ -48,7 +49,7 @@ internal data class WidgetOptions(
         prefs[WidgetKeys.SHOW_CLIMATE] = climate
         prefs[WidgetKeys.SHOW_CHARGE] = charge
         prefs[WidgetKeys.SHOW_FLASH] = flash
-        prefs[WidgetKeys.SHOW_REFRESH] = refresh
+        prefs[WidgetKeys.MODULES] = WidgetModule.encode(modules)
         prefs[WidgetKeys.COMPACT] = compact
         prefs[WidgetKeys.SHOW_PHOTO] = photo
         prefs[WidgetKeys.PHOTO_BLUR] = blur
@@ -70,7 +71,8 @@ internal data class WidgetOptions(
                 climate = climate,
                 charge = charge,
                 flash = flash,
-                refresh = prefs[WidgetKeys.SHOW_REFRESH] ?: true,
+                modules = WidgetModule.parse(prefs[WidgetKeys.MODULES])
+                    ?: WidgetModule.migrated(prefs[WidgetKeys.SHOW_REFRESH] ?: true),
                 compact = prefs[WidgetKeys.COMPACT] ?: false,
                 photo = prefs[WidgetKeys.SHOW_PHOTO] ?: true,
                 blur = prefs[WidgetKeys.PHOTO_BLUR] ?: WidgetPhoto.BLUR_MEDIUM,
@@ -180,20 +182,22 @@ internal fun widgetModel(
         armed = armed && action == CarAction.TOGGLE_LOCK,
         needsAuth = data.appLock && isSensitive(widgetCommandFor(car, action)),
     )
+    // The big value is the charge figure when it is shown and known, else the lock word.
+    val chargeFigure = WidgetModule.CHARGE in options.modules && car.percent != null
     return WidgetModel.Car(
         vin = car.vin,
         name = car.name,
         hasBattery = car.hasBattery,
         percent = car.percent,
         levelArgb = if (options.levelTint && car.percent != null) BlooColors.levelColor(car.percent, car.charging == true, 0xFF888888.toInt()) else null,
-        value = car.localizedBigValue(strings),
-        stateLine = car.localizedStateLine(data.metric, strings) ?: strings.parkedWord,
-        stateLineNoLock = car.localizedStateLine(data.metric, strings, withLock = false) ?: strings.parkedWord,
-        detailLine = car.detailLine(data.metric, strings),
+        value = car.localizedBigValue(strings, chargeFigure),
+        stateLine = car.localizedStateLine(data.metric, strings, options.modules, chargeFigure) ?: strings.parkedWord,
+        stateLineNoLock = car.localizedStateLine(data.metric, strings, options.modules, chargeFigure, withLock = false) ?: strings.parkedWord,
+        detailLine = car.detailLine(data.metric, strings, chargeLimit = WidgetModule.CHARGE_LIMIT in options.modules),
         chips = buildList {
-            car.climateOn?.let { add(WidgetChip(if (it) strings.climateOnWord else strings.climateOffWord, it)) }
-            if (car.hasBattery) car.charging?.let { add(WidgetChip(if (it) strings.charging else strings.notChargingWord, it)) }
-            car.chargeLimitPct?.let { add(WidgetChip(strings.widgetChargeLimitTpl.replace("%1\$s", "$it"), false)) }
+            if (WidgetModule.CLIMATE in options.modules) car.climateOn?.let { add(WidgetChip(if (it) strings.climateOnWord else strings.climateOffWord, it)) }
+            if (WidgetModule.CHARGE in options.modules && car.hasBattery) car.charging?.let { add(WidgetChip(if (it) strings.charging else strings.notChargingWord, it)) }
+            if (WidgetModule.CHARGE_LIMIT in options.modules) car.chargeLimitPct?.let { add(WidgetChip(strings.widgetChargeLimitTpl.replace("%1\$s", "$it"), false)) }
         },
         updated = updatedLabel(car.fetchedAt),
         stale = car.isStale(now),
@@ -209,8 +213,8 @@ internal fun widgetModel(
 }
 
 /** The big value with the lock words in this language. */
-private fun VehicleSnapshot.localizedBigValue(strings: BlooStrings): String =
-    percent?.let { "$it%" }
+private fun VehicleSnapshot.localizedBigValue(strings: BlooStrings, chargeFigure: Boolean): String =
+    (if (chargeFigure) percent?.let { "$it%" } else null)
         ?: when (locked) {
             true -> strings.locked
             false -> strings.unlocked
@@ -218,20 +222,34 @@ private fun VehicleSnapshot.localizedBigValue(strings: BlooStrings): String =
         }
 
 /** [com.bloo.bluelink.data.VehicleSnapshot.stateLine] in this language (shared text stays canonical). */
-private fun VehicleSnapshot.localizedStateLine(metric: Boolean, strings: BlooStrings, withLock: Boolean = true): String? = listOfNotNull(
-    if (withLock && percent != null) when (locked) {
-        true -> strings.locked
-        false -> strings.unlocked
-        null -> null
-    } else null,
-    if (charging == true) strings.charging else null,
-    chargeLeftLabel()?.let { strings.chargeLeftTpl.replace("%1\$s", it) },
-    rangeLabel(metric),
-).joinToString(" · ").ifBlank { null }
+private fun VehicleSnapshot.localizedStateLine(
+    metric: Boolean,
+    strings: BlooStrings,
+    modules: List<WidgetModule>,
+    chargeFigure: Boolean,
+    withLock: Boolean = true,
+): String? = modules.flatMap { module ->
+    when (module) {
+        // The lock is in the line only while the charge figure is the big value; otherwise the lock word already is that value.
+        WidgetModule.LOCK -> listOfNotNull(
+            if (withLock && chargeFigure) when (locked) {
+                true -> strings.locked
+                false -> strings.unlocked
+                null -> null
+            } else null,
+        )
+        WidgetModule.CHARGE -> listOfNotNull(
+            if (charging == true) strings.charging else null,
+            chargeLeftLabel()?.let { strings.chargeLeftTpl.replace("%1\$s", it) },
+        )
+        WidgetModule.RANGE -> listOfNotNull(rangeLabel(metric))
+        WidgetModule.CLIMATE, WidgetModule.CHARGE_LIMIT, WidgetModule.REFRESH -> emptyList()
+    }
+}.joinToString(" · ").ifBlank { null }
 
 /** The detail line the roomiest layouts show: charge limit, odometer, service - whichever exist. */
-internal fun VehicleSnapshot.detailLine(metric: Boolean = false, strings: BlooStrings = StringsEn): String? = listOfNotNull(
-    chargeLimitPct?.let { strings.widgetDetailLimitTpl.replace("%1\$s", it.toString()) },
+internal fun VehicleSnapshot.detailLine(metric: Boolean = false, strings: BlooStrings = StringsEn, chargeLimit: Boolean = true): String? = listOfNotNull(
+    chargeLimitPct?.takeIf { chargeLimit }?.let { strings.widgetDetailLimitTpl.replace("%1\$s", it.toString()) },
     odometer?.takeIf { it.isNotBlank() }?.let { strings.widgetDetailOdoTpl.replace("%1\$s", it) },
     this.lastServiceMiles?.let { strings.widgetDetailServiceTpl.replace("%1\$s", formatDistance(it, metric)) },
 ).joinToString("   ·   ").ifBlank { null }

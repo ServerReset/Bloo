@@ -68,6 +68,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
@@ -286,9 +287,22 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                             UiAction(strings.widgetClimateWord, Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
                             UiAction(strings.widgetChargeWord, Icons.Filled.Bolt, active = choice.charge) { choice = choice.copy(charge = !choice.charge) },
                             UiAction(strings.widgetFlashWord, AppIcons.Flash, active = choice.flash) { choice = choice.copy(flash = !choice.flash) },
-                            UiAction(strings.widgetRefreshWord, Icons.Filled.Refresh, active = choice.refresh) { choice = choice.copy(refresh = !choice.refresh) },
                         ),
                     )
+                }
+            }
+            if (!loaded.strip) {
+                DsGroup(strings.widgetModulesGroup) {
+                    SettingsCaption(strings.widgetModulesHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
+                    DsActionList(actions = WidgetModule.entries.map { m ->
+                        UiAction(moduleWord(strings, m), moduleGlyph(m), active = m in choice.modules) { choice = choice.copy(modules = choice.modules.toggled(m)) }
+                    })
+                }
+                if (choice.modules.size > 1) DsGroup(strings.widgetOrderGroup) {
+                    SettingsCaption(strings.widgetOrderHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
+                    DsActionList(actions = choice.modules.mapIndexed { i, m ->
+                        UiAction("${i + 1} ${moduleWord(strings, m)}", moduleGlyph(m), active = true) { choice = choice.copy(modules = choice.modules.movedLater(m)) }
+                    })
                 }
             }
             Spacer(Modifier.height(GapRow))
@@ -324,4 +338,23 @@ private fun stripControlWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, 
     StripControl.CLIMATE -> strings.widgetClimateWord
     StripControl.CHARGE -> strings.widgetChargeWord
     StripControl.FLASH -> strings.widgetFlashWord
+}
+
+/** A readout's name in the active language. */
+private fun moduleWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, module: WidgetModule): String = when (module) {
+    WidgetModule.LOCK -> strings.lockAction
+    WidgetModule.CHARGE -> strings.widgetModuleCharge
+    WidgetModule.RANGE -> strings.widgetModuleRange
+    WidgetModule.CLIMATE -> strings.widgetClimateWord
+    WidgetModule.CHARGE_LIMIT -> strings.widgetModuleLimit
+    WidgetModule.REFRESH -> strings.widgetRefreshWord
+}
+
+/** A readout's icon, where one suits it. */
+private fun moduleGlyph(module: WidgetModule): ImageVector? = when (module) {
+    WidgetModule.LOCK -> Icons.Filled.Lock
+    WidgetModule.CHARGE -> Icons.Filled.Bolt
+    WidgetModule.CLIMATE -> Icons.Filled.AcUnit
+    WidgetModule.REFRESH -> Icons.Filled.Refresh
+    WidgetModule.RANGE, WidgetModule.CHARGE_LIMIT -> null
 }

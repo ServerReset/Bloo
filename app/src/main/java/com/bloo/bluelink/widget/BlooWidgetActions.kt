@@ -29,6 +29,7 @@ internal object WidgetKeys {
     val SHOW_CLIMATE = booleanPreferencesKey(PrefKeys.SHOW_CLIMATE)
     val SHOW_CHARGE = booleanPreferencesKey(PrefKeys.SHOW_CHARGE)
     val SHOW_FLASH = booleanPreferencesKey(PrefKeys.SHOW_FLASH)
+    /** Read only: the refresh switch of a widget configured before [MODULES] existed; it decides that widget's readouts. */
     val SHOW_REFRESH = booleanPreferencesKey(PrefKeys.SHOW_REFRESH)
     /** Tighter padding and no detail rows, for a smaller widget. */
     val COMPACT = booleanPreferencesKey(PrefKeys.COMPACT)
@@ -49,6 +50,8 @@ internal object WidgetKeys {
     val STRIP_SHAPE = androidx.datastore.preferences.core.intPreferencesKey(PrefKeys.STRIP_SHAPE)
     /** The strip's controls in priority order, comma separated [StripControl] keys; unset follows the older per-control switches. */
     val STRIP_CONTROLS = stringPreferencesKey(PrefKeys.STRIP_CONTROLS)
+    /** The full widget's readouts in the order they show, comma separated [WidgetModule] keys; unset follows the older refresh switch. */
+    val MODULES = stringPreferencesKey(PrefKeys.MODULES)
 
     val PARAM_VIN = ActionParameters.Key<String>("vin")
     val PARAM_ACTION = ActionParameters.Key<String>("action")

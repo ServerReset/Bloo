@@ -46,7 +46,7 @@ class WidgetSharedTest {
     @Test fun `widget options default to the useful thing`() {
         // A widget placed without configuring still does the useful thing.
         val o = WidgetOptions.of(mutablePreferencesOf())
-        assertTrue(o.climate && o.charge && o.flash && o.refresh && o.photo && o.extras)
+        assertTrue(o.climate && o.charge && o.flash && WidgetModule.REFRESH in o.modules && o.photo && o.extras)
         assertFalse(o.compact)
         assertFalse(o.levelTint)
         assertEquals(WidgetCorner.MEDIUM, o.corner)

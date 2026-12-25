@@ -265,7 +265,7 @@ internal fun layoutCard(car: WidgetModel.Car, opts: WidgetOptions, widthDp: Floa
     val us = opts.textSize.scale
     val plan = planWidget(
         widthDp, heightDp, systemFontScale * us, opts.compact,
-        valueChars = car.value.length, actionCount = car.controls.size, refreshButton = opts.refresh,
+        valueChars = car.value.length, actionCount = car.controls.size, refreshButton = WidgetModule.REFRESH in opts.modules,
     )
     val shown = car.controls.take(if (plan.minimal && plan.buttonHeightDp <= 0f) 0 else plan.maxActions)
     return CardLayout(

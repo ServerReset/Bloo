@@ -559,6 +559,13 @@ data class PanelsExtraStrings(
     val widgetChargeWord: String,
     val widgetFlashWord: String,
     val widgetRefreshWord: String,
+    val widgetModuleCharge: String,
+    val widgetModuleRange: String,
+    val widgetModuleLimit: String,
+    val widgetModulesGroup: String,
+    val widgetModulesHint: String,
+    val widgetOrderGroup: String,
+    val widgetOrderHint: String,
     val addWidgetButton: String,
     val doneWord: String,
     val imageLoadFailed: String,
@@ -2000,6 +2007,13 @@ data class BlooStrings(
     val widgetChargeWord: String get() = panelsExtra.widgetChargeWord
     val widgetFlashWord: String get() = panelsExtra.widgetFlashWord
     val widgetRefreshWord: String get() = panelsExtra.widgetRefreshWord
+    val widgetModuleCharge: String get() = panelsExtra.widgetModuleCharge
+    val widgetModuleRange: String get() = panelsExtra.widgetModuleRange
+    val widgetModuleLimit: String get() = panelsExtra.widgetModuleLimit
+    val widgetModulesGroup: String get() = panelsExtra.widgetModulesGroup
+    val widgetModulesHint: String get() = panelsExtra.widgetModulesHint
+    val widgetOrderGroup: String get() = panelsExtra.widgetOrderGroup
+    val widgetOrderHint: String get() = panelsExtra.widgetOrderHint
     val addWidgetButton: String get() = panelsExtra.addWidgetButton
     val doneWord: String get() = panelsExtra.doneWord
     val imageLoadFailed: String get() = panelsExtra.imageLoadFailed
