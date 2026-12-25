@@ -145,7 +145,8 @@ object WearDataLayerSync {
             suspendRunCatching { SnapshotStore(app).saveVehiclesNewerStatusWins(change.after.cars) }
         }
         // The tile and the complication read that store: have them redraw from it now rather than at their next poll.
-        WearSurfaces.refresh(app)
+        // Awaited, not scheduled: the listener may have woken this process only for this push.
+        WearSurfaces.flush(app)
     }
 
     /** Re-read the store after a command or refresh the watch ran itself. */

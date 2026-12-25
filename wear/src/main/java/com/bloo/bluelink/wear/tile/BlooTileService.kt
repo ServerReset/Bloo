@@ -29,6 +29,7 @@ import com.bloo.bluelink.data.bigValueOrNull
 import com.bloo.bluelink.data.rangeLabel
 import com.bloo.bluelink.data.staleLabel
 import com.bloo.bluelink.ioScope
+import kotlinx.coroutines.cancel
 import com.bloo.bluelink.suspendRunCatching
 import com.google.common.util.concurrent.ListenableFuture
 
@@ -115,6 +116,11 @@ internal fun ringDescription(percent: Int, limit: Int?, strings: WearStrings = W
  */
 class BlooTileService : TileService() {
     private val scope = ioScope()
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
         answerTile(scope, "BlooTile", fallback = { tileOf(layoutFor(null, requestParams.deviceConfiguration)) }) {
