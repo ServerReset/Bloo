@@ -11,23 +11,17 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import com.bloo.bluelink.data.PrivacyCopy
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -102,44 +96,27 @@ internal fun PrivacyPolicyViewer(onClose: () -> Unit) {
     var html by remember { mutableStateOf(PrivacyCopy.local(context)) }
     LaunchedEffect(Unit) { PrivacyCopy.pull(context.applicationContext)?.let { html = it } }
     val page = remember(html, scheme) { themedPage(html, scheme.onSurface, scheme.onSurfaceVariant, scheme.primary, scheme.outlineVariant) }
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        Surface(Modifier.fillMaxSize(), color = scheme.surface) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                com.bloo.uicommon.TitleRow(
-                    strings.privacyPolicyTitle,
-                    modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = scheme.onSurface,
-                ) {
-                    com.bloo.uicommon.MorphIconButton(onClick = onClose, description = strings.close) {
-                        com.bloo.uicommon.BlooIcon(Icons.Filled.Close, size = com.bloo.uicommon.IconSize.Feature)
-                    }
+    com.bloo.uicommon.FullScreenDialog(title = strings.privacyPolicyTitle, onDismiss = onClose, closeLabel = strings.close, edgeToEdge = true) {
+        AndroidView(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    settings.javaScriptEnabled = false
+                    webViewClient = WebViewClient()
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 }
-                AndroidView(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    factory = { ctx ->
-                        WebView(ctx).apply {
-                            settings.javaScriptEnabled = false
-                            webViewClient = WebViewClient()
-                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        }
-                    },
-                    // Reload only when the text changes, so a recomposition does not restart the page.
-                    update = { view ->
-                        if (view.tag != page) {
-                            view.tag = page
-                            view.loadDataWithBaseURL(null, page, "text/html", "utf-8", null)
-                        }
-                    },
-                )
-                com.bloo.uicommon.DsActionList(actions = 
-                    listOf(com.bloo.uicommon.UiAction(strings.openInBrowser, Icons.AutoMirrored.Filled.OpenInNew) { openPrivacyPage(context, styled = true) }),
-                    modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
-                )
-            }
-        }
+            },
+            // Reload only when the text changes, so a recomposition does not restart the page.
+            update = { view ->
+                if (view.tag != page) {
+                    view.tag = page
+                    view.loadDataWithBaseURL(null, page, "text/html", "utf-8", null)
+                }
+            },
+        )
+        com.bloo.uicommon.DsActionList(
+            actions = listOf(com.bloo.uicommon.UiAction(strings.openInBrowser, Icons.AutoMirrored.Filled.OpenInNew) { openPrivacyPage(context, styled = true) }),
+            modifier = Modifier.padding(horizontal = GapGroup, vertical = GapRow),
+        )
     }
 }

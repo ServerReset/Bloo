@@ -2,6 +2,12 @@ package com.bloo.uicommon
 
 
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -17,9 +23,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,6 +52,9 @@ public const val DialogScrimAlpha = 0.34f
 public class DialogEntry {
     var content by mutableStateOf<@Composable () -> Unit>({})
     var onDismiss by mutableStateOf({})
+
+    /** A full-screen sheet: it covers the window itself, with no scrim or card around it. */
+    var fullScreen = false
 
     /** True once the caller has stopped showing it; the layer plays the exit, then drops it. */
     var leaving by mutableStateOf(false)
@@ -101,7 +108,9 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
     // LocalConfiguration, not the context's: it follows a keyboard attached or detached while the app is open.
     val hasKeyboard = androidx.compose.ui.platform.LocalConfiguration.current.keyboard != android.content.res.Configuration.KEYBOARD_NOKEYS
     LaunchedEffect(entry) { if (hasKeyboard) runCatching { cardFocus.requestFocus() } }
-    val screenHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
+    val window = LocalWindowInfo.current.containerSize
+    val screenHeightPx = window.height.toFloat()
+    val tiny = with(LocalDensity.current) { isTinyWindow(window.width.toDp(), window.height.toDp()) }
     Box(
         Modifier.fillMaxSize()
             // A screen reader reads the dialog first, ahead of the page it covers.
@@ -117,6 +126,20 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                 },
             ),
     ) {
+        if (entry.fullScreen) {
+            Surface(
+                color = scheme.background,
+                modifier = Modifier.fillMaxSize()
+                    .focusRequester(cardFocus)
+                    .focusable()
+                    // The same rise as a card, without the overshoot that would show the page under its foot.
+                    .popGraphics({ progress.value.coerceAtMost(1f) }, fromY = { screenHeightPx }, minScale = 1f)
+                    .pointerInput(Unit) { detectTapGestures { } },
+            ) {
+                entry.content()
+            }
+            return@Box
+        }
         // The page behind, dimmed in step with the card; tapping it dismisses.
         Box(
             Modifier.fillMaxSize()
@@ -130,13 +153,14 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                     if (!entry.leaving) entry.onDismiss()
                 },
         )
-        Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
             GlassSurface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(BlooSize.CornerDialog),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(if (tiny) BlooSize.CornerDialogTiny else BlooSize.CornerDialog),
                 hazeState = host.hazeState,
                 // Frosted so text reads over anything behind; denser where blur is unavailable.
                 tint = scheme.surfaceContainerHigh.copy(alpha = if (blurCapable()) com.bloo.uicommon.BlooGlass.DialogVeil else 0.97f),
-                modifier = Modifier.padding(horizontal = GapBlock).widthIn(max = BlooSize.DialogMaxWidth).fillMaxWidth()
+                modifier = (if (tiny) Modifier.fillMaxSize() else Modifier.padding(horizontal = GapBlock))
+                    .widthIn(max = BlooSize.DialogMaxWidth).fillMaxWidth()
                     .focusRequester(cardFocus)
                     .focusable()
                     // Rises from below the screen.
@@ -144,8 +168,22 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                     // Swallows taps on the card so they do not fall through to the scrim.
                     .pointerInput(Unit) { detectTapGestures { } },
             ) {
-                entry.content()
+                CompositionLocalProvider(LocalDialogTiny provides tiny) { entry.content() }
             }
         }
+    }
+}
+
+/** Puts [content] on [host]'s layer for as long as the caller composes this; leaving plays the exit. */
+@Composable
+internal fun HostedDialog(host: DialogHost, onDismiss: () -> Unit, fullScreen: Boolean, content: @Composable () -> Unit) {
+    val entry = remember { DialogEntry().also { it.fullScreen = fullScreen } }
+    SideEffect {
+        entry.onDismiss = onDismiss
+        entry.content = content
+    }
+    DisposableEffect(entry) {
+        host.entries.add(entry)
+        onDispose { entry.leaving = true }
     }
 }

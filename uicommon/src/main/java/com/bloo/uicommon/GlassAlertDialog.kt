@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.window.Dialog
@@ -35,15 +32,7 @@ fun GlassAlertDialog(
     val card: @Composable () -> Unit = { DsDialogCard(icon, title, titleTrailing, text, buttons) }
     if (host != null) {
         // Drawn by the app's dialog layer (DialogMotion.kt): glass over the live app.
-        val entry = remember { DialogEntry() }
-        SideEffect {
-            entry.onDismiss = onDismissRequest
-            entry.content = card
-        }
-        DisposableEffect(entry) {
-            host.entries.add(entry)
-            onDispose { entry.leaving = true }
-        }
+        HostedDialog(host, onDismissRequest, fullScreen = false, content = card)
         return
     }
     // No layer to draw into (a preview, a secondary window): an ordinary platform dialog.
