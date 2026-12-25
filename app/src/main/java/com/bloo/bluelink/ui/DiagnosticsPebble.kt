@@ -98,7 +98,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
             )
             if (seats.isNotEmpty()) add(DiagRow(strings.seatHeatVentActive, seats.joinToString(", "), group = DiagGroup.Comfort))
         }
-        status?.evStatus?.pluggedInLabel?.let { add(DiagRow(strings.plug, it, group = DiagGroup.Power)) }
+        status?.evStatus?.batteryPlugin?.let { plugLabel(it, strings) }?.let { add(DiagRow(strings.plug, it, group = DiagGroup.Power)) }
         // fmtMinutes, matching the charge pebble's "Time to full" ("1h 35m").
         status?.evStatus?.minutesToFull?.let { add(DiagRow(strings.rowTimeToFull, fmtMinutes(it), group = DiagGroup.Power)) }
         status?.doorOpen?.openLabels()?.takeIf { it.isNotEmpty() }
@@ -203,3 +203,10 @@ internal enum class DiagGroup(val icon: ImageVector) {
     Comfort(AppIcons.Climate),
 }
 
+
+/** [com.bloo.bluelink.data.EvStatus.pluggedInLabel] in the app's language. */
+private fun plugLabel(plugin: Int, strings: com.bloo.bluelink.ui.strings.BlooStrings): String? = when (plugin) {
+    0 -> strings.notPlugged
+    com.bloo.bluelink.data.EvStatus.PLUG_TYPE_UNKNOWN -> strings.pluggedInWord
+    else -> com.bloo.bluelink.data.plugKind(plugin)?.let { "${strings.pluggedInWord} (${it.short})" }
+}

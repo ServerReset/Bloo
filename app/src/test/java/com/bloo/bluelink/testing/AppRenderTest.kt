@@ -40,7 +40,8 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Each case is `WxH` in dp, then optional `@fontScale` and any of `/settings` (the Settings page), `/full` (the first car opened to
  * two columns; needs a window with several car columns), `/at1` (with /full: the car in the second column, not the first), `/frames` (with /full: every ~50 ms of the opening and closing motion),
- * `/rtl` (mirrored), `/light`, `/one` (a single car). PNGs land in RENDER_OUT (default /tmp/app_render). Skipped when RENDER is unset.
+ * `/rtl` (mirrored), `/light`, `/one` (a single car),
+ * a language (`/es`, `/fr`, `/pt`, `/hi`, `/zh`, `/ar`). PNGs land in RENDER_OUT (default /tmp/app_render). Skipped when RENDER is unset.
  * Blur and refraction are not drawn here, only the tints: judge layout, not glass.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -67,7 +68,8 @@ class AppRenderTest(private val case: String) {
         val fontScale = case.substringBefore('/').substringAfter('@', "1").toFloat()
         val (w, h) = size.split('x').map { it.toInt() }
         val night = if ("light" in flags) "notnight" else "night"
-        RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-$night-mdpi")
+        val lang = flags.firstOrNull { it in LANGUAGES }?.let { "$it-" }.orEmpty()
+        RuntimeEnvironment.setQualifiers("${lang}w${w}dp-h${h}dp-$night-mdpi")
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         DebugSampleGarage.set(app, garage = true, lock = false, full = "one" !in flags)
         lateinit var vm: AppViewModel
@@ -129,6 +131,7 @@ class AppRenderTest(private val case: String) {
 
     companion object {
         private const val NONE = "none"
+        private val LANGUAGES = setOf("es", "fr", "pt", "hi", "zh", "ar")
         private const val FRAMES = 14
         private const val FRAME_STEP_MS = 48L
 
