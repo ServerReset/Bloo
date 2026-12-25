@@ -195,6 +195,8 @@ internal data class MapInputs(
     val deviceLocation: GeoLocation?,
     val interactive: Boolean,
     val tileArea: IntSize = IntSize.Zero,
+    /** Whether to fetch [tileArea]'s tiles ahead: the open map does, and of the cards only the current car's. */
+    val warmTileArea: Boolean = true,
     /** How much of the map's pan shows right now, 0 to 1: the full-screen map ramps it with its opening, so the car glides between the pebble's centre and where it was panned to. */
     val panWeight: () -> Float = { 1f },
 )

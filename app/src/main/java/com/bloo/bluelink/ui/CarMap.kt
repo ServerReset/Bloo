@@ -94,6 +94,7 @@ internal fun CarMap(
     deviceLocation: GeoLocation? = null,
     interactive: Boolean = true,
     tileArea: IntSize = IntSize.Zero,
+    warmTileArea: Boolean = true,
     panWeight: () -> Float = { 1f },
     /** Every car on the map, each drawn as its own icon at its place. */
     cars: List<CarPin> = emptyList(),
@@ -197,7 +198,7 @@ internal fun CarMap(
             prefetch = interactive && LocalPowerPolicy.current.prefetchMapTiles,
             modifier = Modifier.fillMaxSize(),
             // A card's map opens out to full screen: have that screen's tiles ready (unless saving power).
-            growTo = tileArea.takeIf { it != IntSize.Zero && LocalPowerPolicy.current.prefetchMapTiles },
+            growTo = tileArea.takeIf { warmTileArea && it != IntSize.Zero && LocalPowerPolicy.current.prefetchMapTiles },
         )
         // The phone's position: a marker in view, or clamped to the edge pointing toward it. Outside the scaled layer so it
         // stays a constant size when pinching.

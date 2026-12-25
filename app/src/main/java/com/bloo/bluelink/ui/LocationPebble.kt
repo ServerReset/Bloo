@@ -277,7 +277,11 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                     // The card's own copy of the map, only while its card is on screen and the garage is at rest.
                     if (onScreen && mapReady) host?.CardContent(
                         Modifier.fillMaxSize(),
-                        MapInputs(loc, deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f }),
+                        MapInputs(
+                            loc, deviceLocation, interactive = false, tileArea = windowSize, panWeight = { 1f },
+                            // A window's worth of tiles is several cards' worth: only the car the garage is on is the likely one to open.
+                            warmTileArea = (host.currentVin ?: host.homeVin) == v.vin,
+                        ),
                     )
                 }
                 MapFeatureRow(
