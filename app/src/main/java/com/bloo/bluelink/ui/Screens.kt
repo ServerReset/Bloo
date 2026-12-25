@@ -326,6 +326,24 @@ internal fun carColumnsFor(widthDp: Float, xr: Boolean = false): Int {
     return if (xr && widthDp < XR_WIDE_MIN_DP) columns.coerceAtMost(2) else columns
 }
 
+/** How far past a threshold, in dp, a window has to shrink before the layout steps back, so a drag resting on an edge does not flicker. */
+internal const val LAYOUT_HYSTERESIS_DP = 24
+
+/** What the garage is laid out as: [cars] side by side, and whether each splits into two columns of its own ([split]). */
+internal data class GarageLayout(val cars: Int, val split: Boolean)
+
+/**
+ * The layout for a window [widthDp] wide showing up to [slots] cars, coming from [previous]: growing happens at each threshold,
+ * stepping back only [LAYOUT_HYSTERESIS_DP] below it. Between changes the layout follows the window's width as it is dragged.
+ */
+internal fun garageLayout(widthDp: Float, slots: Int, xr: Boolean, previous: GarageLayout?): GarageLayout {
+    val grown = carColumnsFor(widthDp, xr).coerceIn(1, slots)
+    val kept = carColumnsFor(widthDp + LAYOUT_HYSTERESIS_DP, xr).coerceIn(1, slots)
+    val cars = previous?.cars?.coerceIn(grown, maxOf(grown, kept)) ?: grown
+    val held = if (previous?.split == true && previous.cars == cars) LAYOUT_HYSTERESIS_DP else 0
+    return GarageLayout(cars, split = widthDp / cars >= TWO_COLUMN_MIN_DP - held)
+}
+
 /** In XR, wider than this gets the normal column count back (the panel is user-resizable). */
 internal const val XR_WIDE_MIN_DP = 1200f
 

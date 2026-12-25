@@ -29,12 +29,10 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 import kotlin.math.roundToInt
 
-/** How wide, in dp, the band is over which a car's columns turn into two: the reflow eases across it rather than switching at its edge. */
-private const val TwoColumnRampDp = 12f
-
 /**
  * The garage's column change as one motion from the car count it started at ([from]) to the one it is
- * going to ([to]), with [columns] easing between. The reflow and block width are eased between their
+ * going to ([to]), with [columns] easing between. Whether each end splits its cars ([fromSplit], [toSplit]: 0 or 1) is decided
+ * by the caller (see [garageLayout]), eased by [eased]; without them a car splits at the threshold. The reflow and block width are eased between their
  * values in the two end layouts, not derived from the in-between count, so a width equal at both ends
  * stays constant (no squash and stretch opening to full screen). At rest both read the live window width.
  *
@@ -49,17 +47,20 @@ internal class ColumnMotion(
     private val to: State<Float>,
     private val widthDp: () -> Float,
     private val open: State<Float> = mutableFloatStateOf(0f),
+    private val fromSplit: State<Float>? = null,
+    private val toSplit: State<Float>? = null,
+    private val eased: State<Float>? = null,
 ) {
-    private fun reflowAt(count: Float): Float {
-        val column = widthDp() / count.coerceAtLeast(1f)
-        val low = TWO_COLUMN_MIN_DP - TwoColumnRampDp
-        return ((column - low) / (2f * TwoColumnRampDp)).coerceIn(0f, 1f)
-    }
+    private fun splitAt(count: Float): Float = if (widthDp() / count.coerceAtLeast(1f) >= TWO_COLUMN_MIN_DP) 1f else 0f
 
-    private fun blockAt(count: Float): Float = widthDp() / count.coerceAtLeast(1f) / (1f + reflowAt(count))
+    private val startSplit: Float get() = fromSplit?.value ?: splitAt(from.value)
+    private val endSplit: Float get() = toSplit?.value ?: splitAt(to.value)
+
+    private fun blockAt(count: Float, split: Float): Float = widthDp() / count.coerceAtLeast(1f) / (1f + split)
 
     /** How far the motion has gone, 0 (the starting layout) to 1 (the final one). */
     private fun progress(): Float {
+        eased?.let { return it.value.coerceIn(0f, 1f) }
         val a = from.value
         val b = to.value
         if (kotlin.math.abs(b - a) < com.bloo.uicommon.MotionLiveEpsilon) return 1f
@@ -70,13 +71,16 @@ internal class ColumnMotion(
     private fun spread(): Float = reflowSlide(open.value)
 
     /** The reflow the cars have side by side, which the ones stepping aside keep. */
-    private val gridReflow: Float get() = lerp(reflowAt(from.value), reflowAt(to.value), progress())
+    private val gridReflow: Float get() = lerp(startSplit, endSplit, progress())
 
-    private fun gridBlockDp(): Float = lerp(blockAt(from.value), blockAt(to.value), progress())
+    private fun gridBlockDp(): Float = lerp(blockAt(from.value, startSplit), blockAt(to.value, endSplit), progress())
+
+    /** A car filling the window: only a window with room for several cars opens one, so it splits. */
+    private val openSplit: Float get() = if (widthDp() >= TWO_COLUMN_MIN_DP - LAYOUT_HYSTERESIS_DP) 1f else 0f
 
     /** The reflow, 0 (one column) to 1 (two): read only in measure and draw, so driving it never recomposes the car. */
     val reflow: State<Float> = object : State<Float> {
-        override val value: Float get() = lerp(gridReflow, reflowAt(1f), open.value)
+        override val value: Float get() = lerp(gridReflow, openSplit, open.value)
     }
 
     /** [reflow] for one page: a car stepping [aside] keeps the arrangement it has beside the others. */
@@ -85,7 +89,7 @@ internal class ColumnMotion(
     }
 
     /** The width, in dp, each of a car's blocks is laid out at right now. Read in the measure phase. */
-    fun blockWidthDp(aside: Boolean = false): Float = if (aside) gridBlockDp() else lerp(gridBlockDp(), blockAt(1f), spread())
+    fun blockWidthDp(aside: Boolean = false): Float = if (aside) gridBlockDp() else lerp(gridBlockDp(), blockAt(1f, openSplit), spread())
 
     /** One car's width beside the others, in a window [available] px wide. */
     fun gridPagePx(available: Int): Int = (available / columns.value.coerceAtLeast(1f)).roundToInt().coerceAtLeast(1)
@@ -186,6 +190,44 @@ internal class ReflowAnchor {
 }
 
 /**
+ * Keeps the pebble being read in place when the ones above it change height (a new width re-wraps them): the trail's rows report
+ * their heights, and the page scrolls on by whatever the rows wholly above the window's top gained.
+ */
+internal class ReflowRows {
+    private class Row(var index: Int, var height: Int)
+    private val rows = mutableMapOf<String, Row>()
+    private var seen = emptyMap<String, Int>()
+
+    fun report(key: String, index: Int, height: Int) {
+        val row = rows.getOrPut(key) { Row(index, height) }
+        row.index = index
+        row.height = height
+    }
+
+    /** The px to scroll on after a measure, when the window's top was [read] px below the trail's first row, [gap] px between rows. */
+    fun grownAbove(read: Int, gap: Int): Int {
+        var bottom = 0
+        var grown = 0
+        for ((key, row) in rows.entries.sortedBy { it.value.index }) {
+            val before = seen[key] ?: continue
+            bottom += before
+            if (bottom > read) break
+            bottom += gap
+            grown += row.height - before
+        }
+        seen = rows.mapValues { it.value.height }
+        return grown
+    }
+}
+
+/** Where a trail row reports its height (see [ReflowRows]). Null outside a [ReflowPair]. */
+internal val LocalReflowRows = androidx.compose.runtime.staticCompositionLocalOf<ReflowRows?> { null }
+
+/** Reports this trail row to the page's [ReflowRows] as it is measured. */
+internal fun Modifier.reflowRow(rows: ReflowRows?, key: String, index: () -> Int): Modifier =
+    if (rows == null) this else reportHeight { rows.report(key, index(), it) }
+
+/**
  * A car page's two blocks, [lead] (the car itself, with [seat] under it) and [trail] (its pebbles), as one page or side by side.
  * Both arrangements are the same composition: at [progress] 0 the trail follows the lead in one scroll, at 1 the lead stays put
  * in the first column (scrolling by [leadScroll] only when it is taller than the page) while the trail scrolls in the second.
@@ -211,6 +253,9 @@ internal fun ReflowPair(
     trail: @Composable () -> Unit,
 ) {
     val anchor = remember { ReflowAnchor() }
+    val rows = remember { ReflowRows() }
+    // Where the trail began at the last measure, in the page's content.
+    val trailStart = remember { intArrayOf(0) }
     // The lead alone, its seat, and the whole block with its end space.
     val leadPx = remember { mutableIntStateOf(0) }
     val seatPx = remember { mutableIntStateOf(0) }
@@ -243,15 +288,17 @@ internal fun ReflowPair(
                     }
                 }
             },
-            { Box(Modifier.semantics { isTraversalGroup = true }) { CompositionLocalProvider(LocalReflowLag provides lag, content = trail) } },
+            { Box(Modifier.semantics { isTraversalGroup = true }) { CompositionLocalProvider(LocalReflowLag provides lag, LocalReflowRows provides rows, content = trail) } },
         ),
         modifier = Modifier.fillMaxSize()
             .layout { measurable, constraints ->
                 val before = Snapshot.withoutReadObservation { scroll.value }
                 // Measuring the page sets the scroll's new range, so the anchored scroll below is kept within it and is in place
                 // before the page is.
+                val read = before + topInset.roundToPx() - trailStart[0]
                 val page = measurable.measure(constraints)
-                val target = anchor.scrollAt(reflowRise(progress.value), before)
+                val grown = rows.grownAbove(read, rowGap.roundToPx())
+                val target = anchor.scrollAt(reflowRise(progress.value), before) + grown
                 if (target != before) {
                     Snapshot.withoutReadObservation { scroll.dispatchRawDelta((target - scroll.value).toFloat()) }
                 }
@@ -289,6 +336,7 @@ internal fun ReflowPair(
         // The seat's own top gap stands in for the trail's, which then follows it at the stack's row gap.
         val seatHold = (seatPx.intValue - gapPx + rowGap.roundToPx()).coerceAtLeast(0)
         val trailTop = narrowTop + (seatHold * (1f - rise) - anchor.distancePx * rise).roundToInt()
+        trailStart[0] = trailTop
         val trailX = gutterPx + ((leadWidth + gapPx) * slide).roundToInt()
         layout(constraints.maxWidth, maxOf(viewport, trailTop + trailBlock.height)) {
             // A layer, so holding the lead still while the trail scrolls only moves it, and one column does not even read the scroll.

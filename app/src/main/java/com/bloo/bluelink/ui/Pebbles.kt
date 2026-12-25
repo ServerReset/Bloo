@@ -180,6 +180,7 @@ internal fun PebbleList(
     LaunchedEffect(v.vin) { columnSettled[0] = true }
     val density = LocalDensity.current
     val lag = LocalReflowLag.current
+    val reflowRows = LocalReflowRows.current
     ReorderableRows(
         items = displayed,
         keyOf = { it },
@@ -240,6 +241,7 @@ internal fun PebbleList(
             } else {
                 Modifier
             }).then(if (lag != null) Modifier.offset { IntOffset(0, lag(displayed.indexOf(section))) } else Modifier)
+                .reflowRow(reflowRows, section) { displayed.indexOf(section) }
                 .glassEdgeFocus().cullOffscreenDraw(),
         ) {
             if (swapControls && section == "controls" && section in pinned) return@Box
