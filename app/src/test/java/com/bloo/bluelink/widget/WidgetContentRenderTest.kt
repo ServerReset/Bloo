@@ -56,8 +56,8 @@ class WidgetContentRenderTest {
     @Test
     fun rendersTheConfigurableLayouts() {
         // The two options a user can pick in the widget config screen, at the common size.
-        render("compact", car, PreviewSize.LARGE, choice = Choice(compact = true))
-        render("textlarge", car, PreviewSize.LARGE, choice = Choice(textSize = com.bloo.bluelink.widget.WidgetTextSize.LARGE))
+        render("compact", car, PreviewSize.LARGE, choice = WidgetOptions(compact = true))
+        render("textlarge", car, PreviewSize.LARGE, choice = WidgetOptions(textSize = com.bloo.bluelink.widget.WidgetTextSize.LARGE))
     }
 
     @Test
@@ -112,7 +112,7 @@ class WidgetContentRenderTest {
         fontScale: Float? = null,
         strings: com.bloo.bluelink.ui.strings.BlooStrings = StringsEn,
         rtl: Boolean = false,
-        choice: Choice = Choice(),
+        choice: WidgetOptions = WidgetOptions(),
     ) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
@@ -139,7 +139,7 @@ class WidgetContentRenderTest {
                         ),
                     ) {
                         Box(Modifier.size(size.width, size.height)) {
-                            WidgetPreview(car, null, choice, size)
+                            WidgetPreview(widgetModel(WidgetCars(sealed = false, cars = listOfNotNull(car)), choice, strings = strings), null, choice, size)
                         }
                     }
                 }

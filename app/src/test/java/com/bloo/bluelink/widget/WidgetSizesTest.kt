@@ -37,7 +37,7 @@ class WidgetSizesTest {
                 provideComposable {
                     CompositionLocalProvider(
                         LocalWidgetStrings provides StringsEn,
-                        LocalWidgetMetric provides false,
+                        
                     ) {
                         GlanceTheme {
                             BlooWidget().Content(WidgetCars(sealed = false, cars = listOf(car)))
@@ -62,7 +62,7 @@ class WidgetSizesTest {
                 provideComposable {
                     CompositionLocalProvider(
                         LocalWidgetStrings provides StringsEn,
-                        LocalWidgetMetric provides false,
+                        
                     ) {
                         GlanceTheme {
                             BlooWidget().Content(WidgetCars(sealed = true, cars = emptyList()))
@@ -98,7 +98,7 @@ class WidgetSizesTest {
                 provideComposable {
                     CompositionLocalProvider(
                         LocalWidgetStrings provides StringsEn,
-                        LocalWidgetMetric provides false,
+                        
                     ) {
                         GlanceTheme {
                             BlooStripWidget().Content(WidgetCars(sealed = false, cars = listOf(car)))
@@ -121,7 +121,7 @@ class WidgetSizesTest {
             provideComposable {
                 CompositionLocalProvider(
                     LocalWidgetStrings provides StringsEn,
-                    LocalWidgetMetric provides false,
+                    
                 ) {
                     GlanceTheme {
                         BlooWidget().Content(WidgetCars(sealed = false, cars = listOf(car, other), selectedVin = other.vin))

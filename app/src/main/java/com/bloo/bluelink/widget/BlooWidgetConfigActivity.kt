@@ -81,13 +81,9 @@ import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.SegmentOption
-import com.bloo.bluelink.data.BootGate
 import com.bloo.bluelink.data.SettingsStore
-import com.bloo.bluelink.data.SnapshotStore
-import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.imageUrl
 import com.bloo.bluelink.suspendRunCatching
-import kotlinx.coroutines.flow.first
 import com.bloo.uicommon.SettingsSegmentedRow
 
 /**
@@ -128,7 +124,7 @@ class BlooWidgetConfigActivity : ComponentActivity() {
                                 com.bloo.bluelink.ui.strings.LocalBlooStrings provides
                                     com.bloo.bluelink.ui.strings.stringsFor(
                                         com.bloo.bluelink.ui.strings.resolveLanguage(
-                                            l.language,
+                                            l.data.language,
                                             androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language ?: "",
                                         ),
                                     ),
@@ -148,51 +144,31 @@ private fun resultIntent(widgetId: Int) =
 
 /** Everything the screen folds in one load: the cars (with their photos), and the widget's existing options. */
 private data class Loaded(
-    val sealed: Boolean,
+    /** The stored cars, unit and language, read exactly as the widgets read them. */
+    val data: WidgetCars,
     /** This widget is the slim strip: it gets a shape and an ordered choice of controls instead of the full widget's options. */
     val strip: Boolean,
-    val cars: List<VehicleSnapshot>,
     val photos: Map<String, String>,
-    val choice: Choice,
-    /** The in-app language preference, so this separate activity follows the app's language like every other screen. */
-    val language: String,
+    val options: WidgetOptions,
 ) {
     companion object {
-        fun empty() = Loaded(false, false, emptyList(), emptyMap(), Choice(), "system")
+        fun empty() = Loaded(WidgetCars(sealed = false, cars = emptyList()), false, emptyMap(), WidgetOptions())
     }
 }
 
-/** What the user is choosing; one value so the preview and the save read the same thing. */
-internal data class Choice(
-    val vin: String? = null,
-    val climate: Boolean = true,
-    val charge: Boolean = true,
-    val flash: Boolean = true,
-    val refresh: Boolean = true,
-    val compact: Boolean = false,
-    val photo: Boolean = true,
-    val blur: Int = WidgetPhoto.BLUR_MEDIUM,
-    val extras: Boolean = true,
-    val corner: WidgetCorner = WidgetCorner.MEDIUM,
-    val textSize: WidgetTextSize = WidgetTextSize.NORMAL,
-    val levelTint: Boolean = false,
-    val stripShape: StripShape = StripShape.PILL,
-    /** The strip's buttons, most important first: a narrower strip keeps the front of this list. */
-    val stripControls: List<StripControl> = StripControl.entries,
-)
-
 private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Boolean = false): Loaded {
-    val sealed = BootGate.isLocked(context)
-    val cars = when {
-        sealed -> emptyList()
-        // The screenshot run's sample cars (debug only), so this screen's preview shows a car rather than its empty state.
-        com.bloo.bluelink.BuildConfig.DEBUG && com.bloo.bluelink.ui.DebugSampleGarage.enabled(context) ->
-            com.bloo.bluelink.ui.DebugSampleGarage.apply(UiState(), locked = false, full = true)
-                .let { st -> st.vehicles.map { com.bloo.bluelink.ui.snapshotOf(it, st.statuses[it.vin], st) } }
-        else -> suspendRunCatching { SnapshotStore(context).current().vehicles }.getOrDefault(emptyList())
+    val stored = loadWidgetCars(context)
+    // The screenshot run's sample cars (debug only), so this screen's preview shows a car rather than its empty state.
+    val data = if (!stored.sealed && com.bloo.bluelink.BuildConfig.DEBUG && com.bloo.bluelink.ui.DebugSampleGarage.enabled(context)) {
+        stored.copy(
+            cars = com.bloo.bluelink.ui.DebugSampleGarage.apply(UiState(), locked = false, full = true)
+                .let { st -> st.vehicles.map { com.bloo.bluelink.ui.snapshotOf(it, st.statuses[it.vin], st) } },
+        )
+    } else {
+        stored
     }
     val settings = SettingsStore(context)
-    val photos = cars.mapNotNull { car ->
+    val photos = data.cars.mapNotNull { car ->
         suspendRunCatching { settings.imageUrl(car.vin) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { car.vin to it }
     }.toMap()
     // Existing options (a reconfigure), or the defaults when the widget is not bound yet.
@@ -203,24 +179,13 @@ private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Bool
     val strip = forceStrip || suspendRunCatching {
         AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId)?.provider?.className == BlooStripWidgetReceiver::class.java.name
     }.getOrDefault(false)
+    val options = WidgetOptions.of(prefs)
     return Loaded(
-        sealed = sealed,
-        language = suspendRunCatching { settings.appearance.first().language }.getOrDefault("system"),
+        data = data,
         strip = strip,
-        cars = cars,
         photos = photos,
-        choice = WidgetOptions.of(prefs).let { o ->
-            // The same reading of the stored options the widget itself uses ([WidgetOptions.of]), so this screen and the
-            // widget can never disagree about what is stored.
-            Choice(
-                vin = prefs[WidgetKeys.VIN] ?: cars.firstOrNull()?.vin,
-                climate = o.climate, charge = o.charge, flash = o.flash, refresh = o.refresh,
-                compact = o.compact, photo = o.photo, blur = o.blur, extras = o.extras,
-                corner = o.corner, textSize = o.textSize, levelTint = o.levelTint,
-                stripShape = StripShape.entries.getOrElse(prefs[WidgetKeys.STRIP_SHAPE] ?: 0) { StripShape.PILL },
-                stripControls = StripControl.of(prefs, o),
-            )
-        },
+        // Unset, it starts on the car the widget is showing.
+        options = options.copy(vin = options.vin ?: widgetCar(data.cars, null, data.selectedVin)?.vin),
     )
 }
 
@@ -229,8 +194,11 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var choice by remember { mutableStateOf(loaded.choice) }
-    val car = loaded.cars.firstOrNull { it.vin == choice.vin } ?: loaded.cars.firstOrNull()
+    var choice by remember { mutableStateOf(loaded.options) }
+    val cars = loaded.data.cars
+    // The model the widget itself draws, rebuilt from the choices as they change.
+    val model = remember(choice, strings) { widgetModel(loaded.data, choice, strings = strings) }
+    val car = model as? WidgetModel.Car
     val photoUrl = car?.let { loaded.photos[it.vin] }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -258,7 +226,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     options = segmentsOf("250" to strings.widgetSizeNarrow, "330" to strings.widgetSizeMedium, "410" to strings.widgetSizeWide),
                     selectedKey = stripWidth.toString(),
                 ) { stripWidth = it.toInt() }
-                StripPreview(car, photoUrl, choice, planStrip(stripWidth.toFloat(), 72f, 1f).controlCount)
+                StripPreview(model, photoUrl, choice, planStrip(stripWidth.toFloat(), 72f, 1f).controlCount)
             } else {
                 var previewSize by remember { mutableStateOf(PreviewSize.TALL) }
                 SettingsSegmentedRow(
@@ -266,15 +234,15 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     options = PreviewSize.entries.map { SegmentOption(it.name, previewSizeWord(strings, it)) },
                     selectedKey = previewSize.name,
                 ) { previewSize = PreviewSize.valueOf(it) }
-                WidgetPreview(car, photoUrl, choice, previewSize)
+                WidgetPreview(model, photoUrl, choice, previewSize)
             }
 
             when {
-                loaded.sealed -> NoteGroup(strings.widgetSignInToSeeCar)
-                loaded.cars.isEmpty() -> NoteGroup(strings.widgetNoCarsYet)
+                loaded.data.sealed -> NoteGroup(strings.widgetSignInToSeeCar)
+                cars.isEmpty() -> NoteGroup(strings.widgetNoCarsYet)
                 else -> DsGroup(strings.widgetCarGroup) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
-                        items(loaded.cars, key = { it.vin }) { c ->
+                        items(cars, key = { it.vin }) { c ->
                             CarCard(c, loaded.photos[c.vin], selected = c.vin == car?.vin) { choice = choice.copy(vin = c.vin) }
                         }
                     }
@@ -328,7 +296,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
         DsActionList(actions = 
             listOf(
                 UiAction(strings.cancel) { finish(Activity.RESULT_CANCELED) },
-                UiAction(if (loaded.cars.isEmpty()) strings.addWidgetButton else strings.doneWord, emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
+                UiAction(if (cars.isEmpty()) strings.addWidgetButton else strings.doneWord, emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
             ),
             modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter, vertical = GapGroup),
         )

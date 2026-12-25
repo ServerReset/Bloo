@@ -16,9 +16,6 @@ import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Box
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
-import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.chargeLeftLabel
-import com.bloo.bluelink.data.rangeLabel
 
 /*
  * What the full widget and the strip share: the photo behind them, and the two short-lived marks the buttons leave in the widget's
@@ -30,13 +27,13 @@ import com.bloo.bluelink.data.rangeLabel
  * loads inside the session (not in provideGlance), so changing the car or the option in the settings swaps it at once.
  */
 @Composable
-internal fun WidgetPhotoLayer(car: VehicleSnapshot?, opts: WidgetOptions) {
+internal fun WidgetPhotoLayer(vin: String?, opts: WidgetOptions) {
     val context = androidx.glance.LocalContext.current
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     val night = WidgetPhoto.isNight(context)
-    val photoKey = if (opts.photo && car != null) "${car.vin}:${opts.blur}:$night" else null
+    val photoKey = if (opts.photo && vin != null) "$vin:${opts.blur}:$night" else null
     LaunchedEffect(photoKey) {
-        photo = if (photoKey != null && car != null) WidgetPhoto.load(context, car.vin, opts.blur, night) else null
+        photo = if (photoKey != null && vin != null) WidgetPhoto.load(context, vin, opts.blur, night) else null
     }
     photo?.let { bmp ->
         Image(ImageProvider(bmp), null, modifier = GlanceModifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -87,29 +84,3 @@ internal fun widgetUpdatedLabel(context: android.content.Context, fetchedAt: Lon
 
 /** The strings for the widgets, provided at the widget root from the stored language preference. */
 internal val LocalWidgetStrings = androidx.compose.runtime.staticCompositionLocalOf { com.bloo.bluelink.ui.strings.StringsEn }
-
-/** [com.bloo.bluelink.data.VehicleSnapshot.bigValue] with the lock words in this language. */
-internal fun VehicleSnapshot.localizedBigValue(strings: com.bloo.bluelink.ui.strings.BlooStrings): String =
-    percent?.let { "$it%" }
-        ?: when (locked) {
-            true -> strings.locked
-            false -> strings.unlocked
-            null -> null
-        }
-        ?: "-"
-
-/** [com.bloo.bluelink.data.VehicleSnapshot.stateLine] in this language (shared text stays canonical). */
-internal fun VehicleSnapshot.localizedStateLine(metric: Boolean, strings: com.bloo.bluelink.ui.strings.BlooStrings, withLock: Boolean = true): String? = listOfNotNull(
-    if (withLock && percent != null) when (locked) {
-        true -> strings.locked
-        false -> strings.unlocked
-        null -> null
-    } else null,
-    if (charging == true) strings.charging else null,
-    chargeLeftLabel()?.let { strings.chargeLeftTpl.replace("%1\$s", it) },
-    rangeLabel(metric),
-).joinToString(" · ").ifBlank { null }
-
-/** [localizedStateLine], never blank: the parked word when the car reports nothing. */
-internal fun VehicleSnapshot.localizedStateLineOrParked(metric: Boolean, strings: com.bloo.bluelink.ui.strings.BlooStrings, withLock: Boolean = true): String =
-    localizedStateLine(metric, strings, withLock) ?: strings.parkedWord

@@ -23,9 +23,6 @@ internal data class WidgetCars(
     val selectedVin: String? = null,
 )
 
-/** Whether the widget shows distances in kilometres: the app's own unit setting, provided once at the widget's root. */
-internal val LocalWidgetMetric = androidx.compose.runtime.staticCompositionLocalOf { false }
-
 /** Reads the widgets' cars. Both widgets load the same way, so the sealed check and the snapshot read live here once. */
 internal suspend fun loadWidgetCars(context: Context): WidgetCars {
     val sealed = BootGate.isLocked(context)
@@ -45,7 +42,7 @@ abstract class BlooGlanceWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
-    /** What this widget draws, from the cars [provideGlance] loaded: inside the app's theme and distance unit. */
+    /** What this widget draws, from the cars [provideGlance] loaded: inside the app's theme and language. */
     @androidx.compose.runtime.Composable
     internal abstract fun Content(data: WidgetCars)
 
@@ -53,7 +50,6 @@ abstract class BlooGlanceWidget : GlanceAppWidget() {
         val data = loadWidgetCars(context)
         provideContent {
             androidx.compose.runtime.CompositionLocalProvider(
-                LocalWidgetMetric provides data.metric,
                 LocalWidgetStrings provides com.bloo.bluelink.ui.strings.stringsFor(
                     com.bloo.bluelink.ui.strings.resolveLanguage(data.language, context.resources.configuration.locales[0]?.language ?: ""),
                 ),

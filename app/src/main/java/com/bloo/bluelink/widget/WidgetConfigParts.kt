@@ -106,8 +106,10 @@ internal fun stripControlIcon(c: StripControl) = when (c) {
 
 /** The strip as the settings draw it: its shape, photo and the first [count] chosen buttons, as the real strip would keep them. */
 @Composable
-internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choice, count: Int) {
+internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetOptions, count: Int) {
     val scheme = MaterialTheme.colorScheme
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val car = model as? WidgetModel.Car
     val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt())
     Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(shape).background(scheme.surfaceContainerHigh)) {
         if (choice.photo && photoUrl != null) {
@@ -119,10 +121,11 @@ internal fun StripPreview(car: VehicleSnapshot?, photoUrl: String?, choice: Choi
         }
         Row(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap18), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                DsText(car?.name ?: com.bloo.bluelink.ui.strings.LocalBlooStrings.current.yourCar, role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                DsText(car?.bigValue() ?: "82%", role = DsTextRole.WidgetValue, weight = FontWeight.Bold, maxLines = 1)
+                DsText(car?.name ?: strings.openBlooWord, role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                car?.let { DsText(it.value, role = DsTextRole.WidgetValue, weight = FontWeight.Bold, maxLines = 1) }
             }
-            choice.stripControls.take(count).forEach { c ->
+            car?.stripControls.orEmpty().take(count).forEach { control ->
+                val c = StripControl.entries.first { it.action == control.action }
                 Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap8))
                 Box(Modifier.size(com.bloo.uicommon.BlooSize.StripControlDisc).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
                     com.bloo.uicommon.BlooIcon(stripControlIcon(c), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
@@ -136,7 +139,7 @@ internal fun saveAndFinish(
     context: Context,
     scope: kotlinx.coroutines.CoroutineScope,
     widgetId: Int,
-    choice: Choice,
+    choice: WidgetOptions,
     finish: (Int) -> Unit,
 ) {
     scope.launch {
@@ -145,23 +148,7 @@ internal fun saveAndFinish(
         runCatching {
             val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(widgetId)
             updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { p ->
-                p.toMutablePreferences().also { m ->
-                    m.remove(WidgetKeys.VIN)
-                    choice.vin?.let { m[WidgetKeys.VIN] = it }
-                    m[WidgetKeys.SHOW_CLIMATE] = choice.climate
-                    m[WidgetKeys.SHOW_CHARGE] = choice.charge
-                    m[WidgetKeys.SHOW_FLASH] = choice.flash
-                    m[WidgetKeys.SHOW_REFRESH] = choice.refresh
-                    m[WidgetKeys.COMPACT] = choice.compact
-                    m[WidgetKeys.SHOW_PHOTO] = choice.photo
-                    m[WidgetKeys.PHOTO_BLUR] = choice.blur
-                    m[WidgetKeys.SHOW_EXTRAS] = choice.extras
-                    m[WidgetKeys.CORNER] = choice.corner.ordinal
-                    m[WidgetKeys.TEXT_SIZE] = choice.textSize.ordinal
-                    m[WidgetKeys.LEVEL_TINT] = choice.levelTint
-                    m[WidgetKeys.STRIP_SHAPE] = choice.stripShape.ordinal
-                    m[WidgetKeys.STRIP_CONTROLS] = StripControl.encode(choice.stripControls)
-                }
+                p.toMutablePreferences().also(choice::writeTo)
             }
             // The strip shares this screen: redraw whichever widget this id belongs to.
             if (GlanceAppWidgetManager(context).getGlanceIds(BlooStripWidget::class.java).contains(glanceId)) {

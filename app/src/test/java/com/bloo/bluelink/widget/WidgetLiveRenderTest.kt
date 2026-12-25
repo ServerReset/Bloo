@@ -115,7 +115,7 @@ class WidgetLiveRenderTest {
         val state = prefs.toMutablePreferences().apply { set(WidgetKeys.SHOW_PHOTO, false) }
         val views = runBlocking {
             kotlinx.coroutines.withTimeout(20_000) { GlanceRemoteViews().compose(context, DpSize(width.dp, height.dp), state) {
-                CompositionLocalProvider(LocalWidgetStrings provides strings, LocalWidgetMetric provides false) {
+                CompositionLocalProvider(LocalWidgetStrings provides strings) {
                     GlanceTheme { widget.Content(WidgetCars(sealed = sealed, cars = listOfNotNull(car))) }
                 }
             }.remoteViews }
