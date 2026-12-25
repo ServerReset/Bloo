@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.layout.layout
 import com.bloo.uicommon.LocalGlassSettings
 
 import com.bloo.bluelink.data.batteryOf
@@ -48,7 +49,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Lock
@@ -70,8 +70,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -236,22 +234,25 @@ internal fun PrimaryActions(
     }
     // Caps the cluster's width: the status is weighted, but a long "Unlocked" plus a wide cluster
     // would otherwise squeeze the lock label to a glyph. Reserves room for the status column.
-    var rowWidthDp by remember { mutableStateOf(com.bloo.uicommon.BlooSize.WideMeasureGuess) }
-    val density = LocalDensity.current
-    // The reserve shrinks on narrow rows so the compacted cluster always fits: its glyph-only floor wins over the status column.
-    val reserve = minOf(
-        com.bloo.uicommon.BlooSize.PebbleActionsReserve,
-        (rowWidthDp - GapGroup - com.bloo.uicommon.BlooSize.ClusterCompactMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero),
-    )
-    val groupMaxWidth = (rowWidthDp - reserve - GapGroup).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero)
+    // Worked out as it is measured, so a new row (the hot seat taking the controls over) is right from its first frame.
+    val capped = Modifier.layout { measurable, constraints ->
+        // The row's width without the gap before the cluster. The reserve shrinks on narrow rows so the compacted cluster always
+        // fits: its glyph-only floor wins over the status column.
+        val room = constraints.maxWidth
+        val reserve = minOf(
+            com.bloo.uicommon.BlooSize.PebbleActionsReserve.roundToPx(),
+            (room - com.bloo.uicommon.BlooSize.ClusterCompactMinWidth.roundToPx()).coerceAtLeast(0),
+        )
+        val placeable = measurable.measure(constraints.copy(maxWidth = room - reserve))
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
     // This account was found unable to lock or unlock the car remotely: the button is greyed, with why under it.
     val noRemoteLock = v.vin in state.remoteLockUnavailable
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
     Row(
         Modifier.fillMaxWidth().padding(contentPadding)
             // heightIn(min): the status and button text outgrow ControlHeight at large font sizes.
-            .heightIn(min = com.bloo.uicommon.BlooSize.Control)
-            .onSizeChanged { rowWidthDp = with(density) { it.width.toDp() } },
+            .heightIn(min = com.bloo.uicommon.BlooSize.Control),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The lock state, as this control's own title -- the same slot a pebble header gives its
@@ -318,8 +319,7 @@ internal fun PrimaryActions(
                 )
             },
             // The same target height as the hero header control and every other button.
-            modifier = Modifier
-                .widthIn(max = groupMaxWidth)
+            modifier = capped
                 .heightIn(min = ButtonTargetHeight)
                 .testTag(PrimaryActionsClusterTag),
             horizontalAlignment = Alignment.CenterHorizontally,

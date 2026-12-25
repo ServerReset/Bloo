@@ -55,8 +55,11 @@ class ReflowPairTest {
         Box(Modifier.fillMaxWidth().height(height.dp).testTag(name).onGloballyPositioned { at[name] = it })
     }
 
+    private var gapsDiffer = 0f
+
     private fun show(leadHeight: Int = 300, rtl: Boolean = false) {
         rule.setContent {
+            gapsDiffer = (com.bloo.uicommon.GapSection - com.bloo.uicommon.GapRow).value
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                 Box(Modifier.requiredSize(PageWidth.dp, PageHeight.dp).testTag("page")) {
                     ReflowPair(
@@ -196,7 +199,8 @@ class ReflowPairTest {
         val closed = place("trail").y
         seatHeight.intValue = 80
         rule.waitForIdle()
-        assertEquals(closed + 80, place("trail").y)
+        // The seat brings its own top gap in place of the trail's, which then follows at the stack's row gap.
+        assertEquals(closed + 80 - gapsDiffer, place("trail").y)
         go(1f)
         val beside = place("trail").y
         seatHeight.intValue = 0

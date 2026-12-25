@@ -1,5 +1,19 @@
 package com.bloo.uicommon
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.pebbleCardEdge
@@ -12,7 +26,6 @@ import com.bloo.uicommon.pebbleOpenSizeSpec
 import com.bloo.uicommon.LocalForceExpanded
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Spring
@@ -258,7 +271,7 @@ fun PebbleShell(
                             transition = transition,
                             // Also animates height changes WHILE expanded (an install step arriving, notes loading).
                             modifier = Modifier.then(
-                                if (bodySettled) Modifier.animateContentSize(lowPowerSoft(Spring.StiffnessMediumLow)) else Modifier,
+                                if (bodySettled) Modifier.animateContentHeight(lowPowerSoft(Spring.StiffnessMediumLow)) else Modifier,
                             ).padding(start = GapSection, end = GapSection, bottom = GapSection, top = GapHairline),
                             verticalGap = contentGap,
                             content = content,
@@ -270,6 +283,42 @@ fun PebbleShell(
             }
         }
     }
+}
+
+/**
+ * animateContentSize for the height alone. A card changing width (a car opening to the whole window) is resized every frame by its
+ * page already, and a spring chasing that width cut its rows off until it caught up.
+ */
+private fun Modifier.animateContentHeight(spec: AnimationSpec<Float>): Modifier = clipToBounds().then(ContentHeightElement(spec))
+
+private data class ContentHeightElement(val spec: AnimationSpec<Float>) : ModifierNodeElement<ContentHeightNode>() {
+    override fun create() = ContentHeightNode(spec)
+    override fun update(node: ContentHeightNode) { node.spec = spec }
+}
+
+private class ContentHeightNode(var spec: AnimationSpec<Float>) : Modifier.Node(), LayoutModifierNode {
+    private var height: Animatable<Float, AnimationVector1D>? = null
+    private var width = 0
+    private var target = 0
+    private var run: Job? = null
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        val shown = height?.takeIf { placeable.width == width } ?: Animatable(placeable.height.toFloat()).also {
+            run?.cancel()
+            height = it
+            target = placeable.height
+        }
+        width = placeable.width
+        if (placeable.height != target) {
+            target = placeable.height
+            run?.cancel()
+            run = coroutineScope.launch { shown.animateTo(placeable.height.toFloat(), spec) }
+        }
+        return layout(placeable.width, constraints.constrainHeight(shown.value.roundToInt())) { placeable.place(0, 0) }
+    }
+
+    override fun onReset() { height = null }
 }
 
 /**

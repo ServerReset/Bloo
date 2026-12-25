@@ -60,7 +60,8 @@ fun ButtonCluster(
     if (buttons.isEmpty()) return
     val density = LocalDensity.current
     // Every button is at least as wide as the row is tall, so a collapsed pill is a true circle; a wider label grows it.
-    var rowHeight by remember { mutableStateOf(BlooSize.Zero) }
+    // Starts at the usual height, so a new cluster (the hot seat taking the controls over) does not open with its icons squeezed for a frame.
+    var rowHeight by remember { mutableStateOf(ButtonTargetHeight) }
     val scheme = MaterialTheme.colorScheme
     // Micro-gap horizontal: at the bigger type scale the wider step ate the header title beside it.
     val standardPadding = PaddingValues(horizontal = BlooSize.MicroGap10, vertical = GapRow)

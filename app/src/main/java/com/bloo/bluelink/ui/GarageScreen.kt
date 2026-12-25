@@ -26,6 +26,7 @@ import com.bloo.bluelink.data.STALE_STATUS_MS
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import com.bloo.uicommon.lowPowerBounce
+import com.bloo.uicommon.lowPowerCalm
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
 
@@ -104,29 +105,31 @@ internal fun GarageScreen(
     val perPage = if (fullScreen && multiColumn) 1 else naturalColumns
     // One experience scaling to the device: a car splits into two columns when its page is wide enough. The full-screen
     // button only widens a car's page.
-    // One motion drives it: perPageAnim springs and the page width, block width and reflow (expandedT) all derive from it
-    // each frame, so they move as one.
-    val perPageTarget = if (fullScreen && multiColumn) 1 else naturalColumns
+    // Two motions drive it: perPageAnim follows how many cars the window holds, openAnim takes one of them to the whole window. The
+    // page width, block width and reflow all derive from them each frame, so they move as one (see ColumnMotion).
     // The app's bounce spring, so a car opening into two columns settles like everything else.
     val carSpring = lowPowerBounce<Float>(stiffness = Spring.StiffnessMediumLow)
-    val perPageAnim = remember { androidx.compose.animation.core.Animatable(perPageTarget.toFloat()) }
+    val perPageAnim = remember { androidx.compose.animation.core.Animatable(naturalColumns.toFloat()) }
     // Where the column change started and where it is going; the layout eases between them (see ColumnMotion).
-    val fromColumns = remember { androidx.compose.runtime.mutableFloatStateOf(perPageTarget.toFloat()) }
-    val toColumns = remember { androidx.compose.runtime.mutableFloatStateOf(perPageTarget.toFloat()) }
-    LaunchedEffect(perPageTarget) {
+    val fromColumns = remember { androidx.compose.runtime.mutableFloatStateOf(naturalColumns.toFloat()) }
+    val toColumns = remember { androidx.compose.runtime.mutableFloatStateOf(naturalColumns.toFloat()) }
+    LaunchedEffect(naturalColumns) {
         fromColumns.floatValue = perPageAnim.value
-        toColumns.floatValue = perPageTarget.toFloat()
-        perPageAnim.animateTo(perPageTarget.toFloat(), carSpring)
+        toColumns.floatValue = naturalColumns.toFloat()
+        perPageAnim.animateTo(naturalColumns.toFloat(), carSpring)
     }
+    // Calm and soft: a whole page of glass travels, and an overshoot would knock the car against the window's edge.
+    val openSpring = lowPowerCalm<Float>(stiffness = CarOpenStiffness)
+    val openAnim = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(perPage < naturalColumns) { openAnim.animateTo(if (perPage < naturalColumns) 1f else 0f, openSpring) }
     // Clamped to the real range: an overshoot would swell and shrink the car's photo; clamped, the column only eases.
     val shownColumns = remember(naturalColumns) {
         androidx.compose.runtime.derivedStateOf { perPageAnim.value.coerceIn(1f, naturalColumns.toFloat()) }
     }
     val density = LocalDensity.current
     val columnMotion = remember(density, shownColumns) {
-        ColumnMotion(shownColumns, fromColumns, toColumns, widthDp = { windowInfo.containerSize.width / density.density })
+        ColumnMotion(shownColumns, fromColumns, toColumns, widthDp = { windowInfo.containerSize.width / density.density }, open = openAnim.asState())
     }
-    val expandedT = columnMotion.reflow
 
     // The other cars, drawn as pins on the expanded map. The car that is expanded is the map's own pin, so it is left out.
     CompositionLocalProvider(LocalPullFraction provides pullFractionState) {
@@ -134,28 +137,19 @@ internal fun GarageScreen(
         // One page, always the pager: the pebbles slide beside the hero as the page grows wide enough.
         run {
         CollapsedGaragePager(
-            vehicles, count, slots, perPage, naturalColumns, shownColumns, vm.currentIndex,
+            vehicles, count, slots, perPage, naturalColumns, columnMotion, vm.currentIndex,
             windowInfo.containerSize.width, state, vm, hazeState,
-            expandedT = expandedT,
-            blockWidthDp = columnMotion::blockWidthDp,
             multiColumn = multiColumn,
             fullScreen = fullScreen,
-            // One column's width, not the page's: ReflowPair measures both blocks at this, and a full-page width pushed the pebble
-            // column off screen.
-            onToggleFullScreen = { real ->
-                if (fullScreen) {
-                    fullScreen = false
-                } else {
-                    // Park the pager on the tapped car first, so it is the one that goes full screen.
-                    vm.selectIndex(real)
-                    fullScreen = true
-                }
-            },
+            onToggleFullScreen = { fullScreen = !fullScreen },
         )
         }
     }
     }
 }
+
+/** The spring that opens a car to the whole window: softer than the app's softest, as it carries a whole page of pebbles across it. */
+private const val CarOpenStiffness = 130f
 
 /** Milliseconds the garage takes to blur or clear behind an open map. */
 private const val MapBlurMs = 320

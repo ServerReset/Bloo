@@ -17,7 +17,6 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -58,6 +57,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.zIndex
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.calmSpring
@@ -95,6 +97,8 @@ internal fun HotspotSlot(
     /** State SOURCE. Reading it here confines that to this slot. */
     stateSource: State<UiState>,
     vm: AppViewModel,
+    /** Whether the second slot is there yet: it follows the controls once the page has its two columns. */
+    open: Boolean = true,
 ) {
     // Derived, not `val state = stateSource.value`: a body read subscribes this whole dual-column
     // view to every UiState emission. The list compare below then makes an unrelated emission free.
@@ -148,9 +152,9 @@ internal fun HotspotSlot(
         // SECOND SLOT: a reservation holding the second pinned pebble's space and reporting its position for the drop
         // target and flight home. It stays put; only the drop-zone CONTENT retreats.
         AnimatedVisibility(
-            visible = secondaryPebble != null || unpinned.isNotEmpty(),
-            enter = EnterTransition.None,
-            exit = shrinkVertically(
+            visible = open && (secondaryPebble != null || unpinned.isNotEmpty()),
+            enter = fadeIn(tween(com.bloo.uicommon.MotionMedium)) + expandVertically(calmSpring(Spring.StiffnessMediumLow), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(com.bloo.uicommon.MotionFast)) + shrinkVertically(
                 shrinkTowards = Alignment.Top,
                 animationSpec = spring(dampingRatio = GentleDamping, stiffness = Spring.StiffnessMedium),
             ),

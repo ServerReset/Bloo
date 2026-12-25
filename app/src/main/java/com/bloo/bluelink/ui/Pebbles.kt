@@ -57,6 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.calmSpring
 import com.bloo.uicommon.ReorderableRows
@@ -80,6 +82,10 @@ internal fun PebbleList(
     scroll: ScrollState,
     exclude: Set<String> = emptySet(),
     pinHotspot: Boolean = true,
+    /** Whether the hot seat has the controls: with [swapControls] it takes them before the rest of the change (see [ExpandedCar]). */
+    controlsSeated: Boolean = pinHotspot,
+    /** The controls lie in the same place here and in the seat, so they come and go at once, with no row closing up. */
+    swapControls: Boolean = false,
 ) {
     // These three come from their own flows now: the pebble stack is the hottest aggregate reader,
     // and a status or settings change must not re-read UiState for the order, the pin or the folds.
@@ -101,10 +107,9 @@ internal fun PebbleList(
     // Pinned pebbles stay in the list but are collapsed to zero height here (the list's own layout
     // adds no gap around a zero-height row); the hot seat renders them. Keeping them in the list is
     // what lets the RELEASE fly the dragged node into the slot before the pin commits.
-    val pinned by remember(v.vin, pinHotspot, hotspotNow) {
+    val pinned by remember(v.vin, pinHotspot, controlsSeated, hotspotNow) {
         derivedStateOf {
-            if (!pinHotspot) emptySet()
-            else hotspotNow[v.vin]?.let { setOf("controls", it) } ?: setOf("controls")
+            setOfNotNull(if (controlsSeated) "controls" else null, if (pinHotspot) hotspotNow[v.vin] else null)
         }
     }
     val hotDrag = if (pinHotspot) LocalHotSeatDrag.current else null
@@ -174,6 +179,7 @@ internal fun PebbleList(
     val columnSettled = remember(v.vin) { booleanArrayOf(false) }
     LaunchedEffect(v.vin) { columnSettled[0] = true }
     val density = LocalDensity.current
+    val lag = LocalReflowLag.current
     ReorderableRows(
         items = displayed,
         keyOf = { it },
@@ -233,10 +239,12 @@ internal fun PebbleList(
                 Modifier.onGloballyPositioned { coords -> hotDrag.stackSlot[section] = coords.localToWindow(Offset.Zero) }
             } else {
                 Modifier
-            }).glassEdgeFocus().cullOffscreenDraw(),
+            }).then(if (lag != null) Modifier.offset { IntOffset(0, lag(displayed.indexOf(section))) } else Modifier)
+                .glassEdgeFocus().cullOffscreenDraw(),
         ) {
+            if (swapControls && section == "controls" && section in pinned) return@Box
             val rowVisible = section in sections && (section !in pinned || hotDrag?.returning == section)
-            val rowState = remember(section) { MutableTransitionState(!columnSettled[0] && rowVisible) }
+            val rowState = remember(section) { MutableTransitionState((!columnSettled[0] || swapControls && section == "controls") && rowVisible) }
             rowState.targetState = rowVisible
             AnimatedVisibility(
                 visibleState = rowState,

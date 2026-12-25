@@ -77,12 +77,16 @@ import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.GapSection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.FlowRow
 
 private const val FrameRateVoteSettleDelayMs = 800L
 
 // --- Full detail ----------------------------------------------------------
+
+/** How far the column change has gone when the hot seat's second slot opens. */
+private const val SeatOpensAt = 0.85f
 
 /** A car's page: its critical info and its pebbles, in one column or side by side (see [ReflowPair]). */
 @Composable
@@ -177,6 +181,18 @@ internal fun ExpandedCar(
     // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it
     // recomposes only at the midpoint flip.
     val expanded by remember { derivedStateOf { expandedT.value >= com.bloo.uicommon.MotionMidpoint } }
+    // The controls are the seat's own pebble. At the top of the stack they already lie where the seat shows them, so they change hands
+    // unseen as the change starts (and as it ends, on the way back): they stay under the car while the rest lifts out from below.
+    val controlsLead by remember(v, sectionOrdersNow) {
+        derivedStateOf {
+            (sectionOrdersNow[v.vin] ?: com.bloo.bluelink.data.DEFAULT_SECTIONS)
+                .firstOrNull { it != "summary" && state.value.isSectionAvailable(v, it) } == "controls"
+        }
+    }
+    val apart by remember { derivedStateOf { expandedT.value > com.bloo.uicommon.MotionLiveEpsilon } }
+    val seated = if (controlsLead) apart else expanded
+    // The rest of the seat comes last, once the pebbles have cleared the space, and leaves first.
+    val seatOpen by remember { derivedStateOf { expandedT.value >= SeatOpensAt } }
     // The page's two blocks (see ReflowPair): the lead is the car, with the hot seat under it in two columns; the trail is every
     // other pebble. The car pager above owns every horizontal swipe; they scroll vertically only.
     val lead: @Composable () -> Unit = {
@@ -187,20 +203,26 @@ internal fun ExpandedCar(
         }
     }
     val seat: @Composable () -> Unit = {
-        // Opens as its pebbles leave the stack and closes as they return, both on the stack rows' own spring.
-        AnimatedVisibility(
-            visible = expanded,
+        // The top gap is the one the stack has under the car, so the controls lie at the same place in both.
+        val slotContent: @Composable () -> Unit = {
+            Box(Modifier.padding(top = GapSection)) {
+                com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm, open = seatOpen) }
+            }
+        }
+        if (controlsLead) {
+            if (seated) slotContent()
+        } else AnimatedVisibility(
+            // Opens as the controls leave the stack and closes as they return, both on the stack rows' own spring.
+            visible = seated,
             enter = fadeIn(tween(com.bloo.uicommon.MotionFast)) + expandVertically(calmSpring(Spring.StiffnessMedium), expandFrom = Alignment.Top),
             exit = fadeOut(tween(com.bloo.uicommon.MotionFast)) + shrinkVertically(calmSpring(Spring.StiffnessMedium), shrinkTowards = Alignment.Top),
         ) {
-            Box(Modifier.padding(top = GapGroup)) {
-                com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm) }
-            }
+            slotContent()
         }
     }
     val trail: @Composable () -> Unit = {
         Column {
-            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, scroll = pebblesScroll, exclude = setOf("summary"), pinHotspot = expanded) }
+            com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, scroll = pebblesScroll, exclude = setOf("summary"), pinHotspot = expanded, controlsSeated = seated, swapControls = controlsLead) }
             Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
         }
     }

@@ -5,7 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
@@ -16,6 +18,7 @@ import com.bloo.bluelink.ui.BlooApp
 import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.bluelink.ui.DebugSampleGarage
 import com.bloo.bluelink.ui.Shortcut
+import com.bloo.bluelink.ui.strings.StringsEn
 import com.bloo.bluelink.ui.ThemeMode
 import java.io.File
 import org.junit.Assume.assumeTrue
@@ -36,7 +39,7 @@ import org.robolectric.annotation.GraphicsMode
  * ```
  *
  * Each case is `WxH` in dp, then optional `@fontScale` and any of `/settings` (the Settings page), `/full` (the first car opened to
- * two columns; needs a window with several car columns), `/frames` (with /full: every ~50 ms of the opening and closing motion),
+ * two columns; needs a window with several car columns), `/at1` (with /full: the car in the second column, not the first), `/frames` (with /full: every ~50 ms of the opening and closing motion),
  * `/rtl` (mirrored), `/light`, `/one` (a single car). PNGs land in RENDER_OUT (default /tmp/app_render). Skipped when RENDER is unset.
  * Blur and refraction are not drawn here, only the tints: judge layout, not glass.
  */
@@ -93,7 +96,13 @@ class AppRenderTest(private val case: String) {
     }
 
     private fun toggleFull(name: String) {
-        DebugSampleGarage.fullScreenRequests.tryEmit(Unit)
+        // The button of the car in the asked column (the only one there is, once a car is open).
+        val slot = flags.firstNotNullOfOrNull { it.removePrefix("at").toIntOrNull() } ?: 0
+        rule.runOnUiThread {
+            val buttons = rule.onAllNodes(hasContentDescription(StringsEn.fullScreenDesc) or hasContentDescription(StringsEn.exitFullScreenDesc))
+                .fetchSemanticsNodes().filter { it.boundsInRoot.width > 0f }.sortedBy { it.boundsInRoot.left }
+            buttons[slot.coerceAtMost(buttons.lastIndex)].config[SemanticsActions.OnClick].action!!.invoke()
+        }
         if ("frames" in flags) {
             repeat(FRAMES) { i ->
                 advance(FRAME_STEP_MS)
