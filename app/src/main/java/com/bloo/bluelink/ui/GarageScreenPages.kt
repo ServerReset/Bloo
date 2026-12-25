@@ -25,7 +25,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,8 +94,9 @@ internal fun CollapsedGaragePager(
         // Photos are decoded (and text tone measured) before a page is reached, so it never shows a placeholder.
         PrefetchHeroPhotos(remember(state) { androidx.compose.runtime.derivedStateOf { state.value.imageUrls } })
         // Opens on the car (or status card) currentIndex is parked on, never on Settings.
-        val currentIndexNow by currentIndex.collectAsStateWithLifecycle()
-        val initialItem = currentIndexNow.coerceIn(0, slots - 1)
+        // Read once, outside the snapshot system: collected here, every settle recomposed the pager and its pages.
+        @Suppress("StateFlowValueCalledInComposition")
+        val initialItem = remember { currentIndex.value.coerceIn(0, slots - 1) }
         // One virtual page per real item; the real item for a page is wrap.real(page).
         val wrap = rememberWrapPager(total, initialItem)
         val pager = wrap.pager
@@ -108,6 +108,10 @@ internal fun CollapsedGaragePager(
             snapshotFlow { pager.isScrollInProgress }.collect { if (it && !com.bloo.bluelink.perf.PerfBench.running) PerfMonitor.scope("garage-swipe", 1_200) }
         }
         fun realItem(virtualPage: Int) = wrap.real(virtualPage)
+        // The header chip's trip to Settings runs in the pager's own scope: in the car page's, it was cancelled as that page
+        // left the composition, stranding the pager on another car. Through the wrap, as a raw page number lands on a car.
+        val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
+        val openCarSettings: () -> Unit = remember(wrap, slots) { { pagerScope.launch { wrap.animateToReal(slots) } } }
         // Settle haptic when a car page lands (not on the first settle, which is the screen opening).
         val haptics = LocalHaptics.current
         val skipFirstSettle = remember { mutableStateOf(true) }
@@ -183,14 +187,6 @@ internal fun CollapsedGaragePager(
                         (availableSpace / perPageAnim.value.coerceAtLeast(1f)).roundToInt().coerceAtLeast(1)
                 }
             }
-            // The neighbouring cars are built only once the first one is up: built with it, the second car's whole page (its photo
-            // too) held back the app's first frame. A swipe in the first moment still works; the page is just built as it comes in.
-            var neighboursReady by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                androidx.compose.runtime.withFrameNanos { }
-                kotlinx.coroutines.delay(NeighbourDelayMs)
-                neighboursReady = true
-            }
             HorizontalPager(
                 state = pager,
                 // Its own layer always: Haze records the pager into a layer only while some glass reads it, and drawn straight into
@@ -245,17 +241,21 @@ internal fun CollapsedGaragePager(
                                 null
                             }
                         }
-                        val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
-                        com.bloo.uicommon.Traced("Bloo:ExpandedCar") { ExpandedCar(
-                            vehicles[real], state, vm,
-                            // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
-                            // column off screen.
-                            pageColumnWidth = columnWidthOf,
-                            expandedT = expandedT,
-                            hazeState = hazeState,
-                            heroAction = heroAction,
-                            onOpenCarSettings = { pagerScope.launch { pager.animateScrollToPage(slots - 1) } },
-                        ) }
+                        val pageLive = remember(pager, page, perPage) {
+                            androidx.compose.runtime.derivedStateOf { page - pager.settledPage in 0 until perPage.coerceAtLeast(1) }
+                        }
+                        androidx.compose.runtime.CompositionLocalProvider(LocalPageLive provides pageLive) {
+                            com.bloo.uicommon.Traced("Bloo:ExpandedCar") { ExpandedCar(
+                                vehicles[real], state, vm,
+                                // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
+                                // column off screen.
+                                pageColumnWidth = columnWidthOf,
+                                expandedT = expandedT,
+                                hazeState = hazeState,
+                                heroAction = heroAction,
+                                onOpenCarSettings = openCarSettings,
+                            ) }
+                        }
                     }
                 }
             }

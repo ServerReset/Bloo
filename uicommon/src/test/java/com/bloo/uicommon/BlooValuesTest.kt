@@ -206,7 +206,6 @@ class BlooValuesTest {
         assertEquals(22.dp, BlooSize.WearControlsPadH)
         assertEquals(201.dp, BlooSize.FaceUnitDivisor)
         assertEquals(120.dp, BlooSize.OnboardingBarGuessHeight)
-        assertEquals(800.dp, BlooSize.PagerWindowBuffer)
         assertEquals(220.dp, BlooSize.PagerDefaultEstimate)
         assertEquals(44.dp, BlooSize.PhotoTileSize.width)
         assertEquals(32.dp, BlooSize.PhotoTileSize.height)

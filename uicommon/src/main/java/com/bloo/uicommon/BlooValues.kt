@@ -795,7 +795,6 @@ object BlooSize {
     val WearControlsPadH = 22.dp
     val FaceUnitDivisor = 201.dp
     val OnboardingBarGuessHeight = 120.dp
-    val PagerWindowBuffer = 800.dp
     val PagerDefaultEstimate = 220.dp
     val PhotoTileSize = androidx.compose.ui.unit.DpSize(44.dp, 32.dp)
     val MapPillPhotoSize = androidx.compose.ui.unit.DpSize(34.dp, 24.dp)

@@ -301,15 +301,15 @@ internal val FieldShape: RoundedCornerShape
 /** Window width from which a car switches to its OWN two columns (hero + pebbles side by side). */
 internal const val TWO_COLUMN_MIN_DP = 600
 
-/** Window width from which the garage shows two car columns side by side. */
-internal const val THREE_COLUMN_MIN_DP = 900
+/** From here three cars share a window, each at least 360 dp (an ordinary phone); narrower, their labels wrapped to three lines. */
+internal const val THREE_COLUMN_MIN_DP = 1080
 
 /** Window width from which the garage shows four car columns side by side: a desktop or ChromeOS window, an unfolded tablet in landscape. */
 internal const val FOUR_COLUMN_MIN_DP = 1500
 
 /**
  * How many car columns a window [widthDp] wide gets side by side: 1 on a phone, 2 on a foldable or
- * small tablet, 3 on a wide tablet or desktop. This is the GRID -- multiple cars visible at once.
+ * tablet, 3 on a wide tablet or desktop. This is the GRID -- multiple cars visible at once.
  * Separately, each car splits into its own two columns when its column is wide enough
  * (GarageScreen's `twoColumn`).
  */
