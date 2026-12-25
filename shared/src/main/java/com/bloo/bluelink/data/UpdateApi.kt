@@ -46,6 +46,10 @@ object UpdateApi {
     private const val PHONE_ASSET_NAME = "Bloo.apk"
     private const val WATCH_ASSET_NAME = "Bloo-watch.apk"
 
+    /** [PHONE_ASSET_NAME] with one device type's native code only, gzipped: about a third of the download. Made by .github/phone-apk.sh. */
+    private fun slimAssetName(abi: String) = "Bloo-$abi.apk$GZIP_SUFFIX"
+    private const val GZIP_SUFFIX = ".gz"
+
     /** The branch new builds land on - see UpdateChecker. */
     const val DEFAULT_BRANCH = "claude/great-faraday-QuX3x"
 
@@ -104,7 +108,7 @@ object UpdateApi {
     }
 
     /** The newest finished build in a releases list: published, a "build-N" tag, a fully uploaded phone APK, highest N. */
-    internal fun latestRunFrom(body: String): WorkflowRun? {
+    internal fun latestRunFrom(body: String, abi: String = android.os.Build.SUPPORTED_ABIS?.firstOrNull().orEmpty()): WorkflowRun? {
         val releases = json.decodeFromString(ListSerializer(ReleaseResponse.serializer()), body)
         // Skips "vN" releases, drafts, prereleases and still-uploading APKs. Highest N, since overlapping runs publish out of order.
         val release = releases.filter { r ->
@@ -117,7 +121,9 @@ object UpdateApi {
             runNumber = runNumber,
             htmlUrl = release.htmlUrl,
             displayTitle = release.name,
-            phoneApkUrl = release.assets.firstOrNull { it.name == PHONE_ASSET_NAME && it.ready }?.browserDownloadUrl,
+            // The small file for this device when the release has one, else the full APK (a Chromebook, an older release).
+            phoneApkUrl = listOf(slimAssetName(abi), PHONE_ASSET_NAME)
+                .firstNotNullOfOrNull { name -> release.assets.firstOrNull { it.name == name && it.ready }?.browserDownloadUrl },
             releaseNotes = extractChangelog(release.body),
             watchApkUrl = release.assets.firstOrNull { it.name == WATCH_ASSET_NAME && it.ready }?.browserDownloadUrl,
         )
@@ -156,21 +162,22 @@ object UpdateApi {
                     destination.parentFile?.mkdirs()
                     // Temp file first, so a failed download never leaves a truncated APK in place.
                     val tmp = File(destination.parentFile, "${destination.name}.tmp")
-                    responseBody.byteStream().use { input ->
+                    // Counted as received, before any unpacking, so progress and the length check speak of the download.
+                    val received = CountingStream(responseBody.byteStream())
+                    val apk = if (url.endsWith(GZIP_SUFFIX)) java.util.zip.GZIPInputStream(received, 64 * 1024) else received
+                    apk.use { input ->
                         tmp.outputStream().use { output ->
                             val buffer = ByteArray(64 * 1024)
-                            var written = 0L
                             while (true) {
                                 val read = input.read(buffer)
                                 if (read == -1) break
                                 output.write(buffer, 0, read)
-                                written += read
-                                if (total > 0) onProgress((written.toFloat() / total).coerceIn(0f, 1f))
+                                if (total > 0) onProgress((received.count.toFloat() / total).coerceIn(0f, 1f))
                             }
                         }
                     }
                     // A 200 that isn't the APK (captive portal) or a short read must not be staged: check "PK" and length.
-                    val complete = (total <= 0 || tmp.length() == total) &&
+                    val complete = (total <= 0 || received.count == total) &&
                         tmp.inputStream().use { it.read() == 'P'.code && it.read() == 'K'.code }
                     if (!complete) {
                         tmp.delete()
@@ -180,6 +187,16 @@ object UpdateApi {
                 }
             }.getOrDefault(false)
         }
+}
+
+/** Counts the bytes read through it. */
+private class CountingStream(input: java.io.InputStream) : java.io.FilterInputStream(input) {
+    var count = 0L
+        private set
+
+    override fun read(): Int = super.read().also { if (it >= 0) count++ }
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { if (it > 0) count += it }
 }
 
 /** Hand a downloaded APK to the installer via a FileProvider content:// URI; returns whether it launched. */
