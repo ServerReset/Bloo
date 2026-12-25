@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -9,7 +10,6 @@ import com.bloo.uicommon.GlassSurface
 
 
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -28,13 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.bounceSpring
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.canBlurBackdrops
-import com.bloo.uicommon.LocalReduceMotion
 import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.ExpressiveShapes
 
@@ -48,7 +46,7 @@ import com.bloo.uicommon.ExpressiveShapes
 
 /**
  * A piece of the app's own UI, lifted out and floating: a bigger, livelier glass than an ordinary result (the glass refracts), tagged
- * with where it was lifted from, . It springs up into place when it arrives
+ * with where it was lifted from. It springs up into place when it arrives
  * (peeling off the page), and a person who has asked for less motion gets it already in place.
  */
 @Composable
@@ -59,13 +57,11 @@ internal fun LiftedPiece(
     hazeState: HazeState?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val reduce = LocalReduceMotion.current
-    val lift = remember(key) { androidx.compose.animation.core.Animatable(if (reduce) 1f else 0f) }
+    val motion = BlooMotion.current
+    val lift = remember(key) { androidx.compose.animation.core.Animatable(if (motion.still) 1f else 0f) }
     LaunchedEffect(key) {
-        if (!reduce) lift.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow))
+        lift.animateTo(1f, motion.arrive())
     }
-    // No resting angle: pieces used to sit a hash-picked degree or two askew, which read as a rendering bug.
-    val tilt = 0f
     val blurred = hazeState != null && canBlurBackdrops()
     GlassSurface(
         shape = ExpressiveShapes.large,
@@ -75,9 +71,9 @@ internal fun LiftedPiece(
                 val t = lift.value
                 val rest = 1f - t
                 translationY = rest * com.bloo.uicommon.BlooSize.MicroGap36.toPx()
-                scaleX = com.bloo.uicommon.MotionPillRestScale + com.bloo.uicommon.MotionPillGrowDelta * t
-                scaleY = com.bloo.uicommon.MotionPillRestScale + com.bloo.uicommon.MotionPillGrowDelta * t
-                rotationZ = tilt + rest * -4f
+                scaleX = 1f - PieceShrink * rest
+                scaleY = 1f - PieceShrink * rest
+                rotationZ = rest * -4f // Straight once it has landed: a resting tilt read as a rendering bug.
                 alpha = minOf(1f, t * 1.6f)
             },
         hazeState = hazeState,
@@ -94,3 +90,6 @@ internal fun LiftedPiece(
         }
     }
 }
+
+/** How much smaller a lifted piece is as it leaves the page. */
+private const val PieceShrink = 0.08f

@@ -10,8 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -22,15 +20,12 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,41 +33,16 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.Measured
 import androidx.compose.ui.layout.VerticalAlignmentLine
 
-/**
- * Shared animation tokens and helpers: springs, expand/collapse transitions and the per-row
- * stagger.
+/*
+ * Ready-made pieces of the motion language in BlooMotion.kt: show, hide, swap, pop. A screen reaches for one of these first, and for a
+ * role of its own only when none fits.
  */
 
-// ---- Motion -------------------------------------------------------------------
+/** [BlooMotion.expandIn] and [BlooMotion.expandOut] in their full form, for transitions written without a composition to ask. */
+public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition = BlooMotion.Full.expandIn(expandFrom)
 
-/**
- * The app's collapse/expand transition, supplied by the Material theme. M3 Expressive delivers
- * motion as a theme subsystem: MaterialTheme.motionScheme exposes six spec factories, a 2x3 matrix
- * of SPATIAL (bounds, size, scale, shape -- allowed to overshoot) against EFFECTS (colour, alpha --
- * must not) crossed with fast/default/slow.
- */
-// internal: PebbleShell's corner-radius morph shares these springs so height and corners move as
-// one.
-/** The springs the app settles things with, named so the same feel is one value everywhere. */
-
-
-/**
- * Standard enter animation for expanding surfaces: a fade-in. Nothing slides: the surface grows
- * (see [expandEnterSized]) and its rows pop in as it uncovers them ([StaggeredRevealColumn]).
- */
-public fun expandEnter(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition =
-    fadeIn(tween(MotionShort))
-
-/**
- * Standard exit animation for expanding surfaces: mirrors [expandEnter] in reverse. [fade] false
- * suits nested content with its own per-row fades (e.g. StaggeredRevealColumn).
- */
-public fun expandExit(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
-    if (fade) fadeOut(tween(MotionFast)) else ExitTransition.None
-
-/** [expandEnter] plus real container-height growth via [expandVertically]. */
-public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition =
-    expandEnter(expandFrom) + expandVertically(expandFrom = expandFrom)
+public fun expandExitSized(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
+    BlooMotion.Full.expandOut(shrinkTowards, fade)
 
 /**
  * The spring a pebble's body opens with. [StaggeredRevealColumn] runs its own progress on the SAME
@@ -81,14 +51,10 @@ public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): Ent
 public fun pebbleOpenSizeSpec(): FiniteAnimationSpec<IntSize> =
     spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = PebbleOpenStiffness)
 
-/** Mirror of [expandEnterSized]. */
-public fun expandExitSized(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
-    expandExit(shrinkTowards, fade) + shrinkVertically(shrinkTowards = shrinkTowards)
-
 /**
  * Eases content in the first time it appears (fade, slide and real height growth), for things that
  * arrive WITHOUT a visibility flag of their own -- a card that is simply composed when its answer is
- * ready. One helper, so every arriving card uses the same motion as [expandEnterSized].
+ * ready. One helper, so every arriving card uses the same motion as [ExpandVisibility].
  */
 @Composable
 public fun EnterOnce(
@@ -97,12 +63,12 @@ public fun EnterOnce(
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
     val appear = remember { MutableTransitionState(false).apply { targetState = true } }
-    AnimatedVisibility(visibleState = appear, modifier = modifier, enter = expandEnterSized(expandFrom), content = content)
+    AnimatedVisibility(visibleState = appear, modifier = modifier, enter = BlooMotion.current.expandIn(expandFrom), content = content)
 }
 
-/** Transition spec for [AnimatedContent] pairing [expandEnter] and [expandExit]. */
+/** The cross-fade for an [AnimatedContent] whose box eases to the new content's size. */
 public fun expandContentTransform(): ContentTransform =
-    expandEnter() togetherWith expandExit()
+    fadeIn(BlooMotion.Full.appear()) togetherWith fadeOut(BlooMotion.Full.vanish())
 
 /**
  * A value that changes and swaps in place: the old one folds away and the new one opens into its space, with the app's one expand
@@ -132,15 +98,14 @@ public fun PopVisible(
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
     // Fade + height only. Scaling a glass row re-rasterizes its blur every frame (the old
-    // scaleIn/scaleOut), and popping without the height change made rows below jump; the
-    // calm spring grows/shrinks without overshoot so following rows ride smoothly.
+    // scaleIn/scaleOut), and popping without the height change made rows below jump; [BlooMotion.follow]
+    // grows and shrinks without overshoot so following rows ride smoothly.
+    val motion = BlooMotion.current
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) +
-            expandVertically(lowPowerCalm<IntSize>(Spring.StiffnessMediumLow)),
-        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()) +
-            shrinkVertically(lowPowerCalm<IntSize>(Spring.StiffnessMediumLow)),
+        enter = motion.expandIn(),
+        exit = motion.expandOut(),
         content = content,
     )
 }
@@ -176,7 +141,8 @@ public fun ExpandVisibility(
     from: Alignment.Vertical = Alignment.Top,
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
-    AnimatedVisibility(visible, modifier, enter = expandEnterSized(from), exit = expandExitSized(from), content = content)
+    val motion = BlooMotion.current
+    AnimatedVisibility(visible, modifier, enter = motion.expandIn(from), exit = motion.expandOut(from), content = content)
 }
 
 /**
@@ -185,7 +151,7 @@ public fun ExpandVisibility(
  */
 @Composable
 public fun rememberPopClock(delayMs: Int = 0, durationMs: Int = 900): State<Float> {
-    val allowed = !LocalReduceMotion.current && !LocalPowerLean.current
+    val allowed = BlooMotion.current.form == MotionForm.Full
     val clock = remember { Animatable(if (allowed) 0f else 1f) }
     LaunchedEffect(Unit) {
         if (allowed) {

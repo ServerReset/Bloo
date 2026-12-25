@@ -50,7 +50,7 @@ fun UpdateBadgedCard(
         androidx.compose.animation.AnimatedVisibility(
             visible = visible,
             enter = androidx.compose.animation.scaleIn(
-                lowPowerFloating(),
+                BlooMotion.current.arrive(),
             ) + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.scaleOut() + androidx.compose.animation.fadeOut(),
             // On the card's rounded corner, not the corner of its bounding box: a pill's box corner is empty space, and the dot

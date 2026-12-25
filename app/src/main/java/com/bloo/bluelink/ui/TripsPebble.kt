@@ -103,7 +103,7 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     // The trips pop in one after another, and within a trip the panel pops first and then every text in it, one at a time.
-    val clock = rememberPopClock(delayMs = index * TripStaggerMs)
+    val clock = rememberPopClock(delayMs = com.bloo.uicommon.BlooMotion.Full.staggerDelay(index).toInt())
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val stats = listOfNotNull(
         trip.driveMinutes?.let { strings.statTime to fmtMinutes(it) },
@@ -151,8 +151,6 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
     }
 }
 
-/** How long after the one before it each trip starts to pop in. */
-private const val TripStaggerMs = 90
 
 /** One label-over-value stat in a trip's zone; the label and the value each pop in on their own turn ([slot] and the one after it). */
 @Composable

@@ -126,7 +126,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
         LaunchedEffect(Unit) {
             if (!reduce) enter.forEachIndexed { i, a ->
                 launch {
-                    kotlinx.coroutines.delay(i * com.bloo.uicommon.MotionLockStagger)
+                    kotlinx.coroutines.delay(com.bloo.uicommon.BlooMotion.Full.staggerDelay(i))
                     a.animateTo(1f, com.bloo.uicommon.bounceSpring())
                 }
             }

@@ -1,7 +1,6 @@
 package com.bloo.uicommon
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -138,9 +137,7 @@ fun MorphButton(
                         if (LocalExpressiveGrowth.current) {
                             Modifier
                         } else {
-                            Modifier.animateContentSize(
-                                lowPowerAwareSpring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-                            )
+                            Modifier.animateContentSize(BlooMotion.current.settle(MotionPace.Fast))
                         },
                     )
                     // Never narrower than tall: the smallest a button gets (symbol only) is a circle.

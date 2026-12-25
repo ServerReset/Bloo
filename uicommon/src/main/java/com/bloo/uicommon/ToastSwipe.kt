@@ -1,8 +1,7 @@
 package com.bloo.uicommon
 
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
@@ -25,9 +24,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 
-/** How long the fly-off takes: quick, and speeding up as it goes, like something being thrown. */
-private const val FlyOffMs = 220
-
 /**
  * Horizontal swipe-to-dismiss for a toast: it follows the finger, then, past [DismissDistance], flies
  * fully off the side it was swiped to, or springs back. The finger's position is a plain float written
@@ -39,6 +35,7 @@ fun Modifier.rememberSwipeToDismiss(key: Any, onDismiss: () -> Unit): Modifier {
     val dragPx = remember(key) { mutableFloatStateOf(0f) }
     val settle = remember(key) { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val motion by rememberUpdatedState(BlooMotion.current)
     val dismissPx = with(LocalDensity.current) { BlooSize.DismissDistance.toPx() }
     // Far enough to be fully past the edge of the window, whichever side it started on.
     val flyPx = LocalWindowInfo.current.containerSize.width.toFloat() + dismissPx
@@ -49,10 +46,10 @@ fun Modifier.rememberSwipeToDismiss(key: Any, onDismiss: () -> Unit): Modifier {
         scope.launch {
             settle.snapTo(released)
             if (flyOff && abs(released) > dismissPx) {
-                settle.animateTo(if (released > 0) flyPx else -flyPx, tween(FlyOffMs, easing = FastOutLinearInEasing))
+                settle.animateTo(if (released > 0) flyPx else -flyPx, motion.leave(threshold = 1f))
                 onDismiss()
             } else {
-                settle.animateTo(0f)
+                settle.animateTo(0f, motion.settle(threshold = 0.5f))
             }
         }
     }

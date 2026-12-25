@@ -6,8 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The non-composable spring factories ([bounceSpring], [calmSpring], [softSpring],
- * [floatingSpring]) and the charge easing: the motion feel of the whole app hangs off these
+ * The non-composable spring factories ([bounceSpring], [calmSpring], [softSpring]) and the charge easing: the motion feel of the whole app hangs off these
  * wirings, so a damping ratio swapped by accident should fail here, not in a user's eye.
  */
 class SpringFactoriesTest {
@@ -35,12 +34,6 @@ class SpringFactoriesTest {
         assertTrue(soft.dampingRatio > BounceDamping)
         assertTrue(soft.dampingRatio < Spring.DampingRatioNoBouncy)
         assertEquals(Spring.StiffnessLow, soft.stiffness)
-    }
-
-    @Test fun floatingSpringCarriesItsOwnStiffness() {
-        val floating = floatingSpring<Float>()
-        assertEquals(0.6f, floating.dampingRatio)
-        assertEquals(200f, floating.stiffness)
     }
 
     @Test fun chargeRampEasingStartsSlowEndsSlowAndPassesTheMiddle() {

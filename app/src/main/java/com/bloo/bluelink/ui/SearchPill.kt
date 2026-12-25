@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.pillItem
 import com.bloo.uicommon.SearchPillList
 import com.bloo.uicommon.SearchHeading
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -190,12 +190,13 @@ internal fun SearchPill(
                     } else Modifier,
                 ),
         ) {
+            val motion = BlooMotion.current
             AnimatedContent(
                 targetState = form to expanded,
                 transitionSpec = {
                     // Cross-fade only, fast, not delayed: the container's spring carries the
                     // motion, so a second scale or delay on the content would fight it.
-                    fadeIn(tween(com.bloo.uicommon.MotionFast)) togetherWith fadeOut(tween(com.bloo.uicommon.MotionInstant))
+                    fadeIn(motion.appear()) togetherWith fadeOut(motion.vanish())
                 },
                 label = "searchContentMorph",
             ) { (shape, isOpen) ->

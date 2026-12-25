@@ -1,5 +1,7 @@
 package com.bloo.uicommon
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -68,8 +70,16 @@ private fun Modifier.recordPress(key: String): Modifier {
  * (flattening, narrowing and fading), so a pill leaves and arrives instead of being cut off by the edge.
  */
 fun LazyListScope.pillItem(key: Any, listState: LazyListState, content: @Composable () -> Unit) {
-    item(key = key) { Box(Modifier.animateItem().pillEdgeFocus(listState, key).recordPress(key.toString())) { content() } }
+    item(key = key) {
+        val motion = BlooMotion.current
+        val eased = if (motion.still) Modifier.animateItem(motion.appear(), null, motion.vanish())
+        else Modifier.animateItem(motion.appear(), motion.follow(threshold = IntOffset.VisibilityThreshold), motion.vanish())
+        Box(eased.pillEdgeFocus(listState, key).recordPress(key.toString())) { content() }
+    }
 }
+
+/** How much a pill has dimmed by the time it reaches the list's edge. */
+private const val EdgeDim = 0.7f
 
 private fun Modifier.pillEdgeFocus(state: LazyListState, key: Any): Modifier = graphicsLayer {
     val info = state.layoutInfo
@@ -81,7 +91,7 @@ private fun Modifier.pillEdgeFocus(state: LazyListState, key: Any): Modifier = g
     val intoTop = if (state.canScrollBackward) ((zone - bottom) / zone).coerceIn(0f, 1f) else 0f
     val intoBottom = if (state.canScrollForward) ((top - (viewport - zone)) / zone).coerceIn(0f, 1f) else 0f
     val t = maxOf(intoTop, intoBottom)
-    alpha = 1f - MotionSearchListDim * t
+    alpha = 1f - EdgeDim * t
     scaleX = 1f - 0.08f * t
     scaleY = 1f - 0.2f * t
     transformOrigin = TransformOrigin(0.5f, if (intoTop >= intoBottom) 0f else 1f)

@@ -18,8 +18,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.layout.layout
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
@@ -58,21 +56,10 @@ import androidx.compose.ui.graphics.TransformOrigin
 // --- The toast slot and card that ToastHost lays out ---
 
 /**
- * The toasts' motion: a toast rises in from below the screen with an overshoot (it visibly jumps, then settles), leaves by
- * a quick no-bounce slide back off the screen, and the toasts around it glide on a damped reflow when the slots change.
- * It never comes from, or goes into, the search bar: the bar is just something the toast passes in front of or behind.
- */
-private val EnterSpring = floatingSpring<Float>()
-private val ExitSpring = calmSpring<Float>(Spring.StiffnessMedium)
-private val ReflowSpring = spring<Float>(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMedium)
-
-/** How much of each older toast peeks out above the newest while the pile is folded. */
-
-/** How far a vertical drag must go to fan the pile out (up) or fold it (down). */
-
-/**
  * One toast: it owns its expiry clock, rises in from below the screen into its slot and slides back off the screen on the
  * way out, and removes itself from the stack the moment its exit finishes.
+ *
+ * It never comes from, or goes into, the search bar: the bar is just something it passes in front of or behind.
  *
  * It is laid out once, full-width at the bottom of the stack, and its whole motion is a `graphicsLayer`
  * transform read in the draw phase: [slot] is the slot it currently occupies (animated, so older toasts glide
@@ -115,19 +102,20 @@ fun BoxScope.ToastSlot(
     // released with it, so a vanished toast can never leave the whole stack paused.
     var pressing by remember(toast.id) { mutableStateOf(false) }
     DisposableEffect(toast.id) { onDispose { if (pressing) onHold(false) } }
+    val motion = BlooMotion.current
     // The slot it rests in, animated toward [index]. Starts AT its index (no initial glide).
     val slot = remember(toast.id) { Animatable(index.toFloat()) }
-    LaunchedEffect(index) { slot.animateTo(index.toFloat(), ReflowSpring) }
+    LaunchedEffect(index) { slot.animateTo(index.toFloat(), motion.settle(MotionPace.Fast)) }
     // 0 = below the screen, 1 = resting in its slot; overshoots past 1 on the way up.
     val enter = remember(toast.id) { Animatable(0f) }
-    LaunchedEffect(toast.id) { enter.animateTo(1f, EnterSpring) }
+    LaunchedEffect(toast.id) { enter.animateTo(1f, motion.arrive()) }
     // How it leaves: dismissed or expired, wherever it is in the stack (on top, in the middle, behind another), it drops
     // behind everything -- the other toasts and the search bar -- and off the bottom of the screen. A swipe is the one
     // exception: that toast has already flown off the side it was swiped to, and is dropped at once.
     val exit = remember(toast.id) { Animatable(0f) }
     LaunchedEffect(toast.leaving) {
         if (!toast.leaving) return@LaunchedEffect
-        if (!toast.flung) exit.animateTo(1f, ExitSpring)
+        if (!toast.flung) exit.animateTo(1f, motion.leave())
         onGone()
     }
     val swipe = Modifier.rememberSwipeToDismiss(toast.id) {
@@ -220,7 +208,7 @@ fun BoxScope.ToastSlot(
         // search it takes the whole gap. The width BLENDS between the two (driven by the same spring as the
         // insets), so moving the search never snaps a toast to full width before it animates.
         val beside = startInsetPx > 1f || endInsetPx > 1f
-        val besideFrac = animateFloatAsState(if (beside) 1f else 0f, calmSpring(Spring.StiffnessMediumLow), label = "toastBeside")
+        val besideFrac = animateFloatAsState(if (beside) 1f else 0f, BlooMotion.current.follow(), label = "toastBeside")
         Box(
             Modifier.layout { measurable, constraints ->
                 val avail = constraints.maxWidth
@@ -300,6 +288,9 @@ private fun ToastCard(
     }
 }
 
+/** How long a "copied" tick shows before it turns back into the copy glyph. */
+private const val CopiedShownMs = 1400L
+
 /** The copy button: the glyph swaps to a check for a moment so the tap visibly registers. */
 @Composable
 private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit, copyLabel: String = "Copy message", copiedLabel: String = "Copied") {
@@ -311,7 +302,7 @@ private fun CopyButton(toast: Toast, accent: Color, onCopy: (String) -> Unit, co
             onCopy(toast.message)
             copied = true
             scope.launch {
-                delay(com.bloo.uicommon.MotionCopiedShown)
+                delay(CopiedShownMs)
                 copied = false
             }
         },

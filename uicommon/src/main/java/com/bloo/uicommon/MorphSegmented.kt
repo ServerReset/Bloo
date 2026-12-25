@@ -5,8 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -104,12 +102,13 @@ fun MorphSegmented(
     LaunchedEffect(pendingIndex, selectedIndex) {
         val pending = pendingIndex ?: return@LaunchedEffect
         if (pending == selectedIndex) pendingIndex = null else {
-            kotlinx.coroutines.delay(MotionChoiceHold)
+            kotlinx.coroutines.delay(ChoiceHoldMs)
             pendingIndex = null
         }
     }
     val visualIndex = dragIndex ?: pendingIndex ?: selectedIndex
-    val reduceMotion = LocalReduceMotion.current
+    // Current even inside the long-lived gesture below.
+    val motion by rememberUpdatedState(BlooMotion.current)
 
     // ONE spring (the highlight's fractional position) drives everything; segment widths and the
     // highlight derive from it each frame, so they never animate separately.
@@ -119,13 +118,12 @@ fun MorphSegmented(
     LaunchedEffect(visualIndex, n) {
         if (visualIndex >= 0) {
             launch {
-                if (reduceMotion) shown.snapTo(1f) else shown.animateTo(1f, spring(stiffness = Spring.StiffnessMedium))
+                shown.animateTo(1f, motion.follow(MotionPace.Fast))
             }
-            // The slider's settle spring: damped, no bounce, so a tap or programmatic change lands cleanly.
-            if (reduceMotion) pos.snapTo(visualIndex.toFloat())
-            else pos.animateTo(visualIndex.toFloat(), spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
+            // Slow, because the highlight carries the whole row's widths with it.
+            pos.animateTo(visualIndex.toFloat(), motion.settle(MotionPace.Slow))
         } else {
-            if (reduceMotion) shown.snapTo(0f) else shown.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
+            shown.animateTo(0f, motion.follow(MotionPace.Fast))
         }
     }
     // While a finger is down the highlight is the finger's: [dragFrac] is its fractional position
@@ -192,7 +190,7 @@ fun MorphSegmented(
                 val avail = roomPx - with(density) { (margin * 2 * n).toPx() }
                 repeat(3) {
                     val w = wordsPx(fit)
-                    if (w > avail) fit = (fit * avail / w * 0.98f).coerceAtLeast(MotionLabelMinScale)
+                    if (w > avail) fit = (fit * avail / w * 0.98f).coerceAtLeast(LabelMinScale)
                 }
             }
             fit
@@ -244,7 +242,7 @@ fun MorphSegmented(
                                     claimedHere = true
                                     startFrac = pos.value
                                     dragFrac = startFrac
-                                    scope.launch { stretch.animateTo(0f, spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium)) }
+                                    scope.launch { stretch.animateTo(0f, motion.settle(MotionPace.Fast)) }
                                     currentOnTick()
                                 },
                                 onDrag = { change ->
@@ -266,14 +264,12 @@ fun MorphSegmented(
                             val land = Math.round(from).coerceIn(0, n - 1)
                             dragIndex = null
                             if (claimedHere) {
-                                // Hand the highlight back to its spring from where the finger left it, settling
-                                // with the slider's release spring (or snapping under reduced motion).
+                                // Hand the highlight back to its spring from where the finger left it.
                                 scope.launch {
                                     pos.snapTo(from)
                                     dragFrac = Float.NaN
-                                    launch { stretch.animateTo(1f, spring(SettleDamping, Spring.StiffnessMediumLow)) }
-                                    if (reduceMotion) pos.snapTo(land.toFloat())
-                                    else pos.animateTo(land.toFloat(), spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
+                                    launch { stretch.animateTo(1f, motion.settle()) }
+                                    pos.animateTo(land.toFloat(), motion.settle(MotionPace.Slow))
                                 }
                             }
                         }
@@ -284,7 +280,7 @@ fun MorphSegmented(
             val isSelected = i == visualIndex
             val fg by animateColorAsState(
                 if (isSelected) selectedTextColor else unselectedTextColor,
-                spring(stiffness = Spring.StiffnessMediumLow),
+                motion.follow(),
                 label = "segFg",
             )
             Box(
@@ -332,3 +328,9 @@ fun MorphSegmented(
         }
     }
 }
+
+/** How long a dragged segment's choice is held while the new selection arrives. */
+private const val ChoiceHoldMs = 1200L
+
+/** The smallest a segmented control shrinks its words to fit a narrow window. */
+private const val LabelMinScale = 0.4f

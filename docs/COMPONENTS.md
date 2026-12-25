@@ -28,8 +28,8 @@ belongs in uicommon.
 
 ## Tokens (one definition each)
 
-- **Sizes/alphas/motion:** `BlooSize`, `BlooAlpha`, `BlooShape` (radius steps),
-  motion constants — all in uicommon `BlooValues.kt`. No raw dp/sp/alpha
+- **Sizes/alphas:** `BlooSize`, `BlooAlpha`, `BlooShape` (radius steps) — all
+  in uicommon `BlooValues.kt`. No raw dp/sp/alpha
   literals in screens.
 - **Shapes:** `ExpressiveShapes` (the M3 slots) + `TinyShape`, both in
   `BlooShapes.kt`; percent pills go through `PillCornerPercent`.
@@ -40,6 +40,50 @@ belongs in uicommon.
 - **Strings:** per-language records (`Strings*.kt` / `WearStrings*.kt`) behind
   `LocalBlooStrings`/`LocalWearStrings` — never a hardcoded user-visible
   literal, including TalkBack labels (pass localized templates in).
+
+## Motion: say what is happening
+
+`BlooMotion` (uicommon `BlooMotion.kt`) is the app's one motion language. A
+caller names the role; the role picks the spring, and the form that suits the
+device and the person.
+
+| Role | When | Full form (damping / stiffness) |
+| --- | --- | --- |
+| `arrive` | something takes its place: pop-up, toast, search pill | 0.6 / 200 |
+| `leave` | it goes, quickly, no bounce | 1 / 1500 |
+| `morph` | one surface changes shape where it is | 0.82 / 200 |
+| `settle` | a value lands after a touch | 0.75 / 400 |
+| `follow` | keeps up with a change elsewhere: colour, glow, room | 1 / 400 |
+| `emphasise` | a small bounce that answers a press | 0.6 / 400 |
+| `appear` / `vanish` | the fades beside arriving and leaving | 180 ms / 140 ms |
+
+```kotlin
+val motion = BlooMotion.current          // in a composable
+animateFloatAsState(target, motion.settle(), label = "thumb")
+```
+
+- **Pace:** a role takes a `MotionPace` (`Slow`, `Normal`, `Fast`) when a thing
+  is much larger or smaller than usual. Animating pixels? Pass a `threshold`,
+  or the spring keeps running long after the eye sees it stop.
+- **Origin rule:** things grow from where they came from and go back there:
+  `growIn(origin)` with `shrinkOut(origin)`, `expandIn(edge)` with
+  `expandOut(edge)`, always with the same origin in both.
+- **Stagger rule:** rows of one surface share its clock (`reveal`, through
+  `StaggeredRevealColumn` and `cascadeItem`), so they leave before it closes.
+  Separate items wait `staggerDelay(index)`, which stops growing after six.
+- **Forms** (`MotionForm`): `Plain` (battery saver, a hot phone) makes the same
+  change on one 140 ms tween. `Still` (less motion asked for) moves nothing;
+  only colour and opacity ease. It outranks `Plain`. Callers do not check
+  `LocalReduceMotion` themselves unless a loop has to stop.
+- **Ready-made first:** `ExpandVisibility`, `PopVisible`, `AnimatedSwap`,
+  `EnterOnce`, `rememberPop` + `popGraphics`, `rememberPopClock` + `popIn`.
+- **Aliases** for callers not moved yet; do not use them in new code:
+  `bounceSpring`/`lowPowerBounce` (arrive), `calmSpring`/`lowPowerCalm`
+  (follow), `softSpring`/`lowPowerSoft` (morph), `lowPowerAwareSpring` (own
+  spring), `expandEnterSized`/`expandExitSized` (`expandIn`/`expandOut`). The
+  ones without a `lowPower` prefix, and the last pair, always use the full form.
+- One-off effects (fireworks, the logo's breath, the refresh spin) keep their
+  own `Motion*` timings in `BlooValues.kt`.
 
 ## What deliberately stays local
 

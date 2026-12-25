@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.appHazeEffect
@@ -10,17 +11,9 @@ import com.bloo.uicommon.LocalSearchAnchor
 
 import com.bloo.uicommon.SearchDock
 
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.AnimatedContent
@@ -66,9 +59,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.SettingsStore
-import com.bloo.uicommon.lowPowerBounce
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.MotionMedium
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.bluelink.perf.PerfMonitor
@@ -184,17 +175,19 @@ internal fun SearchLayer(
         if (settingsRow && !row.pillLabelled) form = SearchForm.BUBBLE
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
+        val tabCorner = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)
         // Restore the persisted dock once.
         LaunchedEffect(Unit) {
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
         }
 
+        val motion = BlooMotion.current
         val frostScrim = hazeState != null && canBlurBackdrops()
         // Dismiss scrim, below the element so it never eats the element's taps.
         AnimatedVisibility(
             visible = open,
-            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            enter = fadeIn(motion.appear()),
+            exit = fadeOut(motion.vanish()),
         ) {
             // The whole search interface sits on ONE uniform frost: a full blur of the page plus an even veil of the theme's own
             // surface, so whatever is behind (pebbles, photos, the aurora) is softened the same everywhere and the pills read
@@ -212,8 +205,8 @@ internal fun SearchLayer(
         // pill (see SearchPills.kt); there is no panel.
         AnimatedVisibility(
             visible = open,
-            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            enter = fadeIn(motion.appear()),
+            exit = fadeOut(motion.vanish()),
             modifier = Modifier.fillMaxSize(),
         ) {
             val frostVeil = MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid)
@@ -228,9 +221,9 @@ internal fun SearchLayer(
             AnimatedContent(
                 targetState = query.isNotBlank(),
                 transitionSpec = {
-                    (fadeIn(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionFast)) +
-                        slideInVertically(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionFast)) { it / 14 }) togetherWith
-                        fadeOut(tween(com.bloo.uicommon.MotionFast)) using SizeTransform(clip = false)
+                    val fade = fadeIn(motion.appear(afterVanish = true))
+                    val enter = if (motion.still) fade else fade + slideInVertically(motion.appear(afterVanish = true)) { it / 14 }
+                    enter togetherWith fadeOut(motion.vanish()) using SizeTransform(clip = false)
                 },
                 label = "searchPanelState",
             ) { hasQuery ->
@@ -266,14 +259,9 @@ internal fun SearchLayer(
 
         AnimatedVisibility(
             visible = settingsRow,
-            // Grows out of its own bottom corner on the app's one bounce (the search morph's spring), sliding a short
-            // way in from its edge as it fades up. It leaves the same way, quicker and without the bounce.
-            enter = slideInHorizontally(tween(MotionMedium)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
-                scaleIn(com.bloo.uicommon.lowPowerBounce(Spring.StiffnessLow), initialScale = com.bloo.uicommon.MotionPopScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
-                fadeIn(tween(MotionMedium)),
-            exit = slideOutHorizontally(tween(com.bloo.uicommon.MotionFast)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
-                scaleOut(tween(com.bloo.uicommon.MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
-                fadeOut(tween(com.bloo.uicommon.MotionFast)),
+            // Grows out of its own bottom corner, sliding a short way in from its edge, and goes back into it.
+            enter = motion.growIn(tabCorner, slideFrom = TabSlide * edgeSign),
+            exit = motion.shrinkOut(tabCorner, slideTo = TabSlide * edgeSign),
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(end = row.sideInset, bottom = com.bloo.uicommon.BlooSize.SearchEdge + bottomInset),
         ) {
@@ -372,15 +360,13 @@ private fun BoxScope.SearchElement(
     var lastDx by remember { mutableFloatStateOf(0f) }
 
     // The springs are read in layout/draw lambdas, never here, so morphs and drags don't recompose the pill.
-    // SIZE overshoots a little; POSITION is bouncier so the edge-snap reads as landing.
-    val sizeSpec = lowPowerBounce<Dp>(stiffness = Spring.StiffnessLow)
-    val w = animateDpAsState(targetW, sizeSpec, label = "searchW")
-    val h = animateDpAsState(targetH, sizeSpec, label = "searchH")
+    // Size and position share one spring, so the pill opens and lands as a single thing.
+    val placeSpec = BlooMotion.current.arrive<Dp>()
+    val w = animateDpAsState(targetW, placeSpec, label = "searchW")
+    val h = animateDpAsState(targetH, placeSpec, label = "searchH")
     // A spring is wrong for a drag (it trails the finger); position snaps 1:1 while the finger is
     // down.
-    val posSpec = if (dragging) snap<Dp>() else {
-        lowPowerBounce<Dp>(stiffness = Spring.StiffnessLow)
-    }
+    val posSpec = if (dragging) snap() else placeSpec
     val targetX = if (dragging && !dragX.isNaN()) dragX.dp.coerceIn(minX, dragMaxX) else restX
     val x = animateDpAsState(targetX, posSpec, label = "searchX")
     val y = animateDpAsState(restY, posSpec, label = "searchY")
@@ -436,3 +422,6 @@ private fun BoxScope.SearchElement(
         hazeState = hazeState,
     )
 }
+
+/** How much of its own width the settings mode tab travels in from its edge. */
+private const val TabSlide = 0.25f
