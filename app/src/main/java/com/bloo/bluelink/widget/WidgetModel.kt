@@ -233,5 +233,5 @@ private fun VehicleSnapshot.localizedStateLine(metric: Boolean, strings: BlooStr
 internal fun VehicleSnapshot.detailLine(metric: Boolean = false, strings: BlooStrings = StringsEn): String? = listOfNotNull(
     chargeLimitPct?.let { strings.widgetDetailLimitTpl.replace("%1\$s", it.toString()) },
     odometer?.takeIf { it.isNotBlank() }?.let { strings.widgetDetailOdoTpl.replace("%1\$s", it) },
-    lastServiceMiles?.let { strings.widgetDetailServiceTpl.replace("%1\$s", formatDistance(it, metric)) },
+    this.lastServiceMiles?.let { strings.widgetDetailServiceTpl.replace("%1\$s", formatDistance(it, metric)) },
 ).joinToString("   ·   ").ifBlank { null }
