@@ -9,6 +9,15 @@ import java.nio.FloatBuffer
 import kotlin.math.max
 import kotlin.math.min
 
+/**
+ * The runtime, loaded on first use and with its telemetry off: Bloo sends no analytics. The switch must be set before the native
+ * library starts, and the provider that would load both at every process start is removed in the manifest.
+ */
+private fun ortEnvironment(): OrtEnvironment {
+    runCatching { android.system.Os.setenv("ORT_DISABLE_TELEMETRY", "1", true) }
+    return OrtEnvironment.getEnvironment()
+}
+
 /** Session options are a native handle: the session copies what it needs, so each caller closes them once the session is built. */
 private fun sessionOptions() = OrtSession.SessionOptions().apply {
     setIntraOpNumThreads(max(1, Runtime.getRuntime().availableProcessors() - 1))
@@ -17,7 +26,7 @@ private fun sessionOptions() = OrtSession.SessionOptions().apply {
 
 /** Depth Anything V2 (small): relative inverse depth from one picture. */
 class OnnxDepth(file: File) : DepthModel, Closeable {
-    private val env = OrtEnvironment.getEnvironment()
+    private val env = ortEnvironment()
     private val session = sessionOptions().use { env.createSession(file.absolutePath, it) }
     private val input = session.inputNames.first()
 
@@ -41,7 +50,7 @@ class OnnxDepth(file: File) : DepthModel, Closeable {
 
 /** YOLO11n: finds cars, vans, trucks, buses and motorbikes. */
 class OnnxVehicles(file: File) : VehicleDetector, Closeable {
-    private val env = OrtEnvironment.getEnvironment()
+    private val env = ortEnvironment()
     private val session = sessionOptions().use { env.createSession(file.absolutePath, it) }
     private val input = session.inputNames.first()
     private val kinds = mapOf(2 to "car", 3 to "motorcycle", 5 to "bus", 7 to "truck")
@@ -101,7 +110,7 @@ class OnnxVehicles(file: File) : VehicleDetector, Closeable {
 
 /** LaMa (big-mask inpainting): paints in the masked part of a 512 x 512 picture. */
 class OnnxInpaint(file: File) : Inpainter, Closeable {
-    private val env = OrtEnvironment.getEnvironment()
+    private val env = ortEnvironment()
     private val session = sessionOptions().use { env.createSession(file.absolutePath, it) }
 
     override fun inpaint(rgb: ByteArray, hole: BooleanArray): ByteArray {
