@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.bluelink.R
 import com.bloo.uicommon.DsText
 
 
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -126,7 +129,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
             } else {
                 // No photo: the car itself, faint and large, so a photo-less widget is not an empty middle.
                 androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(com.bloo.bluelink.R.drawable.ic_widget_car),
+                    painter = painterResource(R.drawable.ic_widget_car),
                     contentDescription = null,
                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(scheme.onSurfaceVariant.copy(alpha = 0.12f)),
                     contentScale = ContentScale.Fit,
@@ -146,7 +149,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                         // No header: at this size it only ellipsized to "..." and took the value's room.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { value() }
-                            if (layout.controls.isNotEmpty()) PreviewButton(Icons.Filled.Lock, plan.buttonHeightDp.dp, Modifier)
+                            layout.controls.firstOrNull()?.let { PreviewControl(it.first(), plan.buttonHeightDp, Modifier.width(plan.buttonHeightDp.dp)) }
                         }
                         status()
                     }
@@ -176,15 +179,15 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                             PreviewLine(it, layout.detailSp, scheme.onSurfaceVariant)
                         }
                         layout.barPercent?.let {
-                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap16))
+                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.WidgetGap * 2))
                             PreviewBar(it, if (choice.levelTint) levelColor else scheme.primary)
                         }
-                        if (plan.showChips && choice.extras) {
-                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
+                        if (layout.chips.isNotEmpty()) {
+                            Spacer(Modifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
                             PreviewChips(layout.chips)
                         }
                       }
-                        Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
+                        Spacer(Modifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
                         PreviewControls(layout, circles = false)
                     }
                 }
@@ -207,17 +210,26 @@ private fun PreviewHeader(name: String, refresh: Boolean, nameSp: Float) {
             } else {
                 Spacer(Modifier.weight(1f))
             }
-            if (refresh) PreviewButton(Icons.Filled.Refresh, com.bloo.uicommon.BlooSize.MicroGap32, Modifier)
+            if (refresh) {
+                PreviewDisc(R.drawable.ic_widget_refresh, com.bloo.uicommon.BlooSize.WidgetButtonGlyph, false, Modifier.size(com.bloo.uicommon.BlooSize.WidgetButtonDisc))
+            }
         }
     }
 }
 
+/** A round or pill button as the widget's, filled when [lit]; [modifier] gives its size. */
 @Composable
-private fun PreviewButton(icon: ImageVector, diameter: Dp, modifier: Modifier) {
+private fun PreviewDisc(glyph: Int, glyphSize: Dp, lit: Boolean, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.size(diameter).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
-        com.bloo.uicommon.BlooIcon(icon, size = (diameter.value * 0.45f).coerceIn(14f, 26f).dp, tint = scheme.onSecondaryContainer)
+    Box(modifier.clip(CircleShape).background(if (lit) scheme.primary else scheme.secondaryContainer), contentAlignment = Alignment.Center) {
+        Icon(painterResource(glyph), contentDescription = null, modifier = Modifier.size(glyphSize), tint = if (lit) scheme.onPrimary else scheme.onSecondaryContainer)
     }
+}
+
+/** One control at the plan's height: the widget's own glyph and fill for the car's state. */
+@Composable
+internal fun PreviewControl(control: WidgetControl, heightDp: Float, modifier: Modifier) {
+    PreviewDisc(widgetGlyph(control), widgetGlyphSize(heightDp), control.lit, modifier.height(heightDp.dp))
 }
 
 @Composable
@@ -227,13 +239,13 @@ private fun PreviewLine(text: String, sp: Float, color: Color) {
 
 @Composable
 internal fun PreviewBar(percent: Int, fill: Color) {
-    val height = com.bloo.uicommon.BlooSize.WidgetPreviewBar
+    val height = WIDGET_BAR_DP.dp
     Box(Modifier.fillMaxWidth().height(height).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)) {
         Box(Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(height).clip(CircleShape).background(fill))
     }
 }
 
-/** The settings previews' glyph for a control. */
+/** A control's glyph in the settings' picker, where no car state applies. */
 internal fun previewGlyph(action: String): ImageVector = when (action) {
     com.bloo.bluelink.data.CarAction.TOGGLE_CLIMATE -> Icons.Filled.AcUnit
     com.bloo.bluelink.data.CarAction.TOGGLE_CHARGE -> Icons.Filled.Bolt
@@ -244,8 +256,6 @@ internal fun previewGlyph(action: String): ImageVector = when (action) {
 /** The layout's buttons, row by row: round ones in a grid beside the readout, or pills sharing each row under it. */
 @Composable
 private fun PreviewControls(layout: CardLayout, circles: Boolean) {
-    val scheme = MaterialTheme.colorScheme
-    val d = layout.plan.buttonHeightDp.dp
     Column(
         if (circles) Modifier else Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8),
@@ -254,16 +264,8 @@ private fun PreviewControls(layout: CardLayout, circles: Boolean) {
         layout.controls.forEach { row ->
             Row(if (circles) Modifier else Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) {
                 row.forEach { control ->
-                    if (circles) {
-                        PreviewButton(previewGlyph(control.action), d, Modifier)
-                    } else {
-                        Box(
-                            Modifier.weight(1f).height(d).clip(RoundedCornerShape(d / 2)).background(scheme.secondaryContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            com.bloo.uicommon.BlooIcon(previewGlyph(control.action), size = com.bloo.uicommon.IconSize.Feature, tint = scheme.onSecondaryContainer)
-                        }
-                    }
+                    val h = layout.plan.buttonHeightDp
+                    PreviewControl(control, h, if (circles) Modifier.width(h.dp) else Modifier.weight(1f))
                 }
             }
         }
@@ -276,7 +278,7 @@ private fun PreviewChips(chips: List<WidgetChip>) {
     Row(horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap6)) {
         chips.forEach { (text, on) ->
             Box(
-                Modifier.height(com.bloo.uicommon.BlooSize.MicroGap30).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12),
+                Modifier.height(WIDGET_CHIP_DP.dp).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12),
                 contentAlignment = Alignment.Center,
             ) { DsText(text, fontSize = com.bloo.uicommon.BlooWidgetText.Chip.sp, weight = FontWeight.Medium, maxLines = 1) }
         }

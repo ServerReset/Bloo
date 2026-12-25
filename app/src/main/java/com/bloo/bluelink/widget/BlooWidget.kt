@@ -152,7 +152,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: WidgetModel.Car, opts: Widge
                     Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap * 2))
                     ChargeBar(it, levelColor)
                 }
-                if (plan.showChips && opts.extras) {
+                if (layout.chips.isNotEmpty()) {
                     Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
                     StatusChips(layout.chips)
                 }

@@ -158,8 +158,8 @@ internal fun ControlRows(vin: String, layout: CardLayout, fill: Boolean) {
 /**
  * THE widget control: one button for every size and layout. Left to size itself it is a circle of [heightDp]; given a
  * [modifier] with a width (an equal share of its row or grid cell) it flexes into a pill that fills it, so one shape
- * serves a single row, a grid, a skinny column and the round buttons beside the readout. It always shows an icon (the
- * car's CURRENT state: a lock closed or open, climate and charge lit when on), ignores taps while its command is in
+ * serves a single row, a grid, a skinny column and the round buttons beside the readout. It always shows a glyph (the
+ * lock's is what a tap does: an open padlock while locked; climate and charge are lit when on), ignores taps while its command is in
  * flight, and for an Unlock asks "OK?" first.
  */
 @Composable
@@ -175,12 +175,6 @@ internal fun ActionButton(
     val busy = control.busy
     val locked = control.locked
     val active = control.active
-    val icon = when (action) {
-        CarAction.TOGGLE_LOCK -> if (locked) R.drawable.ic_widget_unlock else R.drawable.ic_widget_lock
-        CarAction.TOGGLE_CLIMATE -> R.drawable.ic_widget_climate
-        CarAction.FLASH_LIGHTS -> R.drawable.ic_widget_flash
-        else -> R.drawable.ic_widget_bolt
-    }
     // What a tap will DO, in the app's own words, for a screen reader ("Climate" alone doesn't say start or stop).
     val ws = LocalWidgetStrings.current
     val spoken = when (action) {
@@ -196,7 +190,7 @@ internal fun ActionButton(
         armedHere -> ws.armedOkWord
         else -> null
     }
-    val lit = active || armedHere
+    val lit = control.lit
     val container: ColorProvider = if (lit) GlanceTheme.colors.primary else GlanceTheme.colors.secondaryContainer
     val content: ColorProvider = if (lit) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSecondaryContainer
     val h = heightDp.dp
@@ -211,8 +205,8 @@ internal fun ActionButton(
         if (text == null) {
             Image(
                 // Said aloud by a screen reader: the button's only content is this glyph.
-                ImageProvider(icon), spoken,
-                modifier = GlanceModifier.size(if (heightDp >= 56f) com.bloo.uicommon.BlooSize.WidgetStripGlyphLarge else com.bloo.uicommon.BlooSize.WidgetStripGlyphSmall),
+                ImageProvider(widgetGlyph(control)), spoken,
+                modifier = GlanceModifier.size(widgetGlyphSize(heightDp)),
                 colorFilter = ColorFilter.tint(content),
             )
         } else {
@@ -220,6 +214,17 @@ internal fun ActionButton(
         }
     }
 }
+
+/** The glyph on a control's button, drawn by the widget and by the settings previews. */
+internal fun widgetGlyph(control: WidgetControl): Int = when (control.action) {
+    CarAction.TOGGLE_LOCK -> if (control.locked) R.drawable.ic_widget_unlock else R.drawable.ic_widget_lock
+    CarAction.TOGGLE_CLIMATE -> R.drawable.ic_widget_climate
+    CarAction.FLASH_LIGHTS -> R.drawable.ic_widget_flash
+    else -> R.drawable.ic_widget_bolt
+}
+
+internal fun widgetGlyphSize(heightDp: Float) =
+    if (heightDp >= 56f) com.bloo.uicommon.BlooSize.WidgetStripGlyphLarge else com.bloo.uicommon.BlooSize.WidgetStripGlyphSmall
 
 /**
  * What a tap does: run the command, or ask for authentication first. While it is already busy it opens the app instead (so a

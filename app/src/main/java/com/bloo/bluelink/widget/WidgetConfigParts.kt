@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import androidx.compose.ui.unit.sp
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -114,18 +115,16 @@ internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetO
             )
             Box(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = com.bloo.uicommon.BlooAlpha.PhotoDim)))
         }
-        Row(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap18), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap14), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                DsText(layout.title ?: strings.openBlooWord, role = DsTextRole.WidgetLabel, color = if (layout.titleIsNote) scheme.error else scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                car?.let { DsText(it.value, role = DsTextRole.WidgetValue, weight = FontWeight.Bold, color = it.levelArgb?.let(::Color) ?: Color.Unspecified, maxLines = 1) }
-                layout.state?.let { DsText(it, role = DsTextRole.WidgetCaption, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                DsText(layout.title ?: strings.openBlooWord, fontSize = layout.titleSp.sp, weight = FontWeight.Medium, color = if (layout.titleIsNote) scheme.error else scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                car?.let { DsText(it.value, fontSize = layout.valueSp.sp, weight = FontWeight.Bold, color = it.levelArgb?.let(::Color) ?: scheme.onSurface, maxLines = 1) }
+                layout.state?.let { DsText(it, fontSize = layout.stateSp.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 layout.barPercent?.let { PreviewBar(it, car?.levelArgb?.let(::Color) ?: scheme.primary) }
             }
             layout.controls.forEach { control ->
-                Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap8))
-                Box(Modifier.size(com.bloo.uicommon.BlooSize.StripControlDisc).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                    com.bloo.uicommon.BlooIcon(previewGlyph(control.action), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
-                }
+                Spacer(Modifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
+                PreviewControl(control, layout.plan.buttonDp, Modifier.width(layout.plan.buttonDp.dp))
             }
         }
     }

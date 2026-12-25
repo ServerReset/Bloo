@@ -108,7 +108,10 @@ internal data class WidgetControl(
     val armed: Boolean = false,
     /** This tap unlocks or starts while the app lock is on. */
     val needsAuth: Boolean = false,
-)
+) {
+    /** Drawn filled: it is running, or waiting for its confirming tap. */
+    val lit: Boolean get() = active || armed
+}
 
 internal data class WidgetChip(val text: String, val on: Boolean)
 
