@@ -757,7 +757,6 @@ object BlooSize {
     val KeyboardShortcutsMaxHeight = 380.dp
     val DialogListMaxHeight = 300.dp
     val SettingsScreenMaxWidth = 1100.dp
-    val PageColumnMaxWidth = 960.dp
     val StatusCardMaxWidth = 400.dp
     val SettingsMenuMaxWidth = 168.dp
     val MapEdgeInsetSides = 44.dp

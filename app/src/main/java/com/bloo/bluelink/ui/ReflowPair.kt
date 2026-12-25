@@ -146,9 +146,9 @@ internal fun ReflowPair(
     trail: @Composable () -> Unit,
 ) {
     val anchor = remember { ReflowAnchor() }
-    // The lead without its seat, and with it. The seat is left out of the space above the trail: it opens and closes on its own
-    // clock, and the trail must not follow it.
+    // The lead alone, its seat, and the whole block with its end space.
     val leadPx = remember { mutableIntStateOf(0) }
+    val seatPx = remember { mutableIntStateOf(0) }
     val leadFullPx = remember { mutableIntStateOf(0) }
     val gutter = BlooSize.ScreenGutter
     val gap = GapSection
@@ -165,7 +165,7 @@ internal fun ReflowPair(
                             Spacer(Modifier.height(topInset))
                             lead()
                         }
-                        seat()
+                        Box(Modifier.reportHeight(seatPx::intValue::set)) { seat() }
                         Spacer(Modifier.height(bottomInset + gap))
                     }
                 }
@@ -193,18 +193,13 @@ internal fun ReflowPair(
         val gutterPx = gutter.roundToPx()
         val gapPx = gap.roundToPx()
         val inner = constraints.maxWidth - gutterPx * 2
-        val maxPage = BlooSize.PageColumnMaxWidth.toPx()
         val column = columnWidth().toPx()
-        // On a page at its widest the two columns share it evenly; the lead never takes the trail's half.
-        val leadWidth = when (p) {
-            0f -> inner
-            else -> (minOf(column, lerp(maxPage, maxPage / 2f, slide)) - gutterPx * 2).roundToInt().coerceAtLeast(1)
-        }
+        val leadWidth = (if (p == 0f) inner else column.roundToInt() - gutterPx * 2).coerceAtLeast(1)
         // The page is still growing to both columns while they part, so the second column's width comes from the page it will be.
         val trailWidth = when (p) {
             0f -> inner
             1f -> inner - gapPx - leadWidth
-            else -> lerp(leadWidth.toFloat(), minOf(column * 2f, maxPage) - gutterPx * 2 - gapPx - leadWidth, slide).roundToInt()
+            else -> lerp(leadWidth.toFloat(), column * 2f - gutterPx * 2 - gapPx - leadWidth, slide).roundToInt()
         }.coerceAtLeast(1)
         // Whole in one column, the page's height in two; in between it closes in gradually, and a scrolled lead with it.
         val leadLimit = when (rise) {
@@ -216,7 +211,9 @@ internal fun ReflowPair(
         val trailBlock = trailParts.first().measure(Constraints(minWidth = trailWidth, maxWidth = trailWidth))
         val narrowTop = leadPx.intValue + gapPx
         anchor.distancePx = narrowTop - wideTop.roundToPx()
-        val trailTop = narrowTop - (anchor.distancePx * rise).roundToInt()
+        // A seat still open under the lead holds the trail off it. Its pebbles return to (or leave) the top of the trail as it closes
+        // (or opens), so the two heights cancel and the pebbles below stay put; the scroll has nothing to make up for.
+        val trailTop = narrowTop + (seatPx.intValue * (1f - rise) - anchor.distancePx * rise).roundToInt()
         val trailX = gutterPx + ((leadWidth + gapPx) * slide).roundToInt()
         layout(constraints.maxWidth, maxOf(viewport, trailTop + trailBlock.height)) {
             // A layer, so holding the lead still while the trail scrolls only moves it, and one column does not even read the scroll.

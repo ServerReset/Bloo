@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -40,6 +41,7 @@ class ReflowPairTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val progress = mutableFloatStateOf(0f)
+    private val seatHeight = mutableIntStateOf(0)
     private val scroll = ScrollState(0)
     private val leadScroll = ScrollState(0)
     private val composed = mutableMapOf<String, Int>()
@@ -67,7 +69,7 @@ class ReflowPairTest {
                         bottomInset = 0.dp,
                         leadOnTop = { false },
                         lead = { Probe("lead", leadHeight) },
-                        seat = {},
+                        seat = { Box(Modifier.height(seatHeight.intValue.dp)) },
                         trail = { Probe("trail", 3000) },
                     )
                 }
@@ -186,6 +188,20 @@ class ReflowPairTest {
         for (i in Steps downTo 0) go(i / Steps.toFloat())
         assertEquals(0, rule.runOnIdle { scroll.value })
         assertEquals(20f, place("lead").y)
+    }
+
+    @Test
+    fun anOpenSeatHoldsTheTrailOffOnlyInOneColumn() {
+        show()
+        val closed = place("trail").y
+        seatHeight.intValue = 80
+        rule.waitForIdle()
+        assertEquals(closed + 80, place("trail").y)
+        go(1f)
+        val beside = place("trail").y
+        seatHeight.intValue = 0
+        rule.waitForIdle()
+        assertEquals(beside, place("trail").y)
     }
 
     @Test

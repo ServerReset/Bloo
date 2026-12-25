@@ -169,7 +169,6 @@ class BlooValuesTest {
         assertEquals(380.dp, BlooSize.KeyboardShortcutsMaxHeight)
         assertEquals(300.dp, BlooSize.DialogListMaxHeight)
         assertEquals(1100.dp, BlooSize.SettingsScreenMaxWidth)
-        assertEquals(960.dp, BlooSize.PageColumnMaxWidth)
         assertEquals(400.dp, BlooSize.StatusCardMaxWidth)
         assertEquals(168.dp, BlooSize.SettingsMenuMaxWidth)
         assertEquals(44.dp, BlooSize.MapEdgeInsetSides)

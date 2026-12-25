@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.horizontalScroll
 
 import com.bloo.bluelink.data.UiState
-import com.bloo.bluelink.data.powertrainLabelFor
 
 import com.bloo.uicommon.LastUpdatedLabel
 import com.bloo.uicommon.MetaChip
@@ -19,10 +18,7 @@ import com.bloo.uicommon.HotSeatDrag
 import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.PebbleHeaderAction
-import com.bloo.uicommon.MorphIconButton
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.DialogButton
-import androidx.compose.material3.MaterialTheme
 
 import com.bloo.uicommon.EdgeScroll
 import com.bloo.uicommon.LocalEdgeScroll
@@ -50,7 +46,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -74,23 +69,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
-import kotlin.math.roundToInt
-import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import com.bloo.uicommon.DsText
-import com.bloo.uicommon.DsTextRole
 import androidx.compose.foundation.layout.FlowRow
 
 private const val FrameRateVoteSettleDelayMs = 800L
@@ -243,7 +230,7 @@ internal fun ExpandedCar(
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(
-                Modifier.fillMaxWidth().widthIn(max = com.bloo.uicommon.BlooSize.PageColumnMaxWidth).fillMaxHeight()
+                Modifier.fillMaxSize()
                     .onGloballyPositioned { c ->
                         val w = c.size.width.toFloat()
                         val mid = c.positionInWindow().x + w / 2f
