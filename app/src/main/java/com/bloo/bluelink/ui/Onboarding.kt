@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.fadeBottomEdge
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -295,6 +296,8 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                             // The viewport itself ends above the bottom bar: padding INSIDE the scroll left
                             // the last lines scrolling behind the bar, where they were clipped.
                             .padding(bottom = bottomBarHeight + GapGroup)
+                            // What scrolls under the bar fades out, rather than stopping on a hard line just above it.
+                            .fadeBottomEdge(com.bloo.uicommon.BlooSize.ScrollEdgeFade)
                             .verticalScroll(rememberScrollState())
                             .pageTurn(
                                 offset = { pageOffsetFraction(deck.currentPage, idx, deck.currentPageOffsetFraction) },

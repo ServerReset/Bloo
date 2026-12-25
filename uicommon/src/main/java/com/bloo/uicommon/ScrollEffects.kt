@@ -197,3 +197,22 @@ fun Modifier.cullOffscreenDraw(): Modifier {
         }
         .drawWithContent { if (onScreen) drawContent() }
 }
+
+/**
+ * Fades what scrolls off the bottom of a viewport into nothing over [fade], instead of cutting it with a hard edge where a bar begins.
+ * Drawn as a mask over the content only, so no colour is needed behind it.
+ */
+fun Modifier.fadeBottomEdge(fade: androidx.compose.ui.unit.Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val f = fade.toPx().coerceAtMost(size.height)
+        drawRect(
+            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                colors = listOf(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.graphics.Color.Transparent),
+                startY = size.height - f,
+                endY = size.height,
+            ),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }

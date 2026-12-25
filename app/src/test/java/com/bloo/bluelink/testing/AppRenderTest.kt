@@ -76,6 +76,18 @@ class AppRenderTest(private val case: String) {
         lateinit var vm: AppViewModel
         rule.mainClock.autoAdvance = false
         rule.runOnUiThread { vm = AppViewModel(app) }
+        if ("onboard" in flags) {
+            rule.setContent {
+                BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                        com.bloo.bluelink.ui.OnboardingScreen(vm)
+                    }
+                }
+            }
+            settle(2_000)
+            shoot()
+            return
+        }
         rule.setContent {
             BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK) {
                 val density = LocalDensity.current
