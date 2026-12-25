@@ -87,7 +87,7 @@ class WearMainActivity : ComponentActivity() {
     }
 
     private fun readTileRequest(intent: Intent?) {
-        val key = intent?.getStringExtra(EXTRA_ACTION) ?: return
+        val key = intent?.getStringExtra(EXTRA_ACTION)?.takeIf { WearLaunchKey.isOn(this, intent) } ?: return
         tileRequest = TileRequest(++seq, key, intent.getIntExtra(EXTRA_SLOT, -1))
     }
 

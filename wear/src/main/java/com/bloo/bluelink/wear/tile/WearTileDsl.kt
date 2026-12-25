@@ -63,6 +63,10 @@ internal fun Context.tileLaunch(actionKey: String? = null, slot: Int? = null): A
             WearMainActivity.EXTRA_ACTION,
             ActionBuilders.AndroidStringExtra.Builder().setValue(actionKey).build(),
         )
+        activity.addKeyToExtraMapping(
+            WearLaunchKey.EXTRA,
+            ActionBuilders.AndroidStringExtra.Builder().setValue(WearLaunchKey.of(this)).build(),
+        )
     }
     if (slot != null) {
         activity.addKeyToExtraMapping(
