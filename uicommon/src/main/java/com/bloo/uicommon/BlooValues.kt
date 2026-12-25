@@ -662,6 +662,8 @@ object BlooSize {
     val SearchClearanceFallback = 132.dp
     val SearchEdge = 16.dp
     val SearchBarMaxWidth = 640.dp
+    /** The widest the closed search pill floats: past this a wide window centres it with the mode tab. */
+    val SearchRestMaxWidth = 360.dp
     val SliderTrackThickness = 14.dp
     val SliderThumbWidth = 6.dp
     val SliderThumbHeight = 44.dp
