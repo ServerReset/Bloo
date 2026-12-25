@@ -16,8 +16,10 @@ zip -q -d "$tmp/a.apk" 'lib/x86_64/*' 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF
 "$tools/apksigner" sign --ks "$BLOO_UPLOAD_STORE_FILE" --ks-pass env:BLOO_UPLOAD_STORE_PASSWORD \
   --ks-key-alias "$BLOO_UPLOAD_KEY_ALIAS" --key-pass env:BLOO_UPLOAD_KEY_PASSWORD "$tmp/b.apk"
 # Never publish a file phones cannot install over what they have: same signer, right ABI, still aligned.
-signer() { "$tools/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256'; }
-[ "$(signer "$in")" = "$(signer "$tmp/b.apk")" ] || { echo "signer differs from $in"; exit 1; }
+# The fingerprint alone: the words around it change with the signature scheme and the tool's version.
+signer() { "$tools/apksigner" verify --print-certs "$1" | grep -i 'certificate SHA-256 digest' | grep -oE '[0-9a-f]{64}' | sort -u; }
+want=$(signer "$in"); got=$(signer "$tmp/b.apk")
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "signer differs from $in: want ${want:-none}, got ${got:-none}"; exit 1; }
 "$tools/zipalign" -c -P 16 4 "$tmp/b.apk"
 unzip -l "$tmp/b.apk" | grep -q 'lib/arm64-v8a/' && ! unzip -l "$tmp/b.apk" | grep -q 'lib/x86_64/'
 mkdir -p "$(dirname "$out")"
