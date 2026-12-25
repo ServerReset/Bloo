@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.ToastSlot
 
 import com.bloo.uicommon.ExpandedIdleMs
@@ -15,9 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.ui.layout.layout
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
@@ -40,9 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.lowPowerFloating
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.GapRow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -121,9 +117,10 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
         }
     }
     // The pile's openness, read per frame by each slot's layer.
+    val motion = BlooMotion.current
     val expandFrac = animateFloatAsState(
         if (expandedNow) 1f else 0f,
-        spring(dampingRatio = com.bloo.uicommon.SettleDamping, stiffness = Spring.StiffnessMediumLow),
+        motion.settle(),
         label = "toastExpand",
     )
     // Fanned out, the clocks stand still so the toasts can be read.
@@ -162,7 +159,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
 
     // Animate the placement, so moving the search between the centre and a side SLIDES the stack
     // rather than snapping it.
-    val placeSpec = lowPowerFloating<Float>()
+    val placeSpec = motion.arrive(threshold = 0.5f)
     val startInset by animateFloatAsState(clearance.startInsetPx, placeSpec, label = "toastStartInset")
     val endInset by animateFloatAsState(clearance.endInsetPx, placeSpec, label = "toastEndInset")
     val lift by animateFloatAsState(clearance.bottomLiftPx, placeSpec, label = "toastLift")
@@ -172,7 +169,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
 
     // While the search results are up the toasts fade out and step aside (kept alive, just not placed
     // or hit-tested), so they never sit over the panel; they return when it closes.
-    val showState = animateFloatAsState(if (anchor.searchOpen) 0f else 1f, tween(MotionShort), label = "toastShow")
+    val showState = animateFloatAsState(if (anchor.searchOpen) 0f else 1f, if (anchor.searchOpen) motion.vanish() else motion.appear(), label = "toastShow")
     // The fade is read in the layer; composition sees only "parked or not", so the host does not recompose on
     // every frame of the search panel opening and closing.
     val parked by remember { derivedStateOf { anchor.searchOpen && showState.value < com.bloo.uicommon.MotionVisibleEpsilon } }

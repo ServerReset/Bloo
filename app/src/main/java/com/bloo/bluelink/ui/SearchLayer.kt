@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.appHazeEffect
@@ -10,17 +11,9 @@ import com.bloo.uicommon.LocalSearchAnchor
 
 import com.bloo.uicommon.SearchDock
 
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.AnimatedContent
@@ -66,9 +59,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.SettingsStore
-import com.bloo.uicommon.lowPowerBounce
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.MotionMedium
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.bluelink.perf.PerfMonitor
@@ -164,33 +155,39 @@ internal fun SearchLayer(
     val bottomInset = WindowInsets.navigationBars.union(WindowInsets.ime)
         .asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val barH = com.bloo.uicommon.BlooSize.ChromeBar
+        // A cover screen or a short window with the keyboard up: the bar and its spacing shrink so results stay in view.
+        val tight = open && keyboardUp && maxHeight - topInset - bottomInset < com.bloo.uicommon.BlooSize.SearchTightHeight
+        val barH = if (tight) com.bloo.uicommon.ButtonTargetHeight else com.bloo.uicommon.BlooSize.ChromeBar
+        val barEdge = if (tight) com.bloo.uicommon.GapHairline else com.bloo.uicommon.BlooSize.SearchEdge
+        val fadeH = if (tight) GapRow else com.bloo.uicommon.BlooSize.SearchFadeHeight
         val barW = minOf(maxWidth - com.bloo.uicommon.BlooSize.SearchEdge * 2, com.bloo.uicommon.BlooSize.SearchBarMaxWidth)
-        val form = searchFormFor(open, onSettings, dock)
+        var form = searchFormFor(open, onSettings, dock)
         val settingsRow = onSettings && !open
-        // Settings' bottom row, closed: the search bubble (pinned to the start corner) and the mode tab, sharing the
-        // width. Open, the bar takes the full width and the tab leaves.
-        val rowGap = GapRow
-        // The closed row's width budget: the tab takes its natural width, but never so much that the bar drops
-        // below its minimum (at a large font scale the tab's natural width alone would overflow the row).
-        val rowAvail = maxWidth - com.bloo.uicommon.BlooSize.SearchEdge * 2 - rowGap
-        val tabW = if (onSettings) {
-            minOf(settingsModeTabNaturalWidth(), (rowAvail - com.bloo.uicommon.BlooSize.SearchBarMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth))
-        } else com.bloo.uicommon.BlooSize.Zero
-        val settingsBarW = if (onSettings) (rowAvail - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
+        // Settings' bottom row, closed: the search pill and the mode tab, side by side (see searchRowGeometry).
+        // Open, the bar takes over and the tab leaves. Worked out on every screen, so the leaving tab keeps its width.
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val word = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.searchWord
+        val wordStyle = MaterialTheme.typography.bodyLarge
+        // What the closed pill needs to show its word: glyph, gap, word and a margin each side.
+        val pillLabelW = with(LocalDensity.current) { measurer.measure(word, wordStyle).size.width.toDp() } +
+            com.bloo.uicommon.IconSize.Row + com.bloo.uicommon.GapGroup + GapSection * 2
+        val row = com.bloo.uicommon.searchRowGeometry(maxWidth, settingsModeTabNaturalWidth(), GapRow, pillLabelW)
+        if (settingsRow && !row.pillLabelled) form = SearchForm.BUBBLE
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
+        val tabCorner = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)
         // Restore the persisted dock once.
         LaunchedEffect(Unit) {
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
         }
 
+        val motion = BlooMotion.current
         val frostScrim = hazeState != null && canBlurBackdrops()
         // Dismiss scrim, below the element so it never eats the element's taps.
         AnimatedVisibility(
             visible = open,
-            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            enter = fadeIn(motion.appear()),
+            exit = fadeOut(motion.vanish()),
         ) {
             // The whole search interface sits on ONE uniform frost: a full blur of the page plus an even veil of the theme's own
             // surface, so whatever is behind (pebbles, photos, the aurora) is softened the same everywhere and the pills read
@@ -208,14 +205,14 @@ internal fun SearchLayer(
         // pill (see SearchPills.kt); there is no panel.
         AnimatedVisibility(
             visible = open,
-            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec<Float>()),
+            enter = fadeIn(motion.appear()),
+            exit = fadeOut(motion.vanish()),
             modifier = Modifier.fillMaxSize(),
         ) {
             val frostVeil = MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid)
             val panelPadding = androidx.compose.foundation.layout.PaddingValues(
-                top = topInset + GapSection,
-                bottom = barH + com.bloo.uicommon.BlooSize.SearchEdge + bottomInset + GapRow,
+                top = topInset + if (tight) com.bloo.uicommon.GapHairline else GapSection,
+                bottom = barH + barEdge + bottomInset + if (tight) com.bloo.uicommon.GapHairline else GapRow,
             )
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.width(barW).fillMaxHeight()) {
@@ -224,9 +221,9 @@ internal fun SearchLayer(
             AnimatedContent(
                 targetState = query.isNotBlank(),
                 transitionSpec = {
-                    (fadeIn(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionFast)) +
-                        slideInVertically(tween(MotionMedium, delayMillis = com.bloo.uicommon.MotionFast)) { it / 14 }) togetherWith
-                        fadeOut(tween(com.bloo.uicommon.MotionFast)) using SizeTransform(clip = false)
+                    val fade = fadeIn(motion.appear(afterVanish = true))
+                    val enter = if (motion.still) fade else fade + slideInVertically(motion.appear(afterVanish = true)) { it / 14 }
+                    enter togetherWith fadeOut(motion.vanish()) using SizeTransform(clip = false)
                 },
                 label = "searchPanelState",
             ) { hasQuery ->
@@ -240,7 +237,7 @@ internal fun SearchLayer(
                         contentPadding = panelPadding,
                     )
                 } else {
-                    SearchSuggestions(state.value, panel, compact = keyboardUp, hazeState = hazeState, contentPadding = panelPadding) { picked, run ->
+                    SearchSuggestions(state.value, panel, compact = keyboardUp, tight = tight, hazeState = hazeState, contentPadding = panelPadding) { picked, run ->
                         query = picked
                         if (run) submitted = picked
                     }
@@ -248,12 +245,12 @@ internal fun SearchLayer(
             }
             // Edge fades: rows dissolve into the frost as they scroll behind the top strip and the search bar.
             Box(
-                Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.SearchFadeHeight).align(Alignment.TopCenter)
+                Modifier.fillMaxWidth().height(fadeH).align(Alignment.TopCenter)
                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(frostVeil, androidx.compose.ui.graphics.Color.Transparent))),
             )
             Box(
-                Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.SearchFadeHeight).align(Alignment.BottomCenter)
-                    .padding(bottom = barH + com.bloo.uicommon.BlooSize.SearchEdge + bottomInset)
+                Modifier.fillMaxWidth().height(fadeH).align(Alignment.BottomCenter)
+                    .padding(bottom = barH + barEdge + bottomInset)
                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, frostVeil))),
             )
             }
@@ -262,40 +259,38 @@ internal fun SearchLayer(
 
         AnimatedVisibility(
             visible = settingsRow,
-            // Grows out of its own bottom corner on the app's one bounce (the search morph's spring), sliding a short
-            // way in from its edge as it fades up. It leaves the same way, quicker and without the bounce.
-            enter = slideInHorizontally(tween(MotionMedium)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
-                scaleIn(com.bloo.uicommon.lowPowerBounce(Spring.StiffnessLow), initialScale = com.bloo.uicommon.MotionPopScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
-                fadeIn(tween(MotionMedium)),
-            exit = slideOutHorizontally(tween(com.bloo.uicommon.MotionFast)) { full -> (full * com.bloo.uicommon.MotionTabSlideFraction).toInt() * edgeSign } +
-                scaleOut(tween(com.bloo.uicommon.MotionFast), targetScale = com.bloo.uicommon.MotionExitScale, transformOrigin = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)) +
-                fadeOut(tween(com.bloo.uicommon.MotionFast)),
+            // Grows out of its own bottom corner, sliding a short way in from its edge, and goes back into it.
+            enter = motion.growIn(tabCorner, slideFrom = TabSlide * edgeSign),
+            exit = motion.shrinkOut(tabCorner, slideTo = TabSlide * edgeSign),
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = com.bloo.uicommon.BlooSize.SearchEdge, bottom = com.bloo.uicommon.BlooSize.SearchEdge + bottomInset),
+                .padding(end = row.sideInset, bottom = com.bloo.uicommon.BlooSize.SearchEdge + bottomInset),
         ) {
             val mode by vm.settingsMode.collectAsStateWithLifecycle()
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
-                maxWidth = tabW,
+                maxWidth = row.tabWidth,
                 hazeState = hazeState,
             )
         }
 
         SearchElement(
             form = form,
+            height = barH,
+            edge = barEdge,
             // The mode tab takes the end side (the thumb side); the search bubble takes the start side.
             dock = if (settingsRow) {
                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) SearchDock.RIGHT else SearchDock.LEFT
             } else dock,
             pinned = settingsRow,
+            rowInset = row.sideInset,
             query = query,
             focused = focused,
             containerWidth = maxWidth,
             containerHeight = maxHeight,
             bottomInset = bottomInset,
             barWidth = barW,
-            pillWidth = if (settingsRow) settingsBarW else minOf(com.bloo.uicommon.BlooSize.SearchPillWidth, barW),
+            pillWidth = if (settingsRow) row.pillWidth else minOf(com.bloo.uicommon.BlooSize.SearchPillWidth, barW),
             onQueryChange = { query = it },
             onFocusChange = { focused = it },
             onSubmit = { submitted = query },
@@ -318,8 +313,11 @@ internal fun SearchLayer(
 @Composable
 private fun BoxScope.SearchElement(
     form: SearchForm,
+    height: Dp,
+    edge: Dp,
     dock: SearchDock,
     pinned: Boolean,
+    rowInset: Dp,
     query: String,
     focused: Boolean,
     containerWidth: Dp,
@@ -340,7 +338,7 @@ private fun BoxScope.SearchElement(
         SearchForm.PILL -> pillWidth
         SearchForm.BUBBLE -> bubble
     }
-    val targetH = com.bloo.uicommon.BlooSize.ChromeBar
+    val targetH = height
 
     // Resting position (top-left) for the current form/dock.
     val minX = com.bloo.uicommon.BlooSize.SearchEdge
@@ -350,10 +348,10 @@ private fun BoxScope.SearchElement(
     // clamping it by the bubble's width let its right edge be dragged off the screen.
     val dragMaxX = (containerWidth - (if (form == SearchForm.PILL) pillWidth else bubble) - com.bloo.uicommon.BlooSize.SearchEdge).coerceAtLeast(minX)
     val bubbleY = (containerHeight - bubble - com.bloo.uicommon.BlooSize.SearchEdge - bottomInset).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchEdge)
-    // Pinned in Settings' bottom row, the bar sits at the start corner rather than centred.
-    val barX = if (pinned) (if (dock == SearchDock.LEFT) minX else containerWidth - targetW - com.bloo.uicommon.BlooSize.SearchEdge) else (containerWidth - targetW) / 2
-    val barY = containerHeight - targetH - com.bloo.uicommon.BlooSize.SearchEdge - bottomInset
-    val restX = if (form == SearchForm.BUBBLE) bubbleX else barX
+    // Pinned in Settings' bottom row, the pill takes the row's start end rather than the centre.
+    val barX = if (pinned) (if (dock == SearchDock.LEFT) rowInset else containerWidth - targetW - rowInset) else (containerWidth - targetW) / 2
+    val barY = containerHeight - targetH - edge - bottomInset
+    val restX = if (form == SearchForm.BUBBLE && !pinned) bubbleX else barX
     val restY = if (form == SearchForm.BUBBLE) bubbleY else barY
 
     // Drag: a plain float written straight from the gesture, local to this element.
@@ -362,15 +360,13 @@ private fun BoxScope.SearchElement(
     var lastDx by remember { mutableFloatStateOf(0f) }
 
     // The springs are read in layout/draw lambdas, never here, so morphs and drags don't recompose the pill.
-    // SIZE overshoots a little; POSITION is bouncier so the edge-snap reads as landing.
-    val sizeSpec = lowPowerBounce<Dp>(stiffness = Spring.StiffnessLow)
-    val w = animateDpAsState(targetW, sizeSpec, label = "searchW")
-    val h = animateDpAsState(targetH, sizeSpec, label = "searchH")
+    // Size and position share one spring, so the pill opens and lands as a single thing.
+    val placeSpec = BlooMotion.current.arrive<Dp>()
+    val w = animateDpAsState(targetW, placeSpec, label = "searchW")
+    val h = animateDpAsState(targetH, placeSpec, label = "searchH")
     // A spring is wrong for a drag (it trails the finger); position snaps 1:1 while the finger is
     // down.
-    val posSpec = if (dragging) snap<Dp>() else {
-        lowPowerBounce<Dp>(stiffness = Spring.StiffnessLow)
-    }
+    val posSpec = if (dragging) snap() else placeSpec
     val targetX = if (dragging && !dragX.isNaN()) dragX.dp.coerceIn(minX, dragMaxX) else restX
     val x = animateDpAsState(targetX, posSpec, label = "searchX")
     val y = animateDpAsState(restY, posSpec, label = "searchY")
@@ -381,11 +377,12 @@ private fun BoxScope.SearchElement(
     val density = LocalDensity.current
     DisposableEffect(anchor) { onDispose { anchor.publish(null, dock) } }
     SideEffect {
-        val left = with(density) { restX.toPx() }
+        // Pinned beside the mode tab, the whole row is published: it is centred, so toasts lift above it
+        // instead of slotting beside the pill and over the tab.
+        val left = with(density) { (if (pinned) rowInset else restX).toPx() }
         val top = with(density) { restY.toPx() }
-        val right = left + with(density) { targetW.toPx() }
+        val right = with(density) { (if (pinned) containerWidth - rowInset else restX + targetW).toPx() }
         val bottom = top + with(density) { targetH.toPx() }
-        // Pinned beside the mode tab, the row is full: toasts lift above it exactly as for a centred search.
         anchor.publish(Rect(left, top, right, bottom), SearchDock.CENTER)
     }
 
@@ -425,3 +422,6 @@ private fun BoxScope.SearchElement(
         hazeState = hazeState,
     )
 }
+
+/** How much of its own width the settings mode tab travels in from its edge. */
+private const val TabSlide = 0.25f

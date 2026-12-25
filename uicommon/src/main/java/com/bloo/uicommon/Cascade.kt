@@ -74,8 +74,8 @@ private fun GraphicsLayerScope.applyCascade(cascade: Cascade, index: Int) {
     compositingStrategy = CompositingStrategy.ModulateAlpha
     alpha = vis
     // 0.82 to 1.0 rather than 0.9: a smaller change is lost next to the alpha fade.
-    scaleX = MotionCascadeStartScale + MotionCascadeGrowDelta * scaleT
-    scaleY = MotionCascadeStartScale + MotionCascadeGrowDelta * scaleT
+    scaleX = MotionCascadeStartScale + (1f - MotionCascadeStartScale) * scaleT
+    scaleY = MotionCascadeStartScale + (1f - MotionCascadeStartScale) * scaleT
     transformOrigin = TransformOrigin(0f, 0.5f)
 }
 

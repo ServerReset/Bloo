@@ -211,7 +211,8 @@ private fun ShizukuSetting(state: UiState, vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     // The switch and the install-it prompt trade places through the card's own content motion, not a snap.
-    AnimatedContent(targetState = state.shizukuAvailable, transitionSpec = { expandContentTransform() }, label = "shizukuSetting") { available ->
+    val motion = com.bloo.uicommon.BlooMotion.current
+    AnimatedContent(targetState = state.shizukuAvailable, transitionSpec = { expandContentTransform(motion) }, label = "shizukuSetting") { available ->
         Column {
             if (available) {
                 DsToggle(strings.installSeamlesslyToggle, LocalAppearance.current.seamlessInstallShizuku) { vm.setSeamlessInstallShizuku(it) }

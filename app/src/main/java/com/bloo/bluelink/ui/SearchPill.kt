@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.pillItem
 import com.bloo.uicommon.SearchPillList
 import com.bloo.uicommon.SearchHeading
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -82,7 +82,6 @@ import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.canBlurBackdrops
-import com.bloo.uicommon.glassTint
 
 /** The search bar itself (SearchPill) and its suggestions list (SearchSuggestions). */
 
@@ -156,8 +155,7 @@ internal fun SearchPill(
             shape = pillShape,
             // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
             shadow = !expanded,
-            // glassTint (GlassChrome.kt): the shared neutral fill every glass surface uses.
-            tint = glassTint(blurred = canBlur),
+            tint = com.bloo.uicommon.chromeFrostTint(blurred = canBlur),
             contentColor = scheme.onSurface,
             // Static: this is composition scope, so multiplying in glowPulse would recompose the whole pill and text field on every
             // tick. Made once per state, not on every recomposition of the pill.
@@ -192,12 +190,13 @@ internal fun SearchPill(
                     } else Modifier,
                 ),
         ) {
+            val motion = BlooMotion.current
             AnimatedContent(
                 targetState = form to expanded,
                 transitionSpec = {
                     // Cross-fade only, fast, not delayed: the container's spring carries the
                     // motion, so a second scale or delay on the content would fight it.
-                    fadeIn(tween(com.bloo.uicommon.MotionFast)) togetherWith fadeOut(tween(com.bloo.uicommon.MotionInstant))
+                    fadeIn(motion.appear()) togetherWith fadeOut(motion.vanish())
                 },
                 label = "searchContentMorph",
             ) { (shape, isOpen) ->
@@ -291,6 +290,8 @@ internal fun SearchSuggestions(
     state: UiState,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    /** Almost no height (keyboard up in a tiny window): only things that can be tapped, from the first row. */
+    tight: Boolean = false,
     hazeState: HazeState? = null,
     contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(vertical = GapSection),
     onPick: (String, Boolean) -> Unit,
@@ -310,16 +311,16 @@ internal fun SearchSuggestions(
     }
     val listState = rememberLazyListState()
     SearchPillList(modifier, listState, contentPadding = contentPadding) {
-        pillItem("hello", listState) { MessagePill(strings.askAnything, null, hazeState) }
+        if (!tight) pillItem("hello", listState) { MessagePill(strings.askAnything, null, hazeState) }
         if (actions.isNotEmpty()) {
-            pillItem("head:actions", listState) { SearchHeading(strings.suggestionsActionsHeading, hazeState) }
+            if (!tight) pillItem("head:actions", listState) { SearchHeading(strings.suggestionsActionsHeading, hazeState) }
             actions.forEach { cmd ->
                 pillItem("cmd:${cmd.id}", listState) {
                     ActionPill(cmd.icon, cmd.title, if (compact) null else cmd.description, scheme.secondary, hazeState) { onPick(cmd.title, true) }
                 }
             }
         }
-        pillItem("head:lookup", listState) { SearchHeading(strings.suggestionsLookUpHeading, hazeState) }
+        if (!tight) pillItem("head:lookup", listState) { SearchHeading(strings.suggestionsLookUpHeading, hazeState) }
         lookups.forEach { (label, icon) ->
             // Display localized; the picked text stays the canonical query the parser understands.
             val shown = when (label) {

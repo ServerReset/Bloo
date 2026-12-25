@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassSurface
 import com.bloo.uicommon.ambientRing
 
@@ -7,9 +8,7 @@ import com.bloo.uicommon.appHazeEffect
 import com.bloo.uicommon.LocalBackdropHaze
 
 
-import com.bloo.uicommon.lowPowerBounce
 import com.bloo.uicommon.segmentsOf
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -94,10 +93,10 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     val tint = if (dark) Color.White else MaterialTheme.colorScheme.surfaceContainer
     val topAlpha = if (dark) com.bloo.uicommon.BlooGlass.StatusStripTint else com.bloo.uicommon.BlooGlass.StatusStripTint * 2f
     // While the big map is open the whole app is blurred evenly (MapBlurLayer), so the strip cross-fades from its tapering frost to the
-    // same even blur over the map's own duration: the status bar then continues the blur with no seam.
+    // same even blur on the map's own spring: the status bar then continues the blur with no seam.
     val mapAmount = androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (mapOpen) 1f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium),
+        animationSpec = BlooMotion.current.follow(),
         label = "statusMapBlur",
     )
     // Each blur is composed only while it can be seen: one at alpha 0 still cost a blur pass every frame on devices that draw it anyway.
@@ -146,8 +145,8 @@ internal fun SettingsModeTab(
         shape = androidx.compose.foundation.shape.CircleShape,
         modifier = modifier.width(minOf(natural, maxWidth)).height(com.bloo.uicommon.BlooSize.ChromeBar),
         hazeState = hazeState,
-        // The shared glass tint, same as the search pill beside it: real blur behind, clarity from the slider.
-        tint = com.bloo.uicommon.glassTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
+        // The same frost as the search pill beside it, so page text behind never reads through either.
+        tint = com.bloo.uicommon.chromeFrostTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
     ) {
         Box(Modifier.fillMaxSize().padding(com.bloo.uicommon.BlooSize.MicroGap6), contentAlignment = Alignment.Center) {
             MorphSegmented(
@@ -212,7 +211,7 @@ internal fun FloatingIcon(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = lowPowerBounce(stiffness = Spring.StiffnessLow),
+        animationSpec = BlooMotion.current.emphasise(),
         label = "floatIconScale",
     )
     // GlassSurface supplies the shared fill/blur/rim/shadow.

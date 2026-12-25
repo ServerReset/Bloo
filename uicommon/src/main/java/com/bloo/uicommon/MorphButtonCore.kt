@@ -3,9 +3,7 @@ package com.bloo.uicommon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -143,9 +141,10 @@ private fun BoxScope.MorphChrome(
 ) {
     // `active` drives the morph only for a standalone button (shapeForCorner == null): connected halves
     // react to press only, or their seam corners would disagree with the neighbour's.
+    val motion = BlooMotion.current
     val morph by animateFloatAsState(
         targetValue = if ((active && shapeForCorner == null) || pressed) 1f else 0f,
-        animationSpec = softSpring(Spring.StiffnessLow),
+        animationSpec = motion.morph(),
         label = "morphProgress",
     )
     val cornerPercent = (pillCornerPercent + (morphedCornerPercent - pillCornerPercent) * morph).roundToInt()
@@ -165,7 +164,7 @@ private fun BoxScope.MorphChrome(
             hovered && enabled -> hoverFill(containerColor)
             else -> containerColor
         },
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion.follow(),
         label = "morphBg",
     )
     val resolvedBorder = if (!enabled) (disabledBorder ?: border) else border

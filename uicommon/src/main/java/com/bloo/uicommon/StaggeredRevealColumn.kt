@@ -2,10 +2,8 @@ package com.bloo.uicommon
 
 
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,19 +30,10 @@ fun StaggeredRevealColumn(
 ) {
     // targetValueByState: for a freshly entering pebble the transition's current state is PreEnter
     // (0f), so the first frame is already correct.
+    val motion = BlooMotion.current
     val progressState = transition.animateFloat(
         label = "pebbleRowCascade",
-        transitionSpec = {
-            if (targetState == EnterExitState.Visible) {
-                // Content enters AFTER the container: a short delay so the card opens first and the
-                // rows cascade into the space it just made, rather than racing it open.
-                tween(durationMillis = com.bloo.uicommon.MotionRevealIn, delayMillis = com.bloo.uicommon.MotionRevealDelay, easing = LinearEasing)
-            } else {
-                // Content exits BEFORE the container: a shorter burst with no delay, so every row is
-                // gone a beat before the card finishes shrinking rather than leaving with it.
-                tween(durationMillis = com.bloo.uicommon.MotionRevealOut, easing = LinearEasing)
-            }
-        },
+        transitionSpec = { motion.reveal(opening = targetState == EnterExitState.Visible) },
     ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
     // One cascade per pebble: its progress and direction are read in each component's draw phase.
     val cascade = remember(transition) {

@@ -5,8 +5,6 @@ import com.bloo.uicommon.DsTextRole
 
 
 
-import com.bloo.uicommon.expandEnter
-import com.bloo.uicommon.expandExit
 import com.bloo.uicommon.expandEnterSized
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -135,7 +133,7 @@ internal fun SettingsScreen(
             }
             run {
                 val advanced = advancedMode
-            // Advanced-only cards share expandEnter()/expandExit() with staggeredAdvancedVisible so
+            // Advanced-only cards open and close with the shared expand, paced by staggeredAdvancedVisible so
             // revealing many cascades instead of overshooting in lockstep.
             item {
             // Accounts (one per brand; Hyundai + Genesis can both be signed in).

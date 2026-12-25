@@ -1,8 +1,5 @@
 package com.bloo.uicommon
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -10,13 +7,9 @@ import androidx.compose.ui.graphics.Color
 // Three small things the button system reads: a battery-saver-aware spring, the hairline, and the
 // floating-button glass tint.
 
+/** A spring of the caller's own that still takes the form in force. Prefer a [BlooMotion] role. */
 @Composable
-fun <T> lowPowerAwareSpring(dampingRatio: Float, stiffness: Float) =
-    if (!LocalPowerPolicy.current.bouncySprings) {
-        tween<T>(durationMillis = MotionFast, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-    } else {
-        spring<T>(dampingRatio = dampingRatio, stiffness = stiffness)
-    }
+fun <T> lowPowerAwareSpring(dampingRatio: Float, stiffness: Float) = BlooMotion.current.move<T>(dampingRatio, stiffness)
 
 /**
  * The one hairline: the outline of an inner box, a disabled button's rim, a divider-weight edge.

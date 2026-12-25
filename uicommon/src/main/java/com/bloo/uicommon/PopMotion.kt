@@ -2,8 +2,6 @@ package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,15 +15,7 @@ import androidx.compose.ui.graphics.graphicsLayer
  * softly), and leaves with a small anticipatory lift, then a smooth retreat back to where it came
  * from. Dialogs and toasts both ride it, so everything that appears over the app arrives and leaves
  * the same way.
- */
-val PopEnterSpec = floatingSpring<Float>()
-
-/** The exit's two beats: an anticipatory lift, then the retreat. Springs, not linear tweens, so the
- *  end of each eases in instead of stopping hard (the "stiff end"). */
-private val PopLiftSpec = floatingSpring<Float>()
-private val PopExitSpec = spring<Float>(dampingRatio = GentleDamping, stiffness = Spring.StiffnessMediumLow)
-
-/**
+ *
  * Pop progress for one surface: 0 = hidden at its origin, 1 = resting. Starts rising on first composition; once
  * [leaving] flips true it plays the exit and then calls [onGone] so the owner can drop it.
  */
@@ -33,11 +23,14 @@ private val PopExitSpec = spring<Float>(dampingRatio = GentleDamping, stiffness 
 fun rememberPop(leaving: Boolean, onGone: () -> Unit): Animatable<Float, AnimationVector1D> {
     val progress = remember { Animatable(0f) }
     val gone by rememberUpdatedState(onGone)
-    LaunchedEffect(Unit) { progress.animateTo(1f, PopEnterSpec) }
+    val motion by rememberUpdatedState(BlooMotion.current)
+    LaunchedEffect(Unit) { progress.animateTo(1f, motion.arrive()) }
     LaunchedEffect(leaving) {
         if (!leaving) return@LaunchedEffect
-        progress.animateTo(1.06f, PopLiftSpec)
-        progress.animateTo(0f, PopExitSpec)
+        // The lift that announces the exit is a flourish: only where there is motion to spare.
+        if (motion.form == MotionForm.Full) progress.animateTo(1.06f, motion.arrive())
+        // Slower than a small thing leaving: a dialog crosses the whole screen.
+        progress.animateTo(0f, motion.leave(MotionPace.Normal))
         gone()
     }
     return progress

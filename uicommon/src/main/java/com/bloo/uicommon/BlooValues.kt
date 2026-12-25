@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
  *               the theme palettes' own colours are in BlooPalette below.
  *   Look        BlooAlpha (how see-through), BlooGlass (blur, veil, rims, sheen), BlooShadow, BlooShape (corners),
  *               BlooRefraction (the search pill's liquid glass), BlooWatch, BlooChargeBar.
- *   Motion      dampings and springs, Motion* durations, effect timings, pacing, the aurora's tick.
+ *   Motion      the roles (arrive, leave, morph, settle, follow, emphasise) are in BlooMotion.kt; here, dampings, Motion* durations, effect timings, pacing, the aurora's tick.
  *   Spacing     SpaceUnit and the Gap* steps.
  *   Sizes       IconSize, BadgeSize, BlooSize (the app's shared control and bar sizes).
  *   Type        BlooTypography.kt (the type scale, with the fonts it loads).
@@ -209,6 +209,9 @@ object BlooGlass {
     const val ChipTint = 0.5f
     const val TabTint = 0.97f
 
+    /** The floating search pill and mode tab: enough of the theme's surface over the blur that page text behind them cannot be read. */
+    const val ChromeFrostTint = 0.62f
+
     /** The search surfaces' own fills: the result pill and the panel over a blurred page, and either one without blur. */
     const val SearchPillTint = 0.66f
     const val SearchPanelTint = 0.6f
@@ -326,7 +329,7 @@ object BlooShape {
 }
 
 // ======================================================================================================================
-// Motion: dampings, springs, durations, effect timings, pacing
+// Motion: dampings, durations, effect timings, pacing. The motion language itself is in BlooMotion.kt
 // ======================================================================================================================
 
 /**
@@ -346,9 +349,6 @@ const val SettleDamping = 0.75f
 /** Slightly underdamped (0.95) for a smoother pebble close that isn't stiff. */
 const val PebbleCloseDamping = 0.95f
 
-/** The stiffness a pebble's body opens with (its staggered rows run on the same spring). */
-val PebbleOpenStiffness = Spring.StiffnessMediumLow
-
 /** Damping for the press spring: high enough not to ring. */
 const val PressDamping = 0.88f
 
@@ -359,29 +359,20 @@ const val GentleDamping = 0.9f
 const val WobbleDamping = 0.4f
 
 /**
- * The stiffness for things that pop up and float: pop-ups, toasts and the badge on a card. Fast enough to rise quickly, and with
- * [FloatingDamping] it carries a couple of small swings before it settles, roughly a second in all.
- */
-const val FloatingStiffness = 200f
-
-/**
- * The damping for pop-ups, toasts and badges. Keep it low: higher values lose the second swing and read as a snap.
- */
-const val FloatingDamping = 0.6f
-
-/**
  * The morph button's two corner states, as a percentage of the shorter side: a pill at rest, a
  * rounded rectangle while active or pressed.
  */
 const val PillCornerPercent = 50f
 const val MorphedCornerPercent = 28f
 
+// ---- Aliases: the older spring names, kept for callers that have not moved to a BlooMotion role yet. New code names the role. ----
+
 /**
  * The app's bounce as a spring: [BounceDamping] at [stiffness]. For coroutines and top-level values, where no composable can run.
  */
 fun <T> bounceSpring(stiffness: Float = Spring.StiffnessLow): SpringSpec<T> = spring(dampingRatio = BounceDamping, stiffness = stiffness)
 
-/** The same bounce, leaning to a plain tween under battery saver (see [lowPowerAwareSpring]). For composables. */
+/** [BlooMotion.arrive] at any stiffness, in the form in force. */
 @Composable
 fun <T> lowPowerBounce(stiffness: Float = Spring.StiffnessLow) = lowPowerAwareSpring<T>(dampingRatio = BounceDamping, stiffness = stiffness)
 
@@ -391,25 +382,18 @@ fun <T> lowPowerBounce(stiffness: Float = Spring.StiffnessLow) = lowPowerAwareSp
  */
 fun <T> calmSpring(stiffness: Float): SpringSpec<T> = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness)
 
-/** The same calm spring, leaning to a plain tween under battery saver (see [lowPowerAwareSpring]). For composables. */
+/** [BlooMotion.follow] at any stiffness, in the form in force. */
 @Composable
-fun <T> lowPowerCalm(stiffness: Float) = lowPowerAwareSpring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness)
+fun <T> lowPowerCalm(stiffness: Float) = BlooMotion.current.track<T>(stiffness)
 
 /**
  * A soft spring: [SoftDamping], slightly overdamped, so a value settles without ringing. For coroutines and top-level values.
  */
 fun <T> softSpring(stiffness: Float): SpringSpec<T> = spring(dampingRatio = SoftDamping, stiffness = stiffness)
 
-/** The same soft spring, leaning to a plain tween under battery saver (see [lowPowerAwareSpring]). For composables. */
+/** [BlooMotion.morph] at any stiffness, in the form in force. */
 @Composable
 fun <T> lowPowerSoft(stiffness: Float) = lowPowerAwareSpring<T>(dampingRatio = SoftDamping, stiffness = stiffness)
-
-/** A pop-up's spring: [FloatingDamping] at [FloatingStiffness]. For coroutines and top-level values. */
-fun <T> floatingSpring(): SpringSpec<T> = spring(dampingRatio = FloatingDamping, stiffness = FloatingStiffness)
-
-/** A pop-up's spring, leaning to a plain tween under battery saver. For composables. */
-@Composable
-fun <T> lowPowerFloating() = lowPowerAwareSpring<T>(dampingRatio = FloatingDamping, stiffness = FloatingStiffness)
 
 /**
  * The ease for anything that charges (slow start, fast middle, slow finish), shared by phone and watch so
@@ -433,19 +417,13 @@ const val MotionLong = 400     // large or emphasised moves
 
 // ---- Effects: each one-off animation's own timing, named here so every motion in the app is set in this file (ms) ----
 const val MotionScreenSwitch = 480   // one whole screen giving way to another
-const val MotionRevealIn = 360       // a card's content arriving as it opens, after MotionRevealDelay
-const val MotionRevealDelay = 150
-const val MotionRevealOut = 220      // and leaving as it closes
 const val MotionScrim = 300          // hero photo scrims easing between tones
 
 // Animation scale factors (the springs' companions): pops start small and settle at 1, exits shrink away.
 const val MotionPopScale = 0.85f            // a card/title settling in from a slight shrink
 const val MotionExitScale = 0.9f            // a card shrinking away as it leaves
 const val MotionBadgePopScale = 0.6f        // the update badge's pop in and out
-const val MotionPillRestScale = 0.92f       // the centred pill at rest, before it grows on open
-const val MotionPillGrowDelta = 0.08f       // ...and the grow to full size (rest + delta = 1)
 const val MotionCascadeStartScale = 0.82f   // a cascading row's first frame
-const val MotionCascadeGrowDelta = 0.18f    // ...and its grow to full size (start + delta = 1)
 const val MotionRevealStretch = 1.04f       // a revealed line's slight horizontal stretch as it lands
 const val MotionSelectRestScale = 0.94f     // an unselected car card in the widget picker, held slightly small
 const val MotionPressScale = 0.98f          // a watch face quadrant while pressed
@@ -455,8 +433,6 @@ const val MotionEdgeFadeDim = 0.5f          // a row fading at a horizontal scro
 const val MotionEdgeFadeDimStrong = 0.55f   // a row fading at a vertical scroll edge
 const val MotionInertDimBlur = 0.08f        // an inert (blurred) control's dim: the blur already says it, so barely
 const val MotionInertDimFlat = 0.4f         // ...and without blur, the dim has to carry the meaning alone
-const val MotionSearchListDim = 0.7f        // a search result row at the list's edge, before it scrolls away
-const val MotionTabSlideFraction = 0.25f    // how far the settings mode tab travels in from its edge
 const val MotionVisibleEpsilon = 0.01f      // "barely on": an animation amount above this counts as visible
 const val MotionLiveEpsilon = 0.001f        // "barely started": above this an animation is live, not at rest
 const val MotionMidpoint = 0.5f             // halfway through an animation: expanded or not, folded or not
@@ -465,8 +441,6 @@ const val MotionHeroTrailingStart = 0.35f   // hero collapse fraction where the 
 const val MotionEdgeBlurGate = 0.03f        // edge-fade amount where the row's blur kicks in
 const val MotionEditNearEnd = 0.999f        // watch face edit not quite finished
 const val MotionHapticBrightGate = 0.7f     // surface luminance above which a switch answers with a click, not a tick
-const val MotionSearchDockLeftGate = 0.34f  // dock anchor fractions either side of centre
-const val MotionSearchDockRightGate = 0.66f
 const val MotionWidgetPreviewScale = 1.15f  // the widget preview's photo, zoomed a touch past the frame
 
 /** The bullet glyph every list and masked field draws. */
@@ -482,17 +456,13 @@ const val MotionSpinStart = 850      // a refresh glyph's first turn, winding up
 const val MotionSpin = 600           // each turn while it keeps going
 const val MotionSpinSettle = 700     // the last turn, coming to rest
 const val MotionWiggle = 620         // one wiggle of a waiting label
-const val MotionLockStagger = 110L   // the lock screen's parts arriving one after another
 
 // ---- Pacing: how long one step of an animation waits for the next (ms) ----
 const val MotionDeleteOut = 240L      // a deleted row's fold before it is removed
 const val MotionLoadingBeat = 560L    // between the haptic sweeps while loading
 const val MotionHeroBeat = 200L       // the update hero's pop before its text arrives
-const val MotionStaggerFirst = 60L    // the first onboarding card's wait, then MotionStaggerStep more for each after it
-const val MotionStaggerStep = 70L
-const val MotionCopiedShown = 1400L   // a "copied" tick before it turns back into the copy glyph
 const val MotionRefreshHold = 700L    // the pull-to-refresh disc held when a refresh never reports
-const val MotionChoiceHold = 1200L    // a dragged segment's choice held while the new selection arrives
+
 const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) before the app takes touches
 
 /**
@@ -662,6 +632,8 @@ object BlooSize {
     val SearchClearanceFallback = 132.dp
     val SearchEdge = 16.dp
     val SearchBarMaxWidth = 640.dp
+    /** The widest the closed search pill floats: past this a wide window centres it with the mode tab. */
+    val SearchRestMaxWidth = 360.dp
     val SliderTrackThickness = 14.dp
     val SliderThumbWidth = 6.dp
     val SliderThumbHeight = 44.dp
@@ -744,10 +716,10 @@ object BlooSize {
     val MicroGap48 = 48.dp
     val MicroGap64 = 64.dp
     val KeyboardUpThreshold = 80.dp
-    val SearchBarMinWidth = 112.dp
     val SearchFadeHeight = 36.dp
     val SearchPillWidth = 168.dp
-    val SearchTabMinWidth = 120.dp
+    /** With the keyboard up, a window with less room than this above it drops the search layer's spacing to the minimum. */
+    val SearchTightHeight = 240.dp
     val HeroDefaultHeight = 150.dp
     val HeroCollapsedPadStart = 46.dp
     val HeroCollapsedEndInset = 76.dp

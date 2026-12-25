@@ -5,8 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -55,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -103,12 +102,13 @@ fun MorphSegmented(
     LaunchedEffect(pendingIndex, selectedIndex) {
         val pending = pendingIndex ?: return@LaunchedEffect
         if (pending == selectedIndex) pendingIndex = null else {
-            kotlinx.coroutines.delay(MotionChoiceHold)
+            kotlinx.coroutines.delay(ChoiceHoldMs)
             pendingIndex = null
         }
     }
     val visualIndex = dragIndex ?: pendingIndex ?: selectedIndex
-    val reduceMotion = LocalReduceMotion.current
+    // Current even inside the long-lived gesture below.
+    val motion by rememberUpdatedState(BlooMotion.current)
 
     // ONE spring (the highlight's fractional position) drives everything; segment widths and the
     // highlight derive from it each frame, so they never animate separately.
@@ -118,13 +118,12 @@ fun MorphSegmented(
     LaunchedEffect(visualIndex, n) {
         if (visualIndex >= 0) {
             launch {
-                if (reduceMotion) shown.snapTo(1f) else shown.animateTo(1f, spring(stiffness = Spring.StiffnessMedium))
+                shown.animateTo(1f, motion.follow(MotionPace.Fast))
             }
-            // The slider's settle spring: damped, no bounce, so a tap or programmatic change lands cleanly.
-            if (reduceMotion) pos.snapTo(visualIndex.toFloat())
-            else pos.animateTo(visualIndex.toFloat(), spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
+            // Slow, because the highlight carries the whole row's widths with it.
+            pos.animateTo(visualIndex.toFloat(), motion.settle(MotionPace.Slow))
         } else {
-            if (reduceMotion) shown.snapTo(0f) else shown.animateTo(0f, spring(stiffness = Spring.StiffnessMedium))
+            shown.animateTo(0f, motion.follow(MotionPace.Fast))
         }
     }
     // While a finger is down the highlight is the finger's: [dragFrac] is its fractional position
@@ -172,6 +171,30 @@ fun MorphSegmented(
             need
         }
         val iconsOnly = options.all { it.icon != null } && needWithLabels > usablePx
+        // Text-only tracks in a very narrow window or at a large font: tighten the margins, then shrink the words to fit,
+        // rather than cut them to "Sim...". The floor keeps them about their normal size at a 2x font.
+        val wide = BlooSize.MicroGap10
+        val roomPx = with(density) { (maxWidth - GapHairline * 2 - gap * (n - 1)).toPx() }
+        fun wordsPx(fit: Float) = options.sumOf {
+            val s = textStyle.copy(fontWeight = FontWeight.SemiBold)
+            measurer.measure(AnnotatedString(it.label), style = if (fit < 1f) s.copy(fontSize = s.fontSize * fit, letterSpacing = 0.sp) else s).size.width
+        }
+        val squeezed = remember(options, textStyle, density, roomPx) {
+            options.none { it.icon != null } && wordsPx(1f) + with(density) { (wide * 2 * n).toPx() } > roomPx
+        }
+        val margin = if (squeezed) BlooSize.MicroGap3 else wide
+        // Measured again at each size tried: glyph widths round up, so they do not shrink exactly with the font.
+        val textFit = remember(options, textStyle, density, roomPx, squeezed) {
+            var fit = 1f
+            if (squeezed) {
+                val avail = roomPx - with(density) { (margin * 2 * n).toPx() }
+                repeat(3) {
+                    val w = wordsPx(fit)
+                    if (w > avail) fit = (fit * avail / w * 0.98f).coerceAtLeast(LabelMinScale)
+                }
+            }
+            fit
+        }
         // The segment widths of the last layout, written by the track and read by touch handling.
         val widths = remember(n) { FloatArray(n) }
         fun indexAt(x: Float): Int {
@@ -219,7 +242,7 @@ fun MorphSegmented(
                                     claimedHere = true
                                     startFrac = pos.value
                                     dragFrac = startFrac
-                                    scope.launch { stretch.animateTo(0f, spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium)) }
+                                    scope.launch { stretch.animateTo(0f, motion.settle(MotionPace.Fast)) }
                                     currentOnTick()
                                 },
                                 onDrag = { change ->
@@ -241,14 +264,12 @@ fun MorphSegmented(
                             val land = Math.round(from).coerceIn(0, n - 1)
                             dragIndex = null
                             if (claimedHere) {
-                                // Hand the highlight back to its spring from where the finger left it, settling
-                                // with the slider's release spring (or snapping under reduced motion).
+                                // Hand the highlight back to its spring from where the finger left it.
                                 scope.launch {
                                     pos.snapTo(from)
                                     dragFrac = Float.NaN
-                                    launch { stretch.animateTo(1f, spring(SettleDamping, Spring.StiffnessMediumLow)) }
-                                    if (reduceMotion) pos.snapTo(land.toFloat())
-                                    else pos.animateTo(land.toFloat(), spring(dampingRatio = SettleDamping, stiffness = Spring.StiffnessLow))
+                                    launch { stretch.animateTo(1f, motion.settle()) }
+                                    pos.animateTo(land.toFloat(), motion.settle(MotionPace.Slow))
                                 }
                             }
                         }
@@ -259,7 +280,7 @@ fun MorphSegmented(
             val isSelected = i == visualIndex
             val fg by animateColorAsState(
                 if (isSelected) selectedTextColor else unselectedTextColor,
-                spring(stiffness = Spring.StiffnessMediumLow),
+                motion.follow(),
                 label = "segFg",
             )
             Box(
@@ -285,7 +306,7 @@ fun MorphSegmented(
                 contentAlignment = Alignment.Center,
             ) {
                 // A margin each side that counts toward the width a squeezed segment keeps, so its label never touches the edge.
-                Row(Modifier.padding(horizontal = BlooSize.MicroGap10), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = margin), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     opt.icon?.let { icon ->
                         Image(
                             painter = rememberVectorPainter(icon), contentDescription = null,
@@ -296,7 +317,8 @@ fun MorphSegmented(
                     if (!iconsOnly) {
                         BasicText(
                             opt.label,
-                            style = textStyle.copy(color = fg, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal),
+                            style = textStyle.copy(color = fg, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
+                                .let { if (textFit < 1f) it.copy(fontSize = it.fontSize * textFit, letterSpacing = 0.sp) else it },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -306,3 +328,9 @@ fun MorphSegmented(
         }
     }
 }
+
+/** How long a dragged segment's choice is held while the new selection arrives. */
+private const val ChoiceHoldMs = 1200L
+
+/** The smallest a segmented control shrinks its words to fit a narrow window. */
+private const val LabelMinScale = 0.4f
