@@ -42,6 +42,10 @@ import com.bloo.bluelink.ui.appActionLink
 import com.bloo.bluelink.ui.sharedTextLink
 import com.bloo.bluelink.ui.acceptsOpenWith
 import com.bloo.bluelink.ui.continueUri
+import com.bloo.bluelink.ui.HANDOFF_SDK
+import com.bloo.bluelink.ui.handedOffLink
+import com.bloo.bluelink.ui.handoffData
+import com.bloo.bluelink.ui.offerHandoff
 import com.bloo.bluelink.ui.parseBlooLink
 import com.bloo.bluelink.ui.maybeRelock
 import com.bloo.bluelink.ui.onShizukuPermissionResult
@@ -49,6 +53,8 @@ import com.bloo.bluelink.ui.refreshShizukuAvailable
 import com.bloo.bluelink.work.AlertWorker
 import com.bloo.bluelink.work.MainToMainSyncWorker
 import com.bloo.bluelink.work.UpdateCheckWorker
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.bloo.bluelink.data.DiagSettings
@@ -155,6 +161,12 @@ class MainActivity : FragmentActivity() {
                 UpdateCheckWorker.schedule(applicationContext)
             }
         }
+        // Android 17's Handoff: offered on the person's other devices while there is something to pick up there.
+        if (Build.VERSION.SDK_INT >= HANDOFF_SDK) afterFirstFrame {
+            lifecycleScope.launch {
+                viewModel.state.map { currentLink() != null }.distinctUntilChanged().collect { offerHandoff(this@MainActivity, it) }
+            }
+        }
         // Registered unconditionally so a Shizuku started after launch still routes its result. Removed in onDestroy.
         // After the first frame: it only carries the answer to a permission asked for later, and loading Shizuku took ~100 ms of start-up.
         afterFirstFrame {
@@ -168,6 +180,7 @@ class MainActivity : FragmentActivity() {
             handleShareIntent(intent)
             handleOpenWithIntent(intent)
             handleDeepLinkIntent(intent)
+            routeLink(handedOffLink(intent))
             handlePinIntent(intent)
             setIntent(Intent())
         }
@@ -295,10 +308,19 @@ class MainActivity : FragmentActivity() {
      */
     override fun onProvideAssistContent(outContent: android.app.assist.AssistContent) {
         super.onProvideAssistContent(outContent)
-        val state = viewModel.state.value
-        continueUri(state.screen, state.vehicles.getOrNull(viewModel.currentIndex.value)?.vin)
-            ?.let { outContent.webUri = it.toUri() }
+        currentLink()?.let { outContent.webUri = it.toUri() }
     }
+
+    /** The link to what is on screen right now, or null when another device has nothing to pick up. */
+    private fun currentLink(): String? {
+        val state = viewModel.state.value
+        return continueUri(state.screen, state.vehicles.getOrNull(viewModel.currentIndex.value)?.vin, viewModel.onSettingsPageSlot.value)
+    }
+
+    /** Android 17: another of the person's devices is picking this session up. */
+    @androidx.annotation.RequiresApi(HANDOFF_SDK)
+    override fun onHandoffActivityDataRequested(info: android.app.HandoffActivityDataRequestInfo): android.app.HandoffActivityData =
+        handoffData(this, currentLink())
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -307,6 +329,7 @@ class MainActivity : FragmentActivity() {
         handleShareIntent(intent)
         handleOpenWithIntent(intent)
         handleDeepLinkIntent(intent)
+        routeLink(handedOffLink(intent))
         handlePinIntent(intent)
     }
 
@@ -345,7 +368,7 @@ class MainActivity : FragmentActivity() {
     /** Every inbound link (deep link, App Action, shared text) ends here: navigation only, never a car command. */
     private fun routeLink(link: BlooLink?) {
         when (link) {
-            is BlooLink.Car -> viewModel.handleShortcut(link.vin, "open", backgroundedAt, screenOffAt > backgroundedAt)
+            is BlooLink.Car -> viewModel.handleShortcut(link.id, "open", backgroundedAt, screenOffAt > backgroundedAt)
             BlooLink.Settings -> viewModel.shortcutEvents.tryEmit(Shortcut.Settings)
             null -> Unit
         }
@@ -383,7 +406,7 @@ class MainActivity : FragmentActivity() {
     private fun handleShortcutIntent(intent: Intent?) {
         if (intent?.action != Shortcuts.ACTION) return
         val vin = intent.getStringExtra(Shortcuts.EXTRA_VIN) ?: return
-        val cmd = intent.getStringExtra(Shortcuts.EXTRA_CMD) ?: return
+        val cmd = Shortcuts.commandIn(this, intent) ?: return
         reportShortcutUsage(vin, cmd)
         viewModel.handleShortcut(vin, cmd, backgroundedAt, screenOffAt > backgroundedAt)
     }

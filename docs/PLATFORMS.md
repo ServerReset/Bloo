@@ -16,7 +16,8 @@ work is doing the standard surface well and not fighting the skins.
 | Share targets | `ACTION_SEND` for images, settings files and text (a Bloo link in it opens like a deep link) |
 | Share sources | A car link, the car location, a settings export, a debug report |
 | Open with Bloo | `ACTION_VIEW` for a settings JSON from Files/Drive; files can also be dropped onto the window (ChromeOS/DeX/desktop) |
-| Deep links / verified app links | `bloo://car/<vin>`, `bloo://settings`, `https://lordreset.duckdns.org/bloo/...` (navigation only) |
+| Deep links / verified app links | `bloo://car/<id>`, `bloo://settings`, `https://lordreset.duckdns.org/bloo/...` (navigation only; a link that leaves the phone names the car by a short fingerprint, never its VIN) |
+| Handoff (Android 17) | `setHandoffEnabled` / `onHandoffActivityDataRequested`: the car or Settings page on screen continues on the person's other devices |
 | Continuation | `onProvideAssistContent` hands the viewed car to the system for pickup on another device |
 | Google App Actions | `actions.intent.OPEN_APP_FEATURE` opens a feature by name |
 | Predictive back | Opted in; map sheet drives blur/shrink from back progress |

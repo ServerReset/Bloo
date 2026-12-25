@@ -48,8 +48,14 @@ internal fun shareLocation(context: Context, location: GeoLocation, label: Strin
     )
 }
 
-/** The verified HTTPS deep link for a car: the form other devices and apps can open. A VIN is alphanumeric (ISO 3779), so it needs no escaping in the path. */
-internal fun carLink(vin: String): String = "https://lordreset.duckdns.org/bloo/car/$vin"
+/** Where Bloo's verified HTTPS links live. */
+private const val LINK_BASE = "https://lordreset.duckdns.org/bloo"
+
+/** The verified HTTPS deep link for a car: the form other devices and apps can open. Carries the car's [carLinkId], never its VIN. */
+internal fun carLink(vin: String): String = "$LINK_BASE/car/${carLinkId(vin)}"
+
+/** The verified HTTPS deep link for the Settings page. */
+internal const val SETTINGS_LINK = "$LINK_BASE/settings"
 
 /** Shares a car's link through the share sheet, so another device can open the same car. */
 internal fun shareCarLink(context: Context, vin: String, name: String) {

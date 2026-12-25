@@ -12,12 +12,30 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.IntentExtras
 import com.bloo.bluelink.data.links
+import com.bloo.bluelink.data.privatePrefs
 
 /** App-icon long-press shortcuts: per-car quick actions and navigation. */
 object Shortcuts {
     const val ACTION = "com.bloo.bluelink.action.SHORTCUT"
     const val EXTRA_VIN = IntentExtras.VIN
     const val EXTRA_CMD = "cmd"
+    private const val EXTRA_KEY = "key"
+
+    /**
+     * This install's own mark on the shortcuts it makes. The launcher must be able to start the app's activity, so any app can; and a
+     * VIN, readable through a windscreen, is no secret. Only an intent carrying this key may run a car command (see [commandIn]).
+     */
+    private fun key(context: Context): String {
+        val prefs = context.privatePrefs("shortcuts")
+        return prefs.getString(EXTRA_KEY, null)
+            ?: java.util.UUID.randomUUID().toString().also { prefs.edit().putString(EXTRA_KEY, it).apply() }
+    }
+
+    /** The command a shortcut [intent] may run: the one it asks for when Bloo made it, and only "open" when anyone else did. */
+    fun commandIn(context: Context, intent: Intent): String? {
+        val asked = intent.getStringExtra(EXTRA_CMD) ?: return null
+        return if (intent.getStringExtra(EXTRA_KEY) == key(context)) asked else "open"
+    }
 
     /** Selectable per-car shortcut actions (toggles + open), in priority order. */
     val ACTIONS = listOf("doors", "climate", "open")
@@ -88,6 +106,11 @@ object Shortcuts {
                 }
             }
             ShortcutManagerCompat.setDynamicShortcuts(context, items.take(max))
+            // Ones the person pinned to the home screen stay there when they leave the list above, and only this brings them up to date.
+            val pinned = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED).map { it.id }.toSet()
+            val all = vehicles.distinctBy { it.brand }.map { oemShortcut(context, it) } +
+                vehicles.flatMap { v -> ACTIONS.map { carShortcut(context, v, it) } }
+            ShortcutManagerCompat.updateShortcuts(context, all.filter { it.id in pinned })
         }
     }
 
@@ -125,6 +148,7 @@ object Shortcuts {
             action = ACTION
             putExtra(EXTRA_VIN, vin)
             putExtra(EXTRA_CMD, cmd)
+            putExtra(EXTRA_KEY, key(context))
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
         return ShortcutInfoCompat.Builder(context, id)

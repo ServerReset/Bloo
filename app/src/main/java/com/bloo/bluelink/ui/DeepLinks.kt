@@ -15,8 +15,8 @@ package com.bloo.bluelink.ui
  * (see AppViewModel.handleShortcut), so even navigation waits for the app lock like a tap does.
  */
 internal sealed interface BlooLink {
-    /** `bloo://car/<vin>`: show the garage on the car with this VIN. Unknown VINs are a no-op. */
-    data class Car(val vin: String) : BlooLink
+    /** `bloo://car/<id>`: show the garage on this car, by its [carLinkId] or (inside the app, and in older links) its VIN. Unknown is a no-op. */
+    data class Car(val id: String) : BlooLink
 
     /** `bloo://settings`: travel to the Settings page of the pager. */
     data object Settings : BlooLink
@@ -56,6 +56,21 @@ internal fun parseBlooLink(raw: String?): BlooLink? {
         else -> null
     }
 }
+
+/**
+ * A car's name in links that leave the phone: a chat message, another device, the address bar of a browser that opens one. Never the
+ * VIN, which identifies the car and its owner to anyone who reads the link. A fingerprint of it instead, the same on every device that
+ * has the car, and deliberately short: 25 bits tell the few cars of a garage apart but fit hundreds of possible VINs each, so the VIN
+ * cannot be worked back out by trying them all.
+ */
+internal fun carLinkId(vin: String): String {
+    val hash = java.security.MessageDigest.getInstance("SHA-256").digest("bloo-car-link:${vin.trim().uppercase()}".toByteArray())
+    val bits = (0..3).fold(0L) { acc, i -> (acc shl 8) or (hash[i].toLong() and 0xFF) }
+    return (0 until 5).map { "abcdefghijklmnopqrstuvwxyz234567"[((bits shr (27 - 5 * it)) and 31).toInt()] }.joinToString("")
+}
+
+/** Whether a link's [id] means the car with this [vin]. */
+internal fun linkMeans(id: String, vin: String): Boolean = id.equals(vin, ignoreCase = true) || id.equals(carLinkId(vin), ignoreCase = true)
 
 /** The extra an Assistant App Action (res/xml/shortcuts.xml) passes the requested feature in. */
 internal const val APP_ACTION_FEATURE = "feature"
