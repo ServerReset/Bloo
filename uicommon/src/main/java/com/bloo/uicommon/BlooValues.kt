@@ -769,6 +769,8 @@ object BlooSize {
     val PhotoTileSize = androidx.compose.ui.unit.DpSize(44.dp, 32.dp)
     val MapPillPhotoSize = androidx.compose.ui.unit.DpSize(34.dp, 24.dp)
     val DialogMaxWidth = 560.dp
+    /** The least height a dialog body keeps before the whole dialog scrolls instead. */
+    val DialogMinBody = 96.dp
     val MicroGap5 = 5.dp
     val MicroGap30 = 30.dp
     val WidgetStripGlyphLarge = 26.dp
@@ -799,6 +801,8 @@ object BlooSize {
     val CornerSmall = BlooShape.Segment
     val CornerStandard = BlooShape.Radius
     val CornerDialog = BlooShape.Radius + 12.dp
+    /** A dialog filling a tiny window: nearly square, so no corner eats into the words. */
+    val CornerDialogTiny = BlooShape.Radius
     /** Material's own shape slots (extra small is a cut corner, for the intentional contrast of mixed geometry). */
     val MaterialExtraSmallCut = BlooShape.Radius - 10.dp
 }
