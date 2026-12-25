@@ -176,11 +176,13 @@ internal fun SmartClimateSection(
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // The label and the outside temperature share one line; the target is the card's one big number.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(strings.smartClimate)
-            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            if (ambientF != null) DsText(strings.outsideTpl.replace("%1\$s", degLabel(ambientF.toString(), fahrenheit)), role = DsTextRole.Muted)
-        }
+        com.bloo.uicommon.FitOrStack(
+            startMin = null,
+            modifier = Modifier.fillMaxWidth(),
+            gap = GapRow,
+            start = { SectionLabel(strings.smartClimate) },
+            end = { if (ambientF != null) DsText(strings.outsideTpl.replace("%1\$s", degLabel(ambientF.toString(), fahrenheit)), role = DsTextRole.Muted) },
+        )
         if (plan == null || ambientF == null) {
             // Not the section's name again (the heading says it). The button reads the weather and starts.
             MorphActionButton(label = strings.startSmartClimate, icon = Icons.Filled.AcUnit, onClick = onStartUnread, enabled = enabled)
@@ -212,16 +214,21 @@ internal fun SmartClimateSection(
         // The start and the reasons' toggle share one row; the reasons, one per line, fold open below.
         var showWhy by remember { mutableStateOf(false) }
         val reasons = plan.reasons.joinToString("\n").takeIf { it.isNotBlank() }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.CenterVertically) {
-            MorphActionButton(
-                label = strings.startAtTpl.replace("%1\$s", degLabel(target.toString(), fahrenheit)),
-                icon = Icons.Filled.AcUnit,
-                onClick = { onSubmitFeel(step * FEEL_STEP_F) },
-                enabled = enabled,
-                modifier = Modifier.weight(1f),
-            )
-            if (reasons != null) MorphTextButton(if (showWhy) strings.hideWhy else strings.whyBtn, onClick = { showWhy = !showWhy })
-        }
+        com.bloo.uicommon.FitOrStack(
+            startMin = null,
+            modifier = Modifier.fillMaxWidth(),
+            gap = GapRow,
+            start = {
+                MorphActionButton(
+                    label = strings.startAtTpl.replace("%1\$s", degLabel(target.toString(), fahrenheit)),
+                    icon = Icons.Filled.AcUnit,
+                    onClick = { onSubmitFeel(step * FEEL_STEP_F) },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            end = { if (reasons != null) MorphTextButton(if (showWhy) strings.hideWhy else strings.whyBtn, onClick = { showWhy = !showWhy }) },
+        )
         if (reasons != null) ExpandVisibility(showWhy) { DsText(reasons, role = DsTextRole.Muted) }
     }
 }
@@ -294,21 +301,18 @@ internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?
 
 @Composable
 private fun ClimateHighlight(label: String, value: String) {
-    Row(
-        Modifier
+    // The value drops under its label before either is cut.
+    com.bloo.uicommon.FitOrStack(
+        startMin = null,
+        modifier = Modifier
             .fillMaxWidth()
             .clip(PanelShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = GapGroup, vertical = GapRow),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        com.bloo.uicommon.DsLabel(label,
-            color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1, modifier = Modifier.weight(1f),
-        )
-        com.bloo.uicommon.TitleText(value,
-            color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1,
-        )
-    }
+        gap = GapRow,
+        start = { com.bloo.uicommon.DsLabel(label, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 2) },
+        end = { com.bloo.uicommon.TitleText(value, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 2) },
+    )
 }
 
 internal fun TempValue.asFahrenheit(): Int? {

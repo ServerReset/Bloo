@@ -41,11 +41,11 @@ fun rememberLineWidth(text: String, style: TextStyle): Dp {
 /**
  * [start] and [end] side by side, centred on each other, while [start] can still have [startMin]; otherwise [end] drops
  * below, against the far edge. Side by side, [start] takes what [end] leaves, and [end] may shrink down to [endMin] (a
- * button group that compacts to icons); null for an end that cannot shrink.
+ * button group that compacts to icons); null for an end that cannot shrink. A null [startMin] is [start]'s own one-line width.
  */
 @Composable
 fun FitOrStack(
-    startMin: Dp,
+    startMin: Dp?,
     modifier: Modifier = Modifier,
     endMin: Dp? = null,
     gap: Dp = 0.dp,
@@ -53,17 +53,20 @@ fun FitOrStack(
     end: @Composable () -> Unit,
 ) {
     Layout(contents = listOf(start, end), modifier = modifier) { (startMeasurables, endMeasurables), constraints ->
+        // Unbounded when a parent asks how wide this wants to be: then the two simply sit side by side.
         val width = constraints.maxWidth
+        val bounded = constraints.hasBoundedWidth
+        fun left(taken: Int) = if (bounded) (width - taken).coerceAtLeast(0) else Constraints.Infinity
         val gapPx = if (endMeasurables.isEmpty()) 0 else gap.roundToPx()
-        val wanted = startMin.roundToPx()
+        val wanted = startMin?.roundToPx() ?: startMeasurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
         val endNeeds = endMin?.roundToPx() ?: endMeasurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
-        val stacked = endNeeds > 0 && wanted + gapPx + endNeeds > width
+        val stacked = bounded && endNeeds > 0 && wanted + gapPx + endNeeds > width
         val ends = endMeasurables.map {
-            it.measure(Constraints(maxWidth = if (stacked) width else (width - wanted - gapPx).coerceAtLeast(0)))
+            it.measure(Constraints(maxWidth = if (stacked) width else left(wanted + gapPx)))
         }
         val endWidth = ends.maxOfOrNull { it.width } ?: 0
         val endHeight = ends.maxOfOrNull { it.height } ?: 0
-        val room = if (stacked || endWidth == 0) width else (width - endWidth - gapPx).coerceAtLeast(0)
+        val room = if (stacked || endWidth == 0) width else left(endWidth + gapPx)
         val starts = startMeasurables.map { it.measure(Constraints(minWidth = constraints.minWidth.coerceAtMost(room), maxWidth = room)) }
         val startWidth = starts.maxOfOrNull { it.width } ?: 0
         val startHeight = starts.maxOfOrNull { it.height } ?: 0

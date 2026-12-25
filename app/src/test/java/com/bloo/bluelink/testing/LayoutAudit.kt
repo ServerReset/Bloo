@@ -16,7 +16,9 @@ internal object LayoutAudit {
                 brokenWord(layout)?.let { out += "\"$words\" breaks inside a word: $it" }
                 // A pixel or two of rounding in a rolling digit's slot is not a cut.
                 val cut = layout.didOverflowHeight && layout.size.height - node.size.height > 2 ||
-                    (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
+                    (0 until layout.lineCount).any { layout.isLineEllipsized(it) } ||
+                    // Text past the last line with no ellipsis: maxLines dropped the rest without a mark.
+                    layout.lineCount > 0 && layout.getLineEnd(layout.lineCount - 1) < words.trimEnd().length
                 if (cut && words !in mayShorten) out += "\"$words\" is cut off"
             }
             node.children.forEach(::walk)

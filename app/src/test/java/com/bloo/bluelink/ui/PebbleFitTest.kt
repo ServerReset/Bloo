@@ -25,7 +25,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -73,7 +76,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Lays the pebble headers, the lock control and the charge card out in windows from 240 to 411 dp wide, at the normal, large and largest text
+ * Lays the pebble headers, the lock control, the charge card and the climate card (seats, wheel, smart climate, presets) out in windows from 240 to 411 dp wide, at the normal, large and largest text
  * sizes and in every language, and asserts that no word is broken or cut off (see [LayoutAudit]).
  *
  * `FIT_OUT=/some/dir` also draws each case as a PNG, to look at.
@@ -117,6 +120,7 @@ class PebbleFitTest(private val case: String) {
     /** The case's page: which card, in which state of the car. */
     private fun statusFor(): VehicleStatus = when {
         "charging" in case -> charging
+        "running" in case -> idle.copy(airCtrlOn = true)
         else -> idle
     }
 
@@ -188,6 +192,10 @@ class PebbleFitTest(private val case: String) {
             }
         }
         settle()
+        // What opens in place: the seat sliders, and a preset's editor. Opened once, then re-laid out at every look.
+        if ("seats" in case) rule.onNodeWithText(StringsEn.seatTemperatures, useUnmergedTree = true).performClick()
+        if ("editor" in case) rule.onNodeWithContentDescription(StringsEn.editTpl.replace("%1\$s", "Hot")).performClick()
+        settle()
         val problems = linkedMapOf<String, MutableList<Look>>()
         for (width in Widths) for (font in Fonts) for (language in languages.keys) {
             look = Look(width, font, language)
@@ -225,7 +233,7 @@ class PebbleFitTest(private val case: String) {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun cases(): List<Array<Any>> = (System.getenv("FIT")?.split(',') ?: listOf(
-            "all closed", "all closed charging", "controls", "charge", "charge charging",
+            "all closed", "all closed charging", "controls", "charge", "charge charging", "climate", "climate running", "climate seats", "climate editor",
         )).map { arrayOf(it) }
     }
 }

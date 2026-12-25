@@ -18,14 +18,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -122,10 +120,13 @@ private fun SeatSliderRow(seat: SeatSlider) {
             .background(panelColor(PanelTone.Neutral))
             .padding(GapGroup),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            com.bloo.uicommon.DsLabel(seat.label, maxLines = 1, modifier = Modifier.weight(1f))
-            DsText(readout, role = DsTextRole.Secondary, weight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 1)
-        }
+        com.bloo.uicommon.FitOrStack(
+            startMin = null,
+            modifier = Modifier.fillMaxWidth(),
+            gap = GapRow,
+            start = { com.bloo.uicommon.DsLabel(seat.label, maxLines = 2) },
+            end = { DsText(readout, role = DsTextRole.Secondary, weight = FontWeight.Bold, color = seatTint(seat.level), maxLines = 2) },
+        )
         Spacer(Modifier.height(GapHairline))
         BlooSlider(
             lowerTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lowerTpl,

@@ -30,10 +30,13 @@ fun TitleRow(
             leading()
             Spacer(Modifier.width(GapRow))
         }
-        RevealText(title, style = style, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.weight(1f))
-        if (trailing != null) {
-            Spacer(Modifier.width(GapRow))
-            trailing()
-        }
+        // A trailing control drops under the title before it would break one of the title's words.
+        FitOrStack(
+            startMin = rememberWordWidth(title, style.copy(fontWeight = FontWeight.Bold)),
+            modifier = Modifier.weight(1f),
+            gap = GapRow,
+            start = { RevealText(title, style = style, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.fillMaxWidth()) },
+            end = { if (trailing != null) Row(verticalAlignment = Alignment.CenterVertically, content = trailing) },
+        )
     }
 }
