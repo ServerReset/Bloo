@@ -31,10 +31,10 @@ class WearCarFaceRenderTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private fun actions(active: String? = null) = listOf(
-        WearQuickAction(label = "Lock", active = active == "Lock", onClick = {}),
+    private fun actions(active: String? = null, chargeDetail: String = "80%") = listOf(
+        WearQuickAction(label = "Lock", active = active == "Lock", detail = "Locked", onClick = {}),
         WearQuickAction(label = "Climate", active = active == "Climate", onClick = {}),
-        WearQuickAction(label = "Charge", active = active == "Charge", onClick = {}),
+        WearQuickAction(label = "Charge", active = active == "Charge", detail = chargeDetail, onClick = {}),
         WearQuickAction(label = "Flash", onClick = {}),
     )
 
@@ -75,7 +75,10 @@ class WearCarFaceRenderTest {
     fun rendersTheIdleFace() = render("face_idle")
 
     @Test
-    fun rendersTheChargingFace() = render("face_charging", value = "45%", caption = "Weekend Car", progress = 0.45f, carState = "Charging", active = "Charge")
+    fun rendersTheChargingFace() = render(
+        "face_charging", value = "45%", caption = "Weekend Car", progress = 0.45f, carState = "Charging",
+        actions = actions(active = "Charge", chargeDetail = "1h 55m"),
+    )
 
     @Test
     fun rendersAStaleReading() = render("face_stale", stale = true)

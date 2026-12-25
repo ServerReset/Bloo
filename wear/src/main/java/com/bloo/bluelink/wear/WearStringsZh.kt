@@ -17,6 +17,7 @@ val WearStringsZh = WearStrings(
     climateWord = "空调",
     climateOffWord = "空调已关闭",
     climateOnWord = "空调已开启",
+    climateRunningWord = "运行中",
     climateOnHint = "以常用设置启动",
     climateStopHint = "停止它",
     smartClimateHint = "适用于车辆处天气",

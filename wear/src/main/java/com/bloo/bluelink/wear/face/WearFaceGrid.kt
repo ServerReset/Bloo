@@ -65,6 +65,8 @@ data class WearQuickAction(
     val active: Boolean = false,
     /** The command is in flight: the glyph becomes the app's shared spinner and taps are ignored. */
     val pending: Boolean = false,
+    /** A short line under the name: what the car is doing for this quarter ("Locked", "1h 55m"); blank for none. */
+    val detail: String = "",
     val onClick: () -> Unit,
 )
 
@@ -100,6 +102,7 @@ internal fun WearQuadrantGrid(
     val namePaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD } }
     // Each quarter's name cross-fades when it changes, as the Compose text does.
     val nameFades = (0 until 4).map { q -> rememberCanvasTextFade(slots[q]?.label.orEmpty()) }
+    val detailFades = (0 until 4).map { q -> rememberCanvasTextFade(slots[q]?.detail.orEmpty()) }
     // Draw-phase buffers: one Path for all four quarters, and one set of Paint/Path/RectF/PathMeasure
     // for the curved names. Allocating them per quarter per frame was pure garbage on a watch.
     val quarterPathBuffer = remember { Path() }
@@ -148,6 +151,9 @@ internal fun WearQuadrantGrid(
                 drawPath(path, fill, style = Stroke(width = 2 * CornerRadius * pxU, join = StrokeJoin.Round))
                 slots[q]?.label?.takeIf { it.isNotBlank() }?.let { name ->
                     nameFades[q].draw(name) { shown, a -> nameArc.draw(this, shown, geometry, q, inks[q], namePaint, a) }
+                }
+                slots[q]?.detail?.takeIf { it.isNotBlank() }?.let { line ->
+                    detailFades[q].draw(line) { shown, a -> nameArc.drawDetail(this, shown, geometry, q, inks[q], namePaint, a) }
                 }
             }
         }

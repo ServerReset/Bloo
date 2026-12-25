@@ -63,8 +63,9 @@ fun WearFaceHub(
     ) {
         // The value and its lines are one centred stack, so two state lines can't grow up into the value.
         // A really small hub keeps one state line: a second one was clipped by the circle there.
-        val maxStateLines = if (size < 58.dp) 1 else 2
+        // The range takes the room a second state line would: the lock state is under its own quarter, so the hub keeps the one line.
         val rangeLine = range?.takeIf { status == null && size >= LargeHub }
+        val maxStateLines = if (size < 58.dp || rangeLine != null) 1 else 2
         val stateLines = if (status == null) listOfNotNull(rangeLine) + state.split(" · ").filter { it.isNotBlank() }.take(maxStateLines) else emptyList()
         val lineCount = stateLines.size + if ((status?.text ?: caption).isNotBlank()) 1 else 0
         // With two or more lines under it the value takes a little less of the hub, so the whole stack fits inside the circle.
@@ -132,6 +133,9 @@ private fun HubLine(text: String, color: Color, hubSize: Dp) {
             // out of the circle.
             lineHeight = with(LocalDensity.current) { (fit.coerceAtLeast(8f) * 1.25f).dp.toSp() },
             fontWeight = FontWeight.Medium,
+            // A line with digits ("181 mi") keeps its order in an RTL layout, as the value does above.
+            textDirection = if (text.any { it.isDigit() }) androidx.compose.ui.text.style.TextDirection.Ltr
+                else androidx.compose.ui.text.style.TextDirection.Content,
         ),
         color = color,
         textAlign = TextAlign.Center,

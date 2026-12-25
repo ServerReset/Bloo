@@ -17,6 +17,7 @@ val WearStringsAr = WearStrings(
     climateWord = "التكييف",
     climateOffWord = "التكييف معطّل",
     climateOnWord = "التكييف مفعّل",
+    climateRunningWord = "يعمل",
     climateOnHint = "يبدأه بالإعدادات المعتادة",
     climateStopHint = "يوقفه",
     smartClimateHint = "لطقس السيارة",

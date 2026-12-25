@@ -17,6 +17,7 @@ val WearStringsEn = WearStrings(
     climateWord = "Climate",
     climateOffWord = "Climate off",
     climateOnWord = "Climate on",
+    climateRunningWord = "Running",
     climateOnHint = "Starts it on the usual settings",
     climateStopHint = "Stops it",
     smartClimateHint = "For the weather at the car",

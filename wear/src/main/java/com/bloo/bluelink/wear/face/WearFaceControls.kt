@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.VehicleSnapshot
+import com.bloo.bluelink.data.chargeLeftLabel
 import com.bloo.bluelink.data.supportsHornLights
 
 /**
@@ -156,6 +157,18 @@ internal object WearFaceControls {
      */
     fun choicesFor(car: VehicleSnapshot, strings: WearStrings): List<FaceControl> =
         all(strings).filter { it.available(car) && it.key != CLIMATE_SMART_KEY }
+
+    /**
+     * The line under a quarter's name: what its control is doing for the car now. Lock shows the lock state, charging
+     * shows the time left (else the charge limit) and climate shows that it runs. Blank when the car reports nothing for it.
+     */
+    fun detail(key: String, car: VehicleSnapshot, strings: WearStrings): String = when {
+        key.startsWith("lock") || key.startsWith("unlock") -> car.locked?.let { if (it) strings.lockedWord else strings.unlockedWord }.orEmpty()
+        key.startsWith("charge") -> (if (car.charging == true) car.chargeLeftLabel() else null)
+            ?: car.chargeLimitPct?.let { "$it%" }.orEmpty()
+        key.startsWith("climate") || key.startsWith(PRESET_PREFIX) -> if (car.climateOn == true) strings.climateRunningWord else ""
+        else -> ""
+    }
 
     /** Whether a stored key is one of the climate ones that the "Climate preset…" entry stands for. */
     fun isClimatePick(key: String) = key == CLIMATE_PICK || key == CLIMATE_SMART_KEY || key.startsWith(PRESET_PREFIX)
