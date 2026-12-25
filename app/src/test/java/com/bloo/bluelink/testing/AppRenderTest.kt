@@ -37,7 +37,8 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Each case is `WxH` in dp, then optional `@fontScale` and any of `/settings` (the Settings page), `/full` (the first car opened to
  * two columns; needs a window with several car columns), `/frames` (with /full: every ~50 ms of the opening and closing motion),
- * `/rtl` (mirrored), `/light`, `/one` (a single car). PNGs land in RENDER_OUT (default /tmp/app_render). Skipped when RENDER is unset.
+ * `/rtl` (mirrored), `/light`, `/one` (a single car), `/search` (the search layer open),
+ * `/ime` (with /search: a keyboard-sized inset, 45 % of the height up to 180 dp). PNGs land in RENDER_OUT (default /tmp/app_render). Skipped when RENDER is unset.
  * Blur and refraction are not drawn here, only the tints: judge layout, not glass.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -83,6 +84,17 @@ class AppRenderTest(private val case: String) {
         if ("settings" in flags) {
             rule.runOnUiThread { vm.shortcutEvents.tryEmit(Shortcut.Settings) }
             settle(2_500)
+        }
+        if ("search" in flags) {
+            rule.runOnUiThread { vm.shortcutEvents.tryEmit(Shortcut.Search) }
+            settle(1_500)
+        }
+        if ("ime" in flags) {
+            val keyboard = androidx.core.view.WindowInsetsCompat.Builder()
+                .setInsets(androidx.core.view.WindowInsetsCompat.Type.ime(), androidx.core.graphics.Insets.of(0, 0, 0, minOf(180, h * 45 / 100)))
+                .build()
+            rule.runOnUiThread { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, keyboard) }
+            settle(1_500)
         }
         if ("full" in flags) {
             toggleFull("_open")

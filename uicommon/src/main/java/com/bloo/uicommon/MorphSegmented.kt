@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -172,6 +173,30 @@ fun MorphSegmented(
             need
         }
         val iconsOnly = options.all { it.icon != null } && needWithLabels > usablePx
+        // Text-only tracks in a very narrow window or at a large font: tighten the margins, then shrink the words to fit,
+        // rather than cut them to "Sim...". The floor keeps them about their normal size at a 2x font.
+        val wide = BlooSize.MicroGap10
+        val roomPx = with(density) { (maxWidth - GapHairline * 2 - gap * (n - 1)).toPx() }
+        fun wordsPx(fit: Float) = options.sumOf {
+            val s = textStyle.copy(fontWeight = FontWeight.SemiBold)
+            measurer.measure(AnnotatedString(it.label), style = if (fit < 1f) s.copy(fontSize = s.fontSize * fit, letterSpacing = 0.sp) else s).size.width
+        }
+        val squeezed = remember(options, textStyle, density, roomPx) {
+            options.none { it.icon != null } && wordsPx(1f) + with(density) { (wide * 2 * n).toPx() } > roomPx
+        }
+        val margin = if (squeezed) BlooSize.MicroGap3 else wide
+        // Measured again at each size tried: glyph widths round up, so they do not shrink exactly with the font.
+        val textFit = remember(options, textStyle, density, roomPx, squeezed) {
+            var fit = 1f
+            if (squeezed) {
+                val avail = roomPx - with(density) { (margin * 2 * n).toPx() }
+                repeat(3) {
+                    val w = wordsPx(fit)
+                    if (w > avail) fit = (fit * avail / w * 0.98f).coerceAtLeast(MotionLabelMinScale)
+                }
+            }
+            fit
+        }
         // The segment widths of the last layout, written by the track and read by touch handling.
         val widths = remember(n) { FloatArray(n) }
         fun indexAt(x: Float): Int {
@@ -285,7 +310,7 @@ fun MorphSegmented(
                 contentAlignment = Alignment.Center,
             ) {
                 // A margin each side that counts toward the width a squeezed segment keeps, so its label never touches the edge.
-                Row(Modifier.padding(horizontal = BlooSize.MicroGap10), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = margin), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     opt.icon?.let { icon ->
                         Image(
                             painter = rememberVectorPainter(icon), contentDescription = null,
@@ -296,7 +321,8 @@ fun MorphSegmented(
                     if (!iconsOnly) {
                         BasicText(
                             opt.label,
-                            style = textStyle.copy(color = fg, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal),
+                            style = textStyle.copy(color = fg, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
+                                .let { if (textFit < 1f) it.copy(fontSize = it.fontSize * textFit, letterSpacing = 0.sp) else it },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

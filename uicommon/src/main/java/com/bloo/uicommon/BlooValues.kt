@@ -209,6 +209,9 @@ object BlooGlass {
     const val ChipTint = 0.5f
     const val TabTint = 0.97f
 
+    /** The floating search pill and mode tab: enough of the theme's surface over the blur that page text behind them cannot be read. */
+    const val ChromeFrostTint = 0.62f
+
     /** The search surfaces' own fills: the result pill and the panel over a blurred page, and either one without blur. */
     const val SearchPillTint = 0.66f
     const val SearchPanelTint = 0.6f
@@ -493,6 +496,9 @@ const val MotionStaggerStep = 70L
 const val MotionCopiedShown = 1400L   // a "copied" tick before it turns back into the copy glyph
 const val MotionRefreshHold = 700L    // the pull-to-refresh disc held when a refresh never reports
 const val MotionChoiceHold = 1200L    // a dragged segment's choice held while the new selection arrives
+
+/** The smallest a segmented control shrinks its words to fit a narrow window. */
+const val MotionLabelMinScale = 0.4f
 const val MotionUnlockBlur = 500L     // the app lock's blur clearing (450 ms) before the app takes touches
 
 /**
@@ -745,10 +751,10 @@ object BlooSize {
     val MicroGap48 = 48.dp
     val MicroGap64 = 64.dp
     val KeyboardUpThreshold = 80.dp
-    val SearchBarMinWidth = 112.dp
     val SearchFadeHeight = 36.dp
     val SearchPillWidth = 168.dp
-    val SearchTabMinWidth = 120.dp
+    /** With the keyboard up, a window with less room than this above it drops the search layer's spacing to the minimum. */
+    val SearchTightHeight = 240.dp
     val HeroDefaultHeight = 150.dp
     val HeroCollapsedPadStart = 46.dp
     val HeroCollapsedEndInset = 76.dp

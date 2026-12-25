@@ -146,8 +146,8 @@ internal fun SettingsModeTab(
         shape = androidx.compose.foundation.shape.CircleShape,
         modifier = modifier.width(minOf(natural, maxWidth)).height(com.bloo.uicommon.BlooSize.ChromeBar),
         hazeState = hazeState,
-        // The shared glass tint, same as the search pill beside it: real blur behind, clarity from the slider.
-        tint = com.bloo.uicommon.glassTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
+        // The same frost as the search pill beside it, so page text behind never reads through either.
+        tint = com.bloo.uicommon.chromeFrostTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
     ) {
         Box(Modifier.fillMaxSize().padding(com.bloo.uicommon.BlooSize.MicroGap6), contentAlignment = Alignment.Center) {
             MorphSegmented(
