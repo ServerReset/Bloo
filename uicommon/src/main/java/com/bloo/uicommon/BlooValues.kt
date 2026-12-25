@@ -715,6 +715,8 @@ object BlooSize {
     val PeekHeight = 9.dp
     val StackSwipe = 36.dp
     val PickerGuessInset = 72.dp
+    /** Below this window width a card header wraps rather than cutting its title. */
+    val NarrowHeaderWindow = 300.dp
     val DiscDp = 46.dp
     val DiscRestDp = 40.dp
     val PullRefreshDistance = 56.dp

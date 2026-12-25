@@ -174,10 +174,12 @@ internal fun SearchLayer(
         // The closed row's width budget: the tab takes its natural width, but never so much that the bar drops
         // below its minimum (at a large font scale the tab's natural width alone would overflow the row).
         val rowAvail = maxWidth - com.bloo.uicommon.BlooSize.SearchEdge * 2 - rowGap
-        val tabW = if (onSettings) {
-            minOf(settingsModeTabNaturalWidth(), (rowAvail - com.bloo.uicommon.BlooSize.SearchBarMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchTabMinWidth))
-        } else com.bloo.uicommon.BlooSize.Zero
-        val settingsBarW = if (onSettings) (rowAvail - tabW).coerceAtLeast(com.bloo.uicommon.BlooSize.SearchBarMinWidth) else barW
+        // When the tab's labels would not fit beside the word "Search", search shrinks to its round glyph and the tab takes the rest.
+        val tabNatural = if (onSettings) settingsModeTabNaturalWidth() else com.bloo.uicommon.BlooSize.Zero
+        val pillMin = com.bloo.uicommon.BlooSize.SearchBarMinWidth * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val bubbleOnly = onSettings && tabNatural > rowAvail - pillMin
+        val tabW = minOf(tabNatural, rowAvail - if (bubbleOnly) barH else pillMin).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero)
+        val settingsBarW = if (!onSettings) barW else if (bubbleOnly) barH else rowAvail - tabW
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
         // Restore the persisted dock once.

@@ -85,8 +85,8 @@ fun PebbleTitleRow(
             (collapsedTitleScale + (1f - collapsedTitleScale) * headerTState.value) * (1f + (largeStep - 1f) * largeT)
         }
     }
-    // Only a LARGE font scale may wrap the title (the header grows instead of cutting); at normal zoom it ellipsizes.
-    val allowWrap = LocalDensity.current.fontScale >= 1.3f
+    // Only large text or a very narrow window may wrap the title (the header grows instead of cutting); otherwise it ellipsizes.
+    val allowWrap = headerMayWrap()
     Row(
         // Only stretched when the trailing slot is being pushed to the end -- a row that merely
         // holds a name and a stat must stay shrink-wrapped, or the stat drifts away from the name.
@@ -144,7 +144,8 @@ fun PebbleTitleRow(
         RevealText(
             title,
             style = PrimaryTextStyle(),
-            modifier = titleBaseModifier,
+            // One long word on a narrow card or at large text shrinks to fit; wrapped, it would break mid-word.
+            modifier = titleBaseModifier.then(if (' ' in title) Modifier else Modifier.shrinkToWidth()),
             color = titleColor,
             fontWeight = FontWeight.Bold,
             maxLines = if (allowWrap) 2 else 1,
@@ -163,4 +164,12 @@ fun PebbleTitleRow(
         lastTitleTrailing?.let { Box { it() } }
     }
     }
+}
+
+/** Whether a card header may run to a second line: at large text, or on a window too narrow for one. */
+@Composable
+internal fun headerMayWrap(): Boolean {
+    val density = LocalDensity.current
+    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    return density.fontScale >= 1.3f || with(density) { width.toDp() } < BlooSize.NarrowHeaderWindow
 }

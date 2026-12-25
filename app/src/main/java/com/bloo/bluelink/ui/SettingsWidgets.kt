@@ -1,32 +1,21 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.DsCaption
 
 
 
 
 
-import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsSegmented
 
-import com.bloo.uicommon.PebbleShell
-import com.bloo.uicommon.GlassCardBackdrop
-
-import com.bloo.uicommon.StaggeredRevealColumn
 
 
 
 
-import com.bloo.uicommon.RevealToggle
 
-import com.bloo.uicommon.RowLabel
-import com.bloo.uicommon.ToggleRow
-import com.bloo.uicommon.SettingsCaption
 
-import com.bloo.uicommon.entrance
+
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,40 +28,18 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Power
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SettingsStore
-import com.bloo.bluelink.data.collapsedSections
-import com.bloo.uicommon.SecondaryTextStyle
-import kotlin.math.max
-import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.SurroundViewAccess
 import com.bloo.uicommon.content
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bloo.bluelink.data.SETTINGS_CARD_VIN
-import com.bloo.bluelink.data.SettingsPseudoVehicle
 import com.bloo.uicommon.SettingsSegmentedRow
-import com.bloo.uicommon.settingsCardSlot
 
 /** One option in a [DsSegmented] control; re-exported from :uicommon. */
 typealias SegmentOption = SegmentOption
@@ -145,75 +112,3 @@ fun ThemeModeSegmentedRow(appearance: SettingsStore.Appearance, modifier: Modifi
         onSelect = { onSelect(ThemeMode.valueOf(it)) },
     )
 }
-
-
-/**
- * A Settings card built on [PebbleShell], the same expandable-card system as garage pebbles (shared
- * bounce/close springs, [StaggeredRevealColumn], tonal fill).
- */
-
-
-@Composable
-internal fun SettingsCard(
-    title: String,
-    icon: ImageVector? = null,
-    vm: AppViewModel,
-    /**
-     * For a card whose body is ONE control: render it on the title row and drop the
-     * expand/collapse. Unconditional (not gated on simple mode) since there is nothing else to
-     * show.
-     */
-    inlineSetting: (@Composable () -> Unit)? = null,
-    /**
-     * A short piece of state for the title row ("2 accounts", "On · auto"), so a collapsed card shows
-     * its current setting the way a car pebble does.
-     */
-    status: String? = null,
-    content: @Composable () -> Unit,
-) {
-    // Inside a search result the pill is the container: just the controls.
-    if (LocalBareSettingsCards.current) {
-        androidx.compose.foundation.layout.Column { content() }
-        return
-    }
-    // Open/closed uses the car pebbles' collapse set via SettingsPseudoVehicle, so it survives process death.
-    // Only this card's entry is read, through a derived value, so other cards opening don't recompose it.
-    val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()
-    val collapseKey = "$SETTINGS_CARD_VIN:$title"
-    val collapsed by remember(collapseKey) { androidx.compose.runtime.derivedStateOf { collapseKey in collapsedSet.value } }
-    val inline = inlineSetting != null
-    val expanded = !inline && !collapsed
-    // heading() sits on the outer wrapper because PebbleShell exposes no hook into its title
-    // Modifier; its header row is already one merged TalkBack stop.
-    Box(Modifier.entrance("settings:$title").settingsCardSlot()) {
-        PebbleShell(
-            expanded = expanded,
-            onToggle = { if (!inline) vm.togglePebble(SettingsPseudoVehicle, title) },
-            icon = icon ?: AppIcons.Settings,
-            title = title,
-            canToggle = !inline,
-            titleTrailing = inlineSetting ?: status?.takeIf { it.isNotBlank() }?.let {
-                {
-                    RevealText(
-                        it,
-                        style = SecondaryTextStyle(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            },
-            // Hard right like every other settings control (titleTrailingAtEnd).
-            titleTrailingAtEnd = true,
-            // Settings cards space their own rows with Spacers, so the shell must not add its default row gap too.
-            contentGap = com.bloo.uicommon.BlooSize.Zero,
-            // The same haze glass backdrop garage pebbles get through Pebble (PebbleShell.kt): without
-            // it the shell falls back to its empty default and settings cards render as flat fills.
-            glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
-            content = { content() },
-        )
-    }
-}
-
-
-

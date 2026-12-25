@@ -149,6 +149,12 @@ internal fun SettingsModeTab(
         // The shared glass tint, same as the search pill beside it: real blur behind, clarity from the slider.
         tint = com.bloo.uicommon.glassTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
     ) {
+        // On a tab narrower than the labels need (a cover screen, very large text), the text steps down rather than being cut.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val fitScale = ((minOf(natural, maxWidth).value - 12f) / SettingsModeLabelsWidth).coerceAtLeast(0.75f)
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, minOf(density.fontScale, fitScale)),
+        ) {
         Box(Modifier.fillMaxSize().padding(com.bloo.uicommon.BlooSize.MicroGap6), contentAlignment = Alignment.Center) {
             MorphSegmented(
                 options = segmentsOf("simple" to strings.simpleModeWord, "advanced" to strings.advancedModeWord),
@@ -162,8 +168,12 @@ internal fun SettingsModeTab(
                 borderColor = null,
             )
         }
+        }
     }
 }
+
+/** The dp both mode labels and their margins take at text size 1. */
+private const val SettingsModeLabelsWidth = 170f
 
 /** The tab's natural width at the phone's text size: wider with it, so large text never pushes "Advanced" out. */
 @Composable
