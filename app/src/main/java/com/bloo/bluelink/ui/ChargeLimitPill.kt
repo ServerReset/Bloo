@@ -58,10 +58,22 @@ import com.bloo.uicommon.ButtonLabelStyle
 import com.bloo.uicommon.rememberLineWidth
 import androidx.compose.foundation.layout.widthIn
 
+/** How a charge limit's row is laid out in the width it has: everything on one line, the label above the two halves, or the halves on a line each too. */
+internal enum class ChargeLimitForm { OneLine, LabelAbove, Stacked }
+
+/** The roomiest [ChargeLimitForm] that needs no more than [room]: a label is never wrapped, a value never cut. All lengths in one unit. */
+internal fun chargeLimitForm(room: Float, label: Float, valueHalf: Float, setHalf: Float, gap: Float): ChargeLimitForm = when {
+    valueHalf + gap + label + setHalf <= room -> ChargeLimitForm.OneLine
+    valueHalf + setHalf <= room -> ChargeLimitForm.LabelAbove
+    else -> ChargeLimitForm.Stacked
+}
+
 /** Split pill for the charge limit: the wide half shows the value and hosts the slider; the narrow "Set ⚡" half sends. */
 @Composable
 internal fun ChargeLimitPill(
     label: String,
+    /** The labels of all the limits shown together: they take one form, the one the longest of them needs. */
+    group: List<String>,
     limit: Int,
     pending: Boolean,
     enabled: Boolean,
@@ -75,14 +87,13 @@ internal fun ChargeLimitPill(
     val valueStyle = PrimaryTextStyle()
     val widestValue = rememberLineWidth("100%", valueStyle.copy(fontWeight = FontWeight.Bold))
     // What the two halves need side by side, so a narrow card or large text never squeezes them.
-    val labelWidth = rememberLineWidth(label, valueStyle.copy(fontWeight = FontWeight.SemiBold))
+    val labelStyle = valueStyle.copy(fontWeight = FontWeight.SemiBold)
+    val labelWidth = group.map { rememberLineWidth(it, labelStyle) }.max()
     val setWidth = maxOf(rememberLineWidth(strings.set, ButtonLabelStyle.copy(fontWeight = FontWeight.Bold)) + ButtonPaddingH * 2, ButtonTargetHeight)
     val valueHalf = ButtonIconSize + ButtonIconGap + widestValue + ChipPaddingH * 2
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // The label stays inside the value half while it wraps to two lines at most; otherwise it goes above the buttons.
-    val labelAbove = valueHalf + labelWidth / 2 + setWidth + BlooSize.SplitSeam > maxWidth
-    // Too narrow for both halves at once: the value and "Set" each take a whole line.
-    val halvesStacked = valueHalf + setWidth + BlooSize.SplitSeam > maxWidth
+    val form = chargeLimitForm(maxWidth.value, labelWidth.value, valueHalf.value, (setWidth + BlooSize.SplitSeam).value, ButtonIconGap.value)
+    val labelAbove = form != ChargeLimitForm.OneLine
     Column(Modifier.fillMaxWidth()) {
         if (labelAbove) {
             com.bloo.uicommon.DsLabel(label)
@@ -128,7 +139,7 @@ internal fun ChargeLimitPill(
             )
         // The standard target height (the content padding alone fell a few dp short).
         val row = Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight)
-        if (halvesStacked) {
+        if (form == ChargeLimitForm.Stacked) {
             halves.forEachIndexed { i, half ->
                 if (i > 0) Spacer(Modifier.height(BlooSize.SplitSeam))
                 ButtonCluster(listOf(half.filling()), row)

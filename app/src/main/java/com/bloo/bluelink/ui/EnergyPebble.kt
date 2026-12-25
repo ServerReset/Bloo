@@ -128,8 +128,10 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         // Only for brands that report targets: elsewhere the sliders sit on display defaults and "Set" would push a value the
         // user never chose. See Brand.capabilities.chargeLimits.
         if (v.brand.capabilities.chargeLimits) {
+            val limits = listOf(strings.acHomeLimit, strings.dcFastLimit)
             ChargeLimitPill(
                 label = strings.acHomeLimit,
+                group = limits,
                 icon = Icons.Filled.Power,
                 limit = acLimit,
                 pending = limitPending,
@@ -139,6 +141,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
             )
             ChargeLimitPill(
                 label = strings.dcFastLimit,
+                group = limits,
                 icon = AppIcons.Bolt,
                 limit = dcLimit,
                 pending = limitPending,
