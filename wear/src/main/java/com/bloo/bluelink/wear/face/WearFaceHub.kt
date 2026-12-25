@@ -116,6 +116,9 @@ private fun HubLine(text: String, color: Color, hubSize: Dp) {
         text,
         style = MaterialTheme.typography.labelSmall.copy(
             fontSize = with(LocalDensity.current) { fit.coerceAtLeast(8f).dp.toSp() },
+            // Dp-sized like the text: the style's own sp line height grew with the font setting and pushed the last line
+            // out of the circle.
+            lineHeight = with(LocalDensity.current) { (fit.coerceAtLeast(8f) * 1.25f).dp.toSp() },
             fontWeight = FontWeight.Medium,
         ),
         color = color,

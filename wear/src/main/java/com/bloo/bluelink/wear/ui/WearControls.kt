@@ -44,7 +44,8 @@ fun WearMessageScreen(
         Box(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.WearControlsPadH), contentAlignment = Alignment.Center) {
             // Scrolls: at a large font setting the badge, the words and the round buttons are taller than a small display.
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                // The air under it lets the last button scroll up clear of the curve.
+                Modifier.verticalScroll(rememberScrollState()).padding(bottom = com.bloo.uicommon.BlooSize.WearContentPadH),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.GapRow),
             ) {

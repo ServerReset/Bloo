@@ -56,7 +56,8 @@ internal fun WearHero(value: String, caption: String?, modifier: Modifier = Modi
 private fun WearFact(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color? = null) {
     Text(
         "$label · $value",
-        modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
+        // As wide as its words, so only a long fact near the top or bottom shrinks to the curve.
+        modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH).fitRound(),
         style = MaterialTheme.typography.bodyMedium,
         color = valueColor ?: MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,

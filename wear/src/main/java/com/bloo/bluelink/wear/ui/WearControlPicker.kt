@@ -59,7 +59,7 @@ internal fun WearControlPicker(
                             selected = control.key == selected,
                             onSelect = { onPick(control.key) },
                             label = { Text(control.choice) },
-                            secondaryLabel = control.hint.ifBlank { null }?.let { { Text(it) } },
+                            secondaryLabel = control.hint.ifBlank { null }?.let { { Text(it, maxLines = 4) } },
                             icon = { Icon(control.icon(car), contentDescription = null) },
                         )
                     }
@@ -71,7 +71,7 @@ internal fun WearControlPicker(
                     selected = selected == WearFaceControls.NONE,
                     onSelect = { onPick(WearFaceControls.NONE) },
                     label = { Text(strings.leaveEmpty) },
-                    secondaryLabel = { Text(strings.quietQuarter) },
+                    secondaryLabel = { Text(strings.quietQuarter, maxLines = 4) },
                     icon = { Icon(AppIcons.Close, contentDescription = null) },
                 )
             }
