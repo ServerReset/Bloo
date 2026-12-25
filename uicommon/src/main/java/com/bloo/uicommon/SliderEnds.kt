@@ -1,12 +1,13 @@
 package com.bloo.uicommon
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
@@ -22,13 +23,17 @@ fun SliderEnds(
     startColor: Color = Color.Unspecified,
     endColor: Color = Color.Unspecified,
 ) {
-    Row(modifier.fillMaxWidth()) {
-        AnimatedVisibility(start != null, enter = fadeIn(), exit = fadeOut()) {
-            RevealText(start.orEmpty(), style = SecondaryTextStyle(), color = startColor.takeOrElse { secondaryTextColor() }, maxLines = 1)
+    // Half each, so two long words never run into one another at large text; each wraps in its half.
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            androidx.compose.animation.AnimatedVisibility(start != null, enter = fadeIn(), exit = fadeOut()) {
+                RevealText(start.orEmpty(), style = SecondaryTextStyle(), color = startColor.takeOrElse { secondaryTextColor() }, maxLines = 2)
+            }
         }
-        Spacer(Modifier.weight(1f))
-        AnimatedVisibility(end != null, enter = fadeIn(), exit = fadeOut()) {
-            RevealText(end.orEmpty(), style = SecondaryTextStyle(), color = endColor.takeOrElse { secondaryTextColor() }, maxLines = 1)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            androidx.compose.animation.AnimatedVisibility(end != null, enter = fadeIn(), exit = fadeOut()) {
+                RevealText(end.orEmpty(), style = SecondaryTextStyle(), color = endColor.takeOrElse { secondaryTextColor() }, maxLines = 2)
+            }
         }
     }
 }

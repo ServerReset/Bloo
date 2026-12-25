@@ -65,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -87,6 +88,9 @@ import com.bloo.uicommon.MorphButtonLabel
 import com.bloo.uicommon.ButtonTargetHeight
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
+import com.bloo.uicommon.FitOrStack
+import com.bloo.uicommon.PrimaryTextStyle
+import com.bloo.uicommon.rememberWordWidth
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.GroupWeightProportional
@@ -234,30 +238,24 @@ internal fun PrimaryActions(
         locked == false -> scheme.error
         else -> mutedContentColor()
     }
-    // Caps the cluster's width: the status is weighted, but a long "Unlocked" plus a wide cluster
-    // would otherwise squeeze the lock label to a glyph. Reserves room for the status column.
-    var rowWidthDp by remember { mutableStateOf(com.bloo.uicommon.BlooSize.WideMeasureGuess) }
-    val density = LocalDensity.current
-    // The reserve shrinks on narrow rows so the compacted cluster always fits: its glyph-only floor wins over the status column.
-    val reserve = minOf(
-        com.bloo.uicommon.BlooSize.PebbleActionsReserve,
-        (rowWidthDp - GapGroup - com.bloo.uicommon.BlooSize.ClusterCompactMinWidth).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero),
-    )
-    val groupMaxWidth = (rowWidthDp - reserve - GapGroup).coerceAtLeast(com.bloo.uicommon.BlooSize.Zero)
     // This account was found unable to lock or unlock the car remotely: the button is greyed, with why under it.
     val noRemoteLock = v.vin in state.remoteLockUnavailable
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
-    Row(
-        Modifier.fillMaxWidth().padding(contentPadding)
+    // The status beside its buttons, or above them when the row is too narrow to keep the state word whole.
+    val stateWidth = rememberWordWidth(stateText, PrimaryTextStyle().copy(fontWeight = FontWeight.Bold))
+    FitOrStack(
+        startMin = com.bloo.uicommon.IconSize.Feature + GapRow + stateWidth,
+        modifier = Modifier.fillMaxWidth().padding(contentPadding)
             // heightIn(min): the status and button text outgrow ControlHeight at large font sizes.
-            .heightIn(min = com.bloo.uicommon.BlooSize.Control)
-            .onSizeChanged { rowWidthDp = with(density) { it.width.toDp() } },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+            .heightIn(min = com.bloo.uicommon.BlooSize.Control),
+        endMin = if (v.supportsHornLights) com.bloo.uicommon.BlooSize.ClusterCompactMinWidth else ButtonTargetHeight,
+        gap = GapGroup,
+        start = {
         // The lock state, as this control's own title -- the same slot a pebble header gives its
         // name. Icon + word, side by side.
         Row(
-            Modifier.weight(1f),
+            // A target's height, so the state keeps its room when the buttons drop below it.
+            Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(GapRow),
         ) {
@@ -274,7 +272,8 @@ internal fun PrimaryActions(
                 )
             }
         }
-        Spacer(Modifier.width(GapGroup))
+        },
+        end = {
         // The control: a three-button connected cluster, the hero header's own silhouette.
         val mainSource = remember { MutableInteractionSource() }
         val lockContent: @Composable RowScope.() -> Unit = {
@@ -319,12 +318,12 @@ internal fun PrimaryActions(
             },
             // The same target height as the hero header control and every other button.
             modifier = Modifier
-                .widthIn(max = groupMaxWidth)
                 .heightIn(min = ButtonTargetHeight)
                 .testTag(PrimaryActionsClusterTag),
             horizontalAlignment = Alignment.CenterHorizontally,
         )
-    }
+        },
+    )
     ExpandVisibility(noRemoteLock) {
         androidx.compose.foundation.layout.Column(
             Modifier.fillMaxWidth().padding(start = contentPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr), end = GapGroup, bottom = GapRow),
