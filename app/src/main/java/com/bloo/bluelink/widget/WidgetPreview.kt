@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -85,8 +86,9 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
         }
         return
     }
-    // 1f: the plan is budgeted in the wearer's text size alone.
-    val layout = remember(car, choice, size) { layoutCard(car, choice, size.width.value, size.height.value, 1f) }
+    // The system's font size too, as the widget on the home screen is planned with it.
+    val fontScale = LocalDensity.current.fontScale
+    val layout = remember(car, choice, size, fontScale) { layoutCard(car, choice, size.width.value, size.height.value, fontScale) }
     val plan = layout.plan
     val pad = widgetPad(choice.compact).dp
     // The real widget's photo is sharper than it was (see WidgetPhoto), so the preview blurs only a little.

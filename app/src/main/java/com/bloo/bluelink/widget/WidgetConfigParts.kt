@@ -103,8 +103,8 @@ internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetO
     val scheme = MaterialTheme.colorScheme
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val car = model as? WidgetModel.Car
-    // 72dp is one launcher row; 1f as the card preview, the wearer's text size alone.
-    val layout = layoutStrip(car, choice, widthDp, 72f, 1f)
+    // 72dp is one launcher row.
+    val layout = layoutStrip(car, choice, widthDp, 72f, androidx.compose.ui.platform.LocalDensity.current.fontScale)
     val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt())
     Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(shape).background(scheme.surfaceContainerHigh)) {
         if (choice.photo && photoUrl != null) {
