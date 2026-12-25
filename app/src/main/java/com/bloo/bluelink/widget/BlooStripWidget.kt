@@ -68,10 +68,8 @@ private fun StripContent(data: WidgetCars) {
     // The strip follows the same options as the full widget (corners, text size, photo, level colour, which controls),
     // set in the same settings screen, and lays itself out from its real size: a roomier strip adds a state line and a
     // charge bar, a short one stays to the value.
-    // Room for the name, the value, the state line and the bar (about 71dp at 1x) plus the padding; a font scale grows it.
-    val fontScale = context.resources.configuration.fontScale * opts.textSize.scale
-    val plan = planStrip(size.width.value, size.height.value, fontScale, hasBattery = car?.hasBattery == true)
-    val us = opts.textSize.scale
+    val layout = layoutStrip(car, opts, size.width.value, size.height.value, context.resources.configuration.fontScale)
+    val plan = layout.plan
     Box(
         GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(stripCorner(opts.stripShape, size.height)).clickable(open),
     ) {
@@ -88,35 +86,28 @@ private fun StripContent(data: WidgetCars) {
                 )
                 return@Row
             }
-            // A failed command's note (the full widget's red line) takes the name's place for a few seconds, so a refused
-            // lock or unlock is not silent on the strip.
-            val note = car.note
             val levelColor = car.levelArgb?.let { ColorProvider(androidx.compose.ui.graphics.Color(it)) }
             Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    note ?: car.name, maxLines = 1,
+                    layout.title.orEmpty(), maxLines = 1,
                     style = TextStyle(
-                        color = if (note != null) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
-                        fontSize = (12 * us).sp, fontWeight = FontWeight.Medium,
+                        color = if (layout.titleIsNote) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
+                        fontSize = layout.titleSp.sp, fontWeight = FontWeight.Medium,
                     ),
                 )
                 Text(
                     car.value, maxLines = 1,
-                    style = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = (plan.valueSp * us).sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold),
                 )
-                if (plan.showState) {
-                    Text(
-                        car.stateLine, maxLines = 1,
-                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp),
-                    )
-                    if (opts.extras && car.percent != null && plan.showBar) {
-                        Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap5))
-                        ChargeBar(car.percent, levelColor)
-                    }
+                layout.state?.let {
+                    Text(it, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = layout.stateSp.sp))
+                }
+                layout.barPercent?.let {
+                    Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap5))
+                    ChargeBar(it, levelColor)
                 }
             }
-            // The controls the settings chose, as many as the width holds beside the readout.
-            car.stripControls.take(plan.controlCount).forEach { control ->
+            layout.controls.forEach { control ->
                 Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
                 ActionButton(car.vin, control, heightDp = plan.buttonDp)
             }

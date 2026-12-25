@@ -226,7 +226,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     options = segmentsOf("250" to strings.widgetSizeNarrow, "330" to strings.widgetSizeMedium, "410" to strings.widgetSizeWide),
                     selectedKey = stripWidth.toString(),
                 ) { stripWidth = it.toInt() }
-                StripPreview(model, photoUrl, choice, planStrip(stripWidth.toFloat(), 72f, 1f).controlCount)
+                StripPreview(model, photoUrl, choice, stripWidth.toFloat())
             } else {
                 var previewSize by remember { mutableStateOf(PreviewSize.TALL) }
                 SettingsSegmentedRow(
@@ -272,7 +272,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                     SettingsCaption(strings.widgetStripControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
                     DsActionList(actions = StripControl.entries.map { c ->
                         val index = choice.stripControls.indexOf(c)
-                        UiAction(if (index >= 0) "${index + 1} ${stripControlWord(strings, c)}" else stripControlWord(strings, c), stripControlIcon(c), active = index >= 0) {
+                        UiAction(if (index >= 0) "${index + 1} ${stripControlWord(strings, c)}" else stripControlWord(strings, c), previewGlyph(c.action), active = index >= 0) {
                             val now = choice.stripControls
                             // Never empty: a strip with no button is just a label.
                             choice = choice.copy(stripControls = if (c in now) (now - c).ifEmpty { now } else now + c)

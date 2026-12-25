@@ -76,9 +76,8 @@ private fun WidgetContent(data: WidgetCars) {
         WidgetPhotoLayer(car?.vin, opts)
         val root = GlanceModifier.fillMaxSize().padding(pad)
         when (model) {
-            WidgetModel.Sealed -> Message(root, strings.widgetOpenToSignIn, strings.widgetRestartedDetail)
-            WidgetModel.NoCar -> Message(root, strings.widgetNoCarYet, strings.widgetOpenToAddOne)
             is WidgetModel.Car -> AdaptiveBody(root, model, opts)
+            else -> widgetMessage(model, strings)?.let { (title, detail) -> Message(root, title, detail) }
         }
     }
 }
@@ -112,64 +111,55 @@ private fun Message(root: GlanceModifier, title: String, detail: String) {
 private fun AdaptiveBody(root: GlanceModifier, car: WidgetModel.Car, opts: WidgetOptions) {
     val size = LocalSize.current
     val context = androidx.glance.LocalContext.current
-    val plan = planWidget(
-        widthDp = size.width.value,
-        heightDp = size.height.value,
-        fontScale = context.resources.configuration.fontScale * opts.textSize.scale,
-        compact = opts.compact,
-        valueChars = car.value.length,
-        actionCount = car.controls.size,
-        refreshButton = opts.refresh,
-    )
-    // The wearer's text size multiplies every size the plan chose; the plan was budgeted with it, so it still fits.
-    val us = opts.textSize.scale
+    val layout = layoutCard(car, opts, size.width.value, size.height.value, context.resources.configuration.fontScale)
+    val plan = layout.plan
     val levelColor = car.levelArgb?.let { ColorProvider(androidx.compose.ui.graphics.Color(it)) }
-    val valueStyle = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = (plan.valueSp * us).sp, fontWeight = FontWeight.Bold)
+    val valueStyle = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold)
 
     when (plan.arrangement) {
         WidgetArrangement.MINIMAL -> Column(root) {
-            Header(car, showUpdated = false, refresh = plan.refresh, nameSp = (plan.nameSp * us).sp, updatedSp = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp)
+            Header(car, layout)
             Spacer(GlanceModifier.defaultWeight())
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(car.value, maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = valueStyle)
-                ActionButton(car.vin, car.controls.first(), heightDp = plan.buttonHeightDp)
+                layout.controls.firstOrNull()?.let { ActionButton(car.vin, it.first(), heightDp = plan.buttonHeightDp) }
             }
         }
+
         WidgetArrangement.SIDE -> Row(root, verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
-                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, nameSp = (plan.nameSp * us).sp, updatedSp = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp)
+                Header(car, layout)
                 Spacer(GlanceModifier.defaultWeight())
                 Text(car.value, maxLines = 1, style = valueStyle)
-                if (plan.showStatus) StatusText(car, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
+                StatusText(layout)
             }
             Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap12))
-            ControlGrid(car, plan)
+            ControlRows(car.vin, layout, fill = false)
         }
+
         WidgetArrangement.STACK -> Box(root) {
             Column(GlanceModifier.fillMaxSize()) {
-                Header(car, showUpdated = plan.showUpdated, refresh = plan.refresh, nameSp = (plan.nameSp * us).sp, updatedSp = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp)
+                Header(car, layout)
                 // What the plan left over is one fixed gap above the value.
                 Spacer(GlanceModifier.height((plan.spareDp / 2f).dp))
                 Text(car.value, maxLines = 1, style = valueStyle)
-                if (plan.showStatus) StatusText(car, (plan.statusSp * us).sp, withLock = !plan.statusWithoutLock)
-                if (plan.showDetails) {
-                    car.detailLine?.let { line ->
-                        Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap4))
-                        Text(line, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (plan.detailSp * us).sp))
-                    }
+                StatusText(layout)
+                layout.detail?.let { line ->
+                    Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap4))
+                    Text(line, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = layout.detailSp.sp))
                 }
-                if (plan.showBar && opts.extras) {
+                layout.barPercent?.let {
                     Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap * 2))
-                    ChargeBar(car.percent, levelColor)
+                    ChargeBar(it, levelColor)
                 }
                 if (plan.showChips && opts.extras) {
                     Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
-                    StatusChips(car.chips, plan.maxChips)
+                    StatusChips(layout.chips)
                 }
             }
             // The controls sit on their own layer pinned to the bottom, so the readout can never push them off.
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Bottom) {
-                Actions(car, maxActions = plan.maxActions, heightDp = plan.buttonHeightDp, gridColumns = plan.gridColumns)
+                ControlRows(car.vin, layout, fill = true)
             }
         }
     }

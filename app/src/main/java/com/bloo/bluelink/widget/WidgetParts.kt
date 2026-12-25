@@ -42,10 +42,9 @@ import com.bloo.uicommon.content
 
 /** The charge (or fuel) as a bar, with the charge limit's share in a lighter tone when it is known. */
 @Composable
-internal fun ChargeBar(percent: Int?, tint: androidx.glance.unit.ColorProvider? = null) {
-    val pct = percent ?: return
+internal fun ChargeBar(percent: Int, tint: androidx.glance.unit.ColorProvider? = null) {
     androidx.glance.appwidget.LinearProgressIndicator(
-        progress = (pct / 100f).coerceIn(0f, 1f),
+        progress = (percent / 100f).coerceIn(0f, 1f),
         modifier = GlanceModifier.fillMaxWidth().height(WIDGET_BAR_DP.dp).cornerRadius((WIDGET_BAR_DP / 2).dp),
         color = tint ?: GlanceTheme.colors.primary,
         backgroundColor = GlanceTheme.colors.secondaryContainer,
@@ -54,8 +53,7 @@ internal fun ChargeBar(percent: Int?, tint: androidx.glance.unit.ColorProvider? 
 
 /** Small pills for the states worth a glance on a big widget: climate and charging. */
 @Composable
-internal fun StatusChips(all: List<WidgetChip>, maxChips: Int = 3) {
-    val chips = all.take(maxChips)
+internal fun StatusChips(chips: List<WidgetChip>) {
     if (chips.isEmpty()) return
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         chips.forEachIndexed { i, (text, on) ->
@@ -79,33 +77,15 @@ internal fun StatusChips(all: List<WidgetChip>, maxChips: Int = 3) {
     }
 }
 
-/** SIDE: the controls as a grid of circles beside the readout. */
-@Composable
-internal fun ControlGrid(car: WidgetModel.Car, plan: WidgetPlan) {
-    val actions = car.controls.take(plan.maxActions)
-    val cols = plan.gridColumns.coerceAtLeast(1)
-    Column(verticalAlignment = Alignment.CenterVertically) {
-        actions.chunked(cols).forEachIndexed { r, rowActions ->
-            if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
-            Row {
-                rowActions.forEachIndexed { i, action ->
-                    if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-                    ActionButton(car.vin, action, heightDp = plan.buttonHeightDp)
-                }
-            }
-        }
-    }
-}
-
 /** The line under the value: a failure note (in red) else the car's state line. */
 @Composable
-internal fun StatusText(car: WidgetModel.Car, size: TextUnit, withLock: Boolean = true) {
-    val note = car.note
+internal fun StatusText(layout: CardLayout) {
+    val text = layout.status ?: return
     Text(
-        note ?: if (withLock) car.stateLine else car.stateLineNoLock, maxLines = 1,
+        text, maxLines = 1,
         style = TextStyle(
-            color = if (note != null) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
-            fontSize = size,
+            color = if (layout.statusIsNote) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
+            fontSize = layout.statusSp.sp,
             fontWeight = FontWeight.Medium,
         ),
     )
@@ -114,7 +94,7 @@ internal fun StatusText(car: WidgetModel.Car, size: TextUnit, withLock: Boolean 
 // --- Header and controls -----------------------------------------------------------------------
 
 @Composable
-internal fun Header(car: WidgetModel.Car, showUpdated: Boolean, refresh: Boolean, nameSp: TextUnit = com.bloo.uicommon.BlooWidgetText.Title.sp, updatedSp: TextUnit = com.bloo.uicommon.BlooWidgetText.Updated.sp) {
+internal fun Header(car: WidgetModel.Car, layout: CardLayout) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Image(
             ImageProvider(R.drawable.ic_widget_car), null,
@@ -125,18 +105,18 @@ internal fun Header(car: WidgetModel.Car, showUpdated: Boolean, refresh: Boolean
         Column(GlanceModifier.defaultWeight()) {
             Text(
                 car.name, maxLines = 1,
-                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = nameSp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = layout.nameSp.sp, fontWeight = FontWeight.Bold),
             )
-            if (showUpdated) {
+            if (layout.plan.showUpdated) {
                 car.updated?.let { updated ->
                     Text(
                         updated, maxLines = 1,
-                        style = TextStyle(color = if (car.stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = updatedSp),
+                        style = TextStyle(color = if (car.stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = layout.updatedSp.sp),
                     )
                 }
             }
         }
-        if (refresh) RefreshButton(car.vin, car.refreshBusy)
+        if (layout.plan.refresh) RefreshButton(car.vin, car.refreshBusy)
     }
 }
 
@@ -157,34 +137,20 @@ private fun RefreshButton(vin: String, busy: Boolean) {
 }
 
 /**
- * The controls, honouring the widget's options and the room available: at most [maxActions] of them,
- * left to right, so a narrow widget never pushes a button off the edge.
+ * The plan's buttons, row by row: a single row or a two-column grid under the readout ([fill]: every button an equal slice of its
+ * row, so there is no empty run beside them and a lone last one takes the whole row), or circles in a grid beside it.
  */
 @Composable
-internal fun Actions(car: WidgetModel.Car, maxActions: Int, heightDp: Float, gridColumns: Int = 0) {
-    val actions = car.controls.take(maxActions)
-    // The controls SHARE the row, each an equal slice: no empty run beside them, and every tap target is as
-    // big as the widget allows (never under the 44dp the row is tall).
-    if (gridColumns > 0) {
-        // A narrow widget: the controls wrap into rows of [gridColumns], every cell an equal slice and a
-        // lone last control taking its whole row.
-        Column(GlanceModifier.fillMaxWidth()) {
-            actions.chunked(gridColumns).forEachIndexed { r, rowActions ->
-                if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    rowActions.forEachIndexed { i, a ->
-                        if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-                        ActionButton(car.vin, a, modifier = GlanceModifier.defaultWeight(), heightDp = heightDp)
-                    }
+internal fun ControlRows(vin: String, layout: CardLayout, fill: Boolean) {
+    Column(if (fill) GlanceModifier.fillMaxWidth() else GlanceModifier, verticalAlignment = Alignment.CenterVertically) {
+        layout.controls.forEachIndexed { r, row ->
+            if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
+            Row(if (fill) GlanceModifier.fillMaxWidth() else GlanceModifier, verticalAlignment = Alignment.CenterVertically) {
+                row.forEachIndexed { i, control ->
+                    if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
+                    ActionButton(vin, control, modifier = if (fill) GlanceModifier.defaultWeight() else null, heightDp = layout.plan.buttonHeightDp)
                 }
             }
-        }
-        return
-    }
-    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        actions.forEachIndexed { i, a ->
-            if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-            ActionButton(car.vin, a, modifier = GlanceModifier.defaultWeight(), heightDp = heightDp)
         }
     }
 }

@@ -87,7 +87,7 @@ class WidgetSharedTest {
 
     @Test fun `every strip control wears its own icon`() {
         // A copy-paste mistake here shows the wrong glyph on a button, which nothing else would catch.
-        val icons = StripControl.entries.map { stripControlIcon(it) }
+        val icons = StripControl.entries.map { previewGlyph(it.action) }
         assertEquals(StripControl.entries.size, icons.toSet().size, "distinct icons: $icons")
     }
 }

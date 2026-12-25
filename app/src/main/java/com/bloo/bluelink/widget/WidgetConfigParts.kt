@@ -97,19 +97,14 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     }
 }
 
-internal fun stripControlIcon(c: StripControl) = when (c) {
-    StripControl.LOCK -> Icons.Filled.Lock
-    StripControl.CLIMATE -> Icons.Filled.AcUnit
-    StripControl.CHARGE -> Icons.Filled.Bolt
-    StripControl.FLASH -> AppIcons.Flash
-}
-
-/** The strip as the settings draw it: its shape, photo and the first [count] chosen buttons, as the real strip would keep them. */
+/** The strip as the settings draw it: its shape and photo, and the lines and buttons the real strip keeps at [widthDp]. */
 @Composable
-internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetOptions, count: Int) {
+internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetOptions, widthDp: Float) {
     val scheme = MaterialTheme.colorScheme
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val car = model as? WidgetModel.Car
+    // 72dp is one launcher row; 1f as the card preview, the wearer's text size alone.
+    val layout = layoutStrip(car, choice, widthDp, 72f, 1f)
     val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt())
     Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(shape).background(scheme.surfaceContainerHigh)) {
         if (choice.photo && photoUrl != null) {
@@ -121,14 +116,15 @@ internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetO
         }
         Row(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap18), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                DsText(car?.name ?: strings.openBlooWord, role = DsTextRole.WidgetLabel, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                car?.let { DsText(it.value, role = DsTextRole.WidgetValue, weight = FontWeight.Bold, maxLines = 1) }
+                DsText(layout.title ?: strings.openBlooWord, role = DsTextRole.WidgetLabel, color = if (layout.titleIsNote) scheme.error else scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                car?.let { DsText(it.value, role = DsTextRole.WidgetValue, weight = FontWeight.Bold, color = it.levelArgb?.let(::Color) ?: Color.Unspecified, maxLines = 1) }
+                layout.state?.let { DsText(it, role = DsTextRole.WidgetCaption, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                layout.barPercent?.let { PreviewBar(it, car?.levelArgb?.let(::Color) ?: scheme.primary) }
             }
-            car?.stripControls.orEmpty().take(count).forEach { control ->
-                val c = StripControl.entries.first { it.action == control.action }
+            layout.controls.forEach { control ->
                 Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap8))
                 Box(Modifier.size(com.bloo.uicommon.BlooSize.StripControlDisc).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                    com.bloo.uicommon.BlooIcon(stripControlIcon(c), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
+                    com.bloo.uicommon.BlooIcon(previewGlyph(control.action), size = com.bloo.uicommon.IconSize.Row, tint = scheme.onSecondaryContainer)
                 }
             }
         }

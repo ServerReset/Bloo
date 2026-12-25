@@ -71,7 +71,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
     val car = model as? WidgetModel.Car
     if (car == null) {
         // No car: the live widget shows a message, so the preview must not invent one.
-        val sealed = model == WidgetModel.Sealed
+        val message = widgetMessage(model, strings) ?: return
         Box(
             Modifier.size(size.width, size.height).clip(RoundedCornerShape(choice.corner.dp.dp))
                 .background(scheme.surfaceContainer),
@@ -79,18 +79,15 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 com.bloo.uicommon.BlooIcon(com.bloo.uicommon.AppIcons.DirectionsCar, size = com.bloo.uicommon.IconSize.Row, tint = scheme.primary)
-                DsText(if (sealed) strings.widgetOpenToSignIn else strings.widgetNoCarYet, color = scheme.onSurface)
-                DsText(if (sealed) strings.widgetRestartedDetail else strings.widgetOpenToAddOne, color = scheme.onSurfaceVariant)
+                DsText(message.first, color = scheme.onSurface)
+                DsText(message.second, color = scheme.onSurfaceVariant)
             }
         }
         return
     }
-    val us = choice.textSize.scale
-    val valueText = car.value
-    val actions = car.controls.size
-    val plan = remember(size, choice, valueText, actions) {
-        planWidget(size.width.value, size.height.value, us, choice.compact, valueText.length, actions, choice.refresh)
-    }
+    // 1f: the plan is budgeted in the wearer's text size alone.
+    val layout = remember(car, choice, size) { layoutCard(car, choice, size.width.value, size.height.value, 1f) }
+    val plan = layout.plan
     val pad = widgetPad(choice.compact).dp
     // The real widget's photo is sharper than it was (see WidgetPhoto), so the preview blurs only a little.
     val blurRadius = when (choice.blur) {
@@ -135,27 +132,21 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                 )
             }
             Box(Modifier.fillMaxSize().padding(pad)) {
-                val header: @Composable () -> Unit = { PreviewHeader(car.name, plan.refresh, plan.nameSp * us) }
+                val header: @Composable () -> Unit = { PreviewHeader(car.name, plan.refresh, layout.nameSp) }
                 val value: @Composable () -> Unit = {
-                    DsText(valueText, fontSize = (plan.valueSp * us).sp, lineHeight = (plan.valueSp * us * VALUE_LINE).sp, weight = FontWeight.Bold, color = levelColor, maxLines = 1, overflow = TextOverflow.Clip)
+                    DsText(car.value, fontSize = layout.valueSp.sp, lineHeight = (layout.valueSp * VALUE_LINE).sp, weight = FontWeight.Bold, color = levelColor, maxLines = 1, overflow = TextOverflow.Clip)
                 }
                 val status: @Composable () -> Unit = {
-                    if (plan.showStatus) {
-                        DsText(
-                            if (plan.statusWithoutLock) car.stateLineNoLock else car.stateLine, fontSize = (plan.statusSp * us).sp,
-                            lineHeight = (plan.statusSp * us * LINE).sp,
-                            color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    layout.status?.let { PreviewLine(it, layout.statusSp, if (layout.statusIsNote) scheme.error else scheme.onSurfaceVariant) }
                 }
                 when (plan.arrangement) {
                     WidgetArrangement.MINIMAL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
                         // No header: at this size it only ellipsized to "..." and took the value's room.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { value() }
-                            if (plan.buttonHeightDp > 0f) PreviewButton(Icons.Filled.Lock, plan.buttonHeightDp.dp, Modifier)
+                            if (layout.controls.isNotEmpty()) PreviewButton(Icons.Filled.Lock, plan.buttonHeightDp.dp, Modifier)
                         }
-                        if (plan.showStatus) status()
+                        status()
                     }
                     WidgetArrangement.SIDE -> Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         Column(
@@ -165,10 +156,10 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                         ) {
                             header()
                             value()
-                            if (plan.showStatus) status()
+                            status()
                         }
                         Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap12))
-                        PreviewControls(car, plan, circles = true)
+                        PreviewControls(layout, circles = true)
                     }
                     // The controls are measured first and the rest takes what is left, as on the real widget (its controls are
                     // anchored to the bottom): text running taller than planned gives way at the top, never cutting a control off.
@@ -178,25 +169,21 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                         // No spacers of our own: the plan already distributed the height (spareDp is what is left).
                         value()
                         status()
-                        if (plan.showDetails) car.detailLine?.let {
+                        layout.detail?.let {
                             Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap4))
-                            DsText(it, fontSize = (plan.detailSp * us).sp, lineHeight = (plan.detailSp * us * LINE).sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            PreviewLine(it, layout.detailSp, scheme.onSurfaceVariant)
                         }
-                        val percent = car.percent
-                        if (plan.showBar && choice.extras && percent != null) {
+                        layout.barPercent?.let {
                             Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap16))
-                            val pct = percent / 100f
-                            Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.WidgetPreviewBar).clip(CircleShape).background(scheme.secondaryContainer)) {
-                                Box(Modifier.fillMaxWidth(pct.coerceIn(0f, 1f)).height(com.bloo.uicommon.BlooSize.WidgetPreviewBar).clip(CircleShape).background(if (choice.levelTint) levelColor else scheme.primary))
-                            }
+                            PreviewBar(it, if (choice.levelTint) levelColor else scheme.primary)
                         }
                         if (plan.showChips && choice.extras) {
                             Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
-                            PreviewChips(car.chips.take(plan.maxChips))
+                            PreviewChips(layout.chips)
                         }
                       }
                         Spacer(Modifier.height(com.bloo.uicommon.BlooSize.MicroGap8))
-                        PreviewControls(car, plan, circles = false)
+                        PreviewControls(layout, circles = false)
                     }
                 }
             }
@@ -231,38 +218,49 @@ private fun PreviewButton(icon: ImageVector, diameter: Dp, modifier: Modifier) {
     }
 }
 
-/** The controls as the plan lays them out: round buttons in a grid beside the readout, or a row / grid under it. */
 @Composable
-private fun PreviewControls(car: WidgetModel.Car, plan: WidgetPlan, circles: Boolean) {
-    val scheme = MaterialTheme.colorScheme
-    val items = car.controls.map { control ->
-        when (control.action) {
-            com.bloo.bluelink.data.CarAction.TOGGLE_CLIMATE -> Icons.Filled.AcUnit to "Climate"
-            com.bloo.bluelink.data.CarAction.TOGGLE_CHARGE -> Icons.Filled.Bolt to "Charge"
-            com.bloo.bluelink.data.CarAction.FLASH_LIGHTS -> AppIcons.Flash to "Flash"
-            else -> Icons.Filled.Lock to "Lock"
-        }
-    }.take(plan.maxActions)
-    val d = plan.buttonHeightDp.dp
-    if (circles) {
-        val cols = plan.gridColumns.coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8), horizontalAlignment = Alignment.CenterHorizontally) {
-            items.chunked(cols).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) { row.forEach { PreviewButton(it.first, d, Modifier) } }
-            }
-        }
-        return
+private fun PreviewLine(text: String, sp: Float, color: Color) {
+    DsText(text, fontSize = sp.sp, lineHeight = (sp * LINE).sp, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
+internal fun PreviewBar(percent: Int, fill: Color) {
+    val height = com.bloo.uicommon.BlooSize.WidgetPreviewBar
+    Box(Modifier.fillMaxWidth().height(height).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)) {
+        Box(Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(height).clip(CircleShape).background(fill))
     }
-    val perRow = if (plan.gridColumns > 0) plan.gridColumns else items.size.coerceAtLeast(1)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) {
-        items.chunked(perRow).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) {
-                row.forEach { (icon, _) ->
-                    Box(
-                        Modifier.weight(1f).height(d).clip(RoundedCornerShape(d / 2)).background(scheme.secondaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature, tint = scheme.onSecondaryContainer)
+}
+
+/** The settings previews' glyph for a control. */
+internal fun previewGlyph(action: String): ImageVector = when (action) {
+    com.bloo.bluelink.data.CarAction.TOGGLE_CLIMATE -> Icons.Filled.AcUnit
+    com.bloo.bluelink.data.CarAction.TOGGLE_CHARGE -> Icons.Filled.Bolt
+    com.bloo.bluelink.data.CarAction.FLASH_LIGHTS -> AppIcons.Flash
+    else -> Icons.Filled.Lock
+}
+
+/** The layout's buttons, row by row: round ones in a grid beside the readout, or pills sharing each row under it. */
+@Composable
+private fun PreviewControls(layout: CardLayout, circles: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val d = layout.plan.buttonHeightDp.dp
+    Column(
+        if (circles) Modifier else Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8),
+        horizontalAlignment = if (circles) Alignment.CenterHorizontally else Alignment.Start,
+    ) {
+        layout.controls.forEach { row ->
+            Row(if (circles) Modifier else Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap8)) {
+                row.forEach { control ->
+                    if (circles) {
+                        PreviewButton(previewGlyph(control.action), d, Modifier)
+                    } else {
+                        Box(
+                            Modifier.weight(1f).height(d).clip(RoundedCornerShape(d / 2)).background(scheme.secondaryContainer),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            com.bloo.uicommon.BlooIcon(previewGlyph(control.action), size = com.bloo.uicommon.IconSize.Feature, tint = scheme.onSecondaryContainer)
+                        }
                     }
                 }
             }
