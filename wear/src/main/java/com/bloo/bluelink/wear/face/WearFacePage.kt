@@ -1,5 +1,7 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.bluelink.data.rangeLabel
+import com.bloo.bluelink.wear.WearPresets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +60,7 @@ internal fun WearFacePage(
                 stale = ui.stale,
                 status = faceStatus,
                 carState = v.localizedCarStateLine(strings),
+                range = v.rangeLabel(WearPresets.metricDistance),
                 onHubHold = onEditFace,
             )
         }

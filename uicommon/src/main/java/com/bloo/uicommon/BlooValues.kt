@@ -719,6 +719,8 @@ object BlooSize {
     val PullRefreshDistance = 56.dp
     val WearRingStroke = 8.dp
     val WearReferenceFace = 227.dp
+    /** A large watch display (Wear OS's own 225dp breakpoint): layouts add to what they show, not only scale. */
+    val WearLargeDisplay = 225.dp
     val CollapseReturnMargin = 24.dp
     val RestBelowStatusBar = 56.dp
     val HeaderCornerGap = 12.dp

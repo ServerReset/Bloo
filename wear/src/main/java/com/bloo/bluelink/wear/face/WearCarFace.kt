@@ -41,6 +41,8 @@ fun WearCarFace(
     status: FaceStatus? = null,
     /** What the car is doing, under the value in the centre (see [com.bloo.bluelink.data.carStateLine]). */
     carState: String = "",
+    /** The car's range ("181 mi"), shown in the centre of a large face; null when the car reports none. */
+    range: String? = null,
     /** Holding the centre (a long press, with a buzz) changes the four quarters. */
     onHubHold: (() -> Unit)? = null,
 ) {
@@ -75,7 +77,7 @@ fun WearCarFace(
                 WearFaceHub(
                     value = value, caption = caption, tint = tint,
                     size = (2f * HubRadius * unit).dp,
-                    state = carState, status = status,
+                    state = carState, range = range, status = status,
                     pressed = press.pressed == QuadrantPress.HUB,
                 )
             }

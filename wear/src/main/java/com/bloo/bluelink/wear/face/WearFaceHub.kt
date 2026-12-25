@@ -5,6 +5,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +44,8 @@ fun WearFaceHub(
     tint: Color,
     size: Dp,
     state: String = "",
+    /** The car's range: a large face has the room to say it under the value. */
+    range: String? = null,
     status: FaceStatus? = null,
     pressed: Boolean = false,
 ) {
@@ -60,10 +64,15 @@ fun WearFaceHub(
         // The value and its lines are one centred stack, so two state lines can't grow up into the value.
         // A really small hub keeps one state line: a second one was clipped by the circle there.
         val maxStateLines = if (size < 58.dp) 1 else 2
-        val stateLines = if (status == null) state.split(" · ").filter { it.isNotBlank() }.take(maxStateLines) else emptyList()
+        val rangeLine = range?.takeIf { status == null && size >= LargeHub }
+        val stateLines = if (status == null) listOfNotNull(rangeLine) + state.split(" · ").filter { it.isNotBlank() }.take(maxStateLines) else emptyList()
         val lineCount = stateLines.size + if ((status?.text ?: caption).isNotBlank()) 1 else 0
         // With two or more lines under it the value takes a little less of the hub, so the whole stack fits inside the circle.
-        val valueShare = when { lineCount >= 3 -> 0.24f; lineCount == 2 -> 0.30f; else -> 0.36f }
+        val valueShare = when {
+            lineCount >= 3 -> if (size >= LargeHub) 0.27f else 0.24f
+            lineCount == 2 -> 0.30f
+            else -> 0.36f
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AnimatedValue(
                 value = value,
@@ -104,6 +113,9 @@ fun WearFaceHub(
     }
 }
 
+/** The hub of a face about 225dp across or more: tall enough for the range and both state lines. */
+private val LargeHub = 74.dp
+
 /**
  * One line under the hub's value, sized as a share of the hub and shrunk for a long line so it never wraps.
  */
@@ -127,7 +139,8 @@ private fun HubLine(text: String, color: Color, hubSize: Dp) {
         softWrap = false,
         overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
         // The hub's width inside its side padding (12% each side): the lines sit in the middle of the hub now, where the circle is widest.
-        modifier = Modifier.width(hubSize * 0.76f),
+        // Each line takes the same slot in every script: Arabic's taller font metrics pushed the third one out of the circle.
+        modifier = Modifier.width(hubSize * 0.76f).height((fit.coerceAtLeast(8f) * 1.25f).dp).wrapContentHeight(unbounded = true),
     )
 }
 

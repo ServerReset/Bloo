@@ -34,7 +34,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A tool, not a check: draws the watch's screens on small round faces so they can be looked at without a device.
- * RENDER_WEAR="192@1.3 213@1.0" picks face size (dp) and font scale, RENDER_OUT the folder. One sheet per size: a row per screen,
+ * RENDER_WEAR="192@1.3 240/square 227/de" picks face size (dp), font scale, and optionally "square" and a language (ar draws
+ * right to left), RENDER_OUT the folder. One sheet per entry: a row per screen,
  * a column per scroll step down to its end, each cut to the round display.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -57,29 +58,37 @@ class WearRenderTest {
         val out = File(System.getenv("RENDER_OUT") ?: "build/wear-render").apply { mkdirs() }
         val only = System.getenv("RENDER_SCREENS").orEmpty().split(",").filter { it.isNotBlank() }
         spec.split(" ").filter { it.isNotBlank() }.forEach { entry ->
-            val (size, scale) = entry.split("@").let { it[0].toInt() to it.getOrElse(1) { "1.0" }.toFloat() }
-            RuntimeEnvironment.setQualifiers("w${size}dp-h${size}dp-small-notlong-round-watch-xhdpi")
+            val parts = entry.split("/")
+            val (size, scale) = parts[0].split("@").let { it[0].toInt() to it.getOrElse(1) { "1.0" }.toFloat() }
+            val square = "square" in parts
+            val lang = parts.drop(1).firstOrNull { it != "square" } ?: "en"
+            strings = wearStringsFor(lang)
+            val direction = if (lang == "ar") "ldrtl" else "ldltr"
+            val shape = if (square) "notround" else "round"
+            RuntimeEnvironment.setQualifiers("$lang-$direction-w${size}dp-h${size}dp-small-notlong-$shape-watch-xhdpi")
             RuntimeEnvironment.setFontScale(scale)
             val rows = screens().filter { only.isEmpty() || it.first in only }.map { (name, content) -> name to shoot(content) }
-            sheet(rows, File(out, "wear_${size}_$scale.png"))
+            sheet(rows, File(out, "wear_${size}_${scale}_${lang}${if (square) "_square" else ""}.png"), square)
         }
     }
+
+    private var strings: WearStrings = WearStringsEn
 
     private fun screens(): List<Pair<String, @Composable () -> Unit>> {
         val repo = WearSnapshotRepository(ApplicationProvider.getApplicationContext())
         fun ui() = WearCarUi(repo, car, listOf(car), false, true, false, emptySet(), null, { it() }, false)
-        val slots = WearFaceControls.all(WearStringsEn).take(4).map { it.key }
+        val slots = WearFaceControls.all(strings).take(4).map { it.key }
         fun section(section: CarSection): @Composable () -> Unit = { WearCarSection(ui(), rememberWearUpdateState(), section) }
         return listOf<Pair<String, @Composable () -> Unit>>(
             "hub" to { WearApp(repo, demoCar = true) },
         ) + CarSection.entries.map { it.name.lowercase() to section(it) } + listOf<Pair<String, @Composable () -> Unit>>(
             "editor" to { WearFaceEditor(car, slots, {}, {}) },
             "picker" to { WearControlPicker("Top left", slots[0], car, {}, {}) },
-            "climatelist" to { WearClimateList(car, WearStringsEn.whichClimateTitle, {}, {}) },
+            "climatelist" to { WearClimateList(car, strings.whichClimateTitle, {}, {}) },
             "confirm" to {
                 WearConfirmScreen(
-                    AppIcons.LockOpen, WearStringsEn.unlockConfirmTitleTpl.replace("%1\$s", car.name), WearStringsEn.unlockConfirmDetail,
-                    WearStringsEn.unlockWord, destructive = true, onConfirm = {}, onCancel = {},
+                    AppIcons.LockOpen, strings.unlockConfirmTitleTpl.replace("%1\$s", car.name), strings.unlockConfirmDetail,
+                    strings.unlockWord, destructive = true, onConfirm = {}, onCancel = {},
                 )
             },
         )
@@ -90,7 +99,7 @@ class WearRenderTest {
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
-                CompositionLocalProvider(LocalWearStrings provides WearStringsEn) {
+                CompositionLocalProvider(LocalWearStrings provides strings) {
                     WearTheme { Surface(Modifier.fillMaxSize(), color = Color.Black) { content() } }
                 }
             }
@@ -110,7 +119,7 @@ class WearRenderTest {
         return frames
     }
 
-    private fun sheet(rows: List<Pair<String, List<Bitmap>>>, file: File) {
+    private fun sheet(rows: List<Pair<String, List<Bitmap>>>, file: File, square: Boolean) {
         val cell = rows.first().second.first().width
         val columns = rows.maxOf { it.second.size }
         val sheet = Bitmap.createBitmap(columns * (cell + Gap), rows.size * (cell + Gap), Bitmap.Config.ARGB_8888)
@@ -122,7 +131,7 @@ class WearRenderTest {
                 val x = column * (cell + Gap).toFloat()
                 val y = row * (cell + Gap).toFloat()
                 canvas.save()
-                canvas.clipPath(Path().apply { addCircle(x + cell / 2f, y + cell / 2f, cell / 2f, Path.Direction.CW) })
+                if (!square) canvas.clipPath(Path().apply { addCircle(x + cell / 2f, y + cell / 2f, cell / 2f, Path.Direction.CW) })
                 canvas.drawBitmap(bitmap, x, y, null)
                 canvas.restore()
                 if (column == 0) canvas.drawText(name, x, y + 20f, label)
