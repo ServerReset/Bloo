@@ -198,6 +198,17 @@ private object HeroLoadStagger {
     }
 }
 
+/** The least height the open hero's header and readout need without touching, at the current text size. */
+@Composable
+private fun heroTextHeight(): Dp {
+    val type = MaterialTheme.typography
+    return with(LocalDensity.current) {
+        val numbers = maxOf(type.displayMedium.lineHeight.toPx(), type.headlineMedium.lineHeight.toPx() + type.labelLarge.lineHeight.toPx()).toDp()
+        com.bloo.uicommon.BlooSize.HeroHeaderReach + numbers + com.bloo.uicommon.BlooSize.MicroGap6 +
+            com.bloo.uicommon.BlooSize.ChargeBar + com.bloo.uicommon.BlooSize.HeroReadoutBottom
+    }
+}
+
 /** Clean brand gradient by default; the user's photo if set. */
 @Composable
 internal fun HeroVisual(
@@ -215,7 +226,11 @@ internal fun HeroVisual(
     val density = LocalDensity.current
     val sizeModifier = when {
         // 16:9 but height-capped: a plain aspect ratio made a slab on wide columns, a fixed height cut the text on a phone.
-        aspectRatio != null -> Modifier.fillMaxWidth().cappedAspect(aspectRatio, with(density) { com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight.toPx() })
+        aspectRatio != null -> Modifier.fillMaxWidth().cappedAspect(
+            aspectRatio,
+            maxHeightPx = with(density) { com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight.toPx() },
+            minHeightPx = with(density) { heroTextHeight().toPx() },
+        )
         else -> Modifier.fillMaxWidth().height(height)
     }
     if (imageUrl.isNullOrBlank()) {

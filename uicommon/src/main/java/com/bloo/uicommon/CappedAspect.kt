@@ -6,11 +6,13 @@ import androidx.compose.ui.unit.Constraints
 
 /**
  * Lays content out at [ratio] to its width, but no taller than [maxHeightPx], so the content
- * stays a band on any width. A plain [layout] modifier, not a SubcomposeLayout, so it is cheap.
+ * stays a band on any width. Never shorter than [minHeightPx], what has to fit on it: a narrow window or
+ * large text would otherwise squeeze a band too thin for its own words. A plain [layout] modifier, not a
+ * SubcomposeLayout, so it is cheap.
  */
-fun Modifier.cappedAspect(ratio: Float, maxHeightPx: Float): Modifier = layout { measurable, constraints ->
+fun Modifier.cappedAspect(ratio: Float, maxHeightPx: Float, minHeightPx: Float = 0f): Modifier = layout { measurable, constraints ->
     val w = constraints.maxWidth.coerceAtLeast(0)
-    val h = (w / ratio).toInt().coerceIn(0, maxHeightPx.toInt().coerceAtLeast(0))
+    val h = maxOf((w / ratio).coerceAtMost(maxHeightPx), minHeightPx).toInt().coerceAtLeast(0)
     val p = measurable.measure(Constraints.fixed(w, h))
     layout(w, h) { p.place(0, 0) }
 }

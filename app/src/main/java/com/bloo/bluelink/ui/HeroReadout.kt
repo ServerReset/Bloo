@@ -59,6 +59,7 @@ import com.bloo.uicommon.legible
 import com.bloo.uicommon.GapRow
 import androidx.compose.runtime.Immutable
 import com.bloo.uicommon.ColdStartWindow
+import com.bloo.uicommon.shrinkToWidth
 import androidx.compose.ui.unit.Constraints
 
 /** What a screen reader says for the readout: the charge, the range and the state, in one sentence instead of three loose numbers. */
@@ -234,8 +235,9 @@ internal fun HeroNumbers(
     val rangeStyle = remember(type, styleT) { lerp(type.titleMedium, type.headlineMedium, styleT).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Unspecified) }
     Row(
         modifier = when {
-            width != null -> Modifier.width(width)
-            fillWidth -> Modifier.fillMaxWidth()
+            // Both figures are always shown whole: on a narrow card, or with large text, they get smaller together.
+            width != null -> Modifier.width(width).shrinkToWidth()
+            fillWidth -> Modifier.fillMaxWidth().shrinkToWidth()
             else -> Modifier
         },
         verticalAlignment = verticalAlign,

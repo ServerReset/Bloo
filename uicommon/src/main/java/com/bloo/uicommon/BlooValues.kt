@@ -693,6 +693,7 @@ object BlooSize {
     val HeroTextClearTop = 60.dp
     val HeroTextClearBottom = 72.dp
     val MaxHeroPhotoHeight = 300.dp
+    val HeroHeaderReach = 72.dp   // from the hero's top to just under its header button
     val SettingsModeTabWidth = 200.dp
     val DetailsPanelCorner = BlooShape.Radius + 12.dp
     val PebbleMapCorner = BlooShape.Radius
