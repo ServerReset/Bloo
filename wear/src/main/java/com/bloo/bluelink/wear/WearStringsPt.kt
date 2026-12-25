@@ -17,6 +17,7 @@ val WearStringsPt = WearStrings(
     climateWord = "Climatização",
     climateOffWord = "Climatização desligada",
     climateOnWord = "Climatização ligada",
+    climateRunningWord = "Ligado",
     climateOnHint = "Inicia com os ajustes habituais",
     climateStopHint = "Para",
     smartClimateHint = "Para o clima no carro",

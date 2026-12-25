@@ -26,6 +26,7 @@ data class WearStrings(
     val climateWord: String,
     val climateOffWord: String,
     val climateOnWord: String,
+    val climateRunningWord: String,
     val climateOnHint: String,
     val climateStopHint: String,
     val smartClimateHint: String,

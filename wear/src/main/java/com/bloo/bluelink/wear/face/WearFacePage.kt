@@ -39,6 +39,7 @@ internal fun WearFacePage(
                     control.label(v, strings), control.icon(v),
                     active = control.active(v),
                     pending = ui.isPending(control.action),
+                    detail = WearFaceControls.detail(key, v, strings),
                 ) {
                     when {
                         control.needsChoice(v) -> onChooseClimate(slot)
@@ -52,7 +53,7 @@ internal fun WearFacePage(
             WearCarFace(
                 modifier = Modifier.fillMaxSize(),
                 value = v.localizedBigValue(strings),
-                caption = "",
+                caption = v.name,
                 progress = v.percent?.let { it / 100f },
                 limitPct = v.chargeLimitPct,
                 tint = faceTint(v.percent, v.charging == true, MaterialTheme.colorScheme.onBackground),

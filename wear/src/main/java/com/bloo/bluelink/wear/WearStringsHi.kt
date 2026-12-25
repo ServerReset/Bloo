@@ -17,6 +17,7 @@ val WearStringsHi = WearStrings(
     climateWord = "क्लाइमेट",
     climateOffWord = "क्लाइमेट बंद",
     climateOnWord = "क्लाइमेट चालू",
+    climateRunningWord = "चालू",
     climateOnHint = "सामान्य सेटिंग पर शुरू करता है",
     climateStopHint = "इसे रोकता है",
     smartClimateHint = "कार पर मौसम के लिए",
