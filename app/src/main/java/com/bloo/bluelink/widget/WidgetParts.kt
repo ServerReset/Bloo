@@ -37,17 +37,14 @@ import com.bloo.bluelink.MainActivity
 import com.bloo.bluelink.R
 import com.bloo.bluelink.data.CarAction
 import com.bloo.bluelink.data.CarLabels
-import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.isStale
 import com.bloo.uicommon.container
 import com.bloo.uicommon.content
 
 /** The charge (or fuel) as a bar, with the charge limit's share in a lighter tone when it is known. */
 @Composable
-internal fun ChargeBar(car: VehicleSnapshot, tint: androidx.glance.unit.ColorProvider? = null) {
-    val pct = car.percent ?: return
+internal fun ChargeBar(percent: Int, tint: androidx.glance.unit.ColorProvider? = null) {
     androidx.glance.appwidget.LinearProgressIndicator(
-        progress = (pct / 100f).coerceIn(0f, 1f),
+        progress = (percent / 100f).coerceIn(0f, 1f),
         modifier = GlanceModifier.fillMaxWidth().height(WIDGET_BAR_DP.dp).cornerRadius((WIDGET_BAR_DP / 2).dp),
         color = tint ?: GlanceTheme.colors.primary,
         backgroundColor = GlanceTheme.colors.secondaryContainer,
@@ -56,13 +53,7 @@ internal fun ChargeBar(car: VehicleSnapshot, tint: androidx.glance.unit.ColorPro
 
 /** Small pills for the states worth a glance on a big widget: climate and charging. */
 @Composable
-internal fun StatusChips(car: VehicleSnapshot, maxChips: Int = 3) {
-    val chips = buildList {
-        val ws = LocalWidgetStrings.current
-        car.climateOn?.let { add((if (it) ws.climateOnWord else ws.climateOffWord) to it) }
-        if (car.hasBattery) car.charging?.let { add((if (it) ws.charging else ws.notChargingWord) to it) }
-        car.chargeLimitPct?.let { add(ws.widgetChargeLimitTpl.replace("%1\$s", "$it") to false) }
-    }.take(maxChips)
+internal fun StatusChips(chips: List<WidgetChip>) {
     if (chips.isEmpty()) return
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         chips.forEachIndexed { i, (text, on) ->
@@ -86,36 +77,15 @@ internal fun StatusChips(car: VehicleSnapshot, maxChips: Int = 3) {
     }
 }
 
-/** The controls the widget offers for [car], in order, honouring its options: lock always, then climate, charge (a car with a battery) and lights, at most [max]. */
-private fun widgetActions(car: VehicleSnapshot, opts: WidgetOptions, max: Int): List<String> =
-    widgetActionKeys(opts.climate, opts.charge, opts.flash, car.hasBattery).take(max)
-
-/** SIDE: the controls as a grid of circles beside the readout. */
-@Composable
-internal fun ControlGrid(car: VehicleSnapshot, pending: String?, armed: Boolean, opts: WidgetOptions, plan: WidgetPlan) {
-    val actions = widgetActions(car, opts, plan.maxActions)
-    val cols = plan.gridColumns.coerceAtLeast(1)
-    Column(verticalAlignment = Alignment.CenterVertically) {
-        actions.chunked(cols).forEachIndexed { r, rowActions ->
-            if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
-            Row {
-                rowActions.forEachIndexed { i, action ->
-                    if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-                    ActionButton(car, action, pending, armed, heightDp = plan.buttonHeightDp)
-                }
-            }
-        }
-    }
-}
-
 /** The line under the value: a failure note (in red) else the car's state line. */
 @Composable
-internal fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, withLock: Boolean = true) {
+internal fun StatusText(layout: CardLayout) {
+    val text = layout.status ?: return
     Text(
-        note ?: car.localizedStateLineOrParked(LocalWidgetMetric.current, LocalWidgetStrings.current, withLock), maxLines = 1,
+        text, maxLines = 1,
         style = TextStyle(
-            color = if (note != null) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
-            fontSize = size,
+            color = if (layout.statusIsNote) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
+            fontSize = layout.statusSp.sp,
             fontWeight = FontWeight.Medium,
         ),
     )
@@ -124,8 +94,7 @@ internal fun StatusText(car: VehicleSnapshot, note: String?, size: TextUnit, wit
 // --- Header and controls -----------------------------------------------------------------------
 
 @Composable
-internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean, pending: String?, nameSp: TextUnit = com.bloo.uicommon.BlooWidgetText.Title.sp, updatedSp: TextUnit = com.bloo.uicommon.BlooWidgetText.Updated.sp) {
-    val stale = car.isStale()
+internal fun Header(car: WidgetModel.Car, layout: CardLayout) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Image(
             ImageProvider(R.drawable.ic_widget_car), null,
@@ -136,28 +105,27 @@ internal fun Header(car: VehicleSnapshot, showUpdated: Boolean, refresh: Boolean
         Column(GlanceModifier.defaultWeight()) {
             Text(
                 car.name, maxLines = 1,
-                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = nameSp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = layout.nameSp.sp, fontWeight = FontWeight.Bold),
             )
-            if (showUpdated) {
-                widgetUpdatedLabel(androidx.glance.LocalContext.current, car.fetchedAt, LocalWidgetStrings.current)?.let { updated ->
+            if (layout.plan.showUpdated) {
+                car.updated?.let { updated ->
                     Text(
                         updated, maxLines = 1,
-                        style = TextStyle(color = if (stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = updatedSp),
+                        style = TextStyle(color = if (car.stale) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant, fontSize = layout.updatedSp.sp),
                     )
                 }
             }
         }
-        if (refresh) RefreshButton(car, pending)
+        if (layout.plan.refresh) RefreshButton(car.vin, car.refreshBusy)
     }
 }
 
 /** A small refresh control in the header: re-fetches this car's status through the same runner. */
 @Composable
-private fun RefreshButton(car: VehicleSnapshot, pending: String?) {
-    val busy = pending == "${car.vin}:${CarAction.REFRESH}"
+private fun RefreshButton(vin: String, busy: Boolean) {
     Box(
         modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetButtonDisc).cornerRadius(com.bloo.uicommon.BlooShape.Radius).background(GlanceTheme.colors.secondaryContainer)
-            .clickable(actionFor(car, CarAction.REFRESH, busy)),
+            .clickable(actionFor(vin, WidgetControl(CarAction.REFRESH, active = false, locked = false, busy = busy, armed = false))),
         contentAlignment = Alignment.Center,
     ) {
         Image(
@@ -169,34 +137,20 @@ private fun RefreshButton(car: VehicleSnapshot, pending: String?) {
 }
 
 /**
- * The controls, honouring the widget's options and the room available: at most [maxActions] of them,
- * left to right, so a narrow widget never pushes a button off the edge.
+ * The plan's buttons, row by row: a single row or a two-column grid under the readout ([fill]: every button an equal slice of its
+ * row, so there is no empty run beside them and a lone last one takes the whole row), or circles in a grid beside it.
  */
 @Composable
-internal fun Actions(car: VehicleSnapshot, pending: String?, armed: Boolean, opts: WidgetOptions, maxActions: Int, heightDp: Float, gridColumns: Int = 0) {
-    val actions = widgetActions(car, opts, maxActions)
-    // The controls SHARE the row, each an equal slice: no empty run beside them, and every tap target is as
-    // big as the widget allows (never under the 44dp the row is tall).
-    if (gridColumns > 0) {
-        // A narrow widget: the controls wrap into rows of [gridColumns], every cell an equal slice and a
-        // lone last control taking its whole row.
-        Column(GlanceModifier.fillMaxWidth()) {
-            actions.chunked(gridColumns).forEachIndexed { r, rowActions ->
-                if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    rowActions.forEachIndexed { i, a ->
-                        if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-                        ActionButton(car, a, pending, armed, modifier = GlanceModifier.defaultWeight(), heightDp = heightDp)
-                    }
+internal fun ControlRows(vin: String, layout: CardLayout, fill: Boolean) {
+    Column(if (fill) GlanceModifier.fillMaxWidth() else GlanceModifier, verticalAlignment = Alignment.CenterVertically) {
+        layout.controls.forEachIndexed { r, row ->
+            if (r > 0) Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap))
+            Row(if (fill) GlanceModifier.fillMaxWidth() else GlanceModifier, verticalAlignment = Alignment.CenterVertically) {
+                row.forEachIndexed { i, control ->
+                    if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
+                    ActionButton(vin, control, modifier = if (fill) GlanceModifier.defaultWeight() else null, heightDp = layout.plan.buttonHeightDp)
                 }
             }
-        }
-        return
-    }
-    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        actions.forEachIndexed { i, a ->
-            if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-            ActionButton(car, a, pending, armed, modifier = GlanceModifier.defaultWeight(), heightDp = heightDp)
         }
     }
 }
@@ -204,34 +158,23 @@ internal fun Actions(car: VehicleSnapshot, pending: String?, armed: Boolean, opt
 /**
  * THE widget control: one button for every size and layout. Left to size itself it is a circle of [heightDp]; given a
  * [modifier] with a width (an equal share of its row or grid cell) it flexes into a pill that fills it, so one shape
- * serves a single row, a grid, a skinny column and the round buttons beside the readout. It always shows an icon (the
- * car's CURRENT state: a lock closed or open, climate and charge lit when on), ignores taps while its command is in
+ * serves a single row, a grid, a skinny column and the round buttons beside the readout. It always shows a glyph (the
+ * lock's is what a tap does: an open padlock while locked; climate and charge are lit when on), ignores taps while its command is in
  * flight, and for an Unlock asks "OK?" first.
  */
 @Composable
 internal fun ActionButton(
-    car: VehicleSnapshot,
-    action: String,
-    pending: String?,
-    armed: Boolean,
+    vin: String,
+    control: WidgetControl,
     /** A width from the row (an equal share); none = a circle. */
     modifier: GlanceModifier? = null,
     /** The control's height from the plan (taller on a taller widget). */
     heightDp: Float = 46f,
 ) {
-    val busy = pending == "${car.vin}:$action"
-    val locked = car.locked == true
-    val active = when (action) {
-        CarAction.TOGGLE_CLIMATE -> car.climateOn == true
-        CarAction.TOGGLE_CHARGE -> car.charging == true
-        else -> false
-    }
-    val icon = when (action) {
-        CarAction.TOGGLE_LOCK -> if (locked) R.drawable.ic_widget_unlock else R.drawable.ic_widget_lock
-        CarAction.TOGGLE_CLIMATE -> R.drawable.ic_widget_climate
-        CarAction.FLASH_LIGHTS -> R.drawable.ic_widget_flash
-        else -> R.drawable.ic_widget_bolt
-    }
+    val action = control.action
+    val busy = control.busy
+    val locked = control.locked
+    val active = control.active
     // What a tap will DO, in the app's own words, for a screen reader ("Climate" alone doesn't say start or stop).
     val ws = LocalWidgetStrings.current
     val spoken = when (action) {
@@ -241,14 +184,13 @@ internal fun ActionButton(
         CarAction.FLASH_LIGHTS -> ws.flashLightsDesc
         else -> action
     }
-    // Armed is the pending UNLOCK: only the lock button is waiting on it.
-    val armedHere = armed && action == CarAction.TOGGLE_LOCK
+    val armedHere = control.armed
     val text = when {
         busy -> "..."
         armedHere -> ws.armedOkWord
         else -> null
     }
-    val lit = active || armedHere
+    val lit = control.lit
     val container: ColorProvider = if (lit) GlanceTheme.colors.primary else GlanceTheme.colors.secondaryContainer
     val content: ColorProvider = if (lit) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSecondaryContainer
     val h = heightDp.dp
@@ -257,14 +199,14 @@ internal fun ActionButton(
             .height(h)
             .background(container)
             .cornerRadius(h / 2)
-            .clickable(actionFor(car, action, busy)),
+            .clickable(actionFor(vin, control)),
         contentAlignment = Alignment.Center,
     ) {
         if (text == null) {
             Image(
                 // Said aloud by a screen reader: the button's only content is this glyph.
-                ImageProvider(icon), spoken,
-                modifier = GlanceModifier.size(if (heightDp >= 56f) com.bloo.uicommon.BlooSize.WidgetStripGlyphLarge else com.bloo.uicommon.BlooSize.WidgetStripGlyphSmall),
+                ImageProvider(widgetGlyph(control)), spoken,
+                modifier = GlanceModifier.size(widgetGlyphSize(heightDp)),
                 colorFilter = ColorFilter.tint(content),
             )
         } else {
@@ -273,16 +215,32 @@ internal fun ActionButton(
     }
 }
 
+/** The glyph on a control's button, drawn by the widget and by the settings previews. */
+internal fun widgetGlyph(control: WidgetControl): Int = when (control.action) {
+    CarAction.TOGGLE_LOCK -> if (control.locked) R.drawable.ic_widget_unlock else R.drawable.ic_widget_lock
+    CarAction.TOGGLE_CLIMATE -> R.drawable.ic_widget_climate
+    CarAction.FLASH_LIGHTS -> R.drawable.ic_widget_flash
+    else -> R.drawable.ic_widget_bolt
+}
+
+internal fun widgetGlyphSize(heightDp: Float) =
+    if (heightDp >= 56f) com.bloo.uicommon.BlooSize.WidgetStripGlyphLarge else com.bloo.uicommon.BlooSize.WidgetStripGlyphSmall
+
 /**
- * What a tap does: run the command, unless it is already busy, when it opens the app instead (so a
+ * What a tap does: run the command, or ask for authentication first. While it is already busy it opens the app instead (so a
  * stuck command is one tap from the app rather than a dead button).
  */
 @Composable
-private fun actionFor(car: VehicleSnapshot, action: String, busy: Boolean): Action =
-    if (busy) {
-        actionStartActivity(Intent(androidx.glance.LocalContext.current, MainActivity::class.java))
-    } else {
-        actionRunCallback<CarActionCallback>(
-            actionParametersOf(WidgetKeys.PARAM_VIN to car.vin, WidgetKeys.PARAM_ACTION to action),
+private fun actionFor(vin: String, control: WidgetControl): Action {
+    val context = androidx.glance.LocalContext.current
+    return when {
+        control.busy -> actionStartActivity(Intent(context, MainActivity::class.java))
+        control.needsAuth -> {
+            val id = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(androidx.glance.LocalGlanceId.current)
+            actionStartActivity(WidgetAuthActivity.intent(context, id, vin, control.action))
+        }
+        else -> actionRunCallback<CarActionCallback>(
+            actionParametersOf(WidgetKeys.PARAM_VIN to vin, WidgetKeys.PARAM_ACTION to control.action),
         )
     }
+}

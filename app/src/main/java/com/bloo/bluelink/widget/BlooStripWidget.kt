@@ -11,7 +11,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -28,8 +27,8 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import com.bloo.bluelink.data.CarAction
-import com.bloo.bluelink.data.VehicleSnapshot
 
 /** A button the strip can carry, in the order the settings chose; the narrower the strip, the fewer from the front it keeps. */
 internal enum class StripControl(val key: String, val label: String, val action: String) {
@@ -41,16 +40,6 @@ internal enum class StripControl(val key: String, val label: String, val action:
     companion object {
         fun parse(raw: String?): List<StripControl>? =
             raw?.split(",")?.mapNotNull { k -> entries.firstOrNull { it.key == k } }?.distinct()?.takeIf { it.isNotEmpty() }
-
-        /** The chosen controls, or (a strip made before this choice existed) the ones its old switches left on. */
-        fun of(prefs: Preferences, opts: WidgetOptions): List<StripControl> =
-            parse(prefs[WidgetKeys.STRIP_CONTROLS]) ?: buildList {
-                add(LOCK)
-                if (opts.climate) add(CLIMATE)
-                if (opts.charge) add(CHARGE)
-                if (opts.flash) add(FLASH)
-            }
-
         fun encode(list: List<StripControl>) = list.joinToString(",") { it.key }
     }
 }
@@ -65,93 +54,73 @@ internal enum class StripControl(val key: String, val label: String, val action:
 class BlooStripWidget : BlooGlanceWidget() {
     // Exact: the strip lays itself out from its real size (a roomier one gains a state line and a charge bar).
     @Composable
-    override fun Content(data: WidgetCars) = StripContent(data.cars, data.selectedVin)
+    override fun Content(data: WidgetCars) = StripContent(data)
 }
 
 @Composable
-private fun StripContent(cars: List<VehicleSnapshot>, selectedVin: String?) {
+private fun StripContent(data: WidgetCars) {
     val prefs = currentState<Preferences>()
     val context = androidx.glance.LocalContext.current
     val opts = WidgetOptions.of(prefs)
     val size = androidx.glance.LocalSize.current
-    // This widget's own car, else the app's selected one, else the first.
-    val car = cars.firstOrNull { it.vin == prefs[WidgetKeys.VIN] }
-        ?: cars.firstOrNull { it.vin == selectedVin }
-        ?: cars.firstOrNull()
+    val car = widgetModel(data, opts, prefs, LocalWidgetStrings.current) as? WidgetModel.Car
     val open = actionStartActivity(openCarIntent(context, car?.vin))
     // The strip follows the same options as the full widget (corners, text size, photo, level colour, which controls),
     // set in the same settings screen, and lays itself out from its real size: a roomier strip adds a state line and a
     // charge bar, a short one stays to the value.
-    // Room for the name, the value, the state line and the bar (about 71dp at 1x) plus the padding; a font scale grows it.
-    val fontScale = context.resources.configuration.fontScale * opts.textSize.scale
-    val plan = planStrip(size.width.value, size.height.value, fontScale, hasBattery = car?.hasBattery == true)
-    val us = opts.textSize.scale
+    val layout = layoutStrip(car, opts, size.width.value, size.height.value, context.resources.configuration.fontScale)
+    val plan = layout.plan
     Box(
-        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(stripCorner(prefs, size.height)).clickable(open),
+        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(stripCorner(opts.stripShape, size.height)).clickable(open),
     ) {
-        WidgetPhotoLayer(car, opts)
+        WidgetPhotoLayer(car?.vin, opts)
         Row(
             GlanceModifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap14, vertical = if (plan.tall) com.bloo.uicommon.BlooSize.MicroGap10 else com.bloo.uicommon.BlooSize.MicroGap6),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (car == null) {
+                // No car to show (none saved, or sealed after a restart).
                 Text(
-                    if (cars.isEmpty()) LocalWidgetStrings.current.openBlooWord else "Bloo",
+                    LocalWidgetStrings.current.openBlooWord,
                     style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = com.bloo.uicommon.BlooWidgetText.Title.sp, fontWeight = FontWeight.Bold),
                 )
                 return@Row
             }
-            val now = System.currentTimeMillis()
-            val pending = prefs[WidgetKeys.PENDING]
-            val armed = prefs.unlockArmedFor(car.vin, now)
-            // A failed command's note (the full widget's red line) takes the name's place for a few seconds, so a refused
-            // lock or unlock is not silent on the strip.
-            val note = prefs.freshNote(now)
-            val levelColor = if (opts.levelTint && car.percent != null) levelTint(car) else null
+            val levelColor = car.levelArgb?.let { ColorProvider(androidx.compose.ui.graphics.Color(it)) }
             Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    note ?: car.name, maxLines = 1,
+                    layout.title.orEmpty(), maxLines = 1,
                     style = TextStyle(
-                        color = if (note != null) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
-                        fontSize = (12 * us).sp, fontWeight = FontWeight.Medium,
+                        color = if (layout.titleIsNote) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
+                        fontSize = layout.titleSp.sp, fontWeight = FontWeight.Medium,
                     ),
                 )
                 Text(
-                    car.localizedBigValue(LocalWidgetStrings.current), maxLines = 1,
-                    style = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = (plan.valueSp * us).sp, fontWeight = FontWeight.Bold),
+                    car.value, maxLines = 1,
+                    style = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold),
                 )
-                if (plan.showState) {
-                    Text(
-                        car.localizedStateLineOrParked(LocalWidgetMetric.current, LocalWidgetStrings.current), maxLines = 1,
-                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = (com.bloo.uicommon.BlooWidgetText.Updated * us).sp),
-                    )
-                    if (opts.extras && car.percent != null && plan.showBar) {
-                        Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap5))
-                        ChargeBar(car, levelColor)
-                    }
+                layout.state?.let {
+                    Text(it, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = layout.stateSp.sp))
+                }
+                layout.barPercent?.let {
+                    Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap5))
+                    ChargeBar(it, levelColor)
                 }
             }
-            // The controls the settings chose, as many as the width holds beside the readout.
-            val controls = StripControl.of(prefs, opts)
-                .filter { it != StripControl.CHARGE || car.hasBattery }
-                // A strip whose only chosen button is one this car cannot do still has the lock.
-                .ifEmpty { listOf(StripControl.LOCK) }
-                .take(plan.controlCount)
-            controls.forEach { control ->
+            layout.controls.forEach { control ->
                 Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetGap))
-                ActionButton(car, control.action, pending, armed, heightDp = plan.buttonDp)
+                ActionButton(car.vin, control, heightDp = plan.buttonDp)
             }
         }
     }
 }
 
 /** A pill is half the strip's height, so it stays a pill however tall the strip is stretched; a square keeps a fixed, softer corner. */
-private fun stripCorner(prefs: Preferences, height: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
-    val shape = StripShape.entries.getOrElse(prefs[WidgetKeys.STRIP_SHAPE] ?: 0) { StripShape.PILL }
+private fun stripCorner(shape: StripShape, height: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
     return shape.squareDp?.dp ?: (height / 2)
 }
 
 /** The system's entry point for the strip widget. */
-class BlooStripWidgetReceiver : GlanceAppWidgetReceiver() {
+class BlooStripWidgetReceiver : BlooGlanceWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = BlooStripWidget()
 }

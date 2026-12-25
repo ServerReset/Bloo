@@ -1,6 +1,8 @@
 package com.bloo.bluelink.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -21,10 +23,9 @@ internal data class WidgetCars(
     val language: String = "system",
     /** The car the app has selected, so a widget with no car of its own shows the same one. */
     val selectedVin: String? = null,
+    /** The app lock is on, so unlock and start go through its prompt. */
+    val appLock: Boolean = false,
 )
-
-/** Whether the widget shows distances in kilometres: the app's own unit setting, provided once at the widget's root. */
-internal val LocalWidgetMetric = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** Reads the widgets' cars. Both widgets load the same way, so the sealed check and the snapshot read live here once. */
 internal suspend fun loadWidgetCars(context: Context): WidgetCars {
@@ -33,7 +34,7 @@ internal suspend fun loadWidgetCars(context: Context): WidgetCars {
     val cars = snapshot?.vehicles.orEmpty()
     val metric = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).metricDistance() }.getOrDefault(false)
     val language = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).appearance.first().language }.getOrDefault("system")
-    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin)
+    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin, appLock = appLockArmed(context))
 }
 
 /**
@@ -45,15 +46,19 @@ abstract class BlooGlanceWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
-    /** What this widget draws, from the cars [provideGlance] loaded: inside the app's theme and distance unit. */
+    /** What this widget draws, from the cars [provideGlance] loaded: inside the app's theme and language. */
     @androidx.compose.runtime.Composable
     internal abstract fun Content(data: WidgetCars)
 
     final override suspend fun provideGlance(context: Context, id: androidx.glance.GlanceId) {
-        val data = loadWidgetCars(context)
+        val loadedAt = BlooWidgetUpdater.revision.value
+        val first = loadWidgetCars(context)
         provideContent {
+            val revision by BlooWidgetUpdater.revision.collectAsState()
+            val data by androidx.compose.runtime.produceState(first, revision) {
+                if (revision != loadedAt) value = loadWidgetCars(context)
+            }
             androidx.compose.runtime.CompositionLocalProvider(
-                LocalWidgetMetric provides data.metric,
                 LocalWidgetStrings provides com.bloo.bluelink.ui.strings.stringsFor(
                     com.bloo.bluelink.ui.strings.resolveLanguage(data.language, context.resources.configuration.locales[0]?.language ?: ""),
                 ),

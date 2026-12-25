@@ -604,7 +604,6 @@ object BlooSize {
     val MapThumbWidth = 48.dp
     val MapThumbHeight = 36.dp
     val WidgetPreviewWidth = 150.dp
-    val StripControlDisc = 38.dp
     val FeatureBadge = 112.dp
     val FeatureBadgeGlyph = 48.dp
     val LoadingIndicator = 22.dp
@@ -613,7 +612,6 @@ object BlooSize {
     val WidgetButtonGlyph = 18.dp
     val WidgetGlyphSmall = 16.dp
     val WidgetGlyphLarge = 28.dp
-    val WidgetPreviewBar = 8.dp
     /** Wear content horizontal padding and tight row gap (the watch's denser spacing scale). */
     val WearContentPadH = 16.dp
     val WearTightGap = 2.dp

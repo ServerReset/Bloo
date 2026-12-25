@@ -324,6 +324,8 @@ data class PanelsStrings(
     val updatePinAction: String,
     val tapAgainConfirm: String,
     val armedOkWord: String,
+    val widgetUnlockFirstNote: String,
+    val widgetNotSentNote: String,
     val signOutAction: String,
     val addAnotherAccount: String,
     val deviceLocationStatus: String,
@@ -1786,6 +1788,8 @@ data class BlooStrings(
     val updatePinAction: String get() = panels.updatePinAction
     val tapAgainConfirm: String get() = panels.tapAgainConfirm
     val armedOkWord: String get() = panels.armedOkWord
+    val widgetUnlockFirstNote: String get() = panels.widgetUnlockFirstNote
+    val widgetNotSentNote: String get() = panels.widgetNotSentNote
     val signOutAction: String get() = panels.signOutAction
     val addAnotherAccount: String get() = panels.addAnotherAccount
     val deviceLocationStatus: String get() = panels.deviceLocationStatus

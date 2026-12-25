@@ -80,14 +80,14 @@ class WidgetSharedTest {
 
     @Test fun `a strip with no saved controls follows the old switches`() {
         val opts = WidgetOptions.of(mutablePreferencesOf(WidgetKeys.SHOW_CHARGE to false))
-        assertEquals(listOf(StripControl.LOCK, StripControl.CLIMATE, StripControl.FLASH), StripControl.of(mutablePreferencesOf(), opts))
+        assertEquals(listOf(StripControl.LOCK, StripControl.CLIMATE, StripControl.FLASH), opts.stripControls)
         // A saved list wins over the switches.
-        assertEquals(listOf(StripControl.FLASH), StripControl.of(mutablePreferencesOf(WidgetKeys.STRIP_CONTROLS to "flash"), opts))
+        assertEquals(listOf(StripControl.FLASH), WidgetOptions.of(mutablePreferencesOf(WidgetKeys.STRIP_CONTROLS to "flash")).stripControls)
     }
 
     @Test fun `every strip control wears its own icon`() {
         // A copy-paste mistake here shows the wrong glyph on a button, which nothing else would catch.
-        val icons = StripControl.entries.map { stripControlIcon(it) }
+        val icons = StripControl.entries.map { previewGlyph(it.action) }
         assertEquals(StripControl.entries.size, icons.toSet().size, "distinct icons: $icons")
     }
 }

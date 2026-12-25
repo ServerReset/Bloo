@@ -52,3 +52,34 @@ internal fun planStrip(widthDp: Float, heightDp: Float, fontScale: Float, hasBat
         showBar = tall && hasBattery,
     )
 }
+
+/** The strip's plan resolved against the car (null: none to show) and options, drawn by the strip and by its settings preview. */
+internal data class StripLayout(
+    val plan: StripPlan,
+    /** The line over the value: the car's name, or a failed command's note ([titleIsNote]) in its place for a few seconds. */
+    val title: String?,
+    val titleIsNote: Boolean,
+    val titleSp: Float,
+    val valueSp: Float,
+    val stateSp: Float,
+    val state: String?,
+    val barPercent: Int?,
+    /** The controls the settings chose, as many as the width holds beside the readout. */
+    val controls: List<WidgetControl>,
+)
+
+internal fun layoutStrip(car: WidgetModel.Car?, opts: WidgetOptions, widthDp: Float, heightDp: Float, systemFontScale: Float): StripLayout {
+    val us = opts.textSize.scale
+    val plan = planStrip(widthDp, heightDp, systemFontScale * us, hasBattery = car?.hasBattery == true)
+    return StripLayout(
+        plan = plan,
+        title = car?.let { it.note ?: it.name },
+        titleIsNote = car?.note != null,
+        titleSp = 12 * us,
+        valueSp = plan.valueSp * us,
+        stateSp = com.bloo.uicommon.BlooWidgetText.Updated * us,
+        state = car?.stateLine.takeIf { plan.showState },
+        barPercent = car?.percent.takeIf { plan.showBar && opts.extras },
+        controls = car?.stripControls.orEmpty().take(plan.controlCount),
+    )
+}

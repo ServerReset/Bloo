@@ -1,28 +1,24 @@
 package com.bloo.bluelink.widget
 
-import com.bloo.bluelink.data.withDefaultStart
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.bloo.bluelink.data.BootGate
 import com.bloo.bluelink.data.CarAction
-import com.bloo.bluelink.data.CarCommand
 import com.bloo.bluelink.data.PrefKeys
 import com.bloo.bluelink.data.SnapshotStore
-import com.bloo.bluelink.data.CarCommandGate
-import com.bloo.bluelink.data.CarCommandRunner
 import kotlinx.coroutines.delay
-import com.bloo.bluelink.suspendRunCatching
 
 internal object WidgetKeys {
     /** The car this widget shows (unset: the first car). */
     val VIN = stringPreferencesKey(PrefKeys.VIN)
-    /** "vin:action" while that command is in flight. */
+    /** The command being sent, as a [PendingMark]. */
     val PENDING = stringPreferencesKey(PrefKeys.PENDING)
     /** "vin|millis": an Unlock waiting for its confirming second tap. */
     val ARMED = stringPreferencesKey(PrefKeys.ARMED)
@@ -74,61 +70,45 @@ internal const val UNLOCK_CONFIRM_MS = 6_000L
 internal const val NOTE_MS = 8_000L
 
 /**
- * A quick-action button on the widget. It runs the command in the background through the same runner
- * the watch uses. Unlocking asks for a second tap, because a homescreen is easy to brush; everything
+ * A quick-action button on the widget: [sendWidgetCommand] does the work. Unlocking without the app lock asks for a second tap,
+ * because a homescreen is easy to brush; with it, the button opens [WidgetAuthActivity] instead and never comes here. Everything
  * waits for the restart sign-in (see [BootGate]).
  */
 class CarActionCallback : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val vin = parameters[WidgetKeys.PARAM_VIN] ?: return
-        val action = parameters[WidgetKeys.PARAM_ACTION] ?: return
+        val button = parameters[WidgetKeys.PARAM_ACTION] ?: return
         if (BootGate.isLocked(context)) return
-        // The strip widget runs these commands too: redraw whichever widget this tap came from.
-        val widget: androidx.glance.appwidget.GlanceAppWidget =
-            if (androidx.glance.appwidget.GlanceAppWidgetManager(context).getGlanceIds(BlooStripWidget::class.java).contains(glanceId)) BlooStripWidget() else BlooWidget()
+        val car = SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin } ?: return
+        val command = widgetCommandFor(car, button)
+        val id = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
 
-        suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
-            updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { it.toMutablePreferences().also(block) }
-            widget.update(context, glanceId)
-        }
-
-        // Unlocking from a homescreen needs a second tap.
-        if (action == CarAction.TOGGLE_LOCK) {
-            val locked = SnapshotStore(context).current().vehicles.firstOrNull { it.vin == vin }?.locked == true
-            if (locked) {
-                var proceed = false
-                updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
-                    val now = System.currentTimeMillis()
-                    val armed = prefs[WidgetKeys.ARMED]?.split("|")
-                    proceed = armed != null && armed[0] == vin && now - (armed.getOrNull(1)?.toLongOrNull() ?: 0L) < UNLOCK_CONFIRM_MS
-                    prefs.toMutablePreferences().also { if (proceed) it.remove(WidgetKeys.ARMED) else it[WidgetKeys.ARMED] = "$vin|$now" }
-                }
-                if (!proceed) {
-                    widget.update(context, glanceId)
-                    // The prompt expires on its own; redraw once it has.
-                    delay(UNLOCK_CONFIRM_MS + 300)
-                    widget.update(context, glanceId)
-                    return
-                }
+        if (isSensitive(command)) {
+            val appLock = appLockArmed(context)
+            // A widget drawn before the app lock was switched on, or tapped over a locked phone: this path cannot ask, so it refuses.
+            if (appLock || phoneLocked(context)) {
+                val strings = widgetStrings(context)
+                showWidgetNote(context, id, if (appLock) strings.widgetNotSentNote else strings.widgetUnlockFirstNote)
+                return
             }
         }
 
-        // Already on its way from the app, an alert or the watch: this tap sends nothing and shows nothing, and that command reports.
-        if (CarCommandGate.busy(CarCommandGate.keyFor(vin, action))) return
-        val pendingKey = "$vin:$action"
-        edit { it[WidgetKeys.PENDING] = pendingKey; it.remove(WidgetKeys.NOTE) }
-        val result = suspendRunCatching { CarCommandRunner.execute(context, CarCommand(vin, action).withDefaultStart(context)) }.getOrNull()
-        edit {
-            // Only this command's own marker: a second tap while this ran replaced it, and clearing that one here
-            // switched off the busy state of a command that is still running.
-            if (it[WidgetKeys.PENDING] == pendingKey) it.remove(WidgetKeys.PENDING)
-            if (result == null || !result.ok) {
-                it[WidgetKeys.NOTE] = "${result?.message?.take(60) ?: "Couldn't reach the car"}|${System.currentTimeMillis()}"
+        if (command == CarAction.UNLOCK) {
+            var proceed = false
+            updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+                proceed = prefs.unlockArmedFor(vin)
+                prefs.toMutablePreferences().also {
+                    if (proceed) it.remove(WidgetKeys.ARMED) else it[WidgetKeys.ARMED] = "$vin|${System.currentTimeMillis()}"
+                }
+            }
+            if (!proceed) {
+                BlooWidgetUpdater.update(context)
+                // The prompt expires on its own; redraw once it has.
+                delay(UNLOCK_CONFIRM_MS + 300)
+                BlooWidgetUpdater.update(context)
+                return
             }
         }
-        if (result?.ok != true) {
-            delay(NOTE_MS + 300)
-            widget.update(context, glanceId)
-        }
+        sendWidgetCommand(context, id, vin, button, command)
     }
 }

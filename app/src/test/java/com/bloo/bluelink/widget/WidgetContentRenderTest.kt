@@ -1,5 +1,8 @@
 package com.bloo.bluelink.widget
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.bloo.uicommon.BlooSize
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -56,8 +59,8 @@ class WidgetContentRenderTest {
     @Test
     fun rendersTheConfigurableLayouts() {
         // The two options a user can pick in the widget config screen, at the common size.
-        render("compact", car, PreviewSize.LARGE, choice = Choice(compact = true))
-        render("textlarge", car, PreviewSize.LARGE, choice = Choice(textSize = com.bloo.bluelink.widget.WidgetTextSize.LARGE))
+        render("compact", car, PreviewSize.LARGE, choice = WidgetOptions(compact = true))
+        render("textlarge", car, PreviewSize.LARGE, choice = WidgetOptions(textSize = com.bloo.bluelink.widget.WidgetTextSize.LARGE))
     }
 
     @Test
@@ -83,6 +86,12 @@ class WidgetContentRenderTest {
     fun rendersAtALargeFontScale() {
         // Accessibility text size (1.3): the plan must still leave every line its room.
         PreviewSize.entries.forEach { size -> render("font130_${size.name.lowercase()}", car, size, fontScale = 1.3f) }
+    }
+
+    @Test
+    fun rendersTheStripSettingsPreview() {
+        render("strip_settings", car, PreviewSize.LARGE, strip = true)
+        render("strip_settings_running", charging.copy(climateOn = true), PreviewSize.LARGE, strip = true, choice = WidgetOptions(textSize = WidgetTextSize.LARGE))
     }
 
     @Test
@@ -112,8 +121,11 @@ class WidgetContentRenderTest {
         fontScale: Float? = null,
         strings: com.bloo.bluelink.ui.strings.BlooStrings = StringsEn,
         rtl: Boolean = false,
-        choice: Choice = Choice(),
+        choice: WidgetOptions = WidgetOptions(),
+        strip: Boolean = false,
     ) {
+        val width = if (strip) 330.dp else size.width
+        val height = if (strip) BlooSize.StripPreview else size.height
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
             setContent {
@@ -138,8 +150,9 @@ class WidgetContentRenderTest {
                             fontScale ?: androidx.compose.ui.platform.LocalDensity.current.fontScale,
                         ),
                     ) {
-                        Box(Modifier.size(size.width, size.height)) {
-                            WidgetPreview(car, null, choice, size)
+                        val model = widgetModel(WidgetCars(sealed = false, cars = listOfNotNull(car)), choice, strings = strings)
+                        Box(Modifier.size(width, height)) {
+                            if (strip) StripPreview(model, null, choice, width.value) else WidgetPreview(model, null, choice, size)
                         }
                     }
                 }
@@ -147,13 +160,13 @@ class WidgetContentRenderTest {
         }
         activity.setContentView(view)
         shadowOf(Looper.getMainLooper()).idle()
-        draw(view, size, "/tmp/widget_content_$name.png")
+        draw(view, width, height, "/tmp/widget_content_$name.png")
     }
 
-    private fun draw(view: ComposeView, size: PreviewSize, out: String) {
+    private fun draw(view: ComposeView, widthDp: Dp, heightDp: Dp, out: String) {
         val density = view.resources.displayMetrics.density
-        val width = (size.width.value * density).toInt()
-        val height = (size.height.value * density).toInt()
+        val width = (widthDp.value * density).toInt()
+        val height = (heightDp.value * density).toInt()
         view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
         view.layout(0, 0, width, height)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)

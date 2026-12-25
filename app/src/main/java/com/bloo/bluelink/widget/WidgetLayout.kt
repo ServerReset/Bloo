@@ -223,6 +223,59 @@ internal fun planWidget(
     return grown.copy(spareDp = (innerH - grown.heightDp(fs)).coerceAtLeast(0f))
 }
 
+/**
+ * The plan resolved against one car and the wearer's options: the exact lines, sizes (in sp, text size applied) and buttons to draw.
+ * The widget and the settings preview only render this, so they cannot disagree about what a size shows.
+ */
+internal data class CardLayout(
+    val plan: WidgetPlan,
+    val valueSp: Float,
+    val nameSp: Float,
+    val updatedSp: Float,
+    val statusSp: Float,
+    val detailSp: Float,
+    /** The line under the value, or null when there is no room; [statusIsNote] marks a failed command's note taking its place. */
+    val status: String?,
+    val statusIsNote: Boolean,
+    val detail: String?,
+    /** The charge bar's level, or null for no bar. */
+    val barPercent: Int?,
+    val chips: List<WidgetChip>,
+    /** The buttons to draw, row by row. */
+    val controls: List<List<WidgetControl>>,
+)
+
+internal fun layoutCard(car: WidgetModel.Car, opts: WidgetOptions, widthDp: Float, heightDp: Float, systemFontScale: Float): CardLayout {
+    // The wearer's text size multiplies every size the plan chose; the plan is budgeted with it, so it still fits.
+    val us = opts.textSize.scale
+    val plan = planWidget(
+        widthDp, heightDp, systemFontScale * us, opts.compact,
+        valueChars = car.value.length, actionCount = car.controls.size, refreshButton = opts.refresh,
+    )
+    val shown = car.controls.take(if (plan.minimal && plan.buttonHeightDp <= 0f) 0 else plan.maxActions)
+    return CardLayout(
+        plan = plan,
+        valueSp = plan.valueSp * us,
+        nameSp = plan.nameSp * us,
+        updatedSp = WIDGET_UPDATED_SP * us,
+        statusSp = plan.statusSp * us,
+        detailSp = plan.detailSp * us,
+        status = if (plan.showStatus) car.note ?: if (plan.statusWithoutLock) car.stateLineNoLock else car.stateLine else null,
+        statusIsNote = car.note != null,
+        detail = car.detailLine.takeIf { plan.showDetails },
+        barPercent = car.percent.takeIf { plan.showBar && opts.extras },
+        chips = if (plan.showChips && opts.extras) car.chips.take(plan.maxChips) else emptyList(),
+        controls = if (shown.isEmpty()) emptyList() else shown.chunked(if (plan.gridColumns > 0) plan.gridColumns else shown.size),
+    )
+}
+
+/** The title and detail shown in place of a car, or null when there is a car. */
+internal fun widgetMessage(model: WidgetModel, strings: com.bloo.bluelink.ui.strings.BlooStrings): Pair<String, String>? = when (model) {
+    WidgetModel.Sealed -> strings.widgetOpenToSignIn to strings.widgetRestartedDetail
+    WidgetModel.NoCar -> strings.widgetNoCarYet to strings.widgetOpenToAddOne
+    is WidgetModel.Car -> null
+}
+
 /** The plan's total height, in dp, for tests: it must never exceed the widget's inner height. */
 internal fun WidgetPlan.heightDp(fontScale: Float): Float {
     fun line(sp: Float) = sp * fontScale * LINE
