@@ -34,6 +34,16 @@ class UpdateApiReleaseTest {
         assertEquals("https://x/Bloo-watch.apk", UpdateApi.latestRunFrom(list(both))?.watchApkUrl)
     }
 
+    @Test fun `a phone takes its own small file and everything else the full apk`() {
+        val slim = asset("Bloo.apk") + "," + asset("Bloo-arm64-v8a.apk.gz")
+        assertEquals("https://x/Bloo-arm64-v8a.apk.gz", UpdateApi.latestRunFrom(list(release("build-7", assets = slim)), "arm64-v8a")?.phoneApkUrl)
+        // A Chromebook crashes on translated arm64 code, so it must never be offered the phone's file.
+        assertEquals("https://x/Bloo.apk", UpdateApi.latestRunFrom(list(release("build-7", assets = slim)), "x86_64")?.phoneApkUrl)
+        assertEquals("https://x/Bloo.apk", UpdateApi.latestRunFrom(list(release("build-7")), "arm64-v8a")?.phoneApkUrl)
+        val uploading = asset("Bloo.apk") + "," + asset("Bloo-arm64-v8a.apk.gz", state = "starter", size = 0)
+        assertEquals("https://x/Bloo.apk", UpdateApi.latestRunFrom(list(release("build-7", assets = uploading)), "arm64-v8a")?.phoneApkUrl)
+    }
+
     @Test fun `nothing finished gives nothing`() {
         assertNull(UpdateApi.latestRunFrom(list(release("build-1", assets = asset("Other.zip")))))
         assertNull(UpdateApi.latestRunFrom("[]"))

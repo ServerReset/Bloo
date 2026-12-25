@@ -196,6 +196,14 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- ONNX Runtime ships a provider that loads its 34 MB native library on the main thread in EVERY process start (the widget's
+             and the workers' too) and then starts Microsoft's telemetry client. The library is only needed while a 3D surround scene
+             is built, where OnnxModels loads it itself, and Bloo sends no analytics. -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
+
         <!-- Disables two androidx.startup auto-initializers that otherwise run as a
              ContentProvider's onCreate(), synchronously on the MAIN thread, during process
              attach, before Application.onCreate() and therefore before every deliberately

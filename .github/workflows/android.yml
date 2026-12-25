@@ -372,6 +372,18 @@ jobs:
         run: |
           echo "title=Build #${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
+      # The download the in-app updater takes on a phone: a third of Bloo.apk's size (see the script). Not fatal: without it the
+      # updater falls back to Bloo.apk.
+      - name: Make the phone's own download
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        continue-on-error: true
+        # The key's file is in the job's environment; its name and passwords are given to each step that signs.
+        env:
+          BLOO_UPLOAD_STORE_PASSWORD: ${{ secrets.BLOO_UPLOAD_STORE_PASSWORD }}
+          BLOO_UPLOAD_KEY_ALIAS: ${{ secrets.BLOO_UPLOAD_KEY_ALIAS }}
+          BLOO_UPLOAD_KEY_PASSWORD: ${{ secrets.BLOO_UPLOAD_KEY_PASSWORD }}
+        run: .github/phone-apk.sh app/build/outputs/apk/sideload/release/Bloo.apk app/build/outputs/phone/Bloo-arm64-v8a.apk.gz
+
       # Branch pushes only. A `major-N` tag build gets its GitHub release from the branch push that
       # preceded it -- the same commit, published moments earlier -- and creating one from a TAG push
       # is what GitHub refuses: `Resource not accessible by integration`, reproducibly, on every tag,
@@ -397,6 +409,7 @@ jobs:
           body_path: release_notes.md
           files: |
             app/build/outputs/apk/sideload/release/Bloo.apk
+            app/build/outputs/phone/Bloo-arm64-v8a.apk.gz
             wear/build/outputs/apk/sideload/release/Bloo-watch.apk
 
       # The same call again, and the whole reason it is here is that the first one FAILS SOMETIMES for
@@ -418,6 +431,7 @@ jobs:
           body_path: release_notes.md
           files: |
             app/build/outputs/apk/sideload/release/Bloo.apk
+            app/build/outputs/phone/Bloo-arm64-v8a.apk.gz
             wear/build/outputs/apk/sideload/release/Bloo-watch.apk
 
 

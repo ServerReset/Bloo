@@ -117,4 +117,11 @@ class PhoneManifestTest {
         // And the package-replace path AutoLock listens for as well.
         assertTrue(AutoLockBootReceiver::class.java.name in receivers(Intent(Intent.ACTION_MY_PACKAGE_REPLACED)))
     }
+
+    /** Libraries bring their own start-up providers; one that loads a 34 MB library and a telemetry client must not come back with an upgrade. */
+    @Test
+    fun noLibraryStartsItsTelemetryWithTheApp() {
+        val providers = pm.getPackageInfo(context.packageName, PackageManager.GET_PROVIDERS).providers.orEmpty().map { it.name }
+        assertTrue(providers.none { "Telemetry" in it || it.startsWith("ai.onnxruntime") }, "start-up providers: $providers")
+    }
 }

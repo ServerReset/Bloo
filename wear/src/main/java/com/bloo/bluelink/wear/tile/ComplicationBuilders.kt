@@ -29,7 +29,7 @@ internal fun Context.complicationIcon(res: Int): MonochromaticImage =
 /** A tap that opens the watch app, on the face control [tapKey] when there is one ([requestCode] keeps each source's intent distinct). */
 internal fun Context.complicationTap(requestCode: Int, tapKey: String? = null): PendingIntent {
     val intent = Intent(this, WearMainActivity::class.java)
-    tapKey?.let { intent.putExtra(WearMainActivity.EXTRA_ACTION, it) }
+    tapKey?.let { intent.putExtra(WearMainActivity.EXTRA_ACTION, it).putExtra(WearLaunchKey.EXTRA, WearLaunchKey.of(this)) }
     return PendingIntent.getActivity(this, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 }
 
