@@ -186,17 +186,27 @@ fun Modifier.glassEdgeFocus(): Modifier {
 }
 @Composable
 fun Modifier.cullOffscreenDraw(): Modifier {
-    val windowH = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toFloat()
+    // Both axes: the car pager swipes sideways, so a page that has left the window to the left or right draws nothing either.
+    val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val windowW = windowSize.width.toFloat()
+    val windowH = windowSize.height.toFloat()
     val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { BlooSize.MicroGap48.toPx() }
     var onScreen by remember { mutableStateOf(true) }
     return this
         .onGloballyPositioned { c ->
-            val y = c.positionInWindow().y
-            val now = y < windowH + marginPx && y + c.size.height > -marginPx
+            val p = c.positionInWindow()
+            val now = isNearWindow(p.x, p.y, c.size.width.toFloat(), c.size.height.toFloat(), windowW, windowH, marginPx)
             if (now != onScreen) onScreen = now
         }
         .drawWithContent { if (onScreen) drawContent() }
 }
+
+/**
+ * Whether a box at ([x], [y]) of [w] by [h] window pixels can show in a [windowW] by [windowH] window, [marginPx] past each edge
+ * (so a shadow or rim just outside the window still draws). Pure, so it is unit-tested.
+ */
+internal fun isNearWindow(x: Float, y: Float, w: Float, h: Float, windowW: Float, windowH: Float, marginPx: Float): Boolean =
+    x < windowW + marginPx && x + w > -marginPx && y < windowH + marginPx && y + h > -marginPx
 
 /**
  * Fades what scrolls off the bottom of a viewport into nothing over [fade], instead of cutting it with a hard edge where a bar begins.
