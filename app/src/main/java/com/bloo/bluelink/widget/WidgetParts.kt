@@ -145,7 +145,7 @@ internal fun Header(car: WidgetModel.Car, showUpdated: Boolean, refresh: Boolean
 private fun RefreshButton(vin: String, busy: Boolean) {
     Box(
         modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetButtonDisc).cornerRadius(com.bloo.uicommon.BlooShape.Radius).background(GlanceTheme.colors.secondaryContainer)
-            .clickable(actionFor(vin, CarAction.REFRESH, busy)),
+            .clickable(actionFor(vin, WidgetControl(CarAction.REFRESH, active = false, locked = false, busy = busy, armed = false))),
         contentAlignment = Alignment.Center,
     ) {
         Image(
@@ -239,7 +239,7 @@ internal fun ActionButton(
             .height(h)
             .background(container)
             .cornerRadius(h / 2)
-            .clickable(actionFor(vin, action, busy)),
+            .clickable(actionFor(vin, control)),
         contentAlignment = Alignment.Center,
     ) {
         if (text == null) {
@@ -256,15 +256,20 @@ internal fun ActionButton(
 }
 
 /**
- * What a tap does: run the command, unless it is already busy, when it opens the app instead (so a
+ * What a tap does: run the command, or ask for authentication first. While it is already busy it opens the app instead (so a
  * stuck command is one tap from the app rather than a dead button).
  */
 @Composable
-private fun actionFor(vin: String, action: String, busy: Boolean): Action =
-    if (busy) {
-        actionStartActivity(Intent(androidx.glance.LocalContext.current, MainActivity::class.java))
-    } else {
-        actionRunCallback<CarActionCallback>(
-            actionParametersOf(WidgetKeys.PARAM_VIN to vin, WidgetKeys.PARAM_ACTION to action),
+private fun actionFor(vin: String, control: WidgetControl): Action {
+    val context = androidx.glance.LocalContext.current
+    return when {
+        control.busy -> actionStartActivity(Intent(context, MainActivity::class.java))
+        control.needsAuth -> {
+            val id = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(androidx.glance.LocalGlanceId.current)
+            actionStartActivity(WidgetAuthActivity.intent(context, id, vin, control.action))
+        }
+        else -> actionRunCallback<CarActionCallback>(
+            actionParametersOf(WidgetKeys.PARAM_VIN to vin, WidgetKeys.PARAM_ACTION to control.action),
         )
     }
+}

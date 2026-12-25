@@ -283,6 +283,11 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/bloo_strip_widget_info" />
         </receiver>
+        <!-- A widget's unlock/start while the app lock is on: only the authentication prompt over the home screen. -->
+        <activity android:name=".widget.WidgetAuthActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".widget.BlooWidgetConfigActivity" android:exported="true"
             android:theme="@style/Theme.Bloo">
             <intent-filter>

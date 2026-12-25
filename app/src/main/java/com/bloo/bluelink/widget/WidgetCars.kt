@@ -23,6 +23,8 @@ internal data class WidgetCars(
     val language: String = "system",
     /** The car the app has selected, so a widget with no car of its own shows the same one. */
     val selectedVin: String? = null,
+    /** The app lock is on, so unlock and start go through its prompt. */
+    val appLock: Boolean = false,
 )
 
 /** Reads the widgets' cars. Both widgets load the same way, so the sealed check and the snapshot read live here once. */
@@ -32,7 +34,7 @@ internal suspend fun loadWidgetCars(context: Context): WidgetCars {
     val cars = snapshot?.vehicles.orEmpty()
     val metric = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).metricDistance() }.getOrDefault(false)
     val language = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).appearance.first().language }.getOrDefault("system")
-    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin)
+    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin, appLock = appLockArmed(context))
 }
 
 /**

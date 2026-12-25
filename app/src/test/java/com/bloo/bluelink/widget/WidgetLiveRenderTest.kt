@@ -58,7 +58,7 @@ class WidgetLiveRenderTest {
     fun theCardInEveryState() {
         card("charging", charging)
         card("gas", gas)
-        card("pending", car, prefs = mutablePreferencesOf(WidgetKeys.PENDING to "${car.vin}:${CarAction.TOGGLE_LOCK}"))
+        card("pending", car, prefs = mutablePreferencesOf(WidgetKeys.PENDING to pending(car.vin, CarAction.TOGGLE_LOCK)))
         card("armed", car, prefs = mutablePreferencesOf(WidgetKeys.ARMED to "${car.vin}|$soon"))
         card("note", car, prefs = mutablePreferencesOf(WidgetKeys.NOTE to "Couldn't reach the car|$soon"))
         card("no_car", null)
@@ -78,7 +78,7 @@ class WidgetLiveRenderTest {
     fun theStripInEveryState() {
         strip("charging", charging, prefs = mutablePreferencesOf(WidgetKeys.LEVEL_TINT to true))
         strip("gas", gas)
-        strip("pending", car, prefs = mutablePreferencesOf(WidgetKeys.PENDING to "${car.vin}:${CarAction.TOGGLE_CLIMATE}"))
+        strip("pending", car, prefs = mutablePreferencesOf(WidgetKeys.PENDING to pending(car.vin, CarAction.TOGGLE_CLIMATE)))
         strip("armed", car, prefs = mutablePreferencesOf(WidgetKeys.ARMED to "${car.vin}|$soon"))
         strip("note", car, prefs = mutablePreferencesOf(WidgetKeys.NOTE to "Couldn't reach the car|$soon"))
         strip("no_car", null)

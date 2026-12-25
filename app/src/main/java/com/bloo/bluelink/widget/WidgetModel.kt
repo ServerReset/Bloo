@@ -106,6 +106,8 @@ internal data class WidgetControl(
     val busy: Boolean = false,
     /** An Unlock waiting for its confirming second tap. */
     val armed: Boolean = false,
+    /** This tap unlocks or starts while the app lock is on. */
+    val needsAuth: Boolean = false,
 )
 
 internal data class WidgetChip(val text: String, val on: Boolean)
@@ -159,9 +161,9 @@ internal fun widgetModel(
 ): WidgetModel {
     if (data.sealed) return WidgetModel.Sealed
     val car = widgetCar(data.cars, options.vin, data.selectedVin) ?: return WidgetModel.NoCar
-    val pending = prefs[WidgetKeys.PENDING]
+    val pending = prefs.pendingFor(car.vin, now)
     val armed = prefs.unlockArmedFor(car.vin, now)
-    fun busy(action: String) = pending == "${car.vin}:$action"
+    fun busy(action: String) = pending == action
     fun control(action: String) = WidgetControl(
         action = action,
         active = when (action) {
@@ -173,6 +175,7 @@ internal fun widgetModel(
         busy = busy(action),
         // Armed is the pending UNLOCK: only the lock button is waiting on it.
         armed = armed && action == CarAction.TOGGLE_LOCK,
+        needsAuth = data.appLock && isSensitive(widgetCommandFor(car, action)),
     )
     return WidgetModel.Car(
         vin = car.vin,

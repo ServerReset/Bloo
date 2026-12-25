@@ -80,7 +80,7 @@ class WidgetModelTest {
     @Test fun `marks belong to their car and expire`() {
         val now = 10_000_000_000L
         val prefs = mutablePreferencesOf(
-            WidgetKeys.PENDING to "A:${CarAction.REFRESH}",
+            WidgetKeys.PENDING to pending("A", CarAction.REFRESH, now),
             WidgetKeys.ARMED to "A|$now",
             WidgetKeys.NOTE to "Nope|$now",
         )
@@ -103,3 +103,7 @@ class WidgetModelTest {
         assertEquals(chosen, WidgetOptions.of(mutablePreferencesOf().also(chosen::writeTo)))
     }
 }
+
+/** A pending mark as this process leaves it, for a model built at [at]. */
+internal fun pending(vin: String, action: String, at: Long = System.currentTimeMillis()): String =
+    mutablePreferencesOf().also { it.claimPending(vin, action, at) }[WidgetKeys.PENDING]!!
