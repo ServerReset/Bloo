@@ -16,7 +16,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.bloo.bluelink.data.WatchCommandResult
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.isStale
 import com.bloo.bluelink.data.updatedLabel
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
@@ -94,17 +93,17 @@ internal fun rememberFaceStatus(ui: WearCarUi): FaceStatus? {
         if (recent == r) recent = null
     }
     val shown = recent
-    return faceStatusOf(ui.pending, shown, ui.car, LocalWearStrings.current)
+    return faceStatusOf(ui.pending, shown, ui.car, ui.stale, LocalWearStrings.current)
 }
 
 /**
  * The hub's moment line: "Sending…" while a command is out, its result briefly after, else a stale-reading warning.
  * Pure, so what a wearer sees in each case is testable.
  */
-internal fun faceStatusOf(pending: Set<String>, result: WatchCommandResult?, car: VehicleSnapshot, strings: WearStrings): FaceStatus? = when {
+internal fun faceStatusOf(pending: Set<String>, result: WatchCommandResult?, car: VehicleSnapshot, stale: Boolean, strings: WearStrings): FaceStatus? = when {
     pending.any { it.startsWith("${car.vin}:") } -> FaceStatus(strings.sendingWord)
     result != null -> if (result.ok) FaceStatus(strings.doneWord) else FaceStatus(strings.didntGoThrough, error = true)
-    car.isStale() -> car.updatedLabel()?.let { FaceStatus(strings.updatedAgoTpl.replace("%1\$s", it), error = true) }
+    stale -> car.updatedLabel()?.let { FaceStatus(strings.updatedAgoTpl.replace("%1\$s", it), error = true) }
     else -> null
 }
 

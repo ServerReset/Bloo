@@ -15,22 +15,22 @@ class FaceStatusTest {
     private fun result(ok: Boolean, vin: String = "V") = WatchCommandResult(requestId = "r", vin = vin, action = "lock", ok = ok)
 
     @Test fun `sending is only this car's pending command`() {
-        assertEquals(FaceStatus("Sending…"), faceStatusOf(setOf("V:lock"), null, car(), WearStringsEn))
-        assertNull(faceStatusOf(setOf("OTHER:lock"), null, car(), WearStringsEn), "another car's command is not ours to show")
+        assertEquals(FaceStatus("Sending…"), faceStatusOf(setOf("V:lock"), null, car(), false, WearStringsEn))
+        assertNull(faceStatusOf(setOf("OTHER:lock"), null, car(), false, WearStringsEn), "another car's command is not ours to show")
     }
 
     @Test fun `a result shows briefly, a failure as an error`() {
-        assertEquals(FaceStatus("Done"), faceStatusOf(emptySet(), result(ok = true), car(), WearStringsEn))
-        assertEquals(FaceStatus("Didn't go through", error = true), faceStatusOf(emptySet(), result(ok = false), car(), WearStringsEn))
+        assertEquals(FaceStatus("Done"), faceStatusOf(emptySet(), result(ok = true), car(), false, WearStringsEn))
+        assertEquals(FaceStatus("Didn't go through", error = true), faceStatusOf(emptySet(), result(ok = false), car(), false, WearStringsEn))
     }
 
     @Test fun `an old reading warns, and a result wins over it`() {
         val old = car(fetchedAt = System.currentTimeMillis() - 2 * 3_600_000L)
-        assertEquals(FaceStatus("Updated 2 hr ago", error = true), faceStatusOf(emptySet(), null, old, WearStringsEn))
-        assertEquals(FaceStatus("Done"), faceStatusOf(emptySet(), result(ok = true), old, WearStringsEn))
+        assertEquals(FaceStatus("Updated 2 hr ago", error = true), faceStatusOf(emptySet(), null, old, true, WearStringsEn))
+        assertEquals(FaceStatus("Done"), faceStatusOf(emptySet(), result(ok = true), old, true, WearStringsEn))
     }
 
     @Test fun `a fresh car with nothing to say is quiet`() {
-        assertNull(faceStatusOf(emptySet(), null, car(), WearStringsEn))
+        assertNull(faceStatusOf(emptySet(), null, car(), false, WearStringsEn))
     }
 }

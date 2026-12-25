@@ -64,10 +64,11 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
         when (section) {
             // Smart climate and every preset from the phone are what the wearer swipes to first.
             CarSection.CLIMATE -> item { WearClimatePebble(ui.repo, ui.car, ui.pending, ui.send) }
-            CarSection.STATUS -> item { WearStatusPebble(ui.car) }
+            CarSection.STATUS -> item { WearStatusPebble(ui.car, ui.stale) }
             CarSection.CARE -> item {
                 WearCarCarePebble(
                     ui.car,
+                    stale = ui.stale,
                     refreshing = ui.refreshing,
                     canRefresh = ui.signedIn,
                     onRefresh = { ui.repo.refresh() },

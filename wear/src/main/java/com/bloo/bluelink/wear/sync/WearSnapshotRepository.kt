@@ -13,22 +13,28 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import com.bloo.bluelink.data.ClimateRequest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 
 private const val RefreshWaitTimeoutMs = 10_000L
 private const val CommandWaitTimeoutMs = 20_000L
+private const val StaleCheckMs = 60_000L
 
 /**
- * The watch's one gateway to car state and commands. Commands run on the watch once signed in ([WearCredentialSync]),
- * else go to the phone; vehicles arrive from [WearDataLayerSync].
+ * The watch's one gateway to car state and commands. The cars live in [cache], which [WearDataLayerSync] writes and
+ * the screens read as [ui]. Commands run on the watch once signed in ([WearCredentialSync]), else go to the phone.
  */
 class WearSnapshotRepository(private val context: Context) {
     private val scope = ioScope()
 
-    /** Every car the phone has pushed, live. */
-    val vehicles: Flow<List<VehicleSnapshot>> = WearDataLayerSync.vehicles
+    /** The cars as the screens show them, live: old readings are marked, and turn old while the screen stays open. */
+    val ui: Flow<WearUiState> = combine(cache.state, everyMinute()) { state, _ -> state.toUi(System.currentTimeMillis()) }
+        .distinctUntilChanged()
 
-    /** The car selected on the phone, live: the watch opens on it when its tile has no car of its own. */
-    val selectedVin: Flow<String?> = WearDataLayerSync.selectedVin
+    /** [ui] right now, for the first frame. */
+    fun currentUi(): WearUiState = cache.state.value.toUi(System.currentTimeMillis())
 
     /** Pull fresh status when the watch has its own session. */
     fun refresh() {
@@ -71,8 +77,17 @@ class WearSnapshotRepository(private val context: Context) {
     /** The last command result, so the UI can clear pending + show a failure. */
     val lastCommandResult = WearDataLayerSync.lastCommandResult
 
-    /** Whether a snapshot has been received from the phone at least once this session. */
-    val connected = WearDataLayerSync.connected
+    private fun everyMinute() = flow {
+        while (true) {
+            emit(Unit)
+            delay(StaleCheckMs)
+        }
+    }
+
+    companion object {
+        /** One per process: the listener service writes it with no Activity, and every screen reads it. */
+        internal val cache = WearCarCache()
+    }
 }
 
 /**

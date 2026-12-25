@@ -16,7 +16,6 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.VehicleSnapshot
-import com.bloo.bluelink.data.isStale
 import com.bloo.uicommon.AppIcons
 
 import com.bloo.uicommon.RevealText
@@ -69,7 +68,7 @@ private fun WearFact(label: String, value: String, valueColor: androidx.compose.
  * their own page when it has a battery. Each fact is shown only when the car reports it.
  */
 @Composable
-internal fun WearStatusPebble(v: VehicleSnapshot) {
+internal fun WearStatusPebble(v: VehicleSnapshot, stale: Boolean) {
     val strings = LocalWearStrings.current
     val facts = WearCarFacts.status(v, strings = strings).toMap()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
@@ -97,6 +96,7 @@ internal fun WearStatusPebble(v: VehicleSnapshot) {
 @Composable
 internal fun WearCarCarePebble(
     v: VehicleSnapshot,
+    stale: Boolean,
     refreshing: Boolean,
     canRefresh: Boolean,
     onRefresh: () -> Unit,
@@ -130,7 +130,7 @@ internal fun WearCarCarePebble(
                 WearFact(
                     strings.updatedWord,
                     if (refreshing) strings.refreshingWord else updated.orEmpty(),
-                    valueColor = if (v.isStale() && !refreshing) MaterialTheme.colorScheme.error else null,
+                    valueColor = if (stale && !refreshing) MaterialTheme.colorScheme.error else null,
                 )
             }
             if (canRefresh) {

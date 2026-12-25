@@ -41,6 +41,8 @@ internal fun WearCarPage(
     repo: WearSnapshotRepository,
     car: VehicleSnapshot,
     cars: List<VehicleSnapshot>,
+    /** Whether this car's reading is old enough to doubt. */
+    stale: Boolean,
     /** Whether this is the car on screen: only it moves the shared page, and the others follow it. */
     current: Boolean,
     actions: CarPageActions,
@@ -65,8 +67,8 @@ internal fun WearCarPage(
     val slotKeys by WearFacePrefs.flow(context).collectAsStateWithLifecycle()
     // Remembered on what it reads, so the pages and their children skip when none of it changed.
     val strings = LocalWearStrings.current
-    val ui = remember(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy) {
-        WearCarUi(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy)
+    val ui = remember(repo, car, cars, stale, signedIn, refreshing, pending, lastResult, send, busy) {
+        WearCarUi(repo, car, cars, stale, signedIn, refreshing, pending, lastResult, send, busy)
     }
 
     // The command waiting on an "are you sure" (anything that opens the car), the quarter being chosen, and the editor.

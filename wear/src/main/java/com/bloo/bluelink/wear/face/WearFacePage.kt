@@ -10,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimeText
-import com.bloo.bluelink.data.isStale
 
 /**
  * The car's face page: the charge ring and the four chosen controls ([WearCarFace]). Pressing the centre opens the face
@@ -56,7 +55,7 @@ internal fun WearFacePage(
                 limitPct = v.chargeLimitPct,
                 tint = faceTint(v.percent, v.charging == true, MaterialTheme.colorScheme.onBackground),
                 actions = actions,
-                stale = v.isStale(),
+                stale = ui.stale,
                 status = faceStatus,
                 carState = v.localizedCarStateLine(strings),
                 onHubHold = onEditFace,

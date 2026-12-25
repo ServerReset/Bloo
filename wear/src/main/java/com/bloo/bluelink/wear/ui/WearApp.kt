@@ -41,10 +41,10 @@ fun WearApp(
     demoCar: Boolean = false,
 ) {
     val strings = LocalWearStrings.current
-    val vehicles by repo.vehicles.collectAsStateWithLifecycle(initialValue = emptyList())
+    val state by repo.ui.collectAsStateWithLifecycle(initialValue = remember(repo) { repo.currentUi() })
+    val vehicles = state.cars
     // Debug builds only: the dummy car stands in for the phone's push, and never exists in a release build.
     val shown = remember(demoCar, vehicles) { if (demoCar && BuildConfig.DEBUG && vehicles.isEmpty()) listOf(WearDemoCar) else vehicles }
-    val connected by repo.connected.collectAsStateWithLifecycle(initialValue = false)
     val signInCode by WearCredentialSync.signInCode.collectAsStateWithLifecycle()
     // The watch's own device lock is the only gate in front of the app, so a command runs as it is tapped.
     val send: (() -> Unit) -> Unit = { command -> command() }
@@ -53,11 +53,11 @@ fun WearApp(
         when {
             signInCode != null -> SignInCode(signInCode.orEmpty())
             shown.isEmpty() -> WearMessageScreen(
-                icon = if (connected) AppIcons.DirectionsCar else AppIcons.PhoneAndroid,
-                title = if (connected) strings.noCarsYet else strings.waitingForPhone,
-                detail = if (connected) strings.addCarOnPhone else strings.openBlooOnPhone,
+                icon = if (state.connected) AppIcons.DirectionsCar else AppIcons.PhoneAndroid,
+                title = if (state.connected) strings.noCarsYet else strings.waitingForPhone,
+                detail = if (state.connected) strings.addCarOnPhone else strings.openBlooOnPhone,
             )
-            else -> Cars(repo, shown, CarPageActions(send, tileRequest, onTileRequestHandled))
+            else -> Cars(repo, shown, state, CarPageActions(send, tileRequest, onTileRequestHandled))
         }
     }
 }
@@ -103,11 +103,12 @@ private fun SignInCode(code: String) {
 private fun Cars(
     repo: WearSnapshotRepository,
     vehicles: List<VehicleSnapshot>,
+    state: WearUiState,
     actions: CarPageActions,
 ) {
     val (send, tileRequest, onTileRequestHandled) = actions
     val context = LocalContext.current
-    val phoneVin by repo.selectedVin.collectAsStateWithLifecycle(initialValue = null)
+    val phoneVin = state.selectedVin
     val startPage = remember {
         WearTileCar.saved(context)?.let { vin -> vehicles.indexOfFirst { it.vin == vin } }?.coerceAtLeast(0) ?: 0
     }
@@ -117,9 +118,13 @@ private fun Cars(
     // The cars can arrive after the first frame (a cold start reads them from the phone push). Once they
     // do, open on the car the phone is showing: pick up on the watch where the phone left off.
     var openedOnPhoneCar by remember { mutableStateOf(false) }
+    val openedOnPage = remember { pagerState.currentPage }
     LaunchedEffect(vehicles, phoneVin) {
-        if (openedOnPhoneCar || vehicles.isEmpty()) return@LaunchedEffect
+        // Stored cars show before the phone's push does, so wait for the push to say which car it is on.
+        if (openedOnPhoneCar || vehicles.isEmpty() || phoneVin == null) return@LaunchedEffect
         openedOnPhoneCar = true
+        // A wearer who has already swiped keeps the car they chose.
+        if (pagerState.currentPage != openedOnPage) return@LaunchedEffect
         val target = startCarIndex(vehicles, WearTileCar.saved(context), phoneVin)
         if (target != wrap.wrap.real(pagerState.currentPage)) wrap.wrap.snapToReal(target)
     }
@@ -142,6 +147,7 @@ private fun Cars(
                     repo = repo,
                     car = car,
                     cars = vehicles,
+                    stale = car.vin in state.staleVins,
                     current = page == pagerState.currentPage,
                     // A tile action belongs to the car the tile showed, so only the page on screen takes it: the pager
                     // composes its neighbours, and they would run it too.
