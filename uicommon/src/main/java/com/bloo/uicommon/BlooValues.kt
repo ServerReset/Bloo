@@ -349,9 +349,6 @@ const val SettleDamping = 0.75f
 /** Slightly underdamped (0.95) for a smoother pebble close that isn't stiff. */
 const val PebbleCloseDamping = 0.95f
 
-/** The stiffness a pebble's body opens with (its staggered rows run on the same spring). */
-val PebbleOpenStiffness = Spring.StiffnessMediumLow
-
 /** Damping for the press spring: high enough not to ring. */
 const val PressDamping = 0.88f
 

@@ -289,7 +289,6 @@ class BlooValuesTest {
         assertEquals(0.7f, MotionHapticBrightGate)
         assertEquals(0.95f, PebbleCloseDamping)
         assertEquals(0.88f, PressDamping)
-        assertEquals(Spring.StiffnessMediumLow, PebbleOpenStiffness)
         assertEquals(1.15f, MotionWidgetPreviewScale)
     }
 }

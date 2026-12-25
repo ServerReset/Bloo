@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import androidx.compose.ui.unit.IntSize
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -41,7 +42,9 @@ class BlooMotionTest {
 
     @Test fun lowPowerKeepsTheChangeAndDropsTheSpring() {
         (moves(plain) + plain.follow()).forEach { assertEquals(MotionFast, assertIs<TweenSpec<Float>>(it).durationMillis) }
-        assertIs<TweenSpec<Float>>(plain.reveal(opening = true))
+        // A card's rows keep up with the card, so it never stands open and empty.
+        val rows = assertIs<TweenSpec<Float>>(plain.reveal(opening = true))
+        assertEquals(MotionFast to 0, rows.durationMillis to rows.delay)
     }
 
     @Test fun reducedMotionOnlyEasesColourAndOpacity() {
@@ -51,6 +54,13 @@ class BlooMotionTest {
         assertEquals(0L, still.staggerDelay(5))
         assertEquals<EnterTransition>(fadeIn(still.appear()), still.growIn(TransformOrigin(1f, 1f), slideFrom = 0.25f))
         assertNotEquals<EnterTransition>(fadeIn(plain.appear()), plain.growIn(TransformOrigin(1f, 1f), slideFrom = 0.25f))
+    }
+
+    @Test fun aSwapInPlaceResizesInTheFormInForce() {
+        fun resize(m: BlooMotion) = expandContentTransform(m).sizeTransform!!.createAnimationSpec(IntSize(1, 1), IntSize(9, 9))
+        assertIs<SpringSpec<IntSize>>(resize(full))
+        assertIs<TweenSpec<IntSize>>(resize(plain))
+        assertIs<SnapSpec<IntSize>>(resize(still))
     }
 
     @Test fun askingForLessMotionOutranksSavingPower() {

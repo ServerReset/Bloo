@@ -54,6 +54,7 @@ device and the person.
 | `morph` | one surface changes shape where it is | 0.82 / 200 |
 | `settle` | a value lands after a touch | 0.75 / 400 |
 | `follow` | keeps up with a change elsewhere: colour, glow, room | 1 / 400 |
+| `makeRoom` | `follow` for a block's size: opening, closing, swapping | 1 / 400 |
 | `emphasise` | a small bounce that answers a press | 0.6 / 400 |
 | `appear` / `vanish` | the fades beside arriving and leaving | 180 ms / 140 ms |
 
@@ -81,7 +82,7 @@ animateFloatAsState(target, motion.settle(), label = "thumb")
   `bounceSpring`/`lowPowerBounce` (arrive), `calmSpring`/`lowPowerCalm`
   (follow), `softSpring`/`lowPowerSoft` (morph), `lowPowerAwareSpring` (own
   spring), `expandEnterSized`/`expandExitSized` (`expandIn`/`expandOut`). The
-  ones without a `lowPower` prefix, and the last pair, always use the full form.
+  three `*Spring` names without a `lowPower` prefix always use the full form.
 - One-off effects (fireworks, the logo's breath, the refresh spin) keep their
   own `Motion*` timings in `BlooValues.kt`.
 

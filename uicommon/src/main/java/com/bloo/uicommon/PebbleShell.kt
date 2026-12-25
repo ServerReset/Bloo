@@ -229,7 +229,7 @@ fun PebbleShell(
                         onChevronPressChange = { chevronPressed = it },
                         largeHeader = largeHeader,
                     )
-                    // The body only GROWS: each row pops in as the growing card reaches it (StaggeredRevealColumn, same spring).
+                    // The body only GROWS: each row pops in as the growing card reaches it (StaggeredRevealColumn).
                     AnimatedVisibility(
                         visible = expanded,
                         // Grow DOWNWARD from under the header so rows pop in place instead of sliding out from behind it.

@@ -77,6 +77,10 @@ class BlooMotion internal constructor(val form: MotionForm) {
 
     fun <T> follow(pace: MotionPace = MotionPace.Normal, threshold: T? = null) = track(pace.stiffness, threshold)
 
+    /** [follow] for the size of a block that opens, closes or swaps what it holds: with less motion asked for, it is simply the new size. */
+    fun makeRoom(): FiniteAnimationSpec<IntSize> =
+        move(Spring.DampingRatioNoBouncy, MotionPace.Normal.stiffness, IntSize.VisibilityThreshold)
+
     /** A fade in, or a short slide beside one. [afterVanish] waits for the thing it replaces to have gone. */
     fun <T> appear(afterVanish: Boolean = false): FiniteAnimationSpec<T> = tween(MotionShort, delayMillis = if (afterVanish) MotionFast else 0)
 
@@ -105,13 +109,13 @@ class BlooMotion internal constructor(val form: MotionForm) {
     /** A block making room for itself, opening from the [from] edge as it fades in. */
     fun expandIn(from: Alignment.Vertical = Alignment.Top): EnterTransition {
         val fade = fadeIn(appear())
-        return if (still) fade else fade + expandVertically(follow(threshold = IntSize.VisibilityThreshold), expandFrom = from)
+        return if (still) fade else fade + expandVertically(makeRoom(), expandFrom = from)
     }
 
     /** The block closing [towards] the edge it opened from. [fade] false suits content whose rows fade themselves. */
     fun expandOut(towards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition {
         val out = if (fade) fadeOut(vanish()) else ExitTransition.None
-        return if (still) out else out + shrinkVertically(follow(threshold = IntSize.VisibilityThreshold), shrinkTowards = towards)
+        return if (still) out else out + shrinkVertically(makeRoom(), shrinkTowards = towards)
     }
 
     /**
@@ -126,6 +130,8 @@ class BlooMotion internal constructor(val form: MotionForm) {
      */
     fun reveal(opening: Boolean): FiniteAnimationSpec<Float> = when {
         still -> snap()
+        // As short as the surface's own change, or the surface would stand open and empty.
+        form == MotionForm.Plain -> tween(MotionFast, easing = LinearEasing)
         opening -> tween(RevealInMs, RevealDelayMs, LinearEasing)
         else -> tween(RevealOutMs, easing = LinearEasing)
     }

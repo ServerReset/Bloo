@@ -40,10 +40,4 @@ class ScaleMathTest {
         assertEquals(1.4f, stretchRatio(5))
         assertTrue(stretchRatio(5) < stretchRatio(4))
     }
-
-    @Test fun `the pebble row keeps following the cascade curve`() {
-        for (t in listOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
-            assertEquals(cascadeOvershoot(t), pebbleRowOvershoot(t), 1e-6f, "at $t")
-        }
-    }
 }

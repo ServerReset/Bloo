@@ -17,16 +17,13 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.SizeTransform
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
@@ -38,18 +35,20 @@ import androidx.compose.ui.layout.VerticalAlignmentLine
  * role of its own only when none fits.
  */
 
-/** [BlooMotion.expandIn] and [BlooMotion.expandOut] in their full form, for transitions written without a composition to ask. */
-public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition = BlooMotion.Full.expandIn(expandFrom)
+/** [BlooMotion.expandIn] and [BlooMotion.expandOut] in the form in force, under the names older callers use. */
+@Composable
+@ReadOnlyComposable
+public fun expandEnterSized(expandFrom: Alignment.Vertical = Alignment.Top): EnterTransition = BlooMotion.current.expandIn(expandFrom)
 
+@Composable
+@ReadOnlyComposable
 public fun expandExitSized(shrinkTowards: Alignment.Vertical = Alignment.Top, fade: Boolean = true): ExitTransition =
-    BlooMotion.Full.expandOut(shrinkTowards, fade)
+    BlooMotion.current.expandOut(shrinkTowards, fade)
 
-/**
- * The spring a pebble's body opens with. [StaggeredRevealColumn] runs its own progress on the SAME
- * spring, so a row pops at the moment the growing body reaches it.
- */
-public fun pebbleOpenSizeSpec(): FiniteAnimationSpec<IntSize> =
-    spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = PebbleOpenStiffness)
+/** How a pebble's body makes its room, opening and closing. Its rows share [BlooMotion.reveal], timed to pop as the body reaches them. */
+@Composable
+@ReadOnlyComposable
+public fun pebbleOpenSizeSpec(): FiniteAnimationSpec<IntSize> = BlooMotion.current.makeRoom()
 
 /**
  * Eases content in the first time it appears (fade, slide and real height growth), for things that
@@ -66,9 +65,13 @@ public fun EnterOnce(
     AnimatedVisibility(visibleState = appear, modifier = modifier, enter = BlooMotion.current.expandIn(expandFrom), content = content)
 }
 
-/** The cross-fade for an [AnimatedContent] whose box eases to the new content's size. */
-public fun expandContentTransform(): ContentTransform =
-    fadeIn(BlooMotion.Full.appear()) togetherWith fadeOut(BlooMotion.Full.vanish())
+/** The cross-fade for an [AnimatedContent] whose box eases to the new content's size (with less motion asked for, the box is simply that size). */
+public fun expandContentTransform(motion: BlooMotion): ContentTransform =
+    ContentTransform(
+        targetContentEnter = fadeIn(motion.appear()),
+        initialContentExit = fadeOut(motion.vanish()),
+        sizeTransform = SizeTransform { _, _ -> motion.makeRoom() },
+    )
 
 /**
  * A value that changes and swaps in place: the old one folds away and the new one opens into its space, with the app's one expand
@@ -81,9 +84,10 @@ public fun <T> AnimatedSwap(
     modifier: Modifier = Modifier,
     content: @Composable AnimatedContentScope.(T) -> Unit,
 ) {
+    val motion = BlooMotion.current
     AnimatedContent(
         targetState = value,
-        transitionSpec = { expandContentTransform() },
+        transitionSpec = { expandContentTransform(motion) },
         label = label,
         modifier = modifier,
         content = content,
@@ -122,13 +126,6 @@ object NoOpColumnScope : ColumnScope {
     override fun Modifier.alignBy(alignmentLine: VerticalAlignmentLine): Modifier = this
     override fun Modifier.alignBy(alignmentLineBlock: (Measured) -> Int): Modifier = this
 }
-
-/**
- * A gentle "back ease": rises past 1.0 near the end, then settles, like a spring without being one
- * (a real spring would be a third timed animation beside the shared [Transition] progress). The
- * overshoot stays small (the canonical 1.70158 is too showy for a row-sized element).
- */
-fun pebbleRowOvershoot(t: Float): Float = cascadeOvershoot(t)
 
 /**
  * Shows [content] with the app's one expand/collapse transition: it grows [from] that edge as it appears and shrinks back
@@ -184,7 +181,7 @@ public fun Modifier.popIn(
     pivot: TransformOrigin = TransformOrigin.Center,
 ): Modifier = graphicsLayer {
     val t = popProgress(clock.value, slot, slots)
-    val scale = from + (1f - from) * pebbleRowOvershoot(t)
+    val scale = from + (1f - from) * cascadeOvershoot(t)
     alpha = t
     scaleX = scale
     scaleY = scale
