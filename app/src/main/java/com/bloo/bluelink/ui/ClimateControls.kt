@@ -204,7 +204,8 @@ private fun PresetEditor(
             .clip(panel)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(com.bloo.uicommon.BlooSize.HairlineStroke, MaterialTheme.colorScheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.SelectedRim), panel)
-            .padding(GapGroup),
+            // A step tighter than a card: it already sits two panels deep, and a narrow phone needs the width.
+            .padding(GapRow),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         // Delete sits in the editor's header; opening the editor is the deliberate step, so it does not arm.
@@ -260,16 +261,23 @@ internal fun PresetPill(
                 content = {
                     ButtonIcon(Icons.Filled.AcUnit)
                     Spacer(Modifier.width(ButtonIconGap))
-                    DsText(
-                        name,
-                        role = DsTextRole.Button,
-                        weight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    // The temperature drops under the name before a short name would be cut.
+                    com.bloo.uicommon.FitOrStack(
+                        startMin = com.bloo.uicommon.rememberWordWidth(name, com.bloo.uicommon.ButtonLabelStyle.copy(fontWeight = FontWeight.SemiBold)),
                         modifier = Modifier.weight(1f),
+                        gap = GapRow,
+                        start = {
+                            DsText(
+                                name,
+                                role = DsTextRole.Button,
+                                weight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        },
+                        end = { DsText(temp, role = DsTextRole.Button, weight = FontWeight.Bold, maxLines = 1) },
                     )
-                    Spacer(Modifier.width(GapRow))
-                    DsText(temp, role = DsTextRole.Button, weight = FontWeight.Bold, maxLines = 1)
                 },
             ),
             ClusterButton(

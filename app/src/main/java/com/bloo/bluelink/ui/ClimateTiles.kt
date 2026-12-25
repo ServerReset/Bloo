@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,13 +50,22 @@ import com.bloo.uicommon.GapRow
 /** A feature in the tile grid: what it is, whether it is on, and a line of detail under its name. */
 internal class ClimateTile(val label: String, val icon: ImageVector, val active: Boolean, val detail: String?, val onTap: () -> Unit)
 
-/** The feature tiles, two to a row, each the same height; an odd one out takes the row's full width. */
+/** The feature tiles, two to a row (one when a word would break), each the same height; an odd one out takes the row's full width. */
 @Composable
 internal fun ClimateTileGrid(tiles: List<ClimateTile>) {
-    Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        tiles.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                row.forEach { tile -> ClimateTileCell(tile, Modifier.weight(1f)) }
+    // The widest word any tile shows: under it, half the width would break that word, so each tile takes a row.
+    var widest = 0.dp
+    tiles.forEach { tile ->
+        widest = maxOf(widest, com.bloo.uicommon.rememberWordWidth(tile.label, com.bloo.uicommon.SecondaryTextStyle()))
+        tile.detail?.let { widest = maxOf(widest, com.bloo.uicommon.rememberWordWidth(it, com.bloo.uicommon.SecondaryTextStyle())) }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perRow = if (widest <= (maxWidth - GapRow) / 2 - GapHairline * 2) 2 else 1
+        Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
+            tiles.chunked(perRow).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+                    row.forEach { tile -> ClimateTileCell(tile, Modifier.weight(1f)) }
+                }
             }
         }
     }
@@ -76,13 +87,13 @@ private fun ClimateTileCell(tile: ClimateTile, modifier: Modifier) {
             .clip(PanelShape)
             .drawBehind { drawRect(fill.value) }
             .clickable(role = Role.Button, onClickLabel = tile.label, onClick = tile.onTap)
-            .padding(GapGroup),
+            .padding(horizontal = GapHairline, vertical = GapGroup),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         com.bloo.uicommon.BlooIcon(tile.icon, size = com.bloo.uicommon.IconSize.Feature, tint = ink)
         Spacer(Modifier.height(GapHairline))
-        DsText(tile.label, role = DsTextRole.Secondary, color = ink, textAlign = TextAlign.Center, maxLines = 2)
+        DsText(tile.label, role = DsTextRole.Secondary, color = ink, textAlign = TextAlign.Center, maxLines = 3)
         tile.detail?.let { DsCaption(it, color = ink) }
     }
 }

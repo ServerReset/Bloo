@@ -290,12 +290,14 @@ val StandardButtonPadding: PaddingValues
  */
 @Composable
 fun ButtonLabelText(text: String) {
+    // Several words may take further lines in a narrow button; one word is never broken, only shortened.
+    val wraps = ' ' in text.trim()
     RevealText(
         text,
         style = ButtonLabelStyle,
         fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
-        softWrap = false,
+        maxLines = if (wraps) 3 else 1,
+        softWrap = wraps,
         overflow = TextOverflow.Ellipsis,
     )
 }

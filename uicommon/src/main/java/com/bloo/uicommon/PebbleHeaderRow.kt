@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -41,14 +40,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
-
-/**
- * Minimum width left for the title before the action button. Zero on purpose: the weighted title
- * already yields, and any fixed floor forces icon-only on a narrow card.
- */
 
 /**
  * The pebble's header row: glyph, title, summary, and at the far end the split action button or the
@@ -70,8 +63,7 @@ fun PebbleHeaderRow(
     titleTrailingAtEnd: Boolean,
     headerContent: (@Composable () -> Unit)?,
     headerAction: PebbleHeaderAction?,
-    rowWidthDp: Dp,
-    onMeasured: (heightPx: Int, widthDp: Dp) -> Unit,
+    onMeasured: (heightPx: Int) -> Unit,
     onChevronPressChange: (Boolean) -> Unit,
     /** A floating card: the icon is the chevron's height and the title a size up. */
     largeHeader: Boolean = false,
@@ -79,17 +71,10 @@ fun PebbleHeaderRow(
     val haptics = LocalHaptics.current
     val density = LocalDensity.current
     // Header: tap toggles, long-press drags to reorder; the action button and chevron handle their own clicks.
-    // headerActionMaxWidth is the row less what sits outside the action (padding, glyph, gap, title floor, chevron
-    // padding), kept tight so the action keeps its label while there is room.
-    val headerActionMaxWidth = (
-        rowWidthDp - BlooSize.MicroGap12 - BlooSize.MicroGap18 - ButtonIconGap - BlooSize.MicroGap8 - BlooSize.MicroGap10 - BlooSize.Zero
-        ).coerceAtLeast(BlooSize.Zero)
     Row(
         Modifier.fillMaxWidth()
-            // Feeds collapsedCorner (this row's height is the stable collapsed card height) and headerActionMaxWidth.
-            .onSizeChanged {
-                onMeasured(it.height, with(density) { it.width.toDp() })
-            }
+            // Feeds collapsedCorner: this row's height is the stable collapsed card height.
+            .onSizeChanged { onMeasured(it.height) }
             .then(
                 if (forceExpanded || !canToggle) Modifier
                 else Modifier
@@ -118,7 +103,23 @@ fun PebbleHeaderRow(
         }
         // ButtonIconGap: the standard icon-then-label gap, eased with the icon.
         Spacer(Modifier.width(ButtonIconGap * iconT))
-        Column(Modifier.weight(1f)) {
+        // Title and summary beside the controls, or above them when a narrow card or large text would break a word.
+        // The style PebbleTitleRow draws the name in.
+        val titleStyle = when {
+            largeHeader -> MaterialTheme.typography.headlineLarge
+            growTitleOnExpand -> MaterialTheme.typography.titleMedium
+            else -> PrimaryTextStyle()
+        }
+        val wordWidth = maxOf(
+            rememberTwoLineWidth(title, titleStyle.copy(fontWeight = FontWeight.Bold)),
+            summary?.let { rememberTwoLineWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
+        )
+        // The controls at their smallest (icons only) behind the gap that separates them.
+        // A compacted button is as wide as it is tall, plus its padding: about a gap more than a target.
+        val button = ButtonTargetHeight + GapGroup
+        val controls = if (headerAction != null && canToggle) button * 2 + BlooSize.SplitSeam else button
+        FitOrStack(startMin = wordWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), start = {
+        Column(Modifier.fillMaxWidth()) {
             PebbleTitleRow(
                 title = title, expanded = expanded, growTitleOnExpand = growTitleOnExpand, titleColor = titleColor,
                 largeTitle = largeHeader,
@@ -130,11 +131,13 @@ fun PebbleHeaderRow(
                     style = SecondaryTextStyle(),
                     fontWeight = FontWeight.Medium,
                     color = mutedContentColor(),
-                    maxLines = if (density.fontScale >= 1.3f) 2 else 1,
+                    // A narrow card wraps between words rather than cutting the line.
+                    maxLines = 2,
                 ) }
             }
             headerContent?.invoke()
         }
+        }, end = {
         // AnimatedVisibility wraps the gap and control together so the trailing area slides/fades
         // as one unit when a single-setting pebble loses its chevron (inlineSettingInSimpleMode).
         // On the theme's expressive effects motion, like the other shared transitions.
@@ -153,7 +156,6 @@ fun PebbleHeaderRow(
                 // comes with it (see SplitExpandButton).
                 SplitExpandButton(
                     action = headerAction, expanded = expanded, onToggle = onToggle, canToggle = canToggle,
-                    modifier = Modifier.widthIn(max = headerActionMaxWidth),
                     onChevronPressChange = onChevronPressChange,
                 )
             } else if (canToggle) {
@@ -162,5 +164,6 @@ fun PebbleHeaderRow(
             }
         }
         }
+        })
     }
 }

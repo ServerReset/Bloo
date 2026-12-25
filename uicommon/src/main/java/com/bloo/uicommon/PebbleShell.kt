@@ -139,7 +139,6 @@ fun PebbleShell(
     // Row width from onSizeChanged (not BoxWithConstraints: a SubcomposeLayout's deferred pass is
     // costly per pebble header). Default the wide guess, not zero: it caps SplitExpandButton, so a low
     // default would force compact on the first frame.
-    var headerRowWidthDp by remember { mutableStateOf(BlooSize.WideMeasureGuess) }
     val density = LocalDensity.current
     // Collapsed, the card is a true pill: half the HEADER ROW's height, not the card's (a closing card starts at
     // its expanded height, which made the corners jump).
@@ -224,8 +223,7 @@ fun PebbleShell(
                         titleTrailingAtEnd = titleTrailingAtEnd,
                         headerContent = headerContent,
                         headerAction = headerAction,
-                        rowWidthDp = headerRowWidthDp,
-                        onMeasured = { h, w -> headerRowHeightPx = h; headerRowWidthDp = w },
+                        onMeasured = { headerRowHeightPx = it },
                         onChevronPressChange = { chevronPressed = it },
                         largeHeader = largeHeader,
                     )

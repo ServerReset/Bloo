@@ -31,6 +31,7 @@ fun GroupHeading(
         color = color,
         fontWeight = weight,
         textAlign = textAlign,
-        maxLines = 1,
+        // Two: a long heading in another language takes a second line at large text rather than being cut.
+        maxLines = 2,
     )
 }
