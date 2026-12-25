@@ -41,6 +41,10 @@ internal class WearPullRefresh(
     private val thresholdPx: Float,
     /** True when the face is the page on screen and is at rest, so a downward drag is the face's pull. */
     private val canPull: () -> Boolean,
+    /** The pull has just passed the refresh point. */
+    private val onArmed: () -> Unit = {},
+    /** True under reduced motion: the stretch goes back at once. */
+    private val calm: () -> Boolean = { false },
     private val onRefresh: () -> Unit,
 ) {
     /** How far the face has been pulled, in pixels, before resistance. Read in draw and layer code, so a pull redraws without recomposing. */
@@ -59,11 +63,22 @@ internal class WearPullRefresh(
     private fun settleBack() {
         if (pulledPx <= 0f) return
         release?.cancel()
+        if (calm()) {
+            pulledPx = 0f
+            return
+        }
         release = scope.launch {
             animate(pulledPx, 0f, initialVelocity = 0f, animationSpec = spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMedium)) { value, _ ->
                 pulledPx = value
             }
         }
+    }
+
+    /** Moves the stretch under the finger to [next], saying so once as it passes the refresh point. */
+    private fun pullTo(next: Float) {
+        release?.cancel()
+        if (pulledPx < thresholdPx && next >= thresholdPx) onArmed()
+        pulledPx = next
     }
 
     val connection = object : NestedScrollConnection {
@@ -79,8 +94,7 @@ internal class WearPullRefresh(
             if (pulledPx <= 0f && available.y <= 0f) return Offset.Zero
             val next = (pulledPx + available.y).coerceAtLeast(0f)
             val used = next - pulledPx
-            release?.cancel()
-            pulledPx = next
+            pullTo(next)
             return Offset(0f, used)
         }
 
@@ -93,8 +107,7 @@ internal class WearPullRefresh(
             // consumed as well turned every swipe up into a pull, which stretched the face and left the pager stuck part-way.
             val left = available.y
             if (left > 0f) {
-                release?.cancel()
-                pulledPx += left
+                pullTo(pulledPx + left)
                 return Offset(0f, left)
             }
             if (left < 0f && pulledPx > 0f) {

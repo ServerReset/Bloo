@@ -68,6 +68,8 @@ internal fun WearTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         // Reduced effects (the system setting, Battery Saver, a hot watch, or the wearer's own switch) turn the motion off.
         LocalReduceMotion provides (reduceMotion || policy.lean),
+        // Wear's own components (list morphing, swipe to dismiss) read their own local, which knows only the system setting.
+        androidx.wear.compose.foundation.LocalReduceMotion provides (reduceMotion || policy.lean),
         // The watch theme is dark, and the shared tones need to know that.
         LocalIsDarkTheme provides true,
         // The phone's Classic headings decide the classical serif, for the hero text as for the headings.
@@ -99,7 +101,9 @@ internal fun WearTheme(content: @Composable () -> Unit) {
                 surfaceContainer = com.bloo.uicommon.BlooPalette.WatchSurfaceContainer,
                 onSurfaceVariant = Color.White.copy(alpha = com.bloo.uicommon.BlooAlpha.WearMutedText),
             ),
-            motionScheme = androidx.wear.compose.material3.MotionScheme.expressive(),
+            // Springy normally; without the overshoot when motion is reduced.
+            motionScheme = if (reduceMotion || policy.lean) androidx.wear.compose.material3.MotionScheme.standard()
+            else androidx.wear.compose.material3.MotionScheme.expressive(),
         ) {
             MaterialTheme(colorScheme = scheme, typography = typography, shapes = ExpressiveShapes, content = content)
         }

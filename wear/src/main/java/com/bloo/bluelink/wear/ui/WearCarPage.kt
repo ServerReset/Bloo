@@ -1,5 +1,9 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.LocalReduceMotion
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.animation.core.snap
 import kotlinx.coroutines.flow.filter
 import com.bloo.uicommon.AppIcons
 import androidx.compose.foundation.layout.fillMaxSize
@@ -125,6 +129,8 @@ internal fun WearCarPage(
     val editingNow by rememberUpdatedState(editingFace)
     val pullThreshold = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.PullRefreshDistance.toPx() }
     val pullScope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val reduceMotion by rememberUpdatedState(LocalReduceMotion.current)
     // The pages are the backdrop the floating glass blurs (see WearBackdrop).
     val backdrop = remember { HazeState() }
     val pull = remember(pullThreshold) {
@@ -135,6 +141,9 @@ internal fun WearCarPage(
             canPull = {
                 wrap.wrap.real(wrap.pager.currentPage) == 0 && abs(wrap.pager.currentPageOffsetFraction) < RestFraction && !editingNow
             },
+            // One detent as the pull passes the point where letting go refreshes.
+            onArmed = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
+            calm = { reduceMotion },
             onRefresh = {
                 WearLog.log("pull: refresh ${car.name}")
                 if (latestUi.signedIn) latestUi.repo.refresh()
@@ -157,11 +166,14 @@ internal fun WearCarPage(
     // Back from a section goes to the face (where the car opens), not out of the app.
     val pageScope = rememberCoroutineScope()
     BackHandler(enabled = current && page != 0) {
-        pageScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - page) }
+        pageScope.launch {
+            val face = pagerState.currentPage - page
+            if (reduceMotion) pagerState.scrollToPage(face) else pagerState.animateScrollToPage(face)
+        }
     }
 
     confirmAction?.let { action ->
-        WearConfirmScreen(
+        WearBackable({ confirmAction = null }) { WearConfirmScreen(
             icon = AppIcons.LockOpen,
             title = strings.unlockConfirmTitleTpl.replace("%1\$s", car.name),
             detail = strings.unlockConfirmDetail,
@@ -169,7 +181,7 @@ internal fun WearCarPage(
             destructive = true,
             onConfirm = { confirmAction = null; val resolved = ui.resolved(action); send { repo.command(car.vin, resolved) } },
             onCancel = { confirmAction = null },
-        )
+        ) }
         return
     }
     climateAsk?.let { ask ->
@@ -208,7 +220,7 @@ internal fun WearCarPage(
     // Read in the layers only; composition sees just the two thresholds, so the zoom doesn't recompose the page every frame.
     val editT = animateFloatAsState(
         targetValue = if (editingFace) 1f else 0f,
-        animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
+        animationSpec = if (reduceMotion) snap() else lowPowerCalm<Float>(Spring.StiffnessMediumLow),
         label = "faceEdit",
     )
     val editorShown by remember { derivedStateOf { editT.value > com.bloo.uicommon.MotionLiveEpsilon } }

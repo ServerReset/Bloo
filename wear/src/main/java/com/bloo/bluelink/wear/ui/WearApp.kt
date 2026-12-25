@@ -148,6 +148,7 @@ private fun Cars(
             // Keep the neighbour cars composed, as the phone pager does: a swipe then lands on a
             // built page instead of composing and tearing one down mid-gesture.
             beyondViewportPageCount = if (drawn) 1 else 0,
+            gestureInclusion = rememberEdgeDismissInclusion(),
         ) { page ->
             vehicles.getOrNull(wrap.wrap.real(page))?.let { car ->
                 WearCarPage(
