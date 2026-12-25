@@ -1,18 +1,33 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
+import androidx.compose.ui.util.lerp
+import com.bloo.uicommon.BlooSize
+import com.bloo.uicommon.GapPage
 import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.content
+import kotlin.math.roundToInt
 
 /** How wide, in dp, the band is over which a car's columns turn into two: the reflow eases across it rather than switching at its edge. */
 private const val TwoColumnRampDp = 12f
-
 
 /**
  * The garage's column change as one motion from the car count it started at ([from]) to the one it is
@@ -52,4 +67,170 @@ internal class ColumnMotion(
 
     /** The width, in dp, each of a car's blocks is laid out at right now. Read in the measure phase. */
     fun blockWidthDp(): Float = lerp(blockAt(from.value), blockAt(to.value), progress())
+}
+
+/** Where the sideways part of the column change ends, and where the upward part starts: the trail clears the lead before it rises beside it. */
+private const val SlideEnd = 0.7f
+private const val RiseStart = 0.3f
+
+/** Taller than any car page: the one-column lead shows whole and never scrolls inside itself. */
+private const val LeadUnboundedPx = 200_000
+
+private fun smooth(t: Float): Float = t.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+
+/** How far the trail has moved sideways into the second column at [progress]. */
+internal fun reflowSlide(progress: Float): Float = smooth(progress / SlideEnd)
+
+/** How far the trail has risen from under the lead to the top of the page at [progress]. */
+internal fun reflowRise(progress: Float): Float = smooth((progress - RiseStart) / (1f - RiseStart))
+
+/**
+ * Keeps what is being read in place while the space above the trail shrinks or grows with the column change: the page's
+ * scroll gives up exactly what the space loses. What it cannot give (the page is at its top) is kept as [owed] and paid
+ * back first on the way home, so turning round half way, or going there and back, returns to the same place.
+ */
+internal class ReflowAnchor {
+    /** The space above the trail that one column has and two do not, in px. */
+    var distancePx = 0
+    private var lastRise = Float.NaN
+    private var owed = 0f
+    private var exact = 0f
+
+    /** The scroll for [rise], given the [scroll] of the last frame. */
+    fun scrollAt(rise: Float, scroll: Int): Int {
+        val from = lastRise
+        lastRise = rise
+        if (from.isNaN() || from == rise) return scroll
+        // The fraction the whole-pixel scroll dropped last frame, unless a finger has moved the page since.
+        val now = if (exact.roundToInt() == scroll) exact else scroll.toFloat()
+        val shrink = (rise - from) * distancePx
+        if (shrink > 0f) {
+            exact = (now - shrink).coerceAtLeast(0f)
+            owed += (shrink - now).coerceAtLeast(0f)
+        } else {
+            // At the very top of two columns, one column opens at its top too, with the hero in view.
+            if (from == 1f && scroll == 0 && owed == 0f) owed = distancePx.toFloat()
+            if (scroll > 0) owed = 0f
+            val repaid = minOf(owed, -shrink)
+            owed -= repaid
+            exact = now - shrink - repaid
+        }
+        if (rise == 0f) owed = 0f
+        return exact.roundToInt()
+    }
+}
+
+/**
+ * A car page's two blocks, [lead] (the car itself, with [seat] under it) and [trail] (its pebbles), as one page or side by side.
+ * Both arrangements are the same composition: at [progress] 0 the trail follows the lead in one scroll, at 1 the lead stays put
+ * in the first column (scrolling by [leadScroll] only when it is taller than the page) while the trail scrolls in the second.
+ * [progress] and [columnWidth] are read in measure and draw only, so the change recomposes nothing, keeps every block's state
+ * and can turn round at any point.
+ *
+ * The page is one scroll, [scroll]; two columns hold the lead in place by moving it with the scroll.
+ */
+@Composable
+internal fun ReflowPair(
+    progress: State<Float>,
+    columnWidth: () -> Dp,
+    scroll: ScrollState,
+    leadScroll: ScrollState,
+    /** Whether the lead takes drags for its own scroll (two columns). */
+    leadScrolls: Boolean,
+    topInset: Dp,
+    bottomInset: Dp,
+    /** Read in placement: the lead is drawn over the trail, for a pebble being carried out of it. */
+    leadOnTop: () -> Boolean,
+    lead: @Composable () -> Unit,
+    seat: @Composable () -> Unit,
+    trail: @Composable () -> Unit,
+) {
+    val anchor = remember { ReflowAnchor() }
+    // The lead without its seat, and with it. The seat is left out of the space above the trail: it opens and closes on its own
+    // clock, and the trail must not follow it.
+    val leadPx = remember { mutableIntStateOf(0) }
+    val leadFullPx = remember { mutableIntStateOf(0) }
+    val gutter = BlooSize.ScreenGutter
+    val gap = GapSection
+    val wideTop = topInset + GapPage
+    Layout(
+        contents = listOf(
+            {
+                Box(
+                    Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }
+                        .verticalScroll(leadScroll, enabled = leadScrolls),
+                ) {
+                    Column(Modifier.reportHeight(leadFullPx::intValue::set)) {
+                        Column(Modifier.reportHeight(leadPx::intValue::set)) {
+                            Spacer(Modifier.height(topInset))
+                            lead()
+                        }
+                        seat()
+                        Spacer(Modifier.height(bottomInset + gap))
+                    }
+                }
+            },
+            { Box(Modifier.semantics { isTraversalGroup = true }) { trail() } },
+        ),
+        modifier = Modifier.fillMaxSize()
+            .layout { measurable, constraints ->
+                val before = Snapshot.withoutReadObservation { scroll.value }
+                // Measuring the page sets the scroll's new range, so the anchored scroll below is kept within it and is in place
+                // before the page is.
+                val page = measurable.measure(constraints)
+                val target = anchor.scrollAt(reflowRise(progress.value), before)
+                if (target != before) {
+                    Snapshot.withoutReadObservation { scroll.dispatchRawDelta((target - scroll.value).toFloat()) }
+                }
+                layout(page.width, page.height) { page.place(0, 0) }
+            }
+            .verticalScroll(scroll),
+    ) { (leadParts, trailParts), constraints ->
+        val p = progress.value
+        val slide = reflowSlide(p)
+        val rise = reflowRise(p)
+        val viewport = constraints.minHeight
+        val gutterPx = gutter.roundToPx()
+        val gapPx = gap.roundToPx()
+        val inner = constraints.maxWidth - gutterPx * 2
+        val maxPage = BlooSize.PageColumnMaxWidth.toPx()
+        val column = columnWidth().toPx()
+        // On a page at its widest the two columns share it evenly; the lead never takes the trail's half.
+        val leadWidth = when (p) {
+            0f -> inner
+            else -> (minOf(column, lerp(maxPage, maxPage / 2f, slide)) - gutterPx * 2).roundToInt().coerceAtLeast(1)
+        }
+        // The page is still growing to both columns while they part, so the second column's width comes from the page it will be.
+        val trailWidth = when (p) {
+            0f -> inner
+            1f -> inner - gapPx - leadWidth
+            else -> lerp(leadWidth.toFloat(), minOf(column * 2f, maxPage) - gutterPx * 2 - gapPx - leadWidth, slide).roundToInt()
+        }.coerceAtLeast(1)
+        // Whole in one column, the page's height in two; in between it closes in gradually, and a scrolled lead with it.
+        val leadLimit = when (rise) {
+            0f -> LeadUnboundedPx
+            1f -> viewport
+            else -> lerp(maxOf(leadFullPx.intValue, viewport), viewport, rise)
+        }
+        val leadBlock = leadParts.first().measure(Constraints.fitPrioritizingWidth(leadWidth, leadWidth, 0, leadLimit))
+        val trailBlock = trailParts.first().measure(Constraints(minWidth = trailWidth, maxWidth = trailWidth))
+        val narrowTop = leadPx.intValue + gapPx
+        anchor.distancePx = narrowTop - wideTop.roundToPx()
+        val trailTop = narrowTop - (anchor.distancePx * rise).roundToInt()
+        val trailX = gutterPx + ((leadWidth + gapPx) * slide).roundToInt()
+        layout(constraints.maxWidth, maxOf(viewport, trailTop + trailBlock.height)) {
+            // A layer, so holding the lead still while the trail scrolls only moves it, and one column does not even read the scroll.
+            leadBlock.placeRelativeWithLayer(gutterPx, 0, zIndex = if (leadOnTop()) 1f else 0f) {
+                translationY = if (rise == 0f) 0f else scroll.value - (minOf(scroll.value, leadBlock.height) * (1f - rise)).roundToInt().toFloat()
+            }
+            trailBlock.placeRelative(trailX, trailTop)
+        }
+    }
+}
+
+/** Hands this element's height to [report] as it is measured, in time for the parent that places its neighbour by it. */
+private fun Modifier.reportHeight(report: (Int) -> Unit): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    report(placeable.height)
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }

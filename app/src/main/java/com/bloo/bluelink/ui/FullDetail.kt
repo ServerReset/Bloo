@@ -52,7 +52,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import com.bloo.uicommon.calmSpring
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,13 +86,9 @@ import kotlin.math.roundToInt
 import com.bloo.uicommon.GapHairline
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.GapPage
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.measuredWidth
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import androidx.compose.foundation.layout.FlowRow
@@ -94,7 +97,7 @@ private const val FrameRateVoteSettleDelayMs = 800L
 
 // --- Full detail ----------------------------------------------------------
 
-/** Wide expanded view: critical info in one column, pebbles in the other. */
+/** A car's page: its critical info and its pebbles, in one column or side by side (see [ReflowPair]). */
 @Composable
 internal fun ExpandedCar(
     v: Vehicle,
@@ -135,8 +138,7 @@ internal fun ExpandedCar(
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     val hotDrag = remember { HotSeatDrag() }
-    // Hoisted so each column keeps its scroll across a flip; controlsScroll always follows the `controls` content, which
-    // is what the badge's tap-to-scroll-to-top needs.
+    // The page's scroll, and the lead's own for two columns on a page too short for it (see ReflowPair).
     val pebblesScroll = rememberScrollState()
     val leadScroll = rememberScrollState()
     // The Debug card's effects benchmark runs on the car page centred on screen (the pager can compose a car twice).
@@ -188,30 +190,35 @@ internal fun ExpandedCar(
     // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it
     // recomposes only at the midpoint flip.
     val expanded by remember { derivedStateOf { expandedT.value >= com.bloo.uicommon.MotionMidpoint } }
-    // One column wide, held constant through the animation so nothing re-wraps (see ReflowPair).
-    val blockWidth: () -> Dp = { (minOf(pageColumnWidth(), com.bloo.uicommon.BlooSize.PageColumnMaxWidth) - com.bloo.uicommon.BlooSize.ScreenGutter * 2).coerceAtLeast(com.bloo.uicommon.BlooSize.HairlineStroke) }
-    // The two columns as standalone contents. The lead (header, hero, controls, hot seat) stays fixed in the
-    // two-column view and scrolls only when taller than the page; the trail (every other pebble) scrolls on its own.
-    val leadContent: @Composable (includeHotSeat: Boolean) -> Unit = { includeHotSeat ->
-        Column(Modifier.zIndex(if (hotDrag.pinnedActive) 1f else 0f), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-                            // The car pager above owns every horizontal swipe; the columns scroll vertically only.
-                            val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-                            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin]), onOpenSettings = onOpenCarSettings) }
-                            Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
-                            // The hot seat lives only in the two-column view.
-                            if (includeHotSeat) {
-                                com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm, expanded) }
-                            }
+    // The page's two blocks (see ReflowPair): the lead is the car, with the hot seat under it in two columns; the trail is every
+    // other pebble. The car pager above owns every horizontal swipe; they scroll vertically only.
+    val lead: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+            val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
+            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin]), onOpenSettings = onOpenCarSettings) }
+            Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
         }
     }
-    val trailContent: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+    val seat: @Composable () -> Unit = {
+        // Opens as its pebbles leave the stack and closes as they return, both on the stack rows' own spring.
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(tween(com.bloo.uicommon.MotionFast)) + expandVertically(calmSpring(Spring.StiffnessMedium), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(com.bloo.uicommon.MotionFast)) + shrinkVertically(calmSpring(Spring.StiffnessMedium), shrinkTowards = Alignment.Top),
+        ) {
+            Box(Modifier.padding(top = GapGroup)) {
+                com.bloo.uicommon.Traced("Bloo:HotspotSlot") { HotspotSlot(v, hotspots, state, vm) }
+            }
+        }
+    }
+    val trail: @Composable () -> Unit = {
+        Column {
             com.bloo.uicommon.Traced("Bloo:PebbleList") { PebbleList(v, state, vm, scroll = pebblesScroll, exclude = setOf("summary"), pinHotspot = expanded) }
+            Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
         }
     }
     CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {
     Refreshable(refreshing, onRefresh = { vm.refreshStatus(v) }) {
-        // The columns are separate scrolls in the two-column view (see ExpandedCar's lead/trail contents); one stacked scroll when narrow.
         // The window position is read only in the hot seat's offset (layout), or every swipe frame recomposed the page.
         // The page's scrolling edges for the liquid-glass distortion under the status and bottom bars, in window coordinates.
         val edgeViewportPx = remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -245,39 +252,21 @@ internal fun ExpandedCar(
                         if (centred.value != now) centred.value = now
                     },
             ) {
-                if (!expanded) {
-                    Column(
-                        Modifier.fillMaxSize().verticalScroll(pebblesScroll).padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
-                    ) {
-                        // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
-                        androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
-                            Spacer(Modifier.height(topInset))
-                            leadContent(false)
-                            Spacer(Modifier.height(GapSection))
-                            trailContent()
-                            Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
-                        }
-                    }
-                } else {
-                    // Two columns, each scrolling on its own: the lead fixed at one column's width (it scrolls only
-                    // when its pinned content outgrows the page), the trail taking the rest and scrolling with the pebbles.
-                    androidx.compose.runtime.CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
-                        Row(
-                            Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
-                            horizontalArrangement = Arrangement.spacedBy(GapSection),
-                        ) {
-                            Column(Modifier.measuredWidth { blockWidth() }.fillMaxHeight().verticalScroll(leadScroll)) {
-                                Spacer(Modifier.height(topInset))
-                                leadContent(true)
-                                Spacer(Modifier.height(bottomInset + GapSection))
-                            }
-                            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(pebblesScroll)) {
-                                Spacer(Modifier.height(topInset + GapPage))
-                                trailContent()
-                                Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
-                            }
-                        }
-                    }
+                // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
+                CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
+                    ReflowPair(
+                        progress = expandedT,
+                        columnWidth = pageColumnWidth,
+                        scroll = pebblesScroll,
+                        leadScroll = leadScroll,
+                        leadScrolls = expanded,
+                        topInset = topInset,
+                        bottomInset = bottomInset,
+                        leadOnTop = { hotDrag.pinnedActive },
+                        lead = lead,
+                        seat = seat,
+                        trail = trail,
+                    )
                 }
             }
         }

@@ -95,8 +95,6 @@ internal fun HotspotSlot(
     /** State SOURCE. Reading it here confines that to this slot. */
     stateSource: State<UiState>,
     vm: AppViewModel,
-    /** False while the full-screen view is collapsing: drives the empty drop zone's own exit. */
-    expanded: Boolean,
 ) {
     // Derived, not `val state = stateSource.value`: a body read subscribes this whole dual-column
     // view to every UiState emission. The list compare below then makes an unrelated emission free.
@@ -148,9 +146,9 @@ internal fun HotspotSlot(
         }
 
         // SECOND SLOT: a reservation holding the second pinned pebble's space and reporting its position for the drop
-        // target and flight home. It stays put while expanded; only the drop-zone CONTENT retreats.
+        // target and flight home. It stays put; only the drop-zone CONTENT retreats.
         AnimatedVisibility(
-            visible = expanded && (secondaryPebble != null || unpinned.isNotEmpty()),
+            visible = secondaryPebble != null || unpinned.isNotEmpty(),
             enter = EnterTransition.None,
             exit = shrinkVertically(
                 shrinkTowards = Alignment.Top,
