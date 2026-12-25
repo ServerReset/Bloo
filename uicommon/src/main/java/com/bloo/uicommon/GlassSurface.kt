@@ -92,8 +92,7 @@ fun GlassSurface(
             .onGloballyPositioned { c ->
                 // Plain comparisons, not Rect objects: this runs on every layout pass of every glass surface during a swipe.
                 val p = c.positionInWindow()
-                val now = p.x < windowW + marginPx && p.x + c.size.width > -marginPx &&
-                    p.y < windowH + marginPx && p.y + c.size.height > -marginPx
+                val now = isNearWindow(p.x, p.y, c.size.width.toFloat(), c.size.height.toFloat(), windowW, windowH, marginPx)
                 if (now != inView) inView = now
             }
             .then(
@@ -146,7 +145,8 @@ fun GlassSurface(
             tint
         }
         val tintAndSheen = remember(fill) { veilWithSheen(fill) }
-        Box(Modifier.matchParentSize().clip(shape).background(tintAndSheen))
+        // One shaped fill, not a clip and then a fill: the same rounded edge, one draw call less per glass surface.
+        Box(Modifier.matchParentSize().background(tintAndSheen, shape))
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
         }
