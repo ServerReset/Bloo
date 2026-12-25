@@ -273,6 +273,7 @@ internal class CentralMap {
                 deviceLocation = inputs.deviceLocation,
                 interactive = interactive,
                 tileArea = inputs.tileArea,
+                warmTileArea = inputs.warmTileArea,
                 panWeight = panWeight,
                 cars = cars,
                 anchorVin = vin,
