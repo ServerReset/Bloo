@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.Screen
@@ -25,7 +28,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,9 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import kotlin.math.roundToInt
 import com.bloo.bluelink.data.PowerPolicy
 import com.bloo.bluelink.data.Vehicle
 import dev.chrisbanes.haze.HazeState
@@ -70,24 +71,20 @@ internal fun CollapsedGaragePager(
     perPage: Int,
     /** The most cars the grid ever shows at once (the window's natural column count, whatever full screen does). */
     maxPerPage: Int,
-    /** [perPage] eased: how many cars share the width right now (between the grid's count and 1 while one goes full screen). */
-    perPageAnim: State<Float>,
+    /** Every width, place and reflow of the pages while the column count changes. Read only in the measure and draw phases. */
+    motion: ColumnMotion,
     /** Read only inside effects (never in composition), so a settle does not recompose the pager and its pages. */
     currentIndex: kotlinx.coroutines.flow.StateFlow<Int>,
     windowWidthPx: Int,
     state: State<UiState>,
     vm: AppViewModel,
     hazeState: HazeState,
-    /** 0 = one column, 1 = two columns: the car's own reflow, sized from the device width. */
-    expandedT: State<Float>,
-    /** The width, in dp, a car's blocks are laid out at right now (see ColumnMotion). Read only in the measure phase. */
-    blockWidthDp: () -> Float,
     /** True when the grid shows more than one car column: the hero's full-screen button appears. */
     multiColumn: Boolean,
     /** One car is filling the whole window instead of sharing it with its neighbours. */
     fullScreen: Boolean,
-    /** Expand the car at this index to full screen, or leave full screen. */
-    onToggleFullScreen: (Int) -> Unit,
+    /** Give the pager's current car the whole window, or share it again. */
+    onToggleFullScreen: () -> Unit,
 ) {
         // Settings is one more item (index `slots`), always one car-column wide, so it is never wider than a car's column.
         val total = slots + 1
@@ -95,11 +92,17 @@ internal fun CollapsedGaragePager(
         // Photos are decoded (and text tone measured) before a page is reached, so it never shows a placeholder.
         PrefetchHeroPhotos(remember(state) { androidx.compose.runtime.derivedStateOf { state.value.imageUrls } })
         // Opens on the car (or status card) currentIndex is parked on, never on Settings.
-        val currentIndexNow by currentIndex.collectAsStateWithLifecycle()
-        val initialItem = currentIndexNow.coerceIn(0, slots - 1)
+        // Read once, outside the snapshot system: collected here, every settle recomposed the pager and its pages.
+        @Suppress("StateFlowValueCalledInComposition")
+        val initialItem = remember { currentIndex.value.coerceIn(0, slots - 1) }
         // One virtual page per real item; the real item for a page is wrap.real(page).
         val wrap = rememberWrapPager(total, initialItem)
         val pager = wrap.pager
+        // The column the pager's current page rests in. Opening a car makes it the current page right where it stands, so it grows out of
+        // its own slot and closes back into it, and the car last opened stays the selected one.
+        val slotState = remember { mutableIntStateOf(0) }
+        val slot = slotState.intValue.coerceIn(0, maxPerPage - 1)
+        val firstPage = if (fullScreen) 0 else -slot // The leftmost page on screen, from the current one.
         // The map's top bar does not drive this scroll: a bar swipe changes the car by one and the pager follows via
         // currentIndex. Driving it from the finger too let mid-drag settles change the car again.
         // Frames while a page is being swiped are their own line in the performance report.
@@ -108,6 +111,10 @@ internal fun CollapsedGaragePager(
             snapshotFlow { pager.isScrollInProgress }.collect { if (it && !com.bloo.bluelink.perf.PerfBench.running) PerfMonitor.scope("garage-swipe", 1_200) }
         }
         fun realItem(virtualPage: Int) = wrap.real(virtualPage)
+        // The header chip's trip to Settings runs in the pager's own scope: in the car page's, it was cancelled as that page
+        // left the composition, stranding the pager on another car. Through the wrap, as a raw page number lands on a car.
+        val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
+        val openCarSettings: () -> Unit = remember(wrap, slots) { { pagerScope.launch { wrap.animateToReal(slots) } } }
         // Settle haptic when a car page lands (not on the first settle, which is the screen opening).
         val haptics = LocalHaptics.current
         val skipFirstSettle = remember { mutableStateOf(true) }
@@ -115,7 +122,7 @@ internal fun CollapsedGaragePager(
         // settles on along the way are not choices: reporting them put a stale car back over a newer one picked on the map, so closing
         // the map landed on the wrong car.
         val travellingTo = remember { arrayOf<Int?>(null) }
-        LaunchedEffect(pager, total, perPage) {
+        LaunchedEffect(pager, total, perPage, firstPage) {
             snapshotFlow { pager.settledPage }.collect { page ->
                 // The continuous offset is read only inside graphicsLayer{} below (draw phase only).
                 val real = realItem(page)
@@ -125,7 +132,7 @@ internal fun CollapsedGaragePager(
                 // A car that is charging is read again as its page settles, so its charge bar is current when it is looked at.
                 vm.refreshSelectedIfCharging()
                 // Settings counts as on screen in any visible column; the search bar expands whenever it shows.
-                vm.setOnSettingsPageSlot((0 until perPage.coerceAtLeast(1)).any { realItem(page + it) == slots })
+                vm.setOnSettingsPageSlot((0 until perPage.coerceAtLeast(1)).any { realItem(page + firstPage + it) == slots })
                 wrap.recenterIfNearEdge()
                 if (skipFirstSettle.value) skipFirstSettle.value = false else haptics?.pageTurn()
             }
@@ -171,25 +178,19 @@ internal fun CollapsedGaragePager(
         val pagerIdle = remember(pager) { androidx.compose.runtime.derivedStateOf { !pager.isScrollInProgress } }
         androidx.compose.runtime.CompositionLocalProvider(LocalPagerIdle provides pagerIdle) {
         Box(Modifier.fillMaxSize()) {
-            val density = LocalDensity.current
-            // One column's width, eased per frame in the measure phase only (see ColumnMotion), so going full screen keeps blocks'
-            // size and never recomposes the car.
-            val columnWidthOf: () -> androidx.compose.ui.unit.Dp = remember(blockWidthDp) { { blockWidthDp().dp } }
             // One column per car, `perPage` side by side; the layout inside the page scales with device width.
-            val columnPageSize = remember(perPageAnim) {
+            val columnPageSize = remember(motion) {
                 object : androidx.compose.foundation.pager.PageSize {
                     // Read in the pager's measure, so easing the car count re-measures the pages and nothing recomposes.
                     override fun androidx.compose.ui.unit.Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int): Int =
-                        (availableSpace / perPageAnim.value.coerceAtLeast(1f)).roundToInt().coerceAtLeast(1)
+                        motion.pagePx(availableSpace)
                 }
             }
-            // The neighbouring cars are built only once the first one is up: built with it, the second car's whole page (its photo
-            // too) held back the app's first frame. A swipe in the first moment still works; the page is just built as it comes in.
-            var neighboursReady by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                androidx.compose.runtime.withFrameNanos { }
-                kotlinx.coroutines.delay(NeighbourDelayMs)
-                neighboursReady = true
+            val slotSnap = remember(motion, slot) {
+                object : androidx.compose.foundation.gestures.snapping.SnapPosition {
+                    override fun position(layoutSize: Int, itemSize: Int, beforeContentPadding: Int, afterContentPadding: Int, itemIndex: Int, itemCount: Int): Int =
+                        motion.slotPx(slot, layoutSize)
+                }
             }
             HorizontalPager(
                 state = pager,
@@ -200,6 +201,7 @@ internal fun CollapsedGaragePager(
                     .onSizeChanged { boxWidthPx = it.width },
                 userScrollEnabled = true,
                 pageSize = columnPageSize,
+                snapPosition = slotSnap,
                 // Never a flat 1: if perPage + 2*beyond exceeds `total`, two virtual pages resolve to the same real item (Settings
                 // mounted twice) and crash.
                 beyondViewportPageCount = com.bloo.uicommon.PerfOverrides.pagerBeyond.coerceIn(0, ((total - perPage.coerceAtLeast(1)) / 2).coerceAtLeast(0)), // Neighbour pages kept composed, never more than the page count allows; compared from the shell (see Hooks)
@@ -211,8 +213,13 @@ internal fun CollapsedGaragePager(
                 // dim the whole screen), and not in a restricted mode: Battery Saver, a hot phone, the mid-range tier, reduce motion.
                 val policy = com.bloo.uicommon.LocalPowerPolicy.current
                 val pullBack = pageTurnPullBack(perPage, com.bloo.uicommon.LocalReduceMotion.current, policy)
+                // Beside a car on its way to or from the full window (which is the current page all the while). At rest no page is.
+                val aside = remember(motion, pager, page) { { motion.moving && page != pager.currentPage } }
+                val blockWidth: () -> androidx.compose.ui.unit.Dp = remember(aside) { { motion.blockWidthDp(aside()).dp } }
+                val reflow = remember(aside) { motion.reflowOf(aside) }
                 Box(
                     Modifier.fillMaxSize()
+                        .stepAside(motion, slot, aside) { page - pager.currentPage }
                         // A car pulls back and dims as it leaves the centre; read in draw, so a drag never recomposes the page.
                         .pageTurn(
                             offset = { pageOffsetFraction(pager.currentPage, page, pager.currentPageOffsetFraction) },
@@ -232,12 +239,19 @@ internal fun CollapsedGaragePager(
                         // full-screen button; on a single column there is nothing to open.
                         // Remembered on its inputs, so the car page sees the same instance and can skip.
                         val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
-                        val heroAction = remember(multiColumn, fullScreen, real, onToggleFullScreen, strings) {
+                        val heroAction = remember(multiColumn, fullScreen, page, slot, maxPerPage, real, onToggleFullScreen, strings) {
                             if (multiColumn || fullScreen) {
                                 PebbleHeaderAction(
                                     label = "",
                                     icon = if (fullScreen) AppIcons.FullscreenExit else AppIcons.Fullscreen,
-                                    onClick = { onToggleFullScreen(real) },
+                                    onClick = {
+                                        if (!fullScreen) {
+                                            slotState.intValue = (page - pager.currentPage + slot).coerceIn(0, maxPerPage - 1)
+                                            pager.requestScrollToPage(page)
+                                            vm.selectIndex(real)
+                                        }
+                                        onToggleFullScreen()
+                                    },
                                     active = fullScreen,
                                     contentDescription = if (fullScreen) strings.exitFullScreenDesc else strings.fullScreenDesc,
                                 )
@@ -245,17 +259,21 @@ internal fun CollapsedGaragePager(
                                 null
                             }
                         }
-                        val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
-                        com.bloo.uicommon.Traced("Bloo:ExpandedCar") { ExpandedCar(
-                            vehicles[real], state, vm,
-                            // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
-                            // column off screen.
-                            pageColumnWidth = columnWidthOf,
-                            expandedT = expandedT,
-                            hazeState = hazeState,
-                            heroAction = heroAction,
-                            onOpenCarSettings = { pagerScope.launch { pager.animateScrollToPage(slots - 1) } },
-                        ) }
+                        val pageLive = remember(pager, page, perPage, firstPage) {
+                            androidx.compose.runtime.derivedStateOf { page - pager.settledPage - firstPage in 0 until perPage.coerceAtLeast(1) }
+                        }
+                        androidx.compose.runtime.CompositionLocalProvider(LocalPageLive provides pageLive) {
+                            com.bloo.uicommon.Traced("Bloo:ExpandedCar") { ExpandedCar(
+                                vehicles[real], state, vm,
+                                // One column's width, not the page's: ExpandedCar derives block width from it, and a full-page width pushed the pebble
+                                // column off screen.
+                                pageColumnWidth = blockWidth,
+                                expandedT = reflow,
+                                hazeState = hazeState,
+                                heroAction = heroAction,
+                                onOpenCarSettings = openCarSettings,
+                            ) }
+                        }
                     }
                 }
             }
@@ -270,8 +288,30 @@ internal fun CollapsedGaragePager(
         }
 }
 
-/** How long after the first car is drawn its neighbours start being built (see the garage pager). */
-private const val NeighbourDelayMs = 600L
+/**
+ * A page beside the car that is opening or closing keeps its own width, on the side facing that car, and draws back and fades as it moves
+ * off (see [ColumnMotion]); any other page is left alone. Read in measure and draw only.
+ */
+private fun Modifier.stepAside(motion: ColumnMotion, slot: Int, aside: () -> Boolean, ahead: () -> Int): Modifier = layout { measurable, constraints ->
+    val out = aside()
+    val width = if (out) motion.gridPagePx(motion.windowPx(this)) else constraints.maxWidth
+    val page = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, page.height) {
+        val behind = out && ahead() < 0
+        // Drawn back towards the opening car, so the gap between them holds and the far side stays in the window longer.
+        val inner = TransformOrigin(if (behind == (layoutDirection == LayoutDirection.Ltr)) 1f else 0f, 0.5f)
+        page.placeRelativeWithLayer(if (behind) constraints.maxWidth - width else 0, 0) {
+            if (aside()) {
+                val cut = motion.asideCut(ahead(), slot, motion.windowPx(this))
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+                alpha = motion.asideAlpha(cut)
+                transformOrigin = inner
+                scaleX = 1f - AsideRecede * cut
+                scaleY = scaleX
+            }
+        }
+    }
+}
 
 /**
  * Whether a car page pulls back as it leaves the centre: one column, no reduce motion, and real power.

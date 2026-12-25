@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import com.bloo.bluelink.data.Powertrain
 
 import com.bloo.bluelink.data.UiState
@@ -22,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.delay
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
@@ -56,6 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.calmSpring
 import com.bloo.uicommon.ReorderableRows
@@ -79,6 +82,10 @@ internal fun PebbleList(
     scroll: ScrollState,
     exclude: Set<String> = emptySet(),
     pinHotspot: Boolean = true,
+    /** Whether the hot seat has the controls: with [swapControls] it takes them before the rest of the change (see [ExpandedCar]). */
+    controlsSeated: Boolean = pinHotspot,
+    /** The controls lie in the same place here and in the seat, so they come and go at once, with no row closing up. */
+    swapControls: Boolean = false,
 ) {
     // These three come from their own flows now: the pebble stack is the hottest aggregate reader,
     // and a status or settings change must not re-read UiState for the order, the pin or the folds.
@@ -100,10 +107,9 @@ internal fun PebbleList(
     // Pinned pebbles stay in the list but are collapsed to zero height here (the list's own layout
     // adds no gap around a zero-height row); the hot seat renders them. Keeping them in the list is
     // what lets the RELEASE fly the dragged node into the slot before the pin commits.
-    val pinned by remember(v.vin, pinHotspot, hotspotNow) {
+    val pinned by remember(v.vin, pinHotspot, controlsSeated, hotspotNow) {
         derivedStateOf {
-            if (!pinHotspot) emptySet()
-            else hotspotNow[v.vin]?.let { setOf("controls", it) } ?: setOf("controls")
+            setOfNotNull(if (controlsSeated) "controls" else null, if (pinHotspot) hotspotNow[v.vin] else null)
         }
     }
     val hotDrag = if (pinHotspot) LocalHotSeatDrag.current else null
@@ -129,24 +135,37 @@ internal fun PebbleList(
     // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
     val pagerIdle = com.bloo.uicommon.LocalPagerIdle.current
+    val pageLive = LocalPageLive.current
     val eagerCount = com.bloo.uicommon.PerfOverrides.eagerPebbles
-    LaunchedEffect(v.vin, sections.size) {
-        // The rest fill one per frame in list order once the pager is idle. With the neighbour
-        // preload that is at rest behind the current page, so a page is complete before a swipe
-        // lands on it, and no fill work competes with the swipe frames themselves. The time to
+    val estimatePx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.PagerDefaultEstimate.roundToPx() }
+    LaunchedEffect(v.vin, sections) {
+        // The rest fill one per frame in list order once the pager is idle. A page at the side only fills what its first
+        // screenful holds; the rest waits until it is the one shown. A filled pebble is never taken out again. The time to
         // fill is logged ("page-fill") so completion speed stays read off a report, not felt.
+        val order = sections.toList()
         var startedAt = 0L
-        fillSingles(sections.size, eagerCount).forEach { pair ->
+        var filled = 0
+        for (i in eagerCount.coerceAtLeast(0) until order.size) {
+            if (order[i] in filledSections) continue
+            val inReach = {
+                pageLive?.value != false ||
+                    pebbleInReach(i, { PebbleHeights.of(v.vin, order[it]) }, estimatePx, scroll.value + scroll.viewportSize)
+            }
+            if (!inReach()) {
+                snapshotFlow { inReach() }.first { it }
+                startedAt = 0L
+            }
             pagerIdle.awaitIdle()
             if (startedAt == 0L) startedAt = android.os.SystemClock.uptimeMillis()
             // One shared budget across every composed page, so preloaded neighbours cannot all
             // compose a pebble in the same frame: wait for a frame with room instead.
             var frame = withFrameNanos { it }
             while (!com.bloo.uicommon.sharedFillBudget.claim(frame)) frame = withFrameNanos { it }
-            for (i in pair) filledSections.add(sections[i])
+            filledSections.add(order[i])
+            filled++
         }
-        if (startedAt != 0L) {
-            com.bloo.bluelink.perf.PerfMonitor.event("page-fill", "${(sections.size - eagerCount).coerceAtLeast(0)} pebbles filled ${android.os.SystemClock.uptimeMillis() - startedAt} ms after the page composed")
+        if (filled > 0) {
+            com.bloo.bluelink.perf.PerfMonitor.event("page-fill", "$filled pebbles filled in ${android.os.SystemClock.uptimeMillis() - startedAt} ms")
         }
     }
     val eager = remember(sections) { sections.take(eagerCount).toSet() }
@@ -159,31 +178,10 @@ internal fun PebbleList(
     // arriving page's first measure (Perfetto, launch + landing frames).
     val columnSettled = remember(v.vin) { booleanArrayOf(false) }
     LaunchedEffect(v.vin) { columnSettled[0] = true }
-    // Windowing: only pebbles near the viewport compose their content; the rest render as
-    // height-estimated placeholders until scrolled near. Heights are the last measured ones
-    // (PebbleHeights, process-wide so a landing page starts with sane estimates); the window
-    // extends 800dp past the visible bottom so a swap from estimate to real height happens
-    // off-screen and never shifts what the person is looking at. Rows above the viewport are
-    // always inside the window, so nothing un-composes while scrolling back up.
     val density = LocalDensity.current
-    var viewportPx by remember { mutableIntStateOf(0) }
-    val windowBufferPx = with(density) { com.bloo.uicommon.BlooSize.PagerWindowBuffer.toPx() }.toInt()
-    val defaultEstPx = with(density) { com.bloo.uicommon.BlooSize.PagerDefaultEstimate.toPx() }.toInt()
-    val windowEnd by remember(sections, scroll) {
-        derivedStateOf {
-            PebbleHeights.version.intValue // read so a newly measured height re-windows the list
-            val limit = scroll.value + viewportPx + windowBufferPx
-            var acc = 0
-            var end = -1
-            sections.forEachIndexed { idx, s ->
-                if (acc <= limit) end = idx
-                acc += PebbleHeights.heights[s] ?: defaultEstPx
-            }
-            end
-        }
-    }
+    val lag = LocalReflowLag.current
+    val reflowRows = LocalReflowRows.current
     ReorderableRows(
-        modifier = Modifier.onSizeChanged { viewportPx = it.height },
         items = displayed,
         keyOf = { it },
         // Only the full-screen view lets a pebble be carried sideways (to the hot seat); in the
@@ -242,10 +240,13 @@ internal fun PebbleList(
                 Modifier.onGloballyPositioned { coords -> hotDrag.stackSlot[section] = coords.localToWindow(Offset.Zero) }
             } else {
                 Modifier
-            }).glassEdgeFocus().cullOffscreenDraw(),
+            }).then(if (lag != null) Modifier.offset { IntOffset(0, lag(displayed.indexOf(section))) } else Modifier)
+                .reflowRow(reflowRows, section) { displayed.indexOf(section) }
+                .glassEdgeFocus().cullOffscreenDraw(),
         ) {
+            if (swapControls && section == "controls" && section in pinned) return@Box
             val rowVisible = section in sections && (section !in pinned || hotDrag?.returning == section)
-            val rowState = remember(section) { MutableTransitionState(!columnSettled[0] && rowVisible) }
+            val rowState = remember(section) { MutableTransitionState((!columnSettled[0] || swapControls && section == "controls") && rowVisible) }
             rowState.targetState = rowVisible
             AnimatedVisibility(
                 visibleState = rowState,
@@ -264,7 +265,7 @@ internal fun PebbleList(
             ) {
                 val ready by remember(section) {
                     derivedStateOf {
-                        (section in eager || section in filledSections) && sections.indexOf(section) <= windowEnd
+                        section in eager || section in filledSections
                     }
                 }
                 if (ready) {
@@ -276,7 +277,7 @@ internal fun PebbleList(
                     // Open but unseen while its pebble is still flying home; shown the frame it lands.
                     Box(
                         Modifier.graphicsLayer { alpha = (if (hotDrag?.returning == section) 0f else 1f) * reveal.value }
-                            .onGloballyPositioned { PebbleHeights.record(section, it.size.height) },
+                            .onSizeChanged { PebbleHeights.record(v.vin, section, it.height) },
                     ) {
                         CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
                             com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
@@ -284,7 +285,7 @@ internal fun PebbleList(
                     }
                 } else {
                     // A row whose pebble isn't built yet. heightIn(min), not a fixed height, so large-font header text isn't clipped.
-                    val estPx = PebbleHeights.heights[section]
+                    val estPx = PebbleHeights.of(v.vin, section)
                     Box(
                         Modifier.fillMaxWidth()
                             .then(if (estPx != null) Modifier.height(with(density) { estPx.toDp() }) else Modifier.heightIn(min = com.bloo.uicommon.BlooSize.Control))
@@ -315,27 +316,25 @@ internal class KeyedSlice(val state: UiState, private val key: Any?) {
  * (the car).
  */
 /**
- * Last measured pebble heights (px, per section), process-wide so a landing page's windowing starts
- * from the previous visit's real heights instead of the default estimate. [version] bumps when a
- * height actually changes, which is what the window computation reads.
+ * Last measured pebble heights (px), per car and section, process-wide so a page's placeholders start from the previous
+ * visit's real heights. Per car: two cars' cards differ, and shared entries overwrote each other on every swipe.
  */
 internal object PebbleHeights {
-    val heights = mutableMapOf<String, Int>()
-    val version = mutableIntStateOf(0)
+    private val heights = mutableMapOf<String, Int>()
 
-    fun record(section: String, heightPx: Int) {
-        if (heightPx > 0 && heights[section] != heightPx) {
-            heights[section] = heightPx
-            version.intValue++
-        }
+    fun of(vin: String, section: String): Int? = heights["$vin|$section"]
+
+    fun record(vin: String, section: String, heightPx: Int) {
+        if (heightPx > 0) heights["$vin|$section"] = heightPx
     }
 }
 
-/** The fill-in schedule: indices [from] until [size], one at a time, in order. Pure, so it is testable. */
-internal fun fillSingles(size: Int, from: Int): List<IntRange> {
-    val start = from.coerceIn(0, size)
-    return (start until size).map { i -> i..i }
-}
+/** Whether the pebble at [index] starts within [limitPx] of the list's top; an unmeasured one counts as [estimatePx]. */
+internal fun pebbleInReach(index: Int, heightOf: (Int) -> Int?, estimatePx: Int, limitPx: Int): Boolean =
+    (0 until index).sumOf { heightOf(it) ?: estimatePx } <= limitPx
+
+/** True while this pager page is one of those on screen at rest; null outside a pager, which counts as on screen. */
+internal val LocalPageLive = androidx.compose.runtime.compositionLocalOf<State<Boolean>?> { null }
 
 @Composable
 internal fun stateSlice(state: State<UiState>, contextKey: Any?, keys: (UiState) -> Any?): UiState {

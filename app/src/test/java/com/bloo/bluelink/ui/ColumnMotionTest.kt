@@ -52,4 +52,22 @@ class ColumnMotionTest {
         val m = motion(Cell(0.9f), 2f, 1f, 900f)
         assertEquals(1f, m.reflow.value, 0.0001f)
     }
+
+    @Test fun aCarSteppingAsideIsGoneBeforeTheEdgeCutsItInHalf() {
+        for (cars in 2..4) for (slot in 0 until cars) for (other in 0 until cars) if (other != slot) {
+            val open = Cell(0f)
+            val m = ColumnMotion(Cell(cars.toFloat()), Cell(cars.toFloat()), Cell(cars.toFloat()), { 1600f }, open)
+            assertEquals(0f, m.asideCut(other - slot, slot, 1600), 0.01f, "whole at rest")
+            var last = 1f
+            for (i in 0..100) {
+                open.current = i / 100f
+                val cut = m.asideCut(other - slot, slot, 1600)
+                val alpha = m.asideAlpha(cut)
+                assertTrue(alpha <= last + 0.0001f, "only ever fades on the way out")
+                if (cut > 0.5f) assertTrue(alpha < 0.05f, "$cars cars, $slot opening: car $other still shows $alpha with $cut of it cut")
+                last = alpha
+            }
+            assertEquals(0f, last, 0.0001f)
+        }
+    }
 }
