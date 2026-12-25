@@ -59,7 +59,7 @@ object WearDataLayerSync {
     }
 
     /** Give the repository what the watch stored last, so it opens on the last known state. No-op once it has any. */
-    private suspend fun seedFromStore(app: Context) {
+    internal suspend fun seedFromStore(app: Context) {
         val stored = suspendRunCatching { SnapshotStore(app).current().vehicles }.getOrDefault(emptyList())
         WearSnapshotRepository.cache.seed(stored)
     }

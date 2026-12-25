@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -134,13 +135,19 @@ private fun Cars(
             if (WearTileCar.save(context, vin)) WearSurfaces.refresh(context)
         }
     }
+    // The first frame composes only the car on screen; the neighbours (each a whole car page) follow it.
+    var drawn by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        drawn = true
+    }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
             // Keep the neighbour cars composed, as the phone pager does: a swipe then lands on a
             // built page instead of composing and tearing one down mid-gesture.
-            beyondViewportPageCount = 1,
+            beyondViewportPageCount = if (drawn) 1 else 0,
         ) { page ->
             vehicles.getOrNull(wrap.wrap.real(page))?.let { car ->
                 WearCarPage(

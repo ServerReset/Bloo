@@ -2,6 +2,8 @@ package com.bloo.bluelink.wear
 
 import android.app.Application
 import androidx.work.Configuration
+import com.bloo.bluelink.ioScope
+import kotlinx.coroutines.launch
 
 /**
  * The watch app's process. It only warms the settings the watch reads before its first frame (its look, theme and presets): each lives
@@ -18,6 +20,8 @@ class BlooWearApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         val app = applicationContext
+        // The stored cars, read ahead of the first frame so it opens on them, not on "Waiting for your phone".
+        ioScope().launch { WearDataLayerSync.seedFromStore(app) }
         Thread({
             runCatching {
                 WearLook.reduceEffects(app)
@@ -26,6 +30,7 @@ class BlooWearApplication : Application(), Configuration.Provider {
                 WearGlass.load(app)
                 WearType.load(app)
                 WearClimateChoices.load(app)
+                WearFacePrefs.flow(app)
             }
         }, "bloo-wear-warmup").apply { priority = Thread.NORM_PRIORITY }.start()
     }

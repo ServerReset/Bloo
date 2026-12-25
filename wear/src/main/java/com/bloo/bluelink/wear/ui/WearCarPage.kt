@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -204,32 +205,37 @@ internal fun WearCarPage(
     }
     // Holding the face zooms it out and the quarters' editor zooms in from the same size, so it reads as the face opening up.
     // The pager is removed once faded, so it is not drawn or touched behind the editor.
-    val editT by animateFloatAsState(
+    // Read in the layers only; composition sees just the two thresholds, so the zoom doesn't recompose the page every frame.
+    val editT = animateFloatAsState(
         targetValue = if (editingFace) 1f else 0f,
         animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
         label = "faceEdit",
     )
+    val editorShown by remember { derivedStateOf { editT.value > com.bloo.uicommon.MotionLiveEpsilon } }
+    val pagerShown by remember { derivedStateOf { !editingFace || editT.value < com.bloo.uicommon.MotionEditNearEnd } }
     // The face unit is measured once for the whole screen, not per page: every page and the name share it.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val faceUnit = minOf(maxWidth, maxHeight) / com.bloo.uicommon.BlooSize.WearReferenceFace
     Box(Modifier.fillMaxSize()) {
-        if (editT > com.bloo.uicommon.MotionLiveEpsilon) {
+        if (editorShown) {
             Box(Modifier.fillMaxSize().graphicsLayer {
-                val s = FaceEditFrom + (1f - FaceEditFrom) * editT
+                val t = editT.value
+                val s = FaceEditFrom + (1f - FaceEditFrom) * t
                 scaleX = s
                 scaleY = s
-                alpha = editT
+                alpha = t
             }) {
                 WearFaceEditor(car = car, slots = slotKeys, onPickSlot = { choosingSlot = it }, onDone = { editingFace = false })
             }
         }
-        if (!editingFace || editT < com.bloo.uicommon.MotionEditNearEnd) {
+        if (pagerShown) {
             // Page 0 is the face, full-bleed so its ring IS the display's edge; the rest are the car's sections, in CarSection order.
             Box(Modifier.fillMaxSize().graphicsLayer {
-                val s = 1f - (1f - FaceEditFrom) * editT
+                val t = editT.value
+                val s = 1f - (1f - FaceEditFrom) * t
                 scaleX = s
                 scaleY = s
-                alpha = 1f - editT
+                alpha = 1f - t
             }) {
                 // The pull-to-refresh comes from the pager's own drags (see WearPullRefresh). The pages stretch under it; the
                 // disc sits outside that stretch, so it stays down while the refresh runs.
