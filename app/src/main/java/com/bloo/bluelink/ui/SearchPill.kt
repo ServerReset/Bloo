@@ -244,14 +244,20 @@ internal fun SearchPill(
                         }
                     }
                     // Closed PILL (middle dock, and Settings): the icon plus the word, centred.
-                    shape == SearchForm.PILL -> Row(
-                        Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
-                        Spacer(Modifier.width(GapGroup))
-                        DsText(strings.searchWord, role = DsTextRole.Body, maxLines = 1)
+                    // Squeezed to a circle (a narrow Settings row), it is the glyph alone.
+                    shape == SearchForm.PILL -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val word = maxWidth > com.bloo.uicommon.BlooSize.ChromeBar
+                        Row(
+                            Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row, description = strings.searchWord.takeUnless { word })
+                            if (word) {
+                                Spacer(Modifier.width(GapGroup))
+                                DsText(strings.searchWord, role = DsTextRole.Body, maxLines = 1)
+                            }
+                        }
                     }
                     // Closed BAR (the default form): the icon plus the placeholder hint; tapping
                     // the surface focuses the field.

@@ -173,8 +173,10 @@ fun ExpressiveButtonGroup(
                 // their symbol drop first, one at a time, until it fits. Decided on a resting pass and reused
                 // mid-press; a line that dropped some needs a margin before labels return.
                 val prior = naturals.decided[li]
+                // A button stretched across a line of its own keeps its label, which wraps inside it (MorphButtonLabel).
+                val ownLine = multiLine && handedItsWidth && memberIdx.size == 1
                 val collapsed: BooleanArray = when {
-                    !constraints.hasBoundedWidth -> BooleanArray(n)
+                    !constraints.hasBoundedWidth || ownLine -> BooleanArray(n)
                     !resting && prior != null && prior.size == n -> prior
                     else -> {
                         val margin = if (prior != null && prior.size == n && prior.any { it }) collapseReturnMarginPx else 0
@@ -185,7 +187,9 @@ fun ExpressiveButtonGroup(
                 }
                 if (constraints.hasBoundedWidth) naturals.decided[li] = collapsed
                 val anyCollapsed = memberIdx.any { collapsed[it] }
-                val basis = if (anyCollapsed) {
+                val basis = if (ownLine && full[memberIdx[0]] > room) {
+                    IntArray(n) { if (it == memberIdx[0]) room else full[it] }
+                } else if (anyCollapsed) {
                     val c = compactWidths()
                     IntArray(n) { if (collapsed[it]) c[it] else full[it] }
                 } else {

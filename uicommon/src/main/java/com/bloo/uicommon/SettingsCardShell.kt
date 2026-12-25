@@ -4,6 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
@@ -31,14 +39,30 @@ fun SettingsCardShell(
     val expanded = !inline && !collapsed
     // heading() sits on the outer wrapper because PebbleShell exposes no hook into its title
     // Modifier; its header row is already one merged TalkBack stop.
-    Box(Modifier.entrance("settings:$title").fillMaxWidth().semantics { heading() }) {
+    // The title row gives the status its full width before the title gets any, so on a narrow card or at large text a long
+    // status squeezed the title to "..". When the two do not fit side by side, the status takes its own line under the title.
+    var cardWidth by remember { mutableIntStateOf(0) }
+    val shownStatus = status?.takeIf { it.isNotBlank() && !inline }
+    val measurer = rememberTextMeasurer()
+    val titleStyle = PrimaryTextStyle().copy(fontWeight = FontWeight.Bold)
+    val statusStyle = SecondaryTextStyle()
+    val density = LocalDensity.current
+    val stacked = remember(title, shownStatus, cardWidth, titleStyle, statusStyle, density) {
+        shownStatus != null && cardWidth > 0 && !titleStatusFit(
+            measurer.measure(title, titleStyle).size.width,
+            measurer.measure(shownStatus, statusStyle).size.width,
+            with(density) { cardWidth - HeaderChrome.roundToPx() },
+        )
+    }
+    Box(Modifier.entrance("settings:$title").fillMaxWidth().onSizeChanged { cardWidth = it.width }.semantics { heading() }) {
         PebbleShell(
             expanded = expanded,
             onToggle = { if (!inline) onToggle() },
             icon = icon ?: AppIcons.Settings,
             title = title,
             canToggle = !inline,
-            titleTrailing = inlineSetting ?: status?.takeIf { it.isNotBlank() }?.let {
+            summary = shownStatus?.takeIf { stacked },
+            titleTrailing = inlineSetting ?: shownStatus?.takeIf { !stacked }?.let {
                 {
                     RevealText(
                         it,
@@ -58,3 +82,9 @@ fun SettingsCardShell(
         )
     }
 }
+
+/** What a card's header row spends besides its title and status: the insets, the icon and its gap, the chevron button and its gap. */
+private val HeaderChrome = 150.dp
+
+/** Whether a card's title and status, [title] and [status] pixels wide, fit side by side in [room]. */
+internal fun titleStatusFit(title: Int, status: Int, room: Int): Boolean = title + status <= room

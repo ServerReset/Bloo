@@ -64,6 +64,11 @@ fun DsCard(
     inlineSetting: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    // Inside a search result the pill is the container: just the controls.
+    if (com.bloo.bluelink.ui.LocalBareSettingsCards.current) {
+        androidx.compose.foundation.layout.Column { content() }
+        return
+    }
     // The one card implementation is shared; this adapter supplies the app's persisted
     // collapse state for it.
     val collapsedSet = vm.collapsedSections.collectAsStateWithLifecycle()

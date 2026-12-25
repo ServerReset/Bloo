@@ -136,7 +136,8 @@ fun PebbleTitleRow(
         RevealText(
             title,
             style = PrimaryTextStyle(),
-            modifier = titleBaseModifier,
+            // One long word on a narrow card or at large text shrinks to fit; wrapped, it would break mid-word.
+            modifier = titleBaseModifier.then(if (' ' in title) Modifier else Modifier.shrinkToWidth()),
             color = titleColor,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
@@ -158,4 +159,12 @@ fun PebbleTitleRow(
     }
         },
     )
+}
+
+/** Whether a card header may run to a second line: at large text, or on a window too narrow for one. */
+@Composable
+internal fun headerMayWrap(): Boolean {
+    val density = LocalDensity.current
+    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    return density.fontScale >= 1.3f || with(density) { width.toDp() } < BlooSize.NarrowHeaderWindow
 }
