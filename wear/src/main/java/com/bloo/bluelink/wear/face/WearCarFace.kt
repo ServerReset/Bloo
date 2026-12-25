@@ -1,5 +1,8 @@
 package com.bloo.bluelink.wear
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +44,8 @@ fun WearCarFace(
     status: FaceStatus? = null,
     /** What the car is doing, under the value in the centre (see [com.bloo.bluelink.data.carStateLine]). */
     carState: String = "",
+    /** The car's range ("181 mi"), shown in the centre of a large face; null when the car reports none. */
+    range: String? = null,
     /** Holding the centre (a long press, with a buzz) changes the four quarters. */
     onHubHold: (() -> Unit)? = null,
 ) {
@@ -49,6 +54,8 @@ fun WearCarFace(
         val press = rememberQuadrantPress()
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val heightPx = with(LocalDensity.current) { maxHeight.toPx() }
+        // Only the hub's own down state: reading the pressed part directly recomposed the whole face on every quarter press.
+        val hubDown by remember(press) { derivedStateOf { press.pressed == QuadrantPress.HUB } }
         CompositionLocalProvider(LocalFaceUnit provides unit) {
             WearEdgeRing(
                 progress = progress,
@@ -75,8 +82,8 @@ fun WearCarFace(
                 WearFaceHub(
                     value = value, caption = caption, tint = tint,
                     size = (2f * HubRadius * unit).dp,
-                    state = carState, status = status,
-                    pressed = press.pressed == QuadrantPress.HUB,
+                    state = carState, range = range, status = status,
+                    pressed = hubDown,
                 )
             }
         }

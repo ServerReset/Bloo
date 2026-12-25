@@ -5,21 +5,16 @@ import com.bloo.bluelink.data.BlooJson
 import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.WatchCommandRequest
-import com.bloo.bluelink.data.withClimate
 import com.bloo.bluelink.data.WatchSyncPayload
 import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.ioScope
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
-import com.bloo.bluelink.data.CarCommand
-import com.bloo.bluelink.data.CarCommandResult
-import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.WatchCommandResult
 import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.suspendRunCatching
@@ -34,23 +29,6 @@ object WearDataLayerSync {
     private val scope = ioScope()
     private val json = BlooJson
 
-    private val _vehicles = MutableStateFlow<List<VehicleSnapshot>>(emptyList())
-    val vehicles: StateFlow<List<VehicleSnapshot>> = _vehicles
-
-    /**
-     * True once the phone has pushed a snapshot this session. Only ever set true: it gates just the empty state (reached
-     * only via a pushed empty list), and NodeClient has no disconnect listener to clear it with.
-     */
-    private val _connected = MutableStateFlow(false)
-    val connected: StateFlow<Boolean> = _connected
-
-    private val _selectedVin = MutableStateFlow<String?>(null)
-
-    /** The car selected on the phone, so the watch can open on the same one (see WearApp). */
-    val selectedVin: StateFlow<String?> = _selectedVin
-
-    private val _lastCommandResult = MutableStateFlow<WatchCommandResult?>(null)
-    val lastCommandResult: StateFlow<WatchCommandResult?> = _lastCommandResult
 
     /** A newer WATCH build the phone is advertising, or null. */
     private val _updateAdvice = MutableStateFlow<UpdateAdvice?>(null)
@@ -74,9 +52,16 @@ object WearDataLayerSync {
         }
         // Seed once from anything already on the Data Layer; with nothing there, ask the phone for it.
         scope.launch {
+            seedFromStore(app)
             val seeded = runCatching { pullAll(app) }.getOrDefault(false)
             if (!seeded) requestSync(app)
         }
+    }
+
+    /** Give the repository what the watch stored last, so it opens on the last known state. No-op once it has any. */
+    internal suspend fun seedFromStore(app: Context) {
+        val stored = suspendRunCatching { SnapshotStore(app).current().vehicles }.getOrDefault(emptyList())
+        WearSnapshotRepository.cache.seed(stored)
     }
 
     /** Read every current data item the phone has pushed and mirror it. True when a snapshot was found. */
@@ -103,7 +88,7 @@ object WearDataLayerSync {
     suspend fun requestSync(context: Context) {
         val app = context.applicationContext
         repeat(SYNC_REQUEST_ATTEMPTS) {
-            if (_connected.value) return
+            if (WearSnapshotRepository.cache.state.value.connected) return
             WearMessages.send(app, WatchSyncProtocol.PATH_SYNC_REQUEST, ByteArray(0))
             kotlinx.coroutines.delay(SYNC_REQUEST_RETRY_MS)
         }
@@ -113,25 +98,21 @@ object WearDataLayerSync {
     private const val SYNC_REQUEST_RETRY_MS = 20_000L
     private const val SYNC_REQUEST_ATTEMPTS = 6
 
-    /** Apply a snapshot payload: mirror it into SnapshotStore. */
+    /** Apply a snapshot payload: hand the cars to the repository and mirror them into SnapshotStore. */
     suspend fun mirrorSnapshot(context: Context, bytes: ByteArray?) {
-        // One at a time and oldest-never-wins, so an older push finishing late can't leave stale cars.
+        // One at a time, so two pushes can't interleave their settings and store writes.
         if (bytes != null) mirrorLock.withLock { mirrorLocked(context, bytes) }
     }
 
     private val mirrorLock = kotlinx.coroutines.sync.Mutex()
-    private var lastSentAtMs = 0L
-
     private suspend fun mirrorLocked(context: Context, bytes: ByteArray) {
         // The listener service can receive the first push before the Activity has ever opened.
         if (!started) start(context)
         val payload = suspendRunCatching {
             json.decodeFromString(WatchSyncPayload.serializer(), bytes.decodeToString())
         }.getOrNull() ?: return
-        if (payload.sentAtMs != 0L) {
-            if (payload.sentAtMs < lastSentAtMs) return
-            lastSentAtMs = payload.sentAtMs
-        }
+        // A push older than one already applied changes nothing, its settings included.
+        if (!WearSnapshotRepository.cache.accepts(payload.sentAtMs)) return
         val app = context.applicationContext
         // Advanced logging follows the phone: on, the watch keeps its log and sends it back; off, it keeps nothing.
         WearLog.enabled = payload.advancedLogging
@@ -146,15 +127,11 @@ object WearDataLayerSync {
         WearClimateChoices.applyFeedback(payload.climateFeedback)
         WearClimateChoices.applyModels(payload.climateModels)
         WearClimateChoices.applyComfort(payload.comfortCaps, payload.comfortModels)
-        // A cold process has no cars in memory: use what was stored as the "before", or a charge completed while
-        // closed would raise nothing.
-        val before = _vehicles.value.ifEmpty { suspendRunCatching { SnapshotStore(app).current().vehicles }.getOrDefault(emptyList()) }
-        WearNotifier.onVehicles(app, before, payload.vehicles)
-        // A push that carries the cars already held (the phone re-sends on every snapshot write) need not rewrite the store.
-        val carsUnchanged = payload.vehicles == _vehicles.value
-        _vehicles.value = payload.vehicles
-        _connected.value = true
-        _selectedVin.value = payload.selectedVin
+        // A cold process has no cars in memory: seed from the store first, so an older push can't undo what the watch
+        // read itself, and a charge completed while closed still raises its alert.
+        seedFromStore(app)
+        val change = WearSnapshotRepository.cache.push(payload.vehicles, payload.selectedVin, payload.sentAtMs) ?: return
+        WearNotifier.onVehicles(app, change.before.cars, change.after.cars)
         // Offer an update only when the phone advertises a NEWER watch build. Never on a Play copy: a GitHub APK is
         // signed with a different key, so installing over it fails.
         _updateAdvice.value = payload.watchUpdateRunNumber
@@ -162,27 +139,23 @@ object WearDataLayerSync {
             ?.let { run ->
                 payload.watchUpdateApkUrl?.let { url -> UpdateAdvice(run, url, payload.watchUpdateNotes) }
             }
-        // Mirror into the shared store so anything reading SnapshotStore sees the same data.
-        if (!carsUnchanged) suspendRunCatching { SnapshotStore(app).saveVehicles(payload.vehicles) }
+        // Mirror into the shared store so anything reading SnapshotStore sees the same data. The phone re-sends on every
+        // snapshot write, so cars already held need not rewrite it.
+        if (change.after.cars != change.before.cars) {
+            suspendRunCatching { SnapshotStore(app).saveVehiclesNewerStatusWins(change.after.cars) }
+        }
         // The tile and the complication read that store: have them redraw from it now rather than at their next poll.
-        WearSurfaces.refresh(app)
+        // Awaited, not scheduled: the listener may have woken this process only for this push.
+        WearSurfaces.flush(app)
     }
 
-    /**
-     * Re-read the store after a command or refresh the watch ran itself, reporting the outcome as the phone's reply would.
-     */
-    suspend fun reloadFromStore(context: Context, result: CarCommandResult?) {
+    /** Re-read the store after a command or refresh the watch ran itself. */
+    suspend fun reloadFromStore(context: Context) {
         val snapshot = SnapshotStore(context.applicationContext).current()
         if (snapshot.vehicles.isNotEmpty()) {
-            WearNotifier.onVehicles(context, _vehicles.value, snapshot.vehicles)
-            _vehicles.value = snapshot.vehicles
-            _selectedVin.value = snapshot.selectedVin
+            val change = WearSnapshotRepository.cache.local(snapshot.vehicles)
+            WearNotifier.onVehicles(context, change.before.cars, change.after.cars)
             WearSurfaces.refresh(context)
-        }
-        result?.let {
-            _lastCommandResult.value = WatchCommandResult(
-                requestId = "local-${System.nanoTime()}", vin = it.vin, action = it.action, ok = it.ok, message = it.message,
-            )
         }
     }
 
@@ -191,7 +164,7 @@ object WearDataLayerSync {
         val result = runCatching {
             json.decodeFromString(WatchCommandResult.serializer(), bytes.decodeToString())
         }.getOrNull() ?: return
-        _lastCommandResult.value = result
+        WearCommands.receive(result)
     }
 
     /**
@@ -209,23 +182,16 @@ object WearDataLayerSync {
     }
 
     /**
-     * Send a command to the phone to run; its outcome arrives in [lastCommandResult]. Used when
-     * the watch has no session of its own (see [WearCredentialSync.runLocally]).
+     * Hand a command to the phone to run; its answer arrives in [applyCommandResult]. Used when the watch has no
+     * session of its own (see [WearCredentialSync.runLocally]). False when it could not even be queued.
      */
-    fun sendCommand(context: Context, vin: String, action: String, climate: ClimateRequest? = null) {
-        val app = context.applicationContext
-        val request = WatchCommandRequest(
-            requestId = UUID.randomUUID().toString(),
-            command = CarCommand(vin, action).withClimate(climate),
-        )
-        scope.launch {
-            val req = PutDataMapRequest.create(WatchSyncProtocol.commandPath(request.requestId)).apply {
-                dataMap.putByteArray(KEY_PAYLOAD, json.encodeToString(WatchCommandRequest.serializer(), request).encodeToByteArray())
-                dataMap.putLong("_ts", System.currentTimeMillis())
-            }.asPutDataRequest().setUrgent()
-            runCatching { Wearable.getDataClient(app).putDataItem(req) }
-        }
-    }
+    suspend fun sendCommand(context: Context, request: WatchCommandRequest): Boolean = suspendRunCatching {
+        val req = PutDataMapRequest.create(WatchSyncProtocol.commandPath(request.requestId)).apply {
+            dataMap.putByteArray(KEY_PAYLOAD, json.encodeToString(WatchCommandRequest.serializer(), request).encodeToByteArray())
+            dataMap.putLong("_ts", System.currentTimeMillis())
+        }.asPutDataRequest().setUrgent()
+        Wearable.getDataClient(context.applicationContext).putDataItem(req).await()
+    }.isSuccess
 
     private const val KEY_PAYLOAD = "payload"
 }

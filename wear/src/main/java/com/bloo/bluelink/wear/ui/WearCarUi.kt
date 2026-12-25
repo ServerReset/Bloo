@@ -17,6 +17,7 @@ internal class WearCarUi(
     val car: VehicleSnapshot,
     /** Every car on the account, for the map. */
     val cars: List<VehicleSnapshot>,
+    val stale: Boolean,
     val signedIn: Boolean,
     val refreshing: Boolean,
     val pending: Set<String>,

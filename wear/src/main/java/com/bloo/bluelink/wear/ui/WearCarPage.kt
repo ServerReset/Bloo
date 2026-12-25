@@ -1,11 +1,17 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.LocalReduceMotion
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.animation.core.snap
+import kotlinx.coroutines.flow.filter
 import com.bloo.uicommon.AppIcons
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +47,8 @@ internal fun WearCarPage(
     repo: WearSnapshotRepository,
     car: VehicleSnapshot,
     cars: List<VehicleSnapshot>,
+    /** Whether this car's reading is old enough to doubt. */
+    stale: Boolean,
     /** Whether this is the car on screen: only it moves the shared page, and the others follow it. */
     current: Boolean,
     actions: CarPageActions,
@@ -49,11 +57,13 @@ internal fun WearCarPage(
     val context = LocalContext.current
     val signedIn by WearCredentialSync.signedIn.collectAsStateWithLifecycle()
     val pending by WearCommands.pending.collectAsStateWithLifecycle()
-    val lastResult by repo.lastCommandResult.collectAsStateWithLifecycle(initialValue = null)
+    // This car's results only: another car's used to restart the effects below and leave its toast and hub line up.
+    val results = remember(repo, car.vin) { repo.lastCommandResult.filter { it?.vin == car.vin } }
+    val lastResult by results.collectAsStateWithLifecycle(initialValue = repo.lastCommandResult.value?.takeIf { it.vin == car.vin })
     // The phone refused a command as still pending: hold the buttons off so the wearer isn't sent into the same refusal.
-    val busy by produceState(false, lastResult, car.vin) {
+    val busy by produceState(false, lastResult) {
         val r = lastResult
-        val refused = r != null && r.vin == car.vin && !r.ok && r.message?.contains("previous request is pending", ignoreCase = true) == true
+        val refused = r != null && !r.ok && r.message?.contains("previous request is pending", ignoreCase = true) == true
         value = refused
         if (refused) {
             WearLog.log("buttons held: the phone said a request is pending")
@@ -65,8 +75,8 @@ internal fun WearCarPage(
     val slotKeys by WearFacePrefs.flow(context).collectAsStateWithLifecycle()
     // Remembered on what it reads, so the pages and their children skip when none of it changed.
     val strings = LocalWearStrings.current
-    val ui = remember(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy) {
-        WearCarUi(repo, car, cars, signedIn, refreshing, pending, lastResult, send, busy)
+    val ui = remember(repo, car, cars, stale, signedIn, refreshing, pending, lastResult, send, busy) {
+        WearCarUi(repo, car, cars, stale, signedIn, refreshing, pending, lastResult, send, busy)
     }
 
     // The command waiting on an "are you sure" (anything that opens the car), the quarter being chosen, and the editor.
@@ -102,7 +112,7 @@ internal fun WearCarPage(
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(lastResult) {
         val r = lastResult ?: return@LaunchedEffect
-        if (r === toastBaseline || r.vin != car.vin) return@LaunchedEffect
+        if (r === toastBaseline) return@LaunchedEffect
         WearLog.log("command ${r.action} ${if (r.ok) "ok" else "failed: ${r.message}"}")
         toast = if (r.ok) strings.doneWord else (wearCommandFailureText(r.message, strings) ?: strings.didntGoThrough)
         delay(ToastMs)
@@ -119,6 +129,8 @@ internal fun WearCarPage(
     val editingNow by rememberUpdatedState(editingFace)
     val pullThreshold = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.PullRefreshDistance.toPx() }
     val pullScope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val reduceMotion by rememberUpdatedState(LocalReduceMotion.current)
     // The pages are the backdrop the floating glass blurs (see WearBackdrop).
     val backdrop = remember { HazeState() }
     val pull = remember(pullThreshold) {
@@ -129,6 +141,9 @@ internal fun WearCarPage(
             canPull = {
                 wrap.wrap.real(wrap.pager.currentPage) == 0 && abs(wrap.pager.currentPageOffsetFraction) < RestFraction && !editingNow
             },
+            // One detent as the pull passes the point where letting go refreshes.
+            onArmed = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
+            calm = { reduceMotion },
             onRefresh = {
                 WearLog.log("pull: refresh ${car.name}")
                 if (latestUi.signedIn) latestUi.repo.refresh()
@@ -151,11 +166,14 @@ internal fun WearCarPage(
     // Back from a section goes to the face (where the car opens), not out of the app.
     val pageScope = rememberCoroutineScope()
     BackHandler(enabled = current && page != 0) {
-        pageScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - page) }
+        pageScope.launch {
+            val face = pagerState.currentPage - page
+            if (reduceMotion) pagerState.scrollToPage(face) else pagerState.animateScrollToPage(face)
+        }
     }
 
     confirmAction?.let { action ->
-        WearConfirmScreen(
+        WearBackable({ confirmAction = null }) { WearConfirmScreen(
             icon = AppIcons.LockOpen,
             title = strings.unlockConfirmTitleTpl.replace("%1\$s", car.name),
             detail = strings.unlockConfirmDetail,
@@ -163,7 +181,7 @@ internal fun WearCarPage(
             destructive = true,
             onConfirm = { confirmAction = null; val resolved = ui.resolved(action); send { repo.command(car.vin, resolved) } },
             onCancel = { confirmAction = null },
-        )
+        ) }
         return
     }
     climateAsk?.let { ask ->
@@ -199,32 +217,37 @@ internal fun WearCarPage(
     }
     // Holding the face zooms it out and the quarters' editor zooms in from the same size, so it reads as the face opening up.
     // The pager is removed once faded, so it is not drawn or touched behind the editor.
-    val editT by animateFloatAsState(
+    // Read in the layers only; composition sees just the two thresholds, so the zoom doesn't recompose the page every frame.
+    val editT = animateFloatAsState(
         targetValue = if (editingFace) 1f else 0f,
-        animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
+        animationSpec = if (reduceMotion) snap() else lowPowerCalm<Float>(Spring.StiffnessMediumLow),
         label = "faceEdit",
     )
+    val editorShown by remember { derivedStateOf { editT.value > com.bloo.uicommon.MotionLiveEpsilon } }
+    val pagerShown by remember { derivedStateOf { !editingFace || editT.value < com.bloo.uicommon.MotionEditNearEnd } }
     // The face unit is measured once for the whole screen, not per page: every page and the name share it.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val faceUnit = minOf(maxWidth, maxHeight) / com.bloo.uicommon.BlooSize.WearReferenceFace
     Box(Modifier.fillMaxSize()) {
-        if (editT > com.bloo.uicommon.MotionLiveEpsilon) {
+        if (editorShown) {
             Box(Modifier.fillMaxSize().graphicsLayer {
-                val s = FaceEditFrom + (1f - FaceEditFrom) * editT
+                val t = editT.value
+                val s = FaceEditFrom + (1f - FaceEditFrom) * t
                 scaleX = s
                 scaleY = s
-                alpha = editT
+                alpha = t
             }) {
                 WearFaceEditor(car = car, slots = slotKeys, onPickSlot = { choosingSlot = it }, onDone = { editingFace = false })
             }
         }
-        if (!editingFace || editT < com.bloo.uicommon.MotionEditNearEnd) {
+        if (pagerShown) {
             // Page 0 is the face, full-bleed so its ring IS the display's edge; the rest are the car's sections, in CarSection order.
             Box(Modifier.fillMaxSize().graphicsLayer {
-                val s = 1f - (1f - FaceEditFrom) * editT
+                val t = editT.value
+                val s = 1f - (1f - FaceEditFrom) * t
                 scaleX = s
                 scaleY = s
-                alpha = 1f - editT
+                alpha = 1f - t
             }) {
                 // The pull-to-refresh comes from the pager's own drags (see WearPullRefresh). The pages stretch under it; the
                 // disc sits outside that stretch, so it stays down while the refresh runs.

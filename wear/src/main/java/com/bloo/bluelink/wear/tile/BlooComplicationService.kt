@@ -1,14 +1,11 @@
 package com.bloo.bluelink.wear
 
-import android.content.ComponentName
 import android.content.Context
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.NoDataComplicationData
-import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
-import androidx.wear.tiles.TileService
 import com.bloo.bluelink.data.staleLabel
 import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.VehicleSnapshot
@@ -158,20 +155,3 @@ internal fun complicationLongLine(car: VehicleSnapshot, metric: Boolean = com.bl
         // With no charge to lead with, the main value already IS the lock state; saying it twice reads as a stutter.
         (when (car.locked) { true -> strings.lockedWord; false -> strings.unlockedWord; null -> null }).takeIf { car.percent != null },
     ).joinToString(" · ")
-
-/** Asks the watch's glanceable surfaces (the Tile and the complication) to redraw from the latest snapshot. */
-internal object WearSurfaces {
-    fun refresh(context: Context) {
-        val app = context.applicationContext
-        runCatching { TileService.getUpdater(app).requestUpdate(BlooTileService::class.java) }
-        runCatching { TileService.getUpdater(app).requestUpdate(BlooClimateTileService::class.java) }
-        listOf(
-            BlooComplicationService::class.java, BlooLockComplicationService::class.java,
-            BlooRangeComplicationService::class.java, BlooClimateComplicationService::class.java,
-        ).forEach { service ->
-            runCatching {
-                ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, service)).requestUpdateAll()
-            }
-        }
-    }
-}

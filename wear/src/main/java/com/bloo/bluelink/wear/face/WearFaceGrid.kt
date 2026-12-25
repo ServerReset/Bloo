@@ -161,14 +161,14 @@ internal fun WearQuadrantGrid(
             },
             modifier = Modifier.fillMaxSize(),
         ) { measurables, constraints ->
-            val geometry = FaceGeometry(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), pxU, press)
-            val placed = measurables.mapIndexed { q, m ->
-                val p = m.measure(Constraints())
-                val at = geometry.glyphCentre(q)
-                p to ((at.x - p.width / 2f).roundToInt() to (at.y - p.height / 2f).roundToInt())
-            }
+            val glyphs = measurables.map { it.measure(Constraints()) }
             layout(constraints.maxWidth, constraints.maxHeight) {
-                placed.forEach { (p, at) -> p.place(at.first, at.second) }
+                // The press is read while placing, so a spring frame moves the glyphs without measuring them again.
+                val geometry = FaceGeometry(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), pxU, press)
+                glyphs.forEachIndexed { q, p ->
+                    val at = geometry.glyphCentre(q)
+                    p.place((at.x - p.width / 2f).roundToInt(), (at.y - p.height / 2f).roundToInt())
+                }
             }
         }
     }

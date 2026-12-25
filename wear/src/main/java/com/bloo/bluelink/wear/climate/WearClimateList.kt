@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +32,8 @@ internal fun WearClimateList(car: VehicleSnapshot, title: String, onPick: (Strin
             // The same rows as the details page's Climate section: smart climate saying what it will set, then each preset
             // saying what it sets.
             item(key = "climate") {
-                Column {
+                // Centred: a row that shrinks to the curve shrinks about its own middle, which must be the screen's.
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     WearClimateRows(
                         smartSubtitle = hints[car.vin]?.let(WearSmartClimate::describe),
                         saved = saved,

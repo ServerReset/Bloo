@@ -1,5 +1,10 @@
 package com.bloo.bluelink.wear
 
+import androidx.wear.compose.foundation.rotary.rotaryScrollable
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,8 +48,14 @@ fun WearMessageScreen(
     ScreenScaffold(timeText = { TimeText() }) {
         Box(Modifier.fillMaxSize().padding(horizontal = com.bloo.uicommon.BlooSize.WearControlsPadH), contentAlignment = Alignment.Center) {
             // Scrolls: at a large font setting the badge, the words and the round buttons are taller than a small display.
+            val scroll = rememberScrollState()
+            val focus = remember { FocusRequester() }
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                // The air under it lets the last button scroll up clear of the curve.
+                // The crown or bezel scrolls it too, with the platform's detents.
+                Modifier.requestFocusOnHierarchyActive()
+                    .rotaryScrollable(RotaryScrollableDefaults.behavior(scroll), focus)
+                    .verticalScroll(scroll).padding(bottom = com.bloo.uicommon.BlooSize.WearContentPadH),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.GapRow),
             ) {

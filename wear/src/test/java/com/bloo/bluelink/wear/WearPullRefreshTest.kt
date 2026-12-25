@@ -26,4 +26,11 @@ class WearPullRefreshTest {
         p.connection.onPostScroll(consumed = Offset.Zero, available = Offset(0f, 30f), source = NestedScrollSource.UserInput)
         assertEquals(30f, p.pulledPx)
     }
+
+    @Test fun thePullArmsOnceAsItPassesTheRefreshPoint() {
+        var armed = 0
+        val p = WearPullRefresh(CoroutineScope(Dispatchers.Unconfined), thresholdPx = 100f, canPull = { true }, onArmed = { armed++ }, onRefresh = {})
+        repeat(5) { p.connection.onPostScroll(Offset.Zero, Offset(0f, 30f), NestedScrollSource.UserInput) }
+        assertEquals(1, armed)
+    }
 }

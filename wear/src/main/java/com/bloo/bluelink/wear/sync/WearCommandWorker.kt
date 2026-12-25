@@ -21,8 +21,15 @@ class WearCommandWorker(context: Context, params: WorkerParameters) : CoroutineW
         val action = inputData.getString(KEY_ACTION) ?: return Result.failure()
         val notifId = inputData.getInt(KEY_NOTIF_ID, 0).takeIf { inputData.getBoolean(KEY_HAS_NOTIF, false) }
         val label = inputData.getString(KEY_LABEL)
-        val ok = runWatchCommandChecked(applicationContext, vin, action)
-        if (notifId != null) WearNotifier.actionResult(applicationContext, notifId, action, label, ok)
+        fun say(ok: Boolean?) {
+            if (notifId != null) WearNotifier.actionResult(applicationContext, notifId, action, label, ok)
+        }
+        // No answer in time leaves the "sent to phone" line standing; a duplicate is reported by the first send.
+        when (WearCommands.run(vin, action, watchLink(applicationContext), onSent = { say(null) })) {
+            CommandOutcome.CONFIRMED -> say(true)
+            CommandOutcome.FAILED -> say(false)
+            CommandOutcome.TIMED_OUT, CommandOutcome.DUPLICATE -> Unit
+        }
         return Result.success()
     }
 

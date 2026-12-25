@@ -36,8 +36,10 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
     WearBackable(onDone) {
         ScreenScaffold(timeText = { TimeText() }) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                // The face, at two thirds of the display; its fixed sizes scale with it as they do on the main screen.
-                val face = minOf(maxWidth, maxHeight) * 0.6f
+                // The face, at most of the display; its fixed sizes scale with it as they do on the main screen. A large display
+                // gives it more, so the names on the quarters read.
+                val display = minOf(maxWidth, maxHeight)
+                val face = display * if (display >= com.bloo.uicommon.BlooSize.WearLargeDisplay) 0.66f else 0.6f
                 CompositionLocalProvider(LocalFaceUnit provides face / com.bloo.uicommon.BlooSize.FaceUnitDivisor) {
                     // Clear of the clock above, and of the bezel below at a large font setting.
                     Column(Modifier.padding(top = com.bloo.uicommon.BlooSize.MicroGap14), horizontalAlignment = Alignment.CenterHorizontally) {

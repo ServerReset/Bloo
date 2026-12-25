@@ -118,6 +118,7 @@ val WearStringsEs = WearStrings(
     updatedWord = "Actualizado",
     refreshingWord = "Actualizando…",
     commandFailedWord = "El comando falló",
+    noAnswerWord = "Sin respuesta",
     watchUpdateTitle = "Actualización del reloj",
     updateNowWord = "Actualizar ahora",
     downloadingWord = "Descargando",

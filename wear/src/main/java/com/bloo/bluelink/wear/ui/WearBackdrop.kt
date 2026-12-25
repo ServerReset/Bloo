@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
@@ -52,7 +53,7 @@ internal fun BoxScope.WearNameOverlay(name: String, color: Color, backdrop: Haze
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .fillMaxHeight(0.5f)
-                .clip(bottomBandShape(unit))
+                .clip(remember(unit) { bottomBandShape(unit) })
                 .wearBlur(backdrop)
                 // Below Android 12 the blur falls back to a flat look, so the band is darker there to keep the name legible.
                 .background(MaterialTheme.colorScheme.background.copy(alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.5f else 0.7f)),

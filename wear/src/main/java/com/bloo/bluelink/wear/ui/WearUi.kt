@@ -1,15 +1,23 @@
 package com.bloo.bluelink.wear
 
+import androidx.wear.compose.material3.SwipeToDismissBox
+import androidx.wear.compose.foundation.pager.PagerDefaults
+import androidx.wear.compose.foundation.GestureInclusion
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import android.view.accessibility.AccessibilityManager
 import com.bloo.uicommon.SectionGap
 import com.bloo.uicommon.fitRound
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
@@ -74,22 +82,38 @@ fun WearListScreen(
  */
 
 /**
- * A screen backed out of with back or a swipe right, both calling [onBack]; each swipe peels one layer. The
- * swipe is read here because the system's would close the whole app.
+ * A screen backed out of with back or a swipe right, both calling [onBack]; each swipe peels one layer. The swipe is
+ * Wear's own dismiss box, so the screen follows the finger and springs back or leaves, and reduced motion is honoured.
  */
 @Composable
 internal fun WearBackable(onBack: () -> Unit, content: @Composable () -> Unit) {
     BackHandler(onBack = onBack)
-    val current = androidx.compose.runtime.rememberUpdatedState(onBack)
-    Box(
-        Modifier.fillMaxSize().pointerInput(Unit) {
-            var travelled = 0f
-            detectHorizontalDragGestures(
-                onDragStart = { travelled = 0f },
-                onDragEnd = { if (travelled > size.width * 0.3f) current.value() },
-                onDragCancel = { travelled = 0f },
-                onHorizontalDrag = { _, delta -> travelled += delta },
-            )
-        },
-    ) { content() }
+    DisposableEffect(Unit) {
+        WearLayers.open++
+        onDispose { WearLayers.open-- }
+    }
+    SwipeToDismissBox(onDismissed = onBack) { isBackground -> if (!isBackground) content() }
+}
+
+/** How many peel-off layers are open: while any is, a swipe from the display's edge is that layer's, not the app's exit. */
+internal object WearLayers {
+    var open = 0
+}
+
+/**
+ * The car pager's swipe rule: a swipe starting in the left edge zone is the system's swipe-to-dismiss, on every car (the cars
+ * wrap, so there is no first page to swipe past), unless a layer is open or a screen reader is exploring by touch.
+ */
+@Composable
+internal fun rememberEdgeDismissInclusion(): GestureInclusion {
+    val context = LocalContext.current
+    return remember(context) {
+        val accessibility = context.getSystemService(AccessibilityManager::class.java)
+        object : GestureInclusion {
+            override fun ignoreGestureStart(offset: Offset, layoutCoordinates: LayoutCoordinates): Boolean =
+                WearLayers.open == 0 && accessibility?.isTouchExplorationEnabled != true &&
+                    layoutCoordinates.localToScreen(offset).x <=
+                    layoutCoordinates.findRootCoordinates().size.width * PagerDefaults.LeftEdgeZoneFraction
+        }
+    }
 }

@@ -114,10 +114,10 @@ fun VehicleSnapshot.merged(status: VehicleStatus, location: GeoLocation? = null)
 }
 
 /**
- * Reconcile with stored [old] for [SnapshotStore.saveVehiclesNewerStatusWins]: identity from this one, status from the more
- * recently fetched (tie keeps this), gaps filled from the other, place kept when this has none.
+ * This snapshot laid over [old]: identity from this one, status from the more recently fetched (tie keeps this), so an
+ * older reading never wins; gaps filled from the other, place kept when this has none.
  */
-internal fun VehicleSnapshot.reconciledWith(old: VehicleSnapshot): VehicleSnapshot {
+fun VehicleSnapshot.reconciledWith(old: VehicleSnapshot): VehicleSnapshot {
     val statusFrom = if (old.fetchedAt > fetchedAt) withStatusOf(old).keepingStatusOf(this) else keepingStatusOf(old)
     return statusFrom.copy(place = place ?: old.place)
 }

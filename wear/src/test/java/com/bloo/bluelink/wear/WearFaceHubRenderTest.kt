@@ -1,5 +1,9 @@
 package com.bloo.bluelink.wear
 
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -78,5 +82,16 @@ class WearFaceHubRenderTest {
     fun rendersRightToLeft() {
         // Arabic words stay right-to-left; the numeric reading keeps left-to-right order.
         render("hub_rtl", value = "72%", caption = "سيارتي", rtl = true)
+    }
+
+    @Test
+    fun aLargeHubSaysTheRangeAndASmallOneDoesNot() {
+        var size by mutableStateOf(76.dp)
+        rule.setContent {
+            MaterialTheme { WearFaceHub(value = "72%", caption = "", tint = Color.White, size = size, range = "181 mi") }
+        }
+        rule.onNodeWithText("181 mi").assertExists()
+        size = 64.dp
+        rule.onNodeWithText("181 mi").assertDoesNotExist()
     }
 }

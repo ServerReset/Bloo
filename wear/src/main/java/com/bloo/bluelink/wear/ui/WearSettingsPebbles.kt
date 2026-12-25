@@ -134,6 +134,9 @@ private fun LanguageSettings() {
 }
 
 /** One setting: the standard switch row, with its icon and an optional second line. */
+/** A large font on the smallest face needs this many lines for a setting's explanation; Wear's default two cut it off. */
+private const val SecondaryLines = 4
+
 @Composable
 private fun SettingSwitch(
     label: String,
@@ -147,7 +150,7 @@ private fun SettingSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         label = { Text(label) },
-        secondaryLabel = description?.let { { Text(it, maxLines = 2) } },
+        secondaryLabel = description?.let { { Text(it, maxLines = SecondaryLines) } },
         icon = { Icon(icon, contentDescription = null) },
     )
 }

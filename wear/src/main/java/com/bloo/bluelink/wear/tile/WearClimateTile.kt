@@ -25,6 +25,7 @@ import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.isStale
 import com.bloo.bluelink.ioScope
+import kotlinx.coroutines.cancel
 import com.google.common.util.concurrent.ListenableFuture
 
 /** One row on the climate tile: what it says, the control key the app runs when it is pressed, and whether it is lit. */
@@ -59,6 +60,11 @@ internal object WearClimateTileRows {
  */
 class BlooClimateTileService : TileService() {
     private val scope = ioScope()
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> =
         answerTile(scope, "BlooClimateTile", fallback = { tileOf(layoutFor(null, requestParams.deviceConfiguration)) }) {
