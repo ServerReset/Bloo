@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,9 +52,11 @@ import com.bloo.uicommon.ChipPaddingH
 import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.content
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.bloo.uicommon.BlooSize
+import com.bloo.uicommon.ButtonLabelStyle
+import com.bloo.uicommon.rememberLineWidth
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.platform.LocalDensity
 
 /** Split pill for the charge limit: the wide half shows the value and hosts the slider; the narrow "Set ⚡" half sends. */
 @Composable
@@ -72,13 +73,22 @@ internal fun ChargeLimitPill(
     val haptics = LocalHaptics.current
     val step = { onValueChange(if (limit >= 100) 50 else limit + 10) }
     val valueStyle = PrimaryTextStyle()
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val widestValue = remember(valueStyle, density) {
-        with(density) { measurer.measure("100%", valueStyle.copy(fontWeight = FontWeight.Bold)).size.width.toDp() }
-    }
+    val widestValue = rememberLineWidth("100%", valueStyle.copy(fontWeight = FontWeight.Bold))
+    // What the two halves need side by side, so a narrow card or large text never squeezes them.
+    val labelWidth = rememberLineWidth(label, valueStyle.copy(fontWeight = FontWeight.SemiBold))
+    val setWidth = maxOf(rememberLineWidth(strings.set, ButtonLabelStyle.copy(fontWeight = FontWeight.Bold)) + ButtonPaddingH * 2, ButtonTargetHeight)
+    val valueHalf = ButtonIconSize + ButtonIconGap + widestValue + ChipPaddingH * 2
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // The label stays inside the value half while it wraps to two lines at most; otherwise it goes above the buttons.
+    val labelAbove = valueHalf + labelWidth / 2 + setWidth + BlooSize.SplitSeam > maxWidth
+    // Too narrow for both halves at once: the value and "Set" each take a whole line.
+    val halvesStacked = valueHalf + setWidth + BlooSize.SplitSeam > maxWidth
     Column(Modifier.fillMaxWidth()) {
-        ButtonCluster(
+        if (labelAbove) {
+            com.bloo.uicommon.DsLabel(label)
+            Spacer(Modifier.height(GapHairline))
+        }
+        val halves =
             listOf(
                 // The value half: tapping bumps the limit one step, wrapping to 50% after 100%.
                 ClusterButton(
@@ -96,7 +106,8 @@ internal fun ChargeLimitPill(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         ButtonIcon(icon)
                         Spacer(Modifier.width(ButtonIconGap))
-                        com.bloo.uicommon.DsLabel(label, modifier = Modifier.weight(1f))
+                        if (labelAbove) Spacer(Modifier.weight(1f))
+                        else com.bloo.uicommon.DsLabel(label, modifier = Modifier.weight(1f))
                         // Held at the width of "100%", right-aligned, so AC and DC rows line up.
                         Box(Modifier.widthIn(min = widestValue), contentAlignment = Alignment.CenterEnd) {
                             RollingNumber(text = "$limit%", style = valueStyle, fontWeight = FontWeight.Bold)
@@ -114,10 +125,17 @@ internal fun ChargeLimitPill(
                     if (pending) LoadingIndicator(Modifier.size(ButtonIconSize))
                     else DsText(strings.set, weight = FontWeight.Bold, role = DsTextRole.Body)
                 }
-            ),
-            // The standard target height (the content padding alone fell a few dp short).
-            Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight),
-        )
+            )
+        // The standard target height (the content padding alone fell a few dp short).
+        val row = Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight)
+        if (halvesStacked) {
+            halves.forEachIndexed { i, half ->
+                if (i > 0) Spacer(Modifier.height(BlooSize.SplitSeam))
+                ButtonCluster(listOf(half.filling()), row)
+            }
+        } else {
+            ButtonCluster(halves, row)
+        }
         Spacer(Modifier.height(GapRow))
         BlooSlider(
             lowerTpl = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.lowerTpl,
@@ -131,6 +149,13 @@ internal fun ChargeLimitPill(
         )
         Spacer(Modifier.height(GapHairline))
     }
+    }
 }
+
+/** The same button, taking its whole line. */
+private fun ClusterButton.filling() = ClusterButton(
+    onClick = onClick, modifier = modifier.fillMaxWidth(), enabled = enabled, active = active,
+    contentPadding = contentPadding, weight = 1f, onClickHaptic = onClickHaptic, content = content,
+)
 
 // --- The climate layout's pieces ---------------------------------------------

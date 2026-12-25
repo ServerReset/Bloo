@@ -85,28 +85,20 @@ fun PebbleTitleRow(
             (collapsedTitleScale + (1f - collapsedTitleScale) * headerTState.value) * (1f + (largeStep - 1f) * largeT)
         }
     }
-    // Only a LARGE font scale may wrap the title (the header grows instead of cutting); at normal zoom it ellipsizes.
-    val allowWrap = LocalDensity.current.fontScale >= 1.3f
-    Row(
-        // Only stretched when the trailing slot is being pushed to the end -- a row that merely
-        // holds a name and a stat must stay shrink-wrapped, or the stat drifts away from the name.
+    // The trailing stat sits beside the name, and under it once the name's longest word no longer fits beside it.
+    val nameStyle = when {
+        expandingTitle -> titleStyle
+        growTitleOnExpand -> MaterialTheme.typography.titleMedium
+        else -> PrimaryTextStyle()
+    }
+    FitOrStack(
+        startMin = rememberWordWidth(title, nameStyle.copy(fontWeight = FontWeight.Bold)),
+        // Only stretched when the trailing slot is pushed to the end; a name with a stat stays shrink-wrapped.
         modifier = if (titleTrailingAtEnd) Modifier.fillMaxWidth() else Modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        // SpaceBetween (not a filled title) pushes the trailing slot to the far end without
-        // measuring the scaled title wider than its own content.
-        horizontalArrangement = if (titleTrailingAtEnd) {
-            Arrangement.SpaceBetween
-        } else {
-            Arrangement.Start
-        },
-    ) {
+        gap = if (titleTrailingAtEnd && titleTrailing != null) GapGroup else BlooSize.Zero,
+        start = {
     // Title modifier chain shared by both branches below.
     val titleBaseModifier = Modifier
-        // fill = false: weight caps the max width so long titles ellipsize, without forcing a wide
-        // box.
-        .weight(1f, fill = false)
-        // Minimum gap before titleTrailing, on the title so SpaceBetween still sees two children.
-        .then(if (titleTrailingAtEnd) Modifier.padding(end = GapGroup) else Modifier)
     if (growTitleOnExpand) {
         // One title, drawn once at headline size and scaled down; two crossfaded copies flickered on collapse.
         RevealText(
@@ -135,7 +127,7 @@ fun PebbleTitleRow(
             style = titleStyle,
             color = titleColor,
             fontWeight = FontWeight.Bold,
-            maxLines = if (allowWrap) 2 else 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     } else {
@@ -147,10 +139,12 @@ fun PebbleTitleRow(
             modifier = titleBaseModifier,
             color = titleColor,
             fontWeight = FontWeight.Bold,
-            maxLines = if (allowWrap) 2 else 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
+        },
+        end = {
     // Trailing slot on the title row. No Spacer or styling here; the slot owns both. A plain Box:
     // child baselines are not forwarded, so alignByBaseline falls back to the box bottom.
     var lastTitleTrailing by remember { mutableStateOf(titleTrailing) }
@@ -162,5 +156,6 @@ fun PebbleTitleRow(
     ) {
         lastTitleTrailing?.let { Box { it() } }
     }
-    }
+        },
+    )
 }
