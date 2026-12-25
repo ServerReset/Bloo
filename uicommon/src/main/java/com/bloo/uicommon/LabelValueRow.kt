@@ -1,16 +1,15 @@
 package com.bloo.uicommon
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -31,17 +30,16 @@ fun LabelValueRow(
     valueColor: Color = Color.Unspecified,
     valueMono: Boolean = false,
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        // Natural width, not weight: a 50/50 split starved a long value into wrapping. The value is the row's weighted child.
+    val gapDp = GapRow
+    Layout(modifier = modifier.fillMaxWidth(), content = {
         RevealText(
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = labelColor,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.width(GapRow))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+        Box(contentAlignment = Alignment.CenterEnd) {
             val baseStyle = LocalTextStyle.current
             val onSurface = MaterialTheme.colorScheme.onSurface
             val resolvedValueColor = if (valueColor == Color.Unspecified) onSurface else valueColor
@@ -55,6 +53,19 @@ fun LabelValueRow(
                 )
             }
             AnimatedValue(value = value, style = valueStyle, maxLines = 2, reduceMotion = LocalReduceMotion.current)
+        }
+    }) { (labelText, valueBox), constraints ->
+        val gap = gapDp.roundToPx()
+        val width = constraints.maxWidth
+        // The label keeps its natural width unless that would leave the value less than it needs (up to half the row):
+        // then the label wraps, rather than the value being squeezed to an ellipsis.
+        val reserved = minOf(valueBox.maxIntrinsicWidth(Constraints.Infinity), width / 2)
+        val name = labelText.measure(Constraints(maxWidth = (width - gap - reserved).coerceAtLeast(0)))
+        val valueWidth = (width - gap - name.width).coerceAtLeast(0)
+        val figure = valueBox.measure(Constraints(minWidth = valueWidth, maxWidth = valueWidth))
+        layout(width, maxOf(name.height, figure.height)) {
+            name.placeRelative(0, 0)
+            figure.placeRelative(width - valueWidth, 0)
         }
     }
 }
