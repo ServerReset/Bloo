@@ -21,7 +21,7 @@ import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.LocalForceExpanded
 
 
-/** Charge/fuel pebbles: ChargePebble, FuelPebble, chargerLabel, fmtMinutes, degLabel. */
+/** Charge/fuel pebbles: ChargePebble, FuelPebble, fmtMinutes, degLabel. */
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
@@ -42,7 +42,7 @@ import com.bloo.bluelink.data.DEFAULT_DC_CHARGE_LIMIT_PCT
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
-import com.bloo.bluelink.data.chargerLabel
+import com.bloo.bluelink.data.plugKind
 import com.bloo.bluelink.data.formatDistance
 import com.bloo.bluelink.data.isPluggedOrCharging
 import com.bloo.uicommon.AppIcons
@@ -123,7 +123,7 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
         }
         // Its own PopVisible: the row comes and goes live as the car is plugged or unplugged.
         PopVisible(visible = plugged) {
-            chargerLabel(ev?.batteryPlugin)?.let { StatusRow(strings.rowCharger, it) }
+            plugKind(ev?.batteryPlugin)?.let { StatusRow(strings.rowCharger, it.short) }
         }
         // Only for brands that report targets: elsewhere the sliders sit on display defaults and "Set" would push a value the
         // user never chose. See Brand.capabilities.chargeLimits.

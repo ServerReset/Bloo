@@ -1390,6 +1390,8 @@ data class PebbleActionsStrings(
     val surround3d: String,
     val scheduleService: String,
     val manuals: String,
+    val findDealer: String,
+    val findRetailer: String,
     val roadside: String,
     val digitalKey: String,
     val ownerGroupAppAccount: String,
@@ -2817,6 +2819,8 @@ data class BlooStrings(
     val surround3d: String get() = pebbleActions.surround3d
     val scheduleService: String get() = pebbleActions.scheduleService
     val manuals: String get() = pebbleActions.manuals
+    val findDealer: String get() = pebbleActions.findDealer
+    val findRetailer: String get() = pebbleActions.findRetailer
     val roadside: String get() = pebbleActions.roadside
     val digitalKey: String get() = pebbleActions.digitalKey
     val ownerGroupAppAccount: String get() = pebbleActions.ownerGroupAppAccount

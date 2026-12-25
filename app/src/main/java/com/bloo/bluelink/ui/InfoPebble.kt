@@ -60,7 +60,7 @@ import com.bloo.bluelink.data.Brand
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 import com.bloo.bluelink.data.brand
-import com.bloo.bluelink.data.chargerLabel
+import com.bloo.bluelink.data.plugKind
 import com.bloo.bluelink.data.coordString
 import com.bloo.bluelink.data.degLabel
 import com.bloo.bluelink.data.fmtMinutes
@@ -162,7 +162,7 @@ internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: 
                 // Only while plugged: what the charge is doing, in the same group as the charge itself.
                 if (plugged) {
                     ev?.minutesToFull?.let { StatusRow(strings.rowTimeToFull, fmtMinutes(it)) }
-                    chargerLabel(ev?.batteryPlugin)?.let { StatusRow(strings.rowCharger, it) }
+                    plugKind(ev?.batteryPlugin)?.let { StatusRow(strings.rowCharger, it.short) }
                     ev?.targetForCurrentPlug()?.let { StatusRow(strings.rowChargeLimit, "$it%") }
                 }
             }
@@ -260,7 +260,7 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
     }
     val service = listOf(
         UiAction(strings.scheduleService, Icons.Filled.Build) { openUrl(context, links.serviceScheduleUrl) },
-        UiAction(links.dealerLabel, Icons.Filled.Place) { openUrl(context, links.dealerUrl) },
+        UiAction(if (v.brand == Brand.GENESIS) strings.findRetailer else strings.findDealer, Icons.Filled.Place) { openUrl(context, links.dealerUrl) },
         UiAction(strings.manuals, Icons.AutoMirrored.Filled.MenuBook) { openUrl(context, links.manualsUrl) },
         UiAction(strings.roadside, Icons.Filled.Call) { dial(context, links.roadsidePhone) },
     )

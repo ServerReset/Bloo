@@ -79,8 +79,8 @@ internal fun ChargeLimitPill(
     val setWidth = maxOf(rememberLineWidth(strings.set, ButtonLabelStyle.copy(fontWeight = FontWeight.Bold)) + ButtonPaddingH * 2, ButtonTargetHeight)
     val valueHalf = ButtonIconSize + ButtonIconGap + widestValue + ChipPaddingH * 2
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // The label stays inside the value half while it wraps to two lines at most; otherwise it goes above the buttons.
-    val labelAbove = valueHalf + labelWidth / 2 + setWidth + BlooSize.SplitSeam > maxWidth
+    // The label stays inside the value half only when it fits on one line there; wrapped, it made a tall pill of single words.
+    val labelAbove = valueHalf + labelWidth + setWidth + BlooSize.SplitSeam > maxWidth
     // Too narrow for both halves at once: the value and "Set" each take a whole line.
     val halvesStacked = valueHalf + setWidth + BlooSize.SplitSeam > maxWidth
     Column(Modifier.fillMaxWidth()) {
