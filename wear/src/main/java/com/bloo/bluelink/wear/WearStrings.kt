@@ -132,6 +132,7 @@ data class WearStrings(
     val updatedWord: String,
     val refreshingWord: String,
     val commandFailedWord: String,
+    val noAnswerWord: String,
     val watchUpdateTitle: String,
     val updateNowWord: String,
     val downloadingWord: String,

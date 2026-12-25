@@ -35,7 +35,7 @@ class WearDebugFixturesReceiver : BroadcastReceiver() {
                         ),
                     ),
                 )
-                WearDataLayerSync.reloadFromStore(app, null)
+                WearDataLayerSync.reloadFromStore(app)
                 // Also exercise the watch's ongoing (live update) notification path: the card is
                 // normally posted from synced car state, which an unpaired emulator never has.
                 if (intent.getBooleanExtra("ongoing", false)) {

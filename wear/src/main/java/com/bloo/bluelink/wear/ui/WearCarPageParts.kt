@@ -1,6 +1,8 @@
 package com.bloo.bluelink.wear
 
 
+import com.bloo.bluelink.data.CommandFailure
+import com.bloo.bluelink.data.commandFailureOf
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
@@ -102,7 +104,12 @@ internal fun rememberFaceStatus(ui: WearCarUi): FaceStatus? {
  */
 internal fun faceStatusOf(pending: Set<String>, result: WatchCommandResult?, car: VehicleSnapshot, stale: Boolean, strings: WearStrings): FaceStatus? = when {
     pending.any { it.startsWith("${car.vin}:") } -> FaceStatus(strings.sendingWord)
-    result != null -> if (result.ok) FaceStatus(strings.doneWord) else FaceStatus(strings.didntGoThrough, error = true)
+    result != null -> when {
+        result.ok -> FaceStatus(strings.doneWord)
+        // Unanswered is not refused: the car may have done it.
+        commandFailureOf(result.message) == CommandFailure.NO_ANSWER -> FaceStatus(strings.noAnswerWord, error = true)
+        else -> FaceStatus(strings.didntGoThrough, error = true)
+    }
     stale -> car.updatedLabel()?.let { FaceStatus(strings.updatedAgoTpl.replace("%1\$s", it), error = true) }
     else -> null
 }

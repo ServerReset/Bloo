@@ -100,7 +100,8 @@ object WearCredentialSync {
         if (!hasSession(app)) return null
         val result = suspendRunCatching { CarCommandRunner.execute(app, CarCommand(vin, action).withClimate(climate)) }
             .getOrElse { CarCommandResult(vin, action, ok = false, message = it.message) }
-        WearDataLayerSync.reloadFromStore(app, result)
+        // The command already ran: a store that fails to reload must not turn its answer into a failure.
+        suspendRunCatching { WearDataLayerSync.reloadFromStore(app) }
         return result
     }
 
@@ -109,7 +110,7 @@ object WearCredentialSync {
         val app = context.applicationContext
         if (!hasSession(app)) return
         suspendRunCatching { CarCommandRunner.refresh(app, vin = "", force = false) }
-        WearDataLayerSync.reloadFromStore(app, null)
+        WearDataLayerSync.reloadFromStore(app)
     }
 
     private fun brandOf(name: String): Brand? = enumOrNull<Brand>(name)

@@ -118,6 +118,7 @@ val WearStringsAr = WearStrings(
     updatedWord = "حُدّث",
     refreshingWord = "جارٍ التحديث…",
     commandFailedWord = "فشل الأمر",
+    noAnswerWord = "لا رد",
     watchUpdateTitle = "تحديث الساعة",
     updateNowWord = "حدّث الآن",
     downloadingWord = "جارٍ التنزيل",

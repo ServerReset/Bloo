@@ -118,6 +118,7 @@ val WearStringsZh = WearStrings(
     updatedWord = "已更新",
     refreshingWord = "正在刷新…",
     commandFailedWord = "指令失败",
+    noAnswerWord = "无回应",
     watchUpdateTitle = "手表更新",
     updateNowWord = "立即更新",
     downloadingWord = "正在下载",

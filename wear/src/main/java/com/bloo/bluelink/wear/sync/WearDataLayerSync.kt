@@ -5,21 +5,16 @@ import com.bloo.bluelink.data.BlooJson
 import com.bloo.bluelink.data.SnapshotStore
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.WatchCommandRequest
-import com.bloo.bluelink.data.withClimate
 import com.bloo.bluelink.data.WatchSyncPayload
 import com.bloo.bluelink.data.WatchSyncProtocol
 import com.bloo.bluelink.ioScope
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
-import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
-import com.bloo.bluelink.data.CarCommand
-import com.bloo.bluelink.data.CarCommandResult
-import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.WatchCommandResult
 import kotlinx.coroutines.tasks.await
 import com.bloo.bluelink.suspendRunCatching
@@ -34,8 +29,6 @@ object WearDataLayerSync {
     private val scope = ioScope()
     private val json = BlooJson
 
-    private val _lastCommandResult = MutableStateFlow<WatchCommandResult?>(null)
-    val lastCommandResult: StateFlow<WatchCommandResult?> = _lastCommandResult
 
     /** A newer WATCH build the phone is advertising, or null. */
     private val _updateAdvice = MutableStateFlow<UpdateAdvice?>(null)
@@ -155,20 +148,13 @@ object WearDataLayerSync {
         WearSurfaces.refresh(app)
     }
 
-    /**
-     * Re-read the store after a command or refresh the watch ran itself, reporting the outcome as the phone's reply would.
-     */
-    suspend fun reloadFromStore(context: Context, result: CarCommandResult?) {
+    /** Re-read the store after a command or refresh the watch ran itself. */
+    suspend fun reloadFromStore(context: Context) {
         val snapshot = SnapshotStore(context.applicationContext).current()
         if (snapshot.vehicles.isNotEmpty()) {
             val change = WearSnapshotRepository.cache.local(snapshot.vehicles)
             WearNotifier.onVehicles(context, change.before.cars, change.after.cars)
             WearSurfaces.refresh(context)
-        }
-        result?.let {
-            _lastCommandResult.value = WatchCommandResult(
-                requestId = "local-${System.nanoTime()}", vin = it.vin, action = it.action, ok = it.ok, message = it.message,
-            )
         }
     }
 
@@ -177,7 +163,7 @@ object WearDataLayerSync {
         val result = runCatching {
             json.decodeFromString(WatchCommandResult.serializer(), bytes.decodeToString())
         }.getOrNull() ?: return
-        _lastCommandResult.value = result
+        WearCommands.receive(result)
     }
 
     /**
@@ -195,23 +181,16 @@ object WearDataLayerSync {
     }
 
     /**
-     * Send a command to the phone to run; its outcome arrives in [lastCommandResult]. Used when
-     * the watch has no session of its own (see [WearCredentialSync.runLocally]).
+     * Hand a command to the phone to run; its answer arrives in [applyCommandResult]. Used when the watch has no
+     * session of its own (see [WearCredentialSync.runLocally]). False when it could not even be queued.
      */
-    fun sendCommand(context: Context, vin: String, action: String, climate: ClimateRequest? = null) {
-        val app = context.applicationContext
-        val request = WatchCommandRequest(
-            requestId = UUID.randomUUID().toString(),
-            command = CarCommand(vin, action).withClimate(climate),
-        )
-        scope.launch {
-            val req = PutDataMapRequest.create(WatchSyncProtocol.commandPath(request.requestId)).apply {
-                dataMap.putByteArray(KEY_PAYLOAD, json.encodeToString(WatchCommandRequest.serializer(), request).encodeToByteArray())
-                dataMap.putLong("_ts", System.currentTimeMillis())
-            }.asPutDataRequest().setUrgent()
-            runCatching { Wearable.getDataClient(app).putDataItem(req) }
-        }
-    }
+    suspend fun sendCommand(context: Context, request: WatchCommandRequest): Boolean = suspendRunCatching {
+        val req = PutDataMapRequest.create(WatchSyncProtocol.commandPath(request.requestId)).apply {
+            dataMap.putByteArray(KEY_PAYLOAD, json.encodeToString(WatchCommandRequest.serializer(), request).encodeToByteArray())
+            dataMap.putLong("_ts", System.currentTimeMillis())
+        }.asPutDataRequest().setUrgent()
+        Wearable.getDataClient(context.applicationContext).putDataItem(req).await()
+    }.isSuccess
 
     private const val KEY_PAYLOAD = "payload"
 }

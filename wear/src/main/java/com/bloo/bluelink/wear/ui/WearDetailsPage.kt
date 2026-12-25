@@ -53,7 +53,7 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
         ui.lastResult?.takeIf { it.vin == ui.car.vin && !it.ok }?.let { failure ->
             item(key = "failure") {
                 Text(
-                    failure.message ?: LocalWearStrings.current.commandFailedWord,
+                    wearCommandFailureText(failure.message, LocalWearStrings.current) ?: LocalWearStrings.current.commandFailedWord,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,

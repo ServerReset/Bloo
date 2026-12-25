@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import kotlinx.coroutines.flow.filter
 import com.bloo.uicommon.AppIcons
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -51,11 +52,13 @@ internal fun WearCarPage(
     val context = LocalContext.current
     val signedIn by WearCredentialSync.signedIn.collectAsStateWithLifecycle()
     val pending by WearCommands.pending.collectAsStateWithLifecycle()
-    val lastResult by repo.lastCommandResult.collectAsStateWithLifecycle(initialValue = null)
+    // This car's results only: another car's used to restart the effects below and leave its toast and hub line up.
+    val results = remember(repo, car.vin) { repo.lastCommandResult.filter { it?.vin == car.vin } }
+    val lastResult by results.collectAsStateWithLifecycle(initialValue = repo.lastCommandResult.value?.takeIf { it.vin == car.vin })
     // The phone refused a command as still pending: hold the buttons off so the wearer isn't sent into the same refusal.
-    val busy by produceState(false, lastResult, car.vin) {
+    val busy by produceState(false, lastResult) {
         val r = lastResult
-        val refused = r != null && r.vin == car.vin && !r.ok && r.message?.contains("previous request is pending", ignoreCase = true) == true
+        val refused = r != null && !r.ok && r.message?.contains("previous request is pending", ignoreCase = true) == true
         value = refused
         if (refused) {
             WearLog.log("buttons held: the phone said a request is pending")
@@ -104,7 +107,7 @@ internal fun WearCarPage(
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(lastResult) {
         val r = lastResult ?: return@LaunchedEffect
-        if (r === toastBaseline || r.vin != car.vin) return@LaunchedEffect
+        if (r === toastBaseline) return@LaunchedEffect
         WearLog.log("command ${r.action} ${if (r.ok) "ok" else "failed: ${r.message}"}")
         toast = if (r.ok) strings.doneWord else (wearCommandFailureText(r.message, strings) ?: strings.didntGoThrough)
         delay(ToastMs)

@@ -118,6 +118,7 @@ val WearStringsHi = WearStrings(
     updatedWord = "अपडेट हुआ",
     refreshingWord = "रिफ़्रेश कर रहे हैं…",
     commandFailedWord = "कमांड विफल",
+    noAnswerWord = "कोई जवाब नहीं",
     watchUpdateTitle = "घड़ी अपडेट",
     updateNowWord = "अभी अपडेट करें",
     downloadingWord = "डाउनलोड कर रहे हैं",
