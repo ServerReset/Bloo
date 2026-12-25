@@ -68,9 +68,13 @@ private const val MAX_BUTTON_DP = 220f
 private const val HEADER_REFRESH_MIN_DP = 120f
 
 /** The header's refresh button, which makes the header at least this tall. */
-private const val REFRESH_DP = 32f
+private const val REFRESH_DP = 40f
 /** The least width the readout beside a SIDE control grid keeps. */
 private const val MIN_INFO_W = 90f
+/** The width the readout beside a SIDE control grid keeps when it can: room for the name and the refresh button. */
+private const val COMFORT_INFO_W = 150f
+/** The glyph width of the detail line, as a share of its size: what decides how many of its parts fit. */
+private const val DETAIL_GLYPH = 0.55f
 /** What a launcher takes off the span it reports (its own padding and corner rounding), per axis. */
 private const val LAUNCHER_INSET = 8f
 
@@ -110,46 +114,57 @@ internal fun planWidget(
     fun valueByWidth(w: Float) = w / (chars * VALUE_GLYPH * fs)
     val actions = actionCount.coerceIn(1, 4)
 
-    // The header is its text column or the 32dp refresh button, whichever is taller.
-    fun header(updated: Boolean) =
-        maxOf(line(nameSp) + (if (updated) line(WIDGET_UPDATED_SP) else 0f), if (refreshButton) REFRESH_DP else 0f)
+    // The header is its text column or the refresh button, whichever is taller.
+    fun header(updated: Boolean, withRefresh: Boolean = refreshButton) =
+        maxOf(line(nameSp) + (if (updated) line(WIDGET_UPDATED_SP) else 0f), if (withRefresh) REFRESH_DP else 0f)
 
-    val buttonH = when { innerH >= 300f -> 64f; innerH >= 230f -> 56f; else -> 46f }
+    // Every control is at least 48dp, the touch target the app's buttons keep to.
+    val buttonH = when { innerH >= 300f -> 64f; innerH >= 230f -> 56f; else -> 48f }
     val stackNeed = header(false) + GAP + MIN_VALUE_SP * fs * VALUE_LINE + GAP + buttonH
 
     // SIDE: wide and too short for a control row under the readout -- the controls stand in a grid beside it. The grid
     // takes as many columns as the width can spare while the readout keeps at least MIN_INFO_W; when no layout leaves
     // it that, the widget is not SIDE at all (it would clip the name and value to a sliver).
     if (innerH < stackNeed + 24f && widthDp >= heightDp * 1.6f && actions >= 2) {
-        for (cols in minOf(actions, 3) downTo 1) {
-            val rows = (actions + cols - 1) / cols
-            if (rows > 2) continue
-            val diameter = minOf(56f, (innerH - GAP * (rows - 1)) / rows)
-            if (diameter < 36f) continue
-            val gridW = cols * diameter + (cols - 1) * GAP
-            val infoW = innerW - gridW - 12f
-            if (infoW < MIN_INFO_W) continue
-            var showStatus = true
-            var showUpdated = infoW >= 150f
-            fun room() = (innerH - header(showUpdated) - GAP - (if (showStatus) line(statusSp) else 0f)) / (fs * VALUE_LINE)
-            if (room() < 30f) showUpdated = false
-            if (room() < MIN_VALUE_SP) showStatus = false
-            val value = minOf(room(), valueByWidth(infoW), 72f)
-            // A floor would overflow a short widget (the value was clipped at the bottom edge):
-            // try fewer control columns, and let MINIMAL take it if none leaves the value readable.
-            if (value < MIN_VALUE_SP) continue
-            return WidgetPlan(
-                arrangement = WidgetArrangement.SIDE, valueSp = value, nameSp = nameSp, statusSp = statusSp, detailSp = detailSp,
-                showUpdated = showUpdated, showStatus = showStatus, showDetails = false, showBar = false, showChips = false,
-                buttonHeightDp = diameter, maxActions = minOf(actions, rows * cols), gridColumns = cols,
-                refresh = refreshButton,
-            )
+        // Two passes: first a grid that leaves the readout room for the name and the refresh button (a taller grid of
+        // smaller round controls if it must); only when no grid does, one that leaves the readout its bare minimum.
+        for (comfortable in listOf(true, false)) {
+            for (cols in minOf(actions, 3) downTo 1) {
+                val rows = (actions + cols - 1) / cols
+                if (rows > (if (comfortable) 3 else 2)) continue
+                val diameter = minOf(56f, (innerH - GAP * (rows - 1)) / rows)
+                if (diameter < 36f) continue
+                val gridW = cols * diameter + (cols - 1) * GAP
+                val infoW = innerW - gridW - 12f
+                if (infoW < (if (comfortable) COMFORT_INFO_W else MIN_INFO_W)) continue
+                // The name is cut to "My ..." when the refresh button shares a narrow readout, and a taller button can
+                // leave the value under its floor: the button yields first, in either case.
+                val withRefresh = refreshButton && infoW >= HEADER_REFRESH_MIN_DP &&
+                    (innerH - REFRESH_DP - GAP) / (fs * VALUE_LINE) >= MIN_VALUE_SP
+                var showStatus = true
+                var showUpdated = infoW >= 150f
+                fun room() = (innerH - header(showUpdated, withRefresh) - GAP - (if (showStatus) line(statusSp) else 0f)) / (fs * VALUE_LINE)
+                if (room() < 30f) showUpdated = false
+                if (room() < MIN_VALUE_SP) showStatus = false
+                val value = minOf(room(), valueByWidth(infoW), 72f)
+                // A floor would overflow a short widget (the value was clipped at the bottom edge):
+                // try fewer control columns, and let MINIMAL take it if none leaves the value readable.
+                if (value < MIN_VALUE_SP) continue
+                return WidgetPlan(
+                    arrangement = WidgetArrangement.SIDE, valueSp = value, nameSp = nameSp, statusSp = statusSp, detailSp = detailSp,
+                    showUpdated = showUpdated, showStatus = showStatus, showDetails = false, showBar = false, showChips = false,
+                    buttonHeightDp = diameter, maxActions = minOf(actions, rows * cols), gridColumns = cols,
+                    refresh = withRefresh,
+                )
+            }
         }
     }
 
     // MINIMAL: no room for a row or a grid of controls -- the value and the lock share one row.
     if (innerH < stackNeed) {
-        val rowH = innerH - header(false) - GAP
+        // The refresh button yields to the value when the taller button would squeeze the value under its floor.
+        val withRefresh = refreshButton && (innerH - REFRESH_DP - GAP) / (fs * VALUE_LINE) >= MIN_VALUE_SP
+        val rowH = innerH - header(false, withRefresh) - GAP
         // The lock circle shrinks to the room left (never under 28dp) instead of overflowing it, and gives way to the value first: at
         // 2x2 a full-size lock left the value too little width, and its floor then pushed it past the edge ("80%" read "80").
         val minValueWidth = chars * VALUE_GLYPH * fs * MIN_MINIMAL_VALUE_SP
@@ -161,7 +176,7 @@ internal fun planWidget(
         return WidgetPlan(
             arrangement = WidgetArrangement.MINIMAL, valueSp = v, nameSp = nameSp, statusSp = statusSp, detailSp = detailSp,
             showUpdated = false, showStatus = false, showDetails = false, showBar = false, showChips = false,
-            buttonHeightDp = lock, maxActions = 1, refresh = refreshButton,
+            buttonHeightDp = lock, maxActions = 1, refresh = withRefresh,
         )
     }
 
@@ -262,12 +277,30 @@ internal fun layoutCard(car: WidgetModel.Car, opts: WidgetOptions, widthDp: Floa
         detailSp = plan.detailSp * us,
         status = if (plan.showStatus) car.note ?: if (plan.statusWithoutLock) car.stateLineNoLock else car.stateLine else null,
         statusIsNote = car.note != null,
-        detail = car.detailLine.takeIf { plan.showDetails },
+        detail = if (plan.showDetails) {
+            // The detail line's parts are whole or gone: the widget's own width decides how many of them fit.
+            val innerW = widthDp - 2 * widgetPad(opts.compact) - LAUNCHER_INSET
+            car.detailLine?.let { fitDetail(it, innerW / (DETAIL_GLYPH * plan.detailSp * us * systemFontScale)) }
+        } else null,
         barPercent = car.percent.takeIf { plan.showBar && opts.extras },
         chips = if (plan.showChips && opts.extras) car.chips.take(plan.maxChips) else emptyList(),
         controls = if (shown.isEmpty()) emptyList() else shown.chunked(if (plan.gridColumns > 0) plan.gridColumns else shown.size),
     )
 }
+
+/**
+ * The detail line with its trailing "·" parts dropped until it fits [maxChars] (the first part is always kept), so a part is
+ * never cut to "Odo 12,480 …". A line that fits comes back unchanged.
+ */
+internal fun fitDetail(line: String, maxChars: Float): String {
+    val parts = line.split("·").map { it.trim() }
+    var keep = parts.size
+    while (keep > 1 && parts.take(keep).joinToString(DETAIL_SEPARATOR).length > maxChars) keep--
+    return if (keep == parts.size) line else parts.take(keep).joinToString(DETAIL_SEPARATOR)
+}
+
+/** The separator the detail line joins its parts with (as WidgetModel's detailLine does). */
+private const val DETAIL_SEPARATOR = "   ·   "
 
 /** The title and detail shown in place of a car, or null when there is a car. */
 internal fun widgetMessage(model: WidgetModel, strings: com.bloo.bluelink.ui.strings.BlooStrings): Pair<String, String>? = when (model) {

@@ -62,7 +62,7 @@ class BlooValuesTest {
         assertEquals(48.dp, BlooSize.FeatureBadgeGlyph)
         assertEquals(22.dp, BlooSize.LoadingIndicator)
         assertEquals(40.dp, BlooSize.CrashIcon)
-        assertEquals(32.dp, BlooSize.WidgetButtonDisc)
+        assertEquals(40.dp, BlooSize.WidgetButtonDisc)
         assertEquals(18.dp, BlooSize.WidgetButtonGlyph)
         assertEquals(16.dp, BlooSize.WidgetGlyphSmall)
         assertEquals(28.dp, BlooSize.WidgetGlyphLarge)

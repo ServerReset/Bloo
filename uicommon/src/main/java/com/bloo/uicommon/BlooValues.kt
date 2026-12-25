@@ -608,7 +608,7 @@ object BlooSize {
     val FeatureBadgeGlyph = 48.dp
     val LoadingIndicator = 22.dp
     val CrashIcon = 40.dp
-    val WidgetButtonDisc = 32.dp
+    val WidgetButtonDisc = 40.dp
     val WidgetButtonGlyph = 18.dp
     val WidgetGlyphSmall = 16.dp
     val WidgetGlyphLarge = 28.dp
