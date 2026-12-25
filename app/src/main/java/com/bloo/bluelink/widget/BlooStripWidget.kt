@@ -11,7 +11,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -131,6 +130,6 @@ private fun stripCorner(shape: StripShape, height: androidx.compose.ui.unit.Dp):
 }
 
 /** The system's entry point for the strip widget. */
-class BlooStripWidgetReceiver : GlanceAppWidgetReceiver() {
+class BlooStripWidgetReceiver : BlooGlanceWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = BlooStripWidget()
 }

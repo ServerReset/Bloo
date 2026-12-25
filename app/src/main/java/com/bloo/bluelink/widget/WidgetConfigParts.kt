@@ -150,12 +150,7 @@ internal fun saveAndFinish(
             updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { p ->
                 p.toMutablePreferences().also(choice::writeTo)
             }
-            // The strip shares this screen: redraw whichever widget this id belongs to.
-            if (GlanceAppWidgetManager(context).getGlanceIds(BlooStripWidget::class.java).contains(glanceId)) {
-                BlooStripWidget().update(context, glanceId)
-            } else {
-                BlooWidget().update(context, glanceId)
-            }
+            BlooWidgetUpdater.update(context)
         }
         finish(Activity.RESULT_OK)
     }

@@ -1,6 +1,8 @@
 package com.bloo.bluelink.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -47,8 +49,13 @@ abstract class BlooGlanceWidget : GlanceAppWidget() {
     internal abstract fun Content(data: WidgetCars)
 
     final override suspend fun provideGlance(context: Context, id: androidx.glance.GlanceId) {
-        val data = loadWidgetCars(context)
+        val loadedAt = BlooWidgetUpdater.revision.value
+        val first = loadWidgetCars(context)
         provideContent {
+            val revision by BlooWidgetUpdater.revision.collectAsState()
+            val data by androidx.compose.runtime.produceState(first, revision) {
+                if (revision != loadedAt) value = loadWidgetCars(context)
+            }
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalWidgetStrings provides com.bloo.bluelink.ui.strings.stringsFor(
                     com.bloo.bluelink.ui.strings.resolveLanguage(data.language, context.resources.configuration.locales[0]?.language ?: ""),

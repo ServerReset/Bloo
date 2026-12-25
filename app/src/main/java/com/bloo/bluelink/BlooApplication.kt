@@ -73,6 +73,12 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
         .respectCacheHeaders(false)
         .build()
 
+    /** A theme, font size or locale change: the widgets bake the theme into their photo and budget lines by font size. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        BlooWidgetUpdater.requestUpdate(this)
+    }
+
     override fun onCreate() {
         StartupTrace.mark(StartupLabels.APPLICATION_ON_CREATE_BEGIN)
         super.onCreate()

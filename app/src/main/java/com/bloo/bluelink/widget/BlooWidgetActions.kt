@@ -83,13 +83,9 @@ class CarActionCallback : ActionCallback {
         val vin = parameters[WidgetKeys.PARAM_VIN] ?: return
         val action = parameters[WidgetKeys.PARAM_ACTION] ?: return
         if (BootGate.isLocked(context)) return
-        // The strip widget runs these commands too: redraw whichever widget this tap came from.
-        val widget: androidx.glance.appwidget.GlanceAppWidget =
-            if (androidx.glance.appwidget.GlanceAppWidgetManager(context).getGlanceIds(BlooStripWidget::class.java).contains(glanceId)) BlooStripWidget() else BlooWidget()
-
         suspend fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
             updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { it.toMutablePreferences().also(block) }
-            widget.update(context, glanceId)
+            BlooWidgetUpdater.update(context)
         }
 
         // Unlocking from a homescreen needs a second tap.
@@ -104,10 +100,10 @@ class CarActionCallback : ActionCallback {
                     prefs.toMutablePreferences().also { if (proceed) it.remove(WidgetKeys.ARMED) else it[WidgetKeys.ARMED] = "$vin|$now" }
                 }
                 if (!proceed) {
-                    widget.update(context, glanceId)
+                    BlooWidgetUpdater.update(context)
                     // The prompt expires on its own; redraw once it has.
                     delay(UNLOCK_CONFIRM_MS + 300)
-                    widget.update(context, glanceId)
+                    BlooWidgetUpdater.update(context)
                     return
                 }
             }
@@ -128,7 +124,7 @@ class CarActionCallback : ActionCallback {
         }
         if (result?.ok != true) {
             delay(NOTE_MS + 300)
-            widget.update(context, glanceId)
+            BlooWidgetUpdater.update(context)
         }
     }
 }
