@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -185,7 +186,8 @@ internal fun WearQuadrantGrid(
 private fun QuarterGlyph(action: WearQuickAction, ink: Color, unit: Float) {
     val glyph = action.icon ?: standardButtonIcon(action.label)
     Box(
-        Modifier.semantics {
+        // The control's touch area is at least Material's 48 dp square, whatever the glyph's size (the press is read from the quarter).
+        Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).semantics {
             contentDescription = action.label
             onClick(action.label) {
                 if (!action.pending) action.onClick()

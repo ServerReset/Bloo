@@ -37,6 +37,25 @@ The widget preview harnesses draw every surface (all sizes, states, palettes, fo
 UPDATE_GOLDENS=1 ./gradlew :app:testSideloadDebugUnitTest --tests "com.bloo.bluelink.widget.WidgetContentRenderTest" --tests "com.bloo.bluelink.widget.WidgetPreviewRenderTest"
 ```
 
+## Watch face matrix
+
+`wear/src/test/java/com/bloo/bluelink/wear/WatchFaceMatrixTest.kt` checks the watch face at every round display the watch sells (192, 198, 204, 213, 225 and 240 dp), at font scales 1.0, 1.3 and 2.0, left to right and right to left, in seven states: first run, no car, one car, charging, stale, pending and failed. It runs in about 20 seconds:
+
+```sh
+./gradlew :wear:testSideloadDebugUnitTest --tests "*WatchFaceMatrixTest*"
+```
+
+It checks, without looking at the design:
+
+- **Round edge.** No pixel past the display's edge is drawn (the root's black shows through). The ring's rim is drawn about 2.5% of the radius past its arc in this renderer, so that spill is allowed; anything beyond it fails.
+- **Touch targets.** Every quarter's band is at least 48 dp thick at every size, and every quarter's control is at least 48 dp square (the control is `defaultMinSize(48.dp)`; the press itself is read from the quarter, see `quarterAt`).
+- **Text.** Two Compose texts never overlap by more than a line box's rounding (1.5 dp), two quarter controls never overlap, and every text sits inside the round face.
+- **Labels.** Every quarter with an action exposes exactly its name, and no name is blank.
+
+The quarter names drawn along the rim are canvas text, not semantics, so they are not in this test: their spacing is fixed in `WearFacePainting.kt` (the detail line keeps a gap clear of the name), and the goldens in `wear/src/test/resources/wear-golden` cover how they look.
+
+The geometry (band thickness, hub and gaps never a quarter, quarters stop inside the edge) is also tested without rendering, in the same file.
+
 ## Release smoke
 
 The battery only runs debug builds, so an R8-only breakage (a stripped Glance or reflection class) would be invisible. `.github/release-smoke.sh` builds, signs (debug key), installs and runs the **release** APK on an unlocked emulator: it must come up, draw its first frame, route a deep link, and place its widget. With `WEAR_SERIAL` it also runs the watch release.
