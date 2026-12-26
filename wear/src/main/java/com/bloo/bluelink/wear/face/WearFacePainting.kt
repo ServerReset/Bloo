@@ -16,8 +16,8 @@ import kotlin.math.roundToInt
  */
 
 /** The name's distance in from the quarter's outer edge, and the name's size, in face units. */
-internal const val NameInset = 3f
-internal const val NameSize = 10.5f
+internal const val NameInset = 4f
+internal const val NameSize = 13f
 
 /** The state line under the name: its size, and the gap between it and the name, in face units. */
 internal const val DetailSize = 8f
