@@ -126,13 +126,13 @@ private const val HubLineGapShare = 0.03f
  */
 @Composable
 private fun HubLine(text: String, color: Color, hubSize: Dp) {
-    val base = (hubSize.value * 0.15f).coerceIn(10f, 14f)
+    val base = (hubSize.value * 0.18f).coerceIn(11f, 16f)
     // Shrink a longer line so it stays whole: "Unlocked" was cut at the hub's edge at full size.
     val fit = if (text.length > 8) base * 8f / text.length else base
     RevealText(
         text,
         style = MaterialTheme.typography.labelSmall.copy(
-            fontSize = with(LocalDensity.current) { fit.coerceAtLeast(8f).dp.toSp() },
+            fontSize = with(LocalDensity.current) { fit.coerceAtLeast(9f).dp.toSp() },
             // Dp-sized like the text: the style's own sp line height grew with the font setting and pushed the last line
             // out of the circle.
             lineHeight = with(LocalDensity.current) { (fit.coerceAtLeast(8f) * 1.25f).dp.toSp() },

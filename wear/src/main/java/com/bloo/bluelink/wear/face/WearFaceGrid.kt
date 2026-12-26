@@ -53,7 +53,7 @@ import kotlin.math.roundToInt
  */
 
 /** Where a quarter's glyph sits, in face units, inside the middle of the quarter. */
-private const val GlyphSize = 26f
+private const val GlyphSize = 34f
 
 /**
  * One of the car's actions on the watch face: one quarter. The label is its spoken description; with no [icon]
