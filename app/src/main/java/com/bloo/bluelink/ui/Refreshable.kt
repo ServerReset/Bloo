@@ -61,15 +61,32 @@ internal fun Refreshable(
     val density = androidx.compose.ui.platform.LocalDensity.current
     // Dead-space travel: at the arm point the content's top edge sits just below the disc's rest bottom, so the
     // content pulls lower than the indicator at every point of the pull (the disc's own drop lags behind).
-    val travelPx = with(density) {
-        topInset.toPx() + com.bloo.uicommon.BlooSize.RestBelowStatusBar.toPx() + com.bloo.uicommon.BlooSize.IndicatorSize.toPx() + com.bloo.uicommon.BlooSize.MicroGap8.toPx()
-    }
     // The disc's own drop-in geometry (see PullRefreshDisc): the lockup rides in the same band, so the logo stays
     // left of the disc and the wordmark right of it at every point of the pull, not just at the rest point.
     val discSizePx = with(density) { com.bloo.uicommon.BlooSize.IndicatorSize.toPx() }
     val discRestPx = with(density) { (topInset + com.bloo.uicommon.BlooSize.RestBelowStatusBar).toPx() }
     val topInsetPx = with(density) { topInset.toPx() }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            haptics?.diceRoll()
+            // Synchronously, before the caller's async refresh flag flips: holds the disc at rest
+            // instead of letting it slide back up and re-drop. See RefreshIndicatorState.requested.
+            indicator?.requested = true
+            onRefresh()
+        },
+        state = ptrState,
+        modifier = Modifier.fillMaxSize(),
+        // No per-page indicator: the one app-wide disc is drawn by PullRefreshIndicatorHost.
+        indicator = {},
+    ) {
+        // Content stays full-size and edge-to-edge, translated down by the pull itself, uncovering the lockup above.
+        // Driven by the disc's own finger transform (resisted past the arm point), so the content's
+        // top edge rides locked just under the disc for the whole pull instead of racing ahead of it.
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) { content() }
+    }
+    // The brand lockup floats over the top of the cards while the disc is pulled; the cards stay where they are.
         // The brand lockup around the disc: logo to its left, wordmark and version to its right, with the disc in
         // the gap between. It rides the disc's own drop-in transform, so it frames the disc at every point of the
         // pull. Hidden at rest, revealed by the pull itself (both read in draw, so the pull recomposes nothing).
@@ -102,27 +119,6 @@ internal fun Refreshable(
                 }
             }
         }
-    PullToRefreshBox(
-        isRefreshing = refreshing,
-        onRefresh = {
-            haptics?.diceRoll()
-            // Synchronously, before the caller's async refresh flag flips: holds the disc at rest
-            // instead of letting it slide back up and re-drop. See RefreshIndicatorState.requested.
-            indicator?.requested = true
-            onRefresh()
-        },
-        state = ptrState,
-        modifier = Modifier.fillMaxSize(),
-        // No per-page indicator: the one app-wide disc is drawn by PullRefreshIndicatorHost.
-        indicator = {},
-    ) {
-        // Content stays full-size and edge-to-edge, translated down by the pull itself, uncovering the lockup above.
-        // Driven by the disc's own finger transform (resisted past the arm point), so the content's
-        // top edge rides locked just under the disc for the whole pull instead of racing ahead of it.
-        androidx.compose.foundation.layout.Box(
-            Modifier.fillMaxSize().graphicsLayer { translationY = com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * travelPx },
-        ) { content() }
-    }
     }
 }
 

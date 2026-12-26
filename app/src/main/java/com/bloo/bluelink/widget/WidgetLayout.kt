@@ -51,6 +51,8 @@ internal data class WidgetPlan(
 }
 
 internal const val WIDGET_UPDATED_SP = 11f
+/** Height the STACK plan keeps clear above its controls, for text the launcher draws taller than it counts. */
+internal const val WIDGET_SLACK_DP = 10f
 internal const val WIDGET_BAR_DP = 8f
 internal const val WIDGET_CHIP_DP = 30f
 /** Line heights the plan counts with, as multiples of the text size; the preview draws its text with the same, so it fits alike. */
@@ -226,7 +228,8 @@ internal fun planWidget(
     // A tall widget spends most of what is left on the controls themselves: the grid's buttons grow to fill the height
     // (up to MAX_BUTTON_DP), so the room becomes bigger, easier targets instead of a gap. Circles in a single row stay
     // circles, so only the grid grows.
-    val spare0 = innerH - plan.heightDp(fs)
+    // The launcher sets text a little taller than the plan counts, so the status line met the buttons: keep this slack clear.
+    val spare0 = innerH - plan.heightDp(fs) - WIDGET_SLACK_DP
     val grown = if (spare0 > 0f) {
         // A single circle row grows too, but never past the width each circle has.
         val cap = if (useGrid) MAX_BUTTON_DP else minOf(MAX_BUTTON_DP, perButton)
