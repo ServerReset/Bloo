@@ -59,6 +59,9 @@ private fun WidgetContent(data: WidgetCars) {
     val strings = LocalWidgetStrings.current
     val model = widgetModel(data, opts, prefs, strings, updatedLabel = { widgetUpdatedLabel(context, it, strings) })
     val car = model as? WidgetModel.Car
+    val size = LocalSize.current
+    // Only a car's layout has a control grid, and the faint car keeps clear of it.
+    val arrangement = car?.let { layoutCard(it, opts, size.width.value, size.height.value, context.resources.configuration.fontScale).plan.arrangement }
     // Tapping the widget opens the app on THIS car, not just the app.
     val open = actionStartActivity(openCarIntent(context, car?.vin))
     val pad = widgetPad(opts.compact).dp
@@ -70,7 +73,8 @@ private fun WidgetContent(data: WidgetCars) {
         Image(
             provider = ImageProvider(R.drawable.ic_widget_car_faint),
             contentDescription = null,
-            modifier = GlanceModifier.fillMaxSize().padding(com.bloo.uicommon.GapHero),
+            modifier = GlanceModifier.fillMaxSize().padding(com.bloo.uicommon.GapHero)
+                .padding(end = faintCarEndInsetDp(arrangement, size.width.value).dp),
             colorFilter = androidx.glance.ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant),
         )
         WidgetPhotoLayer(car?.vin, opts)
@@ -81,6 +85,13 @@ private fun WidgetContent(data: WidgetCars) {
         }
     }
 }
+
+/**
+ * How far in from the right edge the faint car stops. A side layout puts its grid of round controls on the right half, so the car
+ * stays on the readout's half and never sits behind a button. Other layouts have no grid beside the readout: the car spans the widget.
+ */
+internal fun faintCarEndInsetDp(arrangement: WidgetArrangement?, widthDp: Float): Float =
+    if (arrangement == WidgetArrangement.SIDE) widthDp / 2f else 0f
 
 /** The veil over a photo background: light enough to keep the car visible, firm enough for the text. */
 internal val PhotoVeilDay = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.widgetVeilDay)

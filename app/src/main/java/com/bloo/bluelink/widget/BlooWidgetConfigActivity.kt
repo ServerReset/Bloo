@@ -1,6 +1,8 @@
 package com.bloo.bluelink.widget
 
 import com.bloo.uicommon.DsActionList
+import com.bloo.uicommon.ReorderableRows
+import com.bloo.uicommon.innerGlassPanel
 
 import com.bloo.uicommon.DsGroup
 import com.bloo.uicommon.DsToggle
@@ -29,12 +31,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -48,6 +52,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Widgets
@@ -65,6 +70,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -300,9 +306,21 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
                 }
                 if (choice.modules.size > 1) DsGroup(strings.widgetOrderGroup) {
                     SettingsCaption(strings.widgetOrderHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
-                    DsActionList(actions = choice.modules.mapIndexed { i, m ->
-                        UiAction("${i + 1} ${moduleWord(strings, m)}", moduleGlyph(m), active = true) { choice = choice.copy(modules = choice.modules.movedLater(m)) }
-                    })
+                    // Drag a part by its handle to reorder it. Tapping the part still moves it one place later: the way without a drag.
+                    ReorderableRows(
+                        items = choice.modules,
+                        keyOf = { it },
+                        onReorder = { reordered -> choice = choice.copy(modules = reordered) },
+                        spacing = GapRow,
+                    ) { m, dragHandle, _ ->
+                        OrderRow(
+                            label = "${choice.modules.indexOf(m) + 1} ${moduleWord(strings, m)}",
+                            glyph = moduleGlyph(m),
+                            handle = dragHandle,
+                            dragDescription = strings.dragToReorderDesc,
+                            onMove = { choice = choice.copy(modules = choice.modules.movedLater(m)) },
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(GapRow))
@@ -314,6 +332,25 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
             ),
             modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter, vertical = GapGroup),
         )
+    }
+}
+
+/** One part in the order list: its drag handle, its glyph and name. A tap on the row moves it one place later. */
+@Composable
+private fun OrderRow(label: String, glyph: ImageVector?, handle: Modifier, dragDescription: String, onMove: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().innerGlassPanel(com.bloo.uicommon.GapSection).clickable(role = Role.Button, onClick = onMove),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        com.bloo.uicommon.BlooIcon(
+            Icons.Filled.DragHandle, modifier = handle, size = com.bloo.uicommon.IconSize.Row,
+            tint = scheme.onSurfaceVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.MutedIcon), description = dragDescription,
+        )
+        Spacer(Modifier.width(GapGroup))
+        glyph?.let { com.bloo.uicommon.BlooIcon(it, size = com.bloo.uicommon.IconSize.Row, tint = scheme.primary) }
+        Spacer(Modifier.width(GapGroup))
+        DsText(label, role = DsTextRole.Body, modifier = Modifier.weight(1f))
     }
 }
 
