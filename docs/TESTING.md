@@ -47,7 +47,7 @@ UPDATE_GOLDENS=1 ./gradlew :app:testSideloadDebugUnitTest --tests "com.bloo.blue
 
 It checks, without looking at the design:
 
-- **Round edge.** No pixel past the display's edge is drawn (the root's black shows through). The ring's rim is drawn about 2.5% of the radius past its arc in this renderer, so that spill is allowed; anything beyond it fails.
+- **Round edge.** No pixel past the display's edge is drawn (the root's black shows through). Nothing is allowed past the edge: the ring's band sits a hair inside it and its limit mark stops on the band.
 - **Touch targets.** Every quarter's band is at least 48 dp thick at every size, and every quarter's control is at least 48 dp square (the control is `defaultMinSize(48.dp)`; the press itself is read from the quarter, see `quarterAt`).
 - **Text.** Two Compose texts never overlap by more than a line box's rounding (1.5 dp), two quarter controls never overlap, and every text sits inside the round face.
 - **Labels.** Every quarter with an action exposes exactly its name, and no name is blank.

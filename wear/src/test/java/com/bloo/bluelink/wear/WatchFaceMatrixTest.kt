@@ -61,14 +61,8 @@ class WatchFaceMatrixTest {
     private val directions = listOf(false, true)
     private val minTouch = 48f
 
-    /**
-     * How far past the round edge a pixel may sit. The ring's rim is drawn about 2.5% of the radius (2.4 to 3 dp) past the
-     * edge in this renderer; that spill is allowed here and is open for a check on a device (see docs/TESTING.md).
-     */
-    private fun rimSlack(s: Int) = s / 2f * 0.03f
-
-    /** How far two text boxes may overlap (in dp): the hub's lines are rounded to whole pixels, so their boxes may touch by one. */
-    private val TextSlack = 1.5f
+    /** How far two text boxes may overlap (in dp): none. The hub's lines are spaced so their boxes never meet. */
+    private val TextSlack = 0f
 
     /** One frame of the face: what the car reports and what the face shows. */
     private class Case(
@@ -203,9 +197,7 @@ class WatchFaceMatrixTest {
         val black = android.graphics.Color.BLACK
         loop@ for (y in 0 until bitmap.height) for (x in 0 until bitmap.width) {
             val d = hypot(x + 0.5f - cx, y + 0.5f - cy)
-            // The ring's rim is drawn about 2.4 dp past its arc in this renderer (a few pixels, see the note in docs/TESTING.md);
-            // anything further out than that is drawn outside the round edge.
-            if (d > radius + rimSlack(s) && bitmap.getPixel(x, y) != black) {
+            if (d > radius && bitmap.getPixel(x, y) != black) {
                 failures += "$where: pixel ($x, $y) drawn ${d - radius} dp outside the round edge"
                 break@loop
             }
@@ -228,7 +220,11 @@ class WatchFaceMatrixTest {
         val expected = case.actions.filterNotNull().map { it.label }
         val labels = controls.map { it.config[SemanticsProperties.ContentDescription].single() }
         if (labels.sorted() != expected.sorted()) failures += "$where: quarter names $labels, expected $expected"
-        for (node in controls) checkControl(node, where, radius, outer, failures)
+        for (node in controls) {
+            checkControl(node, where, radius, outer, failures)
+            // The whole 48 dp box stays inside the round edge, corners included: a press at the smallest corner must not reach past the rim.
+            checkInside(node.boundsInRoot, "control", where, radius, failures)
+        }
         for (node in texts) checkInside(node.boundsInRoot, "text", where, radius, failures)
         // Text against text, and quarter against quarter. A quarter's touch area may reach past the hub's text corner: a press is read from the quarter, not from the control.
         for (group in listOf(texts to "text", controls to "control")) {

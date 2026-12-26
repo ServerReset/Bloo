@@ -10,8 +10,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.sin
+
+/** How far the ring's outer edge is kept in from the round edge. */
+private val RimEdgeMargin = 2.dp
 
 /**
  * The charge (or fuel) as one thin ring round the display's edge: a flat track, the filled part in the car's colour, and a short mark where
@@ -24,8 +28,9 @@ fun WearEdgeRing(progress: Float?, limitPct: Int?, tint: Color, stroke: Dp, modi
     val mark = scheme.onSurface
     Canvas(modifier) {
         val s = stroke.toPx()
-        val inset = s / 2f
-        val arc = Size(size.width - s, size.height - s)
+        // The band sits inside the round edge by a margin, so its anti-aliased outer edge and the face's pixel snapping stay inside it too.
+        val inset = s / 2f + RimEdgeMargin.toPx()
+        val arc = Size(size.width - 2f * inset, size.height - 2f * inset)
         val topLeft = Offset(inset, inset)
         drawArc(track, startAngle = -90f, sweepAngle = 360f, useCenter = false, topLeft = topLeft, size = arc, style = Stroke(s))
         val fraction = progress?.coerceIn(0f, 1f) ?: 0f
@@ -36,7 +41,8 @@ fun WearEdgeRing(progress: Float?, limitPct: Int?, tint: Color, stroke: Dp, modi
             val angle = Math.toRadians(-90.0 + 360.0 * pct / 100.0)
             val r = arc.width / 2f
             val c = Offset(size.width / 2f, size.height / 2f)
-            val reach = s * 0.8f
+            // The mark spans the band exactly, so its outer end sits on the round edge and never past it.
+            val reach = s / 2f
             val dx = cos(angle).toFloat()
             val dy = sin(angle).toFloat()
             drawLine(

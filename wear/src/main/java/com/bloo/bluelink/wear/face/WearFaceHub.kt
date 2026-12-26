@@ -74,7 +74,8 @@ fun WearFaceHub(
             lineCount == 2 -> 0.30f
             else -> 0.36f
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        // The stack's lines keep a gap that scales with the hub: at 213 dp and up the state line and the caption touched.
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(size * HubLineGapShare)) {
             AnimatedValue(
                 value = value,
                 style = TextStyle(
@@ -116,6 +117,9 @@ fun WearFaceHub(
 
 /** The hub of a face about 225dp across or more: tall enough for the range and both state lines. */
 private val LargeHub = 74.dp
+
+/** The gap between the hub's lines, as a share of the hub's width. */
+private const val HubLineGapShare = 0.03f
 
 /**
  * One line under the hub's value, sized as a share of the hub and shrunk for a long line so it never wraps.
