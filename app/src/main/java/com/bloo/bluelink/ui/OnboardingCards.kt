@@ -125,22 +125,8 @@ internal fun onboardingCardSpec(kind: OnboardingStepKind, carName: String?, newC
         Icons.Filled.Watch, strings.watchCardTitle,
         strings.watchCardSummary,
     )
-    OnboardingStepKind.CAR_POWERTRAIN -> OnboardingCardSpec(
-        // Every car card is titled "Car: aspect", the new-car case included; the friendliness lives in the summary.
-        AppIcons.DirectionsCar, "${carName ?: strings.yourCar}${strings.powertrainSuffix}",
-        if (newCar) strings.powertrainSummaryNew else strings.powertrainSummary,
-    )
-    OnboardingStepKind.CAR_SURROUND -> OnboardingCardSpec(
-        AppIcons.DirectionsCar, "${carName ?: strings.yourCar}${strings.surroundSuffix}",
-        strings.surroundSummary,
-    )
-    OnboardingStepKind.CAR_CLIMATE -> OnboardingCardSpec(
-        Icons.Filled.AcUnit, "${carName ?: strings.yourCar}${strings.climateSuffix}",
-        strings.climateSummary,
-    )
-    OnboardingStepKind.AUTOLOCK -> OnboardingCardSpec(
-        AppIcons.Lock, strings.autolockForTpl.replace("%1\$s", carName ?: strings.yourCar),
-        strings.autolockGroupDescTpl.replace("%1\$s", carName ?: strings.yourCar),
+    OnboardingStepKind.CAR -> OnboardingCardSpec(
+        AppIcons.DirectionsCar, carName ?: strings.yourCar, strings.carStepSummary,
     )
     OnboardingStepKind.TIPS -> OnboardingCardSpec(
         Icons.Filled.TouchApp, strings.tipsCardTitle,
@@ -158,9 +144,7 @@ internal fun onboardingAccent(kind: OnboardingStepKind): Color {
     val scheme = MaterialTheme.colorScheme
     return when (kind) {
         OnboardingStepKind.LANGUAGE, OnboardingStepKind.SETUP, OnboardingStepKind.FEATURES -> scheme.primary
-        OnboardingStepKind.RESTORE, OnboardingStepKind.CAR_POWERTRAIN,
-        OnboardingStepKind.CAR_SURROUND, OnboardingStepKind.CAR_CLIMATE,
-        OnboardingStepKind.AUTOLOCK -> scheme.tertiary
+        OnboardingStepKind.RESTORE, OnboardingStepKind.CAR -> scheme.tertiary
         OnboardingStepKind.FEATURE_LIVE, OnboardingStepKind.FEATURE_CLIMATE, OnboardingStepKind.FEATURE_LOCK,
         OnboardingStepKind.FEATURE_FIND, OnboardingStepKind.FEATURE_WIDGETS, OnboardingStepKind.FEATURE_CARS,
         OnboardingStepKind.LOOK, OnboardingStepKind.TIPS, OnboardingStepKind.ALERTS, OnboardingStepKind.WATCH -> scheme.secondary
@@ -202,7 +186,8 @@ internal fun OnboardingStepCard(spec: OnboardingCardSpec, content: @Composable (
         glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
         contentGap = GapGroup,
     ) {
-        DsText(spec.summary, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Where height is scarce the title says enough, and the choices need the room.
+        if (!com.bloo.uicommon.roomIsShort()) DsText(spec.summary, role = DsTextRole.Muted, color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
     }
 }
@@ -237,8 +222,21 @@ internal fun OnboardingBottomBar(
         hazeState = hazeState,
         modifier = modifier.fillMaxWidth().padding(horizontal = GapPage, vertical = GapGroup),
     ) {
-        Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapHairline)) {
+        // A short window (a cover screen, landscape, a zoomed phone): back, progress and next share one row.
+        val short = com.bloo.uicommon.roomIsShort()
+        val arrows: @Composable (Boolean) -> Unit = { forward ->
+            if (forward) {
+                com.bloo.uicommon.MorphIconButton(onClick = onNext, description = nextLabel, enabled = nextEnabled, emphasis = ButtonEmphasis.Confirm, filled = true) {
+                    com.bloo.uicommon.BlooIcon(if (nextEnabled) androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward else nextIcon)
+                }
+            } else if (onBack != null) {
+                com.bloo.uicommon.MorphIconButton(onClick = onBack, description = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.backWord, filled = true) {
+                    com.bloo.uicommon.BlooIcon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack)
+                }
+            }
+        }
+        val segments: @Composable (Modifier) -> Unit = { segmentsModifier ->
+            Row(segmentsModifier, horizontalArrangement = Arrangement.spacedBy(GapHairline)) {
                 repeat(total.coerceAtLeast(1)) { i ->
                     Box(
                         Modifier.weight(1f).height(com.bloo.uicommon.BlooSize.ProgressSegmentHit)
@@ -260,21 +258,18 @@ internal fun OnboardingBottomBar(
                     }
                 }
             }
-            val back = onBack?.let { UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.backWord, onClick = it) }
-            val next = UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext)
-            // Where height is what runs out (large text, a zoomed or cover screen), Back and Next share a row, so the card keeps the room.
-            if (back != null && com.bloo.uicommon.roomForTextIsNarrow()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                    // An arrow says "back" in the width a word would be cut off in.
-                    com.bloo.uicommon.MorphIconButton(onClick = back.onClick, description = back.label, filled = true) {
-                        com.bloo.uicommon.BlooIcon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack)
-                    }
-                    com.bloo.uicommon.MorphIconButton(onClick = next.onClick, description = next.label, enabled = next.enabled, emphasis = ButtonEmphasis.Confirm, filled = true) {
-                        com.bloo.uicommon.BlooIcon(if (next.enabled) androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward else next.icon ?: nextIcon)
-                    }
+        }
+        Column(Modifier.fillMaxWidth().padding(GapGroup), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+            if (short) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow), verticalAlignment = Alignment.CenterVertically) {
+                    arrows(false)
+                    segments(Modifier.weight(1f))
+                    arrows(true)
                 }
             } else {
-                DsActionList(actions = listOfNotNull(back, next))
+                segments(Modifier.fillMaxWidth())
+                val back = onBack?.let { UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.backWord, onClick = it) }
+                DsActionList(actions = listOfNotNull(back, UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext)))
             }
             hint?.let { DsCaption(it) }
         }

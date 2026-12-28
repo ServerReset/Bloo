@@ -148,6 +148,7 @@ val StringsAr = BlooStrings(
         powertrainSuffix = ": ما يحركها",
         powertrainSummaryNew = "سيارة جديدة. بنزين أم هجين أم قابل للشحن أم كهربائي؟",
         powertrainSummary = "بنزين أم هجين أم قابل للشحن أم كهربائي؟",
+        carStepSummary = "تحقّق مما افترضه Bloo عن هذه السيارة.",
         surroundSuffix = ": عرض 360",
         surroundSummary = "أي السيارات تُظهر صور كاميرا 360: فئات Limited، كل سيارة، أم لا شيء.",
         climateSuffix = ": المقاعد والتكييف",

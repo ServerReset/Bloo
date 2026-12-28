@@ -331,10 +331,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                                         OnboardingStepKind.LOOK -> OnboardingLookPage(appearance, vm)
                                         OnboardingStepKind.ALERTS -> OnboardingAlertsPage(notif, vm)
                                         OnboardingStepKind.WATCH -> OnboardingWatchPage()
-                                        OnboardingStepKind.CAR_POWERTRAIN -> vehicle?.let { OnboardingPowertrainPage(it, state, vm) }
-                                        OnboardingStepKind.CAR_SURROUND -> vehicle?.let { OnboardingSurroundPage(it, state, vm) }
-                                        OnboardingStepKind.CAR_CLIMATE -> vehicle?.let { OnboardingClimatePage(it, state, vm) }
-                                        OnboardingStepKind.AUTOLOCK -> vehicle?.let { AutoLockSettingsGroup(it, vm, state.isGen5WEffective(it)) }
+                                        OnboardingStepKind.CAR -> vehicle?.let { OnboardingCarPage(it, state, vm) }
                                         OnboardingStepKind.TIPS -> OnboardingTipsPage()
                                         OnboardingStepKind.FEATURES -> OnboardingFeaturesPage(state)
                                     }

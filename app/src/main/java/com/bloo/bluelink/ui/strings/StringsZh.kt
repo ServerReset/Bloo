@@ -148,6 +148,7 @@ val StringsZh = BlooStrings(
         powertrainSuffix = "：动力来源",
         powertrainSummaryNew = "一辆新车。汽油、混合动力、插电式还是纯电动？",
         powertrainSummary = "汽油、混合动力、插电式还是纯电动？",
+        carStepSummary = "请核对 Bloo 对这辆车的判断。",
         surroundSuffix = "：360 全景",
         surroundSummary = "哪些车辆显示 360 摄像头照片：Limited 车型、所有车辆还是无。",
         climateSuffix = "：座椅与空调",

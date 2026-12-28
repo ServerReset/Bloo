@@ -1,5 +1,18 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalGroupsFold
+import com.bloo.uicommon.GapGroup
+import com.bloo.uicommon.DsTextRole
+import com.bloo.uicommon.DsText
+import com.bloo.uicommon.AppIcons
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.Icons
 import com.bloo.uicommon.DsToggle
 
 import com.bloo.bluelink.data.UiState
@@ -19,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
+import com.bloo.bluelink.data.brand
 import com.bloo.bluelink.data.SeatConfig
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.setPowertrain
@@ -26,34 +40,47 @@ import com.bloo.bluelink.data.setSeatFlag
 import com.bloo.uicommon.GapSection
 
 /**
- * Card 1 of a car: what powers it, which decides whether it shows a battery, a fuel gauge, or both.
- * Picking an option applies it straight away; there is no separate confirm step.
+ * Everything one car needs, on one card: a tile each for what powers it, its cameras where the brand has them, its seats and
+ * AutoLock, with the chosen one below. Each choice applies as it is made, and every default is usable, so Next is never blocked.
  */
 @Composable
-internal fun OnboardingPowertrainPage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
-    // No intro line on the car cards: the card's summary already asks the question.
-    PowertrainPicker(current = state.powertrainOf(vehicle)) { pt ->
-        vm.setPowertrain(vehicle, pt)
+internal fun OnboardingCarPage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    val parts = buildList {
+        add(CarPart.Power to CarSection(strings.powertrainLabel, AppIcons.Bolt))
+        if (vehicle.brand.capabilities.surroundView) add(CarPart.Cameras to CarSection(strings.surroundView, Icons.Filled.PhotoCamera))
+        add(CarPart.Seats to CarSection(strings.pebbleClimate, Icons.Filled.AcUnit))
+        add(CarPart.AutoLock to CarSection("AutoLock", AppIcons.Lock))
+    }
+    var chosen by rememberSaveable(vehicle.vin) { mutableStateOf(0) }
+    val part = parts[chosen.coerceIn(parts.indices)].first
+    CarSectionTiles(parts.map { it.second }, selected = chosen, onSelect = { chosen = it })
+    CompositionLocalProvider(LocalGroupsFold provides false) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+            when (part) {
+                CarPart.Power -> {
+                    DsText(strings.powertrainSummary, role = DsTextRole.Muted)
+                    PowertrainPicker(current = state.powertrainOf(vehicle)) { pt -> vm.setPowertrain(vehicle, pt) }
+                }
+                CarPart.Cameras -> {
+                    DsText(strings.surroundSummary, role = DsTextRole.Muted)
+                    SurroundViewPicker(current = state.surroundAccessOf(vehicle)) { a -> vm.setSurroundView(vehicle, a) }
+                }
+                CarPart.Seats -> {
+                    DsText(strings.climateSummary, role = DsTextRole.Muted)
+                    CarSeats(vehicle, vm)
+                }
+                CarPart.AutoLock -> AutoLockSettingsGroup(vehicle, vm, state.isGen5WEffective(vehicle))
+            }
+        }
     }
 }
 
+private enum class CarPart { Power, Cameras, Seats, AutoLock }
 
-/**
- * The car's surround-view choice: limited trims, every car the brand has it on, or none. The default needs no answer.
- */
+/** Which seats heat or cool, and whether the wheel heats, so the climate controls match. */
 @Composable
-internal fun OnboardingSurroundPage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
-    SurroundViewPicker(current = state.surroundAccessOf(vehicle)) { a ->
-        vm.setSurroundView(vehicle, a)
-    }
-}
-
-/**
- * Card 3 of a car: which seats heat or cool, and whether the wheel heats, so the climate controls
- * match.
- */
-@Composable
-internal fun OnboardingClimatePage(vehicle: Vehicle, state: UiState, vm: AppViewModel) {
+private fun CarSeats(vehicle: Vehicle, vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val seatMap by vm.seatConfigs.collectAsStateWithLifecycle()
     val sc = seatMap[vehicle.vin] ?: SeatConfig()

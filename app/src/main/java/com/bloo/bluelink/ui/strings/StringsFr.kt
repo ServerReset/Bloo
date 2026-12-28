@@ -148,6 +148,7 @@ val StringsFr = BlooStrings(
         powertrainSuffix = " : ce qui la fait avancer",
         powertrainSummaryNew = "Une nouvelle voiture. Essence, hybride, hybride rechargeable ou électrique ?",
         powertrainSummary = "Essence, hybride, hybride rechargeable ou électrique ?",
+        carStepSummary = "Vérifiez ce que Bloo a deviné sur cette voiture.",
         surroundSuffix = " : vue panoramique",
         surroundSummary = "Quelles voitures montrent les photos de la caméra 360 : finitions Limited, toutes les voitures, ou aucune.",
         climateSuffix = " : sièges et climatisation",

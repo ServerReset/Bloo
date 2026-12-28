@@ -42,7 +42,7 @@ class OnboardingStepsTest {
 
     private fun kinds(steps: List<OnboardingStep>) = steps.map { it.kind }
 
-    private fun OnboardingStepKind.isCarCard() = name.startsWith("CAR_") || this == OnboardingStepKind.AUTOLOCK
+    private fun OnboardingStepKind.isCarCard() = this == OnboardingStepKind.CAR
 
     // The feature tour is Replay-only (see buildOnboardingSteps), so a first run starts with setup.
     private val firstRunHead = listOf(
@@ -61,19 +61,10 @@ class OnboardingStepsTest {
     }
 
     @Test
-    fun firstRun_asksEveryCarForPowertrainHeadUnitAndSeats() {
+    fun firstRun_hasOneCardForEachCar() {
         val steps = buildOnboardingSteps(OnboardingMode.FirstRun, listOf(usHyundai, usKia))
-        assertEquals(
-            firstRunHead +
-                // A US Hyundai has a head unit to confirm; a US Kia does not. Both get AutoLock.
-                listOf(OnboardingStepKind.CAR_POWERTRAIN, OnboardingStepKind.CAR_SURROUND, OnboardingStepKind.CAR_CLIMATE, OnboardingStepKind.AUTOLOCK) +
-                listOf(OnboardingStepKind.CAR_POWERTRAIN, OnboardingStepKind.CAR_CLIMATE, OnboardingStepKind.AUTOLOCK) + tail,
-            kinds(steps),
-        )
-        assertEquals(
-            listOf(usHyundai.vin, usHyundai.vin, usHyundai.vin, usHyundai.vin, usKia.vin, usKia.vin, usKia.vin),
-            steps.filter { it.kind.isCarCard() }.map { it.vin },
-        )
+        assertEquals(firstRunHead + listOf(OnboardingStepKind.CAR, OnboardingStepKind.CAR) + tail, kinds(steps))
+        assertEquals(listOf(usHyundai.vin, usKia.vin), steps.filter { it.kind.isCarCard() }.map { it.vin })
     }
 
     @Test
@@ -90,14 +81,7 @@ class OnboardingStepsTest {
     @Test
     fun newCars_isJustTheCarCardsForEachNamedCar() {
         val steps = buildOnboardingSteps(OnboardingMode.NewCars(listOf(usKia.vin)), listOf(usHyundai, usKia))
-        assertEquals(
-            listOf(
-                OnboardingStep(OnboardingStepKind.CAR_POWERTRAIN, usKia.vin),
-                OnboardingStep(OnboardingStepKind.CAR_CLIMATE, usKia.vin),
-                OnboardingStep(OnboardingStepKind.AUTOLOCK, usKia.vin),
-            ),
-            steps,
-        )
+        assertEquals(listOf(OnboardingStep(OnboardingStepKind.CAR, usKia.vin)), steps)
     }
 
     @Test
@@ -127,7 +111,7 @@ class OnboardingStepsTest {
             buildOnboardingSteps(OnboardingMode.Replay, emptyList()).first().kind,
         )
         assertEquals(
-            OnboardingStepKind.CAR_POWERTRAIN,
+            OnboardingStepKind.CAR,
             buildOnboardingSteps(OnboardingMode.NewCars(listOf(usKia.vin)), listOf(usKia)).first().kind,
         )
     }

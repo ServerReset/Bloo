@@ -148,6 +148,7 @@ val StringsHi = BlooStrings(
         powertrainSuffix = ": उसे क्या चलाता है",
         powertrainSummaryNew = "एक नई कार। पेट्रोल, हाइब्रिड, प्लग-इन या इलेक्ट्रिक?",
         powertrainSummary = "पेट्रोल, हाइब्रिड, प्लग-इन या इलेक्ट्रिक?",
+        carStepSummary = "Bloo ने इस कार के बारे में जो माना है, उसे जाँचें।",
         surroundSuffix = ": 360 दृश्य",
         surroundSummary = "कौन सी कारें 360 कैमरा फ़ोटो दिखाती हैं: लिमिटेड ट्रिम, हर कार, या कोई नहीं।",
         climateSuffix = ": सीटें और क्लाइमेट",

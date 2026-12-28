@@ -14,7 +14,7 @@ internal enum class OnboardingStepKind {
      * The per-car cards. Each applies its answer the moment it is picked, so swiping past one
      * simply leaves the inferred/default answer.
      */
-    CAR_POWERTRAIN, CAR_SURROUND, CAR_CLIMATE, AUTOLOCK,
+    CAR,
     WATCH, TIPS, FEATURES,
 }
 
@@ -81,9 +81,9 @@ internal fun setupIsBlocked(
 
 /**
  * The cards in a deck, in order. - First run: welcome, restore-from-sync, setup (notifications,
- * lock, Drive), look and feel, which alerts to get, then three cards for each car that isn't
- * already configured (powertrain, head unit where it applies, seats and steering wheel), the watch,
- * tips and the features card. - New cars: just those three cards for each car in
+ * lock, Drive), look and feel, which alerts to get, then one card for each car that isn't
+ * already configured, the watch,
+ * tips and the features card. - New cars: just that card for each car in
  * [OnboardingMode.NewCars.vins]. - Replay: welcome, setup, look, alerts, every car's cards
  * (ungated, to revisit answers), watch, tips, features. [preConfiguredVins] skips a car's card on
  * first run: a backup restored on the RESTORE card can bring in real powertrain/seat config for a
@@ -94,13 +94,9 @@ internal fun buildOnboardingSteps(
     vehicles: List<Vehicle>,
     preConfiguredVins: Set<String> = emptySet(),
 ): List<OnboardingStep> = buildList {
+    // One card per car, its parts behind tiles (see OnboardingCarPage). Everything on it applies as it is picked.
     fun carCards(v: Vehicle) {
-        add(OnboardingStep(OnboardingStepKind.CAR_POWERTRAIN, v.vin))
-        // Only brands with surround view get the card; the limited-trim default needs no answer, so the card does not block.
-        if (v.brand.capabilities.surroundView) add(OnboardingStep(OnboardingStepKind.CAR_SURROUND, v.vin))
-        add(OnboardingStep(OnboardingStepKind.CAR_CLIMATE, v.vin))
-        // Optional to finish here: AutoLock's own permissions and device pick live on the card.
-        add(OnboardingStep(OnboardingStepKind.AUTOLOCK, v.vin))
+        add(OnboardingStep(OnboardingStepKind.CAR, v.vin))
     }
     // Gated, not deleted: see WatchInstallableFromPlay. A Play copy has no watch app to offer yet, so
     // the card is not in any deck.

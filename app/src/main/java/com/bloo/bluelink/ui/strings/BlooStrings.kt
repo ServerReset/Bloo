@@ -1190,6 +1190,7 @@ data class OnboardingDeckStrings(
     val powertrainSuffix: String,
     val powertrainSummaryNew: String,
     val powertrainSummary: String,
+    val carStepSummary: String,
     val surroundSuffix: String,
     val surroundSummary: String,
     val climateSuffix: String,
@@ -2642,6 +2643,7 @@ data class BlooStrings(
     val powertrainSuffix: String get() = onboardingDeck.powertrainSuffix
     val powertrainSummaryNew: String get() = onboardingDeck.powertrainSummaryNew
     val powertrainSummary: String get() = onboardingDeck.powertrainSummary
+    val carStepSummary: String get() = onboardingDeck.carStepSummary
     val surroundSuffix: String get() = onboardingDeck.surroundSuffix
     val surroundSummary: String get() = onboardingDeck.surroundSummary
     val climateSuffix: String get() = onboardingDeck.climateSuffix

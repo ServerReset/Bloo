@@ -97,6 +97,14 @@ fun roomForTextIsNarrow(): Boolean {
     return with(density) { compactText(window.width.toDp().value, window.height.toDp().value, density.fontScale, zoom) }
 }
 
+/** Whether height is what is scarce: a cover screen, a phone on its side, a zoomed display. Or text is [roomForTextIsNarrow]. */
+@Composable
+fun roomIsShort(): Boolean {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val height = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    return roomForTextIsNarrow() || (height > 0 && with(density) { height.toDp() } < 480.dp)
+}
+
 /** The rule behind [roomForTextIsNarrow], on plain numbers so it can be pinned by a test. */
 fun compactText(widthDp: Float, heightDp: Float, fontScale: Float, zoom: Float): Boolean {
     if (widthDp <= 0f) return false
