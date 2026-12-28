@@ -32,13 +32,19 @@ object LockPolicy {
     fun decide(status: VehicleStatus, departedAtMillis: Long? = null): LockDecision = when {
         // The cached status can predate the drive's end (issue #15), so a pre-departure report can't hold the lock back.
         departedAtMillis != null && !isCurrent(status, departedAtMillis) -> LockDecision.Lock
-        status.doorLock == true -> LockDecision.Skip(SkipReason.ALREADY_LOCKED)
+        // "Locked" counts only from a report made after you left: an earlier one (key-off, or before a short trip) can't know the car
+        // was unlocked again on the way out, and locking a locked car is harmless.
+        status.doorLock == true && (departedAtMillis == null || reportedSince(status, departedAtMillis)) ->
+            LockDecision.Skip(SkipReason.ALREADY_LOCKED)
         status.engine == true -> LockDecision.Skip(SkipReason.ENGINE_RUNNING)
         status.isDriving -> LockDecision.Skip(SkipReason.CAR_MOVING)
         else -> LockDecision.Lock
     }
 
-    /** How long before the Bluetooth disconnect a report can be and still describe the parked car: it reports at key-off. */
+    private fun reportedSince(status: VehicleStatus, departedAtMillis: Long): Boolean =
+        status.reportedAtMillis()?.let { it >= departedAtMillis } == true
+
+    /** How long before the Bluetooth disconnect a report can be and still say the car is running or moving: it reports at key-off. */
     const val REPORT_SLACK_MS = 10 * 60 * 1000L
 
     /** Whether [status] was reported at or after the departure (less [REPORT_SLACK_MS]). A report with no readable time is not. */

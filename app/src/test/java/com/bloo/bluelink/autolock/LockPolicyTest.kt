@@ -63,9 +63,17 @@ class LockPolicyTest {
         assertEquals(LockDecision.Lock, LockPolicy.decide(midDrive, departed), "a report from mid-drive says nothing about now")
     }
 
-    @Test fun aReportFromKeyOffIsTrusted() {
+    @Test fun aLockedReportFromBeforeYouLeftDoesNotStopTheLock() {
         val keyOff = VehicleStatus(doorLock = true, dateTime = "20261129115800") // two minutes before the disconnect
-        assertTrue(LockPolicy.decide(keyOff, departed) is LockDecision.Skip)
+        assertEquals(LockDecision.Lock, LockPolicy.decide(keyOff, departed))
+    }
+
+    @Test fun aLockedReportFromAfterYouLeftIsTrusted() {
+        val fob = VehicleStatus(doorLock = true, dateTime = "20261129120020")
+        assertEquals(SkipReason.ALREADY_LOCKED, (LockPolicy.decide(fob, departed) as LockDecision.Skip).kind)
+    }
+
+    @Test fun aRunningEngineAtKeyOffStillHoldsTheLock() {
         val running = VehicleStatus(doorLock = false, engine = true, dateTime = "20261129120100")
         assertTrue(LockPolicy.decide(running, departed) is LockDecision.Skip)
     }
