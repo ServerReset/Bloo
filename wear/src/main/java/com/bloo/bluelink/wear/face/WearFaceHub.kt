@@ -91,7 +91,7 @@ fun WearFaceHub(
                     // Dp-sized text: the hub is a fixed circle, so the value must not grow with the font setting.
                     // A long value ("Unlocked") shrinks to fit rather than breaking mid-word.
                     fontSize = with(LocalDensity.current) {
-                        val base = (size.value * valueShare).coerceIn(18f, 40f)
+                        val base = (size.value * valueShare).coerceIn(20f, 48f)
                         (if (value.length > 4) (base * 4.5f / value.length).coerceAtLeast(12f) else base).dp.toSp()
                     },
                 ),
@@ -126,7 +126,7 @@ private const val HubLineGapShare = 0.03f
  */
 @Composable
 private fun HubLine(text: String, color: Color, hubSize: Dp) {
-    val base = (hubSize.value * 0.18f).coerceIn(11f, 16f)
+    val base = (hubSize.value * 0.18f).coerceIn(12f, 18f)
     // Shrink a longer line so it stays whole: "Unlocked" was cut at the hub's edge at full size.
     val fit = if (text.length > 8) base * 8f / text.length else base
     RevealText(

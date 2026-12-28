@@ -3,10 +3,13 @@
 Everything runs on the build VM (see `AGENTS.md` at the hub for how work is offloaded there). The one entry point is the battery:
 
 ```sh
-~/bloo-battery.sh          # prints battery-exit=0 when everything passed
+JAVA_HOME=/home/admins/jdk21 PATH=/home/admins/jdk21/bin:$PATH ~/bloo-battery.sh   # prints battery-exit=0 when everything passed
 ```
 
 It runs the unit tests of every module, lint, and the guard scripts. A change is done when the battery is green - not when one test is.
+
+
+The battery needs JDK 21 (a Robolectric test targets Android SDK 36, which refuses JDK 17); `/home/admins/jdk21` is the one on the build VM. With the default JDK 17 the `WidgetUpdatesTest` fails with "Android SDK 36 requires Java 21".
 
 ## Unit tests
 
