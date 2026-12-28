@@ -843,6 +843,8 @@ data class AutoLockStrings(
     val searchPlaceholder: String,
     val clearDesc: String,
     val searchWord: String,
+    val pinDropHint: String,
+    val pinReleaseHint: String,
     val askAnything: String,
     val suggestionsActionsHeading: String,
     val suggestionsLookUpHeading: String,
@@ -2308,6 +2310,8 @@ data class BlooStrings(
     val searchPlaceholder: String get() = autolock.searchPlaceholder
     val clearDesc: String get() = autolock.clearDesc
     val searchWord: String get() = autolock.searchWord
+    val pinDropHint: String get() = autolock.pinDropHint
+    val pinReleaseHint: String get() = autolock.pinReleaseHint
     val askAnything: String get() = autolock.askAnything
     val suggestionsActionsHeading: String get() = autolock.suggestionsActionsHeading
     val suggestionsLookUpHeading: String get() = autolock.suggestionsLookUpHeading

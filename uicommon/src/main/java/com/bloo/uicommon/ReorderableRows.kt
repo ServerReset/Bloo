@@ -1,5 +1,8 @@
 package com.bloo.uicommon
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.fillMaxWidth
 
 /** Reorderable column + shared reorder state, pure Foundation. */
@@ -54,6 +57,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** How near the window's top or bottom a dragged item starts the list scrolling, and how fast at the very edge (per second). */
+private val AutoScrollEdge = 96.dp
+private val AutoScrollSpeed = 900.dp
+
 /**
  * [ReorderableRows.introKey]s whose cold-start intro has played, once per key per process. Keyed per
  * vehicle so an off-screen neighbour in the car pager can't use up the intro of the page the user sees.
@@ -104,6 +111,8 @@ fun <T> ReorderableRows(
     staggerInOnColdStart: Boolean = false,
     // Identity for the "already played" check above, distinct per logical column (e.g. each car's VIN).
     introKey: Any = Unit,
+    /** The scroll the list sits in; given, dragging to the top or bottom of the window scrolls it. */
+    autoScroll: androidx.compose.foundation.ScrollState? = null,
     content: @Composable (item: T, dragHandle: Modifier, isDragging: Boolean) -> Unit,
 ) {
     // Behind rememberUpdatedState so the remembered per-item drag Modifier never captures a stale callback.
@@ -126,6 +135,8 @@ fun <T> ReorderableRows(
     var draggingKey by remember { mutableStateOf<Any?>(null) }
     var offsetY by remember { mutableFloatStateOf(0f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
+    // Where the finger holding the item is, down the window: what the auto-scroll reads.
+    var dragWindowY by remember { mutableFloatStateOf(Float.NaN) }
     val heights = remember { mutableStateMapOf<Any, Int>() }
     // Throttle for the drag's hot/cold proximity haptic (see onDragProximity).
     var dragHapticAt by remember { mutableLongStateOf(0L) }
@@ -138,6 +149,62 @@ fun <T> ReorderableRows(
     var flyingKey by remember { mutableStateOf<Any?>(null) }
     // Set while a released item settles back into its own slot (no pin), so it can land with a bounce.
     var settlingKey by remember { mutableStateOf<Any?>(null) }
+
+    // Moves the dragged item past a neighbour once it has been carried more than half of it.
+    fun swapPastNeighbour(k: Any, gapPx: Float) {
+        val cur = order.indexOfFirst { keyOfNow(it) == k }
+        if (cur < 0) return
+        val step = when {
+            offsetY > 0 && cur < order.lastIndex -> 1
+            offsetY < 0 && cur > 0 -> -1
+            else -> return
+        }
+        var n = cur + step
+        var acc = 0
+        // Skip zero-height (collapsed) entries so they never block the drag.
+        while (n in 0..order.lastIndex) {
+            val h = heights[keyOfNow(order[n])] ?: 0
+            acc += h
+            if (h > 0) break
+            n += step
+        }
+        if (n in 0..order.lastIndex && acc > 0 && offsetY * step > acc / 2f) {
+            order = order.toMutableList().also { it.add(n, it.removeAt(cur)) }
+            onSwapNow?.invoke()
+            offsetY -= step * (acc + gapPx)
+        }
+    }
+
+    // Carrying an item to the top or bottom of the window scrolls the list under it, faster the closer to the edge, so it can be
+    // moved anywhere in a list longer than the screen. The item stays under the finger.
+    val density = LocalDensity.current
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    LaunchedEffect(draggingKey, autoScroll) {
+        val k = draggingKey ?: return@LaunchedEffect
+        val scroller = autoScroll ?: return@LaunchedEffect
+        val edge = with(density) { AutoScrollEdge.toPx() }
+        val speed = with(density) { AutoScrollSpeed.toPx() }
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val seconds = (now - last) / 1_000_000_000f
+            last = now
+            if (flyingKey != null || settlingKey != null) continue
+            val y = dragWindowY
+            val push = when {
+                y.isNaN() -> 0f
+                y < edge -> -((edge - y) / edge).coerceAtMost(1f)
+                y > windowHeight - edge -> ((y - (windowHeight - edge)) / edge).coerceAtMost(1f)
+                else -> 0f
+            }
+            if (push == 0f) continue
+            val moved = scroller.scrollBy(push * speed * seconds)
+            if (moved != 0f) {
+                offsetY += moved
+                swapPastNeighbour(k, with(density) { spacing.toPx() })
+            }
+        }
+    }
 
     // Sync with upstream changes only while not actively dragging.
     LaunchedEffect(items) { if (draggingKey == null) order = items }
@@ -245,6 +312,7 @@ fun <T> ReorderableRows(
                             flyingKey = null
                             settlingKey = null
                             draggingKey = k; offsetY = carryY; offsetX = carryX
+                            dragWindowY = Float.NaN
                             onPickUpNow?.invoke()
                         },
                         onDragEnd = {
@@ -306,39 +374,8 @@ fun <T> ReorderableRows(
                                     onDragProximityNow?.invoke(prox)
                                 }
                             }
-                            val cur = order.indexOfFirst { keyOfNow(it) == k }
-                            if (cur >= 0) {
-                                // Skip zero-height (collapsed) entries so they never block the drag.
-                                if (offsetY > 0 && cur < order.lastIndex) {
-                                    var n = cur + 1
-                                    var acc = 0
-                                    while (n <= order.lastIndex) {
-                                        val h = heights[keyOfNow(order[n])] ?: 0
-                                        acc += h
-                                        if (h > 0) break
-                                        n++
-                                    }
-                                    if (n <= order.lastIndex && acc > 0 && offsetY > acc / 2f) {
-                                        order = order.toMutableList().also { it.add(n, it.removeAt(cur)) }
-                                        onSwapNow?.invoke()
-                                        offsetY -= acc + gapPx
-                                    }
-                                } else if (offsetY < 0 && cur > 0) {
-                                    var n = cur - 1
-                                    var acc = 0
-                                    while (n >= 0) {
-                                        val h = heights[keyOfNow(order[n])] ?: 0
-                                        acc += h
-                                        if (h > 0) break
-                                        n--
-                                    }
-                                    if (n >= 0 && acc > 0 && -offsetY > acc / 2f) {
-                                        order = order.toMutableList().also { it.add(n, it.removeAt(cur)) }
-                                        onSwapNow?.invoke()
-                                        offsetY += acc + gapPx
-                                    }
-                                }
-                            }
+                            handleCoords.value?.takeIf { it.isAttached }?.let { dragWindowY = it.localToWindow(change.position).y }
+                            swapPastNeighbour(k, gapPx)
                         },
                     )
                     }

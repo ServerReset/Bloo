@@ -224,13 +224,7 @@ internal fun SearchPill(
                                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                                 decorationBox = { inner ->
                                     if (query.isEmpty()) {
-                                        DsText(
-                                            strings.searchPlaceholder,
-                                            role = DsTextRole.Body,
-                                            color = scheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
+                                        SearchPlaceholder(strings.searchPlaceholder, strings.searchWord, scheme.onSurfaceVariant)
                                     }
                                     inner()
                                 },
@@ -267,13 +261,7 @@ internal fun SearchPill(
                     ) {
                         com.bloo.uicommon.BlooIcon(AppIcons.Search, size = com.bloo.uicommon.IconSize.Row)
                         Spacer(Modifier.width(GapGroup))
-                        DsText(
-                            strings.searchPlaceholder,
-                            role = DsTextRole.Body,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        SearchPlaceholder(strings.searchPlaceholder, strings.searchWord, scheme.onSurfaceVariant)
                     }
                     // Closed BUBBLE: the glyph alone; contentDescription is on the icon since there
                     // is no label.
@@ -350,3 +338,14 @@ internal fun SearchSuggestions(
 
 /** The settings offered as examples in the empty search: catalog keys, so each is a real, findable setting. */
 internal val SuggestedSettingKeys = listOf("haptics_enabled", "font_choice", "glass_clarity")
+
+/** The field's hint: the full sentence where it fits, the one word where it would be cut off (large text, a narrow window). */
+@Composable
+private fun SearchPlaceholder(full: String, short: String, color: androidx.compose.ui.graphics.Color) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val fits = measurer.measure(full, style, maxLines = 1).size.width <= constraints.maxWidth
+        DsText(if (fits) full else short, role = DsTextRole.Body, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}

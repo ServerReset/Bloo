@@ -184,6 +184,7 @@ internal fun PebbleList(
     ReorderableRows(
         items = displayed,
         keyOf = { it },
+        autoScroll = scroll,
         // Only the full-screen view lets a pebble be carried sideways (to the hot seat); in the
         // grid/single column it reorders vertically only.
         allowHorizontalDrag = pinHotspot,

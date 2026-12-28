@@ -306,7 +306,8 @@ internal fun CarHeaderRow(
         com.bloo.bluelink.data.Powertrain.GAS -> strings.powertrainGasWord to AppIcons.Fuel
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val plan = headerChipPlan(maxWidth.value)
+        // In text-sized widths: at 150% text the chips are half as wide again, so the window holds fewer of them.
+        val plan = headerChipPlan(maxWidth.value / (1f + (androidx.compose.ui.platform.LocalDensity.current.fontScale - 1f) * 0.7f))
         val chips: @Composable () -> Unit = {
             if (plan.model) MetaChip(v.model, hazeState = hazeState)
             MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)

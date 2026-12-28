@@ -72,7 +72,7 @@ fun DsPillBody(
 fun ActionPill(icon: ImageVector, title: String, description: String?, tint: Color, hazeState: HazeState?, onClick: () -> Unit) {
     SearchGlassPill(hazeState, onClick = onClick, contentDescription = title) {
         DsPillBody(icon, tint, trailing = { ButtonIcon(AppIcons.ArrowForward) }) {
-            DsText(title, role = DsTextRole.Title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            DsText(title, role = DsTextRole.Title, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             description?.let { DsText(it, role = DsTextRole.Subtle, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     }

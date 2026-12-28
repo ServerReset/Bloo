@@ -228,9 +228,11 @@ internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewMo
     }
     val x by remember { derivedStateOf { axis(dragX.floatValue, settleX.value, flightFrom.x) { it.x } } }
     val y by remember { derivedStateOf { axis(dragY.floatValue, settleY.value, flightFrom.y) { it.y } } }
+    // The stack the pebble goes back to is to the right of the seat, or to its left when the layout is mirrored.
+    val towardStack = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
     // Grows a little as you pick it up, and more once you have dragged it far enough that releasing
     // WILL unpin it -- so the drop is not a surprise.
-    val pastUnpin = dragging && x > unpinPx
+    val pastUnpin = dragging && x * towardStack > unpinPx
     val pickScale by animateFloatAsState(
         when {
             !dragging -> 1f
@@ -244,7 +246,7 @@ internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewMo
         dragging = false
         val dx = dragX.floatValue
         val dy = dragY.floatValue
-        if (dx > unpinPx) {
+        if (dx * towardStack > unpinPx) {
             haptics?.heavy()
             // Collapse back, fly to its own slot in the stack, then commit the unpin, so it lands in the right place.
             if (!storedExpanded) revealed = false
@@ -284,7 +286,8 @@ internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewMo
                 // Scale about the CENTRE so the pick-up grows symmetrically; pickScale is back to 1.0 before an unpin flight lands.
                 transformOrigin = TransformOrigin.Center
             }
-            .pointerInput(section) {
+            // Keyed on the direction too: release() is captured by the gesture, and it decides by direction.
+            .pointerInput(section, towardStack) {
                 detectDragGesturesAfterLongPress(
                     onDragStart = {
                         dragging = true
@@ -312,6 +315,7 @@ internal fun PinnedPebble(v: Vehicle, stateSource: State<UiState>, vm: AppViewMo
 @Composable
 private fun EmptyDropZone(hovered: Boolean) {
     val scheme = MaterialTheme.colorScheme
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val glow by animateFloatAsState(if (hovered) 1f else 0f, bounceSpring(stiffness = Spring.StiffnessLow), label = "hotseatGlow")
     val tone = lerp(scheme.onSurfaceVariant, scheme.primary, glow)
     val outline = lerp(scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.DropTargetRim), scheme.primary, glow)
@@ -342,7 +346,7 @@ private fun EmptyDropZone(hovered: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides tone) {
-            MorphButtonLabel(Icons.Filled.PushPin, if (hovered) "Release to pin" else "Drag a pebble here", pending = false)
+            MorphButtonLabel(Icons.Filled.PushPin, if (hovered) strings.pinReleaseHint else strings.pinDropHint, pending = false)
         }
     }
 }
