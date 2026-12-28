@@ -52,7 +52,7 @@ internal data class WidgetPlan(
 
 internal const val WIDGET_UPDATED_SP = 11f
 /** Height the STACK plan keeps clear above its controls, for text the launcher draws taller than it counts. */
-internal const val WIDGET_SLACK_DP = 10f
+internal const val WIDGET_SLACK_DP = 24f
 internal const val WIDGET_BAR_DP = 8f
 internal const val WIDGET_CHIP_DP = 30f
 /** Line heights the plan counts with, as multiples of the text size; the preview draws its text with the same, so it fits alike. */
