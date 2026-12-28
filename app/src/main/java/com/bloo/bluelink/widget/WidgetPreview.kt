@@ -126,20 +126,11 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                         ),
                     ),
                 )
-            } else {
-                // No photo: the car itself, faint and large, so a photo-less widget is not an empty middle.
-                androidx.compose.foundation.Image(
-                    painter = painterResource(R.drawable.ic_widget_car),
-                    contentDescription = null,
-                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(scheme.onSurfaceVariant.copy(alpha = 0.12f)),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().padding(com.bloo.uicommon.BlooSize.MicroGap32),
-                )
             }
             Box(Modifier.fillMaxSize().padding(pad)) {
                 val header: @Composable () -> Unit = { PreviewHeader(car.name, plan.refresh, layout.nameSp) }
                 val value: @Composable () -> Unit = {
-                    DsText(car.value, fontSize = layout.valueSp.sp, lineHeight = (layout.valueSp * VALUE_LINE).sp, weight = FontWeight.Bold, color = levelColor, maxLines = 1, overflow = TextOverflow.Clip)
+                    PreviewText(car.value, layout.valueSp, levelColor, Modifier.fillMaxWidth(), lineSp = layout.valueSp * VALUE_LINE, weight = FontWeight.Bold, overflow = TextOverflow.Clip)
                 }
                 val status: @Composable () -> Unit = {
                     layout.status?.let { PreviewLine(it, layout.statusSp, if (layout.statusIsNote) scheme.error else scheme.onSurfaceVariant) }
@@ -171,7 +162,8 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
                     WidgetArrangement.STACK -> Column(Modifier.fillMaxSize()) {
                       Column(Modifier.weight(1f).clipToBounds()) {
                         header()
-                        // No spacers of our own: the plan already distributed the height (spareDp is what is left).
+                        // As the widget does it: half of what the plan left over goes above the value.
+                        Spacer(Modifier.height((plan.spareDp / 2f).dp))
                         value()
                         status()
                         layout.detail?.let {
@@ -202,13 +194,15 @@ private fun PreviewHeader(name: String, refresh: Boolean, nameSp: Float) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Too narrow for a name: the glyph alone reads better than "..." in its place.
         val showName = maxWidth >= 96.dp
+        val centred = refresh && centresHeader(name, maxWidth.value, nameSp)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
-            if (showName) {
-                Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
-                DsText(name, weight = FontWeight.Bold, color = scheme.onSurface, fontSize = nameSp.sp, lineHeight = (nameSp * LINE).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            } else {
-                Spacer(Modifier.weight(1f))
+            if (centred) Spacer(Modifier.width(com.bloo.uicommon.BlooSize.WidgetButtonDisc))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
+                if (showName) {
+                    Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
+                    PreviewText(name, nameSp, scheme.onSurface, Modifier.weight(1f, fill = false), weight = FontWeight.Bold)
+                }
             }
             if (refresh) {
                 PreviewDisc(R.drawable.ic_widget_refresh, com.bloo.uicommon.BlooSize.WidgetButtonGlyph, false, Modifier.size(com.bloo.uicommon.BlooSize.WidgetButtonDisc))
@@ -232,9 +226,29 @@ internal fun PreviewControl(control: WidgetControl, heightDp: Float, modifier: M
     PreviewDisc(widgetGlyph(control), widgetGlyphSize(heightDp), control.lit, modifier.height(heightDp.dp))
 }
 
+/** A line as the home screen sets it: the system's own font, which the widget is planned for, not the app's. */
+@Composable
+private fun PreviewText(
+    text: String,
+    sp: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+    lineSp: Float = sp * LINE,
+    weight: FontWeight = FontWeight.Normal,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
+) {
+    androidx.compose.foundation.text.BasicText(
+        text, modifier, maxLines = 1, overflow = overflow,
+        style = androidx.compose.ui.text.TextStyle(
+            color = color, fontSize = sp.sp, lineHeight = lineSp.sp, fontWeight = weight,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        ),
+    )
+}
+
 @Composable
 private fun PreviewLine(text: String, sp: Float, color: Color) {
-    DsText(text, fontSize = sp.sp, lineHeight = (sp * LINE).sp, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    PreviewText(text, sp, color, Modifier.fillMaxWidth())
 }
 
 @Composable

@@ -105,7 +105,7 @@ fun DsText(
     }
     // Only the caption role carries the reveal cascade, exactly as BodySmallText did.
     val withCascade = if (role == DsTextRole.Caption) modifier.cascadeItem() else modifier
-    RevealText(text, withCascade, color = resolved, fontWeight = fontWeight, maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration, overflow = overflow, style = style)
+    RevealText(text, withCascade, color = resolved, fontWeight = fontWeight, maxLines = maxLines, textAlign = textAlign, textDecoration = textDecoration, overflow = overflow, style = style, fontSize = fontSize, lineHeight = lineHeight, softWrap = softWrap, onTextLayout = onTextLayout)
 }
 
 /** What a button is for; the tone (colour) follows from it. */

@@ -2,7 +2,7 @@
 <!-- The widget's static preview in the launcher's picker. Plain colours, not the platform's
      system_neutral*/system_accent* roles: those are API 31+, and this must render on every device
      the app supports (minSdk 26). It is a picture, not the live widget, and it mirrors the live
-     one's shape: car name and status, the big charge figure, a car, and the control row. -->
+     one's shape, all centred: car name, the big charge figure, status, and the control row. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -13,11 +13,9 @@
 
     <TextView
         android:id="@+id/preview_name"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentStart="true"
-        android:layout_toStartOf="@+id/preview_action"
-        android:layout_marginEnd="8dp"
+        android:gravity="center_horizontal"
         android:ellipsize="end"
         android:maxLines="1"
         android:text="@string/widget_preview_car_name"
@@ -26,65 +24,28 @@
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/preview_state"
-        android:layout_width="wrap_content"
+        android:id="@+id/preview_value"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/preview_name"
-        android:layout_alignParentStart="true"
-        android:layout_toStartOf="@+id/preview_action"
-        android:layout_marginTop="2dp"
+        android:gravity="center_horizontal"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="@string/widget_preview_status"
-        android:textColor="@color/widget_preview_muted"
-        android:textSize="@dimen/widget_preview_status_size" />
-
-    <!-- The main control, top right, as the live widget has it. -->
-    <ImageView
-        android:id="@+id/preview_action"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_alignParentEnd="true"
-        android:background="@drawable/bloo_widget_preview_btn"
-        android:padding="11dp"
-        android:src="@drawable/ic_widget_lock"
-        android:tint="@color/widget_preview_accent" />
-
-    <!-- The car fills the right half between the header and the controls; the figures take the left. -->
-    <ImageView
-        android:id="@+id/preview_car"
-        android:layout_width="190dp"
-        android:layout_height="190dp"
-        android:layout_alignParentEnd="true"
-        android:layout_above="@+id/preview_actions"
-        android:layout_below="@+id/preview_action"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
-        android:alpha="0.9"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_widget_car"
-        android:tint="@color/widget_preview_accent" />
-
-    <TextView
-        android:id="@+id/preview_value"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/preview_state"
-        android:layout_alignParentStart="true"
-        android:layout_toStartOf="@+id/preview_car"
         android:text="@string/widget_preview_charge"
         android:textColor="@color/widget_preview_ink"
         android:textSize="@dimen/widget_preview_charge_size"
+        android:layout_marginTop="4dp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/preview_range"
-        android:layout_width="wrap_content"
+        android:id="@+id/preview_state"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/preview_value"
-        android:layout_alignParentStart="true"
-        android:layout_toStartOf="@+id/preview_car"
-        android:text="Updated just now"
+        android:gravity="center_horizontal"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_preview_status"
         android:textColor="@color/widget_preview_muted"
         android:textSize="@dimen/widget_preview_status_size" />
 
@@ -94,6 +55,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
+        android:gravity="center_horizontal"
         android:orientation="horizontal">
 
         <ImageView

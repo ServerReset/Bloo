@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import androidx.glance.text.TextAlign
+import androidx.glance.LocalSize
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +57,7 @@ internal fun ChargeBar(percent: Int, tint: androidx.glance.unit.ColorProvider? =
 @Composable
 internal fun StatusChips(chips: List<WidgetChip>) {
     if (chips.isEmpty()) return
-    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
         chips.forEachIndexed { i, (text, on) ->
             if (i > 0) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
             Box(
@@ -83,7 +85,9 @@ internal fun StatusText(layout: CardLayout) {
     val text = layout.status ?: return
     Text(
         text, maxLines = 1,
+        modifier = GlanceModifier.fillMaxWidth(),
         style = TextStyle(
+            textAlign = TextAlign.Center,
             color = if (layout.statusIsNote) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
             fontSize = layout.statusSp.sp,
             fontWeight = FontWeight.Medium,
@@ -96,17 +100,21 @@ internal fun StatusText(layout: CardLayout) {
 @Composable
 internal fun Header(car: WidgetModel.Car, layout: CardLayout) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            ImageProvider(R.drawable.ic_widget_car), null,
-            modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetGlyphSmall),
-            colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
-        )
-        Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
-        Column(GlanceModifier.defaultWeight()) {
-            Text(
-                car.name, maxLines = 1,
-                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = layout.nameSp.sp, fontWeight = FontWeight.Bold),
-            )
+        // With the refresh button at the end, as much room at the start keeps the name in the middle, where the widget has it to give.
+        if (layout.plan.refresh && centresHeader(car.name, LocalSize.current.width.value - widgetPad(false) * 2, layout.nameSp)) Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.WidgetButtonDisc))
+        Column(GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    ImageProvider(R.drawable.ic_widget_car), null,
+                    modifier = GlanceModifier.size(com.bloo.uicommon.BlooSize.WidgetGlyphSmall),
+                    colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
+                )
+                Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
+                Text(
+                    car.name, maxLines = 1,
+                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = layout.nameSp.sp, fontWeight = FontWeight.Bold),
+                )
+            }
             if (layout.plan.showUpdated) {
                 car.updated?.let { updated ->
                     Text(
@@ -119,6 +127,13 @@ internal fun Header(car: WidgetModel.Car, layout: CardLayout) {
         if (layout.plan.refresh) RefreshButton(car.vin, car.refreshBusy)
     }
 }
+
+/** Whether a button's width can be kept free at the start of the header, to centre the name, without cutting the name. */
+internal fun centresHeader(name: String, innerWidthDp: Float, nameSp: Float): Boolean =
+    innerWidthDp >= 2 * com.bloo.uicommon.BlooSize.WidgetButtonDisc.value + HeaderGlyphDp + name.length * nameSp * NameGlyph
+
+private const val HeaderGlyphDp = 24f
+private const val NameGlyph = 0.6f
 
 /** A small refresh control in the header: re-fetches this car's status through the same runner. */
 @Composable

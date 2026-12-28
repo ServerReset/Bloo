@@ -124,8 +124,11 @@ class WidgetContentRenderTest {
         choice: WidgetOptions = WidgetOptions(),
         strip: Boolean = false,
     ) {
-        val width = if (strip) 330.dp else size.width
-        val height = if (strip) BlooSize.StripPreview else size.height
+        // The preview draws the widget on a stand-in wallpaper with a margin round it: room for that, or the widget would be
+        // squeezed narrower than the size it is planned for.
+        val margin = BlooSize.MicroGap18 * 2
+        val width = (if (strip) 330.dp else size.width) + margin
+        val height = (if (strip) BlooSize.StripPreview else size.height) + margin
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val view = ComposeView(activity).apply {
             setContent {

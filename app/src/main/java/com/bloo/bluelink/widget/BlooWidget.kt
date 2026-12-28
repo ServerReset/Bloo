@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import androidx.glance.text.TextAlign
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -61,22 +62,12 @@ private fun WidgetContent(data: WidgetCars) {
     val car = model as? WidgetModel.Car
     val size = LocalSize.current
     // Only a car's layout has a control grid, and the faint car keeps clear of it.
-    val arrangement = car?.let { layoutCard(it, opts, size.width.value, size.height.value, context.resources.configuration.fontScale).plan.arrangement }
     // Tapping the widget opens the app on THIS car, not just the app.
     val open = actionStartActivity(openCarIntent(context, car?.vin))
     val pad = widgetPad(opts.compact).dp
     Box(
         GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(opts.corner.dp.dp).clickable(open),
     ) {
-        // The car, faint, under everything: the photo covers it when there is one, and a
-        // photo-less widget is then not an empty middle.
-        Image(
-            provider = ImageProvider(R.drawable.ic_widget_car_faint),
-            contentDescription = null,
-            modifier = GlanceModifier.fillMaxSize().padding(com.bloo.uicommon.GapHero)
-                .padding(end = faintCarEndInsetDp(arrangement, size.width.value).dp),
-            colorFilter = androidx.glance.ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant),
-        )
         WidgetPhotoLayer(car?.vin, opts)
         val root = GlanceModifier.fillMaxSize().padding(pad)
         when (model) {
@@ -85,13 +76,6 @@ private fun WidgetContent(data: WidgetCars) {
         }
     }
 }
-
-/**
- * How far in from the right edge the faint car stops. A side layout puts its grid of round controls on the right half, so the car
- * stays on the readout's half and never sits behind a button. Other layouts have no grid beside the readout: the car spans the widget.
- */
-internal fun faintCarEndInsetDp(arrangement: WidgetArrangement?, widthDp: Float): Float =
-    if (arrangement == WidgetArrangement.SIDE) widthDp / 2f else 0f
 
 /** The veil over a photo background: light enough to keep the car visible, firm enough for the text. */
 internal val PhotoVeilDay = androidx.compose.ui.graphics.Color(com.bloo.bluelink.data.BlooColors.widgetVeilDay)
@@ -125,7 +109,8 @@ private fun AdaptiveBody(root: GlanceModifier, car: WidgetModel.Car, opts: Widge
     val layout = layoutCard(car, opts, size.width.value, size.height.value, context.resources.configuration.fontScale)
     val plan = layout.plan
     val levelColor = car.levelArgb?.let { ColorProvider(androidx.compose.ui.graphics.Color(it)) }
-    val valueStyle = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold)
+    // The readout sits in the middle of the widget, whatever its shape.
+    val valueStyle = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
 
     when (plan.arrangement) {
         WidgetArrangement.MINIMAL -> Column(root) {
@@ -141,7 +126,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: WidgetModel.Car, opts: Widge
             Column(GlanceModifier.defaultWeight().fillMaxHeight()) {
                 Header(car, layout)
                 Spacer(GlanceModifier.defaultWeight())
-                Text(car.value, maxLines = 1, style = valueStyle)
+                Text(car.value, maxLines = 1, modifier = GlanceModifier.fillMaxWidth(), style = valueStyle)
                 StatusText(layout)
             }
             Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap12))
@@ -153,11 +138,11 @@ private fun AdaptiveBody(root: GlanceModifier, car: WidgetModel.Car, opts: Widge
                 Header(car, layout)
                 // What the plan left over is one fixed gap above the value.
                 Spacer(GlanceModifier.height((plan.spareDp / 2f).dp))
-                Text(car.value, maxLines = 1, style = valueStyle)
+                Text(car.value, maxLines = 1, modifier = GlanceModifier.fillMaxWidth(), style = valueStyle)
                 StatusText(layout)
                 layout.detail?.let { line ->
                     Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.MicroGap4))
-                    Text(line, maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = layout.detailSp.sp))
+                    Text(line, maxLines = 1, modifier = GlanceModifier.fillMaxWidth(), style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = layout.detailSp.sp, textAlign = TextAlign.Center))
                 }
                 layout.barPercent?.let {
                     Spacer(GlanceModifier.height(com.bloo.uicommon.BlooSize.WidgetGap * 2))
