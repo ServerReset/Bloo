@@ -689,7 +689,7 @@ object BlooSize {
     val NarrowHeaderWindow = 300.dp
     val DiscDp = 46.dp
     val DiscRestDp = 40.dp
-    val PullRefreshDistance = 56.dp
+    val PullRefreshDistance = 40.dp
     val WearRingStroke = 8.dp
     val WearReferenceFace = 227.dp
     /** A large watch display (Wear OS's own 225dp breakpoint): layouts add to what they show, not only scale. */

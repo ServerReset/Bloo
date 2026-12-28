@@ -127,7 +127,7 @@ class BlooValuesTest {
         assertEquals(72.dp, BlooSize.PickerGuessInset)
         assertEquals(46.dp, BlooSize.DiscDp)
         assertEquals(40.dp, BlooSize.DiscRestDp)
-        assertEquals(56.dp, BlooSize.PullRefreshDistance)
+        assertEquals(40.dp, BlooSize.PullRefreshDistance)
         assertEquals(8.dp, BlooSize.WearRingStroke)
         assertEquals(227.dp, BlooSize.WearReferenceFace)
         assertEquals(24.dp, BlooSize.CollapseReturnMargin)
