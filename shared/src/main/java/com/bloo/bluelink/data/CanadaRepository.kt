@@ -75,9 +75,16 @@ class CanadaRepository(
      * [BlueLinkException.carRefused]; no verdict in time returns quietly and the app checks the car's own status (as for Hyundai US).
      */
     private suspend fun follow(s: CanadaSession, summary: CanadaVehicleSummary, pAuth: String, tid: String, verb: String) {
-        repeat(12) {
+        val startedAt = System.currentTimeMillis()
+        LockLog.log("$verb taken by the server; asking for its verdict every ${CommandFollowPollMs}ms, up to 12 times")
+        repeat(12) { attempt ->
             kotlinx.coroutines.delay(CommandFollowPollMs)
-            when (val r = com.bloo.bluelink.suspendRunCatching { api.commandStatus(s, summary, pAuth, tid) }.getOrNull()) {
+            val answer = com.bloo.bluelink.suspendRunCatching { api.commandStatus(s, summary, pAuth, tid) }
+            LockLog.log(
+                "$verb verdict ${attempt + 1}/12 at ${System.currentTimeMillis() - startedAt}ms: " +
+                    (answer.exceptionOrNull()?.let { LockLog.failure(it) } ?: "${answer.getOrNull()}"),
+            )
+            when (val r = answer.getOrNull()) {
                 "C" -> { AppLog.log("Door command ($verb): the server says the car did it"); return }
                 null, "P" -> Unit
                 else -> {

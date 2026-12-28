@@ -41,6 +41,9 @@ object LockPolicy {
         else -> LockDecision.Lock
     }
 
+    /** When [status] was reported by the car, or null when it says nothing readable. */
+    fun reportedAtOf(status: VehicleStatus): Long? = status.reportedAtMillis()
+
     private fun reportedSince(status: VehicleStatus, departedAtMillis: Long): Boolean =
         status.reportedAtMillis()?.let { it >= departedAtMillis } == true
 

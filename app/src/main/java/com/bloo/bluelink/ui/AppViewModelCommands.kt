@@ -261,14 +261,22 @@ internal fun AppViewModel.runCommand(
     val key = "$vin:$action"
     viewModelScope.launch {
         // One request per action at a time, covering every path besides the (disabled) controls.
-        if (key in _pending.value) return@launch
+        val door = key.endsWith(":doors")
+        if (key in _pending.value) {
+            if (door) com.bloo.bluelink.data.LockLog.log("app: '$success' for $vin ignored, one is already pending")
+            return@launch
+        }
         // Refused too while a background path (an alert, the widget or the watch) is already sending this command.
-        if (!CarCommandGate.begin(key)) return@launch
+        if (!CarCommandGate.begin(key)) {
+            if (door) com.bloo.bluelink.data.LockLog.log("app: '$success' for $vin ignored, a background path is already sending it")
+            return@launch
+        }
         val startedAt = System.currentTimeMillis()
         _pending.update { it + key }
         _message.value = null
         // Snapshot the pre-command status so a failure can revert locally (no network).
         val prior = _statuses.value[vin]
+        if (door) com.bloo.bluelink.data.LockLog.log("app: '$success' asked for $vin; before: ${com.bloo.bluelink.data.LockLog.status(prior)}")
         // Apply and persist the optimistic state before the network round-trip.
         if (optimistic != null) {
             _statuses.update { m -> m[vin]?.let { held -> m + (vin to optimistic(held)) } ?: m }
@@ -282,6 +290,7 @@ internal fun AppViewModel.runCommand(
                 ?: throw com.bloo.bluelink.data.BlueLinkException(
                     strings().noAnswerMinutesTpl.replace("%1\$s", (COMMAND_TIMEOUT_MS / 60_000).toString()),
                 )
+            if (door) com.bloo.bluelink.data.LockLog.log("app: '$success' request returned after ${System.currentTimeMillis() - startedAt}ms")
             AppLog.log("$success: accepted by the server" + if (confirm != null) ", waiting for the car" else "")
             // Watched commands are only "sent" until the car shows them; unwatched ones have nothing more to wait for.
             recordRemoteAction(vin, success, status = if (confirm != null) strings().sentWord else strings().successWord)
@@ -298,6 +307,11 @@ internal fun AppViewModel.runCommand(
             _vehicles.value.firstOrNull { it.vin == vin }?.let { autoSummarize(it) }
         } catch (e: Exception) {
             rethrowIfCancellation(e)
+            if (door) {
+                com.bloo.bluelink.data.LockLog.log(
+                    "app: '$success' failed after ${System.currentTimeMillis() - startedAt}ms: ${com.bloo.bluelink.data.LockLog.failure(e)}",
+                )
+            }
             val msg = (e.message ?: strings().commandFailed) +
                 if (isLock && prior?.engine == true) " " + strings().mayBeRunningHint else ""
             recordRemoteAction(vin, success, status = strings().failedWord, details = msg)
@@ -361,13 +375,19 @@ private fun AppViewModel.confirmWithCar(vin: String, key: String, success: Strin
         try {
             val v = _vehicles.value.firstOrNull { it.vin == vin } ?: return@launch
             var lastSeen: VehicleStatus? = null
-            repeat(CONFIRM_ATTEMPTS) {
+            repeat(CONFIRM_ATTEMPTS) { attempt ->
                 kotlinx.coroutines.delay(CONFIRM_INTERVAL_MS)
                 val seen = try {
                     statusMutex.withLock { repoFor(v).status(v, refresh = false) }
                 } catch (e: Exception) {
                     rethrowIfCancellation(e)
+                    if (key.endsWith(":doors")) com.bloo.bluelink.data.LockLog.log("app: status check failed: ${com.bloo.bluelink.data.LockLog.failure(e)}")
                     null
+                }
+                if (key.endsWith(":doors")) {
+                    com.bloo.bluelink.data.LockLog.log(
+                        "app: '$success' check ${attempt + 1}/$CONFIRM_ATTEMPTS: ${com.bloo.bluelink.data.LockLog.status(seen)}",
+                    )
                 }
                 if (seen != null) lastSeen = seen
                 if (seen != null && confirm(seen)) {

@@ -185,9 +185,16 @@ class BlueLinkRepository(
      * user without the remote package had the server take the command and the car never do it, and the app said it was done.
      */
     private suspend fun follow(s: SessionStore.Session, v: Vehicle, tid: String, verb: String) {
-        repeat(FOLLOW_ATTEMPTS) {
+        val startedAt = System.currentTimeMillis()
+        LockLog.log("$verb taken by the server; asking for its verdict every ${FOLLOW_EVERY_MS}ms, up to $FOLLOW_ATTEMPTS times")
+        repeat(FOLLOW_ATTEMPTS) { attempt ->
             delay(FOLLOW_EVERY_MS)
-            when (suspendRunCatching { api.commandStatus(s.accessToken, s.username, s.pin, v, tid) }.getOrNull()) {
+            val answer = suspendRunCatching { api.commandStatus(s.accessToken, s.username, s.pin, v, tid) }
+            LockLog.log(
+                "$verb verdict ${attempt + 1}/$FOLLOW_ATTEMPTS at ${System.currentTimeMillis() - startedAt}ms: " +
+                    (answer.exceptionOrNull()?.let { LockLog.failure(it) } ?: "${answer.getOrNull()}"),
+            )
+            when (answer.getOrNull()) {
                 "SUCCESS" -> { AppLog.log("Door command ($verb): the server says the car did it"); return }
                 "ERROR" -> {
                     AppLog.log("Door command ($verb): the server says the car did NOT do it")

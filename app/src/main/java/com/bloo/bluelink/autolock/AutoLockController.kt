@@ -181,6 +181,7 @@ object AutoLockController {
 
     fun onWalkingConfirmed(vin: String) {
         walkAwayConfirmed.add(vin)
+        com.bloo.bluelink.data.LockLog.log("autolock: walk confirmed for $vin (state ${stateFor(vin).detection})")
         val machine = machines[vin] ?: return
         // One atomic update, so a cancel landing in between isn't overwritten with GRACE.
         _state.update { all ->
@@ -229,6 +230,12 @@ object AutoLockController {
             if (walkCounted) walkAwayConfirmed.add(vin)
             // A walk confirmed by Activity Recognition must follow the disconnect, unless the user turned that off for this car.
             val settings = SettingsStore(context).autoLockConfig(vin)
+            com.bloo.bluelink.data.LockLog.log(
+                "autolock: evaluation for $vin: enabled=${settings.enabled} requireWalk=${settings.requireWalk} " +
+                    "grace=${settings.graceSeconds}s dryRun=${settings.dryRun} walkAlreadyCounted=$walkCounted lockNow=$force " +
+                    "activityPermission=${ActivityRecognitionManager.hasPermission(context)} " +
+                    "secondsSinceLeft=${(System.currentTimeMillis() - departedAt) / 1000}",
+            )
             if (!settings.enabled) return@withLock
             val strings = com.bloo.bluelink.data.notificationStringsPref(context, SettingsStore(context))
 
@@ -344,13 +351,16 @@ object AutoLockController {
                 return@withLock
             }
 
+            com.bloo.bluelink.data.LockLog.log("autolock: status for $vin: ${com.bloo.bluelink.data.LockLog.status(status)}")
             // The inputs the decision is made from, so a log can show WHY it skipped (issue #15: a stale
             // "locked" report from before the drive looked exactly like a fresh one). Epoch numbers only.
             AppLog.log(
                 "AutoLock: pre-lock check for $vin: car reported at ${status.reportedAtMillis() ?: "unknown"}, " +
                     "left at $departedAt, lock=${status.doorLock}, engine=${status.engine}, driving=${status.isDriving}.",
             )
-            when (val decision = LockPolicy.decide(status, departedAt)) {
+            val decision = LockPolicy.decide(status, departedAt)
+            com.bloo.bluelink.data.LockLog.log("autolock: decision for $vin: ${(decision as? LockDecision.Skip)?.let { "skip (${it.kind})" } ?: "lock"}")
+            when (decision) {
                 is LockDecision.Skip -> {
                     _state.update {
                         it + (vin to AutoLockEvalState(detection = DetectionState.SKIPPED, lastOutcome = "Skipped. ${decision.reason}.", outcome = AutoLockOutcome.SKIP_POLICY, outcomeArgs = listOf(decision.kind.name)))
@@ -385,7 +395,10 @@ object AutoLockController {
         // No accuracy reported is "unknown", which is too vague to hold a lock back.
         val accuracy = if (loc.hasAccuracy()) loc.accuracy.toDouble() else Double.MAX_VALUE
         val fix = WalkAwayGeometry.Fix(loc.latitude, loc.longitude, accuracy, ageMs, mock)
-        return WalkAwayGeometry.stillBesideCar(fix, car.lat, car.lon)
+        val beside = WalkAwayGeometry.stillBesideCar(fix, car.lat, car.lon)
+        // Never the position itself: only how good the fix was and what it decided.
+        com.bloo.bluelink.data.LockLog.log("autolock: beside-the-car check for $vin: beside=$beside fixAge=${ageMs / 1000}s accuracy=${if (loc.hasAccuracy()) loc.accuracy.toInt() else -1}m mock=$mock")
+        return beside
     }
 
     private suspend fun ensureVehicleCached(context: Context, vin: String): VehicleSnapshot? {
@@ -432,7 +445,12 @@ object AutoLockController {
         // Every failed attempt is logged.
         var result = suspendRunCatching { CarCommandRunner.execute(context, CarCommand(vin, CarAction.LOCK)) }.getOrNull()
         var attempt = 1
+        val startedAt = System.currentTimeMillis()
         while (true) {
+            com.bloo.bluelink.data.LockLog.log(
+                "autolock: attempt $attempt for $vin after ${System.currentTimeMillis() - startedAt}ms: ok=${result?.ok} " +
+                    "refused=${result?.refused} message=${result?.message}",
+            )
             val wait = LockRetry.nextDelayMs(result, attempt) ?: break
             AppLog.log("AutoLock: lock attempt $attempt failed for $vin (${result?.message ?: "no response"}); trying again.")
             delay(wait)

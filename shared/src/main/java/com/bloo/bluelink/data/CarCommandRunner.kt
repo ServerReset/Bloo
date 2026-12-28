@@ -68,7 +68,10 @@ object CarCommandRunner {
         }
         // A repeat of an in-flight command is refused, not queued; the first one reports.
         val key = CarCommandGate.keyFor(command.vin, command.action)
+        val door = LockLog.isDoorAction(command.action)
+        if (door) LockLog.log("${command.action} requested for ${command.vin} by a background path (widget, watch, notification or AutoLock)")
         if (!CarCommandGate.begin(key)) {
+            if (door) LockLog.log("${command.action} refused: another door command for this car is already in flight")
             return CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.ALREADY_SENDING.sentence, refused = true)
         }
         try {
@@ -78,6 +81,12 @@ object CarCommandRunner {
             val result = kotlinx.coroutines.withTimeoutOrNull(COMMAND_TIMEOUT_MS) { dispatch(context, command) }
                 ?: CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.NO_ANSWER.sentence)
             // How long it took, so a report shows a slow command beside the "another command is running" refusals it causes.
+            if (door) {
+                LockLog.log(
+                    "${command.action} ended after ${System.currentTimeMillis() - startedAt}ms: ok=${result.ok} " +
+                        "refused=${result.refused} message=${result.message}",
+                )
+            }
             AppLog.log("${command.action} finished in ${System.currentTimeMillis() - startedAt}ms (${if (result.ok) "ok" else "failed"}).")
             return result
         } finally {
@@ -90,12 +99,16 @@ object CarCommandRunner {
         // Smart climate's weather lookup is network, so it happens BEFORE the lock (the lock is the whole account's).
         val smart = if (command.action == CarAction.CLIMATE_SMART) smartClimateRequestFor(context, command.vin) else null
         // The account-wide lock every command path uses: BlueLink 502s on overlapping requests.
+        val queuedAt = System.currentTimeMillis()
         return BlueLinkGate.statusMutex.withLock {
             // Read the target vehicle's snapshot INSIDE the lock so the toggle direction is decided
             // from state serialized against every other command path.
             val snap = store.current().vehicles.firstOrNull { it.vin == command.vin }
                 ?: return@withLock CarCommandResult(command.vin, command.action, ok = false, message = CommandFailure.CAR_NOT_FOUND.sentence)
             val v = snap.toVehicle()
+            if (LockLog.isDoorAction(command.action)) {
+                LockLog.log("${command.action} got the request queue after ${System.currentTimeMillis() - queuedAt}ms; ${LockLog.snapshot(snap)}")
+            }
             val repo = repositoryFor(v.brand, SessionStore(context), CredentialStore(context))
             val climate = ClimateRequest(
                 tempF = command.tempF, defrost = command.defrost, durationMinutes = command.durationMinutes,
@@ -153,6 +166,7 @@ object CarCommandRunner {
                 AppLog.log("${command.action} → ${v.name}")
                 CarCommandResult(command.vin, command.action, ok = true)
             }.getOrElse { e ->
+                if (LockLog.isDoorAction(command.action)) LockLog.log("${command.action} threw ${LockLog.failure(e)}")
                 AppLog.log("Command failed (${command.action}): ${e.message}")
                 CarCommandResult(command.vin, command.action, ok = false, message = e.message ?: "Command failed")
             }
