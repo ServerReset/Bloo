@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import com.bloo.uicommon.LocalGlassSettings
 
 import com.bloo.bluelink.data.batteryOf
@@ -188,7 +190,8 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             // Asymmetric padding matches pebble header alignment. Height lives here, not on the
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with
             // large accessibility fonts.
-            Box(Modifier.fillMaxWidth().heightIn(min = com.bloo.uicommon.BlooSize.Control).padding(start = GapGroup, end = GapHairline)) {
+            // Centred: the card's least height must never leave the space all on one side.
+            Box(Modifier.fillMaxWidth().heightIn(min = com.bloo.uicommon.BlooSize.Control).padding(start = GapGroup, end = GapHairline), contentAlignment = Alignment.Center) {
                 // The hairline step + this Box's gap step == PebbleContentInset, lining the lock icon up with every other pebble's header icon.
                 PrimaryActions(v, state, vm, contentPadding = PaddingValues(start = com.bloo.uicommon.GapGroup - GapGroup, end = GapRow))
             }
@@ -237,22 +240,27 @@ internal fun PrimaryActions(
     }
     // This account was found unable to lock or unlock the car remotely: the button is greyed, with why under it.
     val noRemoteLock = v.vin in state.remoteLockUnavailable
+    // On a window a few words wide the state's name goes (the button says which way the lock is) and the buttons take the card,
+    // spaced the same on every side.
+    val narrow = com.bloo.uicommon.roomForTextIsNarrow()
     androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
     // The status beside its buttons, or above them when the row is too narrow to keep the state word whole.
     val stateWidth = rememberWordWidth(stateText, PrimaryTextStyle().copy(fontWeight = FontWeight.Bold))
     FitOrStack(
         startMin = com.bloo.uicommon.IconSize.Feature + GapRow + stateWidth,
-        modifier = Modifier.fillMaxWidth().padding(contentPadding)
+        modifier = Modifier.fillMaxWidth().padding(if (narrow) PaddingValues(start = com.bloo.uicommon.BlooSize.Zero, end = GapGroup - com.bloo.uicommon.GapHairline, top = GapRow, bottom = GapRow) else contentPadding)
             // heightIn(min): the status and button text outgrow ControlHeight at large font sizes.
-            .heightIn(min = com.bloo.uicommon.BlooSize.Control),
+            .heightIn(min = if (narrow) ButtonTargetHeight else com.bloo.uicommon.BlooSize.Control),
         endMin = if (v.supportsHornLights) com.bloo.uicommon.BlooSize.ClusterCompactMinWidth else ButtonTargetHeight,
-        gap = GapGroup,
+        gap = if (narrow) com.bloo.uicommon.BlooSize.Zero else GapGroup,
+        centerStacked = true,
+        stackedSpacing = GapGroup,
         start = {
         // The lock state, as this control's own title -- the same slot a pebble header gives its
         // name. Icon + word, side by side.
-        Row(
-            // A target's height, so the state keeps its room when the buttons drop below it.
-            Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight),
+        if (!narrow) Row(
+            // Its own height: stacked, the gaps above and below it are the card's, the same as under the buttons.
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(GapRow),
         ) {
@@ -276,9 +284,16 @@ internal fun PrimaryActions(
         val lockContent: @Composable RowScope.() -> Unit = {
             Box(contentAlignment = Alignment.Center) {
                 val buttonIcon = if (locked == true) Icons.Filled.LockOpen else AppIcons.Lock
-                MorphButtonLabel(buttonIcon, if (locked == true) strings.unlockAction else strings.lockAction, pending)
-                // Reserves the width of the longer label so the button doesn't jump on the flip.
-                Box(Modifier.alpha(0f)) { MorphButtonLabel(AppIcons.Lock, strings.unlockAction, false) }
+                val action = if (locked == true) strings.unlockAction else strings.lockAction
+                if (narrow) {
+                    // A symbol like its two neighbours, so the three are one size; the action is still its spoken name.
+                    MorphButtonLabel(buttonIcon, "", pending)
+                    Box(Modifier.size(com.bloo.uicommon.BlooSize.Zero).semantics { contentDescription = action })
+                } else {
+                    MorphButtonLabel(buttonIcon, action, pending)
+                    // Reserves the width of the longer label so the button doesn't jump on the flip.
+                    Box(Modifier.alpha(0f)) { MorphButtonLabel(AppIcons.Lock, strings.unlockAction, false) }
+                }
             }
         }
         ButtonCluster(
@@ -289,6 +304,7 @@ internal fun PrimaryActions(
                             onClick = { vm.flashLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(com.bloo.uicommon.BlooSize.Zero),
+                            weight = if (narrow) 1f else 0f,
                         ) { com.bloo.uicommon.BlooIcon(AppIcons.Flash, size = com.bloo.uicommon.IconSize.Feature, description = strings.flashLightsDesc) },
                     )
                     add(
@@ -296,6 +312,7 @@ internal fun PrimaryActions(
                             onClick = { vm.hornAndLights(v) },
                             enabled = !hlPending,
                             contentPadding = PaddingValues(com.bloo.uicommon.BlooSize.Zero),
+                            weight = if (narrow) 1f else 0f,
                         ) { com.bloo.uicommon.BlooIcon(Icons.Filled.Campaign, size = com.bloo.uicommon.IconSize.Feature, description = strings.hornLightsDesc) },
                     )
                 }
@@ -309,12 +326,14 @@ internal fun PrimaryActions(
                         activeContainerColor = scheme.primary,
                         activeContentColor = scheme.onPrimary,
                         interactionSource = mainSource,
-                        weight = GroupWeightProportional,
+                        weight = if (narrow) 1f else GroupWeightProportional,
+                        contentPadding = if (narrow) PaddingValues(com.bloo.uicommon.BlooSize.Zero) else null,
                     ) { lockContent() },
                 )
             },
             // The same target height as the hero header control and every other button.
             modifier = Modifier
+                .then(if (narrow) Modifier.fillMaxWidth().semantics { stateDescription = stateText } else Modifier)
                 .heightIn(min = ButtonTargetHeight)
                 .testTag(PrimaryActionsClusterTag),
             horizontalAlignment = Alignment.CenterHorizontally,

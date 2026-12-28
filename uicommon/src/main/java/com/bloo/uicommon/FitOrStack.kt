@@ -49,6 +49,12 @@ fun FitOrStack(
     modifier: Modifier = Modifier,
     endMin: Dp? = null,
     gap: Dp = 0.dp,
+    /** Stacked, [end] sits under the middle of [start] rather than at its end edge. */
+    centerStacked: Boolean = false,
+    /** Stacked, the space above, between and under the two, so neither sits on the card's edge and the gaps match. */
+    stackedSpacing: Dp = 0.dp,
+    /** Told whether the two are stacked, for what sits beside this and has to line up differently then. */
+    onStacked: ((Boolean) -> Unit)? = null,
     start: @Composable () -> Unit,
     end: @Composable () -> Unit,
 ) {
@@ -72,10 +78,14 @@ fun FitOrStack(
         val startHeight = starts.maxOfOrNull { it.height } ?: 0
         val natural = if (stacked) maxOf(startWidth, endWidth) else startWidth + gapPx + endWidth
         val outer = natural.coerceIn(constraints.minWidth, width)
-        val height = if (stacked) startHeight + endHeight else maxOf(startHeight, endHeight)
+        val spacing = if (stacked && startHeight > 0) stackedSpacing.roundToPx() else 0
+        val height = if (stacked) startHeight + endHeight + spacing * 3 else maxOf(startHeight, endHeight)
+        onStacked?.invoke(stacked)
         layout(outer, height) {
-            starts.forEach { it.placeRelative(0, if (stacked) 0 else (height - it.height) / 2) }
-            ends.forEach { it.placeRelative(outer - it.width, if (stacked) startHeight else (height - it.height) / 2) }
+            starts.forEach { it.placeRelative(0, if (stacked) spacing else (height - it.height) / 2) }
+            ends.forEach {
+                it.placeRelative(if (stacked && centerStacked) (outer - it.width) / 2 else outer - it.width, if (stacked) startHeight + spacing * 2 else (height - it.height) / 2)
+            }
         }
     }
 }

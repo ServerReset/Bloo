@@ -5,6 +5,7 @@ package com.bloo.uicommon
 
 /** The pebble header row, split out of PebbleShell.kt. */
 
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
@@ -91,14 +92,22 @@ fun PebbleHeaderRow(
             .padding(start = GapGroup, end = GapGroup, top = GapRow, bottom = GapRow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val narrow = roomForTextIsNarrow()
+        // Set by the title and controls below: stacked, the icon lines up with the name rather than floating between the two rows.
+        var stacked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
         // Tinted with [titleColor]; takeOrElse because Unspecified would draw an untinted raw vector.
         // A floating card has no icon; icon and gap ease out with the title's size change so the name glides over.
         val iconT by animateFloatAsState(
-            targetValue = if (largeHeader) 0f else 1f,
+            // Nor on a window a few words wide: the name needs the icon's width more than the card needs the picture.
+            targetValue = if (largeHeader || narrow) 0f else 1f,
             animationSpec = lowPowerCalm(Spring.StiffnessLow),
             label = "pebbleHeaderIcon",
         )
-        Box(Modifier.width(BlooSize.HeaderIconSlot * iconT).height(BlooSize.HeaderIconSlot).clipToBounds(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.align(if (stacked) Alignment.Top else Alignment.CenterVertically).padding(top = if (stacked) GapRow else BlooSize.Zero)
+                .width(BlooSize.HeaderIconSlot * iconT).height(BlooSize.HeaderIconSlot).clipToBounds(),
+            contentAlignment = Alignment.Center,
+        ) {
             com.bloo.uicommon.BlooIcon(icon, modifier = Modifier.size(com.bloo.uicommon.IconSize.Row).graphicsLayer { alpha = iconT }, size = com.bloo.uicommon.IconSize.Standard, tint = titleColor.takeOrElse { LocalContentColor.current })
         }
         // ButtonIconGap: the standard icon-then-label gap, eased with the icon.
@@ -118,7 +127,7 @@ fun PebbleHeaderRow(
         // A compacted button is as wide as it is tall, plus its padding: about a gap more than a target.
         val button = ButtonTargetHeight + GapGroup
         val controls = if (headerAction != null && canToggle) button * 2 + BlooSize.SplitSeam else button
-        FitOrStack(startMin = wordWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), start = {
+        FitOrStack(startMin = wordWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), centerStacked = true, stackedSpacing = GapRow, onStacked = { stacked = it }, start = {
         Column(Modifier.fillMaxWidth()) {
             PebbleTitleRow(
                 title = title, expanded = expanded, growTitleOnExpand = growTitleOnExpand, titleColor = titleColor,
