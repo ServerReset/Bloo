@@ -359,7 +359,11 @@ object AutoLockController {
                     "left at $departedAt, lock=${status.doorLock}, engine=${status.engine}, driving=${status.isDriving}.",
             )
             val decision = LockPolicy.decide(status, departedAt)
-            com.bloo.bluelink.data.LockLog.log("autolock: decision for $vin: ${(decision as? LockDecision.Skip)?.let { "skip (${it.kind})" } ?: "lock"}")
+            val verdict = when (decision) {
+                is LockDecision.Skip -> "skip (${decision.kind})"
+                LockDecision.Lock -> "send the command"
+            }
+            com.bloo.bluelink.data.LockLog.log("autolock: decision for $vin: $verdict")
             when (decision) {
                 is LockDecision.Skip -> {
                     _state.update {
