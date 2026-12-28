@@ -59,7 +59,7 @@ class WidgetPlanTest {
         val tall = planWidget(150f, 560f, 1f, false, valueChars = 3, actionCount = 4)
         assertTrue(tall.buttonHeightDp >= short.buttonHeightDp, "$short vs $tall")
         // No big gap left: the height becomes bigger controls, not empty space.
-        assertTrue(tall.spareDp <= 24f, "$tall")
+        assertTrue(tall.spareDp <= WIDGET_SLACK_DP + 16f, "$tall")
         assertTrue(tall.buttonHeightDp >= 96f, "$tall")
     }
 
