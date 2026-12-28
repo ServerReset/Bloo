@@ -111,10 +111,6 @@ internal fun CollapsedGaragePager(
             snapshotFlow { pager.isScrollInProgress }.collect { if (it && !com.bloo.bluelink.perf.PerfBench.running) PerfMonitor.scope("garage-swipe", 1_200) }
         }
         fun realItem(virtualPage: Int) = wrap.real(virtualPage)
-        // The header chip's trip to Settings runs in the pager's own scope: in the car page's, it was cancelled as that page
-        // left the composition, stranding the pager on another car. Through the wrap, as a raw page number lands on a car.
-        val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
-        val openCarSettings: () -> Unit = remember(wrap, slots) { { pagerScope.launch { wrap.animateToReal(slots) } } }
         // Settle haptic when a car page lands (not on the first settle, which is the screen opening).
         val haptics = LocalHaptics.current
         val skipFirstSettle = remember { mutableStateOf(true) }
@@ -274,7 +270,6 @@ internal fun CollapsedGaragePager(
                                 expandedT = reflow,
                                 hazeState = hazeState,
                                 heroAction = heroAction,
-                                onOpenCarSettings = openCarSettings,
                             ) }
                         }
                     }

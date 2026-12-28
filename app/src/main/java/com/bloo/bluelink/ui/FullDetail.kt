@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.ui.layout.layoutId
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
 import androidx.compose.ui.semantics.semantics
@@ -112,8 +114,6 @@ internal fun ExpandedCar(
     heroAction: PebbleHeaderAction? = null,
     /** See [CarHeaderRow]'s own doc -- forwarded through so its chips can blur. */
     hazeState: HazeState? = null,
-    /** The header's Car settings chip tap: scrolls the pager to Settings, where the car's settings live as a section. */
-    onOpenCarSettings: () -> Unit = {},
 ) {
     // Derived from the split flows (pin + order), so this recomposes only when those or refresh
     // change, not on every UiState emission.
@@ -200,7 +200,7 @@ internal fun ExpandedCar(
     val lead: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin]), onOpenSettings = onOpenCarSettings) }
+            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin])) }
             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
         }
     }
@@ -295,8 +295,6 @@ internal fun CarHeaderRow(
     hazeState: HazeState? = null,
     fetchedAt: Long? = null,
     powertrain: com.bloo.bluelink.data.Powertrain = com.bloo.bluelink.data.Powertrain.EV,
-    /** Trailing gear opening this car's settings (the unified per-car card) in place. */
-    onOpenSettings: (() -> Unit)? = null,
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val (powertrainWord, powertrainIcon) = when (powertrain) {
@@ -305,59 +303,60 @@ internal fun CarHeaderRow(
         com.bloo.bluelink.data.Powertrain.HYBRID -> strings.powertrainHybridWord to AppIcons.Fuel
         com.bloo.bluelink.data.Powertrain.GAS -> strings.powertrainGasWord to AppIcons.Fuel
     }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // In text-sized widths: at 150% text the chips are half as wide again, so the window holds fewer of them.
-        val plan = headerChipPlan(maxWidth.value / (1f + (androidx.compose.ui.platform.LocalDensity.current.fontScale - 1f) * 0.7f))
-        val chips: @Composable () -> Unit = {
-            if (plan.model) MetaChip(v.model, hazeState = hazeState)
-            MetaChip(powertrainWord, icon = powertrainIcon, hazeState = hazeState)
-            LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState)
-            if (onOpenSettings != null) {
-                MetaChip(
-                    if (plan.settingsLabel) strings.carSettingsTitle else "",
-                    icon = AppIcons.Settings,
-                    hazeState = hazeState,
-                    modifier = Modifier.semantics { contentDescription = strings.carSettingsTitle },
-                    onClick = onOpenSettings,
-                )
-            }
-        }
-        if (plan.overflow) {
-            // Nothing left to drop: one line that scrolls instead of wrapping.
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(GapGroup),
-                verticalAlignment = Alignment.CenterVertically,
-            ) { chips() }
-        } else {
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(GapRow),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) { chips() }
-        }
+    val appearance = LocalAppearance.current
+    val odometer = com.bloo.bluelink.data.parseOdometerMiles(v.odometer)?.let { com.bloo.bluelink.data.formatDistanceGrouped(it, appearance.metricDistance) }
+    val battery12V by remember(v.vin) { derivedStateOf { state.value.statuses[v.vin]?.battery?.level } }
+    // One line, filled in order of use: what does not fit is left out rather than wrapped or cut.
+    FitRow(Modifier.fillMaxWidth()) {
+        MetaChip(v.model, modifier = Modifier.layoutId(ChipModel), hazeState = hazeState)
+        MetaChip(powertrainWord, modifier = Modifier.layoutId(ChipPowertrain), icon = powertrainIcon, hazeState = hazeState)
+        odometer?.let { MetaChip(it, modifier = Modifier.layoutId(ChipOdometer), icon = androidx.compose.material.icons.Icons.Filled.Speed, hazeState = hazeState) }
+        battery12V?.let { MetaChip("12V $it%", modifier = Modifier.layoutId(ChipBattery), hazeState = hazeState) }
+        Box(Modifier.layoutId(ChipUpdated)) { LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState) }
     }
 }
 
-/** How the car header's chips fit in [widthDp]: everything, then settings as its icon, then no model chip, then overflow. */
-internal data class HeaderChipPlan(
-    /** The settings chip shows its label; false is the icon alone (still named for a screen reader). */
-    val settingsLabel: Boolean,
-    /** The model chip is shown at all. */
-    val model: Boolean,
-    /** Not even that fits: one line that overflows (scrolls) rather than wrapping. */
-    val overflow: Boolean,
-)
+/** Which header chips matter most (lowest first): the order they claim the row's width, whatever order they sit in. */
+private const val ChipPowertrain = 0
+private const val ChipModel = 1
+private const val ChipUpdated = 2
+private const val ChipOdometer = 3
+private const val ChipBattery = 4
 
-internal const val HeaderChipsFullDp = 360f
-internal const val HeaderChipsIconOnlyDp = 280f
-internal const val HeaderChipsMinimalDp = 220f
+/** Which of [widths] (in display order) fit [room] with [gap] between them, taken by [priority], lowest first. */
+internal fun chipsThatFit(widths: IntArray, priority: IntArray, room: Int, gap: Int): BooleanArray {
+    val kept = BooleanArray(widths.size)
+    var used = 0
+    for (i in widths.indices.sortedBy { priority[it] }) {
+        if (widths[i] <= 0) continue
+        val next = used + widths[i] + if (used > 0) gap else 0
+        // The first is always shown, however narrow the window.
+        if (next <= room || used == 0) {
+            kept[i] = true
+            used = next
+        }
+    }
+    return kept
+}
 
-/** Pure, so the fit rule is unit-tested (see HeaderChipPlanTest). */
-internal fun headerChipPlan(widthDp: Float): HeaderChipPlan = when {
-    widthDp >= HeaderChipsFullDp -> HeaderChipPlan(settingsLabel = true, model = true, overflow = false)
-    widthDp >= HeaderChipsIconOnlyDp -> HeaderChipPlan(settingsLabel = false, model = true, overflow = false)
-    widthDp >= HeaderChipsMinimalDp -> HeaderChipPlan(settingsLabel = false, model = false, overflow = false)
-    else -> HeaderChipPlan(settingsLabel = false, model = false, overflow = true)
+/** A centred row of chips that holds only the ones that fit whole (see [chipsThatFit]); each child's layoutId is its priority. */
+@Composable
+private fun FitRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val gap = GapGroup
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val placeables = measurables.map { it.measure(androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth)) }
+        val natural = IntArray(measurables.size) { measurables[it].maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) }
+        val kept = chipsThatFit(natural, IntArray(measurables.size) { measurables[it].layoutId as? Int ?: Int.MAX_VALUE }, constraints.maxWidth, gapPx)
+        val shown = placeables.filterIndexed { i, _ -> kept[i] }
+        val width = shown.sumOf { it.width } + gapPx * (shown.size - 1).coerceAtLeast(0)
+        val height = shown.maxOfOrNull { it.height } ?: 0
+        layout(constraints.maxWidth, height) {
+            var x = (constraints.maxWidth - width) / 2
+            shown.forEach {
+                it.placeRelative(x, (height - it.height) / 2)
+                x += it.width + gapPx
+            }
+        }
+    }
 }
