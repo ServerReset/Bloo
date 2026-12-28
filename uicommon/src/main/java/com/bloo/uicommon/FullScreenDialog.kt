@@ -82,10 +82,11 @@ private fun FullScreenSheet(
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // A web page scrolls itself; everything else gets a floor under its height so nothing is squeezed to nothing.
             val scrolls = !edgeToEdge && maxHeight < SheetMinBody
+            val bodyScroll = rememberScrollState()
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .then(if (scrolls) Modifier.verticalScroll(rememberScrollState()).height(SheetMinBody) else Modifier.fillMaxSize())
+                    .then(if (scrolls) Modifier.blooScrollbar(bodyScroll).verticalScroll(bodyScroll).height(SheetMinBody) else Modifier.fillMaxSize())
                     .then(if (edgeToEdge) Modifier else Modifier.padding(start = margin, end = margin, bottom = margin)),
                 content = content,
             )

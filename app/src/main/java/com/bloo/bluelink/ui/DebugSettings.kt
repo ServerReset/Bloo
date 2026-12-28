@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -144,7 +145,8 @@ fun DebugSettingsPanel(modifier: Modifier = Modifier, onCopyToClipboard: ((Strin
         Spacer(Modifier.height(GapRow))
 
         // heightIn is required: the Settings LazyColumn measures with unbounded height, which a scrollable child cannot take.
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.DialogListMaxHeight)) {
+        val rows = androidx.compose.foundation.lazy.rememberLazyListState()
+        LazyColumn(state = rows, modifier = Modifier.blooScrollbar(rows).fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.DialogListMaxHeight)) {
             items(debugInfo) { info ->
                 DebugInfoItem(
                     info = info,

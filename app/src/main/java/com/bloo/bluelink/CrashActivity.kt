@@ -1,5 +1,6 @@
 package com.bloo.bluelink
 
+import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.DsSubtle
 
 import com.bloo.uicommon.DsGroup
@@ -104,11 +105,12 @@ class CrashActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize()) {
+                    val crashScroll = androidx.compose.foundation.rememberScrollState()
                     Column(
                         Modifier
                             .fillMaxSize()
                             .windowInsetsPadding(WindowInsets.safeDrawing)
-                            .verticalScroll(rememberScrollState())
+                            .blooScrollbar(crashScroll).verticalScroll(crashScroll)
                             .padding(com.bloo.uicommon.GapPage),
                         verticalArrangement = Arrangement.spacedBy(GapSection),
                     ) {

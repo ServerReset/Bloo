@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.bloo.uicommon.safeBottomInsets
@@ -295,6 +296,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                     val step = steps.getOrNull(idx)
                     // Centred and width-capped so a wide screen doesn't stretch the card into a wall of text.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    val cardScroll = androidx.compose.foundation.rememberScrollState()
                     Column(
                         Modifier.fillMaxSize().widthIn(max = com.bloo.uicommon.BlooSize.OnboardingCardMaxWidth)
                             // The viewport itself ends above the bottom bar: padding INSIDE the scroll left
@@ -302,7 +304,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
                             .padding(bottom = bottomBarHeight + GapGroup)
                             // What scrolls under the bar fades out, rather than stopping on a hard line just above it.
                             .fadeBottomEdge(com.bloo.uicommon.BlooSize.ScrollEdgeFade)
-                            .verticalScroll(rememberScrollState())
+                            .blooScrollbar(cardScroll).verticalScroll(cardScroll)
                             .pageTurn(
                                 offset = { pageOffsetFraction(deck.currentPage, idx, deck.currentPageOffsetFraction) },
                                 strength = 0.7f,

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.DialogButton
 import com.bloo.uicommon.DsCaption
 
@@ -138,8 +139,9 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
         icon = Icons.Filled.Keyboard,
         title = strings.keyboardShortcutsTitle,
         text = {
+            val keysScroll = androidx.compose.foundation.rememberScrollState()
             Column(
-                Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.KeyboardShortcutsMaxHeight).verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.KeyboardShortcutsMaxHeight).blooScrollbar(keysScroll).verticalScroll(keysScroll),
                 verticalArrangement = Arrangement.spacedBy(GapRow),
             ) {
                 shortcutHelp(strings).forEach { (keys, what) ->

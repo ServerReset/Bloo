@@ -50,7 +50,8 @@ fun RowLabel(label: String, modifier: Modifier = Modifier) {
         modifier = modifier,
         style = SecondaryTextStyle(),
         color = LocalContentColor.current.copy(alpha = if (LocalForceExpanded.current) 0.92f else MutedContentAlpha),
-        maxLines = 1,
+        // On a window a few words wide the label wraps between words; one line would hide most of it.
+        maxLines = if (roomForTextIsNarrow()) 3 else 1,
         overflow = TextOverflow.Ellipsis,
     )
 }
@@ -208,7 +209,7 @@ private fun ToggleRowControl(label: String, checked: Boolean, enabled: Boolean, 
                 style = SecondaryTextStyle(),
                 fontWeight = if (checked) FontWeight.Medium else FontWeight.Normal,
                 // Cap at 2 lines; long labels wrap at spaces rather than growing the row.
-                maxLines = 2,
+                maxLines = if (roomForTextIsNarrow()) 4 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         },

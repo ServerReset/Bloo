@@ -145,19 +145,30 @@ internal fun staggeredAdvancedVisible(advanced: Boolean, index: Int): Boolean {
 @Composable
 internal fun StatusHeaderRow(icon: ImageVector, tint: Color, title: String, status: String) {
     val animTint by androidx.compose.animation.animateColorAsState(tint, label = "statusHeaderTint")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        // The standard badge container; only the glyph inside it animates between icons.
+    // The standard badge container; only the glyph inside it animates between icons.
+    val badge: @Composable () -> Unit = {
         IconBadgeContainer(containerColor = animTint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill)) {
             AnimatedContent(targetState = icon, label = "statusHeaderIcon") { i ->
                 com.bloo.uicommon.BlooIcon(i, size = com.bloo.uicommon.IconSize.Feature, tint = animTint)
             }
         }
-        Spacer(Modifier.width(GapGroup))
+    }
+    val words: @Composable () -> Unit = {
         Column {
             TitleSmallText(title)
             AnimatedSwap(status, label = "statusHeaderText") { s ->
                 DsText(s, role = DsTextRole.Secondary, color = animTint, weight = FontWeight.Medium)
             }
+        }
+    }
+    // Beside the badge on a window a few words wide, a long word broke mid-letter.
+    if (com.bloo.uicommon.roomForTextIsNarrow()) {
+        Column { badge(); words() }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            badge()
+            Spacer(Modifier.width(GapGroup))
+            words()
         }
     }
 }

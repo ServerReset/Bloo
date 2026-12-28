@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.BlooLogo
@@ -274,10 +275,11 @@ internal fun LoginScreen(
             val visibleHeight = maxHeight - topInset - bottomInset - GapHairline - GapGroup
             // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
             val cramped = !wide && formHeight + GapGroup * 3 + com.bloo.uicommon.BlooSize.LoginLogoMin * 1.5f > visibleHeight
+            val formScroll = androidx.compose.foundation.rememberScrollState()
             Column(
                 Modifier
                     .fillMaxSize()
-                    .then(if (shortScreen || cramped) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .then(if (shortScreen || cramped) Modifier.blooScrollbar(formScroll).verticalScroll(formScroll) else Modifier)
                     .padding(start = GapSection, end = GapSection, top = topInset + if (wide) GapGroup else GapHairline, bottom = bottomInset + GapGroup),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (!shortScreen && !cramped) Arrangement.Center else Arrangement.spacedBy(GapGroup),
@@ -325,7 +327,7 @@ internal fun LoginScreen(
                                 onValueChange = { email = it },
                                 label = { DsText(emailLabel) },
                                 singleLine = true,
-                                leadingIcon = { com.bloo.uicommon.BlooIcon(Icons.Filled.MailOutline, size = com.bloo.uicommon.IconSize.Row) },
+                                leadingIcon = if (com.bloo.uicommon.roomForTextIsNarrow()) null else { { com.bloo.uicommon.BlooIcon(Icons.Filled.MailOutline, size = com.bloo.uicommon.IconSize.Row) } },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
                                 modifier = Modifier.fillMaxWidth().semantics {
@@ -337,7 +339,7 @@ internal fun LoginScreen(
                                 onValueChange = { password = it },
                                 label = { DsText(strings.passwordLabel) },
                                 singleLine = true,
-                                leadingIcon = { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Row) },
+                                leadingIcon = if (com.bloo.uicommon.roomForTextIsNarrow()) null else { { com.bloo.uicommon.BlooIcon(AppIcons.Lock, size = com.bloo.uicommon.IconSize.Row) } },
                                 trailingIcon = { RevealToggle(showPassword, strings.hideThingTpl.format(strings.passwordLabel), strings.showThingTpl.format(strings.passwordLabel)) { showPassword = !showPassword } },
                                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                                 // Next to the PIN when the brand has one, else Go signs in from the keyboard.
@@ -429,8 +431,9 @@ internal fun LoginScreen(
                         // Both columns scroll when a large font scale (or a short foldable) makes them taller than the
                         // screen: centred by the Box when they fit, top-aligned and scrollable when they do not.
                         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                            val brandScroll = androidx.compose.foundation.rememberScrollState()
                             Column(
-                                Modifier.verticalScroll(rememberScrollState()).padding(top = topInset + GapGroup, bottom = bottomInset + GapGroup),
+                                Modifier.blooScrollbar(brandScroll).verticalScroll(brandScroll).padding(top = topInset + GapGroup, bottom = bottomInset + GapGroup),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(GapSection),
                             ) {
@@ -449,8 +452,9 @@ internal fun LoginScreen(
                             Modifier.width(com.bloo.uicommon.BlooSize.HairlineStroke).height(com.bloo.uicommon.BlooSize.SigninDividerHeight)
                                 .background(scheme.outlineVariant.copy(alpha = com.bloo.uicommon.BlooAlpha.Panel)),
                         )
+                        val wideScroll = androidx.compose.foundation.rememberScrollState()
                         Column(
-                            Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = topInset + GapGroup, bottom = bottomInset + GapGroup),
+                            Modifier.weight(1f).widthIn(max = com.bloo.uicommon.BlooSize.LoginWideFormMaxWidth).fillMaxHeight().blooScrollbar(wideScroll).verticalScroll(wideScroll).padding(top = topInset + GapGroup, bottom = bottomInset + GapGroup),
                             verticalArrangement = Arrangement.spacedBy(GapGroup),
                         ) {
                             regionCard()

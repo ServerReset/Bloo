@@ -1,5 +1,6 @@
 package com.bloo.uicommon
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,7 +34,12 @@ fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = n
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         // Small and numerous: a plain cheap blur, not the full liquid refraction (see GlassSurface).
     ) {
-        Row(Modifier.padding(horizontal = GapRow, vertical = GapHairline), verticalAlignment = Alignment.CenterVertically) {
+        if (text.isEmpty() && icon != null) {
+            // The icon alone is a button in its own right: a true circle, the glyph in its middle, big enough to hit.
+            androidx.compose.foundation.layout.Box(Modifier.size(com.bloo.uicommon.BlooSize.IconChip), contentAlignment = Alignment.Center) {
+                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature)
+            }
+        } else Row(Modifier.padding(horizontal = GapRow, vertical = GapHairline), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Chip)
                 Spacer(Modifier.width(GapHairline))

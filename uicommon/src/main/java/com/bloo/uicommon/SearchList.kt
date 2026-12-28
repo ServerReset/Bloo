@@ -38,7 +38,7 @@ fun SearchPillList(
     val usage = remember(context) { SearchUsage(context) }
     androidx.compose.runtime.CompositionLocalProvider(LocalSearchUsage provides usage) {
         LazyColumn(
-            modifier = modifier,
+            modifier = modifier.blooScrollbar(listState, contentPadding),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(GapRow),
             contentPadding = contentPadding,

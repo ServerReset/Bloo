@@ -36,7 +36,7 @@ fun LabelValueRow(
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = labelColor,
-            maxLines = 2,
+            maxLines = if (roomForTextIsNarrow()) 4 else 2,
             overflow = TextOverflow.Ellipsis,
         )
         Box(contentAlignment = Alignment.CenterEnd) {

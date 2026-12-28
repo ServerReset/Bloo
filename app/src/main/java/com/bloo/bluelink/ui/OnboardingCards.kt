@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.DsActionList
 import com.bloo.uicommon.GlassCardBackdrop
 
@@ -257,10 +259,20 @@ internal fun OnboardingBottomBar(
                     }
                 }
             }
-            DsActionList(actions = buildList {
-                onBack?.let { back -> add(UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.backWord, onClick = back)) }
-                add(UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext))
-            })
+            val back = onBack?.let { UiAction(com.bloo.bluelink.ui.strings.LocalBlooStrings.current.backWord, onClick = it) }
+            val next = UiAction(nextLabel, nextIcon, ButtonEmphasis.Confirm, enabled = nextEnabled, onClick = onNext)
+            // Where height is what runs out (large text, a zoomed or cover screen), Back and Next share a row, so the card keeps the room.
+            if (back != null && com.bloo.uicommon.roomForTextIsNarrow()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                    // An arrow says "back" in the width a word would be cut off in.
+                    com.bloo.uicommon.MorphIconButton(onClick = back.onClick, description = back.label, filled = true) {
+                        com.bloo.uicommon.BlooIcon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack)
+                    }
+                    DsActionList(listOf(next), Modifier.weight(1f, fill = false))
+                }
+            } else {
+                DsActionList(actions = listOfNotNull(back, next))
+            }
             hint?.let { DsCaption(it) }
         }
     }

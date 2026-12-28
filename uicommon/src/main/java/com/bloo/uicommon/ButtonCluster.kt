@@ -65,6 +65,7 @@ fun ButtonCluster(
     val scheme = MaterialTheme.colorScheme
     // Micro-gap horizontal: at the bigger type scale the wider step ate the header title beside it.
     val standardPadding = PaddingValues(horizontal = BlooSize.MicroGap10, vertical = GapRow)
+    androidx.compose.runtime.CompositionLocalProvider(LocalButtonLabelMayWrap provides false) {
     ExpressiveButtonGroup(
         modifier = modifier
             .height(IntrinsicSize.Min)
@@ -106,12 +107,14 @@ fun ButtonCluster(
                     groupWeight = b.weight,
                     modifier = Modifier.fillMaxHeight()
                         // Never narrower than the row is tall: a collapsed button is a circle.
-                        .widthIn(min = rowHeight)
+                        // Capped: in a row made tall by large text, three circles that wide no longer fit across a small screen.
+                        .widthIn(min = minOf(rowHeight, ButtonTargetHeight * 1.25f))
                         .then(b.modifier),
                     content = b.content,
                 )
             }
         }
+    }
     }
 }
 

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.DsText
@@ -116,6 +117,7 @@ internal fun SettingsScreen(
         LazyColumn(
             state = settingsListState,
             modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.SettingsScreenMaxWidth).fillMaxWidth()
+                .blooScrollbar(settingsListState, androidx.compose.foundation.layout.PaddingValues(top = topInset, bottom = bottomInset))
                 // Rows scroll right up under the status bar and tab, clipped by the list; the status bar's own blur covers that edge.
                 .hazeSource(hazeState)
                 // Edge-to-edge disables adjustResize; imePadding shrinks the list so focused fields

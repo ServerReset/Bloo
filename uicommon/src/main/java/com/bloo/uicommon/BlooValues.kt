@@ -592,6 +592,9 @@ val SeamCornerMorphed = BlooShape.Radius
 /** The app's shared control and bar sizes (the phone's tokens read these). */
 /** Segmented/picker track heights: with icons, and plain text-only. */
 object BlooSize {
+    /** An icon-only chip in the car header: a circle this wide. */
+    val IconChip = androidx.compose.ui.unit.Dp(44f)
+
     val TrackWithIcon = 48.dp
     val TrackPlain = 44.dp
     /** The widget strip's settings preview height. */

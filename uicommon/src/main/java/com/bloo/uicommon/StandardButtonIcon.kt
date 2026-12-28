@@ -125,6 +125,9 @@ private fun MorphButtonGlyph(icon: ImageVector, pending: Boolean, iconSize: Dp, 
 }
 
 
+/** False inside a control that must stay one line tall (a connected cluster): its labels drop to the symbol rather than wrap. */
+val LocalButtonLabelMayWrap = androidx.compose.runtime.compositionLocalOf { true }
+
 /**
  * A button's glyph and label as one layout that drops the label when it lacks room. maxIntrinsicWidth
  * is glyph + gap + label, minIntrinsicWidth the glyph alone.
@@ -152,11 +155,15 @@ fun MorphButtonLabel(
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val windowWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
-    val wraps = remember(label, style, density, windowWidth) {
+    val mayWrap = LocalButtonLabelMayWrap.current
+    val wraps = mayWrap && remember(label, style, density, windowWidth) {
         windowWidth > 0 && with(density) {
             measurer.measure(label, style.copy(fontWeight = FontWeight.SemiBold)).size.width + (iconSize + gap).roundToPx() >
                 windowWidth / 2
         }
+    }
+    val longestWord = remember(label, style, density) {
+        label.split(' ', '\n', '-').maxOf { measurer.measure(it, style.copy(fontWeight = FontWeight.SemiBold)).size.width }
     }
     Layout(
         content = {
@@ -179,7 +186,7 @@ fun MorphButtonLabel(
                 )
             }
         },
-        measurePolicy = remember(gap, wraps) {
+        measurePolicy = remember(gap, wraps, longestWord) {
             object : MeasurePolicy {
                 override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
                     val gapPx = gap.roundToPx()
@@ -188,7 +195,13 @@ fun MorphButtonLabel(
                     // Measure the label under the same `free` constraints so Compose caches its layout;
                     // maxIntrinsicWidth() re-laid it out every frame of a group press.
                     val room = constraints.maxWidth - gapPx - glyph.width
-                    val inRoom = wraps && room >= measurables[1].minIntrinsicWidth(Constraints.Infinity)
+                    val inRoom = wraps && room >= longestWord
+                    // No room for its longest word beside the icon, but there is without it: the words say more than the symbol.
+                    if (wraps && !inRoom && constraints.maxWidth >= longestWord) {
+                        val alone = measurables[1].measure(free.copy(maxWidth = constraints.maxWidth))
+                        val h = maxOf(glyph.height, alone.height)
+                        return layout(alone.width, h) { alone.place(0, (h - alone.height) / 2) }
+                    }
                     val text = measurables[1].measure(if (inRoom) free.copy(maxWidth = room) else free)
                     // Whole label or no label -- anything in between is a truncated word.
                     if (constraints.maxWidth < glyph.width + gapPx + text.width) {

@@ -1,6 +1,7 @@
 package com.bloo.uicommon
 
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,20 @@ fun IconLeadRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     trailing: @Composable (() -> Unit)? = null,
 ) {
-    Row(
+    // A window only a few words wide (large text on a small or zoomed screen): beside the badge the words broke mid-letter, so the
+    // badge takes its own line and the words the whole width.
+    if (roomForTextIsNarrow()) {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                IconBadge(icon, tint, containerColor = containerColor, size = badgeSize)
+                trailing?.invoke()
+            }
+            TitleSubtitle(
+                title, subtitle, Modifier.fillMaxWidth(),
+                titleColor = titleColor, titleWeight = FontWeight.Bold, subtitleColor = secondaryTextColor(),
+            )
+        }
+    } else Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(GapGroup),
@@ -66,6 +80,14 @@ fun IconLeadRow(
         )
         trailing?.invoke()
     }
+}
+
+/** Whether the window holds under about 230 dp of default-sized text across: too few words to share a line with a badge. */
+@Composable
+fun roomForTextIsNarrow(): Boolean {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+    return width > 0 && with(density) { width.toDp() } < 230.dp * density.fontScale
 }
 
 /**

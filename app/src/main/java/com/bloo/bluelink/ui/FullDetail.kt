@@ -327,12 +327,14 @@ internal fun CarHeaderRow(
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(GapGroup),
+                verticalAlignment = Alignment.CenterVertically,
             ) { chips() }
         } else {
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(GapRow),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) { chips() }
         }
     }

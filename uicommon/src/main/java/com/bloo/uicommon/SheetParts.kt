@@ -56,8 +56,9 @@ fun SheetNote(text: String, modifier: Modifier = Modifier, isError: Boolean = fa
 /** A sheet's scrolling list, its entries [GapRow] apart. */
 @Composable
 fun ColumnScope.SheetList(content: @Composable ColumnScope.() -> Unit) {
+    val listScroll = androidx.compose.foundation.rememberScrollState()
     Column(
-        Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().weight(1f, fill = false).blooScrollbar(listScroll).verticalScroll(listScroll),
         verticalArrangement = Arrangement.spacedBy(GapRow),
         content = content,
     )

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.FullScreenDialog
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
@@ -130,8 +131,10 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
         if (busy) ProgressBar(null, Modifier.padding(vertical = GapRow))
         note?.let { SurroundNote(it, emphasised = noteIsError) }
         val list = captures.orEmpty()
+        val rows = androidx.compose.foundation.lazy.rememberLazyListState()
         LazyColumn(
-            Modifier.fillMaxWidth().weight(1f).padding(top = GapRow),
+            Modifier.fillMaxWidth().weight(1f).padding(top = GapRow).blooScrollbar(rows),
+            state = rows,
             verticalArrangement = Arrangement.spacedBy(GapGroup),
         ) {
             if (list.isEmpty() && !busy) {

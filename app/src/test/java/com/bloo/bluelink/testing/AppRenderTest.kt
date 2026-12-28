@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
+import com.bloo.bluelink.ui.setBiometricLock
 import com.bloo.bluelink.ui.AppViewModel
 import com.bloo.bluelink.ui.BlooApp
 import com.bloo.bluelink.ui.BlooTheme
@@ -73,7 +74,9 @@ class AppRenderTest(private val case: String) {
         val lang = flags.firstOrNull { it in LANGUAGES }?.let { "$it-" }.orEmpty()
         RuntimeEnvironment.setQualifiers("${lang}w${w}dp-h${h}dp-$night-mdpi")
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        DebugSampleGarage.set(app, garage = true, lock = false, full = "one" !in flags)
+        DebugSampleGarage.set(app, garage = "login" !in flags, lock = false, full = "one" !in flags)
+        // Onboarding's notification gate is met, so /onboard can walk every page.
+        org.robolectric.Shadows.shadowOf(app).grantPermissions("android.permission.POST_NOTIFICATIONS")
         lateinit var vm: AppViewModel
         rule.mainClock.autoAdvance = false
         // A flip phone cover screen's camera: a corner on the right (/flip), one on the left (/flipl), or a full band (/band).
@@ -85,6 +88,7 @@ class AppRenderTest(private val case: String) {
         }
         rule.runOnUiThread { vm = AppViewModel(app) }
         if ("onboard" in flags) {
+            rule.runOnUiThread { vm.setBiometricLock(true) }
             rule.setContent {
                 BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
@@ -93,7 +97,14 @@ class AppRenderTest(private val case: String) {
                 }
             }
             settle(2_000)
-            shoot()
+            var page = 0
+            while (true) {
+                shoot("_p%02d".format(page))
+                audit("_p%02d".format(page))
+                if (++page > 25 || !press(*listOf(StringsEn, com.bloo.bluelink.ui.strings.StringsEs, com.bloo.bluelink.ui.strings.StringsFr, com.bloo.bluelink.ui.strings.StringsPt, com.bloo.bluelink.ui.strings.StringsZh, com.bloo.bluelink.ui.strings.StringsHi, com.bloo.bluelink.ui.strings.StringsAr)
+                    .flatMap { listOf(it.nextNext, it.nextGetStarted) }.toTypedArray())) break
+                settle(1_500)
+            }
             return
         }
         rule.setContent {
@@ -141,12 +152,72 @@ class AppRenderTest(private val case: String) {
             rule.runOnUiThread { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, cutout) }
             settle(1_500)
         }
+        if ("adv" in flags) {
+            rule.runOnUiThread { vm.setSettingsMode("advanced") }
+            settle(1_500)
+        }
         if ("full" in flags) {
             toggleFull("_open")
             shoot("_opened")
             toggleFull("_close")
         }
         shoot()
+        audit("")
+    }
+
+    /**
+     * With /audit, writes every visible text that does not read cleanly to `<case>.audit.txt`: cut off, ellipsised, run past two
+     * lines while short, broken inside a word, or clipped sideways by what holds it.
+     */
+    private fun audit(suffix: String) {
+        if ("audit" !in flags) return
+        val found = mutableListOf<String>()
+        rule.runOnUiThread {
+            val nodes = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+            for (n in nodes) {
+                val out = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
+                val r = out.firstOrNull() ?: continue
+                val box = n.boundsInRoot
+                if (box.width <= 0f || box.height <= 0f) continue
+                val text = r.layoutInput.text.text
+                if (text.isBlank()) continue
+                val why = mutableListOf<String>()
+                if ((0 until r.lineCount).any { r.isLineEllipsized(it) }) why += "ellipsised"
+                else if (r.didOverflowWidth || r.didOverflowHeight && r.multiParagraph.height - r.size.height > 4f) why += "cut off"
+                if (r.lineCount > 2 && text.length <= 45) why += "${r.lineCount} lines"
+                for (line in 0 until r.lineCount - 1) {
+                    val end = r.getLineEnd(line)
+                    if (end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter() && text[end].code < 0x2E80) {
+                        why += "word broken at '${text.substring(maxOf(0, end - 6), end)}|${text.substring(end, minOf(text.length, end + 6))}'"
+                        break
+                    }
+                }
+                if (box.left > 0f && box.right < n.layoutInfo.width * 100f && box.width < n.size.width - 1.5f &&
+                    box.left >= 0f && box.right <= rule.activity.window.decorView.width - 1f
+                ) why += "clipped to ${box.width.toInt()} of ${n.size.width}px"
+                if (why.isNotEmpty()) found += "${why.joinToString()} :: \"${text.take(70).replace("\n", " / ")}\" @${box.left.toInt()},${box.top.toInt()}"
+            }
+        }
+        outDir.mkdirs()
+        File(outDir, case.replace('/', '_').replace('@', '_') + suffix + ".audit.txt").writeText(found.distinct().joinToString("\n"))
+    }
+
+    /** Clicks the first button labelled with one of [labels]; false when there is none or it is disabled. */
+    private fun press(vararg labels: String): Boolean {
+        var done = false
+        rule.runOnUiThread {
+            for (label in labels) {
+                val node = rule.onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasClickAction())
+                    .fetchSemanticsNodes().firstOrNull() ?: continue
+                if (androidx.compose.ui.semantics.SemanticsProperties.Disabled in node.config) continue
+                node.config[SemanticsActions.OnClick].action?.invoke()
+                done = true
+                break
+            }
+        }
+        return done
     }
 
     private fun toggleFull(name: String) {

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.bloo.uicommon.safeBottomInsets
@@ -115,10 +116,11 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
 
     // loadGarage() sets state.loading (state.refreshing covers only one car's fetch), so that is what this pull tracks.
     Refreshable(refreshing = loading, onRefresh = { vm.loadGarage() }) {
+        val statusScroll = androidx.compose.foundation.rememberScrollState()
         Box(
             Modifier.fillMaxSize()
                 // Scrollable so the pull reaches the Refreshable: PullToRefreshBox only sees the drag through a scrollable child.
-                .verticalScroll(rememberScrollState())
+                .blooScrollbar(statusScroll).verticalScroll(statusScroll)
                 .windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top))
                 .windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))
                 .padding(start = GapPage, end = GapPage, bottom = searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback)),

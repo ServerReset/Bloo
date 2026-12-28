@@ -127,7 +127,7 @@ fun PebbleTitleRow(
             style = titleStyle,
             color = titleColor,
             fontWeight = FontWeight.Bold,
-            maxLines = 2,
+            maxLines = if (roomForTextIsNarrow()) 4 else 2,
             overflow = TextOverflow.Ellipsis,
         )
     } else {
@@ -140,7 +140,7 @@ fun PebbleTitleRow(
             modifier = titleBaseModifier.then(if (' ' in title) Modifier else Modifier.shrinkToWidth()),
             color = titleColor,
             fontWeight = FontWeight.Bold,
-            maxLines = 2,
+            maxLines = if (roomForTextIsNarrow()) 4 else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

@@ -42,7 +42,7 @@ fun DsDialogCard(
         // theme's expressive spatial motion, so a dialog moves like the rest of the app.
         modifier = Modifier
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>())
-            .dialogScrollbar(scroll),
+            .blooScrollbar(scroll),
         scroll = scroll,
         header = {
             Column {
@@ -56,7 +56,7 @@ fun DsDialogCard(
         },
         body = {
             Column(
-                Modifier.dialogScrollbar(bodyScroll).verticalScroll(bodyScroll),
+                Modifier.blooScrollbar(bodyScroll).verticalScroll(bodyScroll),
                 verticalArrangement = Arrangement.spacedBy(GapGroup),
                 content = text,
             )
@@ -65,25 +65,4 @@ fun DsDialogCard(
     )
 }
 
-/** A thin scrollbar on a dialog body, shown only while there is more to scroll. */
-@Composable
-private fun Modifier.dialogScrollbar(state: ScrollState): Modifier {
-    val thumb = MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.TickOnTrack)
-    return drawWithContent {
-        drawContent()
-        val max = state.maxValue
-        if (max <= 0) return@drawWithContent
-        val trackH = size.height
-        val contentH = trackH + max
-        val w = BlooSize.MicroGap4.toPx()
-        val thumbH = (trackH * (trackH / contentH)).coerceIn(BlooSize.MicroGap24.toPx().coerceAtMost(trackH), trackH)
-        val y = (trackH - thumbH) * (state.value.toFloat() / max).coerceIn(0f, 1f)
-        drawRoundRect(
-            color = thumb,
-            topLeft = Offset(size.width - w - BlooSize.MicroGap3.toPx(), y),
-            size = Size(w, thumbH),
-            cornerRadius = CornerRadius(w / 2f),
-        )
-    }
-}
 

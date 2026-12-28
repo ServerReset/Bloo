@@ -55,6 +55,7 @@ internal fun DialogSections(
                 val p = measurable.measure(c.copy(minHeight = min, maxHeight = limit))
                 layout(p.width, p.height) { p.place(0, 0) }
             }
+            .blooScrollbar(scroll)
             .verticalScroll(scroll),
     ) { (headers, bodies, actions), c ->
         val pad = padding.roundToPx()
