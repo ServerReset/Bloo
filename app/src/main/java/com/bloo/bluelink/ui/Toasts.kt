@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.layout.only
+import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.ToastSlot
 
@@ -138,7 +140,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
     val searchRect = if (newestId == null) null else anchor.rect
     val window = LocalWindowInfo.current.containerSize
     val imeBottomPx = WindowInsets.ime.getBottom(density).toFloat()
-    val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
+    val navBottomPx = safeBottomInsets.getBottom(density).toFloat()
     val edgePx = with(density) { com.bloo.uicommon.BlooSize.SearchEdge.toPx() }
     val gapPx = with(density) { GapRow.toPx() }
     val minWidthPx = with(density) { com.bloo.uicommon.BlooSize.MinBesideWidth.toPx() }
@@ -181,7 +183,7 @@ internal fun ToastHost(state: ToastState, hazeState: HazeState, onCopy: (String)
                 layout(p.width, p.height) { if (!parked) p.place(0, 0) }
             }
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+            .windowInsetsPadding(safeBottomInsets.union(WindowInsets.ime))
             .padding(start = com.bloo.uicommon.BlooSize.SearchEdge, end = com.bloo.uicommon.BlooSize.SearchEdge, bottom = com.bloo.uicommon.BlooSize.SearchEdge),
     ) {
         visible.forEachIndexed { i, toast ->

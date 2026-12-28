@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.noRippleClickable
 import com.bloo.uicommon.LocalRefreshIndicator
 
@@ -346,7 +347,7 @@ internal fun ExpandableMapLayer(
         val sheetCornerPx = with(density) { com.bloo.uicommon.BlooSize.SheetCorner.toPx() }
         val pebbleCornerPx = with(density) { com.bloo.uicommon.BlooSize.PebbleMapCorner.toPx() }
         // Closed, the visible part is cut to the band between status and search bars; opening lifts the cut.
-        val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
+        val statusTopPx = safeTopInsets.getTop(density).toFloat()
         val searchClearPx = with(density) { searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback).toPx() }
         val windowH = windowSize.height.toFloat()
         val mapInputs = MapInputs(location, deviceLocation, interactive = isExpanded, tileArea = windowSize, panWeight = { progress().coerceIn(0f, 1f) })

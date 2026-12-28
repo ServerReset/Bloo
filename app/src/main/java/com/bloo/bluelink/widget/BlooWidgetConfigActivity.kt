@@ -1,5 +1,9 @@
 package com.bloo.bluelink.widget
 
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.bloo.uicommon.safeBottomInsets
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.DsActionList
 import com.bloo.uicommon.ReorderableRows
 import com.bloo.uicommon.innerGlassPanel
@@ -208,7 +212,7 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
     val car = model as? WidgetModel.Car
     val photoUrl = car?.let { loaded.photos[it.vin] }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)).windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
             verticalArrangement = Arrangement.spacedBy(GapSection),

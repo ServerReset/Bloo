@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.safeBottomInsets
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
@@ -151,8 +153,8 @@ internal fun SearchLayer(
     // re-runs of that lambda do not resubscribe; the panel re-measures only when the keyboard
     // crosses open/closed.
     val keyboardUp = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > com.bloo.uicommon.BlooSize.KeyboardUpThreshold
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val bottomInset = WindowInsets.navigationBars.union(WindowInsets.ime)
+    val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
+    val bottomInset = safeBottomInsets.union(WindowInsets.ime)
         .asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // A cover screen or a short window with the keyboard up: the bar and its spacing shrink so results stay in view.

@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.safeBottomInsets
+import com.bloo.uicommon.safeTopInsets
 import androidx.compose.ui.semantics.semantics
 
 import androidx.compose.ui.semantics.contentDescription
@@ -176,8 +178,8 @@ internal fun ExpandedCar(
             done?.let { benchToasts?.show(it, ToastKind.SUCCESS) }
         }
     }
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
+    val bottomInset = safeBottomInsets.asPaddingValues().calculateBottomPadding()
     // Two columns show the hot seat and pull its pebbles out of the stack; one column puts them back. Derived, so it
     // recomposes only at the midpoint flip.
     val expanded by remember { derivedStateOf { expandedT.value >= com.bloo.uicommon.MotionMidpoint } }

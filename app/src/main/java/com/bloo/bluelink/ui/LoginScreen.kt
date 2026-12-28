@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.safeBottomInsets
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.BlooLogo
 
 import com.bloo.uicommon.DsCaption
@@ -267,8 +269,8 @@ internal fun LoginScreen(
             // The bars' insets: content pads by these INSIDE its scroll, so at rest it clears the
             // bars but scrolling carries it behind them (frosted by the app-wide status strip on
             // top, dissolved by the bottom veil below).
-            val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
+            val bottomInset = safeBottomInsets.asPaddingValues().calculateBottomPadding()
             val visibleHeight = maxHeight - topInset - bottomInset - GapHairline - GapGroup
             // Scrolls on a short window, or when even the smallest logo would not leave the form its full height.
             val cramped = !wide && formHeight + GapGroup * 3 + com.bloo.uicommon.BlooSize.LoginLogoMin * 1.5f > visibleHeight

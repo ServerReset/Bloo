@@ -113,6 +113,16 @@ class AppRenderTest(private val case: String) {
             rule.runOnUiThread { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, keyboard) }
             settle(1_500)
         }
+        if ("flip" in flags) {
+            // A flip phone's cover screen: the camera takes a band across the bottom. It is painted over the picture, so anything it
+            // would cover shows as hidden.
+            val camera = h * 22 / 100
+            val cutout = androidx.core.view.WindowInsetsCompat.Builder()
+                .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.of(0, 0, 0, camera))
+                .build()
+            rule.runOnUiThread { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, cutout) }
+            settle(1_500)
+        }
         if ("full" in flags) {
             toggleFull("_open")
             shoot("_opened")

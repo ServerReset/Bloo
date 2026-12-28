@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
@@ -117,7 +120,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             onClick = { haptics?.click(); vm.lockToLogin() },
             containerColor = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
             contentColor = lockFg,
-            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding(),
+            modifier = Modifier.align(Alignment.TopStart).windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)),
         )
 
         // The logo, the name and what is going on, then one button: the lock screen is only a way back in. Each part arrives in turn.
@@ -139,7 +142,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
         Column(
             // Top-anchored under the status bar instead of centred: centred left a large empty
             // band above the logo, which read as unbalanced against the form below.
-            Modifier.align(Alignment.TopCenter).statusBarsPadding().widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth).padding(start = GapHero, end = GapHero, top = GapGroup),
+            Modifier.align(Alignment.TopCenter).windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)).widthIn(max = com.bloo.uicommon.BlooSize.FormColumnMaxWidth).padding(start = GapHero, end = GapHero, top = GapGroup),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(GapSection),
         ) {

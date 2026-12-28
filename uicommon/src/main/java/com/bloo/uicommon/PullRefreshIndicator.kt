@@ -74,7 +74,7 @@ public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: Haz
     }
     val density = LocalDensity.current
     // Rests well clear of the status bar's glass, in the middle of the content it refreshes.
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
     val restPx = with(density) { (topInset + BlooSize.RestBelowStatusBar).toPx() }
     PullRefreshDisc(
         pull = state.pull,

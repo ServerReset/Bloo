@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.bloo.uicommon.safeBottomInsets
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.fadeBottomEdge
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -280,7 +284,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         if (burst > 0 || leaving) androidx.compose.runtime.key(burst, leaving) { FireworksOverlay(Modifier.fillMaxSize(), bursts = if (burstBig || leaving) 16 else 7) }
 
         CompositionLocalProvider(LocalBackdropHaze provides backdropHaze) {
-            Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Box(Modifier.fillMaxSize().windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)).windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))) {
                 // One standard card at a time, in a pager the user swipes through the whole way.
                 HorizontalPager(
                     state = deck,

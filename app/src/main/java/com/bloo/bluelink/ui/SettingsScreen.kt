@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.safeBottomInsets
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -92,8 +94,8 @@ internal fun SettingsScreen(
     val canBio = remember { vm.canUseBiometrics() }
     // LazyColumn: many heavy collapsible sections, unlike a car page's pebble list.
     val settingsListState = rememberLazyListState()
-  val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-  val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+  val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
+  val bottomInset = safeBottomInsets.asPaddingValues().calculateBottomPadding()
 
   // Search is an app-root element (SearchLayer) that handles its own back. This is the last pager
   // page, so system back exits the app; no BackHandler needed.

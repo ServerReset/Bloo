@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.safeTopInsets
 import com.bloo.bluelink.data.UiState
 
 import androidx.compose.foundation.layout.BoxScope
@@ -57,7 +58,7 @@ internal fun Refreshable(
         onDispose { indicator?.setRefreshing(indicatorKey, false) }
     }
 
-    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
     val density = androidx.compose.ui.platform.LocalDensity.current
     // Dead-space travel: at the arm point the content's top edge sits just below the disc's rest bottom, so the
     // content pulls lower than the indicator at every point of the pull (the disc's own drop lags behind).

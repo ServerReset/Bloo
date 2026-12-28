@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.bloo.uicommon.safeBottomInsets
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.MapChromeInsets
@@ -112,7 +115,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MapBottomButtons(
 ) {
     androidx.compose.foundation.layout.Column(
         modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth()
-            .then(Modifier.navigationBarsPadding())
+            .then(Modifier.windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)))
             .then(Modifier.imePadding())
             .graphicsLayer { translationY = (1f - shown()) * (size.height + com.bloo.uicommon.BlooSize.MapCoverTravel.toPx()) }
             .onGloballyPositioned { c -> chromeInsets?.rowTop = c.positionOnScreen().y },

@@ -88,7 +88,7 @@ private fun statusStripAllowed(): Boolean =
 @Composable
 internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpen: Boolean = false) {
     if (!statusStripAllowed()) return
-    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val topInset = com.bloo.uicommon.safeTopInsets.asPaddingValues().calculateTopPadding()
     val dark = appIsDarkTheme()
     val tint = if (dark) Color.White else MaterialTheme.colorScheme.surfaceContainer
     val topAlpha = if (dark) com.bloo.uicommon.BlooGlass.StatusStripTint else com.bloo.uicommon.BlooGlass.StatusStripTint * 2f
