@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.runtime.mutableStateOf
 import com.bloo.uicommon.DsCaption
 import com.bloo.uicommon.GlassCardBackdrop
 
@@ -108,9 +112,22 @@ internal fun CarSettingsCard(
         val context = androidx.compose.ui.platform.LocalContext.current
         val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
         val advanced = settingsModeNow == "advanced"
+      var section by androidx.compose.runtime.saveable.rememberSaveable(v.vin) { mutableStateOf(0) }
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-        // In setup order: looks, identity, capabilities, automation, and (advanced only) paperwork.
-        DsGroup(strings.photoGroup) {
+        // In setup order: looks, identity, capabilities, automation, and service.
+        CarSectionTiles(
+            listOf(
+                CarSection(strings.photoGroup, androidx.compose.material.icons.Icons.Filled.Image),
+                CarSection(strings.carGroup, AppIcons.DirectionsCar),
+                CarSection(strings.pebbleClimate, androidx.compose.material.icons.Icons.Filled.AcUnit),
+                CarSection("AutoLock", AppIcons.Lock),
+                CarSection(strings.serviceGroup, androidx.compose.material.icons.Icons.Filled.Build),
+            ),
+            selected = section,
+            onSelect = { section = it },
+        )
+        androidx.compose.runtime.CompositionLocalProvider(com.bloo.uicommon.LocalGroupsFold provides false) {
+        if (section == 0) DsGroup(strings.photoGroup) {
             val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
             val storedImage = imageUrlsNow[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
@@ -129,7 +146,7 @@ internal fun CarSettingsCard(
             ) { vm.setTextClearPhoto(v, it) }
         }
 
-        DsGroup(strings.carGroup) {
+        if (section == 1) DsGroup(strings.carGroup) {
             DsText(strings.powertrainLabel)
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
             // Always the person's to correct: Hyundai and Genesis US report a generation that can be wrong or missing, and Kia, Europe
@@ -166,7 +183,7 @@ internal fun CarSettingsCard(
             }
         }
 
-        DsGroup(strings.pebbleClimate, description = strings.climateGroupDesc) {
+        if (section == 2) DsGroup(strings.pebbleClimate, description = strings.climateGroupDesc) {
             SeatPositions.forEach { pos ->
                 SeatConfigRow(seatPositionLabel(pos, strings), pos.heat(seats), pos.cool(seats),
                     { vm.setSeatFlag(v, pos.heatKey, it) }, { vm.setSeatFlag(v, pos.coolKey, it) },
@@ -195,10 +212,10 @@ internal fun CarSettingsCard(
             }
         }
 
-        AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
+        if (section == 3) AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
 
         // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
-        DsGroup(if (advanced) strings.sectionServiceIdentity else strings.serviceGroup) {
+        if (section == 4) DsGroup(if (advanced) strings.sectionServiceIdentity else strings.serviceGroup) {
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
                 MilesField(serviceNow.lastService[v.vin], strings.lastServiceMi, Modifier.weight(1f)) {
                     vm.setLastServiceMiles(v.vin, it)
@@ -216,6 +233,7 @@ internal fun CarSettingsCard(
                 })
                 LabeledField(serviceNow.plates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, strings.licencePlateLabel)
             }
+        }
         }
       }
     }

@@ -142,6 +142,9 @@ fun Modifier.innerGlassPanel(padding: Dp = GapSection): Modifier =
         .liquidRim(PanelShape)
         .padding(padding)
 
+/** False inside a tabbed card: its titled groups are plain headed panels. */
+val LocalGroupsFold = androidx.compose.runtime.compositionLocalOf { true }
+
 /**
  * A titled sub-group inside a settings card: a heading, then its controls, on its own filled card (tonal
  * fill plus the frosted rim). A null/blank [title] draws no heading, for where it would only repeat the control.
@@ -155,6 +158,15 @@ fun SettingsGroup(
 ) {
     if (title.isNullOrBlank()) {
         Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+            if (description != null) BodySmallText(description)
+            content()
+        }
+        return
+    }
+    // Where a group is already the one thing shown (a tab's content), folding it away would leave the tab empty.
+    if (!LocalGroupsFold.current) {
+        Column(Modifier.fillMaxWidth().innerGlassPanel(GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+            GroupHeading(title)
             if (description != null) BodySmallText(description)
             content()
         }
