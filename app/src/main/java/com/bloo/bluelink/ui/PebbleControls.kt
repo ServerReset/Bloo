@@ -247,7 +247,8 @@ internal fun PrimaryActions(
     // The status beside its buttons, or above them when the row is too narrow to keep the state word whole.
     val stateWidth = rememberWordWidth(stateText, PrimaryTextStyle().copy(fontWeight = FontWeight.Bold))
     FitOrStack(
-        startMin = com.bloo.uicommon.IconSize.Feature + GapRow + stateWidth,
+        // No room is held for a name that is not drawn, or the buttons sat off to one side.
+        startMin = if (narrow) com.bloo.uicommon.BlooSize.Zero else com.bloo.uicommon.IconSize.Feature + GapRow + stateWidth,
         modifier = Modifier.fillMaxWidth().padding(if (narrow) PaddingValues(start = com.bloo.uicommon.BlooSize.Zero, end = GapGroup - com.bloo.uicommon.GapHairline, top = GapRow, bottom = GapRow) else contentPadding)
             // heightIn(min): the status and button text outgrow ControlHeight at large font sizes.
             .heightIn(min = if (narrow) ButtonTargetHeight else com.bloo.uicommon.BlooSize.Control),
