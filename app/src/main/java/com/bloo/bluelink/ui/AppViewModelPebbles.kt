@@ -106,6 +106,10 @@ fun AppViewModel.loadTrips(v: Vehicle) {
 // --- Settings / nav --------------------------------------------------
 
 /** Kept in sync by the pager settle effects (see [AppViewModel.onSettingsPageSlot]); a StateFlow skips repeats. */
+internal fun AppViewModel.setSettingsSpan(span: ClosedFloatingPointRange<Float>?) {
+    _settingsSpan.value = span
+}
+
 fun AppViewModel.setOnSettingsPageSlot(value: Boolean) {
     _onSettingsPageSlot.value = value
 }

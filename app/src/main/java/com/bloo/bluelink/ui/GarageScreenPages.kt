@@ -132,13 +132,16 @@ internal fun CollapsedGaragePager(
                 // A car that is charging is read again as its page settles, so its charge bar is current when it is looked at.
                 vm.refreshSelectedIfCharging()
                 // Settings counts as on screen in any visible column; the search bar expands whenever it shows.
-                vm.setOnSettingsPageSlot((0 until perPage.coerceAtLeast(1)).any { realItem(page + firstPage + it) == slots })
+                val columns = perPage.coerceAtLeast(1)
+                val settingsColumn = (0 until columns).firstOrNull { realItem(page + firstPage + it) == slots }
+                vm.setOnSettingsPageSlot(settingsColumn != null)
+                vm.setSettingsSpan(settingsColumn?.takeIf { columns > 1 }?.let { it / columns.toFloat()..(it + 1) / columns.toFloat() })
                 wrap.recenterIfNearEdge()
                 if (skipFirstSettle.value) skipFirstSettle.value = false else haptics?.pageTurn()
             }
         }
         // Resets the flag when the pager leaves composition, or a stale `true` could outlive the collect{} above.
-        DisposableEffect(Unit) { onDispose { vm.setOnSettingsPageSlot(false) } }
+        DisposableEffect(Unit) { onDispose { vm.setOnSettingsPageSlot(false); vm.setSettingsSpan(null) } }
         // External changes to currentIndex (e.g. a shortcut picking a car) are followed here, since the above only pushes
         // the pager's own settles. Ctrl+, : travel to the Settings page at the end of the pager.
         LaunchedEffect(wrap, vm, slots) {

@@ -269,6 +269,7 @@ fun Modifier.glassSheen(): Modifier = this.background(glassSheenBrush())
  */
 @Composable
 fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false) {
+    @Suppress("NAME_SHADOWING") val tint = tint.liftedGlass()
     val floating = LocalPebbleFloating.current
     // A lifted pebble is scaled and moved and a blur smears under it, so it wears a flat but transparent fill.
     val haze = LocalBackdropHaze.current.takeUnless { floating }

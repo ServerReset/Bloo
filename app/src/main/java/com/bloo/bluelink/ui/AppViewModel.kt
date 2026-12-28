@@ -473,6 +473,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Whether Settings is in a visible pager column. Its own flow, like [currentIndex], since it flips on most swipes. */
     internal val _onSettingsPageSlot = MutableStateFlow(false)
     val onSettingsPageSlot: StateFlow<Boolean> = _onSettingsPageSlot.asStateFlow()
+    /** The part of the window Settings takes when it is one column of several, as fractions of the width from the start edge. */
+    internal val _settingsSpan = MutableStateFlow<ClosedFloatingPointRange<Float>?>(null)
+    val settingsSpan: StateFlow<ClosedFloatingPointRange<Float>?> = _settingsSpan.asStateFlow()
 
     val currentIndex: StateFlow<Int> = _currentIndex.asStateFlow()
 

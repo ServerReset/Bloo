@@ -150,6 +150,9 @@ object BlooGlass {
     val WidgetPhotoBlurStrong = androidx.compose.ui.unit.Dp(8f)
 
     /** The tint a glass card keeps over the page: enough to read text on, little enough to look frosted. */
+    /** How far dark mode lifts a glass fill toward white (see liftedGlass). */
+    const val DarkLift = 0.10f
+
     const val CardVeil = 0.34f
 
     /**

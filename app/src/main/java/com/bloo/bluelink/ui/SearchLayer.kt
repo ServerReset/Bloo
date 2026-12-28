@@ -1,5 +1,8 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.foundation.layout.absoluteOffset
+import com.bloo.uicommon.liftedGlass
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.BlooMotion
@@ -165,7 +168,6 @@ internal fun SearchLayer(
         val barH = if (tight) com.bloo.uicommon.ButtonTargetHeight else com.bloo.uicommon.BlooSize.ChromeBar
         val barEdge = if (tight) com.bloo.uicommon.GapHairline else com.bloo.uicommon.BlooSize.SearchEdge
         val fadeH = if (tight) GapRow else com.bloo.uicommon.BlooSize.SearchFadeHeight
-        val barW = minOf(maxWidth - com.bloo.uicommon.BlooSize.SearchEdge * 2, com.bloo.uicommon.BlooSize.SearchBarMaxWidth)
         var form = searchFormFor(open, onSettings, dock)
         val settingsRow = onSettings && !open
         // Settings' bottom row, closed: the search pill and the mode tab, side by side (see searchRowGeometry).
@@ -191,8 +193,26 @@ internal fun SearchLayer(
                 (barH + barEdge * 2).roundToPx(), need.roundToPx(), if (open) emptyList() else cutouts,
             )
         }
-        val laneLeft = with(LocalDensity.current) { lane.left.toDp() }
-        val laneW = with(LocalDensity.current) { lane.width.toDp() }
+        // Where search lives. Settings as one column of several: inside that column, closed and open, so it never lies over the cars.
+        // Otherwise a wide window opens the bar out from the side its button rests on, not across to the middle.
+        val span = vm.settingsSpan.collectAsStateWithLifecycle().value.takeIf { onSettings }
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val column = span != null
+        val wideBar = com.bloo.uicommon.BlooSize.SearchBarMaxWidth + com.bloo.uicommon.BlooSize.SearchEdge * 2
+        val stageW = when {
+            span != null -> screenW * (span.endInclusive - span.start)
+            open && screenW > wideBar -> wideBar
+            else -> screenW
+        }
+        val stageLeft = when {
+            span != null -> screenW * (if (rtl) 1f - span.endInclusive else span.start)
+            stageW == screenW || dock == SearchDock.CENTER -> (screenW - stageW) / 2
+            dock == SearchDock.LEFT -> com.bloo.uicommon.BlooSize.Zero
+            else -> screenW - stageW
+        }
+        val laneLeft = if (column || open) stageLeft else with(LocalDensity.current) { lane.left.toDp() }
+        val laneW = if (column || open) stageW else with(LocalDensity.current) { lane.width.toDp() }
+        val barW = minOf(stageW - com.bloo.uicommon.BlooSize.SearchEdge * 2, com.bloo.uicommon.BlooSize.SearchBarMaxWidth)
         val rowBottom = if (open) bottomInset else with(LocalDensity.current) { lane.bottom.toDp() }
         val row = com.bloo.uicommon.searchRowGeometry(laneW, settingsModeTabNaturalWidth(), GapRow, pillLabelW)
         if (settingsRow && !row.pillLabelled) form = SearchForm.BUBBLE
@@ -211,17 +231,22 @@ internal fun SearchLayer(
             visible = open,
             enter = fadeIn(motion.appear()),
             exit = fadeOut(motion.vanish()),
+            // The whole window, so the box inside can be placed by its left edge in either reading direction.
+            modifier = Modifier.fillMaxSize(),
         ) {
+            Box(Modifier.fillMaxSize()) {
             // The whole search interface sits on ONE uniform frost: a full blur of the page plus an even veil of the theme's own
             // surface, so whatever is behind (pebbles, photos, the aurora) is softened the same everywhere and the pills read
             // cleanly on top of it. Without the blur (older phones, battery saver) the veil alone is denser.
             Box(
                 Modifier
-                    .fillMaxSize()
+                    // Only Settings' own column dims when Settings is one: the cars beside it stay readable and tappable.
+                    .then(if (column) Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = stageLeft).width(stageW).fillMaxHeight() else Modifier.fillMaxSize())
                     .then(if (frostScrim) Modifier.appHazeEffect(hazeState) else Modifier)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid))
+                    .background(MaterialTheme.colorScheme.surface.liftedGlass().copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid))
                     .noRippleClickable { query = ""; focused = false },
             )
+            }
         }
 
         // Results anchored to the bottom (the element is bottom-centre while open). Every result is its own floating
@@ -232,12 +257,13 @@ internal fun SearchLayer(
             exit = fadeOut(motion.vanish()),
             modifier = Modifier.fillMaxSize(),
         ) {
-            val frostVeil = MaterialTheme.colorScheme.surface.copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid)
+            val frostVeil = MaterialTheme.colorScheme.surface.liftedGlass().copy(alpha = if (frostScrim) com.bloo.uicommon.BlooGlass.SearchScrimFrosted else com.bloo.uicommon.BlooGlass.SearchScrimSolid)
             val panelPadding = androidx.compose.foundation.layout.PaddingValues(
                 top = topInset + if (tight) com.bloo.uicommon.GapHairline else GapSection,
                 bottom = barH + barEdge + bottomInset + if (tight) com.bloo.uicommon.GapHairline else GapRow,
             )
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.fillMaxSize()) {
+            Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = stageLeft).width(stageW).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.width(barW).fillMaxHeight()) {
                 val panel = Modifier.fillMaxSize()
             // Suggestions and results are two states of one list: they cross-fade into each other.
@@ -276,6 +302,7 @@ internal fun SearchLayer(
                     .padding(bottom = barH + barEdge + bottomInset)
                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, frostVeil))),
             )
+            }
             }
             }
         }

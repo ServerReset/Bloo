@@ -158,7 +158,7 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(if (tiny) BlooSize.CornerDialogTiny else BlooSize.CornerDialog),
                 hazeState = host.hazeState,
                 // Frosted so text reads over anything behind; denser where blur is unavailable.
-                tint = scheme.surfaceContainerHigh.copy(alpha = if (blurCapable()) com.bloo.uicommon.BlooGlass.DialogVeil else 0.97f),
+                tint = scheme.surfaceContainerHigh.liftedGlass().copy(alpha = if (blurCapable()) com.bloo.uicommon.BlooGlass.DialogVeil else 0.97f),
                 modifier = (if (tiny) Modifier.fillMaxSize() else Modifier.padding(horizontal = GapBlock))
                     .widthIn(max = BlooSize.DialogMaxWidth).fillMaxWidth()
                     .focusRequester(cardFocus)

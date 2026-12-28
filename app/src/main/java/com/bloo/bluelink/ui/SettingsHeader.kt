@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.liftedGlass
 import com.bloo.uicommon.UpdateBadgedCard
 import com.bloo.uicommon.DsCaption
 
@@ -181,7 +182,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
         modifier = Modifier.fillMaxWidth().semantics { heading() }.liquidRim(ExpressiveShapes.large),
         // The garage hero's own corner, so Settings' hero matches the car's.
         shape = ExpressiveShapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass(),
     ) {
         // The same inset as the cards below it, so their icons and buttons line up down the page.
         Column(Modifier.padding(GapSection)) {

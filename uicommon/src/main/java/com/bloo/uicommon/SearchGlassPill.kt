@@ -25,7 +25,7 @@ val SearchPillShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchPill)
 /** The fill of the floating search pill and mode tab (see [BlooGlass.ChromeFrostTint]); nearly solid with no blur behind. */
 @Composable
 fun chromeFrostTint(blurred: Boolean): Color =
-    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) BlooGlass.ChromeFrostTint else BlooGlass.SearchSolidTint)
+    MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = if (blurred) BlooGlass.ChromeFrostTint else BlooGlass.SearchSolidTint)
 
 /** One glass pill. The page behind search is already frosted, so a pill is a near-solid glass with an edge and a shadow, not a second refraction. */
 @Composable
@@ -41,7 +41,7 @@ fun SearchGlassPill(
         shape = SearchPillShape,
         modifier = modifier.fillMaxWidth(),
         hazeState = hazeState,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPillTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPillTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
         onClick = onClick,
         contentDescription = contentDescription,
         contentAlignment = Alignment.CenterStart,
