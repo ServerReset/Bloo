@@ -82,13 +82,34 @@ fun IconLeadRow(
     }
 }
 
-/** Whether the window holds under about 230 dp of default-sized text across: too few words to share a line with a badge. */
+/**
+ * Whether text should give way to symbols (see [compactText]): very large text, a very large display size, or a flip phone's cover
+ * screen. A phone or tablet at ordinary settings never is.
+ */
 @Composable
 fun roomForTextIsNarrow(): Boolean {
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
-    return width > 0 && with(density) { width.toDp() } < 230.dp * density.fontScale
+    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val stable = android.util.DisplayMetrics.DENSITY_DEVICE_STABLE
+    val configured = androidx.compose.ui.platform.LocalConfiguration.current.densityDpi
+    // How far the user's "display size" has blown the screen up from the size the device is built for.
+    val zoom = LocalDisplayZoom.current ?: if (stable > 0 && configured > 0) configured.toFloat() / stable else 1f
+    return with(density) { compactText(window.width.toDp().value, window.height.toDp().value, density.fontScale, zoom) }
 }
+
+/** The rule behind [roomForTextIsNarrow], on plain numbers so it can be pinned by a test. */
+fun compactText(widthDp: Float, heightDp: Float, fontScale: Float, zoom: Float): Boolean {
+    if (widthDp <= 0f) return false
+    // Under about 230 dp of default-sized text across: too few words to share a line with anything.
+    if (widthDp < 230f * fontScale) return true
+    // A display size turned well up, on a phone-sized window.
+    if (zoom >= 1.25f && widthDp < 340f * fontScale) return true
+    // A flip phone's cover screen: small both ways.
+    return widthDp < 440f && heightDp < 440f
+}
+
+/** The display-size zoom to use instead of the device's own: set by renders, which have no real device. */
+val LocalDisplayZoom = androidx.compose.runtime.compositionLocalOf<Float?> { null }
 
 /**
  * `Modifier.clickable` with no ripple and a fresh interaction source, for full-bleed scrims and

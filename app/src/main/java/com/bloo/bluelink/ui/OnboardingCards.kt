@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.DsActionList
@@ -268,7 +269,9 @@ internal fun OnboardingBottomBar(
                     com.bloo.uicommon.MorphIconButton(onClick = back.onClick, description = back.label, filled = true) {
                         com.bloo.uicommon.BlooIcon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack)
                     }
-                    DsActionList(listOf(next), Modifier.weight(1f, fill = false))
+                    com.bloo.uicommon.MorphIconButton(onClick = next.onClick, description = next.label, enabled = next.enabled, emphasis = ButtonEmphasis.Confirm, filled = true) {
+                        com.bloo.uicommon.BlooIcon(if (next.enabled) androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward else next.icon ?: nextIcon)
+                    }
                 }
             } else {
                 DsActionList(actions = listOfNotNull(back, next))

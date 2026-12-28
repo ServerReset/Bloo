@@ -180,7 +180,8 @@ internal fun SmartClimateSection(
             startMin = null,
             modifier = Modifier.fillMaxWidth(),
             gap = GapRow,
-            start = { SectionLabel(strings.smartClimate) },
+            // The button under it says "smart climate" itself; at very large text the heading is only a repeat.
+            start = { if (!com.bloo.uicommon.roomForTextIsNarrow()) SectionLabel(strings.smartClimate) },
             end = { if (ambientF != null) DsText(strings.outsideTpl.replace("%1\$s", degLabel(ambientF.toString(), fahrenheit)), role = DsTextRole.Muted) },
         )
         if (plan == null || ambientF == null) {

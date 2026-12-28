@@ -5,6 +5,8 @@ package com.bloo.uicommon
 
 /** The pebble header row, split out of PebbleShell.kt. */
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
@@ -93,6 +95,31 @@ fun PebbleHeaderRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val narrow = roomForTextIsNarrow()
+        if (narrow && canToggle && headerAction != null && summary != null) {
+            // Very large text: the icon stands for the card's name, the status is the one thing worth words, and the action is its symbol.
+            Column(
+                Modifier.weight(1f).semantics(mergeDescendants = false) { contentDescription = title },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(GapRow),
+            ) {
+                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature, tint = titleColor.takeOrElse { LocalContentColor.current })
+                RollingNumber(
+                    summary,
+                    style = SecondaryTextStyle().copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                    fontWeight = FontWeight.Medium,
+                    color = mutedContentColor(),
+                    maxLines = 2,
+                )
+                headerContent?.invoke()
+                if (!forceExpanded) {
+                    SplitExpandButton(
+                        action = headerAction.copy(label = "", contentDescription = headerAction.contentDescription ?: headerAction.label),
+                        expanded = expanded, onToggle = onToggle, canToggle = canToggle, onChevronPressChange = onChevronPressChange,
+                    )
+                }
+            }
+            return@Row
+        }
         // Set by the title and controls below: stacked, the icon lines up with the name rather than floating between the two rows.
         var stacked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
         // Tinted with [titleColor]; takeOrElse because Unspecified would draw an untinted raw vector.

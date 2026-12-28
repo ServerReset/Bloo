@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.Icons
 import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsText
@@ -92,10 +94,12 @@ internal fun ChargeLimitPill(
     val setWidth = maxOf(rememberLineWidth(strings.set, ButtonLabelStyle.copy(fontWeight = FontWeight.Bold)) + ButtonPaddingH * 2, ButtonTargetHeight)
     val valueHalf = ButtonIconSize + ButtonIconGap + widestValue + ChipPaddingH * 2
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-    val form = chargeLimitForm(maxWidth.value, labelWidth.value, valueHalf.value, (setWidth + BlooSize.SplitSeam).value, ButtonIconGap.value)
+    // Very large text: the plug or bolt says which limit it is, so its name is only spoken, and "Set" is a check mark.
+    val symbols = com.bloo.uicommon.roomForTextIsNarrow()
+    val form = if (symbols) ChargeLimitForm.LabelAbove else chargeLimitForm(maxWidth.value, labelWidth.value, valueHalf.value, (setWidth + BlooSize.SplitSeam).value, ButtonIconGap.value)
     val labelAbove = form != ChargeLimitForm.OneLine
     Column(Modifier.fillMaxWidth()) {
-        if (labelAbove) {
+        if (labelAbove && !symbols) {
             com.bloo.uicommon.DsLabel(label)
             Spacer(Modifier.height(GapHairline))
         }
@@ -114,10 +118,11 @@ internal fun ChargeLimitPill(
                         onClick(label = strings.increaseBy10) { step(); true }
                     },
                 ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (symbols) androidx.compose.foundation.layout.Arrangement.Center else androidx.compose.foundation.layout.Arrangement.Start) {
                         ButtonIcon(icon)
                         Spacer(Modifier.width(ButtonIconGap))
-                        if (labelAbove) Spacer(Modifier.weight(1f))
+                        if (symbols) Unit
+                        else if (labelAbove) Spacer(Modifier.weight(1f))
                         else com.bloo.uicommon.DsLabel(label, modifier = Modifier.weight(1f))
                         // Held at the width of "100%", right-aligned, so AC and DC rows line up.
                         Box(Modifier.widthIn(min = widestValue), contentAlignment = Alignment.CenterEnd) {
@@ -134,6 +139,7 @@ internal fun ChargeLimitPill(
                     contentPadding = PaddingValues(horizontal = ButtonPaddingH),
                 ) {
                     if (pending) LoadingIndicator(Modifier.size(ButtonIconSize))
+                    else if (symbols) com.bloo.uicommon.BlooIcon(Icons.Filled.Check, description = strings.set)
                     else DsText(strings.set, weight = FontWeight.Bold, role = DsTextRole.Body)
                 }
             )

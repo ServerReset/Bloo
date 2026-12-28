@@ -182,7 +182,8 @@ internal fun ClimateControlsSection(
         val tempColor = tempColor(tempF, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat())
         ClimateStepper(
             value = degLabel(tempF.toString(), fahrenheit),
-            caption = strings.temperature,
+            // "°F" and "min" already say what the figure is.
+            caption = if (com.bloo.uicommon.roomForTextIsNarrow()) "" else strings.temperature,
             big = true,
             current = tempF,
             range = CLIMATE_TEMP_RANGE_F,
@@ -193,7 +194,8 @@ internal fun ClimateControlsSection(
         )
         ClimateStepper(
             value = strings.minutesTpl.replace("%1\$s", duration.toString()),
-            caption = strings.durationLabel,
+            // "°F" and "min" already say what the figure is.
+            caption = if (com.bloo.uicommon.roomForTextIsNarrow()) "" else strings.durationLabel,
             big = false,
             current = duration,
             range = CLIMATE_DURATION_RANGE,

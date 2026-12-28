@@ -209,7 +209,7 @@ class AppRenderTest(private val case: String) {
         var done = false
         rule.runOnUiThread {
             for (label in labels) {
-                val node = rule.onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasClickAction())
+                val node = rule.onAllNodes((androidx.compose.ui.test.hasText(label) or hasContentDescription(label)) and androidx.compose.ui.test.hasClickAction())
                     .fetchSemanticsNodes().firstOrNull() ?: continue
                 if (androidx.compose.ui.semantics.SemanticsProperties.Disabled in node.config) continue
                 node.config[SemanticsActions.OnClick].action?.invoke()
