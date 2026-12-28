@@ -1,5 +1,6 @@
 package com.bloo.bluelink.testing
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -75,6 +76,13 @@ class AppRenderTest(private val case: String) {
         DebugSampleGarage.set(app, garage = true, lock = false, full = "one" !in flags)
         lateinit var vm: AppViewModel
         rule.mainClock.autoAdvance = false
+        // A flip phone cover screen's camera: a corner on the right (/flip), one on the left (/flipl), or a full band (/band).
+        val camera = when {
+            "flip" in flags -> androidx.compose.ui.unit.IntRect(w * 52 / 100, h * 78 / 100, w, h)
+            "flipl" in flags -> androidx.compose.ui.unit.IntRect(0, h * 78 / 100, w * 48 / 100, h)
+            "band" in flags -> androidx.compose.ui.unit.IntRect(w / 20, h * 78 / 100, w * 19 / 20, h)
+            else -> null
+        }
         rule.runOnUiThread { vm = AppViewModel(app) }
         if ("onboard" in flags) {
             rule.setContent {
@@ -94,7 +102,20 @@ class AppRenderTest(private val case: String) {
                 CompositionLocalProvider(
                     LocalDensity provides Density(density.density, fontScale),
                     LocalLayoutDirection provides if ("rtl" in flags) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                ) { BlooApp(vm) }
+                    com.bloo.uicommon.LocalScreenCutouts provides listOfNotNull(camera),
+                ) {
+                    BlooApp(vm)
+                    // The camera painted black over the picture, so anything it covers shows as hidden.
+                    camera?.let { c ->
+                        androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) {
+                            drawRect(
+                                androidx.compose.ui.graphics.Color.Black,
+                                androidx.compose.ui.geometry.Offset(c.left.toFloat(), c.top.toFloat()),
+                                androidx.compose.ui.geometry.Size(c.width.toFloat(), c.height.toFloat()),
+                            )
+                        }
+                    }
+                }
             }
         }
         settle(3_000)
@@ -113,12 +134,9 @@ class AppRenderTest(private val case: String) {
             rule.runOnUiThread { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, keyboard) }
             settle(1_500)
         }
-        if ("flip" in flags) {
-            // A flip phone's cover screen: the camera takes a band across the bottom. It is painted over the picture, so anything it
-            // would cover shows as hidden.
-            val camera = h * 22 / 100
+        if (camera != null) {
             val cutout = androidx.core.view.WindowInsetsCompat.Builder()
-                .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.of(0, 0, 0, camera))
+                .setInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout(), androidx.core.graphics.Insets.of(0, 0, 0, camera.height))
                 .build()
             rule.runOnUiThread { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(rule.activity.window.decorView, cutout) }
             settle(1_500)

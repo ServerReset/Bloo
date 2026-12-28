@@ -156,6 +156,9 @@ internal fun SearchLayer(
     val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
     val bottomInset = safeBottomInsets.union(WindowInsets.ime)
         .asPaddingValues().calculateBottomPadding()
+    // The bars and keyboard alone, and the camera rectangles: the closed bottom row can then stand beside a corner camera.
+    val barsInset = WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding()
+    val cutouts = com.bloo.uicommon.screenCutouts()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // A cover screen or a short window with the keyboard up: the bar and its spacing shrink so results stay in view.
         val tight = open && keyboardUp && maxHeight - topInset - bottomInset < com.bloo.uicommon.BlooSize.SearchTightHeight
@@ -173,7 +176,25 @@ internal fun SearchLayer(
         // What the closed pill needs to show its word: glyph, gap, word and a margin each side.
         val pillLabelW = with(LocalDensity.current) { measurer.measure(word, wordStyle).size.width.toDp() } +
             com.bloo.uicommon.IconSize.Row + com.bloo.uicommon.GapGroup + GapSection * 2
-        val row = com.bloo.uicommon.searchRowGeometry(maxWidth, settingsModeTabNaturalWidth(), GapRow, pillLabelW)
+        // Closed, the row takes the widest stretch free of the camera at its usual height, or rises above it when none is wide
+        // enough. Open, the bar spans the window above everything, as it did.
+        val screenW = maxWidth
+        val screenH = maxHeight
+        val need = when {
+            settingsRow -> com.bloo.uicommon.BlooSize.ChromeBar * 3 + GapRow
+            dock == SearchDock.CENTER -> com.bloo.uicommon.BlooSize.SearchPillWidth
+            else -> com.bloo.uicommon.BlooSize.ChromeBar
+        } + com.bloo.uicommon.BlooSize.SearchEdge * 2
+        val lane = with(LocalDensity.current) {
+            com.bloo.uicommon.bottomLane(
+                screenW.roundToPx(), screenH.roundToPx(), barsInset.roundToPx(),
+                (barH + barEdge * 2).roundToPx(), need.roundToPx(), if (open) emptyList() else cutouts,
+            )
+        }
+        val laneLeft = with(LocalDensity.current) { lane.left.toDp() }
+        val laneW = with(LocalDensity.current) { lane.width.toDp() }
+        val rowBottom = if (open) bottomInset else with(LocalDensity.current) { lane.bottom.toDp() }
+        val row = com.bloo.uicommon.searchRowGeometry(laneW, settingsModeTabNaturalWidth(), GapRow, pillLabelW)
         if (settingsRow && !row.pillLabelled) form = SearchForm.BUBBLE
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
         val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
@@ -265,7 +286,10 @@ internal fun SearchLayer(
             enter = motion.growIn(tabCorner, slideFrom = TabSlide * edgeSign),
             exit = motion.shrinkOut(tabCorner, slideTo = TabSlide * edgeSign),
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = row.sideInset, bottom = com.bloo.uicommon.BlooSize.SearchEdge + bottomInset),
+                .padding(
+                    end = row.sideInset + if (edgeSign > 0) screenW - laneLeft - laneW else laneLeft,
+                    bottom = com.bloo.uicommon.BlooSize.SearchEdge + rowBottom,
+                ),
         ) {
             val mode by vm.settingsMode.collectAsStateWithLifecycle()
             SettingsModeTab(
@@ -288,9 +312,11 @@ internal fun SearchLayer(
             rowInset = row.sideInset,
             query = query,
             focused = focused,
-            containerWidth = maxWidth,
+            laneLeft = laneLeft,
+            containerWidth = laneW,
+            screenWidth = maxWidth,
             containerHeight = maxHeight,
-            bottomInset = bottomInset,
+            bottomInset = rowBottom,
             barWidth = barW,
             pillWidth = if (settingsRow) row.pillWidth else minOf(com.bloo.uicommon.BlooSize.SearchPillWidth, barW),
             onQueryChange = { query = it },
@@ -322,7 +348,10 @@ private fun BoxScope.SearchElement(
     rowInset: Dp,
     query: String,
     focused: Boolean,
+    /** The stretch the element may use: from [laneLeft], [containerWidth] wide, of a window [screenWidth] wide. */
+    laneLeft: Dp,
     containerWidth: Dp,
+    screenWidth: Dp,
     containerHeight: Dp,
     bottomInset: Dp,
     barWidth: Dp,
@@ -353,7 +382,7 @@ private fun BoxScope.SearchElement(
     // Pinned in Settings' bottom row, the pill takes the row's start end rather than the centre.
     val barX = if (pinned) (if (dock == SearchDock.LEFT) rowInset else containerWidth - targetW - rowInset) else (containerWidth - targetW) / 2
     val barY = containerHeight - targetH - edge - bottomInset
-    val restX = if (form == SearchForm.BUBBLE && !pinned) bubbleX else barX
+    val restX = laneLeft + if (form == SearchForm.BUBBLE && !pinned) bubbleX else barX
     val restY = if (form == SearchForm.BUBBLE) bubbleY else barY
 
     // Drag: a plain float written straight from the gesture, local to this element.
@@ -369,7 +398,7 @@ private fun BoxScope.SearchElement(
     // A spring is wrong for a drag (it trails the finger); position snaps 1:1 while the finger is
     // down.
     val posSpec = if (dragging) snap() else placeSpec
-    val targetX = if (dragging && !dragX.isNaN()) dragX.dp.coerceIn(minX, dragMaxX) else restX
+    val targetX = if (dragging && !dragX.isNaN()) dragX.dp.coerceIn(laneLeft + minX, laneLeft + dragMaxX) else restX
     val x = animateDpAsState(targetX, posSpec, label = "searchX")
     val y = animateDpAsState(restY, posSpec, label = "searchY")
 
@@ -381,9 +410,9 @@ private fun BoxScope.SearchElement(
     SideEffect {
         // Pinned beside the mode tab, the whole row is published: it is centred, so toasts lift above it
         // instead of slotting beside the pill and over the tab.
-        val left = with(density) { (if (pinned) rowInset else restX).toPx() }
+        val left = with(density) { (if (pinned) laneLeft + rowInset else restX).toPx() }
         val top = with(density) { restY.toPx() }
-        val right = with(density) { (if (pinned) containerWidth - rowInset else restX + targetW).toPx() }
+        val right = with(density) { (if (pinned) laneLeft + containerWidth - rowInset else restX + targetW).toPx() }
         val bottom = top + with(density) { targetH.toPx() }
         anchor.publish(Rect(left, top, right, bottom), SearchDock.CENTER)
     }
@@ -399,7 +428,7 @@ private fun BoxScope.SearchElement(
         onSubmit = onSubmit,
         onDrag = if ((form == SearchForm.BUBBLE || form == SearchForm.PILL) && !pinned) {
             { dx, _ ->
-                dragX = ((if (dragX.isNaN()) x.value else dragX.dp) + dx).coerceIn(minX, dragMaxX).value
+                dragX = ((if (dragX.isNaN()) x.value else dragX.dp) + dx).coerceIn(laneLeft + minX, laneLeft + dragMaxX).value
                 lastDx = dx.value
             }
         } else null,
@@ -411,7 +440,7 @@ private fun BoxScope.SearchElement(
         onDragEnd = {
             val widthNow = if (form == SearchForm.PILL) pillWidth else bubble
             val center = (if (dragX.isNaN()) x.value else dragX.dp) + widthNow / 2
-            onDockChange(SearchDock.landing((center / containerWidth).coerceIn(0f, 1f), lastDx, dock))
+            onDockChange(SearchDock.landing(((center - laneLeft) / containerWidth).coerceIn(0f, 1f), lastDx, dock))
             dragX = Float.NaN
             dragging = false
         },
@@ -419,7 +448,7 @@ private fun BoxScope.SearchElement(
         // so convert to the distance from the right edge there.
         modifier = Modifier.align(Alignment.TopStart).offset {
             val left = x.value.roundToPx()
-            IntOffset(if (mirrored) containerWidth.roundToPx() - left - w.value.roundToPx() else left, y.value.roundToPx())
+            IntOffset(if (mirrored) screenWidth.roundToPx() - left - w.value.roundToPx() else left, y.value.roundToPx())
         },
         hazeState = hazeState,
     )
