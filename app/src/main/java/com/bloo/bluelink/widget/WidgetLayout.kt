@@ -202,10 +202,11 @@ internal fun planWidget(
     var showStatus = true
     var showUpdated = widthDp >= 180f
     var showDetails = !compact
+    // The slack is reserved here too, so what is shown (the detail line, the status line, the value) is decided with it kept clear.
     fun fixed(): Float =
         header(showUpdated) + GAP +
             (if (showStatus) line(statusSp) else 0f) +
-            (if (showDetails) 4f + line(detailSp) else 0f) + GAP + controlsH
+            (if (showDetails) 4f + line(detailSp) else 0f) + GAP + controlsH + WIDGET_SLACK_DP
     fun valueRoom() = (innerH - fixed()) / (fs * VALUE_LINE)
     val wanted = 34f
     if (valueRoom() < wanted) showDetails = false
