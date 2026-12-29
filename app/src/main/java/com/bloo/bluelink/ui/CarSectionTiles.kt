@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -7,10 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +41,7 @@ internal class CarSection(val label: String, val icon: ImageVector)
  * instead of one long column. The tiles share the width; where a name would not fit whole they wrap to three a row, and at very
  * large text they are their symbols alone (still named for a screen reader).
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CarSectionTiles(sections: List<CarSection>, selected: Int, onSelect: (Int) -> Unit) {
     val symbols = roomForTextIsNarrow()
@@ -57,13 +61,18 @@ internal fun CarSectionTiles(sections: List<CarSection>, selected: Int, onSelect
                     row.forEach { i ->
                         val on = i == selected
                         val section = sections[i]
-                        Surface(
+                        // Material 3 Expressive's toggle button: round at rest, it squeezes under the finger and squares when chosen.
+                        ToggleButton(
+                            checked = on,
+                            onCheckedChange = { haptics?.tick(); onSelect(i) },
                             modifier = Modifier.weight(1f)
-                                .selectable(selected = on, role = Role.Tab) { haptics?.tick(); onSelect(i) }
-                                .then(if (symbols) Modifier.semantics { contentDescription = section.label } else Modifier),
-                            shape = if (on) MaterialTheme.shapes.large else MaterialTheme.shapes.small,
-                            color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                .semantics { role = Role.Tab; if (symbols) contentDescription = section.label },
+                            shapes = ToggleButtonDefaults.shapesFor(ButtonTargetHeight),
+                            colors = ToggleButtonDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ),
+                            contentPadding = PaddingValues(0.dp),
                         ) {
                             Column(
                                 Modifier.fillMaxWidth().heightIn(min = ButtonTargetHeight).padding(vertical = GapRow),

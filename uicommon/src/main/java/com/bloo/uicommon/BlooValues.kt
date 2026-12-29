@@ -644,11 +644,6 @@ object BlooSize {
     val SearchBarMaxWidth = 640.dp
     /** The widest the closed search pill floats: past this a wide window centres it with the mode tab. */
     val SearchRestMaxWidth = 360.dp
-    val SliderTrackThickness = 14.dp
-    val SliderThumbWidth = 6.dp
-    val SliderThumbHeight = 44.dp
-    val SliderDotRadius = 2.5.dp
-    val SliderEdgePad = 14.dp
     /** Sign-in layout breakpoints and column widths. */
     val ShortScreenMaxHeight = 520.dp
     val WideLayoutMinWidth = 600.dp
@@ -752,16 +747,6 @@ object BlooSize {
     val MapDismissThreshold = 96.dp
     val MapFlingPx = 400.dp
     val WatchListInset = 18.dp
-    val SwitchRoundTrackW = 36.dp
-    val SwitchRoundTrackH = 22.dp
-    val SwitchTrackW = 44.dp
-    val SwitchTrackH = 26.dp
-    val SwitchRoundInset = 2.dp
-    val SwitchInset = 3.dp
-    val SwitchRoundThumbOn = 16.dp
-    val SwitchRoundThumbOff = 13.dp
-    val SwitchThumbOn = 20.dp
-    val SwitchThumbOff = 16.dp
     val PageDotActiveW = 18.dp
     val SliderGlowRadius = 30.dp
     val PaletteDotOuter = 11.dp

@@ -1,5 +1,9 @@
 package com.bloo.uicommon
 
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,16 +20,20 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/**
- * Purely visual -- [ToggleRow]'s own toggleable() modifier owns the real click target and
- * semantics, so this clears its own.
- */
+/** The switch of a settings row: Material 3's, with a tick or cross in its thumb. The row does the toggling and speaks for it. */
 @Composable
 fun MorphToggleTrack(checked: Boolean) {
-    // The shared switch (:uicommon's SwitchTrack), in the phone's colours.
-    SwitchTrack(
-        checked = checked, trackOn = MaterialTheme.colorScheme.primary, trackOff = buttonContainer(),
-        thumbOn = MaterialTheme.colorScheme.onPrimary, thumbOff = MaterialTheme.colorScheme.onSurfaceVariant,
+    androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = null,
+        modifier = Modifier.clearAndSetSemantics {},
+        thumbContent = {
+            androidx.compose.material3.Icon(
+                if (checked) androidx.compose.material.icons.Icons.Filled.Check else androidx.compose.material.icons.Icons.Filled.Close,
+                contentDescription = null,
+                modifier = Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize),
+            )
+        },
     )
 }
 

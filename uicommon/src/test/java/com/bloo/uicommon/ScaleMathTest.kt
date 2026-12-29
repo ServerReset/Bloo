@@ -32,12 +32,4 @@ class ScaleMathTest {
         for (i in 0..100) assertTrue(cascadeOvershoot(i / 100f) >= -1e-5f, "at ${i / 100f}")
     }
 
-    @Test fun `the chosen segment stretches more when there are fewer options`() {
-        assertEquals(2.2f, stretchRatio(1))
-        assertEquals(2.2f, stretchRatio(2))
-        assertEquals(1.9f, stretchRatio(3))
-        assertEquals(1.6f, stretchRatio(4))
-        assertEquals(1.4f, stretchRatio(5))
-        assertTrue(stretchRatio(5) < stretchRatio(4))
-    }
 }

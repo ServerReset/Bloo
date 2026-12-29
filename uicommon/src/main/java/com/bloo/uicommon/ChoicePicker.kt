@@ -103,6 +103,5 @@ private fun SegmentedTrack(
         modifier = modifier,
         trackHeight = trackHeight ?: (if (options.any { it.icon != null }) BlooSize.TrackWithIcon else BlooSize.TrackPlain),
         // Hairline rim like every other interactive surface.
-        borderColor = scheme.outline.copy(alpha = com.bloo.uicommon.BlooAlpha.Hairline),
     )
 }
