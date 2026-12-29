@@ -268,7 +268,6 @@ internal fun CollapsedGaragePager(
                                 // column off screen.
                                 pageColumnWidth = blockWidth,
                                 expandedT = reflow,
-                                hazeState = hazeState,
                                 heroAction = heroAction,
                             ) }
                         }

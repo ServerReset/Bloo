@@ -76,7 +76,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.unit.Dp
 import com.bloo.bluelink.data.Vehicle
-import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
@@ -110,8 +109,6 @@ internal fun ExpandedCar(
     expandedT: State<Float> = remember { mutableFloatStateOf(1f) },
     /** The hero's trailing header control: null on a narrow column (the hero keeps its chevron); the full-screen button in the grid. */
     heroAction: PebbleHeaderAction? = null,
-    /** See [CarHeaderRow]'s own doc -- forwarded through so its chips can blur. */
-    hazeState: HazeState? = null,
 ) {
     // Derived from the split flows (pin + order), so this recomposes only when those or refresh
     // change, not on every UiState emission.
@@ -197,7 +194,7 @@ internal fun ExpandedCar(
     val lead: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
             val lastFetched by vm.lastFetched.collectAsStateWithLifecycle()
-            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, hazeState = hazeState, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin])) }
+            com.bloo.uicommon.Traced("Bloo:CarHeaderRow") { CarHeaderRow(v, state, fetchedAt = lastFetched[v.vin], powertrain = com.bloo.bluelink.data.resolvePowertrain(v, powerNow[v.vin])) }
             Box(Modifier.glassEdgeFocus()) { com.bloo.uicommon.Traced("Bloo:CriticalContent") { CriticalContent(v, state, vm, heroAction = heroAction) } }
         }
     }
@@ -298,7 +295,6 @@ internal fun CarHeaderRow(
     v: Vehicle,
     /** State SOURCE, not a snapshot -- see ExpandedCar's own `state` doc. */
     state: State<UiState>,
-    hazeState: HazeState? = null,
     fetchedAt: Long? = null,
     powertrain: com.bloo.bluelink.data.Powertrain = com.bloo.bluelink.data.Powertrain.EV,
 ) {
@@ -314,11 +310,11 @@ internal fun CarHeaderRow(
     val battery12V by remember(v.vin) { derivedStateOf { state.value.statuses[v.vin]?.battery?.level } }
     // One line, filled in order of use: what does not fit is left out rather than wrapped or cut.
     FitRow(Modifier.fillMaxWidth()) {
-        MetaChip(v.model, modifier = Modifier.layoutId(ChipModel), hazeState = hazeState)
-        MetaChip(powertrainWord, modifier = Modifier.layoutId(ChipPowertrain), icon = powertrainIcon, hazeState = hazeState)
-        odometer?.let { MetaChip(it, modifier = Modifier.layoutId(ChipOdometer), icon = androidx.compose.material.icons.Icons.Filled.Speed, hazeState = hazeState) }
-        battery12V?.let { MetaChip("12V $it%", modifier = Modifier.layoutId(ChipBattery), hazeState = hazeState) }
-        Box(Modifier.layoutId(ChipUpdated)) { LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl, hazeState = hazeState) }
+        MetaChip(v.model, modifier = Modifier.layoutId(ChipModel))
+        MetaChip(powertrainWord, modifier = Modifier.layoutId(ChipPowertrain), icon = powertrainIcon)
+        odometer?.let { MetaChip(it, modifier = Modifier.layoutId(ChipOdometer), icon = androidx.compose.material.icons.Icons.Filled.Speed) }
+        battery12V?.let { MetaChip("12V $it%", modifier = Modifier.layoutId(ChipBattery)) }
+        Box(Modifier.layoutId(ChipUpdated)) { LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl) }
     }
 }
 

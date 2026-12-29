@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
 
 @Composable
 private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
@@ -62,8 +61,8 @@ fun UpdateBadgedCard(
 }
 
 @Composable
-fun LastUpdatedLabel(fetchedAt: Long?, updatedTpl: String, modifier: Modifier = Modifier, hazeState: HazeState? = null) {
+fun LastUpdatedLabel(fetchedAt: Long?, updatedTpl: String, modifier: Modifier = Modifier) {
     val rel = rememberRelativeTime(fetchedAt) ?: return
-    MetaChip(updatedTpl.replace("%1\$s", rel), modifier, icon = Icons.Filled.Refresh, hazeState = hazeState)
+    MetaChip(updatedTpl.replace("%1\$s", rel), modifier, icon = Icons.Filled.Refresh)
 }
 
