@@ -218,11 +218,14 @@ object BlooGlass {
     /** The search surfaces' own fills: the result pill and the panel over a blurred page, and either one without blur. */
     const val SearchPillTint = 0.66f
     const val SearchPanelTint = 0.6f
-    const val SearchSolidTint = 0.96f
+    const val SearchSolidTint = 0.88f
+
+    /** How much further toward white unblurred glass is lifted in dark mode, to stand where the frost would. */
+    const val UnfrostedLift = 0.14f
 
     /** The scrim behind the open search layer: frosted over a blurred page, nearly solid without. */
     const val SearchScrimFrosted = 0.46f
-    const val SearchScrimSolid = 0.9f
+    const val SearchScrimSolid = 0.72f
 
     /** The sheen laid across glass: light at the top-left, almost none mid-way, a little at the far corner. */
     const val SheenStart = 0.09f

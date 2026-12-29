@@ -77,7 +77,7 @@ internal fun LiftedPiece(
                 alpha = minOf(1f, t * 1.6f)
             },
         hazeState = hazeState,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPanelTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
+        tint = if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.SearchPanelTint) else com.bloo.uicommon.unfrostedGlass(),
         contentAlignment = Alignment.TopStart,
     ) {
         Column(Modifier.fillMaxWidth().padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapGroup)) {

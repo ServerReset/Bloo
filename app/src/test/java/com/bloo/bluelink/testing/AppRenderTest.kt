@@ -92,7 +92,8 @@ class AppRenderTest(private val case: String) {
         rule.runOnUiThread { vm = AppViewModel(app) }
         if ("onboard" in flags) {
             rule.runOnUiThread { vm.setBiometricLock(true) }
-            if ("serif" in flags) kotlinx.coroutines.runBlocking { com.bloo.bluelink.data.SettingsStore(app).setClassicHeadings(true) }
+            com.bloo.uicommon.PerfOverrides.noBlur = "noblur" in flags
+        if ("serif" in flags) kotlinx.coroutines.runBlocking { com.bloo.bluelink.data.SettingsStore(app).setClassicHeadings(true) }
         rule.setContent {
                 BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK, classicHeadings = "serif" in flags) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {

@@ -22,10 +22,21 @@ import dev.chrisbanes.haze.HazeState
 /** The pill every search result is drawn in: rounded enough to read as a pill, with room for a control inside. */
 val SearchPillShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchPill)
 
-/** The fill of the floating search pill and mode tab (see [BlooGlass.ChromeFrostTint]); nearly solid with no blur behind. */
+/**
+ * The fill of floating glass where nothing is blurred (low power, a hot phone, Android below 12): the same see-through grey the
+ * frost ends up as, only without the frost and refraction. A near-solid dark surface here read as a black slab.
+ */
+@Composable
+fun unfrostedGlass(): Color {
+    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    val tone = if (LocalIsDarkTheme.current) androidx.compose.ui.graphics.lerp(surface.liftedGlass(), Color.White, BlooGlass.UnfrostedLift) else surface
+    return tone.copy(alpha = BlooGlass.SearchSolidTint)
+}
+
+/** The fill of the floating search pill, mode tab and banner (see [BlooGlass.ChromeFrostTint]); [unfrostedGlass] with no blur behind. */
 @Composable
 fun chromeFrostTint(blurred: Boolean): Color =
-    MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = if (blurred) BlooGlass.ChromeFrostTint else BlooGlass.SearchSolidTint)
+    if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = BlooGlass.ChromeFrostTint) else unfrostedGlass()
 
 /** One glass pill. The page behind search is already frosted, so a pill is a near-solid glass with an edge and a shadow, not a second refraction. */
 @Composable
@@ -41,7 +52,7 @@ fun SearchGlassPill(
         shape = SearchPillShape,
         modifier = modifier.fillMaxWidth(),
         hazeState = hazeState,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = if (blurred) com.bloo.uicommon.BlooGlass.SearchPillTint else com.bloo.uicommon.BlooGlass.SearchSolidTint),
+        tint = if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = com.bloo.uicommon.BlooGlass.SearchPillTint) else unfrostedGlass(),
         onClick = onClick,
         contentDescription = contentDescription,
         contentAlignment = Alignment.CenterStart,

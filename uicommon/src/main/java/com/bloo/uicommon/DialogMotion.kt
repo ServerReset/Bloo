@@ -157,8 +157,8 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
             GlassSurface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(if (tiny) BlooSize.CornerDialogTiny else BlooSize.CornerDialog),
                 hazeState = host.hazeState,
-                // Frosted so text reads over anything behind; denser where blur is unavailable.
-                tint = scheme.surfaceContainerHigh.liftedGlass().copy(alpha = if (blurCapable()) com.bloo.uicommon.BlooGlass.DialogVeil else 0.97f),
+                // Frosted so text reads over anything behind; a plain see-through grey where blur is unavailable.
+                tint = if (blurCapable()) scheme.surfaceContainerHigh.liftedGlass().copy(alpha = com.bloo.uicommon.BlooGlass.DialogVeil) else unfrostedGlass(),
                 modifier = (if (tiny) Modifier.fillMaxSize() else Modifier.padding(horizontal = GapBlock))
                     .widthIn(max = BlooSize.DialogMaxWidth).fillMaxWidth()
                     .focusRequester(cardFocus)
