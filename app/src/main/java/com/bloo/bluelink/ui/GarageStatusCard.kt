@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.foundation.layout.asPaddingValues
 import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -121,11 +122,13 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
             Modifier.fillMaxSize()
                 // Scrollable so the pull reaches the Refreshable: PullToRefreshBox only sees the drag through a scrollable child.
                 .blooScrollbar(statusScroll).verticalScroll(statusScroll)
+                .pullPage()
                 .windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top))
                 .windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))
                 .padding(start = GapPage, end = GapPage, bottom = searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback)),
             contentAlignment = Alignment.Center,
         ) {
+            PullLockup(nodeTop = safeTopInsets.asPaddingValues().calculateTopPadding(), modifier = Modifier.align(Alignment.TopCenter))
             // The shared GlassSurface card shell, blurring the real Aurora behind it.
             GlassSurface(
                 shape = ExpressiveShapes.extraLarge,

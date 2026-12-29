@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
@@ -273,6 +274,9 @@ internal fun ReflowPair(
     Layout(
         contents = listOf(
             {
+                Box(propagateMinConstraints = true) {
+                // Outside the lead's own scroll, which would clip it: the lockup lies above the column's top edge.
+                PullLockup(nodeTop = 0.dp)
                 Box(
                     Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }
                         .verticalScroll(leadScroll, enabled = leadScrolls),
@@ -285,6 +289,7 @@ internal fun ReflowPair(
                         Box(Modifier.reportHeight(seatPx::intValue::set)) { seat() }
                         Spacer(Modifier.height(bottomInset + gap))
                     }
+                }
                 }
             },
             { Box(Modifier.semantics { isTraversalGroup = true }) { CompositionLocalProvider(LocalReflowLag provides lag, LocalReflowRows provides rows, content = trail) } },
@@ -304,7 +309,8 @@ internal fun ReflowPair(
                 layout(page.width, page.height) { page.place(0, 0) }
             }
             .blooScrollbar(scroll, androidx.compose.foundation.layout.PaddingValues(top = topInset, bottom = bottomInset))
-            .verticalScroll(scroll),
+            .verticalScroll(scroll)
+            .pullPage(),
     ) { (leadParts, trailParts), constraints ->
         val p = progress.value
         val slide = reflowSlide(p)

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.testing
 
+import androidx.compose.ui.test.performTouchInput
 import com.bloo.bluelink.ui.setHotspot
 import com.bloo.bluelink.data.setClassicHeadings
 import androidx.compose.foundation.layout.fillMaxSize
@@ -170,6 +171,15 @@ class AppRenderTest(private val case: String) {
         }
         shoot()
         audit("")
+        // /pull: a finger holding the page pulled down, then the same with the page scrolled on while the disc is out.
+        if ("pull" in flags) {
+            rule.onRoot().performTouchInput {
+                down(androidx.compose.ui.geometry.Offset(width / 2f, height * 0.25f))
+                repeat(20) { moveBy(androidx.compose.ui.geometry.Offset(0f, height * 0.025f)) }
+            }
+            settle(600)
+            shoot("_pulled")
+        }
     }
 
     /**

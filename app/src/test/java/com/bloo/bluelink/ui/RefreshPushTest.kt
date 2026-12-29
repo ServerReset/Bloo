@@ -34,7 +34,7 @@ class RefreshPushTest {
             MaterialTheme {
                 val pull = remember { mutableFloatStateOf(0f) }
                 CompositionLocalProvider(LocalPullFraction provides pull) {
-                    Refreshable(refreshing = refreshing.value, onRefresh = {}) { Box(Modifier.fillMaxSize().testTag("page")) }
+                    Refreshable(refreshing = refreshing.value, onRefresh = {}) { Box(Modifier.fillMaxSize().pullPage().testTag("page")) }
                 }
             }
         }
