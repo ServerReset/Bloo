@@ -242,6 +242,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
+    /** Settings' own pull is running (see refreshSettings). */
+    internal val _settingsRefreshing = MutableStateFlow(false)
+    val settingsRefreshing: StateFlow<Boolean> = _settingsRefreshing.asStateFlow()
+
     /** The cars such a fetch is running for, so a car's own page shows only its own. */
     internal val _refreshingVins = MutableStateFlow<Set<String>>(emptySet())
     val refreshingVins: StateFlow<Set<String>> = _refreshingVins.asStateFlow()

@@ -34,7 +34,7 @@ fun LabelValueRow(
     Layout(modifier = modifier.fillMaxWidth(), content = {
         RevealText(
             label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = SecondaryTextStyle(),
             color = labelColor,
             maxLines = if (roomForTextIsNarrow()) 4 else 2,
             overflow = TextOverflow.Ellipsis,

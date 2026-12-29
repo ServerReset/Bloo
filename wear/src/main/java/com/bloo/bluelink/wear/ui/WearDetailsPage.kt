@@ -17,7 +17,7 @@ import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import com.bloo.bluelink.data.WorkflowRun
 import com.bloo.uicommon.AppIcons
 import kotlinx.coroutines.launch

@@ -13,7 +13,6 @@ import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.announcesChanges
 
-import com.bloo.uicommon.AnimatedSwap
 
 import com.bloo.uicommon.PopVisible
 
@@ -42,7 +41,6 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,8 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.uicommon.lowPowerSoft
 import com.bloo.uicommon.IconBadgeContainer
@@ -130,24 +126,19 @@ internal fun UpdateStatusLine(
                 com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Row, tint = animatedStatusTint)
             }
         }
-        AnimatedSwap(statusKind, label = "updateStatusText", modifier = Modifier.weight(1f).announcesChanges()) { kind ->
-            val textStyle = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Bold,
-                color = LocalContentColor.current,
-            )
-            // The runtime style goes through LocalTextStyle, which the Plain role inherits.
-            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides textStyle) {
-                when (kind) {
-                    "installing" -> DsText(strings.statusInstallingShizuku, role = DsTextRole.Plain)
-                    "downloading" -> DsText(strings.statusDownloading, role = DsTextRole.Plain)
-                    "ready_seamless" -> DsText(strings.statusDownloadedShizuku, role = DsTextRole.Plain)
-                    "ready" -> DsText(strings.statusDownloadedTapInstall, role = DsTextRole.Plain)
-                    "seamless" -> DsText(strings.statusSeamless, role = DsTextRole.Plain)
-                    // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
-                    else -> DsText(if (showDelta) deltaLabel else strings.statusReadyToDownload, role = DsTextRole.Plain)
-                }
-            }
-        }
+        DsText(
+            when (statusKind) {
+                "installing" -> strings.statusInstallingShizuku
+                "downloading" -> strings.statusDownloading
+                "ready_seamless" -> strings.statusDownloadedShizuku
+                "ready" -> strings.statusDownloadedTapInstall
+                "seamless" -> strings.statusSeamless
+                // Never blank: with showDelta false an empty line left the icon badge floating alone in the row.
+                else -> if (showDelta) deltaLabel else strings.statusReadyToDownload
+            },
+            role = DsTextRole.Title,
+            modifier = Modifier.weight(1f).announcesChanges(),
+        )
     }
     // Live download progress bar. See PopVisible's own doc.
     PopVisible(visible = state.updateDownloading) {

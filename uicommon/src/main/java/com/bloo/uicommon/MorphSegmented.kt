@@ -13,7 +13,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
@@ -95,7 +94,7 @@ fun MorphSegmented(
                     val icon = option.icon
                     if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(IconSize.Inline))
                     if (icon != null && !iconsOnly) Spacer(Modifier.width(BlooSize.MicroGap6))
-                    if (!iconsOnly) Text(option.label, style = textStyle, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    if (!iconsOnly) RevealText(option.label, style = textStyle, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
             }
         }

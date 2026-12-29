@@ -81,14 +81,14 @@ fun DsText(
         DsTextRole.Title, DsTextRole.Heading, DsTextRole.Body -> PrimaryTextStyle()
         DsTextRole.Caption, DsTextRole.Muted, DsTextRole.Secondary -> SecondaryTextStyle()
         DsTextRole.Button -> ButtonLabelStyle
-        DsTextRole.Display -> MaterialTheme.typography.displaySmall
-        DsTextRole.Intro -> MaterialTheme.typography.bodyLarge
-        DsTextRole.Section -> MaterialTheme.typography.titleSmall
-        DsTextRole.Headline -> MaterialTheme.typography.titleLarge
-        DsTextRole.CardTitle -> MaterialTheme.typography.titleMedium
-        DsTextRole.Detail -> MaterialTheme.typography.bodyMedium
-        DsTextRole.ChipLabel -> MaterialTheme.typography.labelSmall
-        DsTextRole.PageTitle -> MaterialTheme.typography.headlineSmall
+        DsTextRole.Display -> FigureTextStyle()
+        DsTextRole.Intro -> PrimaryTextStyle()
+        DsTextRole.Section -> SecondaryTextStyle()
+        DsTextRole.Headline -> HeadingTextStyle()
+        DsTextRole.CardTitle -> PrimaryTextStyle()
+        DsTextRole.Detail -> SecondaryTextStyle()
+        DsTextRole.ChipLabel -> SmallTextStyle()
+        DsTextRole.PageTitle -> HeadingTextStyle()
         DsTextRole.WidgetTitle -> MaterialTheme.typography.titleSmall
         DsTextRole.WidgetCaption -> MaterialTheme.typography.bodySmall
     }
@@ -189,7 +189,7 @@ val DsGap: Dp @Composable get() = GapGroup
 fun DsNumber(
     text: String,
     modifier: Modifier = Modifier,
-    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium,
+    style: androidx.compose.ui.text.TextStyle = SecondaryTextStyle(),
     weight: FontWeight = FontWeight.Normal,
     color: Color = Color.Unspecified,
     maxLines: Int = 1,

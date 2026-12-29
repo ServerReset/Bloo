@@ -23,7 +23,7 @@ internal fun AppViewModel.mirrorPlayUpdates() {
  * Shared by cold start and every refreshStatus(); debounced/snoozed internally (see UpdateChecker). [force] bypasses
  * that; [surfaceResult] reports UpToDate/Failed to the snackbar.
  */
-internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: Boolean = false) {
+internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: Boolean = false): kotlinx.coroutines.Job =
     viewModelScope.launch {
         // Decided inside the coroutine: the installer lookup is a binder call, and this runs on the cold-start path.
         // A Play-installed copy updates through Play (PlayUpdates, from MainActivity.onStart); see UpdateRuntime for why this
@@ -71,6 +71,11 @@ internal fun AppViewModel.checkForUpdate(force: Boolean = false, surfaceResult: 
             _updateProgress.update { it.copy(checking = false) }
         }
     }
+
+/** Settings pulled down: checks for an update, and nothing of the cars', whose own pages are pulled for that. */
+fun AppViewModel.refreshSettings() {
+    _settingsRefreshing.value = true
+    checkForUpdateManually().invokeOnCompletion { _settingsRefreshing.value = false }
 }
 
 /** Settings "Check for updates": forces past debounce/snooze and surfaces the result. */

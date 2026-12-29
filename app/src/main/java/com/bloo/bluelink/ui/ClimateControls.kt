@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FigureTextStyle
 import com.bloo.uicommon.tonePanel
 import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsCaption
@@ -303,7 +304,7 @@ internal fun ClimateStepper(
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         RollingNumber(
             text = value,
-            style = if (big) MaterialTheme.typography.displaySmall else SecondaryTextStyle(),
+            style = if (big) FigureTextStyle() else SecondaryTextStyle(),
             // Heavier than the rest: the values are the point, and Bold read thin on a tinted surface.
             fontWeight = if (big) FontWeight.Black else FontWeight.ExtraBold,
             color = tint,

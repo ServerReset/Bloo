@@ -24,6 +24,10 @@ RULES = {
              "the shared surfaces draw their own rim and shadow (glassShadow for something lifted)"),
     "panel": (re.compile(r"\.background\((?:color = )?(?:panelColor\(|(?:MaterialTheme\.colorScheme|scheme)\.(?:\w+Container|surfaceVariant)\))"),
               "use innerGlassPanel for a group, tonePanel for a fact or a notice"),
+    "text size": (re.compile(r"\bMaterialTheme\.typography\b|\bfontSize = [0-9]"),
+                  "use a DsText role, or FigureTextStyle, HeadingTextStyle, PrimaryTextStyle, SecondaryTextStyle, SmallTextStyle"),
+    "text swap": (re.compile(r"\bAnimatedContent\(\s*(?:targetState = )?\w*(?:[tT]ext|[lL]abel|[tT]itle|[sS]tatus)\b(?! =)"),
+                  "text rolls by itself when it changes (SlotRoll)"),
     "motion": (re.compile(r"\b(?:tween|spring)(?:<\w+>)?\("),
                "use BlooMotion.current: arrive, leave, settle, morph, follow, appear, vanish, or cross for the whole screen"),
     "component": (re.compile(
@@ -39,6 +43,11 @@ ALLOWED = {
     # Corners read from an animation at draw time, between two of the app's.
     "ExpandableMap.kt": {"corner"},
     "MapBarCard.kt": {"corner"},
+    # The car's name, charge and range, which grow between a small and a large size as the car opens.
+    "Hero.kt": {"text size"},
+    "HeroMorphReadout.kt": {"text size"},
+    "HeroReadout.kt": {"text size"},
+    "HeroVisual.kt": {"text size"},
     # The unlock button's endless pulse, and the first-run deck's one-time finish.
     "Guard.kt": {"motion"},
     "Onboarding.kt": {"motion"},

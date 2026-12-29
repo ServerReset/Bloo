@@ -29,7 +29,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.style.TextAlign
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 
 /**
  * A toast over the bottom third of the round display, on a translucent dark panel (the watch has no backdrop blur).

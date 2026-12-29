@@ -33,7 +33,7 @@ import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 

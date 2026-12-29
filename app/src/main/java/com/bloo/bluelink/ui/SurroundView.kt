@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -162,7 +161,7 @@ internal fun SurroundViewDialog(vm: AppViewModel, v: Vehicle, onDismiss: () -> U
 private fun SurroundCard(c: SurroundCapture, onSave: () -> Unit) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     Column(Modifier.fillMaxWidth().innerGlassPanel(GapGroup), verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsTitleRow(c.utcTime ?: strings.photosWord, style = MaterialTheme.typography.titleSmall) { DsButton(strings.save, onSave) }
+        DsTitleRow(c.utcTime ?: strings.photosWord) { DsButton(strings.save, onSave) }
         AsyncImage(
             model = c.jpeg,
             contentDescription = strings.surroundPhotoDesc,

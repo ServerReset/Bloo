@@ -3,7 +3,7 @@ package com.bloo.bluelink.wear
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.material3.lazy.TransformationSpec

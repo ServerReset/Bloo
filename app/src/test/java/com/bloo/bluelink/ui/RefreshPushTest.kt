@@ -59,6 +59,11 @@ class RefreshPushTest {
                 }
             }
         }
+        rule.runOnUiThread {
+            // A page kept ready but never placed, and one slid off the window: neither may show a disc, in the middle or anywhere.
+            indicator.lane("unplaced").refreshing = true
+            indicator.lane("offscreen").apply { centre = -300f; refreshing = true }
+        }
         right.value = true
         rule.waitForIdle()
         assertEquals(0.dp, rule.onNodeWithTag("left").getUnclippedBoundsInRoot().top)

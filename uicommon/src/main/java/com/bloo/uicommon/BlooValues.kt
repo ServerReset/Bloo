@@ -169,9 +169,9 @@ object BlooGlass {
     const val SheenLightSoften = 0.8f
 
     /** The glow along a card's top lip, and how far down it reaches (dp). */
-    const val LipDark = 0.14f
-    const val LipLight = 0.35f
-    const val LipReachDp = 28f
+    const val LipDark = 0.07f
+    const val LipLight = 0.2f
+    const val LipReachDp = 14f
 
     /** The lit pill of a segmented control: a sheen from the top, a little shade at the foot, and a rim brightest at the top. */
     const val PillSheen = 0.30f
@@ -193,7 +193,7 @@ object BlooGlass {
     const val SearchGlowFoot = 0.05f
 
     /** The veil over every floating glass surface's blur: enough to read words on, thin enough that the bend and the colour behind show. */
-    const val Veil = 0.5f
+    const val Veil = 0.34f
 
     /** The same where nothing can be blurred. */
     const val VeilUnfrosted = 0.88f
@@ -229,9 +229,7 @@ object BlooGlass {
     /** The milky backing at the frostiest clarity (none at the clearest), and the blur from frosty to clear (dp). */
     const val BackingMax = 0.9f
     const val BlurFrosty = 18f
-    const val BlurClear = 1.5f
-    /** The least any glass blurs, at any clarity: page text behind it can no longer be read. */
-    const val BlurLeast = 16f
+    const val BlurClear = 4f
 
     const val Strength = 0.85f
     const val HeightFraction = 0.35f

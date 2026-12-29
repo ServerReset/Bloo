@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -67,7 +66,7 @@ fun StatusChip(tint: Color, modifier: Modifier = Modifier, icon: ImageVector? = 
         CompositionLocalProvider(
             LocalContentColor provides tint,
             LocalTextStyle provides
-                MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                SmallTextStyle().copy(fontWeight = FontWeight.SemiBold),
         ) {
             label()
         }

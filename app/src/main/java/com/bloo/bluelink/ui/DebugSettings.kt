@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SmallTextStyle
 import com.bloo.uicommon.SmallShape
 import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.DsText
@@ -70,7 +71,7 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
             )
             RollingNumber(
                 info.value,
-                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                style = SmallTextStyle().copy(fontFamily = FontFamily.Monospace),
                 fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSurface,
             )

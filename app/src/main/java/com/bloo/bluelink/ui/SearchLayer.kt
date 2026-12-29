@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PrimaryTextStyle
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.AbsoluteAlignment
@@ -18,7 +19,6 @@ import com.bloo.uicommon.LocalSearchAnchor
 
 import com.bloo.uicommon.SearchDock
 
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
@@ -26,8 +26,6 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.AnimatedContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -39,7 +37,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -72,7 +69,6 @@ import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.LocalHaptics
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.bloo.uicommon.GapSection
 
@@ -176,7 +172,7 @@ internal fun SearchLayer(
         // Open, the bar takes over and the tab leaves. Worked out on every screen, so the leaving tab keeps its width.
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val word = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.searchWord
-        val wordStyle = MaterialTheme.typography.bodyLarge
+        val wordStyle = PrimaryTextStyle()
         // What the closed pill needs to show its word: glyph, gap, word and a margin each side.
         val pillLabelW = with(LocalDensity.current) { measurer.measure(word, wordStyle).size.width.toDp() } +
             com.bloo.uicommon.IconSize.Row + com.bloo.uicommon.GapGroup + GapSection * 2

@@ -11,7 +11,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
 
-// THE two text roles, shared by the phone and the watch: every line of text is one of these, so a reader always knows what it is.
+/*
+ * The phone's text sizes, and there are only these five: a figure, a heading, primary, secondary and small. Every role in Ds.kt is one of
+ * them with a weight and an ink. tools/check-one-look.py fails the build on a screen that picks a size itself.
+ */
+
+/** The one big thing on a card: a temperature, a build number. */
+@Suppress("ComposableNaming")
+@Composable
+fun FigureTextStyle(): TextStyle = MaterialTheme.typography.displaySmall
+
+/** The name of a page or of what fills it. */
+@Suppress("ComposableNaming")
+@Composable
+fun HeadingTextStyle(): TextStyle = MaterialTheme.typography.headlineSmall
+
+/** The least: under a symbol, or naming the figure above it. */
+@Suppress("ComposableNaming")
+@Composable
+fun SmallTextStyle(): TextStyle = MaterialTheme.typography.labelMedium
+
 
 /**
  * The one style for "small text that is just there" (captions, labels): Medium weight, full-strength

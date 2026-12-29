@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 
 /**

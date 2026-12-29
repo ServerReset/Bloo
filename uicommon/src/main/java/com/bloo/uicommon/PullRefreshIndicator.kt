@@ -29,8 +29,11 @@ public class RefreshLane : PullRefreshState() {
     /** This page's own refresh is in flight. */
     var refreshing by mutableStateOf(false)
 
-    /** The middle of the page across the window, in px; null is the middle of the window. */
+    /** The middle of the page across the window, in px. Null until the page has been placed, and an unplaced page shows no disc. */
     var centre by mutableStateOf<Float?>(null)
+
+    /** For something that covers the window (the open map): the disc is over the window's middle. */
+    var wholeWindow by mutableStateOf(false)
 }
 
 /**
@@ -58,10 +61,13 @@ public val LocalRefreshIndicator =
 public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: HazeState?, modifier: Modifier = Modifier) {
     val windowWidth = LocalWindowInfo.current.containerSize.width
     state.lanes.forEach { lane ->
+        // A page kept ready beside the one shown, or slid off the screen, has no say here.
+        val centre = if (lane.wholeWindow) windowWidth / 2f else lane.centre
+        if (centre == null || centre < 0f || centre > windowWidth) return@forEach
         key(lane) {
             LaneDisc(
                 lane, hazeState,
-                Modifier.absoluteOffset { IntOffset(lane.centre?.let { (it - windowWidth / 2f).roundToInt() } ?: 0, 0) }.then(modifier),
+                Modifier.absoluteOffset { IntOffset(((if (lane.wholeWindow) null else lane.centre)?.let { it - windowWidth / 2f } ?: 0f).roundToInt(), 0) }.then(modifier),
             )
         }
     }

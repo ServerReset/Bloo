@@ -25,7 +25,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import androidx.wear.compose.material3.TimeText
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.IconBadge

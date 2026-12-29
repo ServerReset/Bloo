@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.PillShape
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.pillItem
@@ -197,7 +198,7 @@ internal fun SearchPill(
                                 value = query,
                                 onValueChange = onQueryChange,
                                 singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+                                textStyle = PrimaryTextStyle().copy(color = scheme.onSurface),
                                 cursorBrush = SolidColor(scheme.primary),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 // Submitting puts the keyboard away so the answer panel above the
@@ -328,7 +329,7 @@ internal val SuggestedSettingKeys = listOf("haptics_enabled", "font_choice", "gl
 @Composable
 private fun SearchPlaceholder(full: String, short: String, color: androidx.compose.ui.graphics.Color) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val style = MaterialTheme.typography.bodyLarge
+    val style = PrimaryTextStyle()
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val fits = measurer.measure(full, style, maxLines = 1).size.width <= constraints.maxWidth
         DsText(if (fits) full else short, role = DsTextRole.Body, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)

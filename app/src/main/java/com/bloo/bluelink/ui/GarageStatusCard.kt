@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.HeadingTextStyle
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassCard
 import androidx.compose.foundation.layout.asPaddingValues
@@ -156,7 +157,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
                     ) {
                         RollingNumber(
                             headline,
-                            style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+                            style = HeadingTextStyle().copy(textAlign = TextAlign.Center),
                             fontWeight = FontWeight.SemiBold,
                         )
                         DsText(

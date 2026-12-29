@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FigureTextStyle
 import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsSubtle
@@ -127,7 +128,7 @@ private fun CurrentConditions(weather: Weather, fahrenheit: Boolean, tint: Color
         Column(Modifier.weight(1f)) {
             RollingNumber(
                 text = weather.tempLabel(fahrenheit),
-                style = MaterialTheme.typography.displaySmall,
+                style = FigureTextStyle(),
                 fontWeight = FontWeight.Bold,
             )
             com.bloo.uicommon.DsLabel(weather.condition.label)

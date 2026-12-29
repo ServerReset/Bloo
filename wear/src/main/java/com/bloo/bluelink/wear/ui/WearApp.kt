@@ -21,7 +21,7 @@ import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.uicommon.RevealText
 

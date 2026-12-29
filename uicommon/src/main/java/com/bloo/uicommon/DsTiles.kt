@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +42,8 @@ class DsTile(
 @Composable
 fun DsTileGrid(tiles: List<DsTile>, modifier: Modifier = Modifier, maxPerRow: Int = 3, symbolsOnly: Boolean = false) {
     if (tiles.isEmpty()) return
-    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-    val detailStyle = MaterialTheme.typography.labelSmall
+    val style = SmallTextStyle().copy(fontWeight = FontWeight.Bold)
+    val detailStyle = SmallTextStyle()
     var widest = ButtonTargetHeight
     if (!symbolsOnly) {
         tiles.forEach { tile ->
@@ -72,7 +70,7 @@ fun DsTileGrid(tiles: List<DsTile>, modifier: Modifier = Modifier, maxPerRow: In
 private fun TileRow(row: List<DsTile>, symbolsOnly: Boolean) {
     val sources = remember(row.size) { List(row.size) { MutableInteractionSource() } }
     val presses = row.mapIndexed { i, tile -> expressivePressFraction(sources[i], tile.enabled) }
-    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val style = SmallTextStyle().copy(fontWeight = FontWeight.Bold)
     val seam = GapHairline
     val pad = seam * 2
     val lines = row.map { if (symbolsOnly) ButtonTargetHeight else rememberLineWidth(it.label, style) + pad }
@@ -135,9 +133,8 @@ private fun TileButton(tile: DsTile, symbolsOnly: Boolean, source: MutableIntera
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GapHairline, Alignment.CenterVertically)) {
             tile.icon?.let { BlooIcon(it, size = IconSize.Feature) }
             if (!symbolsOnly) {
-                // Plain Text: a row sizes its tiles by intrinsics, which the revealing text roles cannot answer.
-                Text(tile.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                tile.detail?.let { Text(it, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center) }
+                RevealText(tile.label, style = SmallTextStyle(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                tile.detail?.let { RevealText(it, style = SmallTextStyle(), textAlign = TextAlign.Center) }
             }
         }
     }

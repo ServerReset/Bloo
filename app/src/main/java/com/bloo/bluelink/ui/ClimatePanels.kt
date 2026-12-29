@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.HeadingTextStyle
+import com.bloo.uicommon.FigureTextStyle
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.tonePanel
 import com.bloo.uicommon.ConfirmCancelButtons
@@ -194,7 +196,7 @@ internal fun SmartClimateSection(
         // The card's one big number: the target, following the slider.
         RollingNumber(
             text = degLabel(target.toString(), fahrenheit),
-            style = MaterialTheme.typography.displaySmall,
+            style = FigureTextStyle(),
             fontWeight = FontWeight.Black,
             // The same warm-to-cool tint as the temperature control below, so both temperatures on the card read alike.
             color = tempColor(target, CLIMATE_TEMP_RANGE_F.first.toFloat(), CLIMATE_TEMP_RANGE_F.last.toFloat()),
@@ -285,7 +287,7 @@ internal fun ClimateRunningSummary(status: VehicleStatus?, sent: ClimateRequest?
                 DsText(strings.setTo, role = DsTextRole.Secondary, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 AnimatedValue(
                     it,
-                    style = MaterialTheme.typography.headlineSmall.copy(
+                    style = HeadingTextStyle().copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     ),

@@ -79,11 +79,11 @@ internal fun FactTile(label: String, value: String, valueMono: Boolean = false, 
     ) {
         RevealText(
             value,
-            style = MaterialTheme.typography.titleMedium.let { if (valueMono) it.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) else it },
+            style = PrimaryTextStyle().let { if (valueMono) it.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) else it },
             fontWeight = FontWeight.Bold,
             color = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         )
-        RevealText(label, style = MaterialTheme.typography.labelMedium, color = LocalContentColor.current.copy(alpha = MutedContentAlpha))
+        RevealText(label, style = SmallTextStyle(), color = LocalContentColor.current.copy(alpha = MutedContentAlpha))
     }
 }
 
@@ -98,7 +98,7 @@ fun StackedRow(label: String, value: String) {
         RowLabel(label)
         RevealText(
             value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = SecondaryTextStyle(),
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
         )

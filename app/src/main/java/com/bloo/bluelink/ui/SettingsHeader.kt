@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FigureTextStyle
 import com.bloo.uicommon.GlassCard
 import com.bloo.uicommon.UpdateBadgedCard
 import com.bloo.uicommon.DsCaption
@@ -23,7 +24,6 @@ import com.bloo.uicommon.StaggeredRevealColumn
 
 import com.bloo.uicommon.TitleSmallText
 
-import com.bloo.uicommon.AnimatedSwap
 
 import com.bloo.uicommon.expandEnterSized
 import com.bloo.uicommon.expandExitSized
@@ -152,9 +152,7 @@ internal fun StatusHeaderRow(icon: ImageVector, tint: Color, title: String, stat
     val words: @Composable () -> Unit = {
         Column {
             TitleSmallText(title)
-            AnimatedSwap(status, label = "statusHeaderText") { s ->
-                DsText(s, role = DsTextRole.Secondary, color = animTint, weight = FontWeight.Medium)
-            }
+            DsText(status, role = DsTextRole.Secondary, color = animTint, weight = FontWeight.Medium)
         }
     }
     // Beside the badge on a window a few words wide, a long word broke mid-letter.
@@ -225,7 +223,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
             } else Row(verticalAlignment = Alignment.Bottom) {
                 RollingNumber(
                     text = if (number > 0) "$number" else "dev",
-                    style = MaterialTheme.typography.displaySmall,
+                    style = FigureTextStyle(),
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(GapGroup))

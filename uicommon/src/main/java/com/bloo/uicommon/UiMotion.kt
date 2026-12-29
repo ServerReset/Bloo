@@ -1,6 +1,5 @@
 package com.bloo.uicommon
 
-import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContent
 import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.graphicsLayer
@@ -72,27 +71,6 @@ public fun expandContentTransform(motion: BlooMotion): ContentTransform =
         initialContentExit = fadeOut(motion.vanish()),
         sizeTransform = SizeTransform { _, _ -> motion.makeRoom() },
     )
-
-/**
- * A value that changes and swaps in place: the old one folds away and the new one opens into its space, with the app's one expand
- * motion. Every text or small value that changes under the user's eye uses this rather than spelling the AnimatedContent out.
- */
-@Composable
-public fun <T> AnimatedSwap(
-    value: T,
-    label: String,
-    modifier: Modifier = Modifier,
-    content: @Composable AnimatedContentScope.(T) -> Unit,
-) {
-    val motion = BlooMotion.current
-    AnimatedContent(
-        targetState = value,
-        transitionSpec = { expandContentTransform(motion) },
-        label = label,
-        modifier = modifier,
-        content = content,
-    )
-}
 
 /** Independent pop-in/pop-out for ONE row-level element that appears while its pebble is open. */
 @Composable

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.FigureTextStyle
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.RollingNumber
 
@@ -94,7 +95,7 @@ internal fun UpdateDeltaHero(currentBuild: Int, newBuild: Int, modifier: Modifie
         ) {
             RollingNumber(
                 "$newBuild",
-                style = MaterialTheme.typography.displaySmall,
+                style = FigureTextStyle(),
                 fontWeight = FontWeight.Bold,
                 color = scheme.primary,
             )

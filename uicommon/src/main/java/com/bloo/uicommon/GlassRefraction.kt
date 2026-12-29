@@ -45,9 +45,7 @@ fun Modifier.appGlassEffect(
     val clarity = if (ultra) 1f else glassClarity
     // `surface` matches the base tone, so the backing only lifts or matches, never darkens; ~0 alpha at high clarity.
     val backing = MaterialTheme.colorScheme.surface.copy(alpha = com.bloo.uicommon.BlooGlass.Refraction.BackingMax * (1f - clarity))
-    val asked = (com.bloo.uicommon.BlooGlass.Refraction.BlurFrosty - (com.bloo.uicommon.BlooGlass.Refraction.BlurFrosty - com.bloo.uicommon.BlooGlass.Refraction.BlurClear) * clarity).dp
-    // Never thinner than words can be read on: with less, every surface needed its own grey sheet to hide the page behind.
-    val blur = maxOf(asked, com.bloo.uicommon.BlooGlass.Refraction.BlurLeast.dp)
+    val blur = (com.bloo.uicommon.BlooGlass.Refraction.BlurFrosty - (com.bloo.uicommon.BlooGlass.Refraction.BlurFrosty - com.bloo.uicommon.BlooGlass.Refraction.BlurClear) * clarity).dp
     val style = remember(shape, backing, blur, ultra) { glassStyle(shape, backing, blur, ultra) }
     // A fixed middle quality rather than Adaptive, so the resolution cannot change mid-gesture.
     val input = if (backdrop) HazeInput.Backdrop(state) else HazeInput.Sources(state)

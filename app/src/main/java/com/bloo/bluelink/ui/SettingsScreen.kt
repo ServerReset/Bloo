@@ -74,7 +74,7 @@ internal fun SettingsScreen(
     // The few values the page itself needs are derived, so the page only recomposes when one of those actually changes.
     val stateRef = vm.state.collectAsStateWithLifecycle()
     val settingsModeNow by vm.settingsMode.collectAsStateWithLifecycle()
-    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val refreshing by vm.settingsRefreshing.collectAsStateWithLifecycle()
     val advancedMode = settingsModeNow == "advanced"
     val aiSupportedNow by remember { androidx.compose.runtime.derivedStateOf { stateRef.value.aiSupported } }
     val hasCars by remember { androidx.compose.runtime.derivedStateOf { stateRef.value.vehicles.isNotEmpty() } }
@@ -95,8 +95,9 @@ internal fun SettingsScreen(
   // page, so system back exits the app; no BackHandler needed.
   BackdropHost {
         // LazyColumn: Settings holds many heavy, independently collapsible sections, and composing them all on every
-        // visit is avoidable work. Pull-to-refresh refreshes every car's status, like the car pages'.
-        Refreshable(refreshing = refreshing, onRefresh = { vm.vehicles.value.forEach { vm.refreshStatus(it) } }) {
+        // visit is avoidable work. Pull-to-refresh checks for an update: the cars beside it are pulled for
+        // themselves, one at a time.
+        Refreshable(refreshing = refreshing, onRefresh = { vm.refreshSettings() }) {
         Box(
             Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter

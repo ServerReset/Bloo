@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 
 /**
  * A status line as a card: a tonal icon badge, a bold title, and an optional muted line under it saying what the status means. [panel]
@@ -39,7 +38,7 @@ fun StatusCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GapHairline)) {
                 RevealText(
                     title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = LocalContentColor.current),
+                    style = PrimaryTextStyle().copy(fontWeight = FontWeight.Bold, color = LocalContentColor.current),
                 )
                 if (subtitle != null) {
                     RevealText(subtitle, style = SecondaryTextStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)

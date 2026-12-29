@@ -1,0 +1,202 @@
+package com.bloo.uicommon
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/*
+ * How text changes, everywhere in the app: like the reels of a slot machine. Each character that differs rolls away and the new one
+ * rolls in behind it, one reel after the next, each inside its own window; characters that stay do not stir. A number that went down
+ * rolls down, everything else rolls up. It is drawn over text already laid out, so wrapping, size and what a screen reader hears are
+ * the text's own, and a text that is not changing pays nothing.
+ */
+
+/** One text's reels. [modifier] goes on the text and [onLayout] on its layout callback. */
+@Stable
+class SlotRoll internal constructor(private val scope: CoroutineScope) {
+    internal var allowed = false
+    internal var ink = Color.Unspecified
+
+    private var shown: TextLayoutResult? = null
+    private var from: TextLayoutResult? = null
+    private var reels: Reels? = null
+    private var changedAt = 0L
+    private var spin: Job? = null
+
+    /** 1 at rest; read only while drawing. */
+    private var progress by mutableFloatStateOf(1f)
+
+    val onLayout: (TextLayoutResult) -> Unit = { now ->
+        val before = shown
+        shown = now
+        val was = before?.layoutInput?.text?.text
+        val isNow = now.layoutInput.text.text
+        if (was != null && was != isNow) {
+            val at = android.os.SystemClock.uptimeMillis()
+            // Text changing faster than it could roll (a slider's readout, a ticker) simply shows the latest.
+            val calm = at - changedAt > SlotCalmMs
+            changedAt = at
+            val next = if (allowed && calm) reelsBetween(before, now) else null
+            spin?.cancel()
+            reels = next
+            from = before.takeIf { next != null }
+            if (next == null) {
+                progress = 1f
+            } else {
+                progress = 0f
+                spin = scope.launch {
+                    animate(0f, 1f, animationSpec = tween(next.lengthMs, easing = LinearEasing)) { value, _ -> progress = value }
+                    from = null
+                    reels = null
+                }
+            }
+        } else if (reels != null && from != null) {
+            // The same text laid out again part way (its row changed width): the windows move with it.
+            reels = reelsBetween(from!!, now)
+        }
+    }
+
+    val modifier: Modifier = Modifier.drawWithContent {
+        val p = progress
+        val set = reels
+        val old = from
+        if (p >= 1f || set == null || old == null) drawContent() else roll(p, set, old)
+    }
+
+    private fun ContentDrawScope.roll(p: Float, set: Reels, old: TextLayoutResult) {
+        set.still.forEach { r -> window(r) { this@roll.drawContent() } }
+        val clock = p * set.lengthMs
+        val color = ink.takeIf { it.isSpecified } ?: old.layoutInput.style.color
+        set.leaving.forEach { reel ->
+            val t = reel.at(clock)
+            if (t < 1f) window(reel.box) { translate(top = -set.way * t * reel.box.height) { drawText(old, color = color) } }
+        }
+        set.arriving.forEach { reel ->
+            val t = reel.at(clock)
+            if (t > 0f) window(reel.box) { translate(top = set.way * (1f - t) * reel.box.height) { this@roll.drawContent() } }
+        }
+    }
+
+    private inline fun ContentDrawScope.window(r: Rect, crossinline draw: ContentDrawScope.() -> Unit) {
+        val scope = this
+        clipRect(r.left, r.top, r.right, r.bottom) { scope.draw() }
+    }
+}
+
+/** One window: where it is, and which place in the run it takes. */
+internal class Reel(val box: Rect, val turn: Int) {
+    fun at(clock: Float): Float = SlotEasing.transform(((clock - turn * SlotStaggerMs) / SlotTurnMs).coerceIn(0f, 1f))
+}
+
+internal class Reels(val still: List<Rect>, val leaving: List<Reel>, val arriving: List<Reel>, val way: Float) {
+    val lengthMs: Int = (SlotTurnMs + SlotStaggerMs * maxOf(leaving.maxOfOrNull { it.turn } ?: 0, arriving.maxOfOrNull { it.turn } ?: 0)).toInt()
+}
+
+/** 1 to roll up, -1 to roll down: a reading that fell rolls down. Pure, so it is unit-tested. */
+internal fun slotWay(before: String, after: String): Float {
+    fun number(s: String) = SlotNumber.find(s.replace(",", ""))?.value?.toDoubleOrNull()
+    val a = number(before) ?: return 1f
+    val b = number(after) ?: return 1f
+    return if (b < a) -1f else 1f
+}
+
+private val SlotNumber = Regex("-?[0-9]+(\\.[0-9]+)?")
+
+/**
+ * What of [text] rolls as one piece, as ranges: characters in a short text, whole words in a longer one (and in scripts whose letters
+ * join), whole lines in a paragraph. Spaces roll with nothing. Pure, so it is unit-tested.
+ */
+internal fun slotPieces(text: String, lineOf: (Int) -> Int): List<IntRange> {
+    val byLine = text.length > SlotWordChars
+    val byWord = !byLine && (text.length > SlotLetterChars || text.any { it.code in 0x0590..0x10FF })
+    val out = ArrayList<IntRange>()
+    var start = -1
+    for (i in 0..text.length) {
+        val blank = i == text.length || text[i] == '\n' || (!byLine && text[i].isWhitespace())
+        val breaks = blank || (start >= 0 && lineOf(i) != lineOf(start)) ||
+            (start >= 0 && !byLine && !byWord && !Character.isLowSurrogate(text[i]) && Character.getType(text[i]) != Character.NON_SPACING_MARK.toInt())
+        if (start >= 0 && breaks) { out += start until i; start = -1 }
+        if (!blank && start < 0) start = i
+    }
+    return out
+}
+
+private fun reelsBetween(before: TextLayoutResult, after: TextLayoutResult): Reels {
+    val old = before.layoutInput.text.text
+    val new = after.layoutInput.text.text
+    fun pieces(layout: TextLayoutResult, text: String) = slotPieces(text) { layout.getLineForOffset(it) }.mapNotNull { r ->
+        val line = layout.getLineForOffset(r.first)
+        // Past the last line shown there is nothing to roll.
+        if (r.last >= layout.getLineEnd(layout.lineCount - 1)) return@mapNotNull null
+        val a = layout.getBoundingBox(r.first)
+        val b = layout.getBoundingBox(r.last)
+        text.substring(r.first, r.last + 1) to
+            Rect(minOf(a.left, b.left), layout.getLineTop(line), maxOf(a.right, b.right), layout.getLineBottom(line))
+    }
+    val was = pieces(before, old)
+    val now = pieces(after, new)
+    val still = ArrayList<Rect>()
+    val kept = BooleanArray(was.size)
+    val rolling = ArrayList<Rect>()
+    for ((piece, box) in now) {
+        val same = was.indices.firstOrNull { !kept[it] && was[it].first == piece && was[it].second.near(box) }
+        if (same != null) { kept[same] = true; still += box } else rolling += box
+    }
+    fun turn(i: Int) = i.coerceAtMost(SlotMaxTurns)
+    return Reels(
+        still = still,
+        leaving = was.filterIndexed { i, _ -> !kept[i] }.mapIndexed { i, it -> Reel(it.second, turn(i)) },
+        arriving = rolling.mapIndexed { i, box -> Reel(box, turn(i)) },
+        way = slotWay(old, new),
+    )
+}
+
+/** In the same place, to within a pixel. */
+private fun Rect.near(o: Rect) = kotlin.math.abs(left - o.left) <= 1f && kotlin.math.abs(top - o.top) <= 1f && kotlin.math.abs(right - o.right) <= 1f
+
+/** This text's reels. Off (a change simply shows) with less motion asked for or when running lean. [color] is the text's own ink. */
+@Composable
+fun rememberSlotRoll(color: Color = Color.Unspecified): SlotRoll {
+    val scope = rememberCoroutineScope()
+    val roll = remember { SlotRoll(scope) }
+    val allowed = !LocalReduceMotion.current && !LocalPowerLean.current
+    val ink = if (color.isSpecified) color else LocalContentColor.current
+    SideEffect { roll.allowed = allowed; roll.ink = ink }
+    return roll
+}
+
+/** A reel's own turn, and how long after its neighbour it starts; at most this many wait. */
+private const val SlotTurnMs = 380f
+private const val SlotStaggerMs = 28f
+private const val SlotMaxTurns = 9
+private const val SlotCalmMs = 260L
+
+/** Off fast, then easing onto its place, as a reel does. */
+private val SlotEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
+
+/** Up to this long a text rolls letter by letter; up to this long word by word; past it, line by line. */
+private const val SlotLetterChars = 28
+private const val SlotWordChars = 90

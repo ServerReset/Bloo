@@ -44,7 +44,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import dev.chrisbanes.haze.HazeState
 
 /** How dark the page behind a dialog gets once the dialog is fully up. */
-public const val DialogScrimAlpha = 0.34f
+public const val DialogScrimAlpha = 0.5f
 
 /** One open dialog; [GlassAlertDialog] hands up its content on every recomposition, so it stays live. */
 @Stable

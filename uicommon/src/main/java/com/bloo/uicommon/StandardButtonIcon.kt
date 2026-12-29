@@ -254,4 +254,4 @@ fun MorphButtonLabel(
 
 /** The one label style every button uses. */
 val ButtonLabelStyle: TextStyle
-    @Composable get() = MaterialTheme.typography.titleMedium
+    @Composable get() = PrimaryTextStyle()

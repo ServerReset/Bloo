@@ -52,7 +52,7 @@ internal fun mapBarMode(selected: Boolean, detailsOpen: Boolean): MapBarMode = w
 internal fun KeepRefreshSpinning(owner: Any, refreshing: Boolean) {
     val refreshIndicator = LocalRefreshIndicator.current
     DisposableEffect(refreshing) {
-        refreshIndicator?.lane(owner)?.refreshing = refreshing
+        refreshIndicator?.lane(owner)?.let { it.wholeWindow = true; it.refreshing = refreshing }
         onDispose { refreshIndicator?.drop(owner) }
     }
 }

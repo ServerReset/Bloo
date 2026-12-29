@@ -24,7 +24,6 @@ import com.bloo.uicommon.PebbleHeaderAction
 
 import com.bloo.uicommon.mutedContentColor
 
-import com.bloo.uicommon.AnimatedSwap
 
 import com.bloo.uicommon.PebbleCloseDamping
 import com.bloo.uicommon.ExpandVisibility
@@ -251,13 +250,11 @@ internal fun PrimaryActions(
             } else {
                 com.bloo.uicommon.BlooIcon(if (locked == true) AppIcons.Lock else Icons.Filled.LockOpen, size = com.bloo.uicommon.IconSize.Feature, tint = stateColor)
             }
-            AnimatedSwap(stateText, label = "lockStateText") { text ->
-                com.bloo.uicommon.TitleText(text,
+            com.bloo.uicommon.TitleText(stateText,
                     color = stateColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
         }
         },
         end = {

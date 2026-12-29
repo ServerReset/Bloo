@@ -18,7 +18,7 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.Slider
 import androidx.wear.compose.material3.SwitchButton
-import androidx.wear.compose.material3.Text
+import com.bloo.bluelink.wear.ui.Text
 import com.bloo.bluelink.data.FEEL_STEP_F
 import com.bloo.bluelink.data.feelLabel
 import kotlin.math.roundToInt

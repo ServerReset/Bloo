@@ -5,7 +5,6 @@ package com.bloo.uicommon
 
 /** The pebble header row, split out of PebbleShell.kt. */
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.setValue
@@ -44,8 +43,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import kotlin.math.max
 
 /**
  * The pebble's header row: glyph, title, summary, and at the far end the split action button or the
@@ -171,14 +168,14 @@ fun PebbleHeaderRow(
                 titleTrailing = titleTrailing, titleTrailingAtEnd = titleTrailingAtEnd,
             )
             if (summary != null) {
-                AnimatedSwap(summary, label = "pebbleSummary") { s -> RollingNumber(
-                    s,
+                RollingNumber(
+                    summary,
                     style = SecondaryTextStyle(),
                     fontWeight = FontWeight.Medium,
                     color = mutedContentColor(),
                     // A narrow card wraps between words rather than cutting the line.
                     maxLines = 2,
-                ) }
+                )
             }
             headerContent?.invoke()
         }

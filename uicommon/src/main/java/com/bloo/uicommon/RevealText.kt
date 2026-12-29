@@ -1,22 +1,12 @@
 package com.bloo.uicommon
 
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.animation.core.Animatable
-import androidx.core.graphics.withSkew
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,14 +19,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -60,12 +43,6 @@ import kotlinx.coroutines.launch
 private fun textRevealAllowed(): Boolean =
     !LocalReduceMotion.current && !LocalPowerLean.current
 
-/** How long a number-only change keeps its digits as rolling inline content: a little over the roll itself. */
-private const val RollMs = 260L
-
-/** A number rolls only when the text was last changed longer ago than this. */
-private const val RollCalmMs = 400L
-
 /** One line's own beat. Short -- the lines should trip out quickly, not crawl. */
 private const val MsPerLine = 110
 
@@ -81,7 +58,7 @@ private const val MaxRevealChars = 320
 
 /**
  * A drop-in replacement for Material3's `Text` (String overload) that writes itself out line by line.
- * When [text] changes the new value simply appears (no re-reveal), so streaming text doesn't flash.
+ * When [text] changes, what differs rolls like a slot machine (see [SlotRoll]).
  */
 @Composable
 fun RevealText(
@@ -131,56 +108,8 @@ fun RevealText(
     val progress = remember { Animatable(0f) }
     val layoutState = remember(text) { mutableStateOf<TextLayoutResult?>(null) }
     val scope = rememberCoroutineScope()
-    // A text CHANGE fades the new value in (not on first composition, which the reveal owns, nor during
-    // a reveal). When only a number changed, just the changed digits roll, drawn as inline content the
-    // number's exact size so wrapping doesn't move; [rollFrom] is the previous text while that plays.
-    val changeFade = remember { Animatable(1f) }
-    // The theme's expressive effects motion, for the plain fade of a changed text.
-    val changeEffects = androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    var seenOnce by remember { mutableStateOf(false) }
-    // The previous text, held outside the snapshot so a number-only change can roll on the very frame
-    // the text changes. (Written after composition, so `remember(text)` still reads the previous text.)
-    val lastText = remember { arrayOf(text) }
-    // Only a change after a pause rolls: text changing faster than the roll (a ticker) simply appears.
-    val lastChangeMs = remember { longArrayOf(0L) }
-    val rollStart = remember(text) {
-        val now = android.os.SystemClock.uptimeMillis()
-        val calm = now - lastChangeMs[0] > RollCalmMs
-        lastChangeMs[0] = now
-        lastText[0].takeIf { calm && onlyNumbersChanged(it, text) }
-    }
-    var rollDone by remember(text) { mutableStateOf(false) }
-    androidx.compose.runtime.SideEffect { lastText[0] = text }
-    val rollFrom = rollStart?.takeUnless { rollDone }
-    LaunchedEffect(text) {
-        if (!seenOnce) {
-            seenOnce = true
-            return@LaunchedEffect
-        }
-        if (rollStart != null) {
-            // A fade begun by an earlier change and cut off by this one must not stay half-transparent.
-            changeFade.snapTo(1f)
-            kotlinx.coroutines.delay(RollMs)
-            rollDone = true
-        } else {
-            changeFade.snapTo(0f)
-            changeFade.animateTo(1f, changeEffects)
-        }
-    }
-    // Only a text whose number is rolling keeps a measurer (each holds its own layout cache).
-    val textMeasurer = if (rollStart != null) rememberTextMeasurer() else null
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val rolled = if (textMeasurer == null) null else rollFrom?.let { from ->
-        val resolved = style.merge(
-            TextStyle(
-                color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight,
-                fontFamily = fontFamily, letterSpacing = letterSpacing,
-            ),
-        ).let { if (it.color.isUnspecified) it.copy(color = LocalContentColor.current) else it }
-        rolledNumbers(text, from, resolved, textMeasurer, density)
-    }
-    // On the layer, so a fade frame is a re-composite, not a recomposition, across every text at once.
-    val motion = Modifier.graphicsLayer { alpha = changeFade.value }
+    // A text CHANGE rolls (see SlotRoll); the first showing is the reveal's.
+    val slot = rememberSlotRoll(color.takeIf { it.isSpecified } ?: style.color)
     val settled by remember { derivedStateOf { progress.value >= 1f } }
     // A single line is drawn whole from the first frame, so its reveal animation is invisible work:
     // this marks it done without launching one coroutine per label (most text in the app is one line).
@@ -210,7 +139,7 @@ fun RevealText(
             }
             clipPath(revealPath) { this@drawWithContent.drawContent() }
         }
-    }).then(motion)
+    }).then(slot.modifier)
     val onLayout: (TextLayoutResult) -> Unit = { result ->
         // The layout is kept only while the reveal still needs it, avoiding a state write per layout after.
         if (progress.value < 1f) layoutState.value = result
@@ -232,109 +161,26 @@ fun RevealText(
                 }
             }
         }
+        slot.onLayout(result)
         callerOnTextLayout?.invoke(result)
     }
-    if (rolled == null) {
-        // Plain text takes the far cheaper String path; only a rolling number needs inline content.
-        Text(
-            text = text,
-            modifier = textModifier,
-            color = color,
-            fontSize = fontSize,
-            fontStyle = fontStyle,
-            fontWeight = fontWeight,
-            fontFamily = fontFamily,
-            letterSpacing = letterSpacing,
-            textDecoration = textDecoration,
-            textAlign = textAlign,
-            lineHeight = lineHeight,
-            overflow = overflow,
-            softWrap = softWrap,
-            maxLines = maxLines,
-            minLines = minLines,
-            onTextLayout = onLayout,
-            style = style,
-        )
-    } else {
-        Text(
-            text = rolled.first,
-            inlineContent = rolled.second,
-            modifier = textModifier,
-            color = color,
-            fontSize = fontSize,
-            fontStyle = fontStyle,
-            fontWeight = fontWeight,
-            fontFamily = fontFamily,
-            letterSpacing = letterSpacing,
-            textDecoration = textDecoration,
-            textAlign = textAlign,
-            lineHeight = lineHeight,
-            overflow = overflow,
-            softWrap = softWrap,
-            maxLines = maxLines,
-            minLines = minLines,
-            onTextLayout = onLayout,
-            style = style,
-        )
-    }
-}
-
-private val DigitRuns = Regex("[0-9]+")
-
-/** [text] with every digit run replaced by a placeholder: two texts with equal skeletons differ only in their numbers. */
-private fun skeleton(text: String): String = text.replace(DigitRuns, "#")
-
-/** Whether [after] differs from [before] in its numbers alone (same words, same layout of digit runs). */
-internal fun onlyNumbersChanged(before: String, after: String): Boolean =
-    before != after && after.any { it.isDigit() } && skeleton(before) == skeleton(after)
-
-/**
- * [text] with each digit run that differs from [previous] swapped for inline content that rolls old to
- * new, sized to the new number so the line doesn't reflow. Returns the string and its inline content.
- */
-private fun rolledNumbers(
-    text: String,
-    previous: String,
-    style: TextStyle,
-    measurer: TextMeasurer,
-    density: androidx.compose.ui.unit.Density,
-): Pair<AnnotatedString, Map<String, InlineTextContent>> {
-    val old = DigitRuns.findAll(previous).map { it.value }.toList()
-    val content = LinkedHashMap<String, InlineTextContent>()
-    val out = androidx.compose.ui.text.buildAnnotatedString {
-        var last = 0
-        DigitRuns.findAll(text).forEachIndexed { i, m ->
-            append(text.substring(last, m.range.first))
-            last = m.range.last + 1
-            val from = old.getOrNull(i)
-            if (from == null || from == m.value) {
-                append(m.value)
-            } else {
-                val id = "roll$i"
-                val box = measurer.measure(m.value, style, maxLines = 1).size
-                content[id] = InlineTextContent(
-                    with(density) {
-                        Placeholder((box.width + 1).toSp(), box.height.toSp(), PlaceholderVerticalAlign.TextCenter)
-                    },
-                ) { RollingRun(from, m.value, style) }
-                appendInlineContent(id, m.value)
-            }
-        }
-        append(text.substring(last))
-    }
-    return out to content
-}
-
-/** One rolling number inside a text: [from] becomes [to] with the app's digit roll, clipped to its own box. */
-@Composable
-private fun RollingRun(from: String, to: String, style: TextStyle) {
-    var current by remember { mutableStateOf(from) }
-    LaunchedEffect(to) { current = to }
-    Box(Modifier.fillMaxSize().clipToBounds()) {
-        AnimatedContent(
-            targetState = current,
-            transitionSpec = { digitRoll() },
-            label = "textRoll",
-        ) { digits -> BasicText(digits, style = style, maxLines = 1, softWrap = false) }
-    }
+    Text(
+        text = text,
+        modifier = textModifier,
+        color = color,
+        fontSize = fontSize,
+        fontStyle = fontStyle,
+        fontWeight = fontWeight,
+        fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration,
+        textAlign = textAlign,
+        lineHeight = lineHeight,
+        overflow = overflow,
+        softWrap = softWrap,
+        maxLines = maxLines,
+        minLines = minLines,
+        onTextLayout = onLayout,
+        style = style,
+    )
 }
