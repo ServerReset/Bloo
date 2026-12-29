@@ -116,7 +116,7 @@ data class ShadowSpec(val alpha: Float, val blur: androidx.compose.ui.unit.Dp, v
 
 object BlooGlass {
     /** The tint the status-bar strip lays over the page. */
-    const val StatusStripTint = 0.18f
+    const val StatusStripTint = 0.94f
 
     // The moving sheen on a liquid rim (GlassChrome): peaks, half-widths, slant and reach.
     const val SheenGlowPeak = 0.40f

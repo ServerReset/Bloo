@@ -90,8 +90,9 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     if (!statusStripAllowed()) return
     val topInset = com.bloo.uicommon.safeTopInsets.asPaddingValues().calculateTopPadding()
     val dark = appIsDarkTheme()
-    val tint = if (dark) Color.White else MaterialTheme.colorScheme.surfaceContainer
-    val topAlpha = if (dark) com.bloo.uicommon.BlooGlass.StatusStripTint else com.bloo.uicommon.BlooGlass.StatusStripTint * 2f
+    // The page's own ground, fading out: with no blur behind the clock, text scrolling up under it has to be covered, not tinted.
+    val tint = if (dark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer
+    val topAlpha = com.bloo.uicommon.BlooGlass.StatusStripTint
     // While the big map is open the whole app is blurred evenly (MapBlurLayer), so the strip cross-fades from its tapering frost to the
     // same even blur on the map's own spring: the status bar then continues the blur with no seam.
     val mapAmount = androidx.compose.animation.core.animateFloatAsState(
@@ -115,8 +116,8 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
         val stripTint = remember(tint, topAlpha) {
             Brush.verticalGradient(
                 0f to tint.copy(alpha = topAlpha),
-                0.45f to tint.copy(alpha = topAlpha * 0.55f),
-                0.8f to tint.copy(alpha = topAlpha * 0.12f),
+                0.6f to tint.copy(alpha = topAlpha * 0.9f),
+                0.85f to tint.copy(alpha = topAlpha * 0.5f),
                 1f to Color.Transparent,
             )
         }
