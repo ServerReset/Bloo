@@ -54,7 +54,7 @@ internal fun WearFaceEditor(car: VehicleSnapshot, slots: List<String>, onPickSlo
                                     onPickSlot(i)
                                 }
                             }
-                            WearQuadrantGrid(actions, Modifier.fillMaxSize())
+                            WearQuadrantGrid(actions, Modifier.fillMaxSize(), iconsInward = true)
                             WearRoundButton(
                                 size = face * 0.27f,
                                 description = LocalWearStrings.current.doneWord,

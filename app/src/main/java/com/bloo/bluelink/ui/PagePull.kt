@@ -1,5 +1,9 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.layout.Layout
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -49,6 +53,9 @@ internal fun Modifier.pullPage(): Modifier {
 @Composable
 internal fun PullLockup(nodeTop: Dp, modifier: Modifier = Modifier) {
     val pull = LocalPagePull.current ?: return
+    // Not built until a pull begins: every page carries this, and almost none of them is being pulled.
+    val pulling by remember(pull) { derivedStateOf { pull.push() > 0f } }
+    if (!pulling) return
     Box(
         modifier.fillMaxWidth().layout { measurable, constraints ->
             val lockup = measurable.measure(constraints.copy(minHeight = 0))
@@ -70,18 +77,17 @@ internal fun PullLockup(nodeTop: Dp, modifier: Modifier = Modifier) {
 @Composable
 internal fun PullRoom(rest: Dp) {
     val pull = LocalPagePull.current
-    Box(
-        Modifier.fillMaxWidth().layout { measurable, constraints ->
-            val height = rest.roundToPx() + (pull?.push?.invoke() ?: 0f).toInt()
-            val lockup = measurable.measure(constraints)
-            layout(lockup.width, height) {
-                lockup.placeWithLayer(0, 0) {
-                    translationY = pull?.lockupTop?.invoke() ?: 0f
-                    alpha = pull?.lockupAlpha?.invoke() ?: 0f
-                }
+    val pulling by remember(pull) { derivedStateOf { pull != null && pull.push() > 0f } }
+    Layout(content = { if (pulling) BrandLockup() }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val height = rest.roundToPx() + (pull?.push?.invoke() ?: 0f).toInt()
+        val lockup = measurables.firstOrNull()?.measure(constraints.copy(minHeight = 0))
+        layout(constraints.maxWidth, height) {
+            lockup?.placeWithLayer(0, 0) {
+                translationY = pull?.lockupTop?.invoke() ?: 0f
+                alpha = pull?.lockupAlpha?.invoke() ?: 0f
             }
-        },
-    ) { if (pull != null) BrandLockup() }
+        }
+    }
 }
 
 /** The logo and name to the disc's left and the build to its right. */

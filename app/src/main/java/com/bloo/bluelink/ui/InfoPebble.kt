@@ -321,7 +321,12 @@ private fun localizedOpenLabels(labels: List<String>, strings: com.bloo.bluelink
 @Composable
 private fun LinkTiles(links: List<UiAction>) {
     val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-    val widest = links.flatMap { it.label.split(' ') }.maxOfOrNull { com.bloo.uicommon.rememberLineWidth(it, style) } ?: return
+    // One measurer over the longest words, once, not one per word.
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val widest = remember(links.map { it.label }, style, density) {
+        with(density) { links.flatMap { it.label.split(' ') }.maxOfOrNull { measurer.measure(it, style).size.width.toDp() } }
+    } ?: return
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val perRow = if ((widest + GapRow * 2) * 3 + GapRow * 2 <= maxWidth) 3 else 2
         Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {

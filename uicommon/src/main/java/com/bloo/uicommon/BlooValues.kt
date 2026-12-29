@@ -595,6 +595,10 @@ val SeamCornerMorphed = BlooShape.Radius
 /** The app's shared control and bar sizes (the phone's tokens read these). */
 /** Segmented/picker track heights: with icons, and plain text-only. */
 object BlooSize {
+    /** A watch fact card's round badge and the symbol in it. */
+    val WearFactBadge = androidx.compose.ui.unit.Dp(30f)
+    val WearFactGlyph = androidx.compose.ui.unit.Dp(18f)
+
     /** An icon-only chip in the car header: a circle this wide. */
     val IconChip = androidx.compose.ui.unit.Dp(44f)
 

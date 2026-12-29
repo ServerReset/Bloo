@@ -81,6 +81,8 @@ internal fun WearQuadrantGrid(
     modifier: Modifier = Modifier,
     press: QuadrantPress? = null,
     onHold: (() -> Unit)? = null,
+    /** Every icon sits in toward the hub: for the editor, whose full names ("Lock / unlock") reach over them otherwise. */
+    iconsInward: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val unit = LocalFaceUnit.current
@@ -173,7 +175,7 @@ internal fun WearQuadrantGrid(
                 // The press is read while placing, so a spring frame moves the glyphs without measuring them again.
                 val geometry = FaceGeometry(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), pxU, press)
                 glyphs.forEachIndexed { q, p ->
-                    val at = geometry.glyphCentre(q, detailed = !slots[q]?.detail.isNullOrBlank())
+                    val at = geometry.glyphCentre(q, detailed = iconsInward || !slots[q]?.detail.isNullOrBlank())
                     p.place((at.x - p.width / 2f).roundToInt(), (at.y - p.height / 2f).roundToInt())
                 }
             }

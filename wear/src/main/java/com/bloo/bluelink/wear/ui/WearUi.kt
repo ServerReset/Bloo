@@ -50,6 +50,8 @@ import androidx.compose.foundation.layout.height
 fun WearListScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(vertical = com.bloo.uicommon.BlooSize.WearListVerticalPad),
+    /** Between items: a section's air by default; a page of related cards sets them close. */
+    spacing: androidx.compose.ui.unit.Dp = SectionGap,
     content: TransformingLazyColumnScope.() -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()
@@ -66,7 +68,7 @@ fun WearListScreen(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             // Air between the sections, so one group does not run into the next.
-            verticalArrangement = Arrangement.spacedBy(SectionGap),
+            verticalArrangement = Arrangement.spacedBy(spacing),
             contentPadding = PaddingValues(top = 0.dp, bottom = 0.dp),
             content = {
                 item(key = "wear-list-top-pad") { Spacer(Modifier.height(topPad)) }

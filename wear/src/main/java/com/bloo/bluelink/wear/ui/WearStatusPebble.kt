@@ -1,122 +1,87 @@
 package com.bloo.bluelink.wear
 
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.lazy.transformedHeight
+import androidx.wear.compose.material3.lazy.TransformationSpec
+import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.Text
 import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.uicommon.AppIcons
 
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.fitRound
-import com.bloo.uicommon.rememberRelativeTime
 
 /**
- * The one number a page is about, large, with what it measures under it: the way the face shows the charge. Each page leads with one, so
- * the wearer reads the car's main figure first and the rest of the page after it.
+ * The car's state: the battery or engine and range up top, then a card for each thing it is doing now and for charging. Each is
+ * shown only when the car reports it. One list item each, so they morph at the edges and only what is near the screen is built.
  */
-@Composable
-internal fun WearHero(value: String, caption: String?, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WatchListInset).fitRound(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        RevealText(
-            value,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
-        if (!caption.isNullOrBlank()) {
-            Text(
-                caption,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-/** One fact, in the standard type scale, centred so it fits the round display. */
-@Composable
-private fun WearFact(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color? = null) {
-    Text(
-        "$label · $value",
-        // As wide as its words, so only a long fact near the top or bottom shrinks to the curve.
-        modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH).fitRound(),
-        style = MaterialTheme.typography.bodyMedium,
-        color = valueColor ?: MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-    )
-}
-
-/**
- * The car's state, in two pages: the battery or engine and range at the top, then what the car is doing now, and the charging figures on
- * their own page when it has a battery. Each fact is shown only when the car reports it.
- */
-@Composable
-internal fun WearStatusPebble(v: VehicleSnapshot, stale: Boolean) {
-    val strings = LocalWearStrings.current
+internal fun TransformingLazyColumnScope.wearStatusItems(v: VehicleSnapshot, strings: WearStrings, spec: TransformationSpec) {
     val facts = WearCarFacts.status(v, strings = strings).toMap()
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
-        val battery = facts["Battery"]
-        if (battery != null) {
-            WearHero(battery, facts["Range"]?.let { range -> strings.rangeCaptionTpl.replace("%1\$s", range) })
-        } else facts["Engine"]?.let { engine -> WearHero(engine, null) }
-        val now = listOf("Doors", "Climate", "Moving").mapNotNull { label -> facts[label]?.let { factLabel(label, strings) to it } }
-        if (now.isNotEmpty()) {
-            ListHeader { Text(strings.nowHeader) }
-            now.forEach { (label, value) -> WearFact(label, value) }
-        }
-        val charging = listOf("Charging", "Charge limit").mapNotNull { label -> facts[label]?.let { factLabel(label, strings) to it } }
-        if (charging.isNotEmpty()) {
-            ListHeader { Text(strings.notifChargingWord) }
-            charging.forEach { (label, value) -> WearFact(label, value) }
+    val battery = facts["Battery"]
+    if (battery != null) {
+        item(key = "hero") { WearHeroCard(battery, facts["Range"]?.let { strings.rangeCaptionTpl.replace("%1\$s", it) }, v.percent, spec) }
+    } else {
+        facts["Engine"]?.let { engine -> item(key = "hero") { WearHeroCard(engine, strings.factEngine, null, spec) } }
+    }
+    fun cards(header: String, keys: List<String>) {
+        val shown = keys.mapNotNull { key -> facts[key]?.let { key to it } }
+        if (shown.isEmpty()) return
+        item(key = "header-$header") { ListHeader(Modifier.transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) { Text(header) } }
+        shown.forEach { (key, value) ->
+            item(key = key) {
+                val tone = when {
+                    key == "Doors" && v.locked == false -> FactTone.Warning
+                    key == "Climate" && v.climateOn == true -> FactTone.Active
+                    key == "Charging" && v.charging == true -> FactTone.Active
+                    else -> FactTone.Plain
+                }
+                WearFactCard(factIcon(key, v.locked), factLabel(key, strings), value, spec, tone)
+            }
         }
     }
+    cards(strings.nowHeader, listOf("Doors", "Climate", "Moving"))
+    cards(strings.notifChargingWord, listOf("Charging", "Charge limit"))
 }
 
 /**
- * The car's upkeep and the data behind it: the next service leads, then the odometer and plate, then how fresh the reading is and the
- * Refresh button. The watch does not show where the car is.
+ * The car's upkeep and the data behind it: the next service leads, then the odometer and plate, then how fresh the reading is and
+ * the Refresh button. The watch does not show where the car is.
  */
-@Composable
-internal fun WearCarCarePebble(
+internal fun TransformingLazyColumnScope.wearCareItems(
     v: VehicleSnapshot,
+    updated: String?,
     stale: Boolean,
     refreshing: Boolean,
     canRefresh: Boolean,
     onRefresh: () -> Unit,
+    strings: WearStrings,
+    spec: TransformationSpec,
 ) {
-    val strings = LocalWearStrings.current
     val care = WearCarFacts.care(v, strings = strings).toMap()
     val service = care["Service"]
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap)) {
-        // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
-        val hero = service ?: care["Odometer"]
-        if (hero != null) WearHero(hero, caption = if (service != null) strings.serviceCaption else strings.odometerCaption)
-        val car = listOf("Odometer", "Plate").mapNotNull { label -> care[label]?.let { factLabel(label, strings) to it } }
-        if (car.isNotEmpty()) {
-            ListHeader { Text(strings.groupCar) }
-            car.forEach { (label, value) -> WearFact(label, value) }
-        }
-        // Live: the phone's own label (:uicommon), so "5 min ago" moves on while the page stays open.
-        val updated = rememberRelativeTime(v.fetchedAt)?.takeIf { it.isNotBlank() }
-        if (hero == null && car.isEmpty() && !refreshing && updated == null && !canRefresh) {
+    // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
+    val hero = service ?: care["Odometer"]
+    if (hero != null) item(key = "hero") { WearHeroCard(hero, if (service != null) strings.serviceCaption else strings.odometerCaption, null, spec) }
+    // The figure already leading the page is not said again under it.
+    listOfNotNull("Odometer".takeIf { service != null }, "Plate").forEach { key ->
+        care[key]?.let { value -> item(key = key) { WearFactCard(factIcon(key, null), factLabel(key, strings), value, spec) } }
+    }
+    if (hero == null && care.isEmpty() && !refreshing && updated == null && !canRefresh) {
+        item(key = "empty") {
             Text(
                 strings.mileageEmptyText,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WearContentPadH),
@@ -125,22 +90,24 @@ internal fun WearCarCarePebble(
                 textAlign = TextAlign.Center,
             )
         }
-        if (refreshing || updated != null || canRefresh) {
-            ListHeader { Text(strings.dataHeader) }
-            if (refreshing || updated != null) {
-                WearFact(
-                    strings.updatedWord,
-                    if (refreshing) strings.refreshingWord else updated.orEmpty(),
-                    valueColor = if (stale && !refreshing) MaterialTheme.colorScheme.error else null,
-                )
-            }
-            if (canRefresh) {
-                Button(
-                    onClick = onRefresh,
-                    label = { Text(strings.refreshWord) },
-                    icon = { Icon(AppIcons.Refresh, contentDescription = null) },
-                )
-            }
+    }
+    if (refreshing || updated != null) {
+        item(key = "Updated") {
+            WearFactCard(
+                factIcon("Updated", null), strings.updatedWord, if (refreshing) strings.refreshingWord else updated.orEmpty(), spec,
+                if (stale && !refreshing) FactTone.Warning else FactTone.Plain,
+            )
+        }
+    }
+    if (canRefresh) {
+        item(key = "refresh") {
+            Button(
+                onClick = onRefresh,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WatchListInset).transformedHeight(this, spec),
+                transformation = SurfaceTransformation(spec),
+                label = { Text(strings.refreshWord) },
+                icon = { Icon(AppIcons.Refresh, contentDescription = null) },
+            )
         }
     }
 }

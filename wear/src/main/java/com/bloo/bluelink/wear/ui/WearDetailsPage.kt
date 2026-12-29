@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.rememberRelativeTime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +50,15 @@ internal fun rememberWearUpdateState(): WearUpdateState {
 internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: CarSection) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    WearListScreen(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = com.bloo.uicommon.BlooSize.WearListTopPad, bottom = com.bloo.uicommon.BlooSize.WearListBottomPad)) {
+    val strings = LocalWearStrings.current
+    val spec = androidx.wear.compose.material3.lazy.rememberTransformationSpec()
+    // Live: "5 min ago" moves on while the page stays open.
+    val updated = rememberRelativeTime(ui.car.fetchedAt)?.takeIf { it.isNotBlank() }
+    WearListScreen(
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = com.bloo.uicommon.BlooSize.WearListTopPad, bottom = com.bloo.uicommon.BlooSize.WearListBottomPad),
+        // The fact cards of a page belong together; the pages made of whole pebbles keep their section air.
+        spacing = if (section == CarSection.STATUS || section == CarSection.CARE) com.bloo.uicommon.BlooSize.MicroGap4 else com.bloo.uicommon.BlooSize.MicroGap8,
+    ) {
         ui.lastResult?.takeIf { it.vin == ui.car.vin && !it.ok }?.let { failure ->
             item(key = "failure") {
                 Text(
@@ -64,16 +73,8 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
         when (section) {
             // Smart climate and every preset from the phone are what the wearer swipes to first.
             CarSection.CLIMATE -> item { WearClimatePebble(ui.repo, ui.car, ui.pending, ui.send) }
-            CarSection.STATUS -> item { WearStatusPebble(ui.car, ui.stale) }
-            CarSection.CARE -> item {
-                WearCarCarePebble(
-                    ui.car,
-                    stale = ui.stale,
-                    refreshing = ui.refreshing,
-                    canRefresh = ui.signedIn,
-                    onRefresh = { ui.repo.refresh() },
-                )
-            }
+            CarSection.STATUS -> wearStatusItems(ui.car, strings, spec)
+            CarSection.CARE -> wearCareItems(ui.car, updated, ui.stale, ui.refreshing, ui.signedIn, { ui.repo.refresh() }, strings, spec)
             CarSection.SETTINGS -> {
                 update.error?.let { message ->
                     item(key = "update-error") {
