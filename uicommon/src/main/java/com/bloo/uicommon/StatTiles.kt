@@ -55,9 +55,10 @@ fun StatTiles(tiles: List<StatTile>, modifier: Modifier = Modifier) {
         },
     ) { measurables, constraints ->
         val gap = gapDp.roundToPx()
-        val width = constraints.maxWidth
         var perLine = if (measurables.size == 4) 2 else 3
         val widest = measurables.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+        // Asked for its preferred size, a parent gives no width limit: the tiles' own widths are the answer then.
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else widest * perLine + gap * (perLine - 1)
         while (perLine > 1 && widest * perLine + gap * (perLine - 1) > width) perLine--
         // A short last line keeps the tiles their width, rather than stretching to fill.
         val tileWidth = (width - gap * (perLine - 1)) / perLine

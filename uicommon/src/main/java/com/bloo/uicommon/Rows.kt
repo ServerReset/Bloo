@@ -3,6 +3,7 @@ package com.bloo.uicommon
 
 
 
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.width
@@ -74,7 +75,7 @@ fun StatusRow(label: String, value: String, valueMono: Boolean = false) {
 @Composable
 private fun FactTile(label: String, value: String, valueMono: Boolean) {
     Column(
-        Modifier.tonePanel(PanelTone.Subtle, PanelShape, androidx.compose.foundation.layout.PaddingValues(GapGroup))
+        Modifier.layoutId(FactTileId).tonePanel(PanelTone.Subtle, PanelShape, androidx.compose.foundation.layout.PaddingValues(GapGroup))
             .semantics(mergeDescendants = true) {},
     ) {
         RevealText(

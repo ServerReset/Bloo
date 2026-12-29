@@ -1,5 +1,6 @@
 package com.bloo.uicommon
 
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -49,30 +50,36 @@ private object TileScope : ColumnScope {
     override fun Modifier.alignBy(alignmentLine: androidx.compose.ui.layout.VerticalAlignmentLine): Modifier = this
 }
 
-/** Two equal columns in reading order; a child too wide for half the width takes a whole line. Tiles on a line share its height. */
+/** Marks a [FactTile][StatusRow]: the only children asked how wide they would like to be. */
+internal const val FactTileId = "factTile"
+
+/**
+ * Two equal columns of fact tiles in reading order; a tile too wide for half takes a whole line, and tiles on a line share its
+ * height. Anything else in the panel gets a line of its own and is simply measured: asking an arbitrary layout for its preferred
+ * size crashes some (anything that composes while measuring, and grids written for a known width).
+ */
 @Composable
 private fun TileColumns(gap: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
     androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
         val gapPx = gap.roundToPx()
         val width = constraints.maxWidth
         val half = ((width - gapPx) / 2).coerceAtLeast(0)
-        val wide = measurables.map { it.maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) > half }
-        val lines = mutableListOf<List<Int>>()
+        fun narrow(i: Int) = measurables[i].layoutId == FactTileId &&
+            measurables[i].maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) <= half
+        val fits = BooleanArray(measurables.size) { narrow(it) }
+        val placed = mutableListOf<List<androidx.compose.ui.layout.Placeable>>()
         var i = 0
         while (i < measurables.size) {
-            if (!wide[i] && i + 1 < measurables.size && !wide[i + 1]) {
-                lines += listOf(i, i + 1)
+            if (fits[i] && i + 1 < measurables.size && fits[i + 1]) {
+                val pair = listOf(measurables[i], measurables[i + 1])
+                val h = pair.maxOf { it.minIntrinsicHeight(half) }
+                placed += pair.map { it.measure(androidx.compose.ui.unit.Constraints(minWidth = half, maxWidth = half, minHeight = h)) }
                 i += 2
             } else {
-                lines += listOf(i)
+                // Alone on its line it takes all of it: half a line left empty read as something missing.
+                placed += listOf(measurables[i].measure(androidx.compose.ui.unit.Constraints(minWidth = width, maxWidth = width)))
                 i += 1
             }
-        }
-        val placed = lines.map { line ->
-            // A tile alone on its line takes all of it: half a line left empty read as something missing.
-            val w = if (line.size == 1) width else half
-            val h = line.maxOf { measurables[it].minIntrinsicHeight(w) }
-            line.map { measurables[it].measure(androidx.compose.ui.unit.Constraints(minWidth = w, maxWidth = w, minHeight = h)) }
         }
         val height = placed.sumOf { line -> line.maxOf { it.height } } + gapPx * (placed.size - 1).coerceAtLeast(0)
         layout(width, height) {
