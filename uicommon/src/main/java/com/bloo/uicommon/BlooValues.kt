@@ -599,8 +599,7 @@ object BlooSize {
     val WearFactBadge = androidx.compose.ui.unit.Dp(30f)
     val WearFactGlyph = androidx.compose.ui.unit.Dp(18f)
 
-    /** An icon-only chip in the car header: a circle this wide. */
-    val IconChip = androidx.compose.ui.unit.Dp(44f)
+
 
     val TrackWithIcon = 48.dp
     val TrackPlain = 44.dp

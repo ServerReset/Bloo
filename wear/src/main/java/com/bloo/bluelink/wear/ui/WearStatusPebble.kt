@@ -29,8 +29,7 @@ import com.bloo.uicommon.fitRound
  * The car's state: the battery or engine and range up top, then a card for each thing it is doing now and for charging. Each is
  * shown only when the car reports it. One list item each, so they morph at the edges and only what is near the screen is built.
  */
-internal fun TransformingLazyColumnScope.wearStatusItems(v: VehicleSnapshot, strings: WearStrings, spec: TransformationSpec) {
-    val facts = WearCarFacts.status(v, strings = strings).toMap()
+internal fun TransformingLazyColumnScope.wearStatusItems(v: VehicleSnapshot, facts: Map<String, String>, strings: WearStrings, spec: TransformationSpec) {
     val battery = facts["Battery"]
     if (battery != null) {
         item(key = "hero") { WearHeroCard(battery, facts["Range"]?.let { strings.rangeCaptionTpl.replace("%1\$s", it) }, v.percent, spec) }
@@ -62,7 +61,7 @@ internal fun TransformingLazyColumnScope.wearStatusItems(v: VehicleSnapshot, str
  * the Refresh button. The watch does not show where the car is.
  */
 internal fun TransformingLazyColumnScope.wearCareItems(
-    v: VehicleSnapshot,
+    care: Map<String, String>,
     updated: String?,
     stale: Boolean,
     refreshing: Boolean,
@@ -71,7 +70,6 @@ internal fun TransformingLazyColumnScope.wearCareItems(
     strings: WearStrings,
     spec: TransformationSpec,
 ) {
-    val care = WearCarFacts.care(v, strings = strings).toMap()
     val service = care["Service"]
     // Each part only with something in it: a car that has reported nothing showed a bare "odometer" and an empty box.
     val hero = service ?: care["Odometer"]

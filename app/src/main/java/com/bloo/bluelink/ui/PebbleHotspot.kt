@@ -66,9 +66,10 @@ internal fun HotspotSlot(
             } else {
                 Column {
                     Spacer(Modifier.height(GapGroup))
+                    val pin = remember(v.vin, section, strings.unpinWord) { PebblePin(pinned = true, label = strings.unpinWord) { vm.setHotspot(v, section) } }
                     CompositionLocalProvider(
                         LocalForceExpanded provides true,
-                        LocalPebblePin provides PebblePin(pinned = true, label = strings.unpinWord) { vm.setHotspot(v, section) },
+                        LocalPebblePin provides pin,
                     ) {
                         SinglePebble(section, v, stateSource, vm, Modifier)
                     }

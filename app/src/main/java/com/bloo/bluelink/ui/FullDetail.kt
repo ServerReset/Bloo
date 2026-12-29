@@ -341,7 +341,8 @@ private fun FitRow(modifier: Modifier = Modifier, content: @Composable () -> Uni
     androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
         val gapPx = gap.roundToPx()
         val placeables = measurables.map { it.measure(androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth)) }
-        val natural = IntArray(measurables.size) { measurables[it].maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) }
+        // The measured widths decide: a chip narrower than the row is at its natural width, and one wider only ever shows alone.
+        val natural = IntArray(placeables.size) { placeables[it].width }
         val kept = chipsThatFit(natural, IntArray(measurables.size) { measurables[it].layoutId as? Int ?: Int.MAX_VALUE }, constraints.maxWidth, gapPx)
         val shown = placeables.filterIndexed { i, _ -> kept[i] }
         val width = shown.sumOf { it.width } + gapPx * (shown.size - 1).coerceAtLeast(0)

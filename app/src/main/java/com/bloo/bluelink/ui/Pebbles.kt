@@ -208,7 +208,8 @@ internal fun PebbleList(
                             .onSizeChanged { PebbleHeights.record(v.vin, section, it.height) },
                     ) {
                         // A pin button where there is a slot to pin into. The controls are the slot's own and have none.
-                        val pin = if (pinHotspot && section != "controls") PebblePin(pinned = false, label = pinLabel) { haptics?.heavy(); vm.setHotspot(v, section) } else null
+                        // Remembered: a new one each time would redraw the card header that reads it.
+                        val pin = if (pinHotspot && section != "controls") remember(v.vin, section, pinLabel) { PebblePin(pinned = false, label = pinLabel) { haptics?.heavy(); vm.setHotspot(v, section) } } else null
                         CompositionLocalProvider(LocalPebbleFloating provides isDragging, LocalPebblePin provides pin) {
                             com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
                         }

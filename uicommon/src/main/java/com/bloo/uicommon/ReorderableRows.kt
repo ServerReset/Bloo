@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.zIndex
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -114,7 +113,6 @@ fun <T> ReorderableRows(
     var order by remember { mutableStateOf(items) }
     var draggingKey by remember { mutableStateOf<Any?>(null) }
     var offsetY by remember { mutableFloatStateOf(0f) }
-    var offsetX by remember { mutableFloatStateOf(0f) }
     // Where the finger holding the item is, down the window: what the auto-scroll reads.
     var dragWindowY by remember { mutableFloatStateOf(Float.NaN) }
     val heights = remember { mutableStateMapOf<Any, Int>() }
@@ -225,7 +223,6 @@ fun <T> ReorderableRows(
                         .graphicsLayer {
                             // The dragged pebble follows the finger on both axes so it can be carried
                             // to the hot-seat column; the vertical part drives the reorder.
-                            translationX = if (dragging) offsetX else 0f
                             translationY = if (dragging) offsetY else (1f - intro.value) * BlooSize.MicroGap28.toPx()
                             scaleX = lift
                             scaleY = lift
@@ -266,15 +263,11 @@ fun <T> ReorderableRows(
                     val settleHome: ((() -> Unit)?) -> Unit = { landed ->
                         settlingKey = k
                         settleJob = scope.launch {
-                            val ax = Animatable(offsetX)
                             val ay = Animatable(offsetY)
-                            coroutineScope {
-                                launch { ax.animateTo(0f, DragSettleSpec) { offsetX = value } }
-                                launch { ay.animateTo(0f, DragSettleSpec) { offsetY = value } }
-                            }
+                            ay.animateTo(0f, DragSettleSpec) { offsetY = value }
                             if (draggingKey == k) {
                                 draggingKey = null; settlingKey = null
-                                offsetX = 0f; offsetY = 0f
+                                offsetY = 0f
                             }
                             landed?.invoke()
                         }
@@ -282,11 +275,10 @@ fun <T> ReorderableRows(
                     detectDragGesturesAfterLongPress(
                         onDragStart = {
                             // Picking up an item that is still settling takes over from where it is.
-                            val carryX = if (settleJob?.isActive == true && draggingKey == k) offsetX else 0f
                             val carryY = if (settleJob?.isActive == true && draggingKey == k) offsetY else 0f
                             settleJob?.cancel()
                             settlingKey = null
-                            draggingKey = k; offsetY = carryY; offsetX = carryX
+                            draggingKey = k; offsetY = carryY
                             dragWindowY = Float.NaN
                             onPickUpNow?.invoke()
                         },

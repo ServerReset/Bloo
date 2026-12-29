@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import androidx.compose.runtime.remember
 import com.bloo.uicommon.rememberRelativeTime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,9 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
     val spec = androidx.wear.compose.material3.lazy.rememberTransformationSpec()
     // Live: "5 min ago" moves on while the page stays open.
     val updated = rememberRelativeTime(ui.car.fetchedAt)?.takeIf { it.isNotBlank() }
+    // Worked out when the car or the language changes, not each time the list runs.
+    val statusFacts = remember(ui.car, strings) { WearCarFacts.status(ui.car, strings = strings).toMap() }
+    val careFacts = remember(ui.car, strings) { WearCarFacts.care(ui.car, strings = strings).toMap() }
     WearListScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(top = com.bloo.uicommon.BlooSize.WearListTopPad, bottom = com.bloo.uicommon.BlooSize.WearListBottomPad),
         // The fact cards of a page belong together; the pages made of whole pebbles keep their section air.
@@ -73,8 +77,8 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
         when (section) {
             // Smart climate and every preset from the phone are what the wearer swipes to first.
             CarSection.CLIMATE -> item { WearClimatePebble(ui.repo, ui.car, ui.pending, ui.send) }
-            CarSection.STATUS -> wearStatusItems(ui.car, strings, spec)
-            CarSection.CARE -> wearCareItems(ui.car, updated, ui.stale, ui.refreshing, ui.signedIn, { ui.repo.refresh() }, strings, spec)
+            CarSection.STATUS -> wearStatusItems(ui.car, statusFacts, strings, spec)
+            CarSection.CARE -> wearCareItems(careFacts, updated, ui.stale, ui.refreshing, ui.signedIn, { ui.repo.refresh() }, strings, spec)
             CarSection.SETTINGS -> {
                 update.error?.let { message ->
                     item(key = "update-error") {
