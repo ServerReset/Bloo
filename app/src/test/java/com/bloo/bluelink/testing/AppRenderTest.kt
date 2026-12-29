@@ -1,5 +1,6 @@
 package com.bloo.bluelink.testing
 
+import com.bloo.bluelink.ui.setHotspot
 import com.bloo.bluelink.data.setClassicHeadings
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.activity.ComponentActivity
@@ -156,6 +157,10 @@ class AppRenderTest(private val case: String) {
         }
         if ("adv" in flags) {
             rule.runOnUiThread { vm.setSettingsMode("advanced") }
+            settle(1_500)
+        }
+        if ("pin" in flags) {
+            rule.runOnUiThread { vm.vehicles.value.firstOrNull()?.let { vm.setHotspot(it, "climate") } }
             settle(1_500)
         }
         if ("full" in flags) {

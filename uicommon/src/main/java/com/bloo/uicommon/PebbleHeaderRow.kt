@@ -5,6 +5,9 @@ package com.bloo.uicommon
 
 /** The pebble header row, split out of PebbleShell.kt. */
 
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.setValue
@@ -153,7 +156,9 @@ fun PebbleHeaderRow(
         // The controls at their smallest (icons only) behind the gap that separates them.
         // A compacted button is as wide as it is tall, plus its padding: about a gap more than a target.
         val button = ButtonTargetHeight + GapGroup
-        val controls = if (headerAction != null && canToggle) button * 2 + BlooSize.SplitSeam else button
+        // Where the screen has a pinned slot, an open card carries the button that moves it there or back.
+        val pin = LocalPebblePin.current?.takeIf { it.pinned || expanded }
+        val controls = (if (headerAction != null && canToggle) button * 2 + BlooSize.SplitSeam else button) + (if (pin != null) button else BlooSize.Zero)
         FitOrStack(startMin = wordWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), centerStacked = true, stackedSpacing = GapRow, onStacked = { stacked = it }, start = {
         Column(Modifier.fillMaxWidth()) {
             PebbleTitleRow(
@@ -180,21 +185,27 @@ fun PebbleHeaderRow(
         val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         val effectsSize = MaterialTheme.motionScheme.defaultEffectsSpec<androidx.compose.ui.unit.IntSize>()
         AnimatedVisibility(
-            visible = !forceExpanded && (headerAction != null || canToggle),
+            visible = pin != null || (!forceExpanded && (headerAction != null || canToggle)),
             enter = fadeIn(effects) + expandHorizontally(effectsSize),
             exit = fadeOut(effects) + shrinkHorizontally(effectsSize),
         ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
         // Gap between the weighted text column and the trailing control.
         Spacer(Modifier.width(GapGroup))
-            if (headerAction != null) {
+            if (pin != null) {
+                MorphIconButton(onClick = { haptics?.click(); pin.onToggle() }, description = pin.label, filled = pin.pinned) {
+                    BlooIcon(if (pin.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin, size = IconSize.Row)
+                }
+                if (!forceExpanded) Spacer(Modifier.width(GapRow))
+            }
+            if (headerAction != null && !forceExpanded) {
                 // Renders the action half regardless; canToggle decides whether the chevron half
                 // comes with it (see SplitExpandButton).
                 SplitExpandButton(
                     action = headerAction, expanded = expanded, onToggle = onToggle, canToggle = canToggle,
                     onChevronPressChange = onChevronPressChange,
                 )
-            } else if (canToggle) {
+            } else if (canToggle && !forceExpanded) {
                 // Gated on canToggle so a pebble with nothing to disclose draws no chevron.
                 MorphExpandButton(expanded = expanded, onToggle = onToggle, onPressChange = onChevronPressChange)
             }

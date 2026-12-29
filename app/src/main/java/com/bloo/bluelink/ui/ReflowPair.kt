@@ -247,8 +247,6 @@ internal fun ReflowPair(
     leadScrolls: Boolean,
     topInset: Dp,
     bottomInset: Dp,
-    /** Read in placement: the lead is drawn over the trail, for a pebble being carried out of it. */
-    leadOnTop: () -> Boolean,
     lead: @Composable () -> Unit,
     seat: @Composable () -> Unit,
     trail: @Composable () -> Unit,
@@ -343,7 +341,7 @@ internal fun ReflowPair(
         layout(constraints.maxWidth, maxOf(viewport, trailTop + trailBlock.height)) {
             // A layer, so holding the lead still while the trail scrolls only moves it, and one column does not even read the scroll.
             // Over the trail while they part, so the pebbles come out from under the car and never cross it.
-            leadBlock.placeRelativeWithLayer(gutterPx, 0, zIndex = if (leadOnTop() || (p > 0f && p < 1f)) 1f else 0f) {
+            leadBlock.placeRelativeWithLayer(gutterPx, 0, zIndex = if (p > 0f && p < 1f) 1f else 0f) {
                 translationY = if (rise == 0f) 0f else scroll.value - (minOf(scroll.value, leadBlock.height) * (1f - rise)).roundToInt().toFloat()
             }
             trailBlock.placeRelative(trailX, trailTop)

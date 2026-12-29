@@ -18,8 +18,6 @@ import com.bloo.uicommon.LastUpdatedLabel
 import com.bloo.uicommon.MetaChip
 import com.bloo.uicommon.ToastKind
 
-import com.bloo.uicommon.HotSeatDrag
-import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.PebbleHeaderAction
 import com.bloo.uicommon.AppIcons
@@ -130,7 +128,6 @@ internal fun ExpandedCar(
     }
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val powerNow by vm.powertrains.collectAsStateWithLifecycle()
-    val hotDrag = remember { HotSeatDrag() }
     // The page's scroll, and the lead's own for two columns on a page too short for it (see ReflowPair).
     val pebblesScroll = rememberScrollState()
     val leadScroll = rememberScrollState()
@@ -228,7 +225,7 @@ internal fun ExpandedCar(
             Spacer(Modifier.height(searchBarClearance(fallback = bottomInset + com.bloo.uicommon.BlooSize.SearchClearanceFallback)))
         }
     }
-    CompositionLocalProvider(LocalHotSeatDrag provides hotDrag) {
+    run {
     Refreshable(refreshing, onRefresh = { vm.refreshStatus(v) }) {
         // The window position is read only in the hot seat's offset (layout), or every swipe frame recomposed the page.
         // The page's scrolling edges for the liquid-glass distortion under the status and bottom bars, in window coordinates.
@@ -244,7 +241,6 @@ internal fun ExpandedCar(
             Modifier.fillMaxSize().onGloballyPositioned {
                 val origin = it.localToWindow(Offset.Zero)
                 // The pin target reaches from the slot to the bottom of the page.
-                hotDrag.zoneBottom = origin.y + it.size.height
                 // Not mid-swipe: the page's window position moves with the swipe (see glassEdgeFocus).
                 if (pagerIdle?.value != false) {
                     edgeWindowTop.floatValue = origin.y + edgeTopPx
@@ -273,7 +269,6 @@ internal fun ExpandedCar(
                         leadScrolls = expanded,
                         topInset = topInset,
                         bottomInset = bottomInset,
-                        leadOnTop = { hotDrag.pinnedActive },
                         lead = lead,
                         seat = seat,
                         trail = trail,

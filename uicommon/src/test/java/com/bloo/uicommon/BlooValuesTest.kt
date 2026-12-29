@@ -110,7 +110,6 @@ class BlooValuesTest {
         assertEquals(28.dp, BlooSize.SheetCorner)
         assertEquals(72.dp, BlooSize.CarIconWidth)
         assertEquals(48.dp, BlooSize.CarIconHeight)
-        assertEquals(88.dp, BlooSize.UnpinTravel)
         assertEquals(28.dp, BlooSize.HeroPhotoSlideDistance)
         assertEquals(600.dp, BlooSize.OnboardingCardMaxWidth)
         assertEquals(220.dp, BlooSize.MinBesideWidth)

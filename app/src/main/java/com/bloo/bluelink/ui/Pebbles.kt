@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PebblePin
+import com.bloo.uicommon.LocalPebblePin
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import com.bloo.bluelink.data.Powertrain
@@ -10,7 +12,6 @@ import com.bloo.uicommon.LocalPebbleFloating
 
 import com.bloo.uicommon.cullOffscreenDraw
 
-import com.bloo.uicommon.LocalHotSeatDrag
 
 import com.bloo.uicommon.glassEdgeFocus
 import com.bloo.uicommon.LocalPagerIdle
@@ -24,7 +25,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import kotlinx.coroutines.delay
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.ui.graphics.graphicsLayer
@@ -34,7 +34,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.ui.Alignment
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
@@ -54,8 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
@@ -66,8 +63,6 @@ import com.bloo.uicommon.mergeShownOrder
 import com.bloo.uicommon.rememberDisplayedItems
 import com.bloo.bluelink.data.AppLog
 import com.bloo.uicommon.LocalHaptics
-
-private const val DropZoneRestoreDelayMs = 1500L
 
 /**
  * The reorderable pebble stack for a car. With [pinHotspot] (the wide [ExpandedCar]), "controls" and any
@@ -105,32 +100,14 @@ internal fun PebbleList(
         }
     }
     // Pinned pebbles stay in the list but are collapsed to zero height here (the list's own layout
-    // adds no gap around a zero-height row); the hot seat renders them. Keeping them in the list is
-    // what lets the RELEASE fly the dragged node into the slot before the pin commits.
+    // adds no gap around a zero-height row); the hot seat renders them.
     val pinned by remember(v.vin, pinHotspot, controlsSeated, hotspotNow) {
         derivedStateOf {
             setOfNotNull(if (controlsSeated) "controls" else null, if (pinHotspot) hotspotNow[v.vin] else null)
         }
     }
-    val hotDrag = if (pinHotspot) LocalHotSeatDrag.current else null
     val haptics = LocalHaptics.current
-    // The unpin commit removes the flying overlay (and its scope), so the list clears the flag itself
-    // once the section has left the pinned set.
-    val returningNow = hotDrag?.returning
-    LaunchedEffect(returningNow, pinned) {
-        if (returningNow != null && returningNow !in pinned) hotDrag.returning = null
-    }
-    val pendingNow = hotDrag?.pendingPin
-    LaunchedEffect(pendingNow, pinned) {
-        if (pendingNow == null) return@LaunchedEffect
-        if (pendingNow in pinned) {
-            hotDrag.pendingPin = null
-        } else {
-            // A drop that was never committed must not leave the drop zone hidden.
-            delay(DropZoneRestoreDelayMs)
-            hotDrag.pendingPin = null
-        }
-    }
+    val pinLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pinWord
     // PERF: each pager page composes this stack; composing every pebble eagerly on the fling-settle frame is the
     // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
@@ -185,84 +162,35 @@ internal fun PebbleList(
         items = displayed,
         keyOf = { it },
         autoScroll = scroll,
-        // Only the full-screen view lets a pebble be carried sideways (to the hot seat); in the
-        // grid/single column it reorders vertically only.
-        allowHorizontalDrag = pinHotspot,
         onReorder = { newVisible ->
             // Excluded pebbles (the pinned hot-spot ones, summary, hidden) keep their slots.
             val full = (allSections + com.bloo.bluelink.data.DEFAULT_SECTIONS).distinct()
             vm.setSectionOrder(v, mergeShownOrder(full, sections, newVisible))
         },
-        // In the dual-column view, dragging a pebble onto the hot-spot slot pins it.
-        onDragMove = hotDrag?.let { d ->
-            { key, pointer -> d.section = key as String; d.pointer = pointer }
-        },
-        onDragRelease = hotDrag?.let { d ->
-            { key ->
-                val pin = d.overSlot
-                d.section = null
-                // Handled means "pin": record which key, so the fly-in target and the commit know. The
-                // pin is committed only once the node has FLOWN into the slot (onDragReleaseCommit),
-                // never at the drop point -- where it would hang in free space.
-                d.pendingPin = if (pin) key as String else null
-                pin
-            }
-        },
-        dragReleaseTarget = hotDrag?.let { d -> { _ -> if (d.pendingPin != null) d.slotTopLeft else null } },
-        onDragReleaseCommit = hotDrag?.let { d ->
-            { _ ->
-                d.pendingPin?.let { pinned ->
-                    haptics?.heavy()
-                    vm.setHotspot(v, pinned)
-                }
-                // pendingPin stays set until the pin shows up in state (cleared below), so the stack
-                // row still sees "this is a pin" when it hides, and exits instantly instead of
-                // shrinking as a ghost under the pebble that just landed.
-            }
-        },
-        onDragCancel = hotDrag?.let { d ->
-            { _ -> d.section = null; d.pendingPin = null }
-        },
         onPickUp = { haptics?.click() },
         onSwap = { haptics?.tick() },
-        // Hot/cold placement guidance: the closer the pebble is to a clean drop, the stronger the
-        // pulse, so the hand is led to a good spot.
+        // Hot/cold placement guidance: the closer the pebble is to a clean drop, the stronger the pulse.
         onDragProximity = { haptics?.ramp(it) },
         onLanded = { haptics?.tick() },
         staggerInOnColdStart = true,
         introKey = v.vin,
     ) { section, itemDragHandle, isDragging ->
-        // Register this row's slot in the STACK for the hot seat. The wrapper is composed for every
-        // row (the AnimatedVisibility inside may render nothing), so a pinned row's slot stays live
-        // even collapsed to zero -- the unpin flight targets exactly this point.
         Box(
-            // Only where there is a hot seat to fly to (the full-screen view); elsewhere it is a no-op per row per scroll frame.
-            (if (hotDrag != null) {
-                Modifier.onGloballyPositioned { coords -> hotDrag.stackSlot[section] = coords.localToWindow(Offset.Zero) }
-            } else {
-                Modifier
-            }).then(if (lag != null) Modifier.offset { IntOffset(0, lag(displayed.indexOf(section))) } else Modifier)
+            (if (lag != null) Modifier.offset { IntOffset(0, lag(displayed.indexOf(section))) } else Modifier)
                 .reflowRow(reflowRows, section) { displayed.indexOf(section) }
                 .glassEdgeFocus().cullOffscreenDraw(),
         ) {
             if (swapControls && section == "controls" && section in pinned) return@Box
-            val rowVisible = section in sections && (section !in pinned || hotDrag?.returning == section)
+            val rowVisible = section in sections && section !in pinned
             val rowState = remember(section) { MutableTransitionState((!columnSettled[0] || swapControls && section == "controls") && rowVisible) }
             rowState.targetState = rowVisible
             AnimatedVisibility(
                 visibleState = rowState,
-                // Fade the row back in when a pinned pebble RETURNS (unpin). On PIN the row must
-                // vanish INSTANTLY (exit = None): the dropped node has just FLOWN to the hot seat, so
-                // a fade-out here would draw a second copy behind the flight.
-                enter = fadeIn(tween(com.bloo.uicommon.MotionFast / 2)) + expandVertically(
+                enter = fadeIn(tween(com.bloo.uicommon.MotionMedium)) + expandVertically(
                     expandFrom = Alignment.Top,
                     animationSpec = calmSpring(Spring.StiffnessMedium),
                 ),
-                exit = if (hotDrag?.pendingPin == section) {
-                    ExitTransition.None
-                } else {
-                    shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(tween(com.bloo.uicommon.MotionFast))
-                },
+                exit = shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(tween(com.bloo.uicommon.MotionFast)),
             ) {
                 val ready by remember(section) {
                     derivedStateOf {
@@ -275,12 +203,13 @@ internal fun PebbleList(
                     // recomposes nothing.
                     val reveal = remember(section) { androidx.compose.animation.core.Animatable(if (section in eager) 1f else 0.25f) }
                     LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, tween(com.bloo.uicommon.MotionFast)) }
-                    // Open but unseen while its pebble is still flying home; shown the frame it lands.
                     Box(
-                        Modifier.graphicsLayer { alpha = (if (hotDrag?.returning == section) 0f else 1f) * reveal.value }
+                        Modifier.graphicsLayer { alpha = reveal.value }
                             .onSizeChanged { PebbleHeights.record(v.vin, section, it.height) },
                     ) {
-                        CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
+                        // A pin button where there is a slot to pin into. The controls are the slot's own and have none.
+                        val pin = if (pinHotspot && section != "controls") PebblePin(pinned = false, label = pinLabel) { haptics?.heavy(); vm.setHotspot(v, section) } else null
+                        CompositionLocalProvider(LocalPebbleFloating provides isDragging, LocalPebblePin provides pin) {
                             com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
                         }
                     }

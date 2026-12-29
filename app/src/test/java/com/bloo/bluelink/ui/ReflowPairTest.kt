@@ -70,7 +70,6 @@ class ReflowPairTest {
                         leadScrolls = true,
                         topInset = 20.dp,
                         bottomInset = 0.dp,
-                        leadOnTop = { false },
                         lead = { Probe("lead", leadHeight) },
                         seat = { Box(Modifier.height(seatHeight.intValue.dp)) },
                         trail = { Probe("trail", 3000) },

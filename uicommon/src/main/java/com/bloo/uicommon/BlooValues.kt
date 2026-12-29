@@ -676,7 +676,6 @@ object BlooSize {
     val SheetCorner = BlooShape.Radius + 12.dp
     val CarIconWidth = 72.dp
     val CarIconHeight = 48.dp
-    val UnpinTravel = 88.dp
     val HeroPhotoSlideDistance = 28.dp
     val OnboardingCardMaxWidth = 600.dp
     val MinBesideWidth = 220.dp

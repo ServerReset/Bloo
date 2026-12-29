@@ -71,7 +71,6 @@ val coldStartIntroPlayed = mutableSetOf<Any>()
 private val DragSettleSpec = spring<Float>(dampingRatio = SettleDamping, stiffness = Spring.StiffnessMediumLow)
 
 /** The spring a released pebble flies into its drop target on (see [ReorderableRows]'s onDragEnd). */
-private val DragFlightSpec = spring<Float>(dampingRatio = SoftDamping, stiffness = Spring.StiffnessMediumLow)
 
 /**
  * The app's one standard reorderable list, so drag, drop and neighbour settling match everywhere.
@@ -84,19 +83,6 @@ fun <T> ReorderableRows(
     onReorder: (List<T>) -> Unit,
     modifier: Modifier = Modifier,
     spacing: Dp = GapRow,
-    /**
-     * Whether the dragged item may follow the finger sideways too. True only in the full-screen view,
-     * where a pebble is carried across to the hot seat; elsewhere sideways drift reads as lurching.
-     */
-    allowHorizontalDrag: Boolean = false,
-    onDragMove: ((key: Any, windowPointer: Offset) -> Unit)? = null,
-    onDragRelease: ((key: Any) -> Boolean)? = null,
-    /** Window-coords target to fly the released item to when [onDragRelease] handled it. */
-    dragReleaseTarget: ((key: Any) -> Offset?)? = null,
-    /** Called once the released item has flown to its target (or at once when there is none). */
-    onDragReleaseCommit: ((key: Any) -> Unit)? = null,
-    /** Drag cancelled (not a drop): the caller should clear any in-flight drop-hover state. */
-    onDragCancel: ((key: Any) -> Unit)? = null,
     /** Fired the moment the long-press lifts an item (for a pick-up haptic). */
     onPickUp: (() -> Unit)? = null,
     /** Fired each time the dragged item swaps places with a neighbour. */
@@ -118,16 +104,10 @@ fun <T> ReorderableRows(
     // Behind rememberUpdatedState so the remembered per-item drag Modifier never captures a stale callback.
     val keyOfNow by rememberUpdatedState(keyOf)
     val onReorderNow by rememberUpdatedState(onReorder)
-    val onDragMoveNow by rememberUpdatedState(onDragMove)
-    val onDragReleaseNow by rememberUpdatedState(onDragRelease)
-    val dragReleaseTargetNow by rememberUpdatedState(dragReleaseTarget)
-    val onDragReleaseCommitNow by rememberUpdatedState(onDragReleaseCommit)
-    val onDragCancelNow by rememberUpdatedState(onDragCancel)
     val onPickUpNow by rememberUpdatedState(onPickUp)
     val onSwapNow by rememberUpdatedState(onSwap)
     val onDragProximityNow by rememberUpdatedState(onDragProximity)
     val onLandedNow by rememberUpdatedState(onLanded)
-    val allowHorizontalNow by rememberUpdatedState(allowHorizontalDrag)
     val scope = rememberCoroutineScope()
     // The put-down settle in flight, so a new pick-up can take over from it cleanly.
     var settleJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -146,7 +126,6 @@ fun <T> ReorderableRows(
     }
     // Set while a released item flies to a drop target: its lift eases back to 1.0 so the landed
     // element matches what the caller then draws in place.
-    var flyingKey by remember { mutableStateOf<Any?>(null) }
     // Set while a released item settles back into its own slot (no pin), so it can land with a bounce.
     var settlingKey by remember { mutableStateOf<Any?>(null) }
 
@@ -189,7 +168,7 @@ fun <T> ReorderableRows(
             val now = withFrameNanos { it }
             val seconds = (now - last) / 1_000_000_000f
             last = now
-            if (flyingKey != null || settlingKey != null) continue
+            if (settlingKey != null) continue
             val y = dragWindowY
             val push = when {
                 y.isNaN() -> 0f
@@ -217,16 +196,13 @@ fun <T> ReorderableRows(
             // Identity key so Compose moves the existing node when the order changes.
             key(k) {
                 val dragging = draggingKey == k
-                val flying = dragging && flyingKey == k
                 val settling = dragging && settlingKey == k
-                val lifted = dragging && !flying && !settling
+                val lifted = dragging && !settling
                 val lift by animateFloatAsState(
                     targetValue = if (lifted) 1.08f else 1f,
                     animationSpec = when {
                         // Picking up / putting back down: a small springy pop.
                         lifted -> spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium)
-                        // Flying: no overshoot, so the pebble the caller then draws in place lines up.
-                        flying -> spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
                         // Settling after an ordinary drop: a touch of overshoot reads as a landing bounce.
                         settling -> spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMediumLow)
                         else -> spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMediumLow)
@@ -297,7 +273,7 @@ fun <T> ReorderableRows(
                                 launch { ay.animateTo(0f, DragSettleSpec) { offsetY = value } }
                             }
                             if (draggingKey == k) {
-                                draggingKey = null; flyingKey = null; settlingKey = null
+                                draggingKey = null; settlingKey = null
                                 offsetX = 0f; offsetY = 0f
                             }
                             landed?.invoke()
@@ -309,60 +285,20 @@ fun <T> ReorderableRows(
                             val carryX = if (settleJob?.isActive == true && draggingKey == k) offsetX else 0f
                             val carryY = if (settleJob?.isActive == true && draggingKey == k) offsetY else 0f
                             settleJob?.cancel()
-                            flyingKey = null
                             settlingKey = null
                             draggingKey = k; offsetY = carryY; offsetX = carryX
                             dragWindowY = Float.NaN
                             onPickUpNow?.invoke()
                         },
                         onDragEnd = {
-                            val handled = onDragReleaseNow?.invoke(k) ?: false
-                            val target = if (handled) dragReleaseTargetNow?.invoke(k) else null
-                            val itemWin = handleCoords.value?.takeIf { it.isAttached }?.localToWindow(Offset.Zero)
-                            if (handled && target != null && itemWin != null) {
-                                // Fly the same element to the drop target, then commit, so the caller's pin
-                                // appears exactly where it landed. itemWin already includes the drag
-                                // translation, so the flight ends at start + (target - itemWin).
-                                val endX = offsetX + (target.x - itemWin.x)
-                                val endY = offsetY + (target.y - itemWin.y)
-                                flyingKey = k
-                                scope.launch {
-                                    val ax = Animatable(offsetX)
-                                    val ay = Animatable(offsetY)
-                                    // Await both axes so the pin can't land before the flight finishes.
-                                    coroutineScope {
-                                        launch { ax.animateTo(endX, DragFlightSpec) { offsetX = value } }
-                                        launch { ay.animateTo(endY, DragFlightSpec) { offsetY = value } }
-                                    }
-                                    onDragReleaseCommitNow?.invoke(k)
-                                    // The commit reaches the list a frame or two later; resetting now would
-                                    // snap the item back to its old slot until the pin collapses it.
-                                    withFrameNanos { }
-                                    withFrameNanos { }
-                                    draggingKey = null
-                                    flyingKey = null
-                                    settlingKey = null
-                                    offsetX = 0f
-                                    offsetY = 0f
-                                }
-                            } else {
-                                // Not a pin: commit now, then settle into the slot from wherever it was let
-                                // go, so a drop in the wrong place flies back instead of snapping.
-                                if (handled) onDragReleaseCommitNow?.invoke(k) else onReorderNow(order)
-                                settleHome({ onLandedNow?.invoke() })
-                            }
+                            // Commit now, then settle into the slot from wherever it was let go.
+                            onReorderNow(order)
+                            settleHome({ onLandedNow?.invoke() })
                         },
-                        onDragCancel = {
-                            onDragCancelNow?.invoke(k)
-                            settleHome(null)
-                        },
+                        onDragCancel = { settleHome(null) },
                         onDrag = { change, dragAmount ->
                             change.consume()
                             offsetY += dragAmount.y
-                            if (allowHorizontalNow) offsetX += dragAmount.x
-                            handleCoords.value?.takeIf { it.isAttached }?.let {
-                                onDragMoveNow?.invoke(k, it.localToWindow(change.position))
-                            }
                             // Hot/cold: pulse harder the closer the item is centred on its slot; throttled
                             // so it reads as a swelling buzz, not a rattle.
                             val slotH = heights[k] ?: 0
