@@ -1,6 +1,6 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.glassRim
+import com.bloo.uicommon.movingCorner
 
 import kotlin.math.roundToInt
 import com.bloo.bluelink.data.StartupTrace
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -35,9 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.decode.DataSource
@@ -237,7 +234,7 @@ internal fun HeroVisual(
         val scheme = MaterialTheme.colorScheme
         Box(
             sizeModifier
-                .clip(RoundedCornerShape(corner))
+                .clip(movingCorner(corner))
                 .carTonalBackground(scheme),
         )
     } else {
@@ -283,7 +280,7 @@ internal fun HeroVisual(
             val scheme = MaterialTheme.colorScheme
             Box(
                 sizeModifier
-                    .clip(RoundedCornerShape(corner))
+                    .clip(movingCorner(corner))
                     .carTonalBackground(scheme),
             )
         } else {
@@ -308,7 +305,7 @@ internal fun HeroVisual(
                     }
                 },
                 modifier = sizeModifier
-                    .then(if (transparent) Modifier else Modifier.clip(RoundedCornerShape(corner)))
+                    .then(if (transparent) Modifier else Modifier.clip(movingCorner(corner)))
                     .graphicsLayer {
                         alpha = entrance.value
                         // A short upward drift and 0.97-1 scale: settling into a place the photo already occupies.
@@ -340,7 +337,7 @@ internal fun ChargeFuelBar(
 
 /** Everything the readout says, derived once so both densities agree on percentage, priority and colour. */
 
-// Shared colours, sizes and motion specs live in UiTokens.kt; the floating/card edge (glassRim) in GlassChrome.kt.
+// Shared colours, sizes and motion specs live in UiTokens.kt; the floating and card edge (glassEdge, pebbleCardEdge) in GlassChrome.kt.
 
 /** The tallest the hero photo may get, however wide its column is (a wide column must not make it a slab). */
 

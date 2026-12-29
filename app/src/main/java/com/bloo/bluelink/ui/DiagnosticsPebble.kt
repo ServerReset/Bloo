@@ -177,7 +177,7 @@ internal fun DiagnosticsPebble(v: Vehicle, status: VehicleStatus?, state: UiStat
                     groupTitle, group.icon,
                     trailing = verdict?.value,
                     trailingColor = if (verdict?.value == strings.ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                ) { WheelGrid(inGroup.filter { it.indent }) }
+                ) { com.bloo.uicommon.StatTiles(inGroup.filter { it.indent }.map { com.bloo.uicommon.StatTile(it.label, it.value, alert = it.value != strings.ok) }) }
             } else {
                 PebbleSection(groupTitle, group.icon) { inGroup.forEach { StatusRow(it.label, it.value) } }
             }

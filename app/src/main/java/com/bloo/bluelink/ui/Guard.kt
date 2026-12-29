@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -118,7 +117,6 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
             icon = Icons.AutoMirrored.Filled.ArrowBack,
             description = strings.backToSignIn,
             onClick = { haptics?.click(); vm.lockToLogin() },
-            containerColor = lockFg.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill),
             contentColor = lockFg,
             modifier = Modifier.align(Alignment.TopStart).windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)),
         )

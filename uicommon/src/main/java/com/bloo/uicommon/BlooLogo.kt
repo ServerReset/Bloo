@@ -11,7 +11,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -67,7 +66,7 @@ fun BlooLogo(modifier: Modifier = Modifier, size: Dp = BlooSize.BlooLogoDefaultS
                     scaleX = s; scaleY = s
                     alpha = arrive.value.coerceIn(0f, 1f)
                 }
-                .clip(CircleShape),
+                .clip(PillShape),
             contentAlignment = Alignment.Center,
         ) {
             // The adaptive icon's foreground is drawn on a 108 dp canvas with its art in the middle 66: scaled so the art fills the circle

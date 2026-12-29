@@ -1,6 +1,5 @@
 package com.bloo.uicommon
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.Spring
@@ -155,26 +154,11 @@ object BlooGlass {
 
     const val CardVeil = 0.34f
 
-    /**
-     * The tint over a dialog's blurred backdrop. Dense enough that the page behind it (only lightly frosted, see [InertBlur]) cannot show
-     * through a dialog's text and fight it, still translucent so it reads as glass.
-     */
-    const val DialogVeil = 0.42f
-
     /** A card's fill where there is no blur: solid enough to read, and see-through while a card is picked up. */
     const val CardFillNoBlur = 0.82f
 
-    /**
-     * How solid a surface is where there is no backdrop to blur (an XR spatial panel floating over
-     * the environment): a thin blur tint would leave nothing to read against.
-     */
-    const val NoBackdropFill = 0.92f
     const val CardFillLifted = 0.30f
 
-    /** The frosted rim on chrome: brightest at the top, faintest midway. */
-    const val RimTop = 0.24f
-    const val RimMiddle = 0.10f
-    const val RimBottom = 0.16f
 
     /** The liquid rim's line width, in dp, and its light: top-left, two midpoints, bottom-right, for the dark and the light theme. */
     const val LiquidLineDp = 1.25f
@@ -208,17 +192,11 @@ object BlooGlass {
     const val SearchGlowRest = 0.4f
     const val SearchGlowFoot = 0.05f
 
-    /** The tint of a glass chip (the search pills) and of the nearly solid settings tab. */
-    const val ChipTint = 0.5f
-    const val TabTint = 0.97f
+    /** The veil over every floating glass surface's blur: enough to read words on, thin enough that the bend and the colour behind show. */
+    const val Veil = 0.42f
 
-    /** The floating search pill and mode tab: enough of the theme's surface over the blur that page text behind them cannot be read. */
-    const val ChromeFrostTint = 0.62f
-
-    /** The search surfaces' own fills: the result pill and the panel over a blurred page, and either one without blur. */
-    const val SearchPillTint = 0.66f
-    const val SearchPanelTint = 0.6f
-    const val SearchSolidTint = 0.88f
+    /** The same where nothing can be blurred. */
+    const val VeilUnfrosted = 0.88f
 
     /** How much further toward white unblurred glass is lifted in dark mode, to stand where the frost would. */
     const val UnfrostedLift = 0.14f
@@ -253,15 +231,15 @@ object BlooGlass {
     const val BackingMax = 0.9f
     const val BlurFrosty = 18f
     const val BlurClear = 1.5f
-    /** The least a pane with words on it is blurred, at any clarity. */
-    const val BlurPane = 16f
+    /** The least any glass blurs, at any clarity: page text behind it can no longer be read. */
+    const val BlurLeast = 16f
 
     const val Strength = 0.85f
     const val HeightFraction = 0.35f
-    const val DisplacementDp = 18f
+    const val DisplacementDp = 24f
     const val UltraDisplacementDp = 36f
     const val DetailIntensity = 0.7f
-    const val EdgeDp = 16f
+    const val EdgeDp = 20f
     const val UltraEdgeDp = 30f
     const val ColourFringe = 0.4f
     const val Specular = 0.7f
@@ -276,15 +254,10 @@ object BlooGlass {
     /** A card or a floating surface in the dark theme (also [dropShadow]'s default). */
     val Dark = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(5f))
 
-    /** A card raised by [themedDropShadow]-style helpers: the dark one, a little closer to the page. */
-    val DarkRaised = ShadowSpec(alpha = 0.38f, blur = androidx.compose.ui.unit.Dp(14f), dropY = androidx.compose.ui.unit.Dp(4f))
 
     /** The light theme's contact shadow under floating glass. */
     val LightContact = ShadowSpec(alpha = 0.06f, blur = androidx.compose.ui.unit.Dp(8f), dropY = androidx.compose.ui.unit.Dp(1f))
 
-    /** The halo round chrome over a photo or the map, so it holds its edge on any background (dark, then light). */
-    val HaloDark = ShadowSpec(alpha = 0.30f, blur = androidx.compose.ui.unit.Dp(10f), dropY = androidx.compose.ui.unit.Dp(0f))
-    val HaloLight = ShadowSpec(alpha = 0.05f, blur = androidx.compose.ui.unit.Dp(6f), dropY = androidx.compose.ui.unit.Dp(0f))
     }
 }
 
@@ -306,35 +279,23 @@ object BlooChargeBar {
 
 /** The search pill's liquid glass (see GlassRefraction): the normal look, then Ultra glass, which pushes every part to its ceiling. */
 /**
- * Corners, nested concentric: an open card's corner, and one step less for every surface inside it (a panel, a tile, a notice), so an
- * inner corner never bulges against the card around it.
+ * The app's corners, and there are only these: a card, a panel inside it, something small inside that, and the full pill ([PillShape]).
+ * Nested concentric, so an inner corner never bulges against what is around it. tools/check-one-look.py fails the build on any other.
  */
 object BlooShape {
-    /**
-     * THE corner radius. Every corner step in the app derives from this one value (the nested
-     * concentric steps below, BlooSize's Corner* steps, the seam corners), so retuning the
-     * app's roundness - or softening it for accessibility - is a one-line change here.
-     */
+    /** THE corner radius. The other steps derive from it, so retuning the app's roundness is a one-line change here. */
     val Radius = androidx.compose.ui.unit.Dp(16f)
 
+    /** Anything that stands on the page or floats over it: a card, a dialog, a sheet, the map's panel, a search result. */
     val CardCorner = Radius + androidx.compose.ui.unit.Dp(8f)
+
+    /** Anything inside a card: a panel, a tile, a text field, a map. */
     val InnerCorner = Radius
 
-    /** A text field (the segmented control's track is a full pill, see MorphSegmented). */
-    val Field = Radius
-    val Segment = Radius - androidx.compose.ui.unit.Dp(4f)
-
-    /** The floating search pill, a search result's card, and the widget picker's preview card. */
-    val SearchPill = Radius + androidx.compose.ui.unit.Dp(14f)
-    val SearchResult = Radius + androidx.compose.ui.unit.Dp(8f)
-    val WidgetPreview = Radius + androidx.compose.ui.unit.Dp(8f)
-
-    /** A photo thumbnail, the map bar's car thumbnail, its drag handle, and a caption over a watch photo. */
-    val Photo = Radius - androidx.compose.ui.unit.Dp(8f)
-    val Thumbnail = Radius - androidx.compose.ui.unit.Dp(6f)
-    val Handle = Radius - androidx.compose.ui.unit.Dp(14f)
-    val WatchCaption = Radius + androidx.compose.ui.unit.Dp(2f)
+    /** Anything inside a panel: a thumbnail, a swatch, an inline tap target, the seam of a split button. */
+    val SmallCorner = Radius - androidx.compose.ui.unit.Dp(4f)
 }
+
 
 // ======================================================================================================================
 // Motion: dampings, durations, effect timings, pacing. The motion language itself is in BlooMotion.kt
@@ -587,12 +548,9 @@ val MaxSingleButtonWidth = 480.dp
  */
 val IconButtonMinWidth = 48.dp
 
-/** The standard text-field corner, shared by every input in both apps. */
-val FieldShape: RoundedCornerShape = RoundedCornerShape(BlooShape.Field)
-
 /** The seam between the halves of a split pill: a soft nub at rest, opening to the morphed corner as it is pressed. */
-val SeamCornerIdle = BlooShape.Radius - 6.dp
-val SeamCornerMorphed = BlooShape.Radius
+val SeamCornerIdle = BlooShape.SmallCorner
+val SeamCornerMorphed = BlooShape.InnerCorner
 
 /** The app's shared control and bar sizes (the phone's tokens read these). */
 /** Segmented/picker track heights: with icons, and plain text-only. */
@@ -674,9 +632,6 @@ object BlooSize {
     val MaxHeroPhotoHeight = 300.dp
     val HeroHeaderReach = 72.dp   // from the hero's top to just under its header button
     val SettingsModeTabWidth = 200.dp
-    val DetailsPanelCorner = BlooShape.Radius + 12.dp
-    val PebbleMapCorner = BlooShape.Radius
-    val SheetCorner = BlooShape.Radius + 12.dp
     val CarIconWidth = 72.dp
     val CarIconHeight = 48.dp
     val HeroPhotoSlideDistance = 28.dp
@@ -733,7 +688,6 @@ object BlooSize {
     val HeroDefaultHeight = 150.dp
     val HeroCollapsedPadStart = 46.dp
     val HeroCollapsedEndInset = 76.dp
-    val ClimateTileMinH = 76.dp
     val LocationGlanceHeight = 130.dp
     val LocationFullHeight = 220.dp
     val BlooLogoDefaultSize = 96.dp
@@ -744,7 +698,6 @@ object BlooSize {
     val SettingsMenuMaxWidth = 168.dp
     val MapEdgeInsetSides = 44.dp
     val MapEdgeMargin = 8.dp
-    val MapPillGroupRadius = BlooShape.Radius + 12.dp
     val MapCoverTravel = 120.dp
     val MapDismissThreshold = 96.dp
     val MapFlingPx = 400.dp
@@ -796,15 +749,6 @@ object BlooSize {
     val ScreenGutter = 12.dp
     /** The seam between the two halves of a split button. */
     val SplitSeam = 3.dp
-    /** The corner steps every other shape uses: inline targets, chips, buttons and most cards, modal dialogs. Derived from [BlooShape.Radius]. */
-    val CornerTiny = BlooShape.Photo
-    val CornerSmall = BlooShape.Segment
-    val CornerStandard = BlooShape.Radius
-    val CornerDialog = BlooShape.Radius + 12.dp
-    /** A dialog filling a tiny window: nearly square, so no corner eats into the words. */
-    val CornerDialogTiny = BlooShape.Radius
-    /** Material's own shape slots (extra small is a cut corner, for the intentional contrast of mixed geometry). */
-    val MaterialExtraSmallCut = BlooShape.Radius - 10.dp
 }
 
 // ======================================================================================================================
@@ -902,12 +846,6 @@ val LocalForceExpanded = androidx.compose.runtime.staticCompositionLocalOf { fal
 
 /** The alpha a secondary/muted line is drawn at (the app's BlooAlpha.SecondaryText). */
 const val MutedContentAlpha = BlooAlpha.SecondaryText
-
-/** The standard component corner (buttons, most cards). */
-val StandardShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooSize.CornerStandard)
-
-/** Anything inside a card: concentric with it. */
-val PanelShape = androidx.compose.foundation.shape.RoundedCornerShape(BlooShape.InnerCorner)
 
 /** Touches older than this do not wake the ambient effects (tilt, glow) again. */
 const val AmbientIdleMs = 8_000L

@@ -1,18 +1,10 @@
 package com.bloo.uicommon
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 
 /** One headline figure: [value] large, [label] under it, in the error colour when [alert]. */
 data class StatTile(val label: String, val value: String, val alert: Boolean = false)
@@ -25,32 +17,12 @@ data class StatTile(val label: String, val value: String, val alert: Boolean = f
 @Composable
 fun StatTiles(tiles: List<StatTile>, modifier: Modifier = Modifier) {
     if (tiles.isEmpty()) return
-    val scheme = MaterialTheme.colorScheme
     val gapDp = GapRow
     Layout(
         modifier = modifier.fillMaxWidth(),
         content = {
             tiles.forEach { tile ->
-                Column(
-                    Modifier
-                        .clip(RoundedCornerShape(BlooShape.InnerCorner))
-                        .background(
-                            if (tile.alert) scheme.errorContainer.copy(alpha = BlooAlpha.Panel)
-                            else scheme.surfaceContainerHighest.copy(alpha = BlooAlpha.Wash),
-                        )
-                        .padding(horizontal = GapGroup, vertical = GapRow),
-                ) {
-                    RevealText(
-                        tile.value,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (tile.alert) scheme.error else scheme.onSurface,
-                        // Two lines only matter once a tile has the whole width and still cannot hold it.
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    RevealText(tile.label, style = SecondaryTextStyle(), color = secondaryTextColor(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
+                FactTile(tile.label, tile.value, alert = tile.alert)
             }
         },
     ) { measurables, constraints ->

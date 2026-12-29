@@ -65,6 +65,9 @@ class ToastRenderTest {
         GoldenImages.check(name, bitmap, File("src/test/resources/toast-golden"))
     }
 
+    /** A whole app composed by an earlier test leaves its light mode (no rims, no shadows) on for the process. */
+    @org.junit.Before fun fullEffects() { com.bloo.uicommon.PerfOverrides.light = false }
+
     @Test
     fun rendersTheKinds() {
         render("toast_info", messages = listOf("Logs copied" to ToastKind.INFO))

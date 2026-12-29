@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.PillShape
+import com.bloo.uicommon.CardShape
 import com.bloo.bluelink.R
 import com.bloo.uicommon.DsText
 
@@ -22,14 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.bloo.uicommon.ExpressiveShapes
 
 /** The widget sizes the settings preview can show: launcher cells as the widget sees them (110dp is 2 cells). */
 internal enum class PreviewSize(val label: String, val width: Dp, val height: Dp) {
@@ -103,7 +102,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
     val levelColor = car.levelArgb?.let { Color(it) } ?: scheme.onSurface
     // A stand-in wallpaper, so the widget reads as an object on a screen.
     Box(
-        Modifier.fillMaxWidth().clip(ExpressiveShapes.extraLarge)
+        Modifier.fillMaxWidth().clip(CardShape)
             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer)))
             .padding(com.bloo.uicommon.BlooSize.MicroGap18),
         contentAlignment = Alignment.Center,
@@ -215,7 +214,7 @@ private fun PreviewHeader(name: String, refresh: Boolean, nameSp: Float) {
 @Composable
 private fun PreviewDisc(glyph: Int, glyphSize: Dp, lit: Boolean, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.clip(CircleShape).background(if (lit) scheme.primary else scheme.secondaryContainer), contentAlignment = Alignment.Center) {
+    Box(modifier.clip(PillShape).background(if (lit) scheme.primary else scheme.secondaryContainer), contentAlignment = Alignment.Center) {
         Icon(painterResource(glyph), contentDescription = null, modifier = Modifier.size(glyphSize), tint = if (lit) scheme.onPrimary else scheme.onSecondaryContainer)
     }
 }
@@ -255,8 +254,8 @@ private fun PreviewLine(text: String, sp: Float, color: Color) {
 @Composable
 internal fun PreviewBar(percent: Int, fill: Color) {
     val height = WIDGET_BAR_DP.dp
-    Box(Modifier.fillMaxWidth().height(height).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)) {
-        Box(Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(height).clip(CircleShape).background(fill))
+    Box(Modifier.fillMaxWidth().height(height).clip(PillShape).background(MaterialTheme.colorScheme.secondaryContainer)) {
+        Box(Modifier.fillMaxWidth((percent / 100f).coerceIn(0f, 1f)).height(height).clip(PillShape).background(fill))
     }
 }
 
@@ -293,7 +292,7 @@ private fun PreviewChips(chips: List<WidgetChip>) {
     Row(horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap6)) {
         chips.forEach { (text, on) ->
             Box(
-                Modifier.height(WIDGET_CHIP_DP.dp).clip(CircleShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12),
+                Modifier.height(WIDGET_CHIP_DP.dp).clip(PillShape).background(if (on) scheme.primaryContainer else scheme.secondaryContainer).padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap12),
                 contentAlignment = Alignment.Center,
             ) { DsText(text, fontSize = com.bloo.uicommon.BlooWidgetText.Chip.sp, weight = FontWeight.Medium, maxLines = 1) }
         }

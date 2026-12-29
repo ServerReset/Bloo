@@ -227,6 +227,11 @@ fun DsSegmented(
     modifier: Modifier = Modifier,
 ) = ChoicePicker(options, selectedKey, onSelect, modifier)
 
+/** A line of a log or a report, where columns should line up. */
+@Composable
+fun DsCode(text: String, modifier: Modifier = Modifier) =
+    androidx.compose.material3.Text(text, modifier, style = SecondaryTextStyle(), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+
 /** The standard muted line (exactly MutedText). */
 @Composable
 fun DsSubtle(text: String, modifier: Modifier = Modifier) = MutedText(text, modifier)

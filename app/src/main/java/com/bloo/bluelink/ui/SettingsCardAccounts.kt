@@ -10,7 +10,7 @@ import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.IconLeadRow
 
-import com.bloo.uicommon.outlinedPanel
+import com.bloo.uicommon.innerGlassPanel
 
 import com.bloo.uicommon.PinField
 
@@ -31,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Credentials
 import com.bloo.uicommon.rememberConfirmArm
 import com.bloo.uicommon.GapRow
@@ -72,7 +71,7 @@ internal fun AccountsCardContent(state: UiState, vm: AppViewModel) {
 private fun AccountPanel(creds: Credentials, vm: AppViewModel, addAnother: Boolean) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val signOut = rememberConfirmArm()
-    Column(Modifier.fillMaxWidth().outlinedPanel(com.bloo.uicommon.BlooSize.MicroGap14), verticalArrangement = Arrangement.spacedBy(GapRow)) {
+    Column(Modifier.fillMaxWidth().innerGlassPanel(com.bloo.uicommon.GapSection), verticalArrangement = Arrangement.spacedBy(GapRow)) {
         IconLeadRow(
             Icons.Filled.Person,
             tint = MaterialTheme.colorScheme.primary,

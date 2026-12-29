@@ -11,7 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MaterialTheme
@@ -27,9 +26,9 @@ private fun UpdateAvailableDot(modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(BlooSize.UpdateBadge)
-            .background(Color(com.bloo.bluelink.data.BlooColors.warn), CircleShape)
+            .background(Color(com.bloo.bluelink.data.BlooColors.warn), PillShape)
             // A hairline ring in the card's tone, so the dot's edge stands apart from whatever is behind the card's corner.
-            .border(BlooSize.RingStroke, MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+            .border(BlooSize.RingStroke, MaterialTheme.colorScheme.surfaceContainerHigh, PillShape),
     )
 }
 

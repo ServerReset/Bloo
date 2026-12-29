@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
@@ -55,7 +56,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
@@ -261,7 +261,7 @@ internal fun BoxScope.CarIconLayer(
     // The map's own size, read in the layout and draw phases only, so a resize or a move never recomposes the markers.
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val edge = rememberEdgeWindow()
-    val radiusPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.MapPillGroupRadius.toPx() }
+    val radiusPx = with(LocalDensity.current) { com.bloo.uicommon.BlooShape.CardCorner.toPx() }
     val edgeMarginPx = with(LocalDensity.current) { com.bloo.uicommon.BlooSize.MapEdgeMargin.toPx() }
     // Every car's marker this frame, read in layout and draw so a pan moves the set together. Overlapping cars sit side by
     // side, one icon's width and a small gap apart.
@@ -385,7 +385,7 @@ private fun CarPillCluster(
     ) {
         Box(
             Modifier
-                .clip(RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt()))
+                .clip(PillShape)
                 .background(scheme.surfaceContainerHigh)
                 .clickable(role = Role.Button, onClickLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.showTheseCarsLabel, onClick = onClick)
                 .padding(horizontal = com.bloo.uicommon.GapHairline, vertical = com.bloo.uicommon.BlooSize.MicroGap3),

@@ -61,7 +61,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.lowPowerSoft
 import com.bloo.uicommon.lowPowerBounce
@@ -103,8 +102,6 @@ fun PebbleShell(
     edge: Boolean = true,
     /** Whether the card draws its glass backdrop. A cut-out car photo turns it off, so the page shows through the photo. */
     glass: Boolean = true,
-    /** Draws the glass backing; the app supplies its haze-backed one. */
-    glassBackdrop: @Composable BoxScope.(Shape, Color) -> Unit = { _, _ -> },
     /** One line of perf tracing when the pebble starts opening. */
     traceExpand: (String) -> Unit = {},
     /**
@@ -191,7 +188,7 @@ fun PebbleShell(
     // display list every frame, so this keeps the card at the target corner and lets only the
     // edge follow the spring.
     val cardShape = if (com.bloo.uicommon.PerfOverrides.staticCardClip) {
-        remember(cornerTarget) { androidx.compose.foundation.shape.RoundedCornerShape(cornerTarget) }
+        remember(cornerTarget) { movingCorner(cornerTarget) }
     } else {
         pebbleShape
     }
@@ -216,7 +213,7 @@ fun PebbleShell(
             // around it are untouched): a card that only moves, as every card does while a page scrolls or swipes, reaches the screen
             // as its kept image, instead of every fill, rim and line of text in it being drawn again on every frame.
             Box(Modifier.fillMaxWidth().then(if (((com.bloo.uicommon.CardLayers || com.bloo.uicommon.PerfOverrides.cardLayers) && LocalPowerPolicy.current.cardLayers && !com.bloo.uicommon.PerfOverrides.noCardLayers)) Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen } else Modifier)) {
-                if (glass) glassBackdrop(pebbleShape, containerColor)
+                if (glass) GlassCardBackdrop(pebbleShape, containerColor)
                 background?.invoke(this)
                 // No animateContentSize: the body's AnimatedVisibility already animates the height,
                 // and a second spring compounds and rubber-bands.
@@ -395,7 +392,6 @@ fun Pebble(
         titleTrailing = if (inlineSimple) inlineSettingInSimpleMode else null,
         titleTrailingAtEnd = inlineSimple,
         background = background,
-        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
         traceExpand = traceExpand,
         content = content,
     )

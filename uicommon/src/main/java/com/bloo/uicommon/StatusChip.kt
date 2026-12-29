@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -25,13 +24,12 @@ fun MetaChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = n
     // GlassSurface (GlassChrome.kt): hazeState comes from the hero header's screen-level HazeState
     // for a real backdrop blur; callers without one fall back to the plain tint.
     GlassSurface(
-        shape = CircleShape,
+        shape = PillShape,
         modifier = modifier,
         hazeState = hazeState,
         onClick = onClick,
         contentDescription = if (onClick != null) text else null,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        // Small and numerous: a plain cheap blur, not the full liquid refraction (see GlassSurface).
     ) {
         Row(Modifier.padding(horizontal = GapRow, vertical = GapHairline), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
@@ -60,7 +58,7 @@ fun StatusChip(text: String, tint: Color, modifier: Modifier = Modifier, icon: I
 fun StatusChip(tint: Color, modifier: Modifier = Modifier, icon: ImageVector? = null, label: @Composable () -> Unit) {
     Row(
         modifier
-            .clip(CircleShape)
+            .clip(PillShape)
             .background(tint.copy(alpha = com.bloo.uicommon.BlooAlpha.BadgeFill))
             .padding(horizontal = GapGroup, vertical = GapRow),
         verticalAlignment = Alignment.CenterVertically,

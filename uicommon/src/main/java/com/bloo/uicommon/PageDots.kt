@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
 
 /**
  * Dots for the items in a pager: one per item, the current one filled. A wrapping pager's own page count runs over a long virtual range,
@@ -41,7 +39,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
                 label = "dotColor",
             )
             androidx.compose.foundation.layout.Box(
-                Modifier.padding(horizontal = BlooSize.MicroGap3).height(BlooSize.PageDotHeight).width(width).clip(CircleShape).background(color),
+                Modifier.padding(horizontal = BlooSize.MicroGap3).height(BlooSize.PageDotHeight).width(width).clip(PillShape).background(color),
             )
         }
     }

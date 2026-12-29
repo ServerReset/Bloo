@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SmallShape
 import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.FullScreenDialog
 import com.bloo.uicommon.DsButton
@@ -44,7 +45,6 @@ import com.bloo.uicommon.ProgressBar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.bloo.uicommon.ExpressiveShapes
 
 /** A status or error panel: the one look the surround-view screens use for their messages. */
 @Composable
@@ -167,7 +167,7 @@ private fun SurroundCard(c: SurroundCapture, onSave: () -> Unit) {
             model = c.jpeg,
             contentDescription = strings.surroundPhotoDesc,
             contentScale = ContentScale.FillWidth,
-            modifier = Modifier.fillMaxWidth().clip(ExpressiveShapes.small),
+            modifier = Modifier.fillMaxWidth().clip(SmallShape),
         )
     }
 }

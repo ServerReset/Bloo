@@ -74,7 +74,7 @@ fun SheetRow(title: String, lines: List<String?>, onClick: (() -> Unit)? = null)
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(StandardShape)
+            .clip(PanelShape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .innerGlassPanel(GapGroup),
     ) {

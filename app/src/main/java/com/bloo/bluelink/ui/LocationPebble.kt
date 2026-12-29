@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -12,7 +13,6 @@ import com.bloo.uicommon.LocalPagerIdle
 import com.bloo.uicommon.awaitIdle
 
 
-import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.PopVisible
 import com.bloo.uicommon.ExpandVisibility
@@ -64,7 +64,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.coordString
@@ -229,7 +228,7 @@ internal fun LocationPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                                 if (cardSlot.bounds != r) cardSlot.bounds = r
                             },
                     )
-                    .clip(StandardShape)
+                    .clip(PanelShape)
                     .semantics { contentDescription = strings.mapOfCarTpl.replace("%1\$s", v.name) }
                 Box(slot) {
                     // Home car: the map covers this and a tap on its empty part opens the map; other cars get the same tap,

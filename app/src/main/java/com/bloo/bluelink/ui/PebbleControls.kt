@@ -1,8 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassCard
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
-import com.bloo.uicommon.LocalGlassSettings
 
 import com.bloo.bluelink.data.batteryOf
 import com.bloo.bluelink.data.fuelOf
@@ -13,9 +13,7 @@ import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
 
-import com.bloo.uicommon.GlassCardBackdrop
 
-import com.bloo.uicommon.pebbleCardEdge
 import com.bloo.uicommon.AnimatedCornerShape
 
 import com.bloo.uicommon.ClusterButton
@@ -44,7 +42,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -58,7 +55,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -70,7 +66,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -78,7 +73,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.supportsHornLights
 import com.bloo.uicommon.lowPowerBounce
@@ -162,8 +156,8 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
         label = "controlsPebbleCorner",
     )
     val shape = remember { AnimatedCornerShape(corner) }
-    Surface(
-        modifier = Modifier.fillMaxWidth().then(modifier)
+    GlassCard(
+        Modifier.fillMaxWidth().then(modifier)
             .pointerInput(v.vin) { detectTapGestures { showHistory = !showHistory } }
             .semantics {
                 customActions = listOf(
@@ -171,21 +165,9 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
                         if (showHistory) strings.hideRecentActions else strings.showRecentActions,
                     ) { showHistory = !showHistory; true },
                 )
-            }
-            .pebbleCardEdge(shape),
+            },
         shape = shape,
-        color = Color.Transparent,
-        // contentColorFor the container, as PebbleShell's cardColors does, so muted labels share
-        // the same base colour.
-        contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceVariant),
-        // Card's default 1dp elevation, which a bare Surface lacks (nothing else covers it in light
-        // mode); tonal elevation stays 0 as it would be a no-op.
-        shadowElevation = com.bloo.uicommon.BlooSize.Zero,
     ) {
-        // The same glass fill as every PebbleShell card, as the first child so its blur is skipped while the
-        // pager moves.
-        Box(Modifier.fillMaxWidth()) {
-        GlassCardBackdrop(shape, MaterialTheme.colorScheme.surfaceVariant, ultra = LocalGlassSettings.current.ultraGlass)
         Column(Modifier.fillMaxWidth()) {
             // Asymmetric padding matches pebble header alignment. Height lives here, not on the
             // Surface, so the pebble keeps its resting silhouette; heightIn(min) lets it grow with
@@ -200,7 +182,6 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
             ExpandVisibility(showHistory) {
                 RemoteActionsInline(history)
             }
-        }
         }
     }
 }

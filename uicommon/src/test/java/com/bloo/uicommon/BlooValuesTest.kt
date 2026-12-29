@@ -1,6 +1,5 @@
 package com.bloo.uicommon
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.BlooColors
@@ -17,26 +16,9 @@ class BlooValuesTest {
         assertEquals(16.dp, BlooShape.Radius)
         assertEquals(24.dp, BlooShape.CardCorner)
         assertEquals(16.dp, BlooShape.InnerCorner)
-        assertEquals(16.dp, BlooShape.Field)
-        assertEquals(12.dp, BlooShape.Segment)
-        assertEquals(30.dp, BlooShape.SearchPill)
+        assertEquals(12.dp, BlooShape.SmallCorner)
         // The BlooSize corner steps derive from the same base, not raw dp.
-        assertEquals(BlooShape.Radius + 12.dp, BlooSize.DetailsPanelCorner)
-        assertEquals(BlooShape.Radius + 12.dp, BlooSize.SheetCorner)
-        assertEquals(BlooShape.Radius + 12.dp, BlooSize.MapPillGroupRadius)
-        assertEquals(BlooShape.Radius, BlooSize.PebbleMapCorner)
-        assertEquals(BlooShape.Radius - 10.dp, BlooSize.MaterialExtraSmallCut)
-        assertEquals(2.dp, BlooShape.Handle)
-        assertEquals(24.dp, BlooShape.SearchResult)
-        assertEquals(24.dp, BlooShape.WidgetPreview)
-        assertEquals(8.dp, BlooShape.Photo)
-        assertEquals(10.dp, BlooShape.Thumbnail)
-        assertEquals(18.dp, BlooShape.WatchCaption)
-        assertEquals(8.dp, BlooSize.CornerTiny)
-        assertEquals(12.dp, BlooSize.CornerSmall)
-        assertEquals(16.dp, BlooSize.CornerStandard)
-        assertEquals(28.dp, BlooSize.CornerDialog)
-        assertEquals(10.dp, SeamCornerIdle)
+        assertEquals(BlooShape.SmallCorner, SeamCornerIdle)
         assertEquals(16.dp, SeamCornerMorphed)
         assertEquals(50, PillCornerPercent.toInt())
     }
@@ -100,9 +82,6 @@ class BlooValuesTest {
         assertEquals(72.dp, BlooSize.HeroTextClearBottom)
         assertEquals(300.dp, BlooSize.MaxHeroPhotoHeight)
         assertEquals(200.dp, BlooSize.SettingsModeTabWidth)
-        assertEquals(28.dp, BlooSize.DetailsPanelCorner)
-        assertEquals(16.dp, BlooSize.PebbleMapCorner)
-        assertEquals(28.dp, BlooSize.SheetCorner)
         assertEquals(72.dp, BlooSize.CarIconWidth)
         assertEquals(48.dp, BlooSize.CarIconHeight)
         assertEquals(28.dp, BlooSize.HeroPhotoSlideDistance)
@@ -152,7 +131,6 @@ class BlooValuesTest {
         assertEquals(150.dp, BlooSize.HeroDefaultHeight)
         assertEquals(46.dp, BlooSize.HeroCollapsedPadStart)
         assertEquals(76.dp, BlooSize.HeroCollapsedEndInset)
-        assertEquals(76.dp, BlooSize.ClimateTileMinH)
         assertEquals(130.dp, BlooSize.LocationGlanceHeight)
         assertEquals(220.dp, BlooSize.LocationFullHeight)
         assertEquals(96.dp, BlooSize.BlooLogoDefaultSize)
@@ -163,7 +141,6 @@ class BlooValuesTest {
         assertEquals(168.dp, BlooSize.SettingsMenuMaxWidth)
         assertEquals(44.dp, BlooSize.MapEdgeInsetSides)
         assertEquals(8.dp, BlooSize.MapEdgeMargin)
-        assertEquals(28.dp, BlooSize.MapPillGroupRadius)
         assertEquals(120.dp, BlooSize.MapCoverTravel)
         assertEquals(96.dp, BlooSize.MapDismissThreshold)
         assertEquals(400.dp, BlooSize.MapFlingPx)

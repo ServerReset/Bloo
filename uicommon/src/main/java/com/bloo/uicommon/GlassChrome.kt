@@ -1,6 +1,7 @@
 package com.bloo.uicommon
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -12,7 +13,6 @@ import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
-import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,41 +26,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-
-/**
- * The hairline rim every piece of frosted chrome (floating pills, dialogs, pebbles) should share --
- * brighter along the top, fading down the sides, like a real card's edge catching ambient light.
- */
-fun Modifier.frostedRim(shape: Shape, onSurface: Color): Modifier =
-    // A 1dp border with a vertical gradient (see BlooGlass.Rim*): the top-lit asymmetry
-    // reads as a physical highlight. The stroke is made once per colour, not on every recomposition of every rim.
-    this.border(rimStroke(onSurface), shape)
-
-/** One rim stroke per content colour (a theme has one or two), kept: every glass surface recomposing built its own. */
-private val rimStrokes = java.util.concurrent.ConcurrentHashMap<Color, BorderStroke>()
-
-private fun rimStroke(onSurface: Color): BorderStroke = rimStrokes.getOrPut(onSurface) {
-    BorderStroke(
-        BlooSize.HairlineStroke,
-        Brush.verticalGradient(
-            listOf(
-                onSurface.copy(alpha = BlooGlass.RimTop),
-                onSurface.copy(alpha = BlooGlass.RimMiddle),
-                onSurface.copy(alpha = BlooGlass.RimBottom),
-            ),
-        ),
-    )
-}
-
-/**
- * Meant to be chained before dropShadow/ frostedRim on anything that floats over an unpredictable
- * photo background. A dark theme gets the dark halo, a light one the soft light contact shadow.
- */
-@Composable
-fun Modifier.ambientRing(shape: Shape): Modifier {
-    val shadow = if (LocalIsDarkTheme.current) BlooGlass.Shadow.HaloDark else BlooGlass.Shadow.HaloLight
-    return this.dropShadow(shape, color = Color.Black.copy(alpha = shadow.alpha), blurRadius = shadow.blur, offsetY = shadow.dropY, offsetX = BlooSize.Zero)
-}
 
 /**
  * The liquid-glass edge: a thin line brightest at the top-left, fainter at the bottom-right, plus a soft inner glow
@@ -268,7 +233,8 @@ fun Modifier.glassSheen(): Modifier = this.background(glassSheenBrush())
  * cards per frame for no visible gain); the gate sits on a sibling layer, so the card's content always draws.
  */
 @Composable
-fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false) {
+fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color) {
+    val ultra = LocalGlassSettings.current.ultraGlass
     @Suppress("NAME_SHADOWING") val tint = tint.liftedGlass()
     val floating = LocalPebbleFloating.current
     // A lifted pebble is scaled and moved and a blur smears under it, so it wears a flat but transparent fill.
@@ -293,6 +259,24 @@ fun BoxScope.GlassCardBackdrop(shape: Shape, tint: Color, ultra: Boolean = false
     }
 }
 
+/**
+ * A card standing on the page: the same glass, rim and shadow every card wears ([PebbleShell] is this plus a header and a body that
+ * opens). [shape] is only for a card whose corners move.
+ */
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = CardShape,
+    contentAlignment: androidx.compose.ui.Alignment = androidx.compose.ui.Alignment.TopStart,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val fill = MaterialTheme.colorScheme.surfaceVariant
+    androidx.compose.foundation.layout.Box(modifier.pebbleCardEdge(shape).clip(shape), contentAlignment = contentAlignment, propagateMinConstraints = false) {
+        GlassCardBackdrop(shape, fill)
+        CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides androidx.compose.material3.contentColorFor(fill)) { content() }
+    }
+}
+
 /** The radius every glass surface blurs its backdrop by (Haze 2.0's 20dp default). */
 
 /** The blur radius cards use; see [appHazeEffect]'s `cheap`. */
@@ -304,22 +288,16 @@ val StandardBlurProgressive
         endIntensity = 0f,
     )
 
-/** Glass edge: shadow plus frosted rim. [shadow] = false for glass inside an elevated card, where a second shadow smudges. */
+/** Glass edge: shadow plus the liquid rim every card wears. [shadow] = false for glass inside an elevated card, where a second shadow smudges. */
 @Composable
 fun Modifier.glassEdge(shape: Shape, shadow: Boolean = true): Modifier =
-    (if (shadow) this.glassDropShadow(shape) else this).glassRim(shape)
+    (if (shadow) this.glassShadow(shape) else this).liquidRim(shape)
 
 /** The floating-glass drop shadow at the weight the current theme can carry; every [GlassSurface] goes through here. */
 @Composable
-private fun Modifier.glassDropShadow(shape: Shape): Modifier =
+fun Modifier.glassShadow(shape: Shape): Modifier =
     if (LocalIsDarkTheme.current) {
         this.dropShadow(shape)
     } else {
         this.dropShadow(shape, color = Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Shadow.LightContact.alpha), blurRadius = com.bloo.uicommon.BlooGlass.Shadow.LightContact.blur, offsetY = com.bloo.uicommon.BlooGlass.Shadow.LightContact.dropY)
     }
-
-/** The shared frosted rim in onSurface colour, called by [glassEdge]; separate for rim-only cases. */
-@Composable
-fun Modifier.glassRim(shape: Shape): Modifier =
-    this.frostedRim(shape, MaterialTheme.colorScheme.onSurface)
-

@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.MorphButtonCore
 import com.bloo.uicommon.RevealText
 import com.bloo.uicommon.standardButtonIcon
@@ -149,7 +148,7 @@ fun MorphButton(
                 contentPadding = contentPadding,
                 border = if (active) null else border,
                 // Disabled = the app's standard frosted glass (shared tint and rim), not a washed-out pill.
-                disabledContainerColor = glassTint(blurCapable()),
+                disabledContainerColor = panelColor(PanelTone.Subtle),
                 disabledBorder = BorderStroke(BlooSize.HairlineStroke, hairlineColor()),
                 interactionSource = interactionSource,
                 onLongClick = onLongClick,

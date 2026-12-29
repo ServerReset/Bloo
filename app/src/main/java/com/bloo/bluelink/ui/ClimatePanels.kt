@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsLabel
 
@@ -10,7 +11,6 @@ import com.bloo.uicommon.RollingNumber
 
 import com.bloo.uicommon.innerGlassPanel
 
-import com.bloo.uicommon.PanelShape
 
 import com.bloo.uicommon.LabeledField
 

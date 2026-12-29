@@ -14,19 +14,17 @@ import com.bloo.uicommon.scrollEdgeBlur
 
 
 
-import com.bloo.uicommon.outlinedPanel
+import com.bloo.uicommon.innerGlassPanel
 
 
 
 import com.bloo.uicommon.StatusRow
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,16 +34,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.HourPoint
 import com.bloo.bluelink.data.Weather
 import com.bloo.bluelink.data.WeatherCode
@@ -80,7 +73,7 @@ internal fun weatherTint(code: WeatherCode, isDay: Boolean): Color =
 @Composable
 internal fun WeatherStripe(weather: Weather, fahrenheit: Boolean, caption: String?) {
     Row(
-        Modifier.fillMaxWidth().outlinedPanel(com.bloo.uicommon.BlooSize.MicroGap14),
+        Modifier.fillMaxWidth().innerGlassPanel(com.bloo.uicommon.GapSection),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(GapGroup),
     ) {
@@ -181,7 +174,7 @@ private fun hourLabel(hour: Int?, strings: com.bloo.bluelink.ui.strings.BlooStri
 @Composable
 private fun HourCell(hour: HourPoint, fahrenheit: Boolean, label: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.width(com.bloo.uicommon.BlooSize.WeatherHourCell).outlinedPanel(com.bloo.uicommon.BlooShape.Thumbnail),
+        modifier.width(com.bloo.uicommon.BlooSize.WeatherHourCell).innerGlassPanel(com.bloo.uicommon.GapRow),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GapHairline),
     ) {

@@ -2,7 +2,6 @@ package com.bloo.uicommon
 
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -81,7 +80,7 @@ fun AnimatedSlider(
             Box(contentAlignment = Alignment.Center) {
                 // A two-sided scale's tint lies under the track, whose unfilled part is then clear.
                 if (inactiveBrush != null) {
-                    Box(Modifier.matchParentSize().clip(CircleShape).background(inactiveColor).background(inactiveBrush))
+                    Box(Modifier.matchParentSize().clip(PillShape).background(inactiveColor).background(inactiveBrush))
                 }
                 if (fillFrom != null) {
                     // Filled from the middle out, so the middle reads as nothing at all.

@@ -2,7 +2,7 @@ package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.UpdateStatusCard
 import com.bloo.uicommon.UpdateReleaseNotes
-import com.bloo.uicommon.NestedGlassPanel
+import com.bloo.uicommon.InnerPanel
 import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.DsToggle
@@ -167,7 +167,7 @@ private fun GitHubUpdateBody(state: UiState, vm: AppViewModel, hazeState: HazeSt
             }
         }
     }
-    if (info != null) NestedGlassPanel(hazeState) { body() } else body()
+    if (info != null) InnerPanel { body() } else body()
 
     // The two ways to look for this yourself, always at the foot.
     EnterOnce(expandFrom = Alignment.Top) {

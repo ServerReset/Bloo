@@ -1,28 +1,30 @@
 package com.bloo.uicommon
 
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 
-// Expressive shapes: generous rounded corners, with a cut-corner accent on the smallest slot to
-// create the intentional "visual tension" of mixed geometry. The steps are the app's own corner
-// scale (BlooShape/BlooSize), so Material components and Bloo components speak one shape language.
-// Shared so the phone and the watch set the SAME expressive scale on their Material themes.
-//
-// All EIGHT slots are filled: Material 1.5 has the expressive scale's in-between steps
-// (largeIncreased, extraLargeIncreased, extraExtraLarge), and a slot left unset falls back to
-// Material's stock radius, which is not expressive. The app's scale grows 24 -> 26 -> 28 -> 32 -> 36.
+/** The app's shapes, one per corner in [BlooShape]. Nothing outside the design system makes its own. */
+val CardShape = RoundedCornerShape(BlooShape.CardCorner)
+val PanelShape = RoundedCornerShape(BlooShape.InnerCorner)
+val SmallShape = RoundedCornerShape(BlooShape.SmallCorner)
+val PillShape = CircleShape
+
+/** The card's shape at a corner still on its way between two of the app's: a card opening, a pill unfolding into a panel. */
+fun movingCorner(corner: Dp): RoundedCornerShape = RoundedCornerShape(corner)
+
+/**
+ * The same corners as Material's scale, for its own components on the phone and the watch. All eight slots are filled: one left unset
+ * falls back to Material's stock radius.
+ */
 val ExpressiveShapes = Shapes(
-    extraSmall = CutCornerShape(BlooSize.MaterialExtraSmallCut),
-    small = RoundedCornerShape(BlooSize.CornerSmall),
-    medium = RoundedCornerShape(BlooSize.CornerStandard),
-    large = RoundedCornerShape(BlooShape.CardCorner),
-    largeIncreased = RoundedCornerShape(BlooShape.CardCorner + 2.dp),
-    extraLarge = RoundedCornerShape(BlooSize.CornerDialog),
-    extraLargeIncreased = RoundedCornerShape(BlooSize.CornerDialog + 4.dp),
-    extraExtraLarge = RoundedCornerShape(BlooSize.CornerDialog + 8.dp),
+    extraSmall = SmallShape,
+    small = SmallShape,
+    medium = PanelShape,
+    large = CardShape,
+    largeIncreased = CardShape,
+    extraLarge = CardShape,
+    extraLargeIncreased = CardShape,
+    extraExtraLarge = CardShape,
 )
-
-/** Below the expressive scale's smallest slot: inline tap targets, swatches. */
-val TinyShape = RoundedCornerShape(BlooSize.CornerTiny)

@@ -1,8 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassSurface
-import com.bloo.uicommon.ambientRing
 
 import com.bloo.uicommon.appHazeEffect
 import com.bloo.uicommon.LocalBackdropHaze
@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -49,13 +48,10 @@ import com.bloo.bluelink.data.SettingsStore
 import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.ButtonTargetHeight
 import com.bloo.uicommon.ButtonLabelStyle
-import com.bloo.uicommon.blurCapable
 import com.bloo.uicommon.canBlurBackdrops
 import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.glassTint
 import com.bloo.uicommon.MorphSegmented
 import com.bloo.bluelink.MainActivity
-import com.bloo.uicommon.ambientRing
 
 /**
  * True while the Activity is in multi-window/split-screen/freeform mode. Set from
@@ -143,11 +139,10 @@ internal fun SettingsModeTab(
     val natural = settingsModeTabNaturalWidth()
     GlassSurface(
         // The same full pill and the same glass fill as the search pill beside it.
-        shape = androidx.compose.foundation.shape.CircleShape,
+        shape = PillShape,
         modifier = modifier.width(minOf(natural, maxWidth)).height(com.bloo.uicommon.BlooSize.ChromeBar),
         hazeState = hazeState,
-        // The same frost as the search pill beside it, so page text behind never reads through either.
-        tint = com.bloo.uicommon.chromeFrostTint(blurred = hazeState != null && com.bloo.uicommon.canBlurBackdrops()),
+        backdrop = true,
     ) {
         // On a tab narrower than the labels need (a cover screen, very large text), the text steps down rather than being cut.
         val density = androidx.compose.ui.platform.LocalDensity.current
@@ -200,9 +195,6 @@ internal fun FloatingIcon(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    // Overrides for surfaces over a dark scrim (the lock overlay's back arrow uses plain white, not
-    // the glass fill).
-    containerColor: Color? = null,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     /**
      * The screen's [HazeState] for a real backdrop blur; null keeps a plain glass tint with no
@@ -225,7 +217,7 @@ internal fun FloatingIcon(
     )
     // GlassSurface supplies the shared fill/blur/rim/shadow.
     GlassSurface(
-        shape = CircleShape,
+        shape = PillShape,
         modifier = modifier
             .padding(com.bloo.uicommon.BlooSize.HeaderCornerGap)
             .size(HeaderButtonSize)
@@ -233,10 +225,8 @@ internal fun FloatingIcon(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            }
-            .ambientRing(CircleShape),
+            },
         hazeState = hazeState,
-        tint = containerColor ?: glassTint(hazeState != null && blurCapable()),
         contentColor = contentColor,
         contentDescription = description,
         interactionSource = interaction,

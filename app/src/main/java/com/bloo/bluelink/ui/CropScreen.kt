@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
@@ -7,7 +8,6 @@ import com.bloo.uicommon.DsButton
 
 
 
-import com.bloo.uicommon.StandardShape
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
@@ -115,7 +115,7 @@ internal fun CropScreen(vin: String, uriString: String, onCancel: () -> Unit, on
                     image != null -> Box(
                         Modifier.fillMaxWidth()
                             .aspectRatio(16f / 9f)
-                            .clip(StandardShape)
+                            .clip(PanelShape)
                             .onSizeChanged { frame = it }
                             .pointerInput(image) {
                                 detectTransformGestures { _, pan, zoom, _ ->

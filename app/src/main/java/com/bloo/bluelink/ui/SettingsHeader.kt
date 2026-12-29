@@ -1,6 +1,6 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.liftedGlass
+import com.bloo.uicommon.GlassCard
 import com.bloo.uicommon.UpdateBadgedCard
 import com.bloo.uicommon.DsCaption
 
@@ -20,7 +20,6 @@ import com.bloo.uicommon.StaggeredRevealColumn
 
 
 
-import com.bloo.uicommon.liquidRim
 
 import com.bloo.uicommon.TitleSmallText
 
@@ -51,7 +50,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,7 +65,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.collapsedSections
 import com.bloo.uicommon.IconBadge
@@ -78,7 +75,6 @@ import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import com.bloo.bluelink.BuildConfig
-import com.bloo.uicommon.ExpressiveShapes
 
 /**
  * Delays an advanced-only card's entrance by `index * STAGGER_STEP_MS` once [advanced] flips true, so
@@ -188,13 +184,7 @@ internal fun SettingsHeroCard(state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
     val appearance = LocalAppearance.current
     UpdateBadgedCard(visible = state.updateOffered(), modifier = Modifier.fillMaxWidth()) {
-    Surface(
-        // The same edge as every card below it (the liquid rim), so the page reads as one set; it was the one card without one.
-        modifier = Modifier.fillMaxWidth().semantics { heading() }.liquidRim(ExpressiveShapes.large),
-        // The garage hero's own corner, so Settings' hero matches the car's.
-        shape = ExpressiveShapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass(),
-    ) {
+    GlassCard(Modifier.fillMaxWidth().semantics { heading() }) {
         // The same inset as the cards below it, so their icons and buttons line up down the page.
         Column(Modifier.padding(GapSection)) {
             // The chip's compactness is handled by MorphButtonLabel.

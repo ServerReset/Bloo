@@ -1,13 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import com.bloo.uicommon.DsCaption
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import com.bloo.bluelink.data.PrefKeys
-import com.bloo.bluelink.data.VehiclePlatform
 import com.bloo.bluelink.data.platformOverridable
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.DsToggle
@@ -48,7 +45,6 @@ import com.bloo.bluelink.data.setLicensePlate
 import com.bloo.bluelink.data.setPowertrain
 import com.bloo.bluelink.data.setServiceIntervalMiles
 import com.bloo.bluelink.data.settingsMode
-import com.bloo.uicommon.FieldShape
 import com.bloo.uicommon.content
 import com.bloo.bluelink.Shortcuts
 import com.bloo.uicommon.rememberRelativeTime
@@ -121,7 +117,7 @@ internal fun buildSettingsSearchEntries(
                 value = plate,
                 onValueChange = { vm.setLicensePlate(v.vin, it) },
                 label = { DsText(strings.licencePlateLabel) },
-                singleLine = true, shape = FieldShape, modifier = Modifier.fillMaxWidth(),
+                singleLine = true, shape = PanelShape, modifier = Modifier.fillMaxWidth(),
             )
         }
         // The last six digits as their own word: that is how a VIN is usually quoted.
@@ -143,15 +139,7 @@ internal fun buildSettingsSearchEntries(
         add(strings.headUnitLabel + " · " + v.name, "head unit generation gen5w ccnc platform ${v.name}", modeKey = "Head-unit generation · ${v.name}") {
             Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
                 DsCaption(if (v.platformOverridable) strings.headUnitReadCaption else strings.headUnitPickCaption)
-                Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                    listOf(VehiclePlatform.CCNC to "ccNC", VehiclePlatform.GEN5W to "Gen5W").forEach { (platform, label) ->
-                        ToggleButton(
-                            checked = state.platformOf(v) == platform,
-                            onCheckedChange = { checked -> if (checked) vm.setHeadUnit(v, platform) },
-                            modifier = Modifier.weight(1f),
-                        ) { Text(label) }
-                    }
-                }
+                HeadUnitPicker(state.platformOf(v)) { vm.setHeadUnit(v, it) }
             }
         }
         covered += "surround_"

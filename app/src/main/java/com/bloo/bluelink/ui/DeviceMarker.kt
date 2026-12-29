@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
 import com.bloo.uicommon.EdgeWindow
 import com.bloo.uicommon.rememberEdgeWindow
 
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +23,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.GeoLocation
 
 /**
@@ -64,9 +63,9 @@ internal fun BoxScope.DeviceMarker(
             .semantics { contentDescription = strings.yourLocation },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(com.bloo.uicommon.BlooSize.DeviceMarkerSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), CircleShape))
+        Box(Modifier.size(com.bloo.uicommon.BlooSize.DeviceMarkerSize).background(color.copy(alpha = com.bloo.uicommon.BlooAlpha.MarkerHalo), PillShape))
         Box(
-            Modifier.size(com.bloo.uicommon.BlooSize.MapMarkerDot).background(Color.White, CircleShape).padding(com.bloo.uicommon.BlooSize.MicroGap3).background(color, CircleShape),
+            Modifier.size(com.bloo.uicommon.BlooSize.MapMarkerDot).background(Color.White, PillShape).padding(com.bloo.uicommon.BlooSize.MicroGap3).background(color, PillShape),
         )
     }
 }

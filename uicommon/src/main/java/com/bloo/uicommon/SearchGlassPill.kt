@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,26 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import dev.chrisbanes.haze.HazeState
 
-/** The pill every search result is drawn in: rounded enough to read as a pill, with room for a control inside. */
-val SearchPillShape = RoundedCornerShape(com.bloo.uicommon.BlooShape.SearchPill)
-
-/**
- * The fill of floating glass where nothing is blurred (low power, a hot phone, Android below 12): the same see-through grey the
- * frost ends up as, only without the frost and refraction. A near-solid dark surface here read as a black slab.
- */
-@Composable
-fun unfrostedGlass(): Color {
-    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
-    val tone = if (LocalIsDarkTheme.current) androidx.compose.ui.graphics.lerp(surface.liftedGlass(), Color.White, BlooGlass.UnfrostedLift) else surface
-    return tone.copy(alpha = BlooGlass.SearchSolidTint)
-}
-
-/** The fill of the floating search pill, mode tab and banner (see [BlooGlass.ChromeFrostTint]); [unfrostedGlass] with no blur behind. */
-@Composable
-fun chromeFrostTint(blurred: Boolean): Color =
-    if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = BlooGlass.ChromeFrostTint) else unfrostedGlass()
-
-/** One glass pill. The page behind search is already frosted, so a pill is a near-solid glass with an edge and a shadow, not a second refraction. */
+/** One search result: the app's floating glass, full width. */
 @Composable
 fun SearchGlassPill(
     hazeState: HazeState?,
@@ -47,12 +26,10 @@ fun SearchGlassPill(
     contentDescription: String? = null,
     content: @Composable () -> Unit,
 ) {
-    val blurred = hazeState != null && canBlurBackdrops()
     GlassSurface(
-        shape = SearchPillShape,
+        shape = CardShape,
         modifier = modifier.fillMaxWidth(),
         hazeState = hazeState,
-        tint = if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = com.bloo.uicommon.BlooGlass.SearchPillTint) else unfrostedGlass(),
         onClick = onClick,
         contentDescription = contentDescription,
         contentAlignment = Alignment.CenterStart,
@@ -118,10 +95,9 @@ fun MessagePill(title: String, body: String?, hazeState: HazeState?) {
 @Composable
 fun SearchHeading(text: String, hazeState: HazeState?) {
     GlassSurface(
-        shape = CircleShape,
+        shape = PillShape,
         hazeState = hazeState,
         shadow = false,
-        tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.ChipTint),
     ) {
         DsText(
             text,

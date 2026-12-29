@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import com.bloo.bluelink.data.Powertrain
@@ -18,7 +19,6 @@ import com.bloo.uicommon.awaitIdle
 
 import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.layout.onSizeChanged
@@ -51,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
 import com.bloo.bluelink.data.Vehicle
@@ -221,7 +220,7 @@ internal fun PebbleList(
                             .then(if (estPx != null) Modifier.height(with(density) { estPx.toDp() }) else Modifier.heightIn(min = com.bloo.uicommon.BlooSize.Control))
                             // A quiet pill, not a hole: on a tall screen these rows ARE on screen for the
                             // length of a swipe, and an empty gap reads as broken.
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), RoundedCornerShape((com.bloo.uicommon.BlooSize.Control / 2)))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = com.bloo.uicommon.BlooAlpha.Wash), PillShape)
                             .then(itemDragHandle),
                     )
                 }

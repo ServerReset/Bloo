@@ -5,11 +5,9 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.runtime.mutableStateOf
 import com.bloo.uicommon.DsCaption
-import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.ChoicePicker
 
-import com.bloo.bluelink.data.VehiclePlatform
 import com.bloo.bluelink.data.SurroundViewAccess
 
 
@@ -37,8 +35,6 @@ import com.bloo.uicommon.StatusRow
 
 import com.bloo.uicommon.SeatConfigRow
 
-import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import com.bloo.bluelink.data.brand
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -105,7 +101,6 @@ internal fun CarSettingsCard(
         modifier = modifier,
         summary = "${v.model} · ${powertrainLabelFor(v, powerNow)}",
         containerColor = cardBg,
-        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
         forceExpanded = !collapsible,
     ) {
         val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
@@ -156,17 +151,7 @@ internal fun CarSettingsCard(
                 if (v.platformOverridable) strings.headUnitReadCaption
                 else strings.headUnitPickCaption,
             )
-            // A binary hardware fact, so the expressive toggle group: the checked one morphs to its larger
-            // shape (its shapes come from the theme's expressive scale), and tapping the current one is a no-op.
-            Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                listOf(VehiclePlatform.CCNC to "ccNC", VehiclePlatform.GEN5W to "Gen5W").forEach { (platform, label) ->
-                    ToggleButton(
-                        checked = state.platformOf(v) == platform,
-                        onCheckedChange = { checked -> if (checked) vm.setHeadUnit(v, platform) },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(label) }
-                }
-            }
+            HeadUnitPicker(state.platformOf(v)) { vm.setHeadUnit(v, it) }
             // Surround view is a brand feature (see BrandCapabilities); the choice then decides per car, by trim.
             if (v.brand.capabilities.surroundView) {
                 DsText(strings.surroundView)

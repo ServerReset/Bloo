@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +17,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 
 /**
  * A small rounded tile holding a picture, or [glyph] when there is none. The picture is drawn by [photo], which fills the tile, so this
@@ -38,7 +36,7 @@ fun PhotoTile(
     glyphSize: Dp = ButtonIconSize,
     photo: @Composable (Modifier) -> Unit,
 ) {
-    val shape = RoundedCornerShape(BlooShape.Photo)
+    val shape = SmallShape
     Box(
         modifier
             .size(size)

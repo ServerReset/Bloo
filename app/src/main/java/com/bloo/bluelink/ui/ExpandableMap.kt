@@ -1,10 +1,10 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.noRippleClickable
 import com.bloo.uicommon.LocalRefreshIndicator
 
-import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.searchBarClearance
 
@@ -37,8 +37,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -72,7 +70,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.GeoLocation
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -93,7 +90,7 @@ private const val MapCloseMs = 440
 
 private val MapOpenEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
-/** The pebble map's corner radius (its clip, StandardShape) and the sheet's top corners, which the map's own corners ease between. */
+/** The pebble map's corner radius (its clip, PanelShape) and the sheet's top corners, which the map's own corners ease between. */
 
 
 @Composable
@@ -344,8 +341,8 @@ internal fun ExpandableMapLayer(
 
         // THE MAP: the pebble's own element, sized each frame from the pebble's rect to the sheet's, so its box grows while
         // tiles keep their scale. Closing runs it back down to the pebble.
-        val sheetCornerPx = with(density) { com.bloo.uicommon.BlooSize.SheetCorner.toPx() }
-        val pebbleCornerPx = with(density) { com.bloo.uicommon.BlooSize.PebbleMapCorner.toPx() }
+        val sheetCornerPx = with(density) { com.bloo.uicommon.BlooShape.CardCorner.toPx() }
+        val pebbleCornerPx = with(density) { com.bloo.uicommon.BlooShape.InnerCorner.toPx() }
         // Closed, the visible part is cut to the band between status and search bars; opening lifts the cut.
         val statusTopPx = safeTopInsets.getTop(density).toFloat()
         val searchClearPx = with(density) { searchBarClearance(fallback = com.bloo.uicommon.BlooSize.SearchClearanceFallback).toPx() }

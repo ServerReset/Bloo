@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DialogButton
 import com.bloo.uicommon.DsCaption
 
@@ -8,7 +9,6 @@ import com.bloo.uicommon.DsButtonTone
 
 
 
-import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.BodyMediumText
 
@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.AppIcons
@@ -190,7 +189,7 @@ private fun CarPictureGrid(
         ) {
             items(shown, key = { it.url }) { p ->
                 Column(
-                    Modifier.clip(StandardShape).selectable(selected = p.url == current, role = Role.RadioButton) { onPick(p.url) },
+                    Modifier.clip(PanelShape).selectable(selected = p.url == current, role = Role.RadioButton) { onPick(p.url) },
                     verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap),
                 ) {
                     AsyncImage(model = p.url, contentDescription = strings.pictureInColourTpl.replace("%1\$s", p.group).replace("%2\$s", p.colour), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.CarPictureThumb))

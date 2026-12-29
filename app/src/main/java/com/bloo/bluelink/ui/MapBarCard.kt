@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
+import com.bloo.uicommon.SmallShape
 import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsCaption
@@ -48,7 +50,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.bloo.uicommon.PrimaryTextStyle
 import dev.chrisbanes.haze.HazeState
@@ -73,7 +74,7 @@ import androidx.compose.ui.semantics.Role
 private class BlendCornerSize(private val detailsT: State<Float>) : CornerSize {
     override fun toPx(shapeSize: Size, density: Density): Float {
         val pill = shapeSize.height / 2f
-        val panel = with(density) { com.bloo.uicommon.BlooSize.DetailsPanelCorner.toPx() }
+        val panel = with(density) { com.bloo.uicommon.BlooShape.CardCorner.toPx() }
         return (pill + (panel - pill) * detailsT.value).coerceIn(0f, shapeSize.minDimension / 2f)
     }
 }
@@ -107,9 +108,6 @@ internal fun MapBarCard(
     GlassSurface(
         // The corners ease between the pill and the rounded details panel on the same spring.
         shape = barShape,
-        // The same frost as the search pill. Near-clear refracting glass all but vanished over a busy map.
-        liquid = false,
-        tint = com.bloo.uicommon.chromeFrostTint(blurred = com.bloo.uicommon.canBlurBackdrops()),
         modifier = Modifier.fillMaxWidth(),
         hazeState = mapHazeState,
         // No contentColor override: the map follows the app theme (dark filter only in dark mode), so a forced white glyph vanishes on a
@@ -157,7 +155,7 @@ internal fun MapBarCard(
                                 model = rememberPhotoModel(item.photo),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(width = com.bloo.uicommon.BlooSize.MapThumbWidth, height = com.bloo.uicommon.BlooSize.MapThumbHeight).clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.Thumbnail)),
+                                modifier = Modifier.size(width = com.bloo.uicommon.BlooSize.MapThumbWidth, height = com.bloo.uicommon.BlooSize.MapThumbHeight).clip(SmallShape),
                             )
                         } else {
                             com.bloo.uicommon.BlooIcon(AppIcons.DirectionsCar, size = com.bloo.uicommon.IconSize.Feature)
@@ -176,7 +174,7 @@ internal fun MapBarCard(
                     Box(
                         Modifier
                             .size(width = com.bloo.uicommon.BlooSize.MapHandleBarWidth, height = com.bloo.uicommon.BlooSize.MapHandleBarHeight)
-                            .background(LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Handle), RoundedCornerShape(com.bloo.uicommon.BlooShape.Handle)),
+                            .background(LocalContentColor.current.copy(alpha = com.bloo.uicommon.BlooAlpha.Handle), PillShape),
                     )
                 }
                 // The charge and the range at the end: they fade and slide in from the end, as the car's side does from the start.

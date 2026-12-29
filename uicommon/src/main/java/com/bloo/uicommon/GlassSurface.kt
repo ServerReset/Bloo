@@ -25,7 +25,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +50,6 @@ fun GlassSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
-    // No backdrop (XR spatial panel): take the solid no-blur tint, or the glass would be a faint blur tint over nothing.
-    tint: Color = glassTint(hazeState != null && blurCapable() && !LocalGlassNoBackdrop.current),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
@@ -62,17 +59,11 @@ fun GlassSurface(
     border: androidx.compose.foundation.BorderStroke? = null,
     /** See [glassEdge]; false for a glass panel nested inside an already-elevated card. */
     shadow: Boolean = true,
-    /** Liquid refraction for floating elements; nested panels and large cards want the flat blur. */
-    liquid: Boolean = !LocalPowerLean.current,
     /**
-     * A plain small-radius blur instead of refraction, for the many small surfaces (status chips): the bend is invisible
-     * at that size but costs extra passes on the most numerous glass nodes.
+     * Reads the pixels already on screen behind it, where the phone can, rather than drawing the page into a layer of its own: the same
+     * look for less. Only for glass directly over the page; inside another surface it would sample that surface too.
      */
-    cheap: Boolean = LocalPowerLean.current,
-    /** Bare glass (see [appGlassEffect]): the caller passes a transparent [tint] too. */
-    clear: Boolean = false,
-    /** A thick pane with words on it (see [appGlassEffect]): a dialog. */
-    pane: Boolean = false,
+    backdrop: Boolean = false,
     content: @Composable () -> Unit = {},
 ) {
     // blurCapable, not canBlurBackdrops: the blur is drawn whenever the device can, moving or not.
@@ -129,23 +120,15 @@ fun GlassSurface(
                         if (GlassDrawCount.counting) GlassDrawCount.draws.incrementAndGet()
                         drawContent()
                     }
-                    // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
+                    // Lean phones (see LocalPowerLean) keep the frost and drop the bending, on every surface alike.
                     .then(
-                        when {
-                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity, pane = pane)
-                            cheap -> Modifier.appHazeEffect(hazeState, cheap = true)
-                            else -> Modifier.appHazeEffect(hazeState)
-                        },
+                        if (LocalPowerLean.current) Modifier.appHazeEffect(hazeState, cheap = true)
+                        else Modifier.appGlassEffect(hazeState, shape, backdrop = backdrop, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity),
                     ),
             )
         }
-        // The tint and sheen, on top of the blur, as one fill (see veilWithSheen). With no backdrop
-        // at all (XR), a thin blur tint has nothing to read against, so it gets a real fill.
-        val fill = if (LocalGlassNoBackdrop.current) {
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = com.bloo.uicommon.BlooGlass.NoBackdropFill)
-        } else {
-            tint
-        }
+        // The veil and sheen over the blur, as one fill (see veilWithSheen).
+        val fill = glassVeil(blurred = canBlur)
         val tintAndSheen = remember(fill) { veilWithSheen(fill) }
         // One shaped fill, not a clip and then a fill: the same rounded edge, one draw call less per glass surface.
         Box(Modifier.matchParentSize().background(tintAndSheen, shape))

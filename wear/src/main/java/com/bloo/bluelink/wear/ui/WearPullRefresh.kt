@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.PillShape
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -17,7 +18,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.PullRefreshDisc
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
 
 /**
  * The watch's one-way scroll and pull to refresh. The pager takes every downward drag, so swiping down never goes back
@@ -152,10 +151,10 @@ internal fun BoxScope.WearPullDisc(pull: WearPullRefresh, refreshing: Boolean, b
 private fun WearGlassDisc(modifier: Modifier, content: @Composable () -> Unit, backdrop: HazeState) {
     Box(
         modifier
-            .clip(CircleShape)
+            .clip(PillShape)
             .wearBlur(backdrop)
             .background(Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.DiscFill))
-            .border(com.bloo.uicommon.BlooSize.HairlineStroke, Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.DiscRim), CircleShape),
+            .border(com.bloo.uicommon.BlooSize.HairlineStroke, Color.White.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.DiscRim), PillShape),
         contentAlignment = Alignment.Center,
     ) { content() }
 }

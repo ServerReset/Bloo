@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsNumber
@@ -8,7 +9,6 @@ import com.bloo.uicommon.DsNumber
 
 import com.bloo.uicommon.innerGlassPanel
 
-import com.bloo.uicommon.StandardShape
 
 
 import com.bloo.uicommon.ButtonIcon
@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.data.SyncMerge
 import com.bloo.uicommon.ButtonIconSize
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +42,7 @@ import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.STALE_DEVICE_MS
 import com.bloo.bluelink.data.relativeLabel
 import com.bloo.uicommon.SecondaryTextStyle
-import com.bloo.uicommon.themedDropShadow
+import com.bloo.uicommon.glassShadow
 
 private const val ACTIVE_DEVICE_MS = 10L * 60 * 1000
 
@@ -79,12 +78,12 @@ internal fun SyncDeviceRow(
 ) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val scheme = MaterialTheme.colorScheme
-    val shape = StandardShape
+    val shape = PanelShape
     val health = healthOf(device.lastSeenMs, isSelf, System.currentTimeMillis())
     Row(
         Modifier.fillMaxWidth().then(
                 if (dragging) {
-                    Modifier.themedDropShadow(shape, appIsDarkTheme())
+                    Modifier.glassShadow(shape)
                 } else {
                     Modifier
                 },

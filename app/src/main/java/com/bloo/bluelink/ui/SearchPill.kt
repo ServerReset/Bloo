@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.pillItem
 import com.bloo.uicommon.SearchPillList
@@ -8,7 +9,6 @@ import com.bloo.uicommon.MessagePill
 import com.bloo.uicommon.ActionPill
 import com.bloo.uicommon.GlassSurface
 
-import com.bloo.uicommon.LocalGlassSettings
 
 import com.bloo.bluelink.data.UiState
 
@@ -16,7 +16,6 @@ import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
 
-import com.bloo.uicommon.appGlassEffect
 
 
 
@@ -44,7 +43,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -76,12 +74,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
-import com.bloo.uicommon.canBlurBackdrops
 
 /** The search bar itself (SearchPill) and its suggestions list (SearchSuggestions). */
 
@@ -137,25 +133,14 @@ internal fun SearchPill(
             layout(w, h) { placeable.place(0, 0) }
         },
     ) {
-        // canBlur/pillShape are hoisted so the fill and the blur layer agree.
-        val pillShape = CircleShape
-        val canBlur = hazeState != null && canBlurBackdrops() && !com.bloo.uicommon.PerfOverrides.noSearchBlur
-        if (canBlur) {
-            // The glass, on its own layer under the pill, drawn in EVERY state: the 2% white fill only reads with the
-            // blur behind it, so skipping the blur while moving made the control see-through during scrolls.
-            // No .clip(pillShape): appGlassEffect's GlassStyle carries the shape and Haze clips to it.
-            Box(
-                // Native backdrop where the phone has it: on the owner's Pixel the pill's glass cost about 2 ms a scroll frame drawing the
-                // whole page into its own layer; the pixels behind it on screen are the same page and aurora, read directly.
-                Modifier.matchParentSize().appGlassEffect(hazeState, pillShape, backdrop = true, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity),
-            )
-        }
         GlassSurface(
             onClick = { if (!expanded) onFocusChange(true) },
-            shape = pillShape,
+            shape = PillShape,
+            hazeState = hazeState,
+            // On the owner's Pixel the pill cost about 2 ms a scroll frame drawing the whole page into its own layer.
+            backdrop = true,
             // shadow = !expanded: a full-width shadow on the expanded bar darkens the whole backdrop.
             shadow = !expanded,
-            tint = com.bloo.uicommon.chromeFrostTint(blurred = canBlur),
             contentColor = scheme.onSurface,
             // Static: this is composition scope, so multiplying in glowPulse would recompose the whole pill and text field on every
             // tick. Made once per state, not on every recomposition of the pill.

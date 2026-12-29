@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Keep every screen on the shared design system.
+
+The app has four corners (BlooShapes.kt), one floating glass (GlassSurface), one card (GlassCard / PebbleShell), one inner panel
+(innerGlassPanel / tonePanel), one button family (Morph*) and one tile (DsTileGrid). Screens drifted from them one hand-rolled corner,
+tint or Material button at a time, so making one outside the design system fails the build.
+
+Exit 1 and print each offender. A file listed in ALLOWED says why it may.
+"""
+import re
+import sys
+from pathlib import Path
+
+APP = [Path("app/src/main/java"), Path("app/src/sideload/java"), Path("app/src/play/java")]
+UI = Path("uicommon/src/main/java")
+WEAR = Path("wear/src/main/java")
+
+RULES = {
+    "corner": (re.compile(r"\b(?:Absolute)?(?:RoundedCornerShape|CutCornerShape)\(|\bCircleShape\b"),
+               "use CardShape, PanelShape, SmallShape or PillShape (movingCorner for one in motion)"),
+    "glass": (re.compile(r"\b(?:hazeBlur|hazeGlass|appGlassEffect)\("),
+              "use GlassSurface to float, GlassCard to stand on the page, innerGlassPanel inside a card"),
+    "edge": (re.compile(r"\.(?:shadow|dropShadow|border)\("),
+             "the shared surfaces draw their own rim and shadow (glassShadow for something lifted)"),
+    "component": (re.compile(
+        r"\bmaterial3\.(?:Button|TextButton|OutlinedButton|FilledTonalButton|ElevatedButton|ToggleButton|IconButton|FilledIconButton"
+        r"|Card|ElevatedCard|OutlinedCard|Switch|Slider|Checkbox|RadioButton|AlertDialog|FilterChip|AssistChip|Text)\b"),
+        "use the app's own (DsButton, Morph*, DsToggle, BlooSlider, DsSegmented, DsTileGrid, DsText, GlassAlertDialog)"),
+}
+
+ALLOWED = {
+    # The person picks these corners: a preview of the widget they are setting up.
+    "WidgetPreview.kt": {"corner"},
+    "WidgetConfigParts.kt": {"corner", "edge"},
+    # Corners read from an animation at draw time, between two of the app's.
+    "ExpandableMap.kt": {"corner"},
+    "MapBarCard.kt": {"corner"},
+    # Shown when the app has crashed, so it leans on as little of the app as it can.
+    "CrashActivity.kt": {"component"},
+}
+# Where the design system itself builds shapes and glass.
+UI_CORNERS = {"BlooShapes.kt", "PebbleShell.kt", "ButtonCluster.kt", "MorphButtonCore.kt"}
+UI_GLASS = {"GlassSurface.kt", "GlassRefraction.kt", "GlassChrome.kt"}
+
+COMMENT = re.compile(r"^\s*(?://|\*|/\*)")
+
+
+def scan(root, rules, allowed):
+    bad = 0
+    for path in sorted(root.rglob("*.kt")) if root.exists() else []:
+        for n, line in enumerate(path.read_text().splitlines(), 1):
+            if COMMENT.match(line):
+                continue
+            for name in rules:
+                pattern, advice = RULES[name]
+                if pattern.search(line) and name not in allowed(path.name):
+                    print(f"{path}:{n}: hand-rolled {name}: {line.strip()[:110]}\n    {advice}")
+                    bad += 1
+    return bad
+
+
+def main():
+    bad = sum(scan(root, RULES, lambda f: ALLOWED.get(f, set())) for root in APP)
+    bad += scan(UI, ["corner"], lambda f: {"corner"} if f in UI_CORNERS else set())
+    bad += scan(UI, ["glass"], lambda f: {"glass"} if f in UI_GLASS else set())
+    bad += scan(WEAR, ["corner"], lambda f: set())
+    print("one look: ok" if not bad else f"one look: {bad} hand-rolled")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

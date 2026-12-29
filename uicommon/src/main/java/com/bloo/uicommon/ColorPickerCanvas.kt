@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,7 +88,7 @@ fun ColorPickerCanvas(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(GapRow)) {
         // Saturation × Value square
         Canvas(
-            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PaletteSquareHeight).clip(RoundedCornerShape(BlooSize.CornerSmall))
+            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PaletteSquareHeight).clip(SmallShape)
                 .semantics {
                     contentDescription = saturationDesc
                 }
@@ -110,7 +108,7 @@ fun ColorPickerCanvas(
 
         // Hue bar
         Canvas(
-            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PaletteHueBarHeight).clip(CircleShape)
+            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PaletteHueBarHeight).clip(PillShape)
                 .semantics {
                     contentDescription = hueDesc
                 }
@@ -127,7 +125,7 @@ fun ColorPickerCanvas(
 
         // Preview swatch
         Box(
-            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PalettePreviewHeight).clip(RoundedCornerShape(BlooSize.CornerTiny))
+            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.PalettePreviewHeight).clip(SmallShape)
                 .background(picked)
         )
 
@@ -136,7 +134,7 @@ fun ColorPickerCanvas(
             onValueChange = { hexInput = it; hexError = false },
             label = { DsText(hexLabel) },
             singleLine = true,
-            // FieldShape, like every other text field (including the dialog's "Name" field just below).
+            // PanelShape, like every other text field (including the dialog's "Name" field just below).
             isError = hexError,
             supportingText = if (hexError) { { DsText(hexInvalid) } } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

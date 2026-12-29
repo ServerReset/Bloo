@@ -5,7 +5,7 @@ import com.bloo.bluelink.data.UiState
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
 
-import com.bloo.uicommon.outlinedPanel
+import com.bloo.uicommon.innerGlassPanel
 
 
 import com.bloo.uicommon.rememberPopClock
@@ -120,7 +120,7 @@ internal fun TripRow(trip: EvTrip, metric: Boolean = false, index: Int = 0) {
     // Each trip is its own zone: an outlined panel with a header line (when + how far) and a neat
     // grid of stats underneath.
     Column(
-        Modifier.fillMaxWidth().popIn(clock, slot = 0, slots = slots, from = 0.9f).outlinedPanel(GapGroup),
+        Modifier.fillMaxWidth().popIn(clock, slot = 0, slots = slots, from = 0.9f).innerGlassPanel(GapGroup),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         Row(

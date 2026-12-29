@@ -41,7 +41,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 
 /** How dark the page behind a dialog gets once the dialog is fully up. */
@@ -155,11 +154,8 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
         )
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
             GlassSurface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(if (tiny) BlooSize.CornerDialogTiny else BlooSize.CornerDialog),
+                shape = CardShape,
                 hazeState = host.hazeState,
-                // The same liquid glass as the search pill, as a thick pane; a plain see-through grey where blur is unavailable.
-                pane = true,
-                tint = if (blurCapable()) scheme.surfaceContainerHigh.liftedGlass().copy(alpha = com.bloo.uicommon.BlooGlass.DialogVeil) else unfrostedGlass(),
                 modifier = (if (tiny) Modifier.fillMaxSize() else Modifier.padding(horizontal = GapBlock))
                     .widthIn(max = BlooSize.DialogMaxWidth).fillMaxWidth()
                     .focusRequester(cardFocus)

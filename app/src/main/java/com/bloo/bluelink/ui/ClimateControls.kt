@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.tonePanel
 import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsCaption
 
@@ -12,7 +13,6 @@ import com.bloo.uicommon.ClusterButton
 import com.bloo.uicommon.ButtonCluster
 
 
-import com.bloo.uicommon.StandardShape
 
 import com.bloo.uicommon.LabeledField
 
@@ -22,14 +22,11 @@ import com.bloo.uicommon.ExpandVisibility
 
 import com.bloo.uicommon.SectionLabel
 
-import androidx.compose.foundation.border
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
 import com.bloo.bluelink.data.WheelHeatLevel
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 import com.bloo.bluelink.data.CLIMATE_TEMP_RANGE_F
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +53,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.lerp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.bloo.bluelink.data.ClimatePreset
 import com.bloo.bluelink.data.ClimateRequest
@@ -69,7 +65,6 @@ import com.bloo.uicommon.BlooSlider
 import com.bloo.uicommon.ButtonIcon
 import com.bloo.uicommon.ReorderableRows
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.MorphIconButton
 import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.roundToInt
@@ -196,16 +191,10 @@ private fun PresetEditor(
 ) {
     var name by remember(preset.id) { mutableStateOf(preset.name) }
     val form = rememberClimateForm(preset.id, preset.request)
-    // Its own panel, with an accent edge, so it reads as the one preset being edited and where its controls are.
-    val panel = StandardShape
+    // Its own panel, in the accent tone, so it reads as the one preset being edited and where its controls are.
     Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(panel)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(com.bloo.uicommon.BlooSize.HairlineStroke, MaterialTheme.colorScheme.primary.copy(alpha = com.bloo.uicommon.BlooAlpha.SelectedRim), panel)
-            // A step tighter than a card: it already sits two panels deep, and a narrow phone needs the width.
-            .padding(GapRow),
+        // A step tighter than a card: it already sits two panels deep, and a narrow phone needs the width.
+        Modifier.tonePanel(com.bloo.uicommon.PanelTone.Accent, androidx.compose.foundation.layout.PaddingValues(GapRow)),
         verticalArrangement = Arrangement.spacedBy(GapRow),
     ) {
         // Delete sits in the editor's header; opening the editor is the deliberate step, so it does not arm.

@@ -15,14 +15,6 @@ import com.bloo.uicommon.DsSegmented
 
 
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.FlashOn
@@ -34,11 +26,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.bloo.bluelink.data.Powertrain
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.SegmentOption
 import com.bloo.bluelink.data.SurroundViewAccess
-import com.bloo.uicommon.content
 import com.bloo.uicommon.SettingsSegmentedRow
 
 /** One option in a [DsSegmented] control; re-exported from :uicommon. */
@@ -64,6 +53,13 @@ internal fun <T : Enum<T>> EnumSegmented(
         onSelect = { key -> entries.firstOrNull { it.name == key }?.let(onSelect) },
     )
 }
+
+/** Which generation of head unit a car has. */
+@Composable
+internal fun HeadUnitPicker(current: com.bloo.bluelink.data.VehiclePlatform, onSelect: (com.bloo.bluelink.data.VehiclePlatform) -> Unit) = EnumSegmented(
+    listOf(com.bloo.bluelink.data.VehiclePlatform.CCNC, com.bloo.bluelink.data.VehiclePlatform.GEN5W), current, onSelect = onSelect,
+    label = { if (it == com.bloo.bluelink.data.VehiclePlatform.CCNC) "ccNC" else "Gen5W" },
+)
 
 /** A car's powertrain (Gas/Hybrid/PHEV/EV), an icon per option. */
 @Composable

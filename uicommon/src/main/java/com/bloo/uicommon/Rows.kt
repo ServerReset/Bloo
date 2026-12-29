@@ -32,7 +32,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 // --- Settings -------------------------------------------------------------
 // (The settings screen lives in SettingsScreen.kt's family.)
@@ -71,17 +70,18 @@ fun StatusRow(label: String, value: String, valueMono: Boolean = false) {
     )
 }
 
-/** One fact as a tile: the value large, its name under it. */
+/** One fact as a tile: the value large, its name under it; in the error tone when [alert]. The app's only fact tile. */
 @Composable
-private fun FactTile(label: String, value: String, valueMono: Boolean) {
+internal fun FactTile(label: String, value: String, valueMono: Boolean = false, alert: Boolean = false, modifier: Modifier = Modifier) {
     Column(
-        Modifier.layoutId(FactTileId).tonePanel(PanelTone.Subtle, PanelShape, androidx.compose.foundation.layout.PaddingValues(GapGroup))
+        modifier.layoutId(FactTileId).tonePanel(if (alert) PanelTone.Alert else PanelTone.Subtle, androidx.compose.foundation.layout.PaddingValues(GapGroup))
             .semantics(mergeDescendants = true) {},
     ) {
         RevealText(
             value,
             style = MaterialTheme.typography.titleMedium.let { if (valueMono) it.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) else it },
             fontWeight = FontWeight.Bold,
+            color = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         )
         RevealText(label, style = MaterialTheme.typography.labelMedium, color = LocalContentColor.current.copy(alpha = MutedContentAlpha))
     }
@@ -90,6 +90,10 @@ private fun FactTile(label: String, value: String, valueMono: Boolean) {
 /** A fact whose value is long (an address): the label above it and the value below, full width, instead of a squeezed half row. */
 @Composable
 fun StackedRow(label: String, value: String) {
+    if (LocalFactTiles.current) {
+        FactTile(label, value)
+        return
+    }
     Column(Modifier.fillMaxWidth()) {
         RowLabel(label)
         RevealText(

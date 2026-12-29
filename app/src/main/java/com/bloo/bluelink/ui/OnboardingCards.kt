@@ -1,10 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PillShape
+import com.bloo.uicommon.CardShape
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.DsActionList
-import com.bloo.uicommon.GlassCardBackdrop
 
 import com.bloo.uicommon.DsCaption
 
@@ -33,9 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -49,7 +48,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Watch
-import androidx.compose.material.icons.filled.WavingHand
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,16 +60,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapPage
 import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.content
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.bloo.uicommon.GapHairline
-import com.bloo.uicommon.ExpressiveShapes
 
 /** What an onboarding card's header says: the same icon / title / summary a pebble carries. */
 internal data class OnboardingCardSpec(val icon: ImageVector, val title: String, val summary: String)
@@ -183,7 +178,6 @@ internal fun OnboardingStepCard(spec: OnboardingCardSpec, content: @Composable (
         forceExpanded = true,
         canToggle = false,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        glassBackdrop = { shape, tint -> GlassCardBackdrop(shape, tint, ultra = com.bloo.uicommon.LocalGlassSettings.current.ultraGlass) },
         contentGap = GapGroup,
     ) {
         // Where height is scarce the title says enough, and the choices need the room.
@@ -218,7 +212,7 @@ internal fun OnboardingBottomBar(
 ) {
     GlassSurface(
         // Match the step cards it sits under (PebbleShell's expanded corner), not the dialog radius.
-        shape = ExpressiveShapes.large,
+        shape = CardShape,
         hazeState = hazeState,
         modifier = modifier.fillMaxWidth().padding(horizontal = GapPage, vertical = GapGroup),
     ) {
@@ -249,7 +243,7 @@ internal fun OnboardingBottomBar(
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
-                            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.ProgressSegment).clip(CircleShape)
+                            Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.ProgressSegment).clip(PillShape)
                                 .background(
                                     if (i <= current) accent
                                     else MaterialTheme.colorScheme.onSurface.copy(alpha = com.bloo.uicommon.BlooAlpha.Track),

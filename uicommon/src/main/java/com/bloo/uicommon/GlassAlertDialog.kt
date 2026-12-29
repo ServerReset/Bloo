@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,10 +36,9 @@ fun GlassAlertDialog(
     // No layer to draw into (a preview, a secondary window): an ordinary platform dialog.
     Dialog(onDismissRequest = onDismissRequest, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         GlassSurface(
-            shape = RoundedCornerShape(BlooSize.CornerDialog),
+            shape = CardShape,
             // Fills the screen: a small inset on a phone, a wider card on a tablet.
             modifier = Modifier.padding(horizontal = GapGroup).widthIn(max = BlooSize.SearchBarMaxWidth).fillMaxWidth(),
-            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = BlooGlass.TabTint),
         ) { card() }
     }
 }

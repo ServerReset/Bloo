@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -47,7 +46,6 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -259,11 +257,10 @@ private fun ToastCard(
     }
     GlassSurface(
         // A pill, like the search bar it emerges from, and the same glass.
-        shape = CircleShape,
+        shape = PillShape,
         hazeState = hazeState,
         // A pile fans out or folds when tapped.
         onClick = onTap,
-        tint = chromeFrostTint(blurred = blurCapable()),
         modifier = Modifier.fillMaxWidth()
             // At least the search element's height: normally it is exactly the bar it emerged
             // from, but a long message may wrap to a second line and grow past it.

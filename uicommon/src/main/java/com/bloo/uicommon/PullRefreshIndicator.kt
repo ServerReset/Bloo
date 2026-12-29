@@ -1,10 +1,8 @@
 package com.bloo.uicommon
 
 
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +14,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 
@@ -84,13 +81,9 @@ public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: Haz
         modifier = modifier,
     ) { discModifier, content ->
         GlassSurface(
-            shape = androidx.compose.foundation.shape.CircleShape,
+            shape = PillShape,
             modifier = discModifier,
             hazeState = hazeState,
-            // Bare liquid glass throughout: no accent tint at the bottom of the pull.
-            tint = androidx.compose.ui.graphics.Color.Transparent,
-            clear = true,
-            shadow = true,
             content = content,
         )
     }

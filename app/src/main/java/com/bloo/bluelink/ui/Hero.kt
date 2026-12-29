@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
@@ -145,7 +144,8 @@ internal fun HeroHeader(
             expanded = heroShown,
             // A collapsed card always has its edge. The setting and a cut-out only take the edge off the open card.
             edge = !floating,
-            glass = !floating,
+            // The photo fills the card, so there is no glass to see.
+            glass = false,
             onToggle = { vm.togglePebble(v, HERO_PHOTO_SECTION) },
             icon = AppIcons.DirectionsCar,
             title = v.name,

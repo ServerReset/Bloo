@@ -1,7 +1,6 @@
 package com.bloo.bluelink.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.material3.MaterialTheme
 
 import com.bloo.bluelink.data.UiState
 
@@ -43,7 +42,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -68,7 +66,6 @@ import kotlinx.coroutines.delay
 import com.bloo.uicommon.LocalReduceMotion
 import com.bloo.uicommon.LocalPowerPolicy
 import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.FieldShape
 import com.bloo.uicommon.NoTapHighlight
 import com.bloo.uicommon.Haptics
 import com.bloo.bluelink.data.DeviceStatus
@@ -292,9 +289,6 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
 
 // Owns the lock-overlay fade animation in its own small recompose scope, for the same reason as
 // [LockBlurLayer].
-
-internal val FieldShape: RoundedCornerShape
-    get() = FieldShape
 
 // --- Garage (main) --------------------------------------------------------
 

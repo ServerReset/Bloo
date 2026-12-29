@@ -1,5 +1,7 @@
 package com.bloo.bluelink.widget
 
+import com.bloo.uicommon.PillShape
+import com.bloo.uicommon.CardShape
 import androidx.compose.ui.unit.sp
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -11,7 +13,6 @@ import com.bloo.uicommon.SettingsGroup
 
 import com.bloo.uicommon.SettingsCaption
 
-import com.bloo.uicommon.AppIcons
 import com.bloo.bluelink.ui.rememberPhotoModel
 import android.app.Activity
 import android.content.Context
@@ -31,20 +32,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -62,7 +58,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.graphicsLayer
-import com.bloo.uicommon.ExpressiveShapes
 
 /** A note where a group's controls would be (no cars, or sealed): the app's standard group with one caption. */
 @Composable
@@ -76,8 +71,8 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     // Read in the layer, not here: the pick's bounce then redraws the card without recomposing it every frame.
     val lift = animateFloatAsState(if (selected) 1f else com.bloo.uicommon.MotionSelectRestScale, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
     Column(
-        Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(ExpressiveShapes.large)
-            .border(BorderStroke(com.bloo.uicommon.BlooSize.RingStroke, ring), ExpressiveShapes.large)
+        Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(CardShape)
+            .border(BorderStroke(com.bloo.uicommon.BlooSize.RingStroke, ring), CardShape)
             .background(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
@@ -106,7 +101,7 @@ internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetO
     val car = model as? WidgetModel.Car
     // 72dp is one launcher row.
     val layout = layoutStrip(car, choice, widthDp, 72f, androidx.compose.ui.platform.LocalDensity.current.fontScale)
-    val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: RoundedCornerShape(percent = com.bloo.uicommon.PillCornerPercent.toInt())
+    val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: PillShape
     Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(shape).background(scheme.surfaceContainerHigh)) {
         if (choice.photo && photoUrl != null) {
             AsyncImage(

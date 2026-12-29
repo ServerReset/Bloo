@@ -1,5 +1,10 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DsSubtle
 import androidx.compose.foundation.layout.FlowRow
 
@@ -14,8 +19,6 @@ import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 
-import com.bloo.uicommon.GlassSurface
-import com.bloo.uicommon.LocalBackdropHaze
 
 
 
@@ -23,7 +26,6 @@ import com.bloo.uicommon.LocalBackdropHaze
 
 import com.bloo.uicommon.innerGlassPanel
 
-import com.bloo.uicommon.StandardShape
 
 
 
@@ -32,8 +34,6 @@ import com.bloo.uicommon.ExpandChevronIcon
 import com.bloo.uicommon.rememberChevronSpin
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.Map
 import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -52,8 +52,6 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -62,7 +60,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -361,20 +358,14 @@ internal fun OnboardingPebbleDemo() {
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHaptics.current
     var open by remember { mutableStateOf(false) }
-    GlassSurface(
-        shape = StandardShape,
-        shadow = false,
-        // Nested in an already-glass card: the flat blur of the same backdrop, not a second refraction.
-        hazeState = LocalBackdropHaze.current,
-        liquid = false,
-        onClick = {
+    Box(
+        Modifier.fillMaxWidth().clip(PanelShape).clickable(role = Role.Button) {
             open = !open
             if (open) haptics?.click() else haptics?.tick()
-        },
-        modifier = Modifier.fillMaxWidth(),
+        }.innerGlassPanel(GapSection),
     ) {
         Column(
-            Modifier.fillMaxWidth().animateContentSize().padding(GapSection),
+            Modifier.fillMaxWidth().animateContentSize(),
             verticalArrangement = Arrangement.spacedBy(GapRow),
         ) {
             com.bloo.uicommon.TitleRow(

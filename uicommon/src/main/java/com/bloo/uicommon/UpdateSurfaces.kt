@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,18 +21,12 @@ import com.bloo.bluelink.data.NoteSection
 import com.bloo.bluelink.data.ReleaseNotes
 import com.bloo.bluelink.data.UpdateInfo
 
-/**
- * A full-width glass panel nested inside an already-elevated card: `shadow = false` so it does not
- * draw a second drop shadow inside the card (see glassEdge's own doc). Shared by every nested panel
- * on the update surfaces.
- */
+/** A full-width panel inside a card. */
 @Composable
-fun NestedGlassPanel(hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(BlooSize.CornerSmall), hazeState = hazeState, shadow = false,
-        content = content,
-    )
+fun InnerPanel(content: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().innerGlassPanel(BlooSize.Zero)) { content() }
 }
+
 /**
  * What this update changes, in sections (see [ReleaseNotes]): each area of the app the build touched under its own heading, its changes
  * as a list. A long section shows its first few, with the rest a tap away. The release page's install guide is not shown here: the card
@@ -80,7 +73,7 @@ private fun NoteSectionBlock(section: NoteSection, showLessLabel: String, showMo
 /** A block of notes: its own glass panel, or, inside an update card, just its content (one surface for the whole card). */
 @Composable
 private fun NotesBlock(flat: Boolean, hazeState: dev.chrisbanes.haze.HazeState?, content: @Composable () -> Unit) {
-    if (flat) content() else NestedGlassPanel(hazeState, content)
+    if (flat) content() else InnerPanel(content)
 }
 /** The update surfaces' one status card, the same on both tracks: the shared [StatusCard] on the app's glass panel. */
 @Composable
@@ -91,5 +84,5 @@ fun UpdateStatusCard(
     subtitle: String?,
     hazeState: dev.chrisbanes.haze.HazeState?,
 ) {
-    StatusCard(icon, tint, title, subtitle, panel = { content -> NestedGlassPanel(hazeState, content) })
+    StatusCard(icon, tint, title, subtitle, panel = { content -> InnerPanel(content) })
 }

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SmallShape
 import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsActionList
 
@@ -14,7 +15,7 @@ import com.bloo.uicommon.DsCaption
 import com.bloo.uicommon.hapticClickable
 
 
-import com.bloo.uicommon.outlinedPanel
+import com.bloo.uicommon.innerGlassPanel
 
 
 import com.bloo.uicommon.ExpandVisibility
@@ -71,11 +72,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.SecondaryTextStyle
 import kotlin.math.max
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -94,7 +92,6 @@ import com.bloo.bluelink.perf.PerfMonitor
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.MorphChip
 import com.bloo.uicommon.GlassAlertDialog
-import com.bloo.uicommon.TinyShape
 
 /**
  * The "Logs & reports" card: one report to send (the device, the activity log and, with Advanced logging, the performance log), private
@@ -230,14 +227,13 @@ internal fun DebugCardContent(
                         if (logs.isEmpty()) {
                             DsCaption(strings.noActivityYet)
                         } else {
-                            val logStyle = SecondaryTextStyle()
                             SelectionContainer {
                                 androidx.compose.foundation.lazy.LazyColumn(
                                     Modifier.fillMaxWidth().heightIn(max = com.bloo.uicommon.BlooSize.DialogListMaxHeight),
                                     state = androidx.compose.foundation.lazy.rememberLazyListState(),
                                 ) {
                                     items(logs.size) { i ->
-                                        androidx.compose.material3.Text(logs[i], style = logStyle, fontFamily = FontFamily.Monospace)
+                                        com.bloo.uicommon.DsCode(logs[i])
                                     }
                                 }
                             }
@@ -385,7 +381,7 @@ private data class CreditEntry(
 @Composable
 private fun CreditRow(entry: CreditEntry) {
     val context = LocalContext.current
-    Row(Modifier.fillMaxWidth().outlinedPanel(), horizontalArrangement = Arrangement.spacedBy(GapSection)) {
+    Row(Modifier.fillMaxWidth().innerGlassPanel(com.bloo.uicommon.GapGroup), horizontalArrangement = Arrangement.spacedBy(GapSection)) {
         IconBadge(
             entry.icon,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -401,7 +397,7 @@ private fun CreditRow(entry: CreditEntry) {
             // The link itself is the tap target (clip+clickable on this wrapContentWidth Row), so it doesn't stretch across
             // the card or make the icon and name look tappable.
             Row(
-                Modifier.clip(TinyShape)
+                Modifier.clip(SmallShape)
                     .hapticClickable { openUrl(context, entry.url) }
                     .wrapContentWidth(),
                 verticalAlignment = Alignment.CenterVertically,

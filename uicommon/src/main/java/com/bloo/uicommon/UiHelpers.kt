@@ -20,9 +20,6 @@ const val HairlineAlpha = 0.14f
 fun hairlineColor(): androidx.compose.ui.graphics.Color =
     androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = HairlineAlpha)
 
-const val GlassBlurredTintAlpha = 0.03f
-const val GlassTintAlpha = 0.10f
-
 /**
  * A glass fill's colour as dark mode draws it: neutral, and lifted a step toward white, since the dark containers over a dark page
  * read as black holes rather than glass. Light mode takes the colour as it is.
@@ -43,19 +40,18 @@ fun Color.untinted(): Color {
 /** The widest spread between a colour's channels that still counts as a surface's cast rather than a colour. */
 private const val SurfaceCastLimit = 0.12f
 
+/** The one fill of floating glass, over its blur; [unfrostedGlass] where there is no blur. Every [GlassSurface] wears it, and nothing else picks. */
 @Composable
-fun glassTint(blurred: Boolean): Color {
-    // Resolve dark via the app's override (Theme.kt), not the system setting.
-    val dark = LocalIsDarkTheme.current
-    return if (dark) {
-        val alpha = if (blurred) GlassBlurredTintAlpha else GlassTintAlpha
-        Color.White.copy(alpha = alpha)
-    } else {
-        // Theme-aware surface colour keeps floating buttons from reading as black overlays.
-        val scheme = MaterialTheme.colorScheme
-        // Blurred needs less alpha; unblurred needs more visual weight.
-        val surfaceColor = scheme.surfaceContainer
-        val alpha = if (blurred) 0.06f else 0.09f
-        surfaceColor.copy(alpha = alpha)
-    }
+internal fun glassVeil(blurred: Boolean): Color =
+    if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.liftedGlass().copy(alpha = BlooGlass.Veil) else unfrostedGlass()
+
+/**
+ * The fill of floating glass where nothing is blurred (low power, a hot phone, Android below 12): the same see-through grey the
+ * frost ends up as, only without the frost and refraction. A near-solid dark surface here read as a black slab.
+ */
+@Composable
+fun unfrostedGlass(): Color {
+    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    val tone = if (LocalIsDarkTheme.current) androidx.compose.ui.graphics.lerp(surface.liftedGlass(), Color.White, BlooGlass.UnfrostedLift) else surface
+    return tone.copy(alpha = BlooGlass.VeilUnfrosted)
 }

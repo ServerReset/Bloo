@@ -69,6 +69,9 @@ class LoginScreenRenderTest {
         GoldenImages.check(name, bitmap, File("src/test/resources/login-golden"))
     }
 
+    /** A whole app composed by an earlier test leaves its light mode (no rims, no shadows) on for the process. */
+    @org.junit.Before fun fullEffects() { com.bloo.uicommon.PerfOverrides.light = false }
+
     @Test
     fun rendersDark() = render("login_dark")
 

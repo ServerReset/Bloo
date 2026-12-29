@@ -17,7 +17,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -34,28 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-
-/**
- * A hairline-outlined box, for the few things that need a visible edge on a glass card (a log, an
- * onboarding item). No fill: cards are glass, and a solid dark box dropped on them read as a hole.
- */
-@Composable
-fun Modifier.outlinedPanel(padding: Dp = BlooSize.MicroGap12): Modifier =
-    this.clip(StandardShape)
-        .border(BlooSize.HairlineStroke, hairlineColor(), StandardShape)
-        .padding(padding)
-
-/**
- * A full-width callout: a rounded [shape] filled with a [color] that is already translucent (an alpha of a container role), padded
- * by [padding]. One definition for the warning banner, the "update available" panel and the sections' inset panel.
- */
-@Composable
-fun Modifier.tintedPanel(
-    color: androidx.compose.ui.graphics.Color,
-    shape: androidx.compose.ui.graphics.Shape = PanelShape,
-    padding: PaddingValues = PaddingValues(GapSection),
-): Modifier = this.fillMaxWidth().clip(shape).background(color).padding(padding)
 
 /** What an inner panel is saying, which picks its colour: every tinted panel in a card is one of these. */
 enum class PanelTone {
@@ -84,13 +61,10 @@ fun panelColor(tone: PanelTone): androidx.compose.ui.graphics.Color {
     }
 }
 
-/** A full-width tinted panel in [tone]'s colour (see [tintedPanel]). */
+/** A full-width flat fill in [tone]'s colour, for a fact or a notice; a group of things is an [innerGlassPanel]. */
 @Composable
-fun Modifier.tonePanel(
-    tone: PanelTone,
-    shape: androidx.compose.ui.graphics.Shape = PanelShape,
-    padding: PaddingValues = PaddingValues(GapSection),
-): Modifier = this.tintedPanel(panelColor(tone), shape, padding)
+fun Modifier.tonePanel(tone: PanelTone, padding: PaddingValues = PaddingValues(GapSection)): Modifier =
+    this.fillMaxWidth().clip(PanelShape).background(panelColor(tone)).padding(padding)
 
 /** The text colour that reads on a [tone]'s panel. */
 @Composable

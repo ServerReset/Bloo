@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 
+import com.bloo.uicommon.CardShape
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,14 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.IconBadge
-import com.bloo.uicommon.canBlurBackdrops
 import dev.chrisbanes.haze.HazeState
-import com.bloo.uicommon.ExpressiveShapes
 
 /*
  * The search results' look: every result is its own floating glass pill, on a page that is frosted uniformly behind them. The pieces
@@ -62,9 +59,8 @@ internal fun LiftedPiece(
     LaunchedEffect(key) {
         lift.animateTo(1f, motion.arrive())
     }
-    val blurred = hazeState != null && canBlurBackdrops()
     GlassSurface(
-        shape = ExpressiveShapes.large,
+        shape = CardShape,
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
@@ -77,7 +73,6 @@ internal fun LiftedPiece(
                 alpha = minOf(1f, t * 1.6f)
             },
         hazeState = hazeState,
-        tint = if (blurred) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = com.bloo.uicommon.BlooGlass.SearchPanelTint) else com.bloo.uicommon.unfrostedGlass(),
         contentAlignment = Alignment.TopStart,
     ) {
         Column(Modifier.fillMaxWidth().padding(GapSection), verticalArrangement = Arrangement.spacedBy(GapGroup)) {

@@ -1,17 +1,5 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.GapGroup
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.BoxWithConstraints
 import com.bloo.bluelink.data.batteryOf
 
 import com.bloo.bluelink.data.UiState
@@ -19,7 +7,6 @@ import com.bloo.bluelink.data.UiState
 import com.bloo.uicommon.PebbleSection
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
-import com.bloo.uicommon.DsActionList
 
 import com.bloo.uicommon.PebbleStatusGate
 
@@ -44,8 +31,6 @@ import com.bloo.uicommon.UiAction
 
 import android.content.Context
 import android.os.Build
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
@@ -88,7 +73,6 @@ import com.bloo.bluelink.data.rangeMiFor
 import com.bloo.bluelink.data.serviceDue
 import com.bloo.bluelink.data.targetForCurrentPlug
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.rememberRelativeTime
 import com.bloo.bluelink.data.formatDistanceGrouped
 
@@ -317,46 +301,9 @@ private fun localizedOpenLabels(labels: List<String>, strings: com.bloo.bluelink
         }
     }
 
-/** Links as equal tiles, the symbol over its name, three across (two where three would break a word). */
+/** Links as tiles, with why under them where one cannot be used. */
 @Composable
 private fun LinkTiles(links: List<UiAction>) {
-    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-    // One measurer over the longest words, once, not one per word.
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val widest = remember(links.map { it.label }, style, density) {
-        with(density) { links.flatMap { it.label.split(' ') }.maxOfOrNull { measurer.measure(it, style).size.width.toDp() } }
-    } ?: return
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val perRow = if ((widest + GapRow * 2) * 3 + GapRow * 2 <= maxWidth) 3 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-            links.chunked(perRow).forEach { row ->
-                // The tiles of a row are as tall as its tallest.
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
-                    row.forEach { link ->
-                        androidx.compose.material3.Surface(
-                            onClick = link.onClick,
-                            enabled = link.enabled,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (link.enabled) 1f else 0.4f),
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Column(
-                                Modifier.padding(horizontal = GapRow, vertical = GapGroup),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterVertically),
-                            ) {
-                                link.icon?.let { com.bloo.uicommon.BlooIcon(it, size = com.bloo.uicommon.IconSize.Feature) }
-                                androidx.compose.material3.Text(link.label, style = style, textAlign = TextAlign.Center)
-                            }
-                        }
-                    }
-                    // A short last row keeps the columns.
-                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
+    com.bloo.uicommon.DsTileGrid(links.map { com.bloo.uicommon.DsTile(it.label, it.icon, enabled = it.enabled, onClick = it.onClick) })
     links.mapNotNull { it.unavailableReason }.forEach { DsText(it, role = DsTextRole.Muted) }
 }

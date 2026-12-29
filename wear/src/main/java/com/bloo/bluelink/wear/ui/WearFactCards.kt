@@ -1,5 +1,8 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.PillShape
+import com.bloo.uicommon.PanelShape
+import com.bloo.uicommon.CardShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.BatteryChargingFull
@@ -23,12 +25,10 @@ import androidx.compose.material.icons.filled.Pin
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
@@ -55,7 +55,7 @@ internal fun TransformingLazyColumnItemScope.WearHeroCard(
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WatchListInset).transformedHeight(this, spec).semantics(mergeDescendants = true) {},
         transformation = SurfaceTransformation(spec),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -88,13 +88,13 @@ internal fun TransformingLazyColumnItemScope.WearFactCard(
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WatchListInset).transformedHeight(this, spec).semantics(mergeDescendants = true) {},
         transformation = SurfaceTransformation(spec),
-        shape = MaterialTheme.shapes.large,
+        shape = PanelShape,
         colors = CardDefaults.cardColors(containerColor = fill, contentColor = ink),
         contentPadding = PaddingValues(horizontal = com.bloo.uicommon.BlooSize.MicroGap12, vertical = com.bloo.uicommon.BlooSize.MicroGap9),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap9)) {
             Box(
-                Modifier.size(com.bloo.uicommon.BlooSize.WearFactBadge).background(ink.copy(alpha = FactBadgeAlpha), CircleShape),
+                Modifier.size(com.bloo.uicommon.BlooSize.WearFactBadge).background(ink.copy(alpha = FactBadgeAlpha), PillShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.BlooSize.WearFactGlyph)) }
             Column {

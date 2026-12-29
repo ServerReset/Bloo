@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.SmallShape
 import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -34,11 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.bloo.bluelink.BuildConfig
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
-import com.bloo.uicommon.TinyShape
 
 /** A debug information item shown in DebugSettingsPanel; [copyable] lets a tap copy the value. */
 data class DebugInfo(
@@ -54,7 +53,7 @@ private fun DebugInfoItem(info: DebugInfo, onCopy: ((String) -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().then(
                 if (info.copyable && onCopy != null) {
-                    Modifier.clip(TinyShape).hapticClickable { onCopy(info.value) }
+                    Modifier.clip(SmallShape).hapticClickable { onCopy(info.value) }
                 } else {
                     Modifier
                 }

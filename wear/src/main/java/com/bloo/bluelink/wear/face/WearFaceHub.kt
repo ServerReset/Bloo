@@ -1,5 +1,6 @@
 package com.bloo.bluelink.wear
 
+import com.bloo.uicommon.PillShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +55,7 @@ fun WearFaceHub(
     Box(
         Modifier.size(size)
             .graphicsLayer { scaleX = press; scaleY = press }
-            .clip(CircleShape)
+            .clip(PillShape)
             .background(scheme.background)
             // The text keeps clear of the circle's curve: the value and its lines sit inside the middle of the hub.
             .padding(horizontal = size * 0.12f, vertical = com.bloo.uicommon.GapHairline),

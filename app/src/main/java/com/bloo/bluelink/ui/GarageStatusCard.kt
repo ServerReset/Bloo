@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassCard
 import androidx.compose.foundation.layout.asPaddingValues
 import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
@@ -14,7 +15,6 @@ import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 
-import com.bloo.uicommon.GlassSurface
 import com.bloo.uicommon.announcesChanges
 
 import com.bloo.uicommon.RollingNumber
@@ -28,10 +28,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -65,7 +63,6 @@ import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.GapPage
 import com.bloo.uicommon.GapHero
-import com.bloo.uicommon.ExpressiveShapes
 
 // --- Garage status card -----------------------------------------------
 
@@ -129,16 +126,14 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
             contentAlignment = Alignment.Center,
         ) {
             PullLockup(nodeTop = safeTopInsets.asPaddingValues().calculateTopPadding(), modifier = Modifier.align(Alignment.TopCenter))
-            // The shared GlassSurface card shell, blurring the real Aurora behind it.
-            GlassSurface(
-                shape = ExpressiveShapes.extraLarge,
+            GlassCard(
                 modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.StatusCardMaxWidth).fillMaxWidth()
                     .graphicsLayer {
                         alpha = contentAlpha.value
                         // .dp.toPx(): translationY is in pixels, not dp.
                         translationY = contentOffset.value.dp.toPx()
                     },
-                hazeState = hazeState,
+                contentAlignment = Alignment.Center,
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,

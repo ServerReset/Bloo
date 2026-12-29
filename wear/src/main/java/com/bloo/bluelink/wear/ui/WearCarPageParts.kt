@@ -1,6 +1,7 @@
 package com.bloo.bluelink.wear
 
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.bluelink.data.CommandFailure
 import com.bloo.bluelink.data.commandFailureOf
 import androidx.compose.foundation.layout.padding
@@ -21,12 +22,10 @@ import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.updatedLabel
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.style.TextAlign
@@ -42,7 +41,7 @@ internal fun WearToast(text: String, backdrop: HazeState) {
             Modifier
                 .padding(bottom = com.bloo.uicommon.BlooSize.WearListBottomPad)
                 .fillMaxWidth(0.78f)
-                .clip(RoundedCornerShape(com.bloo.uicommon.BlooShape.WatchCaption))
+                .clip(PanelShape)
                 .wearBlur(backdrop)
                 .background(Color.Black.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.PhotoScrim))
                 .padding(horizontal = com.bloo.uicommon.BlooSize.MicroGap14, vertical = com.bloo.uicommon.BlooSize.MicroGap9),

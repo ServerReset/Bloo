@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsText
@@ -10,7 +11,6 @@ import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.PanelTone
 import com.bloo.uicommon.panelColor
 
-import com.bloo.uicommon.PanelShape
 
 
 import androidx.compose.runtime.remember

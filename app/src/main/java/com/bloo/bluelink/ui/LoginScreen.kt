@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GlassCard
 import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
@@ -15,7 +16,6 @@ import com.bloo.uicommon.DsButton
 import com.bloo.uicommon.DsButtonTone
 import com.bloo.uicommon.DsActionList
 
-import com.bloo.uicommon.GlassSurface
 
 import com.bloo.uicommon.DsWordmark
 
@@ -118,11 +118,7 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.bluelink.data.LogReport
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.fillMaxHeight
-import com.bloo.uicommon.ExpressiveShapes
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
@@ -287,7 +283,7 @@ internal fun LoginScreen(
                 val cardPad = if (wide) GapGroup else GapRow
                 val regionCard: @Composable () -> Unit = {
                     // Where the account lives, and which brand: two rows of segments.
-                    GlassSurface(shape = ExpressiveShapes.extraLarge, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(cardPad), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             DsSegmented(
                                 options = segmentsOf("US" to strings.regionUS, "CA" to strings.regionCA, "EU" to strings.regionEU),
@@ -308,7 +304,7 @@ internal fun LoginScreen(
                 }
                 val loginCard: @Composable () -> Unit = {
                     // Your login: the fields, the PIN when the brand wants one, the button, and the saved-login shortcut.
-                    GlassSurface(shape = ExpressiveShapes.extraLarge, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         Column(Modifier.fillMaxWidth().padding(cardPad), verticalArrangement = Arrangement.spacedBy(GapRow)) {
                             onFingerprint?.let { unlock ->
                                 DsButton(
@@ -386,7 +382,7 @@ internal fun LoginScreen(
                 }
                 val privacyCard: @Composable () -> Unit = {
                     // The privacy promise, in full, on the screen where the credentials are typed.
-                    GlassSurface(shape = ExpressiveShapes.extraLarge, hazeState = hazeState, modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
                         CredentialsPrivacyNote(brand.label, modifier = Modifier.padding(cardPad))
                     }
                 }

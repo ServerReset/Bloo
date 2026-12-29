@@ -207,24 +207,24 @@ internal fun ClimateControlsSection(
         val hasSeats = showSeats && (seats.driverHeat || seats.driverCool || seats.passHeat || seats.passCool ||
             seats.rearLeftHeat || seats.rearLeftCool || seats.rearRightHeat || seats.rearRightCool)
         val tiles = buildList {
-            add(ClimateTile(strings.rowDefrost, Icons.Filled.Air, active = defrost, detail = if (defrost) strings.on else strings.off) { onDefrost(!defrost) })
+            add(com.bloo.uicommon.DsTile(strings.rowDefrost, Icons.Filled.Air, selected = defrost, detail = if (defrost) strings.on else strings.off) { onDefrost(!defrost) })
             if (seats.steeringWheel) {
                 val wheelDetail = if (steeringLevels.size == 2) (if (steeringHeat.isOn) strings.on else strings.off) else when (steeringHeat) {
                     WheelHeatLevel.OFF -> strings.off
                     WheelHeatLevel.LOW -> strings.wheelLow
                     WheelHeatLevel.HIGH -> strings.wheelHigh
                 }
-                add(ClimateTile(strings.steeringWheel, Icons.Filled.Adjust, active = steeringHeat.isOn, detail = wheelDetail) {
+                add(com.bloo.uicommon.DsTile(strings.steeringWheel, Icons.Filled.Adjust, selected = steeringHeat.isOn, detail = wheelDetail) {
                     // Off, then each level in turn, then Off again: one tap per step, the way the car's own button steps.
                     val at = steeringLevels.indexOf(steeringHeat).coerceAtLeast(0)
                     onSteeringHeat(steeringLevels[(at + 1) % steeringLevels.size])
                 })
             }
             if (hasSeats) {
-                add(ClimateTile(strings.seatTemperatures, Icons.Filled.Thermostat, active = seatsOpen, detail = null) { seatsOpen = !seatsOpen })
+                add(com.bloo.uicommon.DsTile(strings.seatTemperatures, Icons.Filled.Thermostat, selected = seatsOpen, detail = null) { seatsOpen = !seatsOpen })
             }
         }
-        ClimateTileGrid(tiles)
+        com.bloo.uicommon.DsTileGrid(tiles)
 
         if (hasSeats) {
             ExpandVisibility(seatsOpen, from = Alignment.Top) {
