@@ -47,7 +47,7 @@ class WearRenderTest {
 
     private val car = VehicleSnapshot(
         vin = "DEMOWATCH0000001", name = "Ioniq 5", model = "IONIQ 5", isEv = true, percent = 72, rangeMi = 181,
-        locked = true, charging = false, climateOn = false, engineOn = false, fetchedAt = System.currentTimeMillis(),
+        locked = true, charging = false, climateOn = true, chargeLimitPct = 80, engineOn = false, fetchedAt = System.currentTimeMillis(),
         odometer = "12,480 mi", licensePlate = "DEMO EV",
     )
 

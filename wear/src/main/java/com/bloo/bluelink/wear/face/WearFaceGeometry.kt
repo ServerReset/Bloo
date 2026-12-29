@@ -27,6 +27,9 @@ internal const val InnerGap = 4f
 /** The gap between two neighbouring quarters, measured along the arc. */
 internal const val QuarterGap = 3f
 
+/** How far a glyph moves toward the hub to clear its quarter's second line. */
+internal const val DetailedGlyphShift = 9f
+
 /** How round each quarter's corners are. */
 internal const val CornerRadius = 8f
 
@@ -62,9 +65,12 @@ internal class FaceGeometry(width: Float, height: Float, val pxU: Float, press: 
     /** The outer edge of every quarter, measured from the face's centre. It never moves, so the rim stays consistent through a press. */
     val outer: Float = radius - OuterInset * pxU
 
-    /** Where the glyph of quarter [q] sits: the middle of its band, on the quarter's diagonal from the hub. */
-    fun glyphCentre(q: Int): Offset {
-        val r = (inner + outer) / 2f
+    /**
+     * Where the glyph of quarter [q] sits: the middle of its band, on the quarter's diagonal from the hub. With a second line
+     * under the name ([detailed]: "Locked", "80%") it moves in, clear of that line.
+     */
+    fun glyphCentre(q: Int, detailed: Boolean = false): Offset {
+        val r = (inner + outer) / 2f - if (detailed) DetailedGlyphShift * pxU else 0f
         val k = r / kotlin.math.sqrt(2f)
         return Offset(hub.x + QuarterSignX[q] * k, hub.y + QuarterSignY[q] * k)
     }

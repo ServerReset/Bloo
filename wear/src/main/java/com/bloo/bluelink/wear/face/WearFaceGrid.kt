@@ -173,7 +173,7 @@ internal fun WearQuadrantGrid(
                 // The press is read while placing, so a spring frame moves the glyphs without measuring them again.
                 val geometry = FaceGeometry(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), pxU, press)
                 glyphs.forEachIndexed { q, p ->
-                    val at = geometry.glyphCentre(q)
+                    val at = geometry.glyphCentre(q, detailed = !slots[q]?.detail.isNullOrBlank())
                     p.place((at.x - p.width / 2f).roundToInt(), (at.y - p.height / 2f).roundToInt())
                 }
             }

@@ -53,14 +53,16 @@ internal fun WearFacePage(
             WearCarFace(
                 modifier = Modifier.fillMaxSize(),
                 value = v.localizedBigValue(strings),
-                caption = v.name,
+                // The car's name is curved along the rim by the page (see WearNameOverlay); in the hub it was a second copy, clipped.
+                caption = "",
                 progress = v.percent?.let { it / 100f },
                 limitPct = v.chargeLimitPct,
                 tint = faceTint(v.percent, v.charging == true, MaterialTheme.colorScheme.onBackground),
                 actions = actions,
                 stale = ui.stale,
                 status = faceStatus,
-                carState = v.localizedCarStateLine(strings),
+                // Unlocked is worth the hub's one line when no quarter is there to say it.
+                carState = if (v.locked == false && slotKeys.none { it.startsWith("lock") || it.startsWith("unlock") }) strings.unlockedWord else v.localizedCarStateLine(strings),
                 range = v.rangeLabel(WearPresets.metricDistance),
                 onHubHold = onEditFace,
             )

@@ -61,19 +61,14 @@ fun WearFaceHub(
             .padding(horizontal = size * 0.12f, vertical = com.bloo.uicommon.GapHairline),
         contentAlignment = Alignment.Center,
     ) {
-        // The value and its lines are one centred stack, so two state lines can't grow up into the value.
-        // A really small hub keeps one state line: a second one was clipped by the circle there.
-        // The range takes the room a second state line would: the lock state is under its own quarter, so the hub keeps the one line.
-        val rangeLine = range?.takeIf { status == null && size >= LargeHub }
-        val maxStateLines = if (size < 58.dp || rangeLine != null) 1 else 2
-        val stateLines = if (status == null) listOfNotNull(rangeLine) + state.split(" · ").filter { it.isNotBlank() }.take(maxStateLines) else emptyList()
-        val lineCount = stateLines.size + if ((status?.text ?: caption).isNotBlank()) 1 else 0
-        // With two or more lines under it the value takes a little less of the hub, so the whole stack fits inside the circle.
-        val valueShare = when {
-            lineCount >= 3 -> if (size >= LargeHub) 0.27f else 0.24f
-            lineCount == 2 -> 0.30f
-            else -> 0.36f
-        }
+        // The centre says two things: the level, and one line. The range where the face is large enough to be asked about it,
+        // else what the car is doing; a moment's status takes the line's place.
+        val line = status?.text
+            ?: range?.takeIf { size >= LargeHub }
+            ?: state.split(" · ").firstOrNull { it.isNotBlank() }
+            ?: caption
+        val lineCount = if (line.isNotBlank()) 1 else 0
+        val valueShare = if (lineCount == 1) 0.34f else 0.4f
         // The stack's lines keep a gap that scales with the hub: at 213 dp and up the state line and the caption touched.
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(size * HubLineGapShare)) {
             AnimatedValue(
@@ -92,14 +87,11 @@ fun WearFaceHub(
                     // A long value ("Unlocked") shrinks to fit rather than breaking mid-word.
                     fontSize = with(LocalDensity.current) {
                         val base = (size.value * valueShare).coerceIn(20f, 48f)
-                        (if (value.length > 4) (base * 4.5f / value.length).coerceAtLeast(12f) else base).dp.toSp()
+                        (if (value.length > 4) (base * 3.6f / value.length).coerceAtLeast(12f) else base).dp.toSp()
                     },
                 ),
                 reduceMotion = false,
             )
-            // One short line per part of the state ("Parked", then "Locked"), so no line is wider than the hub.
-            stateLines.forEach { HubLine(it, scheme.onSurface, size) }
-            val line = status?.text ?: caption
             if (line.isNotBlank()) {
                 HubLine(
                     line,
@@ -115,7 +107,7 @@ fun WearFaceHub(
     }
 }
 
-/** The hub of a face about 225dp across or more: tall enough for the range and both state lines. */
+/** The hub of a face about 225dp across or more, which shows the range as its line. */
 private val LargeHub = 74.dp
 
 /** The gap between the hub's lines, as a share of the hub's width. */
