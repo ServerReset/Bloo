@@ -1406,9 +1406,6 @@ data class PebbleActionsStrings(
     val findRetailer: String,
     val roadside: String,
     val digitalKey: String,
-    val ownerGroupAppAccount: String,
-    val ownerGroupService: String,
-    val ownerGroupDigitalKey: String,
     val onRunning: String,
     val start: String,
     val stop: String,
@@ -2847,9 +2844,6 @@ data class BlooStrings(
     val findRetailer: String get() = pebbleActions.findRetailer
     val roadside: String get() = pebbleActions.roadside
     val digitalKey: String get() = pebbleActions.digitalKey
-    val ownerGroupAppAccount: String get() = pebbleActions.ownerGroupAppAccount
-    val ownerGroupService: String get() = pebbleActions.ownerGroupService
-    val ownerGroupDigitalKey: String get() = pebbleActions.ownerGroupDigitalKey
     val onRunning: String get() = pebbleActions.onRunning
     val start: String get() = pebbleActions.start
     val stop: String get() = pebbleActions.stop

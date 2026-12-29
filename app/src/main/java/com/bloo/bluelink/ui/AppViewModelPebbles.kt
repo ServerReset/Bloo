@@ -28,7 +28,8 @@ internal suspend fun AppViewModel.checkAlerts(v: Vehicle, status: VehicleStatus)
     // The tracked phone location is a better "driving" signal than the status, which often has no fix.
     val alerts = CarAlerts.evaluate(settingsStore, v, status, driving = _state.value.isDriving(v))
     alerts.forEach { Notifications.post(getApplication(), it.id, it.title, it.text, it.actions, it.channelId, it.localOnly, strings = strings()) }
-    alerts.firstOrNull()?.let { a -> showError(a.text) }
+    // Something that happened (the car was started, a charge finished) is news, not a fault: only a warning wears the error toast.
+    alerts.firstOrNull()?.let { a -> if (a.channelId == Notifications.CHANNEL_EVENTS) reportInfo(a.text) else showError(a.text) }
 }
 
 // --- App PIN (device unlock PIN) -------------------------------------

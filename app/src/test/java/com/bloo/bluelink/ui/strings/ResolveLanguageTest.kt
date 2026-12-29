@@ -108,7 +108,6 @@ class ResolveLanguageTest {
             s.planTrip, s.chargeLimits, s.openChargePort, s.closeChargePort,
             s.preconditionBattery, s.stopPreconditioning, s.surroundView, s.surroundRefused,
             s.surround3d, s.scheduleService, s.manuals, s.roadside, s.digitalKey,
-            s.ownerGroupAppAccount, s.ownerGroupService, s.ownerGroupDigitalKey,
             s.onRunning, s.start, s.stop, s.climateEngineWarn,
             s.aiSummarizing, s.aiSummaryReady, s.aiOnDemand, s.summarize, s.aiBody, s.aiReflectsTpl,
             s.charging, s.pluggedIdle, s.notPlugged, s.unavailableRunning,

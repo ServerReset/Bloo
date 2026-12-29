@@ -258,12 +258,12 @@ private fun ToastCard(
         else -> Icons.Filled.ErrorOutline to scheme.error
     }
     GlassSurface(
-        // A pill, like the search bar it emerges from; mostly clear glass with just enough tint to read.
+        // A pill, like the search bar it emerges from, and the same glass.
         shape = CircleShape,
         hazeState = hazeState,
         // A pile fans out or folds when tapped.
         onClick = onTap,
-        tint = scheme.surface.copy(alpha = if (blurCapable()) ((1f - LocalGlassSettings.current.clarity) * 1.6f).coerceIn(0.08f, 0.96f) else 0.96f),
+        tint = chromeFrostTint(blurred = blurCapable()),
         modifier = Modifier.fillMaxWidth()
             // At least the search element's height: normally it is exactly the bar it emerged
             // from, but a long message may wrap to a second line and grow past it.

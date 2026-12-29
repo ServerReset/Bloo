@@ -1,5 +1,17 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.GapGroup
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.bloo.bluelink.data.batteryOf
 
 import com.bloo.bluelink.data.UiState
@@ -282,11 +294,8 @@ internal fun OwnerLinks(v: Vehicle, state: UiState, context: Context, vm: AppVie
             })
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
-        DsActionList(appAndAccount, title = strings.ownerGroupAppAccount)
-        DsActionList(service, title = strings.ownerGroupService)
-        DsActionList(digitalKey, title = strings.ownerGroupDigitalKey)
-    }
+    // One grid of equal tiles: stacked full-width pills under three subheadings ran a screen long.
+    LinkTiles(appAndAccount + service + digitalKey)
     if (showCarStore) CarStoreDialog(vm, v) { showCarStore = false }
     if (showChargeHistory) ChargeHistoryDialog(vm, v) { showChargeHistory = false }
     if (showChargers && at != null) ChargersNearbyDialog(vm, v, at) { showChargers = false }
@@ -307,3 +316,42 @@ private fun localizedOpenLabels(labels: List<String>, strings: com.bloo.bluelink
             else -> token
         }
     }
+
+/** Links as equal tiles, the symbol over its name, three across (two where three would break a word). */
+@Composable
+private fun LinkTiles(links: List<UiAction>) {
+    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val widest = links.flatMap { it.label.split(' ') }.maxOfOrNull { com.bloo.uicommon.rememberLineWidth(it, style) } ?: return
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perRow = if ((widest + GapRow * 2) * 3 + GapRow * 2 <= maxWidth) 3 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(GapRow)) {
+            links.chunked(perRow).forEach { row ->
+                // The tiles of a row are as tall as its tallest.
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+                    row.forEach { link ->
+                        androidx.compose.material3.Surface(
+                            onClick = link.onClick,
+                            enabled = link.enabled,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (link.enabled) 1f else 0.4f),
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) {
+                            Column(
+                                Modifier.padding(horizontal = GapRow, vertical = GapGroup),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(GapRow, Alignment.CenterVertically),
+                            ) {
+                                link.icon?.let { com.bloo.uicommon.BlooIcon(it, size = com.bloo.uicommon.IconSize.Feature) }
+                                androidx.compose.material3.Text(link.label, style = style, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                    // A short last row keeps the columns.
+                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+    links.mapNotNull { it.unavailableReason }.forEach { DsText(it, role = DsTextRole.Muted) }
+}
