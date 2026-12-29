@@ -1,5 +1,8 @@
 package com.bloo.bluelink.widget
 
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -55,5 +58,33 @@ class WidgetConfigRenderTest {
         val bitmap: Bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         val dir = File(System.getenv("RENDER_OUT") ?: "/tmp/widget_config_render").apply { mkdirs() }
         File(dir, "config_250x250.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** The whole setup screen at window sizes named in RENDER_CONFIG ("411x891 360x374"), each tab in turn. */
+    @Test fun `the setup screen draws`() {
+        val sizes = System.getenv("RENDER_CONFIG")?.split(' ')?.filter { it.isNotBlank() } ?: return
+        val dir = File(System.getenv("RENDER_OUT") ?: "/tmp/widget_config_render").apply { mkdirs() }
+        val cars = listOf(
+            VehicleSnapshot(vin = "A", name = "My Car", model = "IONIQ 5", isEv = true, percent = 72, rangeMi = 214, locked = true, charging = false),
+            VehicleSnapshot(vin = "B", name = "Weekend Car", model = "KONA", isEv = true, percent = 45, rangeMi = 120, locked = false, charging = true),
+        )
+        val loaded = Loaded(WidgetCars(sealed = false, cars = cars, selectedVin = "A"), strip = false, photos = emptyMap(), options = WidgetOptions(vin = "A"))
+        val size = sizes.first().split('x').map { it.toInt() }
+        org.robolectric.RuntimeEnvironment.setQualifiers("w${size[0]}dp-h${size[1]}dp-night-mdpi")
+        rule.setContent {
+            BlooTheme {
+                CompositionLocalProvider(LocalBlooStrings provides StringsEn) {
+                    androidx.compose.material3.Surface { ConfigScreen(loaded, 1) {} }
+                }
+            }
+        }
+        listOf(StringsEn.widgetCarGroup, StringsEn.widgetBackgroundGroup, StringsEn.widgetControlsGroup, StringsEn.widgetModulesGroup).forEachIndexed { i, label ->
+            // A tile is its word, or at very large text and on a cover screen its symbol named for a screen reader.
+            val named = androidx.compose.ui.test.hasText(label) or androidx.compose.ui.test.hasContentDescription(label)
+            rule.onAllNodes(named and androidx.compose.ui.test.hasClickAction()).onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            rule.waitForIdle()
+            val bitmap: Bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+            File(dir, "setup_${sizes.first()}_$i.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 }

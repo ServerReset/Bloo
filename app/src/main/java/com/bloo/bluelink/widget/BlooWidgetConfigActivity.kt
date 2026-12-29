@@ -1,5 +1,14 @@
 package com.bloo.bluelink.widget
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import com.bloo.uicommon.DsButtonTone
+import com.bloo.uicommon.DsButton
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Image
+import com.bloo.bluelink.ui.CarSectionTiles
+import com.bloo.bluelink.ui.CarSection
 import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -155,7 +164,7 @@ private fun resultIntent(widgetId: Int) =
     Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
 
 /** Everything the screen folds in one load: the cars (with their photos), and the widget's existing options. */
-private data class Loaded(
+internal data class Loaded(
     /** The stored cars, unit and language, read exactly as the widgets read them. */
     val data: WidgetCars,
     /** This widget is the slim strip: it gets a shape and an ordered choice of controls instead of the full widget's options. */
@@ -202,7 +211,7 @@ private suspend fun loadConfig(context: Context, widgetId: Int, forceStrip: Bool
 }
 
 @Composable
-private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
+internal fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -213,133 +222,172 @@ private fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) {
     val car = model as? WidgetModel.Car
     val photoUrl = car?.let { loaded.photos[it.vin] }
 
-    Column(Modifier.fillMaxSize().windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)).windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))) {
-        val configScroll = androidx.compose.foundation.rememberScrollState()
-        Column(
-            Modifier.weight(1f).blooScrollbar(configScroll).verticalScroll(configScroll).padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
-            verticalArrangement = Arrangement.spacedBy(GapSection),
-        ) {
-            Spacer(Modifier.height(GapRow))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
-                IconBadge(icon = Icons.Filled.Widgets, tint = MaterialTheme.colorScheme.primary, badge = com.bloo.uicommon.BadgeSize.Large)
-                Column {
-                    DsText(strings.yourBlooWidget, role = DsTextRole.PageTitle, weight = FontWeight.Bold)
-                    SettingsCaption(strings.widgetMakeItYours, bottomGap = com.bloo.uicommon.BlooSize.Zero)
-                }
-            }
+    // A short, wide preview where height is scarce, so the choices are not all below the fold.
+    val shortScreen = com.bloo.uicommon.roomIsShort()
+    var previewSize by remember { mutableStateOf(if (shortScreen) PreviewSize.WIDE else PreviewSize.LARGE) }
+    // Buttons per width: the strip keeps the front of the list and drops the rest as it narrows.
+    var stripWidth by remember { mutableIntStateOf(330) }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
 
-            // The live preview: every choice below shows up here as you make it.
-            // The preview at a chosen size, from the widget's own plan: tall and narrow shows what a tall and narrow
-            // widget does, not just a medium one.
+    // The preview stays put while the choices scroll under it, so each one is seen as it is made; where it would take most of
+    // the screen (a cover screen, landscape, the biggest sizes, large text) it scrolls with them instead.
+    val windowHeight = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() }
+    val previewHeight = if (loaded.strip) com.bloo.uicommon.BlooSize.StripPreview else previewSize.height
+    val pinned = !shortScreen && previewHeight <= windowHeight * PinnedPreviewShare
+
+    // The live preview: every choice below shows up here as you make it, at a chosen size from the widget's own plan: tall and
+    // narrow shows what a tall and narrow widget does, not just a medium one.
+    val preview: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GapRow)) {
             if (loaded.strip) {
-                // Buttons per width: the strip keeps the front of the list and drops the rest as it narrows.
-                var stripWidth by remember { mutableIntStateOf(330) }
-                SettingsSegmentedRow(
+                StripPreview(model, photoUrl, choice, stripWidth.toFloat())
+                // Which size to try is not worth a screenful where height is scarce.
+                if (!shortScreen) SettingsSegmentedRow(
                     label = strings.widgetPreviewWidth,
                     options = segmentsOf("250" to strings.widgetSizeNarrow, "330" to strings.widgetSizeMedium, "410" to strings.widgetSizeWide),
                     selectedKey = stripWidth.toString(),
                 ) { stripWidth = it.toInt() }
-                StripPreview(model, photoUrl, choice, stripWidth.toFloat())
             } else {
-                var previewSize by remember { mutableStateOf(PreviewSize.TALL) }
-                SettingsSegmentedRow(
+                WidgetPreview(model, photoUrl, choice, previewSize)
+                // Which size to try is not worth a screenful where height is scarce.
+                if (!shortScreen) SettingsSegmentedRow(
                     label = strings.widgetPreviewSize,
                     options = PreviewSize.entries.map { SegmentOption(it.name, previewSizeWord(strings, it)) },
                     selectedKey = previewSize.name,
                 ) { previewSize = PreviewSize.valueOf(it) }
-                WidgetPreview(model, photoUrl, choice, previewSize)
             }
+        }
+    }
 
-            when {
-                loaded.data.sealed -> NoteGroup(strings.widgetSignInToSeeCar)
-                cars.isEmpty() -> NoteGroup(strings.widgetNoCarsYet)
-                else -> DsGroup(strings.widgetCarGroup) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(GapGroup)) {
-                        items(cars, key = { it.vin }) { c ->
-                            CarCard(c, loaded.photos[c.vin], selected = c.vin == car?.vin) { choice = choice.copy(vin = c.vin) }
+    val tabs = buildList {
+        add(ConfigTab.Car to CarSection(strings.widgetCarGroup, AppIcons.DirectionsCar))
+        add(ConfigTab.Look to CarSection(strings.widgetBackgroundGroup, Icons.Filled.Image))
+        add(ConfigTab.Buttons to CarSection(strings.widgetControlsGroup, Icons.Filled.TouchApp))
+        if (!loaded.strip) add(ConfigTab.Details to CarSection(strings.widgetModulesGroup, Icons.Filled.ViewAgenda))
+    }
+
+    Column(
+        Modifier.fillMaxSize()
+            .windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top))
+            .windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)),
+    ) {
+        if (pinned) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter, vertical = GapRow)) { preview() }
+        }
+        val configScroll = androidx.compose.foundation.rememberScrollState()
+        Column(
+            Modifier.weight(1f).blooScrollbar(configScroll).verticalScroll(configScroll).padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter),
+            verticalArrangement = Arrangement.spacedBy(GapGroup),
+        ) {
+            if (!pinned) {
+                Spacer(Modifier.height(GapRow))
+                preview()
+            }
+            CarSectionTiles(tabs.map { it.second }, selected = tab.coerceIn(tabs.indices), onSelect = { tab = it })
+            androidx.compose.runtime.CompositionLocalProvider(com.bloo.uicommon.LocalGroupsFold provides false) {
+                when (tabs[tab.coerceIn(tabs.indices)].first) {
+                    ConfigTab.Car -> when {
+                        loaded.data.sealed -> NoteGroup(strings.widgetSignInToSeeCar)
+                        cars.isEmpty() -> NoteGroup(strings.widgetNoCarsYet)
+                        else -> DsGroup(strings.widgetCarGroup) {
+                            LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally)) {
+                                items(cars, key = { it.vin }) { c ->
+                                    CarCard(c, loaded.photos[c.vin], selected = c.vin == car?.vin) { choice = choice.copy(vin = c.vin) }
+                                }
+                            }
                         }
                     }
-                }
-            }
-
-            if (loaded.strip) {
-                DsGroup(strings.widgetShapeGroup) {
-                    SettingsSegmentedRow(
-                        label = strings.widgetCornersLabel,
-                        options = StripShape.entries.map { SegmentOption(it.name, stripShapeWord(strings, it)) },
-                        selectedKey = choice.stripShape.name,
-                    ) { choice = choice.copy(stripShape = StripShape.valueOf(it)) }
-                }
-            }
-
-            DsGroup(strings.widgetBackgroundGroup) {
-                DsToggle(
-                    strings.widgetCarPhotoToggle,
-                    choice.photo,
-                    description = if (photoUrl == null && car != null) strings.widgetAddPhotoTpl.replace("%1\$s", car.name) else strings.widgetPhotoDesc,
-                ) { choice = choice.copy(photo = it) }
-            }
-
-            DsGroup(strings.widgetControlsGroup) {
-                if (loaded.strip) {
-                    SettingsCaption(strings.widgetStripControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
-                    DsActionList(actions = StripControl.entries.map { c ->
-                        val index = choice.stripControls.indexOf(c)
-                        UiAction(if (index >= 0) "${index + 1} ${stripControlWord(strings, c)}" else stripControlWord(strings, c), previewGlyph(c.action), active = index >= 0) {
-                            val now = choice.stripControls
-                            // Never empty: a strip with no button is just a label.
-                            choice = choice.copy(stripControls = if (c in now) (now - c).ifEmpty { now } else now + c)
+                    ConfigTab.Look -> {
+                        if (loaded.strip) {
+                            DsGroup(strings.widgetShapeGroup) {
+                                SettingsSegmentedRow(
+                                    label = strings.widgetCornersLabel,
+                                    options = StripShape.entries.map { SegmentOption(it.name, stripShapeWord(strings, it)) },
+                                    selectedKey = choice.stripShape.name,
+                                ) { choice = choice.copy(stripShape = StripShape.valueOf(it)) }
+                            }
                         }
-                    })
-                } else {
-                    SettingsCaption(strings.widgetControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
-                    DsActionList(actions = 
-                        listOf(
-                            UiAction(strings.lockAction, Icons.Filled.Lock, active = true) {},
-                            UiAction(strings.widgetClimateWord, Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
-                            UiAction(strings.widgetChargeWord, Icons.Filled.Bolt, active = choice.charge) { choice = choice.copy(charge = !choice.charge) },
-                            UiAction(strings.widgetFlashWord, AppIcons.Flash, active = choice.flash) { choice = choice.copy(flash = !choice.flash) },
-                        ),
-                    )
-                }
-            }
-            if (!loaded.strip) {
-                DsGroup(strings.widgetModulesGroup) {
-                    SettingsCaption(strings.widgetModulesHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
-                    DsActionList(actions = WidgetModule.entries.map { m ->
-                        UiAction(moduleWord(strings, m), moduleGlyph(m), active = m in choice.modules) { choice = choice.copy(modules = choice.modules.toggled(m)) }
-                    })
-                }
-                if (choice.modules.size > 1) DsGroup(strings.widgetOrderGroup) {
-                    SettingsCaption(strings.widgetOrderHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
-                    // Drag a part by its handle to reorder it. Tapping the part still moves it one place later: the way without a drag.
-                    ReorderableRows(
-                        items = choice.modules,
-                        keyOf = { it },
-                        onReorder = { reordered -> choice = choice.copy(modules = reordered) },
-                        spacing = GapRow,
-                    ) { m, dragHandle, _ ->
-                        OrderRow(
-                            label = "${choice.modules.indexOf(m) + 1} ${moduleWord(strings, m)}",
-                            glyph = moduleGlyph(m),
-                            handle = dragHandle,
-                            dragDescription = strings.dragToReorderDesc,
-                            onMove = { choice = choice.copy(modules = choice.modules.movedLater(m)) },
-                        )
+                        DsGroup(strings.widgetBackgroundGroup) {
+                            DsToggle(
+                                strings.widgetCarPhotoToggle,
+                                choice.photo,
+                                description = if (photoUrl == null && car != null) strings.widgetAddPhotoTpl.replace("%1\$s", car.name) else strings.widgetPhotoDesc,
+                            ) { choice = choice.copy(photo = it) }
+                        }
+                    }
+                    ConfigTab.Buttons -> {
+                    DsGroup(strings.widgetControlsGroup) {
+                        if (loaded.strip) {
+                            SettingsCaption(strings.widgetStripControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
+                            DsActionList(actions = StripControl.entries.map { c ->
+                                val index = choice.stripControls.indexOf(c)
+                                UiAction(if (index >= 0) "${index + 1} ${stripControlWord(strings, c)}" else stripControlWord(strings, c), previewGlyph(c.action), active = index >= 0) {
+                                    val now = choice.stripControls
+                                    // Never empty: a strip with no button is just a label.
+                                    choice = choice.copy(stripControls = if (c in now) (now - c).ifEmpty { now } else now + c)
+                                }
+                            })
+                        } else {
+                            SettingsCaption(strings.widgetControlsHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
+                            DsActionList(actions = 
+                                listOf(
+                                    UiAction(strings.lockAction, Icons.Filled.Lock, active = true) {},
+                                    UiAction(strings.widgetClimateWord, Icons.Filled.AcUnit, active = choice.climate) { choice = choice.copy(climate = !choice.climate) },
+                                    UiAction(strings.widgetChargeWord, Icons.Filled.Bolt, active = choice.charge) { choice = choice.copy(charge = !choice.charge) },
+                                    UiAction(strings.widgetFlashWord, AppIcons.Flash, active = choice.flash) { choice = choice.copy(flash = !choice.flash) },
+                                ),
+                            )
+                        }
+                    }
+                    }
+                    ConfigTab.Details -> {
+                    DsGroup(strings.widgetModulesGroup) {
+                        SettingsCaption(strings.widgetModulesHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
+                        DsActionList(actions = WidgetModule.entries.map { m ->
+                            UiAction(moduleWord(strings, m), moduleGlyph(m), active = m in choice.modules) { choice = choice.copy(modules = choice.modules.toggled(m)) }
+                        })
+                    }
+                    if (choice.modules.size > 1) DsGroup(strings.widgetOrderGroup) {
+                        SettingsCaption(strings.widgetOrderHint, bottomGap = com.bloo.uicommon.BlooSize.Zero)
+                        // Drag a part by its handle to reorder it. Tapping the part still moves it one place later: the way without a drag.
+                        ReorderableRows(
+                            items = choice.modules,
+                            keyOf = { it },
+                            onReorder = { reordered -> choice = choice.copy(modules = reordered) },
+                            spacing = GapRow,
+                        ) { m, dragHandle, _ ->
+                            OrderRow(
+                                label = "${choice.modules.indexOf(m) + 1} ${moduleWord(strings, m)}",
+                                glyph = moduleGlyph(m),
+                                handle = dragHandle,
+                                dragDescription = strings.dragToReorderDesc,
+                                onMove = { choice = choice.copy(modules = choice.modules.movedLater(m)) },
+                            )
+                        }
+                    }
                     }
                 }
             }
             Spacer(Modifier.height(GapRow))
         }
-        DsActionList(actions = 
-            listOf(
-                UiAction(strings.cancel) { finish(Activity.RESULT_CANCELED) },
-                UiAction(if (cars.isEmpty()) strings.addWidgetButton else strings.doneWord, emphasis = ButtonEmphasis.Confirm) { saveAndFinish(context, scope, widgetId, choice, finish) },
-            ),
-            modifier = Modifier.padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter, vertical = GapGroup),
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.ScreenGutter, vertical = GapGroup),
+            horizontalArrangement = Arrangement.spacedBy(GapGroup, Alignment.CenterHorizontally),
+        ) {
+            DsButton(strings.cancel, onClick = { finish(Activity.RESULT_CANCELED) }, icon = Icons.Filled.Close)
+            DsButton(
+                if (cars.isEmpty()) strings.addWidgetButton else strings.doneWord,
+                onClick = { saveAndFinish(context, scope, widgetId, choice, finish) },
+                icon = Icons.Filled.Check, tone = DsButtonTone.Confirm,
+            )
+        }
     }
 }
+
+private enum class ConfigTab { Car, Look, Buttons, Details }
+
+/** The most of the window a pinned preview may take before it scrolls with the choices instead. */
+private const val PinnedPreviewShare = 0.45f
 
 /** One part in the order list: its drag handle, its glyph and name. A tap on the row moves it one place later. */
 @Composable
