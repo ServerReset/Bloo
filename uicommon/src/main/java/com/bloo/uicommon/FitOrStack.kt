@@ -48,6 +48,8 @@ fun FitOrStack(
     startMin: Dp?,
     modifier: Modifier = Modifier,
     endMin: Dp? = null,
+    /** What [start] is given instead of [startMin] where [end] at its smallest leaves that much: a short name whole on one line. */
+    startWant: Dp? = null,
     gap: Dp = 0.dp,
     /** Stacked, [end] sits under the middle of [start] rather than at its end edge. */
     centerStacked: Boolean = false,
@@ -64,8 +66,10 @@ fun FitOrStack(
         val bounded = constraints.hasBoundedWidth
         fun left(taken: Int) = if (bounded) (width - taken).coerceAtLeast(0) else Constraints.Infinity
         val gapPx = if (endMeasurables.isEmpty()) 0 else gap.roundToPx()
-        val wanted = startMin?.roundToPx() ?: startMeasurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+        val least = startMin?.roundToPx() ?: startMeasurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
         val endNeeds = endMin?.roundToPx() ?: endMeasurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+        val liked = startWant?.roundToPx() ?: 0
+        val wanted = if (liked > least && (!bounded || liked + gapPx + endNeeds <= width)) liked else least
         val stacked = bounded && endNeeds > 0 && wanted + gapPx + endNeeds > width
         val ends = endMeasurables.map {
             it.measure(Constraints(maxWidth = if (stacked) width else left(wanted + gapPx)))
@@ -109,3 +113,11 @@ fun rememberTwoLineWidth(text: String, style: TextStyle): Dp {
         }
     }
 }
+
+/** [rememberLineWidth] for a short phrase, which reads badly broken a word to a line; [rememberTwoLineWidth] for a longer one. */
+@Composable
+fun rememberPhraseWidth(text: String, style: TextStyle): Dp =
+    if (text.trim().count { it == ' ' } < PhraseWords) rememberLineWidth(text, style) else rememberTwoLineWidth(text, style)
+
+/** The most words that count as a short phrase. */
+private const val PhraseWords = 3

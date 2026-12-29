@@ -154,11 +154,16 @@ fun PebbleHeaderRow(
             rememberTwoLineWidth(title, titleStyle.copy(fontWeight = FontWeight.Bold)),
             summary?.let { rememberTwoLineWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
         )
+        // Given up first: the action's word, which its symbol can stand for, before a short name or status breaks.
+        val phraseWidth = maxOf(
+            rememberPhraseWidth(title, titleStyle.copy(fontWeight = FontWeight.Bold)),
+            summary?.let { rememberPhraseWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
+        )
         // The controls at their smallest (icons only) behind the gap that separates them.
-        // A compacted button is as wide as it is tall, plus its padding: about a gap more than a target.
-        val button = ButtonTargetHeight + GapGroup
+        // A compacted button is a circle, give or take a hair.
+        val button = ButtonTargetHeight + GapHairline
         val controls = (if (headerAction != null && canToggle) button * 2 + BlooSize.SplitSeam else button)
-        FitOrStack(startMin = wordWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), centerStacked = true, stackedSpacing = GapRow, onStacked = { stacked = it }, start = {
+        FitOrStack(startMin = wordWidth, startWant = phraseWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), centerStacked = true, stackedSpacing = GapRow, onStacked = { stacked = it }, start = {
         Column(Modifier.fillMaxWidth()) {
             PebbleTitleRow(
                 title = title, expanded = expanded, growTitleOnExpand = growTitleOnExpand, titleColor = titleColor,
