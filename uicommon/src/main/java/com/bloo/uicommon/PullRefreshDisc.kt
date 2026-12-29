@@ -61,8 +61,7 @@ fun PullRefreshDisc(
     }
     // While a refresh is in flight, or the disc is springing away, the spring owns the disc; otherwise it follows the finger.
     val t = if (active || retracting) refreshSpring.value else finger
-    val over = (pull - 1f).coerceAtLeast(0f)
-    val liveStretch = over / (1f + over)
+    val liveStretch = pullStretch(pull)
     val releaseStretch by animateFloatAsState(
         if (active || retracting) 0f else liveStretch,
         spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMedium),
@@ -80,7 +79,7 @@ fun PullRefreshDisc(
                 translationY = discY
                 // Past the arm point the disc stretches downward, then springs back on release.
                 transformOrigin = TransformOrigin(0.5f, 0f)
-                scaleY = 1f + 0.45f * stretch
+                scaleY = 1f + PullDiscStretch * stretch
             },
         ) {
             if (active || retracting) {

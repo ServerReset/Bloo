@@ -48,4 +48,17 @@ class RefreshPushTest {
         rule.waitForIdle()
         assertEquals(0.dp, rule.onNodeWithTag("page").getUnclippedBoundsInRoot().top)
     }
+
+    /** The page always starts below the disc, stretched as it is by a hard pull. */
+    @Test fun aHardPullKeepsThePageBelowTheStretchedDisc() {
+        val size = BlooSize.IndicatorSize.value
+        val rest = BlooSize.RestBelowStatusBar.value
+        listOf(0.25f, 0.5f, 1f, 1.5f, 2f, 4f).forEach { pull ->
+            val at = com.bloo.uicommon.pullFingerPosition(pull)
+            val stretched = size * (1f + com.bloo.uicommon.PullDiscStretch * com.bloo.uicommon.pullStretch(pull))
+            val discBottom = -size + at * (size + rest) + stretched
+            val pageTop = at * (rest + size + 12f) + com.bloo.uicommon.pullStretch(pull) * com.bloo.uicommon.PullDiscStretch * size
+            assertTrue(pageTop >= discBottom, "pull $pull: page $pageTop, disc $discBottom")
+        }
+    }
 }

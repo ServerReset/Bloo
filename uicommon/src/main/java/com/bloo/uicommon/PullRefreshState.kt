@@ -23,6 +23,15 @@ open class PullRefreshState {
 /** How much a pull past the arm point keeps travelling, resisted, as a fraction of the disc's travel. */
 private const val OverPullTravel = 0.35f
 
+/** How much taller than at rest the disc can be drawn, as a share of its size: its stretch when pulled far past the arm point. */
+const val PullDiscStretch = 0.45f
+
+/** How far into that stretch a pull of [pull] has the disc, 0 up to the arm point and approaching 1 the harder it is pulled. */
+fun pullStretch(pull: Float): Float {
+    val over = (pull - 1f).coerceAtLeast(0f)
+    return over / (1f + over)
+}
+
 /**
  * Where the disc sits for a pull of [pull]: 1:1 up to the arm point, then a resisted rubber band past it, so the disc can be pulled below
  * its rest and springs back onto it on release. Shared by the phone's indicator and the watch's disc.

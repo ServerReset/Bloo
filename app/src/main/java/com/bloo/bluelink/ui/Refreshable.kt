@@ -87,10 +87,15 @@ internal fun Refreshable(
     ) {
         androidx.compose.foundation.layout.Box(
             // Read in the layer: a pull moves the page without recomposing or laying out anything.
-            Modifier.fillMaxSize().graphicsLayer { translationY = com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * pageTravelPx },
+            Modifier.fillMaxSize().graphicsLayer {
+                // The disc grows downward when pulled past the arm point, so the page gives way by that much more.
+                val pull = ptrState.distanceFraction
+                translationY = com.bloo.uicommon.pullFingerPosition(pull) * pageTravelPx +
+                    com.bloo.uicommon.pullStretch(pull) * com.bloo.uicommon.PullDiscStretch * discSizePx
+            },
         ) { content() }
     }
-        // The brand lockup around the disc: logo to its left, wordmark and version to its right, with the disc in
+        // The brand lockup around the disc: logo and name to its left, the build to its right, with the disc in
         // the gap between. It rides the disc's own drop-in transform, so it frames the disc at every point of the
         // pull. Hidden at rest, revealed by the pull itself (both read in draw, so the pull recomposes nothing).
         androidx.compose.foundation.layout.Row(
@@ -107,19 +112,18 @@ internal fun Refreshable(
             // Equal-weight sides keep the disc gap exactly on the screen centre, and each side is centered in
             // its own space (screen edge to disc), so the lockup reads as balanced around the disc.
             androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false)
-            }
-            // Room for the disc, which drops through here as the pull grows.
-            androidx.compose.foundation.layout.Spacer(Modifier.width(com.bloo.uicommon.BlooSize.IndicatorSize))
-            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
                 androidx.compose.foundation.layout.Row(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.bloo.uicommon.GapRow),
                 ) {
+                    com.bloo.uicommon.BlooLogo(size = com.bloo.uicommon.BlooSize.BrandLockupLogoSize, alive = false)
                     com.bloo.uicommon.DsText("Bloo", role = com.bloo.uicommon.DsTextRole.Title, maxLines = 1)
-                    com.bloo.uicommon.DsText("·", role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                    com.bloo.uicommon.DsText(com.bloo.bluelink.BuildConfig.VERSION_NAME, role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
+            }
+            // Room for the disc, which drops through here as the pull grows.
+            androidx.compose.foundation.layout.Spacer(Modifier.width(com.bloo.uicommon.BlooSize.IndicatorSize))
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                com.bloo.uicommon.DsText(com.bloo.bluelink.BuildConfig.VERSION_NAME, role = com.bloo.uicommon.DsTextRole.Secondary, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
     }
