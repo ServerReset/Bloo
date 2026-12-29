@@ -79,4 +79,15 @@ class VehicleStatusReadingsTest {
         // Only exactly 1 is open; other codes report nothing.
         assertEquals(emptyList(), DoorOpen(frontLeft = 2, frontRight = -1).openLabels())
     }
+
+    @Test fun aRangeOfNothingWithChargeToSpareIsNoReading() {
+        val good = VehicleStatus(evStatus = evStatus(battery = 68, rangeMi = 185.0))
+        val blank = VehicleStatus(evStatus = evStatus(battery = 68, rangeMi = 0.0), dte = Dte(value = 0.0))
+        assertNull(blank.rangeMiFor(hasBattery = true))
+        assertEquals(185.0, blank.keepingRangeOf(good, hasBattery = true).rangeMiFor(hasBattery = true))
+        // A real change is never held back, and an empty battery really has no range.
+        val lower = VehicleStatus(evStatus = evStatus(battery = 60, rangeMi = 160.0))
+        assertEquals(160.0, lower.keepingRangeOf(good, hasBattery = true).rangeMiFor(hasBattery = true))
+        assertEquals(0.0, VehicleStatus(evStatus = evStatus(battery = 1, rangeMi = 0.0)).rangeMiFor(hasBattery = true))
+    }
 }

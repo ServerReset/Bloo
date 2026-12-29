@@ -71,6 +71,9 @@ internal var inMultiWindowMode by mutableStateOf(false)
 private fun statusStripAllowed(): Boolean =
     !inMultiWindowMode && WindowInsets.statusBars.asPaddingValues().calculateTopPadding() > com.bloo.uicommon.BlooSize.Zero
 
+/** Whole behind the clock, gone by the foot of the bar. */
+private val StatusStripFade = Brush.verticalGradient(0f to Color.Black, 0.7f to Color.Black, 1f to Color.Transparent)
+
 /**
  * The status bar: clear, with the app running behind it, frosted most at the top edge and tapering to nothing at the bottom,
  * so the system icons sit on a calm pane while the cards and the aurora show through, and the pane has no edge where it ends.
@@ -80,7 +83,7 @@ private fun statusStripAllowed(): Boolean =
  * its window -- see [statusStripAllowed].
  */
 @Composable
-internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpen: Boolean = false) {
+internal fun StatusBarScrim(haze: HazeState?, ground: HazeState?, mapOpen: Boolean = false) {
     if (!statusStripAllowed()) return
     val topInset = com.bloo.uicommon.safeTopInsets.asPaddingValues().calculateTopPadding()
     val dark = appIsDarkTheme()
@@ -99,19 +102,19 @@ internal fun StatusBarScrim(haze: HazeState? = LocalBackdropHaze.current, mapOpe
     val evenShown by remember { androidx.compose.runtime.derivedStateOf { mapAmount.value > 0f } }
     Box(Modifier.fillMaxWidth().height(topInset).clipToBounds()) {
         if (haze != null && canBlurBackdrops() && !com.bloo.uicommon.PerfOverrides.noStatusBlur) {
-            // Strongest at the very top, none at the bar's bottom edge.
-            // The frost blur behind the clock is NOT drawn: measured on the Pixel it cost ~6% of an
-            // expand's GPU sum with a maximum channel difference of 2/255 across the strip (the
-            // aurora behind it is already smooth) -- five captures per side, every run with the
-            // blur above every run without. The map's own cross-fade blur below stays.
             if (evenShown) Box(Modifier.matchParentSize().graphicsLayer { alpha = mapAmount.value }.appHazeEffect(haze))
         }
-        // Eased in steps, so the tint leaves as smoothly as the blur does rather than as a straight ramp. Made once per tint.
+        // The app's own background laid over what scrolls up under the clock, fading out down the bar: with nothing there it cannot be
+        // seen, because it is what was there already.
+        if (ground != null && canBlurBackdrops()) {
+            Box(Modifier.matchParentSize().appHazeEffect(ground, cheap = true, fadeMask = StatusStripFade))
+            return@Box
+        }
+        // With no blur to draw it by, a plain fade of the page's own colour.
         val stripTint = remember(tint, topAlpha) {
             Brush.verticalGradient(
                 0f to tint.copy(alpha = topAlpha),
                 0.6f to tint.copy(alpha = topAlpha * 0.9f),
-                0.85f to tint.copy(alpha = topAlpha * 0.5f),
                 1f to Color.Transparent,
             )
         }

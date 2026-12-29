@@ -69,7 +69,19 @@ fun VehicleStatus.percentFor(hasBattery: Boolean): Int? =
  */
 fun VehicleStatus.rangeMiFor(hasBattery: Boolean): Double? {
     val batteryRange = evStatus?.drvDistance?.firstOrNull()?.rangeByFuel?.totalAvailableRange?.value
-    return (if (hasBattery) batteryRange else null) ?: dte?.value
+    // No range at all with charge or fuel to spare is a server with nothing to say, not a car that cannot move.
+    val has = (percentFor(hasBattery) ?: 0) >= EmptyPercent
+    fun real(miles: Double?) = miles?.takeIf { it > 0.0 || !has }
+    return (if (hasBattery) real(batteryRange) else null) ?: real(dte?.value)
+}
+
+/** Below this much charge or fuel a range of nothing is believable. */
+private const val EmptyPercent = 5
+
+/** This reading with [held]'s range where it came without a believable one of its own (see [rangeMiFor]). */
+fun VehicleStatus.keepingRangeOf(held: VehicleStatus?, hasBattery: Boolean): VehicleStatus {
+    if (held == null || rangeMiFor(hasBattery) != null || held.rangeMiFor(hasBattery) == null) return this
+    return copy(dte = held.dte, evStatus = evStatus?.copy(drvDistance = held.evStatus?.drvDistance ?: emptyList()))
 }
 
 /** A fix only when both lat and lon are present, so a fresh lat is never paired with a stale lon. */
