@@ -1,12 +1,16 @@
 package com.bloo.uicommon
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,21 +58,73 @@ fun DsTileGrid(tiles: List<DsTile>, modifier: Modifier = Modifier, maxPerRow: In
         // All of them on one row when they fit; otherwise no more than reads as a grid.
         val perRow = if (tiles.size <= minOf(fits, maxPerRow)) tiles.size else minOf(fits, maxPerRow, 3)
         Column(verticalArrangement = Arrangement.spacedBy(GapHairline)) {
-            tiles.chunked(perRow).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(GapHairline)) {
-                    row.forEach { tile ->
-                        Box(Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) { TileButton(tile, symbolsOnly) }
-                    }
-                }
-            }
+            tiles.chunked(perRow).forEach { row -> TileRow(row, symbolsOnly) }
         }
     }
 }
 
+/**
+ * One row of tiles, equal in width and as tall as the tallest. The pressed one stretches and its neighbours squash by what it takes, as
+ * in every button group, so the row keeps its width. A neighbour gives only what its words can spare; a tile alone on
+ * its row draws in a little instead. The presses are read in layout, so they recompose nothing.
+ */
 @Composable
-private fun TileButton(tile: DsTile, symbolsOnly: Boolean) {
+private fun TileRow(row: List<DsTile>, symbolsOnly: Boolean) {
+    val sources = remember(row.size) { List(row.size) { MutableInteractionSource() } }
+    val presses = row.mapIndexed { i, tile -> expressivePressFraction(sources[i], tile.enabled) }
+    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val seam = GapHairline
+    val pad = seam * 2
+    val lines = row.map { if (symbolsOnly) ButtonTargetHeight else rememberLineWidth(it.label, style) + pad }
+    val words = row.map { if (symbolsOnly) ButtonTargetHeight else rememberWordWidth(it.label, style) + pad }
+    Layout(
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            // The row drives the widths, so the buttons leave their own size springs off.
+            CompositionLocalProvider(LocalExpressiveGrowth provides true) {
+                row.forEachIndexed { i, tile -> Box(propagateMinConstraints = true) { TileButton(tile, symbolsOnly, sources[i]) } }
+            }
+        },
+    ) { measurables, constraints ->
+        val n = measurables.size
+        val gap = seam.roundToPx()
+        val even = ((constraints.maxWidth - gap * (n - 1)) / n).coerceAtLeast(0)
+        val height = measurables.maxOf { it.maxIntrinsicHeight(even) }
+        val widths = FloatArray(n) { even.toFloat() }
+        if (n == 1) {
+            widths[0] = even * (1f - LoneTileSqueeze * presses[0].value)
+        } else {
+            for (i in 0 until n) {
+                val press = presses[i].value
+                if (press == 0f) continue
+                val beside = listOf(i - 1, i + 1).filter { it in 0 until n }
+                for (j in beside) {
+                    // One line stays one line; a name already on two keeps its longest word whole.
+                    val oneLine = lines[j].toPx()
+                    val least = if (oneLine <= even) oneLine else words[j].toPx()
+                    val given = minOf(even * TileStretch / beside.size, (even - least).coerceAtLeast(0f)) * press
+                    widths[i] += given
+                    widths[j] -= given
+                }
+            }
+        }
+        val placeables = measurables.mapIndexed { i, it -> it.measure(Constraints.fixed(widths[i].roundToInt().coerceAtLeast(0), height)) }
+        layout(constraints.maxWidth, height) {
+            var x = if (n == 1) (constraints.maxWidth - placeables[0].width) / 2 else 0
+            placeables.forEach { it.placeRelative(x, 0); x += it.width + gap }
+        }
+    }
+}
+
+/** How much of its width a pressed tile takes from its neighbours, and how much one alone on its row draws in. */
+private const val TileStretch = 0.24f
+private const val LoneTileSqueeze = 0.05f
+
+@Composable
+private fun TileButton(tile: DsTile, symbolsOnly: Boolean, source: MutableInteractionSource) {
     MorphButton(
         onClick = tile.onClick,
+        interactionSource = source,
         enabled = tile.enabled,
         active = tile.selected,
         shapeForCorner = { morph, _ -> tileShape(if (tile.selected) 1f else morph) },

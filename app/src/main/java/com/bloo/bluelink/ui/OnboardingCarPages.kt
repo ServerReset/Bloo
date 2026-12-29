@@ -1,7 +1,6 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.LocalGroupsFold
-import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.DsTextRole
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.AppIcons
@@ -9,7 +8,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.Icons
@@ -53,11 +51,10 @@ internal fun OnboardingCarPage(vehicle: Vehicle, state: UiState, vm: AppViewMode
         add(CarPart.AutoLock to CarSection("AutoLock", AppIcons.Lock))
     }
     var chosen by rememberSaveable(vehicle.vin) { mutableStateOf(0) }
-    val part = parts[chosen.coerceIn(parts.indices)].first
     CarSectionTiles(parts.map { it.second }, selected = chosen, onSelect = { chosen = it })
     CompositionLocalProvider(LocalGroupsFold provides false) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(GapGroup)) {
-            when (part) {
+        com.bloo.uicommon.StepSwap(chosen.coerceIn(parts.indices)) { shown ->
+            when (parts[shown.coerceIn(parts.indices)].first) {
                 CarPart.Power -> {
                     DsText(strings.powertrainSummary, role = DsTextRole.Muted)
                     PowertrainPicker(current = state.powertrainOf(vehicle)) { pt -> vm.setPowertrain(vehicle, pt) }

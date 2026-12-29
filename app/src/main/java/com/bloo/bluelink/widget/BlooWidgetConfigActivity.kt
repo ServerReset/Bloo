@@ -279,7 +279,8 @@ internal fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) 
             }
             CarSectionTiles(tabs.map { it.second }, selected = tab.coerceIn(tabs.indices), onSelect = { tab = it })
             androidx.compose.runtime.CompositionLocalProvider(com.bloo.uicommon.LocalGroupsFold provides false) {
-                when (tabs[tab.coerceIn(tabs.indices)].first) {
+                com.bloo.uicommon.StepSwap(tab.coerceIn(tabs.indices)) { shown ->
+                when (tabs[shown.coerceIn(tabs.indices)].first) {
                     ConfigTab.Car -> when {
                         loaded.data.sealed -> NoteGroup(strings.widgetSignInToSeeCar)
                         cars.isEmpty() -> NoteGroup(strings.widgetNoCarsYet)
@@ -351,6 +352,7 @@ internal fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) 
                         }
                     }
                     }
+                }
                 }
             }
             Spacer(Modifier.height(GapRow))

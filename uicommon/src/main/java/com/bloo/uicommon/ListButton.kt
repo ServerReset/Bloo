@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,9 +47,6 @@ fun ListButton(
         onClick = onClick,
         active = active,
         interactionSource = source,
-        // Idle colours stay at MorphButton's defaults; only the active state gets an explicit colour.
-        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         contentPadding = PaddingValues(horizontal = ChipPaddingH, vertical = GapGroup),
         minHeight = ButtonTargetHeight,
         modifier = modifier.fillMaxWidth(),

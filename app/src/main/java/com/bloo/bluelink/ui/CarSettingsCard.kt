@@ -121,7 +121,8 @@ internal fun CarSettingsCard(
             onSelect = { section = it },
         )
         androidx.compose.runtime.CompositionLocalProvider(com.bloo.uicommon.LocalGroupsFold provides false) {
-        if (section == 0) DsGroup(strings.photoGroup) {
+        com.bloo.uicommon.StepSwap(section) { shown ->
+        if (shown == 0) DsGroup(strings.photoGroup) {
             val imageUrlsNow by vm.imageUrls.collectAsStateWithLifecycle()
             val storedImage = imageUrlsNow[v.vin]
             val hasPhoto = !storedImage.isNullOrBlank()
@@ -140,7 +141,7 @@ internal fun CarSettingsCard(
             ) { vm.setTextClearPhoto(v, it) }
         }
 
-        if (section == 1) DsGroup(strings.carGroup) {
+        if (shown == 1) DsGroup(strings.carGroup) {
             DsText(strings.powertrainLabel)
             PowertrainPicker(current = state.powertrainOf(v)) { pt -> vm.setPowertrain(v, pt) }
             // Always the person's to correct: Hyundai and Genesis US report a generation that can be wrong or missing, and Kia, Europe
@@ -167,7 +168,7 @@ internal fun CarSettingsCard(
             }
         }
 
-        if (section == 2) DsGroup(strings.pebbleClimate, description = strings.climateGroupDesc) {
+        if (shown == 2) DsGroup(strings.pebbleClimate, description = strings.climateGroupDesc) {
             SeatPositions.forEach { pos ->
                 SeatConfigRow(seatPositionLabel(pos, strings), pos.heat(seats), pos.cool(seats),
                     { vm.setSeatFlag(v, pos.heatKey, it) }, { vm.setSeatFlag(v, pos.coolKey, it) },
@@ -196,10 +197,10 @@ internal fun CarSettingsCard(
             }
         }
 
-        if (section == 3) AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
+        if (shown == 3) AutoLockSettingsGroup(v, vm, gen5w = state.isGen5WEffective(v, headUnitsNow))
 
         // Service shows in Simple mode too (it feeds the "service due" alert); only VIN and plate stay advanced.
-        if (section == 4) DsGroup(if (advanced) strings.sectionServiceIdentity else strings.serviceGroup) {
+        if (shown == 4) DsGroup(if (advanced) strings.sectionServiceIdentity else strings.serviceGroup) {
             Row(horizontalArrangement = Arrangement.spacedBy(GapRow)) {
                 MilesField(serviceNow.lastService[v.vin], strings.lastServiceMi, Modifier.weight(1f)) {
                     vm.setLastServiceMiles(v.vin, it)
@@ -217,6 +218,7 @@ internal fun CarSettingsCard(
                 })
                 LabeledField(serviceNow.plates[v.vin] ?: "", { vm.setLicensePlate(v.vin, it) }, strings.licencePlateLabel)
             }
+        }
         }
         }
       }
