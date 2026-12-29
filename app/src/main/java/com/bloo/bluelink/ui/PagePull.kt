@@ -1,9 +1,12 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -53,9 +56,7 @@ internal fun Modifier.pullPage(): Modifier {
 @Composable
 internal fun PullLockup(nodeTop: Dp, modifier: Modifier = Modifier) {
     val pull = LocalPagePull.current ?: return
-    // Not built until a pull begins: every page carries this, and almost none of them is being pulled.
-    val pulling by remember(pull) { derivedStateOf { pull.push() > 0f } }
-    if (!pulling) return
+    if (!rememberAfterFirstFrame()) return
     Box(
         modifier.fillMaxWidth().layout { measurable, constraints ->
             val lockup = measurable.measure(constraints.copy(minHeight = 0))
@@ -77,8 +78,8 @@ internal fun PullLockup(nodeTop: Dp, modifier: Modifier = Modifier) {
 @Composable
 internal fun PullRoom(rest: Dp) {
     val pull = LocalPagePull.current
-    val pulling by remember(pull) { derivedStateOf { pull != null && pull.push() > 0f } }
-    Layout(content = { if (pulling) BrandLockup() }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+    val ready = rememberAfterFirstFrame()
+    Layout(content = { if (ready && pull != null) BrandLockup() }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
         val height = rest.roundToPx() + (pull?.push?.invoke() ?: 0f).toInt()
         val lockup = measurables.firstOrNull()?.measure(constraints.copy(minHeight = 0))
         layout(constraints.maxWidth, height) {
@@ -88,6 +89,20 @@ internal fun PullRoom(rest: Dp) {
             }
         }
     }
+}
+
+/**
+ * False while the page is first built, true from the next frame: the lockup is then neither part of the page's own first frame nor
+ * built in the middle of the first pull, where the work showed as a slow frame.
+ */
+@Composable
+private fun rememberAfterFirstFrame(): Boolean {
+    var ready by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        ready = true
+    }
+    return ready
 }
 
 /** The logo and name to the disc's left and the build to its right. */
