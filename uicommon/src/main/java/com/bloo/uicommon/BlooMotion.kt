@@ -81,6 +81,10 @@ class BlooMotion internal constructor(val form: MotionForm) {
     fun makeRoom(): FiniteAnimationSpec<IntSize> =
         move(Spring.DampingRatioNoBouncy, MotionPace.Normal.stiffness, IntSize.VisibilityThreshold)
 
+    /** Something crossing the whole screen: a map or a page opening over everything, the bottom bar leaving with its screen. */
+    fun <T> cross(): FiniteAnimationSpec<T> =
+        if (form == MotionForm.Full) tween(MotionScreenSwitch, easing = CrossEasing) else tween(MotionPlain, easing = LinearEasing)
+
     /** A fade in, or a short slide beside one. [afterVanish] waits for the thing it replaces to have gone. */
     fun <T> appear(afterVanish: Boolean = false): FiniteAnimationSpec<T> = tween(MotionShort, delayMillis = if (afterVanish) MotionFast else 0)
 
@@ -161,6 +165,9 @@ class BlooMotion internal constructor(val form: MotionForm) {
             !springs -> Plain
             else -> Full
         }
+
+        /** Quick away, slow to land. */
+        private val CrossEasing = androidx.compose.animation.core.CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
         private const val StaggerFirst = 60L
         private const val StaggerStep = 70L

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.noRippleClickable
@@ -10,16 +11,9 @@ import com.bloo.uicommon.searchBarClearance
 
 import com.bloo.uicommon.MapChromeInsets
 
-import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import com.bloo.uicommon.lowPowerSoft
 import com.bloo.uicommon.lowPowerCalm
-import com.bloo.uicommon.bounceSpring
-import com.bloo.uicommon.LocalReduceMotion
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
@@ -34,7 +28,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clipToBounds
@@ -82,13 +75,6 @@ import com.bloo.bluelink.perf.TrackRecompositions
 import com.bloo.uicommon.lowPowerAwareSpring
 import androidx.compose.ui.semantics.Role
 import com.bloo.uicommon.consumeAllTouches
-
-/** How long the map takes to open and to close, and the curve: a ramp up and a slowing down, with no overshoot: the map does not bounce. */
-private const val MapOpenMs = 520
-
-private const val MapCloseMs = 440
-
-private val MapOpenEasing = CubicBezierEasing(0.32f, 0f, 0.2f, 1f)
 
 /** The pebble map's corner radius (its clip, PanelShape) and the sheet's top corners, which the map's own corners ease between. */
 
@@ -164,12 +150,9 @@ internal fun ExpandableMapLayer(
     val expandFraction = remember { Animatable(0f) }
     // The chrome has its own track so it arrives after the map has grown and leaves before it shrinks.
     val chrome = remember { Animatable(0f) }
-    // Read at composable scope. A ramp up, a slowing down and slight overshoot; a short plain ease under reduce-motion or
-    // power saving.
-    val plainMotion = LocalReduceMotion.current || LocalPowerLean.current
-    val openSpec: AnimationSpec<Float> = if (plainMotion) tween(com.bloo.uicommon.MotionPlain, easing = LinearEasing) else tween(MapOpenMs, easing = MapOpenEasing)
-    val closeSpec: AnimationSpec<Float> = if (plainMotion) tween(com.bloo.uicommon.MotionPlain, easing = LinearEasing) else tween(MapCloseMs, easing = MapOpenEasing)
-    // spring() and tokens are composable, so these are read here, not in the coroutine or draw block.
+    // Read at composable scope, not in the coroutines or the draw block.
+    val moves = BlooMotion.current
+    val crossSpec: AnimationSpec<Float> = moves.cross()
     val barGapPx = with(density) { GapSection.toPx() * 2f }
     // The bar's gutter, from the screen's edges and from the top, read here for the same reason.
     val barInsetPx = with(density) { GapSection.toPx() }
@@ -180,7 +163,7 @@ internal fun ExpandableMapLayer(
         animationSpec = lowPowerCalm<Float>(Spring.StiffnessMediumLow),
         label = "mapBarSelected",
     )
-    val chromeInSpec: AnimationSpec<Float> = if (plainMotion) tween(com.bloo.uicommon.MotionQuick) else bounceSpring(stiffness = Spring.StiffnessLow)
+    val chromeInSpec: AnimationSpec<Float> = moves.arrive()
 
     val placed = rootPos != null
     // Keyed on every opening: the layer stays composed while closed, so keyed on placement alone it would never run again.
@@ -194,7 +177,7 @@ internal fun ExpandableMapLayer(
         mapState.panTo(panX, panY)
         PerfMonitor.scope("map-open", 1_000)
         // The sheet grows and the bar flies in from above together, overshooting slightly before it settles.
-        launch { expandFraction.animateTo(1f, animationSpec = openSpec) }
+        launch { expandFraction.animateTo(1f, animationSpec = crossSpec) }
         launch { chrome.animateTo(1f, animationSpec = chromeInSpec) }
     }
 
@@ -230,7 +213,7 @@ internal fun ExpandableMapLayer(
     LogMapChromeWhenSettled(isExpanded && chromeShown, barDetailsOpen, chromeInsets)
     // Closed, the bar comes in on a selection and goes again when it is cleared (opening and closing run their own motion).
     LaunchedEffect(barSelected) {
-        if (!isExpanded) chrome.animateTo(if (barSelected) 1f else 0f, tween(MapOpenMs))
+        if (!isExpanded) chrome.animateTo(if (barSelected) 1f else 0f, crossSpec)
     }
     fun close() {
         if (closing) return
@@ -241,17 +224,9 @@ internal fun ExpandableMapLayer(
         scope.launch {
             beforeClose?.invoke()
             // One motion: the bar retreats up while the sheet shrinks, and the bar's width follows the sheet from the first frame.
-            val retreat = launch {
-                if (plainMotion) {
-                    chrome.animateTo(0f, tween(com.bloo.uicommon.MotionQuick))
-                } else {
-                    // A small bounce out, then off the top it came from.
-                    chrome.animateTo(1.07f, tween(com.bloo.uicommon.MotionInstant, easing = FastOutSlowInEasing))
-                    chrome.animateTo(0f, tween(MapCloseMs - 90, easing = FastOutLinearInEasing))
-                }
-            }
-            val shrink = launch { expandFraction.animateTo(0f, animationSpec = closeSpec) }
-            val drag = launch { dragPx.animateTo(0f, animationSpec = closeSpec) }
+            val retreat = launch { chrome.animateTo(0f, moves.leave()) }
+            val shrink = launch { expandFraction.animateTo(0f, animationSpec = crossSpec) }
+            val drag = launch { dragPx.animateTo(0f, animationSpec = crossSpec) }
             retreat.join(); shrink.join(); drag.join()
             // The card shows this view from here on (see CentralMap.CardContent), so the big map keeps its pan: no jump at the hand-over.
             onDismiss()
@@ -305,7 +280,7 @@ internal fun ExpandableMapLayer(
                 val from = predictiveFade.floatValue
                 predictiveSettle.value = scope.launch {
                     val settle = Animatable(from)
-                    settle.animateTo(0f, tween(com.bloo.uicommon.MotionPlain, easing = LinearEasing)) {
+                    settle.animateTo(0f, moves.follow()) {
                         val value = this.value
                         predictiveFade.floatValue = value
                         if (!currentClosing) currentOnDismissDrag(value)

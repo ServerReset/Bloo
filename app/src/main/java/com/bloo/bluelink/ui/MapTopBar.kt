@@ -1,6 +1,6 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.LocalPowerLean
+import com.bloo.uicommon.BlooMotion
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.layout
 import kotlin.math.abs
@@ -13,7 +13,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.animation.core.tween
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
 import com.bloo.uicommon.bounceSpring
 import dev.chrisbanes.haze.HazeState
 import androidx.compose.animation.core.AnimationSpec
@@ -49,7 +47,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.LocalHaptics
-import com.bloo.uicommon.LocalReduceMotion
 
 /** What the top bar shows: only its handle (no car selected), the selected car's single line, or that line with its details open. */
 internal enum class MapBarMode { Handle, Line, Details }
@@ -112,10 +109,9 @@ internal fun MapTopBar(
     // the screen and comes in keeping the same margin the bar keeps.
     val gapPx = with(density) { GapSection.toPx() * 2f }
     val haptics = LocalHaptics.current
-    val plainMotion = LocalReduceMotion.current || LocalPowerLean.current
     // A pager's settle: no bounce, and the flick's speed carried on. Under reduce-motion or power saving, a short plain ease.
     val settleSpec: AnimationSpec<Float> =
-        if (plainMotion) tween(com.bloo.uicommon.MotionPlain) else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        BlooMotion.current.follow()
     val scope = rememberCoroutineScope()
 
     // The car the strip is centred on. Kept here, so a swipe changes it in the same frame the strip comes back to rest.

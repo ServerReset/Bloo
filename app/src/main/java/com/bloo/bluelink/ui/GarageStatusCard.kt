@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassCard
 import androidx.compose.foundation.layout.asPaddingValues
 import com.bloo.uicommon.blooScrollbar
@@ -22,7 +23,6 @@ import com.bloo.uicommon.RollingNumber
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,7 +59,6 @@ import dev.chrisbanes.haze.HazeState
 import kotlin.math.max
 import kotlinx.coroutines.launch
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.GapSection
 import com.bloo.uicommon.GapPage
 import com.bloo.uicommon.GapHero
@@ -107,8 +106,9 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
     // Fade + slide up on first composition, like other first-paint cards.
     val contentAlpha = remember { Animatable(0f) }
     val contentOffset = remember { Animatable(16f) }
+    val moves = BlooMotion.current
     LaunchedEffect(Unit) {
-        launch { contentAlpha.animateTo(1f, tween(MotionLong)) }
+        launch { contentAlpha.animateTo(1f, moves.appear()) }
         launch { contentOffset.animateTo(0f, bounceSpring(stiffness = Spring.StiffnessLow)) }
     }
 

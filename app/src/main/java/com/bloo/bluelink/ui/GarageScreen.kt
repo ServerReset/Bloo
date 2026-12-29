@@ -1,8 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.graphicsLayer
@@ -132,14 +132,15 @@ internal fun GarageScreen(
             fromColumns.floatValue + (toColumns.floatValue - fromColumns.floatValue) * t
         }
     }
+    val moves = BlooMotion.current
     LaunchedEffect(layout) {
         val split = if (layout.split) 1f else 0f
         // Already there (the first composition): nothing moves.
         if (toColumns.floatValue == layout.cars.toFloat() && toSplit.floatValue == split && layoutAnim.value == 1f) {
-            fade.animateTo(1f, tween(CrossFadeMs))
+            fade.animateTo(1f, moves.appear())
             return@LaunchedEffect
         }
-        if (reduceMotion) fade.animateTo(0f, tween(CrossFadeMs))
+        if (reduceMotion) fade.animateTo(0f, moves.vanish())
         // Retargeted part way, it carries on from where it is.
         val t = layoutAnim.value.coerceIn(0f, 1f)
         fromColumns.floatValue = shownColumns.value
@@ -148,7 +149,7 @@ internal fun GarageScreen(
         toSplit.floatValue = split
         if (reduceMotion) {
             layoutAnim.snapTo(1f)
-            fade.animateTo(1f, tween(CrossFadeMs))
+            fade.animateTo(1f, moves.appear())
         } else {
             layoutAnim.snapTo(0f)
             layoutAnim.animateTo(1f, carSpring)
@@ -160,9 +161,9 @@ internal fun GarageScreen(
         val target = if (perPage < naturalColumns) 1f else 0f
         if (openAnim.value == target) return@LaunchedEffect
         if (reduceMotion) {
-            fade.animateTo(0f, tween(CrossFadeMs))
+            fade.animateTo(0f, moves.vanish())
             openAnim.snapTo(target)
-            fade.animateTo(1f, tween(CrossFadeMs))
+            fade.animateTo(1f, moves.appear())
         } else {
             openAnim.animateTo(target, openSpring)
         }
@@ -196,12 +197,6 @@ internal fun GarageScreen(
 /** The spring that opens a car to the whole window: softer than the app's softest, as it carries a whole page of pebbles across it. */
 private const val CarOpenStiffness = 130f
 
-/** Each half of the reduced-motion cross-fade between two layouts. */
-private const val CrossFadeMs = 110
-
-/** Milliseconds the garage takes to blur or clear behind an open map. */
-private const val MapBlurMs = 320
-
 /** How soft the garage gets behind an open full-screen map, at its fullest. */
 private const val MapBlurDp = 14f
 
@@ -211,7 +206,7 @@ internal fun MapBlurLayer(centralMap: CentralMap, content: @Composable () -> Uni
     val target = if (centralMap.vin != null) 1f else 0f
     val amount by androidx.compose.animation.core.animateFloatAsState(
         targetValue = target,
-        animationSpec = androidx.compose.animation.core.tween(MapBlurMs),
+        animationSpec = BlooMotion.current.follow(),
         label = "garageBehindMap",
     )
     // The last blur, cached by rounded radius, rather than allocating a new effect every frame.

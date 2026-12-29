@@ -24,8 +24,8 @@ RULES = {
              "the shared surfaces draw their own rim and shadow (glassShadow for something lifted)"),
     "panel": (re.compile(r"\.background\((?:color = )?(?:panelColor\(|(?:MaterialTheme\.colorScheme|scheme)\.(?:\w+Container|surfaceVariant)\))"),
               "use innerGlassPanel for a group, tonePanel for a fact or a notice"),
-    "fade": (re.compile(r"\bfade(?:In|Out)\([^)]*\b(?:tween|spring)\("),
-             "use BlooMotion.current.appear() and vanish()"),
+    "motion": (re.compile(r"\b(?:tween|spring)(?:<\w+>)?\("),
+               "use BlooMotion.current: arrive, leave, settle, morph, follow, appear, vanish, or cross for the whole screen"),
     "component": (re.compile(
         r"\bmaterial3\.(?:Button|TextButton|OutlinedButton|FilledTonalButton|ElevatedButton|ToggleButton|IconButton|FilledIconButton"
         r"|Card|ElevatedCard|OutlinedCard|Switch|Slider|Checkbox|RadioButton|AlertDialog|FilterChip|AssistChip|Text)\b"),
@@ -39,6 +39,13 @@ ALLOWED = {
     # Corners read from an animation at draw time, between two of the app's.
     "ExpandableMap.kt": {"corner"},
     "MapBarCard.kt": {"corner"},
+    # The unlock button's endless pulse, and the first-run deck's one-time finish.
+    "Guard.kt": {"motion"},
+    "Onboarding.kt": {"motion"},
+    # Loads the animation classes ahead of the first frame; animates nothing.
+    "BlooApplication.kt": {"motion"},
+    # Scrolls the page at a fixed speed to measure it.
+    "PerfBench.kt": {"motion"},
     # What shows through the map: its marker for several cars, and the ground under a map still loading.
     "CarMap.kt": {"panel"},
     "LocationPebble.kt": {"panel"},

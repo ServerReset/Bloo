@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -12,7 +13,6 @@ import com.bloo.bluelink.data.MapTiles
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.exponentialDecay
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Velocity
 import kotlin.math.abs
@@ -25,7 +25,6 @@ internal class CarMapState {
     private companion object {
         /** Slower than this, a released drag just stops (px/s). */
         const val MinFlingVelocity = 120f
-        const val DoubleTapZoomMs = 260
     }
 
     var zoom by mutableIntStateOf(CarMapDefaultZoom)
@@ -121,7 +120,7 @@ internal class CarMapState {
         stopMotion()
         motion = scope.launch {
             var applied = 1f
-            Animatable(1f).animateTo(2f, tween(DoubleTapZoomMs)) {
+            Animatable(1f).animateTo(2f, com.bloo.uicommon.BlooMotion.Full.follow()) {
                 pinch(value / applied, aboutX, aboutY)
                 applied = value
             }

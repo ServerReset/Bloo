@@ -26,7 +26,6 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -53,11 +52,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
 import com.bloo.uicommon.LoadingScreen
-import com.bloo.uicommon.MotionMedium
 import androidx.compose.animation.AnimatedVisibility
 
 /**
@@ -211,7 +208,7 @@ internal fun ScreenScaffold(
             // The same page-turn, on whole-screen changes too: the leaving screen leans away and
             // dims, the arriving one leans back in. Read in the draw phase.
             val turn by transition.animateFloat(
-                transitionSpec = { tween(MotionMedium) },
+                transitionSpec = { BlooMotion.current.appear() },
                 label = "screenTurn",
             ) { state -> if (state == EnterExitState.Visible) 0f else 1f }
             Box(Modifier.fillMaxSize().screenTurnLayer { turn }) {

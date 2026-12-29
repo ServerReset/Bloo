@@ -5,9 +5,7 @@ import com.bloo.uicommon.RollingNumber
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -53,10 +51,11 @@ internal fun UpdateDeltaHero(currentBuild: Int, newBuild: Int, modifier: Modifie
     val pop = remember(newBuild) { Animatable(0.4f) }
     val bloom = remember(newBuild) { Animatable(1f) }
     var fromShown by remember(newBuild) { mutableStateOf(false) }
+    val moves = BlooMotion.current
     LaunchedEffect(newBuild) {
         launch {
             bloom.snapTo(0f)
-            bloom.animateTo(1f, tween(com.bloo.uicommon.MotionBloom, easing = FastOutSlowInEasing))
+            bloom.animateTo(1f, moves.follow(com.bloo.uicommon.MotionPace.Slow))
         }
         launch { pop.animateTo(1f, bounceSpring(stiffness = Spring.StiffnessLow)) }
         kotlinx.coroutines.delay(com.bloo.uicommon.MotionHeroBeat)

@@ -33,7 +33,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.ui.Alignment
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -200,7 +199,8 @@ internal fun PebbleList(
                     // One of the first (eager) ones is already there when its page arrives and does not fade. Read in the layer, so it
                     // recomposes nothing.
                     val reveal = remember(section) { androidx.compose.animation.core.Animatable(if (section in eager) 1f else 0.25f) }
-                    LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, tween(com.bloo.uicommon.MotionFast)) }
+                    val revealSpec = BlooMotion.current.appear<Float>()
+                    LaunchedEffect(section) { if (reveal.value < 1f) reveal.animateTo(1f, revealSpec) }
                     Box(
                         Modifier.graphicsLayer { alpha = reveal.value }
                             .onSizeChanged { PebbleHeights.record(v.vin, section, it.height) },

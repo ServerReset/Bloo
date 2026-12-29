@@ -1,12 +1,12 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.ToastState
 
 import com.bloo.uicommon.ToastKind
 
-import com.bloo.uicommon.LocalPowerLean
 import androidx.compose.foundation.layout.offset
 import com.bloo.bluelink.data.SettingsStore
 import com.bloo.bluelink.data.StartupLabels
@@ -14,7 +14,6 @@ import com.bloo.bluelink.data.StartupTrace
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,7 +31,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.chrisbanes.haze.HazeState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import com.bloo.uicommon.LocalReduceMotion
 import com.bloo.uicommon.Haptics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -161,12 +159,7 @@ internal fun ShortcutEffect(vm: AppViewModel, goBack: () -> Unit, showShortcuts:
  */
 @Composable
 internal fun SearchRiseEffect(locked: Boolean, searchHidden: Boolean, searchRise: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>) {
-val plainRise = LocalReduceMotion.current || LocalPowerLean.current
-val searchRiseSpec: androidx.compose.animation.core.AnimationSpec<Float> = if (plainRise) {
-    androidx.compose.animation.core.tween(com.bloo.uicommon.MotionPlain)
-} else {
-    androidx.compose.animation.core.tween(durationMillis = com.bloo.uicommon.MotionScreenSwitch, easing = androidx.compose.animation.core.CubicBezierEasing(0.32f, 0f, 0.2f, 1f))
-}
+val searchRiseSpec: androidx.compose.animation.core.AnimationSpec<Float> = BlooMotion.current.cross()
 LaunchedEffect(searchHidden) {
     // A lock hides the bar at once, under the blur. Everything else animates it.
     if (locked) {

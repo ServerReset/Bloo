@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.PillShape
 import com.bloo.uicommon.DsText
 import com.bloo.uicommon.DsTextRole
@@ -34,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -303,8 +303,9 @@ internal fun BoxScope.CarIconLayer(
             // 0 on screen, 1 at the edge. A spring, so the car bounces crossing the edge and shrinks and fades a little when pinned.
             val pinT = remember(car.vin) { Animatable(0f) }
             val offEdge by remember(car.vin, index) { derivedStateOf { markerState.value[index].offEdge } }
+            val pinSpec = BlooMotion.current.emphasise<Float>()
             LaunchedEffect(offEdge) {
-                pinT.animateTo(if (offEdge) 1f else 0f, spring(dampingRatio = com.bloo.uicommon.WobbleDamping, stiffness = Spring.StiffnessMediumLow))
+                pinT.animateTo(if (offEdge) 1f else 0f, pinSpec)
             }
             val isFollower = { leaders[index] != index }
             val isPillLeader = { leaders[index] == index && leaderCounts[index] > 1 }

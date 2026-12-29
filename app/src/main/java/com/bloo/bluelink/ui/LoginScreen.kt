@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.Fingerprint
 import com.bloo.uicommon.segmentsOf
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
@@ -109,7 +108,6 @@ import dev.chrisbanes.haze.hazeSource
 import kotlin.math.max
 import kotlinx.coroutines.flow.first
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
@@ -258,7 +256,7 @@ internal fun LoginScreen(
         AnimatedVisibility(
             visible = shown,
             modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(BlooMotion.current.appear()) + slideInVertically(tween(MotionLong)) { it / 8 },
+            enter = fadeIn(BlooMotion.current.appear()) + slideInVertically(BlooMotion.current.arrive()) { it / 8 },
         ) {
             // The room left after the bars and the keyboard: the single-column logo sizes itself to what the form leaves.
             BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {

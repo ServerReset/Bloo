@@ -1,12 +1,11 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.movingCorner
 
 import kotlin.math.roundToInt
 import com.bloo.bluelink.data.StartupTrace
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +42,6 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.VehicleStatus
 import kotlinx.coroutines.delay
 import com.bloo.bluelink.perf.TrackRecompositions
-import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.cappedAspect
 
 /** The hero's car-photo rendering: tonal fallback, photo backdrop, and the shared charge/fuel bar (also on the Charge pebble). */
@@ -254,11 +252,12 @@ internal fun HeroVisual(
         val warm = remember(model) { HeroPhotoReady.has(photoKey) }
         var loadedFrom by remember(model) { mutableStateOf<DataSource?>(null) }
         val entrance = remember(model) { Animatable(if (warm) 1f else 0f) }
+        val entranceSpec = BlooMotion.current.follow<Float>()
         LaunchedEffect(loadedFrom) {
             when (loadedFrom) {
                 null -> {} // still loading -- nothing to animate to yet.
                 DataSource.MEMORY_CACHE -> entrance.snapTo(1f)
-                else -> entrance.animateTo(1f, tween(MotionLong, easing = FastOutSlowInEasing))
+                else -> entrance.animateTo(1f, entranceSpec)
             }
         }
         // Claimed once per model (see HeroLoadStagger); only delays when another hero load just started.

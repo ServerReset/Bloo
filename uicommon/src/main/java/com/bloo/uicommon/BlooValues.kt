@@ -418,7 +418,6 @@ const val MotionOnboardIn = 650      // an onboarding page arriving, after Motio
 const val MotionOnboardDelay = 350
 const val MotionLogoBreath = 2600    // one slow breath of the logo (each way)
 const val MotionUnlockPulse = 1800   // one ring of the lock screen's unlock button
-const val MotionBloom = 900          // the update hero's bloom
 const val MotionFireworks = 2600     // the celebration
 const val MotionSpinStart = 850      // a refresh glyph's first turn, winding up
 const val MotionSpin = 600           // each turn while it keeps going
