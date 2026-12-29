@@ -49,6 +49,8 @@ fun ExpressiveButtonGroup(
      * that should read as one set (a mix of words and bare symbols looks unfinished).
      */
     collapseTogether: Boolean = false,
+    /** Symbol-only members still take their share of the row: a bar that spans the screen, whatever its labels do. */
+    stretchSymbols: Boolean = false,
     content: @Composable ExpressiveButtonGroupScope.() -> Unit,
 ) {
     // Natural (unpressed) child widths from the last resting pass. Deliberately not snapshot state:
@@ -196,7 +198,7 @@ fun ExpressiveButtonGroup(
                     full
                 }
                 // A symbol-only button never stretches, so an icon button is never a wide empty pill.
-                for (i in memberIdx) if (collapsed[i]) weight[i] = 0f
+                for (i in memberIdx) if (collapsed[i] && !stretchSymbols) weight[i] = 0f
                 // Resting width for the winning basis (named apart from the later `reserve` local).
                 val memberReserve = seamPressReserve(memberIdx, basis)
                 // Reused across lines and frames: the measure policy runs on every press frame.

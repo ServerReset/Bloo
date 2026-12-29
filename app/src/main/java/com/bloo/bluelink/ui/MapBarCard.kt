@@ -96,7 +96,7 @@ internal fun MapBarCard(
     val spring = lowPowerCalm<Float>(Spring.StiffnessMediumLow)
     // Read as a State, never as a value in composition: the bar's shape and its reveal read it at draw and layout time only.
     val detailsTState = animateFloatAsState(targetValue = if (detailsOpen) 1f else 0f, animationSpec = spring, label = "mapBarDetails")
-    // A real RoundedCornerShape, so the liquid glass applies (any other shape falls back to frosted blur). Its corner reads the animated
+    // A real RoundedCornerShape, whose corner reads the animated
     // value only when the outline is drawn, so the details spring does not recompose the bar on every frame.
     val barShape = remember(detailsTState) { RoundedCornerShape(BlendCornerSize(detailsTState)) }
     val density = LocalDensity.current
@@ -107,8 +107,9 @@ internal fun MapBarCard(
     GlassSurface(
         // The corners ease between the pill and the rounded details panel on the same spring.
         shape = barShape,
-        // The bar is liquid glass: the refraction and specular sheen of the app's floating glass, drawn over the map behind it.
-        liquid = true,
+        // The same frost as the search pill. Near-clear refracting glass all but vanished over a busy map.
+        liquid = false,
+        tint = com.bloo.uicommon.chromeFrostTint(blurred = com.bloo.uicommon.canBlurBackdrops()),
         modifier = Modifier.fillMaxWidth(),
         hazeState = mapHazeState,
         // No contentColor override: the map follows the app theme (dark filter only in dark mode), so a forced white glyph vanishes on a

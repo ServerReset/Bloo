@@ -88,10 +88,12 @@ internal fun rememberShowMyLocation(
 internal fun MapFeatureRow(features: List<MapFeature>, modifier: Modifier = Modifier, inset: Boolean = true) {
     Box(modifier.padding(horizontal = if (inset) GapGroup else com.bloo.uicommon.BlooSize.Zero, vertical = GapRow)) {
         // Never wraps onto a second line: when the labels do not all fit, every button drops to its icon, so the row stays one set.
-        ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, wrap = false, collapseTogether = true) {
+        ExpressiveButtonGroup(modifier = Modifier.fillMaxWidth(), spacing = GapRow, wrap = false, collapseTogether = true, stretchSymbols = true) {
             features.forEach { feature ->
                 MorphActionButton(
                     label = feature.label, icon = feature.icon, onClick = feature.onClick, enabled = feature.enabled,
+                    // Equal shares of the row, so it reaches both edges whether or not the labels fit.
+                    groupWeight = 1f,
                 )
             }
         }
