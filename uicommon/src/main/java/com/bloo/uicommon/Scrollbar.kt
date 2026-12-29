@@ -1,7 +1,6 @@
 package com.bloo.uicommon
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -29,7 +28,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 /*
- * The app's one scrollbar, for every page and list that scrolls. A thumb on the end edge that shows while the content moves (and
+ * The app's one scrollbar, for what floats: dialogs, sheets, lists in a card, onboarding and sign-in. The pages themselves have none. A
+ * slim accent pill on a faint track down the end edge, clear of the rounded corners, that shows while the content moves (and
  * briefly on arrival, so a page that continues says so), and can be taken hold of and dragged. It draws over the viewport and costs
  * nothing in layout; put it BEFORE verticalScroll in the chain, or on a lazy list's own modifier.
  */
@@ -68,20 +68,23 @@ fun Modifier.blooScrollbar(state: LazyListState, insets: PaddingValues = Padding
 
 @Composable
 private fun Modifier.scrollbar(state: ScrollableState, insets: PaddingValues, extent: (viewport: Float) -> Extent?): Modifier {
-    val color = MaterialTheme.colorScheme.onSurface
-    val held = MaterialTheme.colorScheme.primary
+    val thumbColor = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.onSurface
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
     var dragging by remember(state) { mutableStateOf(false) }
     val alpha = remember(state) { Animatable(0f) }
     val scrolling = state.isScrollInProgress
+    // Swells under the finger, on the app's own springs.
+    val grip = androidx.compose.animation.core.animateFloatAsState(if (dragging) 1f else 0f, BlooMotion.current.emphasise(), label = "scrollbarGrip")
+    val motion = BlooMotion.current
     LaunchedEffect(state, scrolling, dragging) {
         if (scrolling || dragging) {
-            alpha.animateTo(1f, tween(MotionShort))
+            alpha.animateTo(1f, motion.appear())
         } else {
             // On arrival this is the only thing that runs: shown once, then away.
-            alpha.animateTo(1f, tween(MotionShort))
+            alpha.animateTo(1f, motion.appear())
             delay(ScrollbarLingerMs)
-            alpha.animateTo(0f, tween(MotionMedium))
+            alpha.animateTo(0f, motion.follow(MotionPace.Slow))
         }
     }
 
@@ -101,17 +104,16 @@ private fun Modifier.scrollbar(state: ScrollableState, insets: PaddingValues, ex
             drawContent()
             val a = alpha.value
             if (a <= 0.01f) return@drawWithContent
-            val t = thumb(size.height, insets.calculateTopPadding().toPx(), insets.calculateBottomPadding().toPx(), ScrollbarMinThumb.toPx())
-                ?: return@drawWithContent
-            val width = (if (dragging) ScrollbarHeldWidth else ScrollbarWidth).toPx()
-            val gap = ScrollbarGap.toPx()
-            val x = if (rtl) gap else size.width - gap - width
-            drawRoundRect(
-                color = (if (dragging) held else color).copy(alpha = (if (dragging) 0.95f else 0.45f) * a),
-                topLeft = Offset(x, t[1]),
-                size = Size(width, t[2]),
-                cornerRadius = CornerRadius(width / 2f),
-            )
+            val top = (insets.calculateTopPadding() + ScrollbarEndInset).toPx()
+            val bottom = (insets.calculateBottomPadding() + ScrollbarEndInset).toPx()
+            val t = thumb(size.height, top, bottom, ScrollbarMinThumb.toPx()) ?: return@drawWithContent
+            val rest = ScrollbarWidth.toPx()
+            val width = (rest + (ScrollbarHeldWidth.toPx() - rest) * grip.value).coerceAtLeast(rest)
+            // Both are centred on one line, so the pill swells evenly about its track.
+            val middle = ScrollbarGap.toPx() + rest / 2f
+            val x = if (rtl) middle else size.width - middle
+            drawRoundRect(trackColor.copy(alpha = 0.10f * a), Offset(x - rest / 2f, top), Size(rest, t[0]), CornerRadius(rest / 2f))
+            drawRoundRect(thumbColor.copy(alpha = (0.75f + 0.25f * grip.value.coerceIn(0f, 1f)) * a), Offset(x - width / 2f, t[1]), Size(width, t[2]), CornerRadius(width / 2f))
         }
         .pointerInput(state, insets, rtl) {
             awaitEachGesture {
@@ -121,8 +123,8 @@ private fun Modifier.scrollbar(state: ScrollableState, insets: PaddingValues, ex
                 val reach = ScrollbarTouchWidth.toPx()
                 val onEdge = if (rtl) down.position.x <= reach else down.position.x >= size.width - reach
                 if (!onEdge) return@awaitEachGesture
-                val top = insets.calculateTopPadding().toPx()
-                val bottom = insets.calculateBottomPadding().toPx()
+                val top = (insets.calculateTopPadding() + ScrollbarEndInset).toPx()
+                val bottom = (insets.calculateBottomPadding() + ScrollbarEndInset).toPx()
                 val start = thumb(size.height.toFloat(), top, bottom, ScrollbarMinThumb.toPx()) ?: return@awaitEachGesture
                 val slack = ScrollbarTouchWidth.toPx() / 2f
                 if (down.position.y < start[1] - slack || down.position.y > start[1] + start[2] + slack) return@awaitEachGesture
@@ -146,8 +148,10 @@ private fun Modifier.scrollbar(state: ScrollableState, insets: PaddingValues, ex
 }
 
 private const val ScrollbarLingerMs = 1_200L
-private val ScrollbarWidth: Dp = 4.dp
+private val ScrollbarWidth: Dp = 3.dp
 private val ScrollbarHeldWidth: Dp = 8.dp
-private val ScrollbarGap: Dp = 3.dp
+private val ScrollbarGap: Dp = 5.dp
+/** Keeps the track out of the rounded corners of what it runs down. */
+private val ScrollbarEndInset: Dp = BlooShape.CardCorner
 private val ScrollbarMinThumb: Dp = 48.dp
 private val ScrollbarTouchWidth: Dp = 28.dp

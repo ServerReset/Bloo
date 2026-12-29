@@ -81,6 +81,7 @@ fun AppViewModel.logout(brand: Brand) {
             _powertrains.value = emptyMap()
             _message.value = null
             _refreshing.value = false
+            _refreshingVins.value = emptySet()
             _deviceLocation.value = null
         } else {
             _accounts.value = remaining

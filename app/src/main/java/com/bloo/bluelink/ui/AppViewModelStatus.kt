@@ -102,7 +102,10 @@ internal fun AppViewModel.loadStatus(
         if (surfaceErrors) surfaceInFlight.add(v.vin)
     }
     // Spinner and settle haptic only for user refreshes; background fetches leave `refreshing` alone.
-    if (surfaceErrors) _refreshing.value = true
+    if (surfaceErrors) {
+        _refreshing.value = true
+        _refreshingVins.update { it + v.vin }
+    }
     viewModelScope.launch {
         if (logStartupTiming) {
             logStartup(
@@ -163,6 +166,7 @@ internal fun AppViewModel.loadStatus(
                 if (surfaceErrors) surfaceInFlight.remove(v.vin)
                 surfaceInFlight.isEmpty()
             }
+            if (surfaceErrors) _refreshingVins.update { it - v.vin }
             if (noMoreSurface) _refreshing.value = false
         }
     }

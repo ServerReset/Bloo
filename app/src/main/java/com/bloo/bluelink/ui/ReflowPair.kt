@@ -1,7 +1,6 @@
 package com.bloo.bluelink.ui
 
 import androidx.compose.ui.unit.dp
-import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -308,7 +307,6 @@ internal fun ReflowPair(
                 }
                 layout(page.width, page.height) { page.place(0, 0) }
             }
-            .blooScrollbar(scroll, androidx.compose.foundation.layout.PaddingValues(top = topInset, bottom = bottomInset))
             .verticalScroll(scroll)
             .pullPage(),
     ) { (leadParts, trailParts), constraints ->

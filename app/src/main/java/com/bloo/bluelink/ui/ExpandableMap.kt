@@ -432,7 +432,7 @@ internal fun ExpandableMapLayer(
                         dragPx, pull, gapPx, scope, density, dragSpring, LocalHaptics.current, ::close,
                         {
                             // The disc drops in and holds while the location request is in flight.
-                            refreshIndicator?.requested = true
+                            refreshIndicator?.lane(pull)?.requested = true
                             onRefreshLocation()
                         },
                     ),

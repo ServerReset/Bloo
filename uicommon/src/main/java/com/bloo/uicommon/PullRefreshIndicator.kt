@@ -1,12 +1,18 @@
 package com.bloo.uicommon
 
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.Stable
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -17,22 +23,27 @@ import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 
+/** One page's pull and refresh, and the disc that shows it: over the middle of that page, wherever it lies in the window. */
+@Stable
+public class RefreshLane : PullRefreshState() {
+    /** This page's own refresh is in flight. */
+    var refreshing by mutableStateOf(false)
+
+    /** The middle of the page across the window, in px; null is the middle of the window. */
+    var centre by mutableStateOf<Float?>(null)
+}
+
 /**
- * The app's ONE pull-to-refresh indicator, drawn as a single floating overlay at the app root
- * rather than per screen.
+ * Every pull-to-refresh disc, drawn in one overlay at the app root so it floats over everything. Each page that can be pulled has its
+ * own lane: with two cars side by side, only the one pulled shows a disc and makes room for it.
  */
-public class RefreshIndicatorState : PullRefreshState() {
-    // Several Refreshables are alive at once (the pager keeps neighbour car pages composed), so "is
-    // a refresh in flight" is an OR across them, tracked by identity rather than a single bool one
-    // page could clear while another is still working.
-    private val refreshingKeys = mutableStateListOf<Any>()
+public class RefreshIndicatorState {
+    private val byKey = mutableStateMapOf<Any, RefreshLane>()
+    internal val lanes: List<RefreshLane> get() = byKey.values.toList()
 
-    /** True while ANY page has a refresh in flight. */
-    val refreshing: Boolean get() = refreshingKeys.isNotEmpty()
+    fun lane(key: Any): RefreshLane = byKey.getOrPut(key) { RefreshLane() }
 
-    fun setRefreshing(key: Any, on: Boolean) {
-        if (on) { if (key !in refreshingKeys) refreshingKeys.add(key) } else refreshingKeys.remove(key)
-    }
+    fun drop(key: Any) { byKey.remove(key) }
 }
 
 /** The one app-wide [RefreshIndicatorState]. Null only if no host is mounted (a preview). */
@@ -42,12 +53,26 @@ public val LocalRefreshIndicator =
 
 /** How far below the status bar's lower edge the indicator rests. */
 
-/**
- * The single floating indicator: the shared pull-to-refresh disc, in the phone's liquid glass. What the phone adds to the shared motion is the
- * haptic tick at the arm point, and the hand-off from a release's own request to the real refreshing flag.
- */
+/** Draws each lane's disc (see [RefreshIndicatorState]). */
 @Composable
 public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: HazeState?, modifier: Modifier = Modifier) {
+    val windowWidth = LocalWindowInfo.current.containerSize.width
+    state.lanes.forEach { lane ->
+        key(lane) {
+            LaneDisc(
+                lane, hazeState,
+                Modifier.absoluteOffset { IntOffset(lane.centre?.let { (it - windowWidth / 2f).roundToInt() } ?: 0, 0) }.then(modifier),
+            )
+        }
+    }
+}
+
+/**
+ * One lane's disc: the shared pull-to-refresh disc, in the phone's liquid glass. What the phone adds to the shared motion is the haptic
+ * tick at the arm point, and the hand-off from a release's own request to the real refreshing flag.
+ */
+@Composable
+private fun LaneDisc(state: RefreshLane, hazeState: HazeState?, modifier: Modifier) {
     // Held once the pull is released into a refresh (either the real flag or the synchronous request).
     val active = state.refreshing || state.requested
     // The real flag takes over from the synchronous request...

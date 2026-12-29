@@ -3,7 +3,6 @@ package com.bloo.bluelink.ui
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassCard
 import androidx.compose.foundation.layout.asPaddingValues
-import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.bloo.uicommon.safeBottomInsets
@@ -118,7 +117,7 @@ internal fun GarageStatusCard(state: State<UiState>, vm: AppViewModel, hazeState
         Box(
             Modifier.fillMaxSize()
                 // Scrollable so the pull reaches the Refreshable: PullToRefreshBox only sees the drag through a scrollable child.
-                .blooScrollbar(statusScroll).verticalScroll(statusScroll)
+                .verticalScroll(statusScroll)
                 .pullPage()
                 .windowInsetsPadding(safeTopInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Top))
                 .windowInsetsPadding(safeBottomInsets.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))

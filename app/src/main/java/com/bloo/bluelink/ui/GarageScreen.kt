@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -85,7 +84,6 @@ internal fun GarageScreen(
         if (wasRefreshing && !refreshing) haptics?.slotSettle()
         wasRefreshing = refreshing
     }
-    val pullFractionState = remember { mutableFloatStateOf(0f) }
     val count = vehicles.size
     // At least one non-Settings page with zero cars: the status card (GarageStatusCard) takes it, so Settings stays a swipe away.
     val slots = maxOf(count, 1)
@@ -178,7 +176,6 @@ internal fun GarageScreen(
     }
 
     // The other cars, drawn as pins on the expanded map. The car that is expanded is the map's own pin, so it is left out.
-    CompositionLocalProvider(LocalPullFraction provides pullFractionState) {
     BackdropHost {
         // One page, always the pager: the pebbles slide beside the hero as the page grows wide enough.
         Box(Modifier.graphicsLayer { alpha = fade.value }) {
@@ -190,7 +187,6 @@ internal fun GarageScreen(
             onToggleFullScreen = { fullScreen = !fullScreen },
         )
         }
-    }
     }
 }
 

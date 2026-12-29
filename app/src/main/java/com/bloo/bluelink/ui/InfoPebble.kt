@@ -81,7 +81,8 @@ import com.bloo.bluelink.data.formatDistanceGrouped
 @Composable
 internal fun InfoPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
     val context = LocalContext.current
-    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val refreshingVins by vm.refreshingVins.collectAsStateWithLifecycle()
+    val refreshing = v.vin in refreshingVins
     val placeZipsNow by vm.placeZips.collectAsStateWithLifecycle()
     val placeNamesNow by vm.placeNames.collectAsStateWithLifecycle()
     val appearance = LocalAppearance.current

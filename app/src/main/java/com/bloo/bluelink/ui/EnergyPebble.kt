@@ -157,7 +157,8 @@ internal fun ChargePebble(v: Vehicle, status: VehicleStatus?, enabled: Boolean, 
 @Composable
 internal fun FuelPebble(v: Vehicle, status: VehicleStatus?, state: UiState, vm: AppViewModel, modifier: Modifier) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
-    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val refreshingVins by vm.refreshingVins.collectAsStateWithLifecycle()
+    val refreshing = v.vin in refreshingVins
     val metric = LocalAppearance.current.metricDistance
     val fuelPct = status?.fuelLevel
     val range = status?.dte?.value?.toInt()

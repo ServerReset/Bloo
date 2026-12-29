@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -32,10 +30,7 @@ class RefreshPushTest {
         val refreshing = mutableStateOf(false)
         rule.setContent {
             MaterialTheme {
-                val pull = remember { mutableFloatStateOf(0f) }
-                CompositionLocalProvider(LocalPullFraction provides pull) {
-                    Refreshable(refreshing = refreshing.value, onRefresh = {}) { Box(Modifier.fillMaxSize().pullPage().testTag("page")) }
-                }
+                Refreshable(refreshing = refreshing.value, onRefresh = {}) { Box(Modifier.fillMaxSize().pullPage().testTag("page")) }
             }
         }
         val rest = rule.onNodeWithTag("page").getUnclippedBoundsInRoot().top
@@ -47,6 +42,30 @@ class RefreshPushTest {
         refreshing.value = false
         rule.waitForIdle()
         assertEquals(0.dp, rule.onNodeWithTag("page").getUnclippedBoundsInRoot().top)
+    }
+
+    /** Two cars side by side: the one refreshing makes room and has the disc over its own middle; the other does not stir. */
+    @Test fun onlyTheRefreshingColumnMoves() {
+        val indicator = com.bloo.uicommon.RefreshIndicatorState()
+        val right = mutableStateOf(false)
+        rule.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(com.bloo.uicommon.LocalRefreshIndicator provides indicator) {
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f)) { Refreshable(false, onRefresh = {}) { Box(Modifier.fillMaxSize().pullPage().testTag("left")) } }
+                        Box(Modifier.weight(1f)) { Refreshable(right.value, onRefresh = {}) { Box(Modifier.fillMaxSize().pullPage().testTag("right")) } }
+                    }
+                    com.bloo.uicommon.PullRefreshIndicatorHost(indicator, hazeState = null, modifier = Modifier.testTag("disc"))
+                }
+            }
+        }
+        right.value = true
+        rule.waitForIdle()
+        assertEquals(0.dp, rule.onNodeWithTag("left").getUnclippedBoundsInRoot().top)
+        val column = rule.onNodeWithTag("right").getUnclippedBoundsInRoot()
+        assertTrue(column.top >= BlooSize.IndicatorSize, "the refreshing column at ${column.top}")
+        val disc = rule.onNodeWithTag("disc").getUnclippedBoundsInRoot()
+        assertEquals(((column.left + column.right) / 2).value, ((disc.left + disc.right) / 2).value, 1f, "the disc is over its own column")
     }
 
     /** The page always starts below the disc, stretched as it is by a hard pull. */

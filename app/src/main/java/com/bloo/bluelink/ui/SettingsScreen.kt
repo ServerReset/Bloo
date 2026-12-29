@@ -1,6 +1,5 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
 import com.bloo.uicommon.DsText
@@ -8,12 +7,10 @@ import com.bloo.uicommon.DsTextRole
 
 
 
-import com.bloo.uicommon.expandEnterSized
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import com.bloo.uicommon.expandExitSized
 
 import com.bloo.uicommon.searchBarClearance
 
@@ -22,15 +19,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -45,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bloo.bluelink.data.settingsMode
 import dev.chrisbanes.haze.HazeState
@@ -117,7 +110,6 @@ internal fun SettingsScreen(
         LazyColumn(
             state = settingsListState,
             modifier = Modifier.widthIn(max = com.bloo.uicommon.BlooSize.SettingsScreenMaxWidth).fillMaxWidth()
-                .blooScrollbar(settingsListState, androidx.compose.foundation.layout.PaddingValues(top = topInset, bottom = bottomInset))
                 // Rows scroll right up under the status bar and tab, clipped by the list; the status bar's own blur covers that edge.
                 .hazeSource(hazeState)
                 // Edge-to-edge disables adjustResize; imePadding shrinks the list so focused fields

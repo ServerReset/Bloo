@@ -5,13 +5,9 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.ui.layout.layoutId
 import com.bloo.uicommon.safeBottomInsets
 import com.bloo.uicommon.safeTopInsets
-import androidx.compose.ui.semantics.semantics
 
-import androidx.compose.ui.semantics.contentDescription
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 
-import androidx.compose.foundation.horizontalScroll
 
 import com.bloo.bluelink.data.UiState
 
@@ -39,16 +35,12 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -76,11 +68,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.unit.Dp
 import com.bloo.bluelink.data.Vehicle
-import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapSection
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.FlowRow
 
 private const val FrameRateVoteSettleDelayMs = 800L
 
@@ -123,7 +113,8 @@ internal fun ExpandedCar(
             }
         }
     }
-    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val refreshingVins by vm.refreshingVins.collectAsStateWithLifecycle()
+    val refreshing = v.vin in refreshingVins
     val powerNow by vm.powertrains.collectAsStateWithLifecycle()
     // The page's scroll, and the lead's own for two columns on a page too short for it (see ReflowPair).
     val pebblesScroll = rememberScrollState()

@@ -27,9 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -250,12 +248,3 @@ internal val LocalAppearance = staticCompositionLocalOf { SettingsStore.Appearan
  * When true (pinned pebbles and full-screen/car-glance contexts), pebbles render permanently open
  * with no collapse chevron or drag handle.
  */
-
-/**
- * The live pull-to-refresh distance (0..1+), published by [Refreshable] so the floating overlays in
- * [GarageScreen] (settings/back buttons) can track the pull in real time instead of only
- * animating once refresh starts.
- */
-internal val LocalPullFraction =
-
-    staticCompositionLocalOf<MutableState<Float>> { mutableFloatStateOf(0f) }

@@ -12,12 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onClick
 import com.bloo.bluelink.data.AppLog
 
@@ -54,8 +52,8 @@ internal fun mapBarMode(selected: Boolean, detailsOpen: Boolean): MapBarMode = w
 internal fun KeepRefreshSpinning(owner: Any, refreshing: Boolean) {
     val refreshIndicator = LocalRefreshIndicator.current
     DisposableEffect(refreshing) {
-        refreshIndicator?.setRefreshing(owner, refreshing)
-        onDispose { refreshIndicator?.setRefreshing(owner, false) }
+        refreshIndicator?.lane(owner)?.refreshing = refreshing
+        onDispose { refreshIndicator?.drop(owner) }
     }
 }
 
