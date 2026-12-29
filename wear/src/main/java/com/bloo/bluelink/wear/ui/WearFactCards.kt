@@ -80,7 +80,7 @@ internal fun TransformingLazyColumnItemScope.WearFactCard(
     tone: FactTone = FactTone.Plain,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val (container, content) = when (tone) {
+    val (fill, ink) = when (tone) {
         FactTone.Plain -> scheme.surfaceContainer to scheme.onSurface
         FactTone.Active -> scheme.tertiaryContainer to scheme.onTertiaryContainer
         FactTone.Warning -> scheme.errorContainer to scheme.onErrorContainer
@@ -89,17 +89,17 @@ internal fun TransformingLazyColumnItemScope.WearFactCard(
         modifier = Modifier.fillMaxWidth().padding(horizontal = com.bloo.uicommon.BlooSize.WatchListInset).transformedHeight(this, spec).semantics(mergeDescendants = true) {},
         transformation = SurfaceTransformation(spec),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
+        colors = CardDefaults.cardColors(containerColor = fill, contentColor = ink),
         contentPadding = PaddingValues(horizontal = com.bloo.uicommon.BlooSize.MicroGap12, vertical = com.bloo.uicommon.BlooSize.MicroGap9),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap9)) {
             Box(
-                Modifier.size(com.bloo.uicommon.BlooSize.WearFactBadge).background(content.copy(alpha = FactBadgeAlpha), CircleShape),
+                Modifier.size(com.bloo.uicommon.BlooSize.WearFactBadge).background(ink.copy(alpha = FactBadgeAlpha), CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.BlooSize.WearFactGlyph)) }
             Column {
                 Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(label, style = MaterialTheme.typography.labelSmall, color = content.copy(alpha = 0.75f))
+                Text(label, style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.75f))
             }
         }
     }
