@@ -67,6 +67,8 @@ internal val LocalPinFlight = compositionLocalOf<PinFlight?> { null }
 @Composable
 internal fun PinFlightHost(flight: PinFlight, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     var origin by remember { mutableStateOf(Offset.Zero) }
+    // Under the card in the air, so the column it crosses cannot be read through it.
+    val backing = com.bloo.uicommon.unfrostedGlass()
     Box(
         modifier.onGloballyPositioned { origin = it.positionInWindow() }.drawWithContent {
             drawContent()
@@ -74,6 +76,12 @@ internal fun PinFlightHost(flight: PinFlight, modifier: Modifier = Modifier, con
             val at = flight.from - origin + flight.travel.value
             drawContext.canvas.save()
             drawContext.canvas.translate(at.x, at.y)
+            val corner = com.bloo.uicommon.BlooShape.CardCorner.toPx()
+            drawRoundRect(
+                backing,
+                size = androidx.compose.ui.geometry.Size(card.size.width.toFloat(), card.size.height.toFloat()),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner),
+            )
             drawLayer(card)
             drawContext.canvas.restore()
         },

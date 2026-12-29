@@ -40,6 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.AppIcons
+import com.bloo.uicommon.GapHairline
+import androidx.compose.foundation.layout.padding
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.PhotoTile
 import androidx.compose.foundation.selection.selectable
@@ -193,7 +195,7 @@ private fun CarPictureGrid(
                     verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap),
                 ) {
                     AsyncImage(model = p.url, contentDescription = strings.pictureInColourTpl.replace("%1\$s", p.group).replace("%2\$s", p.colour), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.CarPictureThumb))
-                    DsCaption(p.colour + if (p.url == current) " ✓" else "")
+                    DsCaption(p.colour + if (p.url == current) " ✓" else "", modifier = Modifier.padding(start = GapRow, end = GapRow, bottom = GapHairline))
                 }
             }
         }

@@ -193,7 +193,7 @@ object BlooGlass {
     const val SearchGlowFoot = 0.05f
 
     /** The veil over every floating glass surface's blur: enough to read words on, thin enough that the bend and the colour behind show. */
-    const val Veil = 0.42f
+    const val Veil = 0.5f
 
     /** The same where nothing can be blurred. */
     const val VeilUnfrosted = 0.88f
