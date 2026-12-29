@@ -1,7 +1,7 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.tonePanel
 import com.bloo.uicommon.BlooMotion
-import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DsLabel
 
 import com.bloo.uicommon.DsText
@@ -10,23 +10,19 @@ import com.bloo.uicommon.DsTextRole
 
 
 import com.bloo.uicommon.PanelTone
-import com.bloo.uicommon.panelColor
 
 
 
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import com.bloo.bluelink.data.SeatLevel
 import com.bloo.uicommon.BlooSlider
@@ -115,11 +111,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
     // A seat with one level is simply on: "Low heat" would claim a choice it does not have.
     val readout = seatReadout(seat.level, seat.heatSteps, seat.coolSteps, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)
     Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(PanelShape)
-            .background(panelColor(PanelTone.Neutral))
-            .padding(GapGroup),
+        Modifier.tonePanel(PanelTone.Neutral, androidx.compose.foundation.layout.PaddingValues(GapGroup)),
     ) {
         com.bloo.uicommon.FitOrStack(
             startMin = null,

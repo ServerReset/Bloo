@@ -16,7 +16,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.Dp
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
@@ -50,7 +49,7 @@ internal fun OnboardingSetupCard(
     Column(
         Modifier.fillMaxWidth()
             // GapSection: the shared inner-glass padding, so this inset matches the alerts and seat panels in the deck.
-            .onboardingPanel(GapSection)
+            .innerGlassPanel(GapSection)
             .animateContentSize(),
         // GapRow, not GapGroup: every other stack of rows inside a card in this app -- SettingsGroup,
         // the seat list -- spaces at GapRow.
@@ -71,10 +70,3 @@ internal fun OnboardingSetupCard(
         if (!done) content()
     }
 }
-
-/**
- * A glassy inner panel: a translucent pane with the shared frosted rim, used for the setup and tip
- * sub-cards so they layer as glass over the card's own glass rather than reading as flat outline.
- */
-@Composable
-private fun Modifier.onboardingPanel(padding: Dp = GapGroup): Modifier = innerGlassPanel(padding)

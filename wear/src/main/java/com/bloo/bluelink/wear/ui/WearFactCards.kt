@@ -1,11 +1,9 @@
 package com.bloo.bluelink.wear
 
-import com.bloo.uicommon.PillShape
+import androidx.compose.foundation.layout.heightIn
 import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.CardShape
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
-import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -92,20 +89,21 @@ internal fun TransformingLazyColumnItemScope.WearFactCard(
         colors = CardDefaults.cardColors(containerColor = fill, contentColor = ink),
         contentPadding = PaddingValues(horizontal = com.bloo.uicommon.BlooSize.MicroGap12, vertical = com.bloo.uicommon.BlooSize.MicroGap9),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap9)) {
-            Box(
-                Modifier.size(com.bloo.uicommon.BlooSize.WearFactBadge).background(ink.copy(alpha = FactBadgeAlpha), PillShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, contentDescription = null, modifier = Modifier.size(com.bloo.uicommon.BlooSize.WearFactGlyph)) }
+        // As tall as the card's own least height leaves, so a short fact sits in its middle rather than at its top.
+        Row(
+            Modifier.heightIn(min = com.bloo.uicommon.BlooSize.WearFactContentMin),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.MicroGap9),
+        ) {
+            // The phone's badge, at the watch's size.
+            com.bloo.uicommon.IconBadge(icon, tint = ink, size = com.bloo.uicommon.BlooSize.WearFactBadge, iconSize = com.bloo.uicommon.BlooSize.WearFactGlyph)
             Column {
                 Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(label, style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.75f))
+                Text(label, style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = com.bloo.uicommon.BlooAlpha.SecondaryText))
             }
         }
     }
 }
-
-private const val FactBadgeAlpha = 0.14f
 
 /** The symbol a canonical fact key wears (the keys stay English for lookup). */
 internal fun factIcon(key: String, locked: Boolean?): ImageVector = when (key) {

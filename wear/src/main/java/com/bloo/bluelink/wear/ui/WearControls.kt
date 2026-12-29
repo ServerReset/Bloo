@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
@@ -59,7 +58,7 @@ fun WearMessageScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.GapRow),
             ) {
-                IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large, containerColor = tint.copy(alpha = com.bloo.uicommon.BlooGlass.Watch.BadgeFill))
+                IconBadge(icon, tint, badge = com.bloo.uicommon.BadgeSize.Large)
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,

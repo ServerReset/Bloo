@@ -215,8 +215,7 @@ object BlooGlass {
     /** A control's fill (a stat row, a pebble, a cancel button). */
     const val ControlFill = 0.55f
 
-    /** An icon badge's disc and the face's ring track. */
-    const val BadgeFill = 0.2f
+    /** The face's ring track. */
     const val RingTrack = 0.16f
 
     /** The dark veil under a caption over a photo, and the pull-to-refresh disc's glass fill and rim. */
@@ -558,6 +557,7 @@ object BlooSize {
     /** A watch fact card's round badge and the symbol in it. */
     val WearFactBadge = androidx.compose.ui.unit.Dp(30f)
     val WearFactGlyph = androidx.compose.ui.unit.Dp(18f)
+    val WearFactContentMin = 46.dp
 
 
 

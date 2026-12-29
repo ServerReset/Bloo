@@ -22,6 +22,8 @@ RULES = {
               "use GlassSurface to float, GlassCard to stand on the page, innerGlassPanel inside a card"),
     "edge": (re.compile(r"\.(?:shadow|dropShadow|border)\("),
              "the shared surfaces draw their own rim and shadow (glassShadow for something lifted)"),
+    "panel": (re.compile(r"\.background\((?:color = )?(?:panelColor\(|(?:MaterialTheme\.colorScheme|scheme)\.(?:\w+Container|surfaceVariant)\))"),
+              "use innerGlassPanel for a group, tonePanel for a fact or a notice"),
     "fade": (re.compile(r"\bfade(?:In|Out)\([^)]*\b(?:tween|spring)\("),
              "use BlooMotion.current.appear() and vanish()"),
     "component": (re.compile(
@@ -32,11 +34,14 @@ RULES = {
 
 ALLOWED = {
     # The person picks these corners: a preview of the widget they are setting up.
-    "WidgetPreview.kt": {"corner"},
+    "WidgetPreview.kt": {"corner", "panel"},
     "WidgetConfigParts.kt": {"corner", "edge"},
     # Corners read from an animation at draw time, between two of the app's.
     "ExpandableMap.kt": {"corner"},
     "MapBarCard.kt": {"corner"},
+    # What shows through the map: its marker for several cars, and the ground under a map still loading.
+    "CarMap.kt": {"panel"},
+    "LocationPebble.kt": {"panel"},
     # Shown when the app has crashed, so it leans on as little of the app as it can.
     "CrashActivity.kt": {"component"},
 }

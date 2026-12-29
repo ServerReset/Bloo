@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.PanelShape
+import com.bloo.uicommon.PanelTone
+import com.bloo.uicommon.tonePanel
 import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DsLabel
 
@@ -21,15 +22,12 @@ import com.bloo.uicommon.SectionLabel
 
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import com.bloo.uicommon.MorphTextButton
 import com.bloo.uicommon.AnimatedValue
@@ -305,11 +303,7 @@ private fun ClimateHighlight(label: String, value: String) {
     // The value drops under its label before either is cut.
     com.bloo.uicommon.FitOrStack(
         startMin = null,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(PanelShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(horizontal = GapGroup, vertical = GapRow),
+        modifier = Modifier.tonePanel(PanelTone.Accent, androidx.compose.foundation.layout.PaddingValues(horizontal = GapGroup, vertical = GapRow)),
         gap = GapRow,
         start = { com.bloo.uicommon.DsLabel(label, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 2) },
         end = { com.bloo.uicommon.TitleText(value, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 2) },
