@@ -14,7 +14,6 @@ import com.bloo.uicommon.MorphIconButton
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +47,7 @@ import com.bloo.uicommon.GapHairline
 /** The round colour disc shared by every palette swatch: the colour, plus a ring, check and small pop when selected. */
 @Composable
 private fun SwatchDisc(color: Color, selected: Boolean, description: String, onClick: () -> Unit) {
-    val ring by animateDpAsState(if (selected) com.bloo.uicommon.BlooSize.MicroGap3 else com.bloo.uicommon.BlooSize.Zero, spring(stiffness = Spring.StiffnessMediumLow), label = "swatchRing")
+    val ring by animateDpAsState(if (selected) com.bloo.uicommon.BlooSize.MicroGap3 else com.bloo.uicommon.BlooSize.Zero, com.bloo.uicommon.BlooMotion.current.emphasise(), label = "swatchRing")
     val scale by animateFloatAsState(
         if (selected) 1.12f else 1f,
         bounceSpring(stiffness = Spring.StiffnessLow),

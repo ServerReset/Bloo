@@ -22,6 +22,8 @@ RULES = {
               "use GlassSurface to float, GlassCard to stand on the page, innerGlassPanel inside a card"),
     "edge": (re.compile(r"\.(?:shadow|dropShadow|border)\("),
              "the shared surfaces draw their own rim and shadow (glassShadow for something lifted)"),
+    "fade": (re.compile(r"\bfade(?:In|Out)\([^)]*\b(?:tween|spring)\("),
+             "use BlooMotion.current.appear() and vanish()"),
     "component": (re.compile(
         r"\bmaterial3\.(?:Button|TextButton|OutlinedButton|FilledTonalButton|ElevatedButton|ToggleButton|IconButton|FilledIconButton"
         r"|Card|ElevatedCard|OutlinedCard|Switch|Slider|Checkbox|RadioButton|AlertDialog|FilterChip|AssistChip|Text)\b"),

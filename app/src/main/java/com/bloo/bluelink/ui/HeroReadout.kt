@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.RollingNumber
 
 import com.bloo.uicommon.MutedContentAlpha
@@ -8,7 +9,6 @@ import com.bloo.uicommon.LocalForceExpanded
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +54,6 @@ import com.bloo.bluelink.data.percentFor
 import com.bloo.bluelink.data.rangeMiFor
 import com.bloo.uicommon.lowPowerBounce
 import kotlin.math.roundToInt
-import com.bloo.uicommon.MotionMedium
 import com.bloo.uicommon.legible
 import com.bloo.uicommon.GapRow
 import androidx.compose.runtime.Immutable
@@ -263,7 +262,7 @@ internal fun HeroNumbers(
                 if (t > com.bloo.uicommon.MotionVisibleEpsilon) {
                     val statusColor by androidx.compose.animation.animateColorAsState(
                         data.statusColor.takeOrElse { LocalContentColor.current }.legible(),
-                        animationSpec = tween(MotionMedium), label = "statusLineColor",
+                        animationSpec = BlooMotion.current.follow(), label = "statusLineColor",
                     )
                     RollingNumber(
                         data.statusLine,

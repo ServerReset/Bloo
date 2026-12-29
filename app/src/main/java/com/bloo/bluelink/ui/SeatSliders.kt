@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.PanelShape
 import com.bloo.uicommon.DsLabel
 
@@ -110,7 +111,7 @@ private fun SeatSliderRow(seat: SeatSlider) {
     val step = SeatScale.stepOf(seat.level).coerceIn(low, high)
     // The cool end eases in (or out) when cooling is added or removed, so the thumb glides from the left end to the middle (Off)
     // instead of jumping there; the stops are the final ones throughout.
-    val shownLow by androidx.compose.animation.core.animateFloatAsState(low.toFloat(), androidx.compose.animation.core.tween(com.bloo.uicommon.MotionMedium), label = "seatLow")
+    val shownLow by androidx.compose.animation.core.animateFloatAsState(low.toFloat(), BlooMotion.current.follow(), label = "seatLow")
     // A seat with one level is simply on: "Low heat" would claim a choice it does not have.
     val readout = seatReadout(seat.level, seat.heatSteps, seat.coolSteps, com.bloo.bluelink.ui.strings.LocalBlooStrings.current)
     Column(

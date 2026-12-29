@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.update
 import com.bloo.uicommon.MotionShort
-import com.bloo.uicommon.MotionMedium
 
 /** Ask for the photo picker for one car, from anywhere: Settings, search, or a plain-language request. */
 fun AppViewModel.requestPhotoPick(vin: String) = _state.update { it.copy(photoPickRequest = vin) }
@@ -48,8 +48,8 @@ internal fun CarPhotoPickerHost(vm: AppViewModel, request: String?) {
     }
     androidx.compose.animation.AnimatedVisibility(
         visible = showCrop,
-        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(MotionMedium)),
-        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(MotionShort)),
+        enter = androidx.compose.animation.fadeIn(BlooMotion.current.appear()),
+        exit = androidx.compose.animation.fadeOut(BlooMotion.current.vanish()),
     ) {
         val uri = cropUri
         val target = pickTarget

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.RollingNumber
 
 import androidx.compose.animation.AnimatedVisibility
@@ -33,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import com.bloo.uicommon.AppIcons
 import com.bloo.uicommon.ButtonIconSize
 import com.bloo.uicommon.GapRow
-import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.PrimaryTextStyle
 import com.bloo.uicommon.bounceSpring
 import kotlinx.coroutines.launch
@@ -69,8 +69,8 @@ internal fun UpdateDeltaHero(currentBuild: Int, newBuild: Int, modifier: Modifie
     ) {
         AnimatedVisibility(
             visible = fromShown && currentBuild > 0,
-            enter = fadeIn(tween(MotionShort)) + slideInHorizontally { -it / 2 } + expandHorizontally(),
-            exit = fadeOut(tween(MotionShort)) + shrinkHorizontally(),
+            enter = fadeIn(BlooMotion.current.appear()) + slideInHorizontally { -it / 2 } + expandHorizontally(),
+            exit = fadeOut(BlooMotion.current.vanish()) + shrinkHorizontally(),
         ) {
             Row(
                 Modifier.padding(end = GapRow),

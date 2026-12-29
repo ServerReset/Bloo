@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.ui.layout.layoutId
 import com.bloo.uicommon.safeBottomInsets
@@ -51,7 +52,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -213,8 +213,8 @@ internal fun ExpandedCar(
         } else AnimatedVisibility(
             // Opens as the controls leave the stack and closes as they return, both on the stack rows' own spring.
             visible = seated,
-            enter = fadeIn(tween(com.bloo.uicommon.MotionFast)) + expandVertically(calmSpring(Spring.StiffnessMedium), expandFrom = Alignment.Top),
-            exit = fadeOut(tween(com.bloo.uicommon.MotionFast)) + shrinkVertically(calmSpring(Spring.StiffnessMedium), shrinkTowards = Alignment.Top),
+            enter = fadeIn(BlooMotion.current.appear()) + expandVertically(calmSpring(Spring.StiffnessMedium), expandFrom = Alignment.Top),
+            exit = fadeOut(BlooMotion.current.vanish()) + shrinkVertically(calmSpring(Spring.StiffnessMedium), shrinkTowards = Alignment.Top),
         ) {
             slotContent()
         }

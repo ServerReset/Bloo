@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.bloo.uicommon.safeTopInsets
@@ -20,7 +21,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -50,8 +50,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
-import com.bloo.uicommon.MotionMedium
-import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.MorphButtonLabel
 import com.bloo.uicommon.GapHero
 import com.bloo.uicommon.LocalHaptics
@@ -75,7 +73,7 @@ internal fun LockBlurLayer(locked: Boolean, content: @Composable () -> Unit) {
 internal fun LockAlphaOverlay(locked: Boolean, vm: AppViewModel, opaqueBackdrop: Boolean = false) {
     val lockAlpha = animateFloatAsState(
         targetValue = if (locked) 1f else 0f,
-        animationSpec = tween(MotionLong),
+        animationSpec = BlooMotion.current.follow(),
         label = "lockAlpha",
     )
     // Composition only sees the on/off threshold; the per-frame fade is read in the layer block.
@@ -104,7 +102,7 @@ internal fun LockOverlay(vm: AppViewModel, opaqueBackdrop: Boolean = false) {
     // Fully opaque on a cold start's first frames (see LockBlurLayer), then the 45% scrim.
     val backdropAlpha by animateFloatAsState(
         targetValue = if (opaqueBackdrop) 1f else 0.30f,
-        animationSpec = tween(MotionMedium),
+        animationSpec = BlooMotion.current.follow(),
         label = "lockBackdropAlpha",
     )
     Box(

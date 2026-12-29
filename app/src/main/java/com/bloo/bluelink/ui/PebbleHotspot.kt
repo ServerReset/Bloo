@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.positionInWindow
@@ -11,7 +12,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -56,6 +56,7 @@ internal fun HotspotSlot(
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // No spacedBy: it still inserts gaps around a zero-height child. The pinned card carries its own gap instead.
     val flight = LocalPinFlight.current
+    val motion = BlooMotion.current
     Column(
         Modifier.fillMaxWidth().onGloballyPositioned {
             // The pinned place: the foot of the controls, where the card lands.
@@ -71,8 +72,8 @@ internal fun HotspotSlot(
             transitionSpec = {
                 // Flown in by hand it is already there.
                 if (flight?.landed == true) (EnterTransition.None togetherWith ExitTransition.None).using(SizeTransform(clip = false))
-                else (fadeIn(tween(com.bloo.uicommon.MotionMedium)) + scaleIn(calmSpring(Spring.StiffnessMediumLow), initialScale = 0.96f))
-                    .togetherWith(fadeOut(tween(com.bloo.uicommon.MotionFast)))
+                else (fadeIn(motion.appear()) + scaleIn(calmSpring(Spring.StiffnessMediumLow), initialScale = 0.96f))
+                    .togetherWith(fadeOut(motion.vanish()))
                     .using(SizeTransform(clip = false) { _, _ -> calmSpring(Spring.StiffnessMedium) })
             },
             label = "pinnedPebble",

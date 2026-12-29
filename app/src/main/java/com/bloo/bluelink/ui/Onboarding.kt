@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.blooScrollbar
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -19,7 +20,6 @@ import com.bloo.uicommon.pageOffsetFraction
 import com.bloo.bluelink.data.hasPermission
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,8 +72,6 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.MotionShort
-import com.bloo.uicommon.MotionLong
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapPage
 import com.bloo.uicommon.LocalHaptics
@@ -278,7 +276,7 @@ internal fun OnboardingScreen(vm: AppViewModel, mode: OnboardingMode = Onboardin
         val density = LocalDensity.current
         val accent by androidx.compose.animation.animateColorAsState(
             onboardingAccent(steps.getOrNull(pageIndex)?.kind ?: OnboardingStepKind.LANGUAGE),
-            androidx.compose.animation.core.tween(MotionLong),
+            BlooMotion.current.follow(),
             label = "deckAccent",
         )
         Spacer(Modifier.matchParentSize().drawBehind { drawRect(accent.copy(alpha = com.bloo.uicommon.BlooAlpha.DeckAccentWash)) })

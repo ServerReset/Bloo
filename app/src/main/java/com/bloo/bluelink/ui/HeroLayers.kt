@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.uicommon.DsText
@@ -21,7 +22,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.scaleIn
@@ -116,8 +116,8 @@ internal fun BoxScope.HeroBackground(
     // opacity where the text would otherwise sit on the same brightness. Drawn in the draw phase from animated values.
     if (photoExpanded && !clearOfText) {
         val scrimTone = LocalHeroTone.current
-        val topA = animateFloatAsState(scrimTone.top?.scrimStrength() ?: 0f, tween(com.bloo.uicommon.MotionScrim), label = "heroScrimTop")
-        val bottomA = animateFloatAsState(scrimTone.bottom?.scrimStrength() ?: 0f, tween(com.bloo.uicommon.MotionScrim), label = "heroScrimBottom")
+        val topA = animateFloatAsState(scrimTone.top?.scrimStrength() ?: 0f, BlooMotion.current.follow(), label = "heroScrimTop")
+        val bottomA = animateFloatAsState(scrimTone.bottom?.scrimStrength() ?: 0f, BlooMotion.current.follow(), label = "heroScrimBottom")
         val topC = if (scrimTone.top?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
         val bottomC = if (scrimTone.bottom?.darkText == true) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black
         val topScrim = remember(topC) { androidx.compose.ui.graphics.Brush.verticalGradient(listOf(topC, Color.Transparent)) }

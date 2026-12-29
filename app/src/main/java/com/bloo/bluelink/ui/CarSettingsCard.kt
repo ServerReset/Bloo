@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Image
@@ -36,7 +37,6 @@ import com.bloo.uicommon.StatusRow
 import com.bloo.uicommon.SeatConfigRow
 
 import com.bloo.bluelink.data.brand
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,7 +64,6 @@ import com.bloo.bluelink.data.setSeatFlag
 import com.bloo.bluelink.data.setServiceIntervalMiles
 import com.bloo.bluelink.data.settingsMode
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.SegmentOption
@@ -90,7 +89,7 @@ internal fun CarSettingsCard(
     val cardBg by androidx.compose.animation.animateColorAsState(
         if (dragging) MaterialTheme.colorScheme.secondaryContainer
         else MaterialTheme.colorScheme.surfaceVariant,
-        animationSpec = tween(MotionShort),
+        animationSpec = BlooMotion.current.follow(),
         label = "carCardBg",
     )
     PebbleShell(

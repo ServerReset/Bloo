@@ -1,8 +1,8 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
@@ -15,7 +15,6 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
-import com.bloo.uicommon.MotionMedium
 import com.bloo.uicommon.BandLuma
 import com.bloo.uicommon.contrastRatio
 import com.bloo.uicommon.relativeLuminance
@@ -173,9 +172,9 @@ internal val LocalHeroTone = compositionLocalOf { HeroPhotoTone.None }
 /** The title's on-photo colour: the top band's text, else the theme's own, eased when it changes. */
 @Composable
 internal fun heroTitleOnPhoto(tone: HeroPhotoTone = LocalHeroTone.current): Color =
-    animateColorAsState(tone.top?.textColor ?: heroOnPhoto(), tween(MotionMedium), label = "heroTitleTone").value
+    animateColorAsState(tone.top?.textColor ?: heroOnPhoto(), BlooMotion.current.follow(), label = "heroTitleTone").value
 
 /** The readout's on-photo colour: the bottom band's text, else the theme's own, eased when it changes. */
 @Composable
 internal fun heroReadoutOnPhoto(tone: HeroPhotoTone = LocalHeroTone.current): Color =
-    animateColorAsState(tone.bottom?.textColor ?: heroOnPhoto(), tween(MotionMedium), label = "heroReadoutTone").value
+    animateColorAsState(tone.bottom?.textColor ?: heroOnPhoto(), BlooMotion.current.follow(), label = "heroReadoutTone").value

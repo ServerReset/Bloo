@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.bluelink.data.UiState
 
 import com.bloo.bluelink.data.Screen
@@ -55,7 +56,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
-import com.bloo.uicommon.MotionShort
 import com.bloo.uicommon.LoadingScreen
 import com.bloo.uicommon.MotionMedium
 import androidx.compose.animation.AnimatedVisibility
@@ -254,8 +254,8 @@ internal fun AppOverlays(
     // The welcome cards, when summoned from Settings: over the app, dismissed back to it.
     androidx.compose.animation.AnimatedVisibility(
         visible = welcomeCardsOpen,
-        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(MotionMedium)),
-        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(MotionShort)),
+        enter = androidx.compose.animation.fadeIn(BlooMotion.current.appear()),
+        exit = androidx.compose.animation.fadeOut(BlooMotion.current.vanish()),
     ) {
         Box(Modifier.fillMaxSize()) { OnboardingScreen(vm, OnboardingMode.Replay) }
     }

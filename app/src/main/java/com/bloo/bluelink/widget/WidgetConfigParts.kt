@@ -18,7 +18,6 @@ import android.app.Activity
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,7 +68,7 @@ internal fun CarCard(car: VehicleSnapshot, photoUrl: String?, selected: Boolean,
     val scheme = MaterialTheme.colorScheme
     val ring by animateColorAsState(if (selected) scheme.primary else Color.Transparent, label = "carRing")
     // Read in the layer, not here: the pick's bounce then redraws the card without recomposing it every frame.
-    val lift = animateFloatAsState(if (selected) 1f else com.bloo.uicommon.MotionSelectRestScale, spring(dampingRatio = com.bloo.uicommon.BounceDamping), label = "carLift")
+    val lift = animateFloatAsState(if (selected) 1f else com.bloo.uicommon.MotionSelectRestScale, com.bloo.uicommon.BlooMotion.current.emphasise(), label = "carLift")
     Column(
         Modifier.width(com.bloo.uicommon.BlooSize.WidgetPreviewWidth).graphicsLayer { scaleX = lift.value; scaleY = lift.value }.clip(CardShape)
             .border(BorderStroke(com.bloo.uicommon.BlooSize.RingStroke, ring), CardShape)

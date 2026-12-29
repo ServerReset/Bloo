@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassCard
 import com.bloo.uicommon.blooScrollbar
 import com.bloo.uicommon.safeBottomInsets
@@ -257,7 +258,7 @@ internal fun LoginScreen(
         AnimatedVisibility(
             visible = shown,
             modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(tween(MotionLong)) + slideInVertically(tween(MotionLong)) { it / 8 },
+            enter = fadeIn(BlooMotion.current.appear()) + slideInVertically(tween(MotionLong)) { it / 8 },
         ) {
             // The room left after the bars and the keyboard: the single-column logo sizes itself to what the form leaves.
             BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import androidx.core.net.toUri
 import com.bloo.uicommon.ConfirmCancelButtons
 import com.bloo.uicommon.DialogButton
@@ -15,7 +16,6 @@ import com.bloo.uicommon.BodyMediumText
 import com.bloo.bluelink.data.readUriText
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
@@ -34,9 +34,7 @@ import com.bloo.bluelink.data.Vehicle
 import com.bloo.bluelink.data.AppLog
 import com.bloo.bluelink.data.settingsBackupProblem
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.MotionMedium
 import com.bloo.uicommon.ButtonEmphasis
-import com.bloo.uicommon.MotionShort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -160,7 +158,7 @@ internal fun ShareIntakeHost(vm: AppViewModel, stateHolder: State<UiState>) {
     }
 
     val crop = if (uri != null && chosen != null) chosen to uri else null
-    AnimatedVisibility(visible = crop != null, enter = fadeIn(tween(MotionMedium)), exit = fadeOut(tween(MotionShort))) {
+    AnimatedVisibility(visible = crop != null, enter = fadeIn(BlooMotion.current.appear()), exit = fadeOut(BlooMotion.current.vanish())) {
         if (crop != null) {
             CropScreen(
                 vin = crop.first,

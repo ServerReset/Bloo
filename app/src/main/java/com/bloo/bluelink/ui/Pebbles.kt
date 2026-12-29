@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.PillShape
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
@@ -183,11 +184,11 @@ internal fun PebbleList(
             rowState.targetState = rowVisible
             AnimatedVisibility(
                 visibleState = rowState,
-                enter = fadeIn(tween(com.bloo.uicommon.MotionMedium)) + expandVertically(
+                enter = fadeIn(BlooMotion.current.appear()) + expandVertically(
                     expandFrom = Alignment.Top,
                     animationSpec = calmSpring(Spring.StiffnessMedium),
                 ),
-                exit = shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(tween(com.bloo.uicommon.MotionFast)),
+                exit = shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(BlooMotion.current.vanish()),
             ) {
                 val ready by remember(section) {
                     derivedStateOf {
