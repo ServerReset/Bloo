@@ -66,7 +66,7 @@ private fun WidgetContent(data: WidgetCars) {
     val open = actionStartActivity(openCarIntent(context, car?.vin))
     val pad = widgetPad(opts.compact).dp
     Box(
-        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(opts.corner.dp.dp).clickable(open),
+        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(com.bloo.uicommon.BlooShape.CardCorner).clickable(open),
     ) {
         WidgetPhotoLayer(car?.vin, opts)
         val root = GlanceModifier.fillMaxSize().padding(pad)

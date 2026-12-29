@@ -544,10 +544,6 @@ data class PanelsExtraStrings(
     val widgetSignInToSeeCar: String,
     val widgetNoCarsYet: String,
     val widgetCarGroup: String,
-    val widgetShapeGroup: String,
-    val widgetCornersLabel: String,
-    val stripShapePill: String,
-    val stripShapeSquare: String,
     val widgetBackgroundGroup: String,
     val widgetCarPhotoToggle: String,
     val widgetAddPhotoTpl: String,
@@ -1251,21 +1247,15 @@ data class DialogStrings(
     val crashTitle: String,
     val restartBloo: String,
     val updateGroupTitle: String,
-    val playKeepsUpdatedText: String,
-    val grabFreshBuildText: String,
     val checkingEllipsis: String,
     val crashAlreadyLatest: String,
     val couldNotCheckJustNow: String,
     val couldNotReachGitHubShort: String,
-    val installingEllipsis: String,
     val installerOpenFailedLong: String,
     val openingInstallerEllipsis: String,
     val buildAvailableTpl: String,
     val downloadBuildTpl: String,
-    val noDirectDownloadText: String,
     val openGitHubInstead: String,
-    val crashReportGroup: String,
-    val copyAndSendText: String,
     val copyWord: String,
     val downloadFailedMsg: String,
     val installedReopenMsg: String,
@@ -1992,10 +1982,6 @@ data class BlooStrings(
     val widgetSignInToSeeCar: String get() = panelsExtra.widgetSignInToSeeCar
     val widgetNoCarsYet: String get() = panelsExtra.widgetNoCarsYet
     val widgetCarGroup: String get() = panelsExtra.widgetCarGroup
-    val widgetShapeGroup: String get() = panelsExtra.widgetShapeGroup
-    val widgetCornersLabel: String get() = panelsExtra.widgetCornersLabel
-    val stripShapePill: String get() = panelsExtra.stripShapePill
-    val stripShapeSquare: String get() = panelsExtra.stripShapeSquare
     val widgetBackgroundGroup: String get() = panelsExtra.widgetBackgroundGroup
     val widgetCarPhotoToggle: String get() = panelsExtra.widgetCarPhotoToggle
     val widgetAddPhotoTpl: String get() = panelsExtra.widgetAddPhotoTpl
@@ -2697,21 +2683,15 @@ data class BlooStrings(
     val crashTitle: String get() = dialogs.crashTitle
     val restartBloo: String get() = dialogs.restartBloo
     val updateGroupTitle: String get() = dialogs.updateGroupTitle
-    val playKeepsUpdatedText: String get() = dialogs.playKeepsUpdatedText
-    val grabFreshBuildText: String get() = dialogs.grabFreshBuildText
     val checkingEllipsis: String get() = dialogs.checkingEllipsis
     val crashAlreadyLatest: String get() = dialogs.crashAlreadyLatest
     val couldNotCheckJustNow: String get() = dialogs.couldNotCheckJustNow
     val couldNotReachGitHubShort: String get() = dialogs.couldNotReachGitHubShort
-    val installingEllipsis: String get() = dialogs.installingEllipsis
     val installerOpenFailedLong: String get() = dialogs.installerOpenFailedLong
     val openingInstallerEllipsis: String get() = dialogs.openingInstallerEllipsis
     val buildAvailableTpl: String get() = dialogs.buildAvailableTpl
     val downloadBuildTpl: String get() = dialogs.downloadBuildTpl
-    val noDirectDownloadText: String get() = dialogs.noDirectDownloadText
     val openGitHubInstead: String get() = dialogs.openGitHubInstead
-    val crashReportGroup: String get() = dialogs.crashReportGroup
-    val copyAndSendText: String get() = dialogs.copyAndSendText
     val copyWord: String get() = dialogs.copyWord
     val downloadFailedMsg: String get() = dialogs.downloadFailedMsg
     val installedReopenMsg: String get() = dialogs.installedReopenMsg

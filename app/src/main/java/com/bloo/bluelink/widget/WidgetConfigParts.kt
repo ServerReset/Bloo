@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.MaterialTheme
@@ -100,8 +99,7 @@ internal fun StripPreview(model: WidgetModel, photoUrl: String?, choice: WidgetO
     val car = model as? WidgetModel.Car
     // 72dp is one launcher row.
     val layout = layoutStrip(car, choice, widthDp, 72f, androidx.compose.ui.platform.LocalDensity.current.fontScale)
-    val shape = choice.stripShape.squareDp?.let { RoundedCornerShape(it.dp) } ?: PillShape
-    Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(shape).background(scheme.surfaceContainerHigh)) {
+    Box(Modifier.fillMaxWidth().height(com.bloo.uicommon.BlooSize.StripPreview).clip(PillShape).background(scheme.surfaceContainerHigh)) {
         if (choice.photo && photoUrl != null) {
             AsyncImage(
                 model = rememberPhotoModel(photoUrl),

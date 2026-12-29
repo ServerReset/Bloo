@@ -97,8 +97,8 @@ class WidgetModelTest {
 
     @Test fun `options survive being written and read back`() {
         val chosen = WidgetOptions(
-            vin = "B", climate = false, compact = true, levelTint = true, corner = WidgetCorner.LARGE,
-            textSize = WidgetTextSize.LARGE, stripShape = StripShape.SQUARE, stripControls = listOf(StripControl.FLASH, StripControl.LOCK),
+            vin = "B", climate = false, compact = true, levelTint = true,
+            textSize = WidgetTextSize.LARGE, stripControls = listOf(StripControl.FLASH, StripControl.LOCK),
         )
         assertEquals(chosen, WidgetOptions.of(mutablePreferencesOf().also(chosen::writeTo)))
     }

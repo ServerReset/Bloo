@@ -37,8 +37,6 @@ internal object WidgetKeys {
     val SHOW_PHOTO = booleanPreferencesKey(PrefKeys.SHOW_PHOTO)
     /** How soft that photo is: [WidgetPhoto.BLUR_LIGHT], MEDIUM or STRONG. */
     val PHOTO_BLUR = androidx.datastore.preferences.core.intPreferencesKey(PrefKeys.PHOTO_BLUR)
-    /** The widget's corner roundness: [WidgetCorner] index (medium by default). */
-    val CORNER = androidx.datastore.preferences.core.intPreferencesKey(PrefKeys.CORNER)
     /** The widget's text size: [WidgetTextSize] index (normal by default). */
     val TEXT_SIZE = androidx.datastore.preferences.core.intPreferencesKey(PrefKeys.TEXT_SIZE)
     /** Colour the value and the charge bar by level (red low, amber, green, blue charging); off follows the theme. */
@@ -46,8 +44,6 @@ internal object WidgetKeys {
     /** Show the charge bar and status chips when there is room (on by default). */
     val SHOW_EXTRAS = booleanPreferencesKey(PrefKeys.SHOW_EXTRAS)
 
-    /** The strip's shape: [StripShape] index (pill by default). */
-    val STRIP_SHAPE = androidx.datastore.preferences.core.intPreferencesKey(PrefKeys.STRIP_SHAPE)
     /** The strip's controls in priority order, comma separated [StripControl] keys; unset follows the older per-control switches. */
     val STRIP_CONTROLS = stringPreferencesKey(PrefKeys.STRIP_CONTROLS)
     /** The full widget's readouts in the order they show, comma separated [WidgetModule] keys; unset follows the older refresh switch. */
@@ -56,12 +52,6 @@ internal object WidgetKeys {
     val PARAM_VIN = ActionParameters.Key<String>("vin")
     val PARAM_ACTION = ActionParameters.Key<String>("action")
 }
-
-/** How round the widget's corners are: small, medium (the default), large. */
-internal enum class WidgetCorner(val label: String, val dp: Int) { SMALL("Small", 16), MEDIUM("Medium", 28), LARGE("Large", 40) }
-
-/** The strip's outline: a full pill, or a rounded square. */
-internal enum class StripShape(val label: String, val squareDp: Int?) { PILL("Pill", null), SQUARE("Rounded square", 20) }
 
 /** How big the widget's text is relative to the layout's own sizing. */
 internal enum class WidgetTextSize(val label: String, val scale: Float) { SMALL("Small", 0.9f), NORMAL("Normal", 1f), LARGE("Large", 1.12f) }

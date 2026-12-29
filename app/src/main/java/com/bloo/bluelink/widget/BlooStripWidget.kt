@@ -4,7 +4,6 @@ import com.bloo.bluelink.data.CarCommandIds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceModifier
@@ -65,13 +64,13 @@ private fun StripContent(data: WidgetCars) {
     val size = androidx.glance.LocalSize.current
     val car = widgetModel(data, opts, prefs, LocalWidgetStrings.current) as? WidgetModel.Car
     val open = actionStartActivity(openCarIntent(context, car?.vin))
-    // The strip follows the same options as the full widget (corners, text size, photo, level colour, which controls),
+    // The strip follows the same options as the full widget (text size, photo, level colour, which controls),
     // set in the same settings screen, and lays itself out from its real size: a roomier strip adds a state line and a
     // charge bar, a short one stays to the value.
     val layout = layoutStrip(car, opts, size.width.value, size.height.value, context.resources.configuration.fontScale)
     val plan = layout.plan
     Box(
-        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(stripCorner(opts.stripShape, size.height)).clickable(open),
+        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(size.height / 2).clickable(open),
     ) {
         WidgetPhotoLayer(car?.vin, opts)
         Row(
@@ -113,11 +112,6 @@ private fun StripContent(data: WidgetCars) {
             }
         }
     }
-}
-
-/** A pill is half the strip's height, so it stays a pill however tall the strip is stretched; a square keeps a fixed, softer corner. */
-private fun stripCorner(shape: StripShape, height: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
-    return shape.squareDp?.dp ?: (height / 2)
 }
 
 /** The system's entry point for the strip widget. */

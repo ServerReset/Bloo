@@ -35,7 +35,6 @@ import com.bloo.uicommon.SettingsCaption
 
 import com.bloo.uicommon.UiAction
 import com.bloo.uicommon.AppIcons
-import com.bloo.uicommon.IconBadge
 import com.bloo.uicommon.segmentsOf
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -54,10 +53,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -69,7 +66,6 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -85,11 +81,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -97,7 +90,6 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.bloo.bluelink.ui.BlooTheme
 import com.bloo.uicommon.BlooSize.ScreenGutter
-import com.bloo.uicommon.ButtonEmphasis
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.GapRow
 import com.bloo.uicommon.GapSection
@@ -300,15 +292,6 @@ internal fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) 
                         }
                     }
                     ConfigTab.Look -> {
-                        if (loaded.strip) {
-                            DsGroup(strings.widgetShapeGroup) {
-                                SettingsSegmentedRow(
-                                    label = strings.widgetCornersLabel,
-                                    options = StripShape.entries.map { SegmentOption(it.name, stripShapeWord(strings, it)) },
-                                    selectedKey = choice.stripShape.name,
-                                ) { choice = choice.copy(stripShape = StripShape.valueOf(it)) }
-                            }
-                        }
                         DsGroup(strings.widgetBackgroundGroup) {
                             DsToggle(
                                 strings.widgetCarPhotoToggle,
@@ -417,12 +400,6 @@ private fun previewSizeWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, s
     PreviewSize.WIDE -> strings.widgetSizeWide
     PreviewSize.LARGE -> strings.widgetSizeLarge
     PreviewSize.HUGE -> strings.widgetSizeHuge
-}
-
-/** Strip corner-shape names in the active language. */
-private fun stripShapeWord(strings: com.bloo.bluelink.ui.strings.BlooStrings, shape: StripShape): String = when (shape) {
-    StripShape.PILL -> strings.stripShapePill
-    StripShape.SQUARE -> strings.stripShapeSquare
 }
 
 /** Strip control names in the active language; the enum's label stays canonical for stored-data display elsewhere. */

@@ -65,7 +65,7 @@ class WidgetLiveRenderTest {
         card("sealed", null, sealed = true)
         card("options", charging, prefs = mutablePreferencesOf(
             WidgetKeys.LEVEL_TINT to true, WidgetKeys.COMPACT to true, WidgetKeys.SHOW_CLIMATE to false, WidgetKeys.SHOW_REFRESH to false,
-            WidgetKeys.CORNER to WidgetCorner.LARGE.ordinal, WidgetKeys.TEXT_SIZE to WidgetTextSize.LARGE.ordinal,
+            WidgetKeys.TEXT_SIZE to WidgetTextSize.LARGE.ordinal,
         ))
         card("tall_tint", charging, 250, 420, prefs = mutablePreferencesOf(WidgetKeys.LEVEL_TINT to true))
         card("arabic", charging, strings = StringsAr)
@@ -83,7 +83,7 @@ class WidgetLiveRenderTest {
         strip("note", car, prefs = mutablePreferencesOf(WidgetKeys.NOTE to "Couldn't reach the car|$soon"))
         strip("no_car", null)
         strip("options", car, prefs = mutablePreferencesOf(
-            WidgetKeys.STRIP_SHAPE to StripShape.SQUARE.ordinal, WidgetKeys.STRIP_CONTROLS to "flash,climate",
+            WidgetKeys.STRIP_CONTROLS to "flash,climate",
             WidgetKeys.TEXT_SIZE to WidgetTextSize.SMALL.ordinal,
         ))
     }

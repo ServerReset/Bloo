@@ -33,17 +33,15 @@ RULES = {
 }
 
 ALLOWED = {
-    # The person picks these corners: a preview of the widget they are setting up.
-    "WidgetPreview.kt": {"corner", "panel"},
-    "WidgetConfigParts.kt": {"corner", "edge"},
+    # A drawing of the widget being set up, in the launcher's own colours, and the ring round the car picked for it.
+    "WidgetPreview.kt": {"panel"},
+    "WidgetConfigParts.kt": {"edge", "panel"},
     # Corners read from an animation at draw time, between two of the app's.
     "ExpandableMap.kt": {"corner"},
     "MapBarCard.kt": {"corner"},
     # What shows through the map: its marker for several cars, and the ground under a map still loading.
     "CarMap.kt": {"panel"},
     "LocationPebble.kt": {"panel"},
-    # Shown when the app has crashed, so it leans on as little of the app as it can.
-    "CrashActivity.kt": {"component"},
 }
 # Where the design system itself builds shapes and glass.
 UI_CORNERS = {"BlooShapes.kt", "PebbleShell.kt", "ButtonCluster.kt", "MorphButtonCore.kt"}
@@ -66,11 +64,23 @@ def scan(root, rules, allowed):
     return bad
 
 
+CRASH = Path("app/src/main/java/com/bloo/bluelink/CrashActivity.kt")
+
+
+def crash_screen():
+    """The crash screen must open whatever broke, so it uses no Compose and nothing of the design system."""
+    bad = [l for l in CRASH.read_text().splitlines() if re.match(r"import (androidx\.compose|com\.bloo\.uicommon)", l)]
+    for line in bad:
+        print(f"{CRASH}: the crash screen may not lean on what can crash: {line}")
+    return len(bad)
+
+
 def main():
     bad = sum(scan(root, RULES, lambda f: ALLOWED.get(f, set())) for root in APP)
     bad += scan(UI, ["corner"], lambda f: {"corner"} if f in UI_CORNERS else set())
     bad += scan(UI, ["glass"], lambda f: {"glass"} if f in UI_GLASS else set())
     bad += scan(WEAR, ["corner"], lambda f: set())
+    bad += crash_screen()
     print("one look: ok" if not bad else f"one look: {bad} hand-rolled")
     return 1 if bad else 0
 

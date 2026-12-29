@@ -35,10 +35,8 @@ internal data class WidgetOptions(
     val photo: Boolean = true,
     val blur: Int = WidgetPhoto.BLUR_MEDIUM,
     val extras: Boolean = true,
-    val corner: WidgetCorner = WidgetCorner.MEDIUM,
     val textSize: WidgetTextSize = WidgetTextSize.NORMAL,
     val levelTint: Boolean = false,
-    val stripShape: StripShape = StripShape.PILL,
     /** The strip's buttons, most important first: a narrower strip keeps the front of this list. */
     val stripControls: List<StripControl> = StripControl.entries,
 ) {
@@ -54,10 +52,8 @@ internal data class WidgetOptions(
         prefs[WidgetKeys.SHOW_PHOTO] = photo
         prefs[WidgetKeys.PHOTO_BLUR] = blur
         prefs[WidgetKeys.SHOW_EXTRAS] = extras
-        prefs[WidgetKeys.CORNER] = corner.ordinal
         prefs[WidgetKeys.TEXT_SIZE] = textSize.ordinal
         prefs[WidgetKeys.LEVEL_TINT] = levelTint
-        prefs[WidgetKeys.STRIP_SHAPE] = stripShape.ordinal
         prefs[WidgetKeys.STRIP_CONTROLS] = StripControl.encode(stripControls)
     }
 
@@ -77,10 +73,8 @@ internal data class WidgetOptions(
                 photo = prefs[WidgetKeys.SHOW_PHOTO] ?: true,
                 blur = prefs[WidgetKeys.PHOTO_BLUR] ?: WidgetPhoto.BLUR_MEDIUM,
                 extras = prefs[WidgetKeys.SHOW_EXTRAS] ?: true,
-                corner = WidgetCorner.entries.getOrElse(prefs[WidgetKeys.CORNER] ?: WidgetCorner.MEDIUM.ordinal) { WidgetCorner.MEDIUM },
                 textSize = WidgetTextSize.entries.getOrElse(prefs[WidgetKeys.TEXT_SIZE] ?: WidgetTextSize.NORMAL.ordinal) { WidgetTextSize.NORMAL },
                 levelTint = prefs[WidgetKeys.LEVEL_TINT] ?: false,
-                stripShape = StripShape.entries.getOrElse(prefs[WidgetKeys.STRIP_SHAPE] ?: 0) { StripShape.PILL },
                 // The chosen controls, or (a strip made before this choice existed) the ones its old switches left on.
                 stripControls = StripControl.parse(prefs[WidgetKeys.STRIP_CONTROLS]) ?: buildList {
                     add(StripControl.LOCK)

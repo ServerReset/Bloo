@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Bolt
@@ -76,7 +75,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
         // No car: the live widget shows a message, so the preview must not invent one.
         val message = widgetMessage(model, strings) ?: return
         Box(
-            Modifier.size(size.width, size.height).clip(RoundedCornerShape(choice.corner.dp.dp))
+            Modifier.size(size.width, size.height).clip(CardShape)
                 .background(scheme.surfaceContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -108,7 +107,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(size.width, size.height).clip(RoundedCornerShape(choice.corner.dp.dp)).background(scheme.surfaceContainer),
+            Modifier.size(size.width, size.height).clip(CardShape).background(scheme.surfaceContainer),
         ) {
             if (choice.photo && photoUrl != null) {
                 AsyncImage(
