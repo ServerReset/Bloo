@@ -1,0 +1,5 @@
+# The app's own code, compiled ahead of time whole. The generated profile (baseline-prof.txt) only holds what its last run touched, so
+# screens written since were interpreted the first time they were opened. Kept here so regenerating the profile does not drop it.
+HSPLcom/bloo/bluelink/ui/**->**(**)**
+HSPLcom/bloo/bluelink/data/**->**(**)**
+HSPLcom/bloo/uicommon/**->**(**)**

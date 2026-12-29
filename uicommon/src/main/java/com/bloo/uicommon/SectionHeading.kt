@@ -53,7 +53,8 @@ fun SectionHeading(
                 style = titleStyle,
                 color = titleColor,
                 fontWeight = titleWeight,
-                maxLines = 1,
+                // A window a few words wide cut the heading off; there it wraps.
+                maxLines = if (roomForTextIsNarrow()) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

@@ -52,6 +52,8 @@ internal fun WearClimatePebble(
     v: VehicleSnapshot,
     pending: Set<String>,
     requestCommand: ((() -> Unit)) -> Unit,
+    /** False where a card above already names the page. */
+    heading: Boolean = true,
 ) {
     val presets by WearPresets.presets.collectAsStateWithLifecycle()
     val hints by WearSmartClimate.hints.collectAsStateWithLifecycle()
@@ -59,7 +61,7 @@ internal fun WearClimatePebble(
     val saved = presets[v.vin].orEmpty()
     fun busy(action: String) = WearCommands.key(v.vin, action) in pending
     Column(verticalArrangement = Arrangement.spacedBy(com.bloo.uicommon.BlooSize.WearTightGap), horizontalAlignment = Alignment.CenterHorizontally) {
-        ListHeader(modifier = Modifier.fitRound()) { Text(LocalWearStrings.current.groupClimate) }
+        if (heading) ListHeader(modifier = Modifier.fitRound()) { Text(LocalWearStrings.current.groupClimate) }
         if (v.climateOn == true) {
             Button(
                 onClick = { requestCommand { repo.command(v.vin, CarAction.CLIMATE_OFF) } },

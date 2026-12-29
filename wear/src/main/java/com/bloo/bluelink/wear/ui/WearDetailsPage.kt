@@ -76,7 +76,11 @@ internal fun WearCarSection(ui: WearCarUi, update: WearUpdateState, section: Car
         }
         when (section) {
             // Smart climate and every preset from the phone are what the wearer swipes to first.
-            CarSection.CLIMATE -> item { WearClimatePebble(ui.repo, ui.car, ui.pending, ui.send) }
+            CarSection.CLIMATE -> {
+                // What it is doing now, said large; the ways to start or stop it follow.
+                statusFacts["Climate"]?.let { now -> item(key = "climate-now") { WearHeroCard(now, strings.groupClimate, null, spec) } }
+                item(key = "climate") { WearClimatePebble(ui.repo, ui.car, ui.pending, ui.send, heading = statusFacts["Climate"] == null) }
+            }
             CarSection.STATUS -> wearStatusItems(ui.car, statusFacts, strings, spec)
             CarSection.CARE -> wearCareItems(careFacts, updated, ui.stale, ui.refreshing, ui.signedIn, { ui.repo.refresh() }, strings, spec)
             CarSection.SETTINGS -> {

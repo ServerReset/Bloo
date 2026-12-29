@@ -8,6 +8,11 @@ HSPLandroidx/compose/animation/**->**(**)**
 HSPLandroidx/wear/compose/**->**(**)**
 HSPLandroidx/lifecycle/**->**(**)**
 HSPLdev/chrisbanes/haze/**->**(**)**
+# The shared UI library the watch draws with (theme, text, glass, buttons), and the Material 3 components of its lists and cards:
+# neither was covered, so both were interpreted on first launch.
+HSPLcom/bloo/uicommon/**->**(**)**
+HSPLandroidx/compose/material3/**->**(**)**
+HSPLandroidx/compose/material/icons/**->**(**)**
 HSPLcom/bloo/bluelink/wear/**->**(**)**
 HSPLcom/bloo/bluelink/data/**->**(**)**
 HSPLcom/bloo/uicommon/**->**(**)**

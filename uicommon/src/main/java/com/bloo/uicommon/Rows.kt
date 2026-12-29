@@ -58,12 +58,32 @@ fun RowLabel(label: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun StatusRow(label: String, value: String, valueMono: Boolean = false) {
+    if (LocalFactTiles.current) {
+        FactTile(label, value, valueMono)
+        return
+    }
     // The shared label-and-value row (:uicommon's LabelValueRow); the app only chooses the label's muted tone.
     LabelValueRow(
         label = label, value = value,
         labelColor = LocalContentColor.current.copy(alpha = if (LocalForceExpanded.current) 0.92f else MutedContentAlpha),
         valueMono = valueMono,
     )
+}
+
+/** One fact as a tile: the value large, its name under it. */
+@Composable
+private fun FactTile(label: String, value: String, valueMono: Boolean) {
+    Column(
+        Modifier.tonePanel(PanelTone.Subtle, PanelShape, androidx.compose.foundation.layout.PaddingValues(GapGroup))
+            .semantics(mergeDescendants = true) {},
+    ) {
+        RevealText(
+            value,
+            style = MaterialTheme.typography.titleMedium.let { if (valueMono) it.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) else it },
+            fontWeight = FontWeight.Bold,
+        )
+        RevealText(label, style = MaterialTheme.typography.labelMedium, color = LocalContentColor.current.copy(alpha = MutedContentAlpha))
+    }
 }
 
 /** A fact whose value is long (an address): the label above it and the value below, full width, instead of a squeezed half row. */
