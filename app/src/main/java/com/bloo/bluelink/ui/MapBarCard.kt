@@ -164,7 +164,8 @@ internal fun MapBarCard(
                             item.name,
                             style = PrimaryTextStyle(),
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1,
+                            // The handle keeps the middle, so the name has under half the bar: it takes a second line before it is cut.
+                            maxLines = 2,
                             modifier = Modifier.weight(1f, fill = false),
                         )
                     }
