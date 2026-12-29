@@ -136,7 +136,11 @@ internal fun HeroHeader(
     // Clear of the photo, the title and readout sit on the page, so they take the page's colour, not the photo's.
     val tone = if (clearOfText) pageTone(MaterialTheme.colorScheme.background) else photoTone
     val heroTitleColorNow = heroTitleColor(tone, titleStep)
+    // The car's name is one of the big things: its title step takes the display face, which is the serif when that is on.
+    val type = MaterialTheme.typography
+    val heroType = remember(type) { type.copy(titleMedium = type.titleMedium.copy(fontFamily = type.displayMedium.fontFamily)) }
     CompositionLocalProvider(LocalHeroTone provides tone) {
+        MaterialTheme(typography = heroType) {
         PebbleShell(
             expanded = heroShown,
             // A collapsed card always has its edge. The setting and a cut-out only take the edge off the open card.
@@ -192,4 +196,5 @@ internal fun HeroHeader(
             Spacer(Modifier.height(com.bloo.uicommon.BlooSize.Zero))
         }
     }
-}
+        }
+    }

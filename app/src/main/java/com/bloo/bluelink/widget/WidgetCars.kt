@@ -25,7 +25,11 @@ internal data class WidgetCars(
     val selectedVin: String? = null,
     /** The app lock is on, so unlock and start go through its prompt. */
     val appLock: Boolean = false,
+    /** The serif for the name and the big figure (the app's "Classic headings"). */
+    val serif: Boolean = false,
 )
+
+internal val LocalWidgetSerif = androidx.compose.runtime.compositionLocalOf { false }
 
 /** Reads the widgets' cars. Both widgets load the same way, so the sealed check and the snapshot read live here once. */
 internal suspend fun loadWidgetCars(context: Context): WidgetCars {
@@ -33,8 +37,9 @@ internal suspend fun loadWidgetCars(context: Context): WidgetCars {
     val snapshot = if (sealed) null else suspendRunCatching { SnapshotStore(context).current() }.getOrNull()
     val cars = snapshot?.vehicles.orEmpty()
     val metric = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).metricDistance() }.getOrDefault(false)
-    val language = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).appearance.first().language }.getOrDefault("system")
-    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin, appLock = appLockArmed(context))
+    val appearance = suspendRunCatching { com.bloo.bluelink.data.SettingsStore(context).appearance.first() }.getOrNull()
+    val language = appearance?.language ?: "system"
+    return WidgetCars(sealed, cars, metric, language, selectedVin = snapshot?.selectedVin, appLock = appLockArmed(context), serif = appearance?.classicHeadings == true)
 }
 
 /**
@@ -59,6 +64,7 @@ abstract class BlooGlanceWidget : GlanceAppWidget() {
                 if (revision != loadedAt) value = loadWidgetCars(context)
             }
             androidx.compose.runtime.CompositionLocalProvider(
+                LocalWidgetSerif provides data.serif,
                 LocalWidgetStrings provides com.bloo.bluelink.ui.strings.stringsFor(
                     com.bloo.bluelink.ui.strings.resolveLanguage(data.language, context.resources.configuration.locales[0]?.language ?: ""),
                 ),

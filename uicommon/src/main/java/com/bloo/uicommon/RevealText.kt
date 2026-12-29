@@ -83,22 +83,6 @@ private const val MaxRevealChars = 320
  * A drop-in replacement for Material3's `Text` (String overload) that writes itself out line by line.
  * When [text] changes the new value simply appears (no re-reveal), so streaming text doesn't flash.
  */
-/** Serif text from this size up is an important heading, and is drawn a little wider and slanted. Smaller serif text is left alone. */
-private const val ClassicHeadingMinSp = 26f
-
-/**
- * The classic heading's distortion: a touch wider and slanted right. Changes the drawing, not the layout size.
- */
-private fun Modifier.classicHeadingDistortion(): Modifier = this
-    .graphicsLayer {
-        scaleX = MotionRevealStretch
-        scaleY = 1f
-    }
-    .drawWithContent {
-        // withSkew saves and restores the canvas around the block.
-        drawContext.canvas.nativeCanvas.withSkew(-0.06f, 0f) { drawContent() }
-    }
-
 @Composable
 fun RevealText(
     text: String,
@@ -118,36 +102,7 @@ fun RevealText(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
-    /** Set by the classic-heading wrapper below, so the text is drawn once, inside it. Callers leave it alone. */
-    skipClassic: Boolean = false,
 ) {
-    // Classic serif headings are drawn once more inside a distorting box; the layout keeps the text's own size.
-    val headingSize = if (fontSize.isSpecified) fontSize else style.fontSize
-    val headingFamily = fontFamily ?: style.fontFamily
-    if (!skipClassic && headingFamily == FontFamily.Serif && headingSize.isSpecified && headingSize.value >= ClassicHeadingMinSp) {
-        Box(modifier.classicHeadingDistortion()) {
-            RevealText(
-                text = text,
-                color = color,
-                fontSize = fontSize,
-                fontStyle = fontStyle,
-                fontWeight = fontWeight,
-                fontFamily = fontFamily,
-                letterSpacing = letterSpacing,
-                textDecoration = textDecoration,
-                textAlign = textAlign,
-                lineHeight = lineHeight,
-                overflow = overflow,
-                softWrap = softWrap,
-                maxLines = maxLines,
-                minLines = minLines,
-                onTextLayout = onTextLayout,
-                style = style,
-                skipClassic = true,
-            )
-        }
-        return
-    }
     // Draw settled, with no reveal machinery at all, when the entrance is off or the text is too long.
     if (!textRevealAllowed() || text.length > MaxRevealChars) {
         Text(

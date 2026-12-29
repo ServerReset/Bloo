@@ -243,7 +243,8 @@ internal fun HeroPhotoPreview(
             DsText(
                 v.name,
                 modifier = Modifier.align(Alignment.TopStart).padding(GapSection),
-                role = DsTextRole.Headline,
+                // A headline step that takes the serif when it is on: the car's name is one of the big things.
+                role = DsTextRole.PageTitle,
                 weight = FontWeight.Bold,
                 color = heroTitleOnPhoto(textTone),
             )

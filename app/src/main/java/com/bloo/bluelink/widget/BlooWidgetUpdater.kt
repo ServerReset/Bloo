@@ -101,7 +101,7 @@ object BlooWidgetUpdater {
         scope.launch {
             combine(
                 SnapshotStore(app).payload,
-                SettingsStore(app).appearance.map { Triple(it.language, it.metricDistance, it.biometricLock) },
+                SettingsStore(app).appearance.map { listOf(it.language, it.metricDistance, it.biometricLock, it.classicHeadings) },
                 ::Pair,
             ).distinctUntilChanged().debounce(600).collect { update(app) }
         }

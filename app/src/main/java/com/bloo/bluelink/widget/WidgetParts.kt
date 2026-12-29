@@ -1,5 +1,6 @@
 package com.bloo.bluelink.widget
 
+import androidx.glance.text.FontFamily
 import androidx.glance.text.TextAlign
 import androidx.glance.LocalSize
 import android.content.Intent
@@ -112,7 +113,7 @@ internal fun Header(car: WidgetModel.Car, layout: CardLayout) {
                 Spacer(GlanceModifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
                 Text(
                     car.name, maxLines = 1,
-                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = layout.nameSp.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = layout.nameSp.sp, fontWeight = FontWeight.Bold, fontFamily = bigWidgetFont()),
                 )
             }
             if (layout.plan.showUpdated) {
@@ -259,3 +260,7 @@ private fun actionFor(vin: String, control: WidgetControl): Action {
         )
     }
 }
+
+/** The face for the widget's big things (the car's name, the figure): the system serif when the person asked for it. */
+@Composable
+internal fun bigWidgetFont(): FontFamily? = if (LocalWidgetSerif.current) FontFamily.Serif else null

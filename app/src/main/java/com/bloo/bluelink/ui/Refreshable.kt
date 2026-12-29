@@ -60,13 +60,16 @@ internal fun Refreshable(
 
     val topInset = safeTopInsets.asPaddingValues().calculateTopPadding()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    // Dead-space travel: at the arm point the content's top edge sits just below the disc's rest bottom, so the
-    // content pulls lower than the indicator at every point of the pull (the disc's own drop lags behind).
-    // The disc's own drop-in geometry (see PullRefreshDisc): the lockup rides in the same band, so the logo stays
-    // left of the disc and the wordmark right of it at every point of the pull, not just at the rest point.
+    // The page moves down with the pull, and stays down while the refresh runs, so the disc sits in space of its own rather
+    // than on top of the car. At the arm point the page has moved by the disc's whole band and a gap; the disc and the lockup
+    // beside it drop in over the space it leaves.
+    val gap = com.bloo.uicommon.GapGroup
     val discSizePx = with(density) { com.bloo.uicommon.BlooSize.IndicatorSize.toPx() }
     val discRestPx = with(density) { (topInset + com.bloo.uicommon.BlooSize.RestBelowStatusBar).toPx() }
     val topInsetPx = with(density) { topInset.toPx() }
+    val gapPx = with(density) { gap.toPx() }
+    val pageTravelPx = with(density) { (com.bloo.uicommon.BlooSize.RestBelowStatusBar + com.bloo.uicommon.BlooSize.IndicatorSize).toPx() } +
+        gapPx
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     PullToRefreshBox(
         isRefreshing = refreshing,
@@ -82,12 +85,11 @@ internal fun Refreshable(
         // No per-page indicator: the one app-wide disc is drawn by PullRefreshIndicatorHost.
         indicator = {},
     ) {
-        // Content stays full-size and edge-to-edge, translated down by the pull itself, uncovering the lockup above.
-        // Driven by the disc's own finger transform (resisted past the arm point), so the content's
-        // top edge rides locked just under the disc for the whole pull instead of racing ahead of it.
-        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) { content() }
+        androidx.compose.foundation.layout.Box(
+            // Read in the layer: a pull moves the page without recomposing or laying out anything.
+            Modifier.fillMaxSize().graphicsLayer { translationY = com.bloo.uicommon.pullFingerPosition(ptrState.distanceFraction) * pageTravelPx },
+        ) { content() }
     }
-    // The brand lockup floats over the top of the cards while the disc is pulled; the cards stay where they are.
         // The brand lockup around the disc: logo to its left, wordmark and version to its right, with the disc in
         // the gap between. It rides the disc's own drop-in transform, so it frames the disc at every point of the
         // pull. Hidden at rest, revealed by the pull itself (both read in draw, so the pull recomposes nothing).

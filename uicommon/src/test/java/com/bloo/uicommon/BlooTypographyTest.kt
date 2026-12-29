@@ -5,20 +5,20 @@ import com.bloo.bluelink.data.FontChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Which text wears the decorative display face: the wordmark, never a number. */
+/** One face everywhere, unless the person turns on the serif for the big things. Never a cursive. */
 class BlooTypographyTest {
-    @Test fun `the charge figure keeps the chosen font, the wordmark takes the display face`() {
-        val typography = blooTypography(FontChoice.SYSTEM)
-        // displayMedium is the hero's charge percentage: a number must not fall back to a device's
-        // cursive, which some draw as a serif italic (issue #23).
-        assertEquals(FontFamily.Default, typography.displayMedium.fontFamily)
-        // displayLarge is the loading wordmark, where the fancy face is the point.
-        assertEquals(FontFamily.Cursive, typography.displayLarge.fontFamily)
+    @Test fun `without classic headings there is no second face`() {
+        val t = blooTypography(FontChoice.SYSTEM)
+        listOf(t.displayLarge, t.displayMedium, t.displaySmall, t.headlineMedium, t.bodyMedium).forEach {
+            assertEquals(FontFamily.Default, it.fontFamily)
+        }
     }
 
-    @Test fun `classic headings take the serif for the wordmark, and still not for the charge figure`() {
-        val typography = blooTypography(FontChoice.SYSTEM, classicHeadings = true)
-        assertEquals(FontFamily.Serif, typography.displayLarge.fontFamily)
-        assertEquals(FontFamily.Default, typography.displayMedium.fontFamily)
+    @Test fun `classic headings put a serif on the big titles and figures, and nowhere else`() {
+        val t = blooTypography(FontChoice.SYSTEM, classicHeadings = true)
+        listOf(t.displayLarge, t.displayMedium, t.displaySmall, t.headlineLarge, t.headlineSmall).forEach {
+            assertEquals(FontFamily.Serif, it.fontFamily)
+        }
+        listOf(t.titleMedium, t.bodyMedium, t.labelSmall).forEach { assertEquals(FontFamily.Default, it.fontFamily) }
     }
 }

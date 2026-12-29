@@ -110,7 +110,7 @@ private fun AdaptiveBody(root: GlanceModifier, car: WidgetModel.Car, opts: Widge
     val plan = layout.plan
     val levelColor = car.levelArgb?.let { ColorProvider(androidx.compose.ui.graphics.Color(it)) }
     // The readout sits in the middle of the widget, whatever its shape.
-    val valueStyle = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    val valueStyle = TextStyle(color = levelColor ?: GlanceTheme.colors.onSurface, fontSize = layout.valueSp.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, fontFamily = bigWidgetFont())
 
     when (plan.arrangement) {
         WidgetArrangement.MINIMAL -> Column(root) {

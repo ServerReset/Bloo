@@ -1,5 +1,6 @@
 package com.bloo.bluelink.testing
 
+import com.bloo.bluelink.data.setClassicHeadings
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
@@ -89,8 +90,9 @@ class AppRenderTest(private val case: String) {
         rule.runOnUiThread { vm = AppViewModel(app) }
         if ("onboard" in flags) {
             rule.runOnUiThread { vm.setBiometricLock(true) }
-            rule.setContent {
-                BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK) {
+            if ("serif" in flags) kotlinx.coroutines.runBlocking { com.bloo.bluelink.data.SettingsStore(app).setClassicHeadings(true) }
+        rule.setContent {
+                BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK, classicHeadings = "serif" in flags) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                         com.bloo.bluelink.ui.OnboardingScreen(vm)
                     }
@@ -108,7 +110,7 @@ class AppRenderTest(private val case: String) {
             return
         }
         rule.setContent {
-            BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK) {
+            BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK, classicHeadings = "serif" in flags) {
                 val density = LocalDensity.current
                 CompositionLocalProvider(
                     LocalDensity provides Density(density.density, fontScale),

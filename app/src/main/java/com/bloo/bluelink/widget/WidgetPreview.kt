@@ -130,7 +130,7 @@ internal fun WidgetPreview(model: WidgetModel, photoUrl: String?, choice: Widget
             Box(Modifier.fillMaxSize().padding(pad)) {
                 val header: @Composable () -> Unit = { PreviewHeader(car.name, plan.refresh, layout.nameSp) }
                 val value: @Composable () -> Unit = {
-                    PreviewText(car.value, layout.valueSp, levelColor, Modifier.fillMaxWidth(), lineSp = layout.valueSp * VALUE_LINE, weight = FontWeight.Bold, overflow = TextOverflow.Clip)
+                    PreviewText(car.value, layout.valueSp, levelColor, Modifier.fillMaxWidth(), lineSp = layout.valueSp * VALUE_LINE, weight = FontWeight.Bold, overflow = TextOverflow.Clip, big = true)
                 }
                 val status: @Composable () -> Unit = {
                     layout.status?.let { PreviewLine(it, layout.statusSp, if (layout.statusIsNote) scheme.error else scheme.onSurfaceVariant) }
@@ -201,7 +201,7 @@ private fun PreviewHeader(name: String, refresh: Boolean, nameSp: Float) {
                 com.bloo.uicommon.BlooIcon(Icons.Filled.DirectionsCar, size = com.bloo.uicommon.IconSize.Inline, tint = scheme.primary)
                 if (showName) {
                     Spacer(Modifier.width(com.bloo.uicommon.BlooSize.MicroGap6))
-                    PreviewText(name, nameSp, scheme.onSurface, Modifier.weight(1f, fill = false), weight = FontWeight.Bold)
+                    PreviewText(name, nameSp, scheme.onSurface, Modifier.weight(1f, fill = false), weight = FontWeight.Bold, big = true)
                 }
             }
             if (refresh) {
@@ -236,12 +236,13 @@ private fun PreviewText(
     lineSp: Float = sp * LINE,
     weight: FontWeight = FontWeight.Normal,
     overflow: TextOverflow = TextOverflow.Ellipsis,
+    big: Boolean = false,
 ) {
     androidx.compose.foundation.text.BasicText(
         text, modifier, maxLines = 1, overflow = overflow,
         style = androidx.compose.ui.text.TextStyle(
             color = color, fontSize = sp.sp, lineHeight = lineSp.sp, fontWeight = weight,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            fontFamily = if (big && LocalWidgetSerif.current) androidx.compose.ui.text.font.FontFamily.Serif else androidx.compose.ui.text.font.FontFamily.SansSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         ),
     )
 }

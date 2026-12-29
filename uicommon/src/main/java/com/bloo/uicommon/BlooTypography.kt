@@ -41,29 +41,17 @@ fun blooFontFamily(choice: FontChoice): FontFamily = when (choice) {
  */
 /**
  * The app's typography for a choice of font, shared by the phone and the watch so both set text the same way. With [classicHeadings],
- * the classical serif is a centerpiece, not a texture: only the two largest display steps take it (the hero's charge figure, the
- * wordmark), bold and big. Everything else, numbers in panels, headlines and titles included, keeps the chosen font.
+ * a plain serif takes the big things (the car's name, the large figures, page headings) to class them up; everything else keeps the
+ * chosen font. Off, there is no second face anywhere.
  */
 fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typography {
     val family = blooFontFamily(choice)
-    // Headings and titles take a classical serif when asked; body text keeps the chosen font.
-    val heading = if (classicHeadings) FontFamily.Serif else family
+    val bigFamily = if (classicHeadings) FontFamily.Serif else family
     val base = Typography()
-    // Headings in the classic serif sit a little tighter: the serif reads as a deliberate, modern-classic setting rather than a default.
-    fun TextStyle.heading(weight: FontWeight? = null): TextStyle = copy(
-        fontFamily = heading,
+    fun TextStyle.big(weight: FontWeight? = null): TextStyle = copy(
+        fontFamily = bigFamily,
         fontWeight = weight ?: fontWeight,
         // In sp, like the default: a TextStyle that mixes em and sp cannot be animated, and the hero blends its styles.
-        letterSpacing = if (classicHeadings && fontSize.isSpecified) (-0.02f * fontSize.value).sp else letterSpacing,
-    )
-    // The biggest wordmark wears a fancy face: the platform cursive, or the classical serif when
-    // the person chose classic headings. Body, panel and title text keep the chosen font, and so
-    // does the charge figure (displayMedium): it is a number, and a device's cursive fallback
-    // draws digits as a serif italic that reads as a different app (issue #23).
-    val displayFamily = if (classicHeadings) FontFamily.Serif else FontFamily.Cursive
-    fun TextStyle.display(weight: FontWeight? = null, fancy: Boolean = true): TextStyle = copy(
-        fontFamily = if (fancy) displayFamily else family,
-        fontWeight = weight ?: fontWeight,
         letterSpacing = if (fontSize.isSpecified) (-0.02f * fontSize.value).sp else letterSpacing,
     )
     fun TextStyle.bigger(scale: Float, weight: FontWeight? = null): TextStyle = copy(
@@ -73,13 +61,12 @@ fun blooTypography(choice: FontChoice, classicHeadings: Boolean = false): Typogr
         lineHeight = lineHeight * scale,
     )
     return base.copy(
-        displayLarge = base.displayLarge.display(FontWeight.Black),
-        displayMedium = base.displayMedium.display(FontWeight.Black, fancy = false),
-        // The serif was everywhere a heading was (climate temperatures, card titles, readouts) and lost its weight as a showcase.
-        displaySmall = base.displaySmall.bigger(1.0f, FontWeight.ExtraBold),
-        headlineLarge = base.headlineLarge.bigger(1.0f, FontWeight.ExtraBold),
-        headlineMedium = base.headlineMedium.bigger(1.0f, FontWeight.Bold),
-        headlineSmall = base.headlineSmall.bigger(1.0f, FontWeight.Bold),
+        displayLarge = base.displayLarge.big(FontWeight.Black),
+        displayMedium = base.displayMedium.big(FontWeight.Black),
+        displaySmall = base.displaySmall.big(FontWeight.ExtraBold),
+        headlineLarge = base.headlineLarge.big(FontWeight.ExtraBold),
+        headlineMedium = base.headlineMedium.big(FontWeight.Bold),
+        headlineSmall = base.headlineSmall.big(FontWeight.Bold),
         titleLarge = base.titleLarge.bigger(1.0f, FontWeight.SemiBold),
         titleMedium = base.titleMedium.bigger(1.06f, FontWeight.SemiBold),
         titleSmall = base.titleSmall.bigger(1.08f, FontWeight.SemiBold),

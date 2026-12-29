@@ -238,6 +238,7 @@ internal fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) 
     // The live preview: every choice below shows up here as you make it, at a chosen size from the widget's own plan: tall and
     // narrow shows what a tall and narrow widget does, not just a medium one.
     val preview: @Composable () -> Unit = {
+        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetSerif provides loaded.data.serif) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GapRow)) {
             if (loaded.strip) {
                 StripPreview(model, photoUrl, choice, stripWidth.toFloat())
@@ -256,6 +257,7 @@ internal fun ConfigScreen(loaded: Loaded, widgetId: Int, finish: (Int) -> Unit) 
                     selectedKey = previewSize.name,
                 ) { previewSize = PreviewSize.valueOf(it) }
             }
+        }
         }
     }
 
