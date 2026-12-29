@@ -99,21 +99,24 @@ fun PebbleHeaderRow(
     ) {
         val narrow = roomForTextIsNarrow()
         if (narrow && canToggle && headerAction != null && summary != null) {
-            // Very large text: the icon stands for the card's name, the status is the one thing worth words, and the action is its symbol.
-            Column(
+            // Very large text or a tiny window: one short row. The icon stands for the card's name with its status beside it, and
+            // the action is its symbol at the end. Stacked in the middle of a full pill, the card swelled into an egg.
+            Row(
                 Modifier.weight(1f).semantics(mergeDescendants = false) { contentDescription = title },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(GapRow),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(GapRow),
             ) {
                 com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature, tint = titleColor.takeOrElse { LocalContentColor.current })
-                RollingNumber(
-                    summary,
-                    style = SecondaryTextStyle().copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-                    fontWeight = FontWeight.Medium,
-                    color = mutedContentColor(),
-                    maxLines = 2,
-                )
-                headerContent?.invoke()
+                Column(Modifier.weight(1f)) {
+                    RollingNumber(
+                        summary,
+                        style = SecondaryTextStyle(),
+                        fontWeight = FontWeight.Medium,
+                        color = mutedContentColor(),
+                        maxLines = 3,
+                    )
+                    headerContent?.invoke()
+                }
                 if (!forceExpanded) {
                     SplitExpandButton(
                         action = headerAction.copy(label = "", contentDescription = headerAction.contentDescription ?: headerAction.label),

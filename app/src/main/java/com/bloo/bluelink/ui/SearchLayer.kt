@@ -1,5 +1,7 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.foundation.layout.absoluteOffset
 import com.bloo.uicommon.liftedGlass
@@ -217,8 +219,6 @@ internal fun SearchLayer(
         val row = com.bloo.uicommon.searchRowGeometry(laneW, settingsModeTabNaturalWidth(), GapRow, pillLabelW)
         if (settingsRow && !row.pillLabelled) form = SearchForm.BUBBLE
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
-        val edgeSign = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
-        val tabCorner = TransformOrigin(if (edgeSign > 0) 1f else 0f, 1f)
         // Restore the persisted dock once.
         LaunchedEffect(Unit) {
             vm.searchBubblePosition()?.let { (xFrac, _) -> dockName = SearchDock.fromFrac(xFrac).name }
@@ -307,23 +307,30 @@ internal fun SearchLayer(
             }
         }
 
-        AnimatedVisibility(
-            visible = settingsRow,
-            // Grows out of its own bottom corner, sliding a short way in from its edge, and goes back into it.
-            enter = motion.growIn(tabCorner, slideFrom = TabSlide * edgeSign),
-            exit = motion.shrinkOut(tabCorner, slideTo = TabSlide * edgeSign),
-            modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(
-                    end = row.sideInset + if (edgeSign > 0) screenW - laneLeft - laneW else laneLeft,
-                    bottom = com.bloo.uicommon.BlooSize.SearchEdge + rowBottom,
-                ),
-        ) {
+        // Placed and sized through the same springs as the search element: it grows out of a bubble in its own corner, travels with
+        // the row, and shrinks back into the bubble when Settings is left.
+        val mirroredRow = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val tabWidth = minOf(settingsModeTabNaturalWidth(), row.tabWidth)
+        val tabBox = rememberChromeBox(
+            x = if (mirroredRow) laneLeft + row.sideInset else laneLeft + laneW - row.sideInset,
+            y = maxHeight - com.bloo.uicommon.BlooSize.SearchEdge - rowBottom,
+            width = if (settingsRow) tabWidth else com.bloo.uicommon.BlooSize.ChromeBar,
+            height = com.bloo.uicommon.BlooSize.ChromeBar,
+        )
+        val tabPresence = androidx.compose.animation.core.animateFloatAsState(
+            if (settingsRow) 1f else 0f, BlooMotion.current.arrive(), label = "modeTabPresence",
+        )
+        val tabShown by remember { derivedStateOf { tabPresence.value > TabGone } }
+        if (settingsRow || tabShown) {
             val mode by vm.settingsMode.collectAsStateWithLifecycle()
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
                 maxWidth = row.tabWidth,
                 hazeState = hazeState,
+                modifier = Modifier.align(Alignment.TopStart)
+                    .chromeCorner(tabBox, fromRight = !mirroredRow, mirrored = mirroredRow, screenWidth = maxWidth)
+                    .graphicsLayer { alpha = tabPresence.value.coerceIn(0f, 1f) },
             )
         }
 
@@ -417,17 +424,13 @@ private fun BoxScope.SearchElement(
     var dragX by remember { mutableFloatStateOf(Float.NaN) }
     var lastDx by remember { mutableFloatStateOf(0f) }
 
-    // The springs are read in layout/draw lambdas, never here, so morphs and drags don't recompose the pill.
-    // Size and position share one spring, so the pill opens and lands as a single thing.
-    val placeSpec = BlooMotion.current.arrive<Dp>()
-    val w = animateDpAsState(targetW, placeSpec, label = "searchW")
-    val h = animateDpAsState(targetH, placeSpec, label = "searchH")
-    // A spring is wrong for a drag (it trails the finger); position snaps 1:1 while the finger is
-    // down.
-    val posSpec = if (dragging) snap() else placeSpec
+    // The shared floating-chrome motion (see FloatingChrome): the same springs the Simple/Advanced tab moves on.
     val targetX = if (dragging && !dragX.isNaN()) dragX.dp.coerceIn(laneLeft + minX, laneLeft + dragMaxX) else restX
-    val x = animateDpAsState(targetX, posSpec, label = "searchX")
-    val y = animateDpAsState(restY, posSpec, label = "searchY")
+    val box = rememberChromeBox(targetX, restY, targetW, targetH, following = dragging)
+    val w = box.width
+    val h = box.height
+    val x = box.x
+    val y = box.y
 
     // Publish only the RESTING rect to the shared anchor. Never the dragged position, so a drag
     // never invalidates anything that reads the anchor.
@@ -481,5 +484,5 @@ private fun BoxScope.SearchElement(
     )
 }
 
-/** How much of its own width the settings mode tab travels in from its edge. */
-private const val TabSlide = 0.25f
+/** Below this much presence the mode tab is taken out of the tree. */
+private const val TabGone = 0.01f
