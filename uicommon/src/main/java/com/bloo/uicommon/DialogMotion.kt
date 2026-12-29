@@ -157,7 +157,8 @@ private fun DialogEntryView(host: DialogHost, entry: DialogEntry, isTop: Boolean
             GlassSurface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(if (tiny) BlooSize.CornerDialogTiny else BlooSize.CornerDialog),
                 hazeState = host.hazeState,
-                // Frosted so text reads over anything behind; a plain see-through grey where blur is unavailable.
+                // The same liquid glass as the search pill, as a thick pane; a plain see-through grey where blur is unavailable.
+                pane = true,
                 tint = if (blurCapable()) scheme.surfaceContainerHigh.liftedGlass().copy(alpha = com.bloo.uicommon.BlooGlass.DialogVeil) else unfrostedGlass(),
                 modifier = (if (tiny) Modifier.fillMaxSize() else Modifier.padding(horizontal = GapBlock))
                     .widthIn(max = BlooSize.DialogMaxWidth).fillMaxWidth()

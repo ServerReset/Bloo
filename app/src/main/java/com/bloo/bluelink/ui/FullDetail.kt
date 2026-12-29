@@ -261,7 +261,10 @@ internal fun ExpandedCar(
             ) {
                 // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
                 CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
-                    ReflowPair(
+                    val flight = remember { PinFlight() }
+                    // A landing is told to the slot for one frame only.
+                    LaunchedEffect(hotspots) { flight.landed = false }
+                    CompositionLocalProvider(LocalPinFlight provides flight) { PinFlightHost(flight) { ReflowPair(
                         progress = expandedT,
                         columnWidth = pageColumnWidth,
                         scroll = pebblesScroll,
@@ -271,8 +274,13 @@ internal fun ExpandedCar(
                         bottomInset = bottomInset,
                         lead = lead,
                         seat = seat,
-                        trail = trail,
-                    )
+                        trail = {
+                            Box(Modifier.onGloballyPositioned { c ->
+                                val at = c.positionInWindow()
+                                flight.stack = androidx.compose.ui.geometry.Rect(at.x, at.y, at.x + c.size.width, at.y + c.size.height)
+                            }) { trail() }
+                        },
+                    ) } }
                 }
             }
         }

@@ -1,7 +1,5 @@
 package com.bloo.bluelink.ui
 
-import com.bloo.uicommon.PebblePin
-import com.bloo.uicommon.LocalPebblePin
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import com.bloo.bluelink.data.Powertrain
@@ -207,11 +205,12 @@ internal fun PebbleList(
                         Modifier.graphicsLayer { alpha = reveal.value }
                             .onSizeChanged { PebbleHeights.record(v.vin, section, it.height) },
                     ) {
-                        // A pin button where there is a slot to pin into. The controls are the slot's own and have none.
-                        // Remembered: a new one each time would redraw the card header that reads it.
-                        val pin = if (pinHotspot && section != "controls") remember(v.vin, section, pinLabel) { PebblePin(pinned = false, label = pinLabel) { haptics?.heavy(); vm.setHotspot(v, section) } } else null
-                        CompositionLocalProvider(LocalPebbleFloating provides isDragging, LocalPebblePin provides pin) {
-                            com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
+                        // Swiped into the car's column where there is a pinned place for it. The controls are that place's own.
+                        val swipe = if (pinHotspot && section != "controls") rememberPinSwipe(pinned = false, label = pinLabel) { haptics?.heavy(); vm.setHotspot(v, section) } else null
+                        CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
+                            Box(swipe?.card ?: Modifier) {
+                                com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, if (swipe != null) itemDragHandle.then(swipe.handle) else itemDragHandle) }
+                            }
                         }
                     }
                 } else {

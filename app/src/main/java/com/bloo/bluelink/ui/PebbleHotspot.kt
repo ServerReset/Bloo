@@ -1,5 +1,13 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Spring
@@ -25,14 +33,12 @@ import com.bloo.bluelink.data.UiState
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.GapGroup
 import com.bloo.uicommon.LocalForceExpanded
-import com.bloo.uicommon.LocalPebblePin
-import com.bloo.uicommon.PebblePin
 import com.bloo.uicommon.calmSpring
 
 /**
  * The car column's pinned cards, two columns only: the controls, always, and under them the one card the person pinned. Pinning is
- * the pin button on an open card (see [PebblePin]); the card leaves the stack and grows in here, always open, and the same button
- * sends it back.
+ * swiping a card into this column (see PinSwipe); the card leaves the stack and grows in here, always open, and swiping it
+ * out sends it back.
  */
 @Composable
 internal fun HotspotSlot(
@@ -46,16 +52,26 @@ internal fun HotspotSlot(
 ) {
     val primary = hotspots.firstOrNull() ?: "controls"
     val pinned = hotspots.getOrNull(1)?.takeIf { open }
+    var controlsHeight by remember { mutableIntStateOf(0) }
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // No spacedBy: it still inserts gaps around a zero-height child. The pinned card carries its own gap instead.
-    Column(Modifier.fillMaxWidth()) {
+    val flight = LocalPinFlight.current
+    Column(
+        Modifier.fillMaxWidth().onGloballyPositioned {
+            // The pinned place: the foot of the controls, where the card lands.
+            val at = it.positionInWindow()
+            flight?.pinnedSlot = Rect(at.x, at.y + controlsHeight, at.x + it.size.width, at.y + controlsHeight + 1f)
+        },
+    ) {
         CompositionLocalProvider(LocalForceExpanded provides true) {
-            SinglePebble(primary, v, stateSource, vm, Modifier)
+            SinglePebble(primary, v, stateSource, vm, Modifier.onSizeChanged { controlsHeight = it.height })
         }
         AnimatedContent(
             targetState = pinned,
             transitionSpec = {
-                (fadeIn(tween(com.bloo.uicommon.MotionMedium)) + scaleIn(calmSpring(Spring.StiffnessMediumLow), initialScale = 0.96f))
+                // Flown in by hand it is already there.
+                if (flight?.landed == true) (EnterTransition.None togetherWith ExitTransition.None).using(SizeTransform(clip = false))
+                else (fadeIn(tween(com.bloo.uicommon.MotionMedium)) + scaleIn(calmSpring(Spring.StiffnessMediumLow), initialScale = 0.96f))
                     .togetherWith(fadeOut(tween(com.bloo.uicommon.MotionFast)))
                     .using(SizeTransform(clip = false) { _, _ -> calmSpring(Spring.StiffnessMedium) })
             },
@@ -66,12 +82,9 @@ internal fun HotspotSlot(
             } else {
                 Column {
                     Spacer(Modifier.height(GapGroup))
-                    val pin = remember(v.vin, section, strings.unpinWord) { PebblePin(pinned = true, label = strings.unpinWord) { vm.setHotspot(v, section) } }
-                    CompositionLocalProvider(
-                        LocalForceExpanded provides true,
-                        LocalPebblePin provides pin,
-                    ) {
-                        SinglePebble(section, v, stateSource, vm, Modifier)
+                    val swipe = rememberPinSwipe(pinned = true, label = strings.unpinWord) { vm.setHotspot(v, section) }
+                    CompositionLocalProvider(LocalForceExpanded provides true) {
+                        Box(swipe?.card ?: Modifier) { SinglePebble(section, v, stateSource, vm, swipe?.handle ?: Modifier) }
                     }
                 }
             }

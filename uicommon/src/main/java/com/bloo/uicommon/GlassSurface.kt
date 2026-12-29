@@ -71,6 +71,8 @@ fun GlassSurface(
     cheap: Boolean = LocalPowerLean.current,
     /** Bare glass (see [appGlassEffect]): the caller passes a transparent [tint] too. */
     clear: Boolean = false,
+    /** A thick pane with words on it (see [appGlassEffect]): a dialog. */
+    pane: Boolean = false,
     content: @Composable () -> Unit = {},
 ) {
     // blurCapable, not canBlurBackdrops: the blur is drawn whenever the device can, moving or not.
@@ -130,7 +132,7 @@ fun GlassSurface(
                     // Floating glass refracts what is behind it; a nested panel or card keeps the flat blur.
                     .then(
                         when {
-                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity)
+                            liquid -> Modifier.appGlassEffect(hazeState, shape, clear, ultraGlass = LocalGlassSettings.current.ultraGlass, glassClarity = LocalGlassSettings.current.clarity, pane = pane)
                             cheap -> Modifier.appHazeEffect(hazeState, cheap = true)
                             else -> Modifier.appHazeEffect(hazeState)
                         },
