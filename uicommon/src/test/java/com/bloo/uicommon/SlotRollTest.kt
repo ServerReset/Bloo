@@ -49,6 +49,13 @@ class SlotRollTest {
         assertEquals(1, slotPieces("مقفل") { 0 }.size)
     }
 
+    @Test fun `what did not change is kept, wherever it moved to`() {
+        fun kept(a: String, b: String) = keptPieces(a.map { "$it" }, b.map { "$it" }) { _, _ -> false }.toList()
+        assertEquals(listOf(-1, 1, 2), kept("80%", "90%"))
+        assertEquals(listOf(-1, -1, -1, 1, 2, 3, 4, 5), kept("Locked", "Unlocked"))
+        assertEquals(listOf(-1, -1), kept("9%", "ab"))
+    }
+
     private fun pixels() = rule.onRoot().captureToImage().asAndroidBitmap().let { b -> IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) } }
 
     @Test fun `a change passes through the roll and settles on the new text`() {

@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
 
 /*
  * How text changes, everywhere in the app: like the reels of a slot machine. Each character that differs rolls away and the new one
- * rolls in behind it, one reel after the next, each inside its own window; characters that stay do not stir. A number that went down
+ * rolls in behind it, one reel after the next, each inside its own window; characters that stay do not roll, and glide across if the
+ * ones before them changed width. A number that went down
  * rolls down, everything else rolls up. It is drawn over text already laid out, so wrapping, size and what a screen reader hears are
  * the text's own, and a text that is not changing pays nothing.
  */
@@ -89,6 +90,10 @@ class SlotRoll internal constructor(private val scope: CoroutineScope) {
     private fun ContentDrawScope.roll(p: Float, set: Reels, old: TextLayoutResult) {
         set.still.forEach { r -> window(r) { this@roll.drawContent() } }
         val clock = p * set.lengthMs
+        val glide = SlotEasing.transform((clock / SlotTurnMs).coerceIn(0f, 1f))
+        set.sliding.forEach { (box, shift) ->
+            translate(left = shift * (1f - glide)) { this@roll.window(box) { this@roll.drawContent() } }
+        }
         val color = ink.takeIf { it.isSpecified } ?: old.layoutInput.style.color
         set.leaving.forEach { reel ->
             val t = reel.at(clock)
@@ -111,7 +116,8 @@ internal class Reel(val box: Rect, val turn: Int) {
     fun at(clock: Float): Float = SlotEasing.transform(((clock - turn * SlotStaggerMs) / SlotTurnMs).coerceIn(0f, 1f))
 }
 
-internal class Reels(val still: List<Rect>, val leaving: List<Reel>, val arriving: List<Reel>, val way: Float) {
+/** [sliding] pairs where a kept piece ends with how far off it starts. */
+internal class Reels(val still: List<Rect>, val sliding: List<Pair<Rect, Float>>, val leaving: List<Reel>, val arriving: List<Reel>, val way: Float) {
     val lengthMs: Int = (SlotTurnMs + SlotStaggerMs * maxOf(leaving.maxOfOrNull { it.turn } ?: 0, arriving.maxOfOrNull { it.turn } ?: 0)).toInt()
 }
 
@@ -144,6 +150,24 @@ internal fun slotPieces(text: String, lineOf: (Int) -> Int): List<IntRange> {
     return out
 }
 
+/**
+ * For each of the [now] pieces, which of [was] it still is, or -1: first one in the same [place], then in step from the start, then in
+ * step from the end ("Locked" to "Unlocked" keeps "ocked"). Pure, so it is unit-tested.
+ */
+internal fun keptPieces(was: List<String>, now: List<String>, place: (was: Int, now: Int) -> Boolean): IntArray {
+    val out = IntArray(now.size) { -1 }
+    val taken = BooleanArray(was.size)
+    fun keep(a: Int, b: Int) { out[b] = a; taken[a] = true }
+    now.indices.forEach { b -> was.indices.firstOrNull { a -> !taken[a] && was[a] == now[b] && place(a, b) }?.let { keep(it, b) } }
+    for (b in 0 until minOf(was.size, now.size)) if (out[b] < 0 && !taken[b] && was[b] == now[b]) keep(b, b)
+    for (k in 1..minOf(was.size, now.size)) {
+        val a = was.size - k
+        val b = now.size - k
+        if (out[b] < 0 && !taken[a] && was[a] == now[b]) keep(a, b)
+    }
+    return out
+}
+
 private fun reelsBetween(before: TextLayoutResult, after: TextLayoutResult): Reels {
     val old = before.layoutInput.text.text
     val new = after.layoutInput.text.text
@@ -158,16 +182,26 @@ private fun reelsBetween(before: TextLayoutResult, after: TextLayoutResult): Ree
     }
     val was = pieces(before, old)
     val now = pieces(after, new)
+    val pairs = keptPieces(was.map { it.first }, now.map { it.first }) { a, b -> was[a].second.near(now[b].second) }
     val still = ArrayList<Rect>()
-    val kept = BooleanArray(was.size)
+    val sliding = ArrayList<Pair<Rect, Float>>()
     val rolling = ArrayList<Rect>()
-    for ((piece, box) in now) {
-        val same = was.indices.firstOrNull { !kept[it] && was[it].first == piece && was[it].second.near(box) }
-        if (same != null) { kept[same] = true; still += box } else rolling += box
+    val kept = BooleanArray(was.size)
+    now.forEachIndexed { i, (_, box) ->
+        val from = pairs[i].takeIf { it >= 0 }?.let { was[it].second }
+        when {
+            from == null -> rolling += box
+            from.near(box) -> still += box
+            // Moved to another line: that is a change, not a glide.
+            kotlin.math.abs(from.top - box.top) > 1f -> { rolling += box; return@forEachIndexed }
+            else -> sliding += box to from.left - box.left
+        }
+        if (from != null) kept[pairs[i]] = true
     }
     fun turn(i: Int) = i.coerceAtMost(SlotMaxTurns)
     return Reels(
         still = still,
+        sliding = sliding,
         leaving = was.filterIndexed { i, _ -> !kept[i] }.mapIndexed { i, it -> Reel(it.second, turn(i)) },
         arriving = rolling.mapIndexed { i, box -> Reel(box, turn(i)) },
         way = slotWay(old, new),
