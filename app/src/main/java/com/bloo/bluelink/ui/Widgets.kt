@@ -114,7 +114,7 @@ internal fun StatusBarScrim(haze: HazeState?, ground: HazeState?, mapOpen: Boole
             val veilFade = remember(veil) {
                 Brush.verticalGradient(0f to veil, 0.7f to veil, 1f to Color.Transparent)
             }
-            Box(Modifier.matchParentSize().appHazeEffect(ground, fadeMask = StatusStripFade))
+            Box(Modifier.matchParentSize().appHazeEffect(ground, cheap = true, fadeMask = StatusStripFade))
             Box(Modifier.matchParentSize().background(veilFade))
             return@Box
         }
