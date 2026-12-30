@@ -55,3 +55,7 @@ fun unfrostedGlass(): Color {
     val tone = if (LocalIsDarkTheme.current) androidx.compose.ui.graphics.lerp(surface.liftedGlass(), Color.White, BlooGlass.UnfrostedLift) else surface
     return tone.copy(alpha = BlooGlass.VeilUnfrosted)
 }
+
+/** The fill of floating glass over its blur (see [GlassSurface]), for a surface that draws its own glass: the status bar. */
+@Composable
+fun floatingGlassVeil(blurred: Boolean): Color = glassVeil(blurred)

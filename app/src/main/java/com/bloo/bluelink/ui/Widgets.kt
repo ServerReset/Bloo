@@ -1,6 +1,7 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.PillShape
+import com.bloo.uicommon.floatingGlassVeil
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassSurface
 
@@ -106,8 +107,15 @@ internal fun StatusBarScrim(haze: HazeState?, ground: HazeState?, mapOpen: Boole
         }
         // The app's own background laid over what scrolls up under the clock, fading out down the bar: with nothing there it cannot be
         // seen, because it is what was there already.
+        // The status bar is the app's standard acrylic: the same blur and the same floating-glass veil as the search bar and the mode tab,
+        // fading out down the bar so the page continues under it.
         if (ground != null && canBlurBackdrops()) {
-            Box(Modifier.matchParentSize().appHazeEffect(ground, cheap = true, fadeMask = StatusStripFade))
+            val veil = floatingGlassVeil(blurred = true)
+            val veilFade = remember(veil) {
+                Brush.verticalGradient(0f to veil, 0.7f to veil, 1f to Color.Transparent)
+            }
+            Box(Modifier.matchParentSize().appHazeEffect(ground, fadeMask = StatusStripFade))
+            Box(Modifier.matchParentSize().background(veilFade))
             return@Box
         }
         // With no blur to draw it by, a plain fade of the page's own colour.
