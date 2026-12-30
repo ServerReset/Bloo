@@ -309,6 +309,8 @@ data class SettingsStrings(
     val a11yReduceTransparencyDesc: String,
     val a11yHapticsLabel: String,
     val a11yHapticsDesc: String,
+    val onboardFreeText: String,
+    val onboardCarSubText: String,
     val heldBatterySaverText: String,
     val heldSystemAnimText: String,
     val editPaletteDesc: String,
@@ -1778,6 +1780,8 @@ data class BlooStrings(
     val a11yReduceTransparencyDesc: String get() = settings.a11yReduceTransparencyDesc
     val a11yHapticsLabel: String get() = settings.a11yHapticsLabel
     val a11yHapticsDesc: String get() = settings.a11yHapticsDesc
+    val onboardFreeText: String get() = settings.onboardFreeText
+    val onboardCarSubText: String get() = settings.onboardCarSubText
     val heldBatterySaverText: String get() = settings.heldBatterySaverText
     val heldSystemAnimText: String get() = settings.heldSystemAnimText
     val editPaletteDesc: String get() = settings.editPaletteDesc

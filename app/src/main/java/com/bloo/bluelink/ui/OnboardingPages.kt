@@ -108,6 +108,9 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
             collapsible = true,
         )
         UiScaleSlider(appearance, vm, label = strings.scaleLabel)
+        // The two things a new person should know before anything else: nothing here costs money, and a car's own subscription is the maker's.
+        DsCaption(strings.onboardFreeText)
+        DsCaption(strings.onboardCarSubText)
     }
 }
 
