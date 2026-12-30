@@ -191,6 +191,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val a11y = rememberAccessibility(appearance.reduceMotion, appearance.keyboardShortcuts, powerPolicy)
     // The one switch every spring and burst reads: mirrored here so code that cannot compose can see it too.
     androidx.compose.runtime.SideEffect { com.bloo.uicommon.reduceMotionNow = a11y.reduceMotion.value }
+    // Read by the glass before any of it draws, so it is set in the composition itself.
+    com.bloo.uicommon.reduceTransparencyNow = appearance.reduceTransparency
     // Light mode (Battery Saver, a hot phone or a mid-range phone) drops the costliest extras together; see PerfOverrides.light.
     androidx.compose.runtime.LaunchedEffect(powerPolicy.lean, powerPolicy.lowTier) {
         com.bloo.uicommon.PerfOverrides.light = powerPolicy.lean || powerPolicy.lowTier

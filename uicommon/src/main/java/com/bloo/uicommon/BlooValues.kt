@@ -313,6 +313,9 @@ const val SoftDamping = 0.82f
  */
 @Volatile var reduceMotionNow: Boolean = false
 
+/** The user's Reduce transparency switch, mirrored for the glass code that cannot compose (see [blurCapable]). */
+@Volatile var reduceTransparencyNow: Boolean = false
+
 /** A spring's damping, with the bounce taken out while Reduce motion is on: "springs settle without bouncing". */
 fun calmIfReduced(damping: Float): Float = if (reduceMotionNow) androidx.compose.animation.core.Spring.DampingRatioNoBouncy else damping
 

@@ -23,6 +23,7 @@ import com.bloo.bluelink.data.setUiScale
 import com.bloo.bluelink.data.setKeyboardShortcuts
 import com.bloo.bluelink.data.setClassicHeadings
 import com.bloo.bluelink.data.setReduceMotion
+import com.bloo.bluelink.data.setReduceTransparency
 import com.bloo.bluelink.data.setUltraGlass
 import com.bloo.bluelink.data.setVibrancy
 import kotlinx.coroutines.Job
@@ -78,6 +79,9 @@ fun AppViewModel.setClassicHeadings(value: Boolean) =
 
 fun AppViewModel.setReduceMotion(value: Boolean) =
     persist { setReduceMotion(value) }
+
+fun AppViewModel.setReduceTransparency(value: Boolean) =
+    persist { setReduceTransparency(value) }
 
 fun AppViewModel.setKeyboardShortcuts(value: Boolean) =
     persist { setKeyboardShortcuts(value) }

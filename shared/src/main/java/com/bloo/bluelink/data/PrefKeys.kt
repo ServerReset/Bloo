@@ -70,6 +70,7 @@ object PrefKeys {
     const val CLASSIC_HEADINGS = "classic_headings"
     const val REDUCE_MOTION = "reduce_motion"
     const val KEYBOARD_SHORTCUTS = "keyboard_shortcuts"
+    const val REDUCE_TRANSPARENCY = "reduce_transparency"
     const val UNIT_SYSTEM = "unit_system"
     const val VEHICLE_ORDER = "vehicle_order"
     const val VIBRANCY = "vibrancy"

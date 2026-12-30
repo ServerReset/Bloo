@@ -20,7 +20,7 @@ fun canBlurBackdrops(): Boolean = blurCapable()
 @Composable
 fun blurCapable(): Boolean =
     android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-        LocalPowerPolicy.current.blurBackdrops && !PerfOverrides.noBlur
+        LocalPowerPolicy.current.blurBackdrops && !PerfOverrides.noBlur && !reduceTransparencyNow
 
 /** Switches for measuring what parts of drawing cost: set by the debug fixtures receiver, and by the Debug card's effects benchmark. */
 object PerfOverrides {

@@ -76,6 +76,10 @@ fun AccessibilityGroup(
     keyboardShortcutsLabel: String = "Keyboard shortcuts",
     keyboardShortcutsDesc: String = "For a hardware keyboard or a desktop window. Ctrl + / lists them.",
     heldBatterySaverText: String = "Battery Saver is on, so this is held. It returns to your choice when Battery Saver is off.",
+    reduceTransparency: Boolean = false,
+    reduceTransparencyLabel: String = "Reduce transparency",
+    reduceTransparencyDesc: String = "Solid surfaces in place of glass: nothing shows through the cards and bars.",
+    onReduceTransparency: (Boolean) -> Unit = {},
     heldSystemAnimText: String = "Android's Remove animations is on, so this is held. Turn it off in Android's Accessibility settings.",
 ) {
     val a11y = LocalAccessibility.current
@@ -95,6 +99,7 @@ fun AccessibilityGroup(
             resolved = a11y.keyboardShortcuts,
             heldTexts = heldBatterySaverText to heldSystemAnimText,
         ) { onKeyboardShortcuts(it) }
+        ToggleRow(label = reduceTransparencyLabel, checked = reduceTransparency, description = reduceTransparencyDesc) { onReduceTransparency(it) }
     }
 }
 

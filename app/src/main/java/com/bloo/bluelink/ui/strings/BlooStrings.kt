@@ -305,6 +305,10 @@ data class SettingsStrings(
     val a11yReduceMotionDesc: String,
     val a11yKeyboardLabel: String,
     val a11yKeyboardDesc: String,
+    val a11yReduceTransparencyLabel: String,
+    val a11yReduceTransparencyDesc: String,
+    val a11yHapticsLabel: String,
+    val a11yHapticsDesc: String,
     val heldBatterySaverText: String,
     val heldSystemAnimText: String,
     val editPaletteDesc: String,
@@ -1770,6 +1774,10 @@ data class BlooStrings(
     val a11yReduceMotionDesc: String get() = settings.a11yReduceMotionDesc
     val a11yKeyboardLabel: String get() = settings.a11yKeyboardLabel
     val a11yKeyboardDesc: String get() = settings.a11yKeyboardDesc
+    val a11yReduceTransparencyLabel: String get() = settings.a11yReduceTransparencyLabel
+    val a11yReduceTransparencyDesc: String get() = settings.a11yReduceTransparencyDesc
+    val a11yHapticsLabel: String get() = settings.a11yHapticsLabel
+    val a11yHapticsDesc: String get() = settings.a11yHapticsDesc
     val heldBatterySaverText: String get() = settings.heldBatterySaverText
     val heldSystemAnimText: String get() = settings.heldSystemAnimText
     val editPaletteDesc: String get() = settings.editPaletteDesc

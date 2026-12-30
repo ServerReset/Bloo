@@ -46,8 +46,8 @@ internal fun addCardEntries(
         add(CardSpec(strings.visualsTitle, "visuals look appearance theme dark light colour color palette font text size scale units metric imperial glass blur hand left handed right handed mirror layout flip welcome cards accessibility motion language locale translate translation") {
             VisualsCardContent(appearance, advanced, vm)
         })
-        add(CardSpec(strings.accessibilityGroupTitle, "accessibility a11y reduce motion animations movement battery talkback screen reader keyboard shortcuts hardware keyboard shortcut help") {
-            AccessibilityCardContent(advanced, vm)
+        add(CardSpec(strings.accessibilityGroupTitle, "accessibility a11y reduce motion animations movement battery talkback screen reader keyboard shortcuts hardware keyboard shortcut help text size scale haptics vibration transparency solid glass") {
+            AccessibilityCardContent(appearance, advanced, vm)
         })
         add(CardSpec(strings.pebbleLocation, "location weather place city gps my location device temperature forecast") { LocationCardContent(appearance, vm) })
         add(CardSpec(strings.setupNotifTitle, "notifications alerts push charge complete door unlocked running service reminders sounds quiet") {

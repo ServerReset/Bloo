@@ -50,6 +50,7 @@ class SettingsStore(internal val context: Context) {
         val CLASSIC_HEADINGS = stringPreferencesKey(PrefKeys.CLASSIC_HEADINGS)
         val REDUCE_MOTION = stringPreferencesKey(PrefKeys.REDUCE_MOTION)
         val KEYBOARD_SHORTCUTS = stringPreferencesKey(PrefKeys.KEYBOARD_SHORTCUTS)
+        val REDUCE_TRANSPARENCY = stringPreferencesKey(PrefKeys.REDUCE_TRANSPARENCY)
         // Fractions of the search bubble's drag range, not raw dp, so a resized display can't clamp it to a corner.
         val SEARCH_BUBBLE_X = stringPreferencesKey(PrefKeys.SEARCH_BUBBLE_X)
         val SEARCH_BUBBLE_Y = stringPreferencesKey(PrefKeys.SEARCH_BUBBLE_Y)
@@ -140,6 +141,8 @@ class SettingsStore(internal val context: Context) {
         /** The app's own reduce-motion switch, on top of Android's. Battery Saver and Android can hold it on; see resolveAccessibility. */
         val reduceMotion: Boolean = false,
         val keyboardShortcuts: Boolean = true,
+        /** Solid surfaces in place of glass: nothing shows through the cards and bars. */
+        val reduceTransparency: Boolean = false,
     )
 
     /** Every stored preference by key, live: what search reads so it can show any value in the store. */
@@ -162,7 +165,7 @@ class SettingsStore(internal val context: Context) {
         mix(p[Keys.UI_SCALE]); mix(p[Keys.VIBRANCY]); mix(p[Keys.GLASS_CLARITY]); mix(p[Keys.ULTRA_GLASS])
         mix(p[Keys.HAPTICS]); mix(p[Keys.UNIT_SYSTEM]); mix(p[Keys.TEMP_UNIT]); mix(p[Keys.HAND_MODE]); mix(p[Keys.DISTANCE_UNIT]); mix(p[Keys.LAYOUT_DIRECTION])
         mix(p[Keys.SEAMLESS_INSTALL_SHIZUKU]); mix(p[Keys.CLASSIC_HEADINGS]); mix(p[Keys.REDUCE_MOTION])
-        mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE]); mix(p[Keys.LANGUAGE])
+        mix(p[Keys.REDUCE_TRANSPARENCY]); mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE]); mix(p[Keys.LANGUAGE])
         return h
     }
 
@@ -217,6 +220,7 @@ class SettingsStore(internal val context: Context) {
             seamlessInstallShizuku = prefs.flag(Keys.SEAMLESS_INSTALL_SHIZUKU, false),
             classicHeadings = prefs.flag(Keys.CLASSIC_HEADINGS, false),
             reduceMotion = prefs.flag(Keys.REDUCE_MOTION, false),
+            reduceTransparency = prefs.flag(Keys.REDUCE_TRANSPARENCY, false),
             keyboardShortcuts = prefs.flag(Keys.KEYBOARD_SHORTCUTS, true),
         )
     }

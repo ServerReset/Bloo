@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.ToggleRow
 import com.bloo.uicommon.DsCaption
 
 import com.bloo.uicommon.ChoicePicker
@@ -218,7 +219,7 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
  * user's choice unless the device holds it (Battery Saver, Remove animations), which the switch says.
  */
 @Composable
-internal fun AccessibilityCardContent(advanced: Boolean, vm: AppViewModel) {
+internal fun AccessibilityCardContent(appearance: SettingsStore.Appearance, advanced: Boolean, vm: AppViewModel) {
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     DsCard(strings.accessibilityGroupTitle, Icons.Filled.Accessibility, vm) {
         Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
@@ -233,8 +234,21 @@ internal fun AccessibilityCardContent(advanced: Boolean, vm: AppViewModel) {
                 keyboardShortcutsLabel = strings.a11yKeyboardLabel,
                 keyboardShortcutsDesc = strings.a11yKeyboardDesc,
                 heldBatterySaverText = strings.heldBatterySaverText,
+                reduceTransparency = appearance.reduceTransparency,
+                reduceTransparencyLabel = strings.a11yReduceTransparencyLabel,
+                reduceTransparencyDesc = strings.a11yReduceTransparencyDesc,
+                onReduceTransparency = { vm.setReduceTransparency(it) },
                 heldSystemAnimText = strings.heldSystemAnimText,
             )
+            // Reading size is an accessibility setting, so it is not hidden behind Advanced.
+            DsGroup(strings.sizeGroup) { UiScaleSlider(appearance, vm, label = strings.textLayoutScale) }
+            DsGroup(strings.soundsVibrationTitle) {
+                ToggleRow(
+                    label = strings.a11yHapticsLabel,
+                    checked = appearance.hapticsEnabled,
+                    description = strings.a11yHapticsDesc,
+                ) { vm.persist { setHapticsEnabled(it) } }
+            }
             PopVisible(visible = advanced) {
                 DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
                     DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
