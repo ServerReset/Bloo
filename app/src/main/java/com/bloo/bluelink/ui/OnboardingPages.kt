@@ -100,6 +100,9 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
             LoginHero(large = true, logoSize = com.bloo.uicommon.BlooSize.HeroLogoMedium)
             DsText(strings.welcomeTitle, role = DsTextRole.Intro, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
+        // What a new person should know before anything else: nothing here costs money, and a car's own subscription is the maker's.
+        DsText(strings.onboardFreeText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        DsText(strings.onboardCarSubText, role = DsTextRole.Caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         com.bloo.bluelink.ui.strings.LanguagePicker(
             preference = appearance.language,
             onSelect = { vm.setLanguage(it) },
@@ -108,9 +111,6 @@ internal fun OnboardingLanguagePage(vm: AppViewModel) {
             collapsible = true,
         )
         UiScaleSlider(appearance, vm, label = strings.scaleLabel)
-        // The two things a new person should know before anything else: nothing here costs money, and a car's own subscription is the maker's.
-        DsCaption(strings.onboardFreeText)
-        DsCaption(strings.onboardCarSubText)
     }
 }
 
