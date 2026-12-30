@@ -86,6 +86,9 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
         // rather than redraw its sources each frame. Experimental in Haze 2.0; any failure falls back to the sources by itself.
         enablePlatformBackdrop()
         installCrashHandler()
+        // Brings the background pools' threads up now, while nothing is moving. The first settle of a swipe otherwise asks for them
+        // (the app saves the selected car there), and creating a thread on the main thread is a visible hitch.
+        warmBackgroundThreads()
         // The activity log is kept in a file as well as in the panel's buffer, so a long session can be saved in full.
         ActivityLogFile.init(this)
         AppLog.sink = { ActivityLogFile.append(it) }
@@ -270,3 +273,14 @@ class BlooApplication : Application(), Configuration.Provider, coil.ImageLoaderF
 private fun enablePlatformBackdrop() {
     dev.chrisbanes.haze.HazeFeatureFlags.isPlatformBackdropEnabled = true
 }
+
+/** Starts a few jobs on each shared pool so their threads exist before the first swipe needs one. Costs a few ms at launch. */
+private fun warmBackgroundThreads() {
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        kotlinx.coroutines.coroutineScope { repeat(4) { launch { } } }
+    }
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+        kotlinx.coroutines.coroutineScope { repeat(4) { launch { } } }
+    }
+}
+
