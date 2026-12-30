@@ -35,7 +35,7 @@ class OnboardingStepsTest {
     fun platformOverridable_onlyTrueForUsHyundaiGenesis() {
         assertEquals(true, usHyundai.platformOverridable)
         assertEquals(true, usGenesis.platformOverridable)
-        assertEquals(false, usKia.platformOverridable)
+        assertEquals(false, usKia.copy(generation = "").platformOverridable)
         assertEquals(false, canHyundai.platformOverridable)
         assertEquals(false, euHyundai.platformOverridable)
     }

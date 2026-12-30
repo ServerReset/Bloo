@@ -60,6 +60,8 @@ internal object LogRedactor {
     private val EMAIL = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
     private val COORD_PAIR = Regex("-?\\d{1,3}\\.\\d{3,}\\s*,\\s*-?\\d{1,3}\\.\\d{3,}")
     private val COORD_FIELD = Regex("(?i)\\b(lat|lon|lng|latitude|longitude)(\\s*[=:]\\s*)-?\\d{1,3}\\.\\d+")
+    // By its label, not its value: Kia gives a car a new key at each sign-in, so the log holds ones this phone no longer knows (GitHub #20).
+    private val CAR_KEY = Regex("(?i)\\b(regId|registrationId|vehicleKey|vinKey|vehicleIdentifier)(\"?\\s*[=:]\\s*\"?)(?!<)[^\\s,;)\"}]+")
     private val BEARER = Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/=-]+")
     private val JWT = Regex("\\beyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)?")
     // Not an R8 map id ("r8-map-id-…"): that is the build's own identifier, and hiding it hid which class a stall was in.
@@ -74,6 +76,7 @@ internal object LogRedactor {
         out = EMAIL.replace(out, "<email>")
         out = COORD_PAIR.replace(out, "<location>")
         out = COORD_FIELD.replace(out) { "${it.groupValues[1]}${it.groupValues[2]}<hidden>" }
+        out = CAR_KEY.replace(out) { "${it.groupValues[1]}${it.groupValues[2]}<car id>" }
         out = BEARER.replace(out) { "${it.groupValues[1]}<token>" }
         out = JWT.replace(out, "<token>")
         out = LONG_SECRET.replace(out, "<secret>")

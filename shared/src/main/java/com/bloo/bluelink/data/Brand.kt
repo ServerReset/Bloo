@@ -319,13 +319,16 @@ val Brand.links: BrandLinks
         )
     } }
 
-/** An older Gen5W (pre-ccNC) Hyundai/Genesis US head unit (generation < 3); an unknown generation is assumed modern. */
+/**
+ * An older Gen5W (pre-ccNC) head unit: a US account lists it as a generation below 3, Kia's as well (a 2023 EV6 with one reports 2,
+ * GitHub #20). An unknown generation is assumed modern.
+ */
 val Vehicle.isGen5W: Boolean
-    get() = brand != Brand.KIA && !brand.isCanada && !brand.isEurope && (generation.trim().toIntOrNull() ?: 3) < 3
+    get() = platformOverridable && (generation.trim().toIntOrNull() ?: 3) < 3
 
-/** Hyundai/Genesis US: the only API that reports a real head-unit generation, so [isGen5W] can vary. */
+/** Whether the account says which head unit the car has, so it is read rather than asked: the US ones do, Kia's once it lists a generation. */
 val Vehicle.platformOverridable: Boolean
-    get() = brand != Brand.KIA && !brand.isCanada && !brand.isEurope
+    get() = !brand.isCanada && !brand.isEurope && (brand != Brand.KIA || generation.trim().toIntOrNull() != null)
 
 /** Horn & lights (rcs/rhl/light, rcs/rhl/hnl) exist only on the Hyundai/Genesis US API. */
 val Brand.supportsHornLights: Boolean

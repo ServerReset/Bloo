@@ -66,8 +66,9 @@ class BrandRulesTest {
     }
 
     @Test
-    fun gen5w_kiaNeverReportsGeneration() {
-        assertFalse(vehicle("V4", "K", "2").isGen5W)
+    fun gen5w_kiaFollowsTheGenerationItsAccountLists() {
+        assertTrue(vehicle("V4", "K", "2").isGen5W, "a 2023 EV6 with a Gen5W unit reports 2 (GitHub #20)")
+        assertFalse(vehicle("V4", "K", "").isGen5W, "an account that lists none is assumed modern")
         assertFalse(vehicle("V5", "K", "5").isGen5W)
     }
 
@@ -91,7 +92,8 @@ class BrandRulesTest {
     fun platformOverridable_onlyWhereGenerationVaries() {
         assertTrue(vehicle("V1", "H", "5").platformOverridable)
         assertTrue(vehicle("V2", "G", "5").platformOverridable)
-        assertFalse(vehicle("V3", "K", "5").platformOverridable)
+        assertTrue(vehicle("V3", "K", "5").platformOverridable)
+        assertFalse(vehicle("V3", "K", "").platformOverridable, "none listed: the person is asked")
         assertFalse(vehicle("V4", Brand.KIA_CA.code, "5").platformOverridable)
         assertFalse(vehicle("V5", Brand.HYUNDAI_CA.code, "5").platformOverridable)
         assertFalse(vehicle("V6", Brand.HYUNDAI_EU.code, "5").platformOverridable)

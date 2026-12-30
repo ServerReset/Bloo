@@ -26,6 +26,14 @@ class LogRedactorTest {
         assertEquals("<car 1> unlocked, <car 2> locked", out)
     }
 
+    /** A key from an earlier sign-in, which this phone no longer knows (GitHub #20). */
+    @Test fun masksACarsKeyByItsLabel() {
+        val out = LogRedactor.redact("slice[Vehicle(vin=x, regId=8f3a-11, name=EV6)] {\"vehicleKey\":\"abc123\"} generation=2")
+        assertFalse(out.contains("8f3a-11"))
+        assertFalse(out.contains("abc123"))
+        assertTrue(out.contains("generation=2"))
+    }
+
     @Test fun leavesOrdinaryLinesAlone() {
         val line = "frame 1: 83.3ms, build 4656, p50 15 p95 21"
         assertEquals(line, LogRedactor.redact(line))

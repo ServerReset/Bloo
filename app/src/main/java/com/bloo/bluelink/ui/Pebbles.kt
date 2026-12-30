@@ -284,7 +284,9 @@ internal fun stateSlice(state: State<UiState>, contextKey: Any?, keys: (UiState)
                 val a = (before as? List<*>)
                 val b = (key as? List<*>)
                 val changed = if (a != null && b != null) a.indices.filter { a[it] != b.getOrNull(it) }.joinToString(",") else "key"
-                AppLog.log("slice[$contextKey] changed: $changed")
+                // The model, never the record: a car's whole record carries its VIN, name and account key.
+                val of = (contextKey as? com.bloo.bluelink.data.Vehicle)?.model ?: contextKey?.let { it::class.simpleName }
+                AppLog.log("slice[$of] changed: $changed")
             }
             KeyedSlice(s, key)
         }

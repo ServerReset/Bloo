@@ -45,15 +45,13 @@ class SnapshotOfTest {
     }
 
     @Test
-    fun generation_kiaKeepsRawGeneration() {
-        // platformOverridable false: the stored string cannot change anything,
-        // so snapshotOf leaves the raw API value alone.
+    fun generation_kiaKeepsRawGenerationOnlyWhereItSaysNothing() {
+        // A Kia that lists a generation is stored like any US car; one that lists none is left alone.
         val kia = vehicle()
         val kia5 = kia.copy(brandIndicator = "K")
-        assertEquals(
-            "5",
-            snapshotOf(kia5, null, UiState()).generation,
-        )
+        assertEquals("3", snapshotOf(kia5, null, UiState()).generation)
+        assertEquals("2", snapshotOf(kia5.copy(generation = "2"), null, UiState()).generation)
+        assertEquals("", snapshotOf(kia5.copy(generation = ""), null, UiState()).generation)
     }
 
     // --- battery/fuel follow the effective powertrain -------------------------
