@@ -163,6 +163,10 @@ internal fun SettingsScreen(
             VisualsCardContent(appearance, advanced, vm)
             }
             item {
+            // Accessibility: its own card, so reduce motion, transparency, reading size and the rest sit in one place.
+            AccessibilityCardContent(appearance, advanced, vm)
+            }
+            item {
             // Location: "My location" also sets Appearance.weatherFollowsDevice, re-synced to the live fix on every refresh
             // (see WeatherController.refreshDeviceLocationForWeather).
             LocationCardContent(appearance, vm)
