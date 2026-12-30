@@ -61,7 +61,7 @@ fun ListButton(
         if (showCheck) {
             AnimatedVisibility(
                 visible = active,
-                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+                enter = scaleIn(spring(dampingRatio = calmIfReduced(Spring.DampingRatioMediumBouncy))) + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
                 ButtonIcon(AppIcons.Check)

@@ -48,7 +48,7 @@ fun rememberChevronSpin(expanded: Boolean, label: String): ChevronSpin {
         ChevronSpin(rotation, egg.asState()) {
             scope.launch {
                 egg.snapTo(0f)
-                egg.animateTo(720f, tween(durationMillis = ChevronSpinMs, easing = FastOutSlowInEasing))
+                if (!reduceMotionNow) egg.animateTo(720f, tween(durationMillis = ChevronSpinMs, easing = FastOutSlowInEasing))
                 egg.snapTo(0f)
             }
         }

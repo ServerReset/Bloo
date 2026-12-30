@@ -167,7 +167,7 @@ fun PebbleShell(
     val cornerSpec = if (expanded || chevronPressed) {
         lowPowerBounce<Dp>(stiffness = Spring.StiffnessLow)
     } else {
-        lowPowerAwareSpring<Dp>(dampingRatio = PebbleCloseDamping, stiffness = Spring.StiffnessLow)
+        lowPowerAwareSpring<Dp>(dampingRatio = calmIfReduced(PebbleCloseDamping), stiffness = Spring.StiffnessLow)
     }
     // Animated only on user changes (open, close, hold); measurement-driven targets snap, so first fill doesn't
     // rebuild the card every frame.

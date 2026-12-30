@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.calmIfReduced
 import com.bloo.uicommon.GlassCard
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
@@ -150,7 +151,7 @@ internal fun ControlsPebble(v: Vehicle, state: UiState, vm: AppViewModel, modifi
         animationSpec = if (expanded) {
             lowPowerBounce(stiffness = Spring.StiffnessLow)
         } else {
-            lowPowerAwareSpring(dampingRatio = PebbleCloseDamping, stiffness = Spring.StiffnessLow)
+            lowPowerAwareSpring(dampingRatio = calmIfReduced(PebbleCloseDamping), stiffness = Spring.StiffnessLow)
         },
         label = "controlsPebbleCorner",
     )

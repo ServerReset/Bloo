@@ -189,6 +189,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     ShortcutEffect(vm, goBack, showShortcuts) { showShortcuts = it }
     // The accessibility suite, resolved once here; everything below reads LocalAccessibility, not the stored switches.
     val a11y = rememberAccessibility(appearance.reduceMotion, appearance.keyboardShortcuts, powerPolicy)
+    // The one switch every spring and burst reads: mirrored here so code that cannot compose can see it too.
+    androidx.compose.runtime.SideEffect { com.bloo.uicommon.reduceMotionNow = a11y.reduceMotion.value }
     // Light mode (Battery Saver, a hot phone or a mid-range phone) drops the costliest extras together; see PerfOverrides.light.
     androidx.compose.runtime.LaunchedEffect(powerPolicy.lean, powerPolicy.lowTier) {
         com.bloo.uicommon.PerfOverrides.light = powerPolicy.lean || powerPolicy.lowTier

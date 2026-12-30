@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Accessibility
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Keyboard
@@ -92,24 +93,6 @@ internal fun VisualsCardContent(appearance: SettingsStore.Appearance, advanced: 
             PopVisible(visible = advanced) {
                 SettingsGroup(strings.handGroup, description = strings.handGroupDesc) {
                     HandModeRow(appearance, vm)
-                }
-            }
-            AccessibilityGroup(
-                onReduceMotion = { vm.setReduceMotion(it) },
-                onKeyboardShortcuts = { vm.setKeyboardShortcuts(it) },
-                title = strings.accessibilityGroupTitle,
-                screenReaderOnText = strings.a11yScreenReaderOnText,
-                talkBackText = strings.a11yTalkbackHintText,
-                reduceMotionLabel = strings.a11yReduceMotionLabel,
-                reduceMotionDesc = strings.a11yReduceMotionDesc,
-                keyboardShortcutsLabel = strings.a11yKeyboardLabel,
-                keyboardShortcutsDesc = strings.a11yKeyboardDesc,
-                heldBatterySaverText = strings.heldBatterySaverText,
-                heldSystemAnimText = strings.heldSystemAnimText,
-            )
-            PopVisible(visible = advanced) {
-                DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
-                    DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
                 }
             }
         }
@@ -227,5 +210,36 @@ private fun PaletteChooser(appearance: SettingsStore.Appearance, vm: AppViewMode
             onDelete = { vm.persist { deleteCustomPalette(it) }; showEditor = false },
             onDismiss = { showEditor = false },
         )
+    }
+}
+
+/**
+ * Accessibility, on its own card: every switch that changes how the app moves, reads or answers the keyboard. Each one is the
+ * user's choice unless the device holds it (Battery Saver, Remove animations), which the switch says.
+ */
+@Composable
+internal fun AccessibilityCardContent(advanced: Boolean, vm: AppViewModel) {
+    val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
+    DsCard(strings.accessibilityGroupTitle, Icons.Filled.Accessibility, vm) {
+        Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+            AccessibilityGroup(
+                onReduceMotion = { vm.setReduceMotion(it) },
+                onKeyboardShortcuts = { vm.setKeyboardShortcuts(it) },
+                title = strings.accessibilityGroupTitle,
+                screenReaderOnText = strings.a11yScreenReaderOnText,
+                talkBackText = strings.a11yTalkbackHintText,
+                reduceMotionLabel = strings.a11yReduceMotionLabel,
+                reduceMotionDesc = strings.a11yReduceMotionDesc,
+                keyboardShortcutsLabel = strings.a11yKeyboardLabel,
+                keyboardShortcutsDesc = strings.a11yKeyboardDesc,
+                heldBatterySaverText = strings.heldBatterySaverText,
+                heldSystemAnimText = strings.heldSystemAnimText,
+            )
+            PopVisible(visible = advanced) {
+                DsGroup(strings.keyboardGroup, description = strings.keyboardGroupDesc) {
+                    DsButton(strings.showKeyboardShortcuts, onClick = { vm.shortcutEvents.tryEmit(Shortcut.Help) }, icon = Icons.Filled.Keyboard)
+                }
+            }
+        }
     }
 }

@@ -28,7 +28,8 @@ fun FireworksOverlay(modifier: Modifier = Modifier, bursts: Int = 7) {
         }
     }
     val t = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { t.animateTo(1f, tween(MotionFireworks)) }
+    // A decorative burst: not played at all under Reduce motion.
+    LaunchedEffect(Unit) { if (!reduceMotionNow) t.animateTo(1f, tween(MotionFireworks)) }
     Canvas(modifier) {
         burstList.forEach { b ->
             val local = ((t.value - b.start) / b.life)

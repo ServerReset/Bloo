@@ -152,7 +152,7 @@ object BlooGlass {
     /** How far dark mode lifts a glass fill toward white (see liftedGlass). */
     const val DarkLift = 0.10f
 
-    const val CardVeil = 0.34f
+    const val CardVeil = 0.14f
 
     /** A card's fill where there is no blur: solid enough to read, and see-through while a card is picked up. */
     const val CardFillNoBlur = 0.82f
@@ -193,7 +193,7 @@ object BlooGlass {
     const val SearchGlowFoot = 0.05f
 
     /** The veil over every floating glass surface's blur: enough to read words on, thin enough that the bend and the colour behind show. */
-    const val Veil = 0.34f
+    const val Veil = 0.14f
 
     /** The same where nothing can be blurred. */
     const val VeilUnfrosted = 0.88f
@@ -233,8 +233,8 @@ object BlooGlass {
 
     const val Strength = 0.85f
     const val HeightFraction = 0.35f
-    const val DisplacementDp = 24f
-    const val UltraDisplacementDp = 36f
+    const val DisplacementDp = 34f
+    const val UltraDisplacementDp = 48f
     const val DetailIntensity = 0.7f
     const val EdgeDp = 20f
     const val UltraEdgeDp = 30f
@@ -307,6 +307,15 @@ const val SoftDamping = 0.82f
  * The one bounce in the app (the search bar's): with [Spring.StiffnessLow] it stretches a little past
  * rest and settles slowly. Drags, fades and sizes use non-bouncy springs instead.
  */
+/**
+ * The user's Reduce motion switch, mirrored for springs made where no composable can read it (coroutines, top-level values).
+ * The app root keeps it current.
+ */
+@Volatile var reduceMotionNow: Boolean = false
+
+/** A spring's damping, with the bounce taken out while Reduce motion is on: "springs settle without bouncing". */
+fun calmIfReduced(damping: Float): Float = if (reduceMotionNow) androidx.compose.animation.core.Spring.DampingRatioNoBouncy else damping
+
 const val BounceDamping = 0.6f
 
 /** A value landing with a small overshoot: a slider thumb settling, a toast arriving, a segment sliding over. */
@@ -336,7 +345,7 @@ const val MorphedCornerPercent = 28f
 /**
  * The app's bounce as a spring: [BounceDamping] at [stiffness]. For coroutines and top-level values, where no composable can run.
  */
-fun <T> bounceSpring(stiffness: Float = Spring.StiffnessLow): SpringSpec<T> = spring(dampingRatio = BounceDamping, stiffness = stiffness)
+fun <T> bounceSpring(stiffness: Float = Spring.StiffnessLow): SpringSpec<T> = spring(dampingRatio = calmIfReduced(BounceDamping), stiffness = stiffness)
 
 /** [BlooMotion.arrive] at any stiffness, in the form in force. */
 @Composable
@@ -355,7 +364,7 @@ fun <T> lowPowerCalm(stiffness: Float) = BlooMotion.current.track<T>(stiffness)
 /**
  * A soft spring: [SoftDamping], slightly overdamped, so a value settles without ringing. For coroutines and top-level values.
  */
-fun <T> softSpring(stiffness: Float): SpringSpec<T> = spring(dampingRatio = SoftDamping, stiffness = stiffness)
+fun <T> softSpring(stiffness: Float): SpringSpec<T> = spring(dampingRatio = calmIfReduced(SoftDamping), stiffness = stiffness)
 
 /** [BlooMotion.morph] at any stiffness, in the form in force. */
 @Composable

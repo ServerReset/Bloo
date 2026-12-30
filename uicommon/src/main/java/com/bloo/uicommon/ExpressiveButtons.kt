@@ -53,7 +53,7 @@ fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boole
     LaunchedEffect(interactionSource) {
         // Barely bouncy and quick because this drives real width: overshoot re-measures the row and
         // wobbles the neighbours.
-        val spec = spring<Float>(dampingRatio = PressDamping, stiffness = Spring.StiffnessMedium)
+        val spec = spring<Float>(dampingRatio = calmIfReduced(PressDamping), stiffness = Spring.StiffnessMedium)
         // Held by press identity, so a cancelled gesture cannot leave the button stuck pressed.
         val held = mutableSetOf<PressInteraction.Press>()
         // The running animation leg; a new interaction cancels it and starts the next.
@@ -66,7 +66,7 @@ fun expressivePressFraction(interactionSource: InteractionSource, enabled: Boole
                 try {
                     // Finish the push first so a tap reads as a push.
                     if (finishPushFirst && anim.value < 1f) {
-                        anim.animateTo(1f, spring(dampingRatio = PressDamping, stiffness = Spring.StiffnessHigh))
+                        anim.animateTo(1f, spring(dampingRatio = calmIfReduced(PressDamping), stiffness = Spring.StiffnessHigh))
                     }
                     anim.animateTo(target, spec)
                 } finally {

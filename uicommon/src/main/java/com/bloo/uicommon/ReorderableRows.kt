@@ -1,5 +1,6 @@
 package com.bloo.uicommon
 
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.gestures.scrollBy
@@ -67,7 +68,8 @@ private val AutoScrollSpeed = 900.dp
 val coldStartIntroPlayed = mutableSetOf<Any>()
 
 /** A put-down that is not a pin: a short, slightly springy settle into the slot it belongs in. */
-private val DragSettleSpec = spring<Float>(dampingRatio = SettleDamping, stiffness = Spring.StiffnessMediumLow)
+private val DragSettleSpec: SpringSpec<Float>
+    get() = spring(dampingRatio = calmIfReduced(SettleDamping), stiffness = Spring.StiffnessMediumLow)
 
 /** The spring a released pebble flies into its drop target on (see [ReorderableRows]'s onDragEnd). */
 
@@ -200,10 +202,10 @@ fun <T> ReorderableRows(
                     targetValue = if (lifted) 1.08f else 1f,
                     animationSpec = when {
                         // Picking up / putting back down: a small springy pop.
-                        lifted -> spring(dampingRatio = BounceDamping, stiffness = Spring.StiffnessMedium)
+                        lifted -> spring(dampingRatio = calmIfReduced(BounceDamping), stiffness = Spring.StiffnessMedium)
                         // Settling after an ordinary drop: a touch of overshoot reads as a landing bounce.
-                        settling -> spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMediumLow)
-                        else -> spring(dampingRatio = WobbleDamping, stiffness = Spring.StiffnessMediumLow)
+                        settling -> spring(dampingRatio = calmIfReduced(WobbleDamping), stiffness = Spring.StiffnessMediumLow)
+                        else -> spring(dampingRatio = calmIfReduced(WobbleDamping), stiffness = Spring.StiffnessMediumLow)
                     },
                     label = "lift"
                 )
