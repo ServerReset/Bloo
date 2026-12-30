@@ -236,12 +236,13 @@ private fun PreviewText(
     overflow: TextOverflow = TextOverflow.Ellipsis,
     big: Boolean = false,
 ) {
-    androidx.compose.foundation.text.BasicText(
-        text, modifier, maxLines = 1, overflow = overflow,
-        style = androidx.compose.ui.text.TextStyle(
-            color = color, fontSize = sp.sp, lineHeight = lineSp.sp, fontWeight = weight,
-            fontFamily = if (big && LocalWidgetSerif.current) androidx.compose.ui.text.font.FontFamily.Serif else androidx.compose.ui.text.font.FontFamily.SansSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        ),
+    // The preview's text rolls like every other text in the app (a changed reading in the picker slides as it does elsewhere).
+    com.bloo.uicommon.RevealText(
+        text, modifier,
+        color = color, fontSize = sp.sp, lineHeight = lineSp.sp, fontWeight = weight, maxLines = 1, overflow = overflow,
+        fontFamily = if (big && LocalWidgetSerif.current) androidx.compose.ui.text.font.FontFamily.Serif else androidx.compose.ui.text.font.FontFamily.SansSerif,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        style = androidx.compose.material3.LocalTextStyle.current,
     )
 }
 

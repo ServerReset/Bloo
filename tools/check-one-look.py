@@ -28,6 +28,10 @@ RULES = {
                   "use a DsText role, or FigureTextStyle, HeadingTextStyle, PrimaryTextStyle, SecondaryTextStyle, SmallTextStyle"),
     "text swap": (re.compile(r"\bAnimatedContent\(\s*(?:targetState = )?\w*(?:[tT]ext|[lL]abel|[tT]itle|[sS]tatus)\b(?! =)"),
                   "text rolls by itself when it changes (SlotRoll)"),
+    "bare text": (re.compile(r"(?<![\w.])(?:androidx\.compose\.material3\.|androidx\.compose\.foundation\.text\.|androidx\.wear\.compose\.material3\.)?(?:Text|BasicText)\(|\bmaterial3\.Text\("),
+                  "use RevealText, DsText or the roll's own text (see SlotRoll): every text rolls when it changes"),
+    "wear text": (re.compile(r"\bBasicText\(|\b(?:androidx\.wear\.compose\.)?material3\.Text\("),
+                  "use the watch's Text in WearText.kt, which rolls when it changes"),
     "motion": (re.compile(r"\b(?:tween|spring)(?:<\w+>)?\("),
                "use BlooMotion.current: arrive, leave, settle, morph, follow, appear, vanish, or cross for the whole screen"),
     "component": (re.compile(
@@ -51,6 +55,14 @@ ALLOWED = {
     # The unlock button's endless pulse, and the first-run deck's one-time finish.
     "Guard.kt": {"motion"},
     "Onboarding.kt": {"motion"},
+    # The text roll itself, and the one wrapper on the watch that puts it under Wear's own text.
+    "RevealText.kt": {"bare text"},
+    "WiggleText.kt": {"bare text"},
+    "WearText.kt": {"bare text"},
+    # A home-screen widget is drawn by the launcher from Glance's own text, which cannot animate.
+    "BlooWidget.kt": {"bare text"},
+    "BlooStripWidget.kt": {"bare text"},
+    "WidgetParts.kt": {"bare text"},
     # Loads the animation classes ahead of the first frame; animates nothing.
     "BlooApplication.kt": {"motion"},
     # Scrolls the page at a fixed speed to measure it.
@@ -95,7 +107,8 @@ def main():
     bad = sum(scan(root, RULES, lambda f: ALLOWED.get(f, set())) for root in APP)
     bad += scan(UI, ["corner"], lambda f: {"corner"} if f in UI_CORNERS else set())
     bad += scan(UI, ["glass"], lambda f: {"glass"} if f in UI_GLASS else set())
-    bad += scan(WEAR, ["corner"], lambda f: set())
+    bad += scan(UI, ["bare text"], lambda f: {"bare text"} if f in {"RevealText.kt", "WiggleText.kt", "Ds.kt"} else set())
+    bad += scan(WEAR, ["corner", "wear text"], lambda f: {"wear text"} if f == "WearText.kt" else set())
     bad += crash_screen()
     print("one look: ok" if not bad else f"one look: {bad} hand-rolled")
     return 1 if bad else 0
