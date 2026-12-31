@@ -2,6 +2,7 @@ package com.bloo.bluelink.ui
 
 import android.annotation.SuppressLint
 
+import com.bloo.uicommon.ToggleRow
 import com.bloo.uicommon.DsGroup
 
 import com.bloo.bluelink.data.UiState
@@ -96,6 +97,15 @@ internal fun NotificationsCardContent(
 
     DsCard(strings.setupNotifTitle, Icons.Filled.Notifications, vm, status = status) {
       Column(verticalArrangement = Arrangement.spacedBy(GapGroup)) {
+        // The official Blue Link apps' alerts, shown as Bloo's. Needs notification access for Bloo (Android's own switch).
+        val appearanceNow by vm.appearance.collectAsStateWithLifecycle()
+        DsGroup(strings.mirrorBlueLinkLabel) {
+          ToggleRow(
+            label = strings.mirrorBlueLinkLabel,
+            checked = appearanceNow.mirrorBlueLink,
+            description = strings.mirrorBlueLinkDesc,
+          ) { vm.setMirrorBlueLink(it) }
+        }
         DsGroup(strings.chargingGroup) {
             // First: every other switch here is an alert the user hopes never fires, while this is
             // a live surface they watch on purpose while the car charges.

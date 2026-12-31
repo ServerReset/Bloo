@@ -18,6 +18,10 @@ suspend fun SettingsStore.setReduceMotion(value: Boolean) {
     putFlag(SettingsStore.Keys.REDUCE_MOTION, value)
 }
 
+suspend fun SettingsStore.setMirrorBlueLink(value: Boolean) {
+    putFlag(SettingsStore.Keys.MIRROR_BLUELINK, value)
+}
+
 suspend fun SettingsStore.setReduceTransparency(value: Boolean) {
     putFlag(SettingsStore.Keys.REDUCE_TRANSPARENCY, value)
 }

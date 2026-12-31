@@ -51,6 +51,7 @@ class SettingsStore(internal val context: Context) {
         val REDUCE_MOTION = stringPreferencesKey(PrefKeys.REDUCE_MOTION)
         val KEYBOARD_SHORTCUTS = stringPreferencesKey(PrefKeys.KEYBOARD_SHORTCUTS)
         val REDUCE_TRANSPARENCY = stringPreferencesKey(PrefKeys.REDUCE_TRANSPARENCY)
+        val MIRROR_BLUELINK = stringPreferencesKey(PrefKeys.MIRROR_BLUELINK)
         // Fractions of the search bubble's drag range, not raw dp, so a resized display can't clamp it to a corner.
         val SEARCH_BUBBLE_X = stringPreferencesKey(PrefKeys.SEARCH_BUBBLE_X)
         val SEARCH_BUBBLE_Y = stringPreferencesKey(PrefKeys.SEARCH_BUBBLE_Y)
@@ -143,6 +144,8 @@ class SettingsStore(internal val context: Context) {
         val keyboardShortcuts: Boolean = true,
         /** Solid surfaces in place of glass: nothing shows through the cards and bars. */
         val reduceTransparency: Boolean = false,
+        /** Show the official Blue Link apps' notifications as Bloo's (needs notification access for Bloo). */
+        val mirrorBlueLink: Boolean = false,
     )
 
     /** Every stored preference by key, live: what search reads so it can show any value in the store. */
@@ -165,7 +168,7 @@ class SettingsStore(internal val context: Context) {
         mix(p[Keys.UI_SCALE]); mix(p[Keys.VIBRANCY]); mix(p[Keys.GLASS_CLARITY]); mix(p[Keys.ULTRA_GLASS])
         mix(p[Keys.HAPTICS]); mix(p[Keys.UNIT_SYSTEM]); mix(p[Keys.TEMP_UNIT]); mix(p[Keys.HAND_MODE]); mix(p[Keys.DISTANCE_UNIT]); mix(p[Keys.LAYOUT_DIRECTION])
         mix(p[Keys.SEAMLESS_INSTALL_SHIZUKU]); mix(p[Keys.CLASSIC_HEADINGS]); mix(p[Keys.REDUCE_MOTION])
-        mix(p[Keys.REDUCE_TRANSPARENCY]); mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE]); mix(p[Keys.LANGUAGE])
+        mix(p[Keys.MIRROR_BLUELINK]); mix(p[Keys.REDUCE_TRANSPARENCY]); mix(p[Keys.KEYBOARD_SHORTCUTS]); mix(p[Keys.SETTINGS_MODE]); mix(p[Keys.LANGUAGE])
         return h
     }
 
@@ -221,6 +224,7 @@ class SettingsStore(internal val context: Context) {
             classicHeadings = prefs.flag(Keys.CLASSIC_HEADINGS, false),
             reduceMotion = prefs.flag(Keys.REDUCE_MOTION, false),
             reduceTransparency = prefs.flag(Keys.REDUCE_TRANSPARENCY, false),
+            mirrorBlueLink = prefs.flag(Keys.MIRROR_BLUELINK, false),
             keyboardShortcuts = prefs.flag(Keys.KEYBOARD_SHORTCUTS, true),
         )
     }
