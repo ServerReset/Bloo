@@ -301,18 +301,19 @@ internal fun CarHeaderRow(
     val battery12V by remember(v.vin) { derivedStateOf { state.value.statuses[v.vin]?.battery?.level } }
     // One line, filled in order of use: what does not fit is left out rather than wrapped or cut.
     FitRow(Modifier.fillMaxWidth()) {
+        // The last refresh leads the row and claims its width first: it is the thing to know before anything else on the car.
+        Box(Modifier.layoutId(ChipUpdated)) { LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl) }
         MetaChip(v.model, modifier = Modifier.layoutId(ChipModel))
         MetaChip(powertrainWord, modifier = Modifier.layoutId(ChipPowertrain), icon = powertrainIcon)
         odometer?.let { MetaChip(it, modifier = Modifier.layoutId(ChipOdometer), icon = androidx.compose.material.icons.Icons.Filled.Speed) }
         battery12V?.let { MetaChip("12V $it%", modifier = Modifier.layoutId(ChipBattery)) }
-        Box(Modifier.layoutId(ChipUpdated)) { LastUpdatedLabel(fetchedAt, updatedTpl = strings.updatedTpl) }
     }
 }
 
 /** Which header chips matter most (lowest first): the order they claim the row's width, whatever order they sit in. */
-private const val ChipPowertrain = 0
-private const val ChipModel = 1
-private const val ChipUpdated = 2
+private const val ChipUpdated = 0
+private const val ChipPowertrain = 1
+private const val ChipModel = 2
 private const val ChipOdometer = 3
 private const val ChipBattery = 4
 
