@@ -1,7 +1,6 @@
 package com.bloo.bluelink.ui
 
 import com.bloo.uicommon.PillShape
-import com.bloo.uicommon.floatingGlassVeil
 import com.bloo.uicommon.BlooMotion
 import com.bloo.uicommon.GlassSurface
 
@@ -73,7 +72,8 @@ private fun statusStripAllowed(): Boolean =
     !inMultiWindowMode && WindowInsets.statusBars.asPaddingValues().calculateTopPadding() > com.bloo.uicommon.BlooSize.Zero
 
 /** Whole behind the clock, gone by the foot of the bar. */
-private val StatusStripFade = Brush.verticalGradient(0f to Color.Black, 0.7f to Color.Black, 1f to Color.Transparent)
+// Half strength at the top and gone by the foot of the bar: enough to keep the clock readable, light enough to see what is behind it.
+private val StatusStripFade = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.5f), 0.6f to Color.Black.copy(alpha = 0.2f), 1f to Color.Transparent)
 
 /**
  * The status bar: clear, with the app running behind it, frosted most at the top edge and tapering to nothing at the bottom,
@@ -87,10 +87,6 @@ private val StatusStripFade = Brush.verticalGradient(0f to Color.Black, 0.7f to 
 internal fun StatusBarScrim(haze: HazeState?, ground: HazeState?, mapOpen: Boolean = false) {
     if (!statusStripAllowed()) return
     val topInset = com.bloo.uicommon.safeTopInsets.asPaddingValues().calculateTopPadding()
-    val dark = appIsDarkTheme()
-    // The page's own ground, fading out: with no blur behind the clock, text scrolling up under it has to be covered, not tinted.
-    val tint = if (dark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer
-    val topAlpha = com.bloo.uicommon.BlooGlass.StatusStripTint
     // While the big map is open the whole app is blurred evenly (MapBlurLayer), so the strip cross-fades from its tapering frost to the
     // same even blur on the map's own spring: the status bar then continues the blur with no seam.
     val mapAmount = androidx.compose.animation.core.animateFloatAsState(
@@ -110,23 +106,11 @@ internal fun StatusBarScrim(haze: HazeState?, ground: HazeState?, mapOpen: Boole
         // The status bar is the app's standard acrylic: the same blur and the same floating-glass veil as the search bar and the mode tab,
         // fading out down the bar so the page continues under it.
         if (ground != null && canBlurBackdrops()) {
-            val veil = floatingGlassVeil(blurred = true)
-            val veilFade = remember(veil) {
-                Brush.verticalGradient(0f to veil, 0.7f to veil, 1f to Color.Transparent)
-            }
+            // No tint over it any more: the content behind the bar shows through, blurred only as much as the mask allows.
             Box(Modifier.matchParentSize().appHazeEffect(ground, cheap = true, fadeMask = StatusStripFade))
-            Box(Modifier.matchParentSize().background(veilFade))
             return@Box
         }
-        // With no blur to draw it by, a plain fade of the page's own colour.
-        val stripTint = remember(tint, topAlpha) {
-            Brush.verticalGradient(
-                0f to tint.copy(alpha = topAlpha),
-                0.6f to tint.copy(alpha = topAlpha * 0.9f),
-                1f to Color.Transparent,
-            )
-        }
-        Box(Modifier.matchParentSize().background(stripTint))
+        // With no blur to draw it, nothing is drawn: no grey block, so the content behind the bar stays visible.
     }
 }
 
