@@ -3,11 +3,13 @@ package com.bloo.bluelink.wear
 import com.bloo.bluelink.data.CarCommandResult
 import com.bloo.bluelink.data.ClimateRequest
 import com.bloo.bluelink.data.CommandFailure
+import com.bloo.bluelink.data.VehicleSnapshot
 import com.bloo.bluelink.data.WatchCommandRequest
 import com.bloo.bluelink.data.WatchCommandResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -18,23 +20,33 @@ class WearCommandsTest {
     private class FakeLink(
         var local: CarCommandResult? = null,
         var sends: Boolean = true,
+        /** The car's lock state before the command, and what it reports when read again (null = unknown). */
+        var lockedBefore: Boolean? = false,
+        var lockedAfter: Boolean? = null,
     ) : CommandLink {
         val sent = mutableListOf<WatchCommandRequest>()
         var ranHere = 0
+        var reads = 0
         override suspend fun onWatch(vin: String, action: String, climate: ClimateRequest?) = local?.also { ranHere++ }
         override suspend fun toPhone(request: WatchCommandRequest): Boolean {
             sent += request
             return sends
         }
+        override suspend fun stateOf(vin: String) = VehicleSnapshot(vin = vin, name = "Car", model = "IONIQ 5", isEv = true, locked = lockedBefore)
+        override suspend fun rereadState(vin: String): VehicleSnapshot {
+            reads++
+            return VehicleSnapshot(vin = vin, name = "Car", model = "IONIQ 5", isEv = true, locked = lockedAfter)
+        }
     }
 
-    private val runner = WearCommandRunner()
+    // Short waits so the tests stay quick; the app uses the real ones.
+    private val runner = WearCommandRunner(confirmTimeoutMs = 20, confirmStepMs = 5)
 
     private fun answer(request: WatchCommandRequest, ok: Boolean, id: String = request.requestId) =
         WatchCommandResult(id, request.command.vin, request.command.action, ok)
 
-    @Test fun theWatchsOwnRunIsConfirmedOrFailedWithoutThePhone() = runBlocking {
-        val link = FakeLink(local = CarCommandResult("V", "lock", ok = true))
+    @Test fun theWatchsOwnRunIsConfirmedOnlyWhenTheCarShowsIt() = runBlocking {
+        val link = FakeLink(local = CarCommandResult("V", "lock", ok = true), lockedAfter = true)
         assertEquals(CommandOutcome.CONFIRMED, runner.run("V", "lock", link))
         assertEquals(true, runner.lastResult.value?.ok)
         link.local = CarCommandResult("V", "lock", ok = false, message = "boom")
@@ -44,6 +56,22 @@ class WearCommandsTest {
         assertEquals(emptySet(), runner.pending.value)
     }
 
+    @Test fun anAcceptedCommandTheCarNeverShowsIsNotAnnouncedAsDone() = runBlocking {
+        // The car accepts the lock, but its state stays unlocked: the watch must say so, and must not say it worked.
+        val link = FakeLink(local = CarCommandResult("V", "lock", ok = true), lockedAfter = false)
+        assertEquals(CommandOutcome.FAILED, runner.run("V", "lock", link))
+        assertEquals(false, runner.lastResult.value?.ok)
+        assertEquals("Sent, but the car still shows it as it was.", runner.lastResult.value?.message)
+        assertTrue(link.reads > 1)
+        assertEquals(emptySet(), runner.pending.value)
+    }
+
+    @Test fun aCommandWithNoStateToReadIsNeverClaimedAsDone() = runBlocking {
+        val link = FakeLink(local = CarCommandResult("V", "horn", ok = true))
+        assertEquals(CommandOutcome.UNVERIFIED, runner.run("V", "horn", link))
+        assertEquals(false, runner.lastResult.value?.ok)
+    }
+
     @Test fun aRefusedRepeatIsNotAnnounced() = runBlocking {
         val link = FakeLink(local = CarCommandResult("V", "lock", ok = false, refused = true))
         assertEquals(CommandOutcome.DUPLICATE, runner.run("V", "lock", link))
@@ -51,7 +79,7 @@ class WearCommandsTest {
     }
 
     @Test fun aPhoneRunStaysPendingUntilItsOwnAnswerAndIsSentOnce() = runBlocking {
-        val link = FakeLink()
+        val link = FakeLink(lockedAfter = true)
         val first = async(start = CoroutineStart.UNDISPATCHED) { runner.run("V", "lock", link) }
         assertEquals(setOf("V:lock"), runner.pending.value)
         assertEquals(CommandOutcome.DUPLICATE, runner.run("V", "lock", link))

@@ -28,6 +28,8 @@ class WearCommandWorker(context: Context, params: WorkerParameters) : CoroutineW
         when (WearCommands.run(vin, action, watchLink(applicationContext), onSent = { say(null) })) {
             CommandOutcome.CONFIRMED -> say(true)
             CommandOutcome.FAILED -> say(false)
+            // Accepted but not seen in the car: said as sent, never as done.
+            CommandOutcome.UNVERIFIED -> say(null)
             CommandOutcome.TIMED_OUT, CommandOutcome.DUPLICATE -> Unit
         }
         return Result.success()
