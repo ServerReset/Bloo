@@ -71,6 +71,7 @@ object PrefKeys {
     const val REDUCE_MOTION = "reduce_motion"
     const val KEYBOARD_SHORTCUTS = "keyboard_shortcuts"
     const val REDUCE_TRANSPARENCY = "reduce_transparency"
+    const val MIRROR_BLUELINK = "mirror_bluelink"
     const val UNIT_SYSTEM = "unit_system"
     const val VEHICLE_ORDER = "vehicle_order"
     const val VIBRANCY = "vibrancy"

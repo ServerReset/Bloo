@@ -81,6 +81,7 @@ object SettingsCatalog {
         app(PrefKeys.ULTRA_GLASS, Kind.TOGGLE, "Ultra glass", "liquid glass edge refraction"),
         app(PrefKeys.CLASSIC_HEADINGS, Kind.TOGGLE, "Classic headings", "font serif classical headings titles display elegant old style"),
         app(PrefKeys.REDUCE_MOTION, Kind.TOGGLE, "Reduce motion", "accessibility less motion animation bounce vestibular calm still battery saver"),
+        app(PrefKeys.MIRROR_BLUELINK, Kind.TOGGLE, "Mirror Blue Link notifications", "notifications blue link hyundai genesis kia official app climate complete door charge mirror relay"),
         app(PrefKeys.REDUCE_TRANSPARENCY, Kind.TOGGLE, "Reduce transparency", "accessibility glass solid opaque see through transparency blur contrast"),
         app(PrefKeys.KEYBOARD_SHORTCUTS, Kind.TOGGLE, "Keyboard shortcuts", "keyboard shortcuts hotkeys ctrl desktop keys accessibility"),
         app(PrefKeys.VIBRANCY, Kind.NUMBER, "Colour vibrancy", "color saturation vivid material you monochrome best buy tv muted"),
