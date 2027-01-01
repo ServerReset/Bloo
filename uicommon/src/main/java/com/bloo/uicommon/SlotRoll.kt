@@ -19,6 +19,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.TextLayoutResult
@@ -88,6 +91,10 @@ class SlotRoll internal constructor(private val scope: CoroutineScope) {
     }
 
     private fun ContentDrawScope.roll(p: Float, set: Reels, old: TextLayoutResult) {
+        // The rolling text is drawn into a layer of its own and faded at its top and bottom edges, so a reel that overshoots or rolls past
+        // its window melts into the air instead of being cut by a hard edge.
+        val canvas = drawContext.canvas
+        canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
         set.still.forEach { r -> window(r) { this@roll.drawContent() } }
         val clock = p * set.lengthMs
         val glide = SlotEasing.transform((clock / SlotTurnMs).coerceIn(0f, 1f))
@@ -103,11 +110,15 @@ class SlotRoll internal constructor(private val scope: CoroutineScope) {
             val t = reel.at(clock)
             if (t > 0f) window(reel.box) { translate(top = set.way * (1f - t) * reel.box.height) { this@roll.drawContent() } }
         }
+        drawRect(brush = SlotEdgeFade, blendMode = BlendMode.DstIn)
+        canvas.restore()
     }
 
     private inline fun ContentDrawScope.window(r: Rect, crossinline draw: ContentDrawScope.() -> Unit) {
         val scope = this
-        clipRect(r.left, r.top, r.right, r.bottom) { scope.draw() }
+        // Taller than the line, so the overshoot of a reel is seen rather than cut; the edge fade is what keeps the lines apart.
+        val grow = r.height * 0.5f
+        clipRect(r.left, r.top - grow, r.right, r.bottom + grow) { scope.draw() }
     }
 }
 
@@ -229,7 +240,16 @@ private const val SlotMaxTurns = 9
 private const val SlotCalmMs = 260L
 
 /** Off fast, then easing onto its place, as a reel does. */
-private val SlotEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
+// A little overshoot: the reel goes a touch past its place and settles back, rather than stopping dead.
+private val SlotEasing = CubicBezierEasing(0.2f, 1.35f, 0.3f, 1f)
+
+/** The rolling text melts at its top and bottom: clear at the very edge, solid through its middle. */
+private val SlotEdgeFade = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.16f to Color.Black,
+    0.84f to Color.Black,
+    1f to Color.Transparent,
+)
 
 /** Up to this long a text rolls letter by letter; up to this long word by word; past it, line by line. */
 private const val SlotLetterChars = 28
