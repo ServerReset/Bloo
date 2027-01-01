@@ -21,10 +21,14 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.drawText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -43,6 +47,9 @@ import kotlinx.coroutines.launch
 class SlotRoll internal constructor(private val scope: CoroutineScope) {
     internal var allowed = false
     internal var ink = Color.Unspecified
+    /** Measures the digits of an odometer wheel, once, per style. Set by [rememberSlotRoll]. */
+    internal var measurer: TextMeasurer? = null
+    private val digitLayouts = HashMap<Pair<Char, androidx.compose.ui.text.TextStyle>, TextLayoutResult>()
 
     private var shown: TextLayoutResult? = null
     private var from: TextLayoutResult? = null
@@ -102,6 +109,10 @@ class SlotRoll internal constructor(private val scope: CoroutineScope) {
             translate(left = shift * (1f - glide)) { this@roll.window(box) { this@roll.drawContent() } }
         }
         val color = ink.takeIf { it.isSpecified } ?: old.layoutInput.style.color
+        set.wheels.forEach { w ->
+            val t = SlotEasing.transform(((clock - w.turn * SlotStaggerMs) / SlotTurnMs).coerceIn(0f, 1f))
+            window(w.box) { drawWheel(w, t, old, color) }
+        }
         set.leaving.forEach { reel ->
             val t = reel.at(clock)
             if (t < 1f) window(reel.box) { translate(top = -set.way * t * reel.box.height) { drawText(old, color = color) } }
@@ -113,6 +124,24 @@ class SlotRoll internal constructor(private val scope: CoroutineScope) {
         drawRect(brush = SlotEdgeFade, blendMode = BlendMode.DstIn)
         canvas.restore()
     }
+
+    /** One odometer wheel: its digits stacked in the window, moved so the digit it replaces rolls out and the one it becomes rolls in. */
+    private fun ContentDrawScope.drawWheel(w: Wheel, t: Float, old: TextLayoutResult, color: Color) {
+        val m = measurer ?: return
+        val digits = wheelDigits(w.from, w.to, w.way)
+        val n = digits.size
+        val h = w.box.height
+        val style = old.layoutInput.style
+        digits.forEachIndexed { k, d ->
+            val layout = digitLayout(m, d, style)
+            val x = w.box.left + (w.box.width - layout.size.width) / 2f
+            val y = w.box.top + w.way * (k - t * (n - 1)) * h
+            drawText(layout, color = color, topLeft = Offset(x, y))
+        }
+    }
+
+    private fun digitLayout(m: TextMeasurer, d: Char, style: androidx.compose.ui.text.TextStyle): TextLayoutResult =
+        digitLayouts.getOrPut(d to style) { m.measure(AnnotatedString(d.toString()), style = style, maxLines = 1, softWrap = false) }
 
     private inline fun ContentDrawScope.window(r: Rect, crossinline draw: ContentDrawScope.() -> Unit) {
         val scope = this
@@ -127,9 +156,35 @@ internal class Reel(val box: Rect, val turn: Int) {
     fun at(clock: Float): Float = SlotEasing.transform(((clock - turn * SlotStaggerMs) / SlotTurnMs).coerceIn(0f, 1f))
 }
 
+/** A digit that changes, drawn as an odometer wheel: the digits it passes on the way from [from] to [to], in direction [way]. */
+internal class Wheel(val box: Rect, val from: Char, val to: Char, val turn: Int, val way: Float)
+
 /** [sliding] pairs where a kept piece ends with how far off it starts. */
-internal class Reels(val still: List<Rect>, val sliding: List<Pair<Rect, Float>>, val leaving: List<Reel>, val arriving: List<Reel>, val way: Float) {
-    val lengthMs: Int = (SlotTurnMs + SlotStaggerMs * maxOf(leaving.maxOfOrNull { it.turn } ?: 0, arriving.maxOfOrNull { it.turn } ?: 0)).toInt()
+internal class Reels(
+    val still: List<Rect>,
+    val sliding: List<Pair<Rect, Float>>,
+    val leaving: List<Reel>,
+    val arriving: List<Reel>,
+    val way: Float,
+    val wheels: List<Wheel> = emptyList(),
+) {
+    val lengthMs: Int = (SlotTurnMs + SlotStaggerMs * maxOf(leaving.maxOfOrNull { it.turn } ?: 0, arriving.maxOfOrNull { it.turn } ?: 0, wheels.maxOfOrNull { it.turn } ?: 0)).toInt()
+}
+
+/**
+ * The digits an odometer passes from [from] to [to] going [way] (1 up, -1 down), wrapping 9 and 0: a 7 to a 9 passes 8. Pure, so it is
+ * unit-tested.
+ */
+internal fun wheelDigits(from: Char, to: Char, way: Float): List<Char> {
+    val step = if (way < 0f) -1 else 1
+    val target = to - '0'
+    var d = from - '0'
+    val out = arrayListOf(from)
+    while (d != target) {
+        d = ((d + step) % 10 + 10) % 10
+        out += '0' + d
+    }
+    return out
 }
 
 /** 1 to roll up, -1 to roll down: a reading that fell rolls down. Pure, so it is unit-tested. */
@@ -198,24 +253,44 @@ private fun reelsBetween(before: TextLayoutResult, after: TextLayoutResult): Ree
     val sliding = ArrayList<Pair<Rect, Float>>()
     val rolling = ArrayList<Rect>()
     val kept = BooleanArray(was.size)
-    now.forEachIndexed { i, (_, box) ->
+    val rollingNow = ArrayList<Pair<Rect, String>>()
+    now.forEachIndexed { i, (text, box) ->
         val from = pairs[i].takeIf { it >= 0 }?.let { was[it].second }
         when {
-            from == null -> rolling += box
+            from == null -> rollingNow += box to text
             from.near(box) -> still += box
             // Moved to another line: that is a change, not a glide.
-            kotlin.math.abs(from.top - box.top) > 1f -> { rolling += box; return@forEachIndexed }
+            kotlin.math.abs(from.top - box.top) > 1f -> { rollingNow += box to text; return@forEachIndexed }
             else -> sliding += box to from.left - box.left
         }
         if (from != null) kept[pairs[i]] = true
     }
     fun turn(i: Int) = i.coerceAtMost(SlotMaxTurns)
+    val way = slotWay(old, new)
+    // A digit that changes in place is one odometer wheel: the digit it replaces and the one it becomes, with the digits between.
+    val leaving = was.filterIndexed { i, _ -> !kept[i] }
+    val usedLeaving = BooleanArray(leaving.size)
+    val wheels = ArrayList<Wheel>()
+    val arriving = ArrayList<Reel>()
+    rollingNow.forEachIndexed { i, (box, text) ->
+        val to = text.singleOrNull()?.takeIf { it.isDigit() }
+        val j = if (to == null) -1 else leaving.indices.firstOrNull { k ->
+            !usedLeaving[k] && leaving[k].first.singleOrNull()?.isDigit() == true && kotlin.math.abs(leaving[k].second.left - box.left) <= 1f
+        } ?: -1
+        if (j >= 0 && to != null) {
+            usedLeaving[j] = true
+            wheels += Wheel(box, leaving[j].first.single(), to, turn(i), way)
+        } else {
+            arriving += Reel(box, turn(i))
+        }
+    }
     return Reels(
         still = still,
         sliding = sliding,
-        leaving = was.filterIndexed { i, _ -> !kept[i] }.mapIndexed { i, it -> Reel(it.second, turn(i)) },
-        arriving = rolling.mapIndexed { i, box -> Reel(box, turn(i)) },
-        way = slotWay(old, new),
+        leaving = leaving.filterIndexed { k, _ -> !usedLeaving[k] }.mapIndexed { i, it -> Reel(it.second, turn(i)) },
+        arriving = arriving,
+        way = way,
+        wheels = wheels,
     )
 }
 
@@ -229,7 +304,8 @@ fun rememberSlotRoll(color: Color = Color.Unspecified): SlotRoll {
     val roll = remember { SlotRoll(scope) }
     val allowed = !LocalReduceMotion.current && !LocalPowerLean.current
     val ink = if (color.isSpecified) color else LocalContentColor.current
-    SideEffect { roll.allowed = allowed; roll.ink = ink }
+    val textMeasurer = rememberTextMeasurer()
+    SideEffect { roll.allowed = allowed; roll.ink = ink; roll.measurer = textMeasurer }
     return roll
 }
 

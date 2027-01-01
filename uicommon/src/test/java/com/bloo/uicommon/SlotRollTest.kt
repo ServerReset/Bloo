@@ -85,4 +85,14 @@ class SlotRollTest {
         rule.onNodeWithText("Parked 68%").assertExists()
         assertTrue(after.any { it != android.graphics.Color.WHITE })
     }
+
+    @Test fun anOdometerPassesEveryDigitOnTheWay() {
+        // Up from 7 to 9 passes 8; down from 2 to 0 passes 1; the wheel wraps past 9 and below 0.
+        assertEquals(listOf('7', '8', '9'), wheelDigits('7', '9', 1f))
+        assertEquals(listOf('2', '1', '0'), wheelDigits('2', '0', -1f))
+        assertEquals(listOf('9', '0', '1'), wheelDigits('9', '1', 1f))
+        assertEquals(listOf('0', '9', '8'), wheelDigits('0', '8', -1f))
+        assertEquals(listOf('4'), wheelDigits('4', '4', 1f))
+    }
 }
+
