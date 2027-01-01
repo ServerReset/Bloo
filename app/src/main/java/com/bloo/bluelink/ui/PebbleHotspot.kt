@@ -59,13 +59,15 @@ internal fun HotspotSlot(
     val motion = BlooMotion.current
     Column(
         Modifier.fillMaxWidth().onGloballyPositioned {
-            // The pinned place: the foot of the controls, where the card lands.
-            val at = it.positionInWindow()
-            flight?.pinnedSlot = Rect(at.x, at.y + controlsHeight, at.x + it.size.width, at.y + controlsHeight + 1f)
+            // The pinned place is the foot of the controls, where the card lands. Read live when a card is let go, so it is never stale.
+            flight?.pinnedCoords = it
         },
     ) {
         CompositionLocalProvider(LocalForceExpanded provides true) {
-            SinglePebble(primary, v, stateSource, vm, Modifier.onSizeChanged { controlsHeight = it.height })
+            SinglePebble(primary, v, stateSource, vm, Modifier.onSizeChanged {
+                controlsHeight = it.height
+                flight?.pinnedFootPx = it.height.toFloat()
+            })
         }
         AnimatedContent(
             targetState = pinned,

@@ -35,8 +35,8 @@ class PinSwipeTest {
 
     private fun card(pinned: Boolean, direction: LayoutDirection) {
         val flight = PinFlight().apply {
-            pinnedSlot = Rect(0f, 0f, 200f, 1f)
-            stack = Rect(0f, 0f, 200f, 400f)
+            pinnedFixed = Rect(0f, 0f, 200f, 1f)
+            stackFixed = Rect(0f, 0f, 200f, 400f)
         }
         composeRule.setContent {
             MaterialTheme {

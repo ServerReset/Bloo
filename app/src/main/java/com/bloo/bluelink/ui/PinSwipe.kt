@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -46,11 +47,33 @@ import kotlin.math.roundToInt
  * mirror in a right-to-left layout. The card in flight is drawn above the whole page, or each column's own clip would cut it off.
  */
 
-/** A page's card in flight, and the two places one can land. */
+/**
+ * A page's card in flight, and the two places one can land. The places are read from live coordinates when a card is let go, so a
+ * layout that has moved or not yet arrived is never a stale rectangle (a release with no place to land simply returns the card).
+ */
 internal class PinFlight {
-    /** The pinned place, under the car column's controls, and the stack's column, both in the window. */
-    var pinnedSlot: Rect? = null
-    var stack: Rect? = null
+    /** The controls column under the car, and the height of its controls: the pinned place is the foot of them. */
+    var pinnedCoords: LayoutCoordinates? = null
+    var pinnedFootPx = 0f
+
+    /** The stack's column, where an unpinned card goes back to. */
+    var stackCoords: LayoutCoordinates? = null
+
+    /** Set by tests that place the two columns directly, instead of through layout. */
+    internal var pinnedFixed: Rect? = null
+    internal var stackFixed: Rect? = null
+
+    /** The pinned place in the window now, or null while the controls are not laid out. */
+    fun pinnedSlot(): Rect? = pinnedFixed ?: pinnedCoords?.takeIf { it.isAttached }?.let { c ->
+        val at = c.positionInWindow()
+        Rect(at.x, at.y + pinnedFootPx, at.x + c.size.width, at.y + pinnedFootPx + 1f)
+    }
+
+    /** The stack's column in the window now, or null while it is not laid out. */
+    fun stackRect(): Rect? = stackFixed ?: stackCoords?.takeIf { it.isAttached }?.let { c ->
+        val at = c.positionInWindow()
+        Rect(at.x, at.y, at.x + c.size.width, at.y + c.size.height)
+    }
 
     /** The lifted card as last drawn, and where it was lifted from. Null when nothing is in the air. */
     var card by mutableStateOf<GraphicsLayer?>(null)
@@ -89,8 +112,27 @@ internal fun PinFlightHost(flight: PinFlight, modifier: Modifier = Modifier, con
 }
 
 /** How far of the way to the other column counts as meaning it, and the flick that does so from less. */
-private const val PinCommitFraction = 0.3f
-private const val PinFlickPxPerSec = 900f
+internal const val PinCommitFraction = 0.3f
+internal const val PinFlickPxPerSec = 900f
+
+/** What a card does when it is let go: lands in [target], or goes back to where it was lifted from. */
+internal sealed interface PinDrop {
+    data class Land(val target: Rect) : PinDrop
+    data object Return : PinDrop
+}
+
+/**
+ * The one decision a released card makes. It lands only if the drag finished, there is a place to land, and it went far enough
+ * (or fast enough) toward that place, with its direction taken from [sign] (toward the car's column to pin, away to unpin).
+ */
+internal fun decidePinDrop(finished: Boolean, dragX: Float, sign: Float, flickPxPerSec: Float, target: Rect?, bounds: Rect): PinDrop {
+    if (!finished || target == null) return PinDrop.Return
+    // How far the other column is from here: the card has to go that far (or a flick that way).
+    val reach = abs(target.left - bounds.left).takeIf { it > 1f } ?: bounds.width
+    val far = dragX * sign > reach * PinCommitFraction
+    val flick = flickPxPerSec * sign > PinFlickPxPerSec
+    return if (far || flick) PinDrop.Land(target) else PinDrop.Return
+}
 
 /**
  * A card that can be swiped between the stack and the pinned place. [card] goes on the card itself, [handle] on the part it is swiped
@@ -141,13 +183,12 @@ internal fun rememberPinSwipe(pinned: Boolean, label: String, onCommit: () -> Un
                     change.consume()
                     scope.launch { flight.travel.snapTo(Offset(shown, 0f)) }
                 }
-                val target = if (pinned) flight.stack else flight.pinnedSlot
-                val reach = abs((target?.left ?: bounds.left) - bounds.left).takeIf { it > 1f } ?: bounds.width
-                val flick = velocity.calculateVelocity().x * sign > PinFlickPxPerSec
-                val dest = target?.takeIf { finished && (dx * sign > reach * PinCommitFraction || flick) }
+                val target = if (pinned) flight.stackRect() else flight.pinnedSlot()
+                val drop = decidePinDrop(finished, dx, sign, velocity.calculateVelocity().x, target, bounds)
                 scope.launch {
-                    if (dest != null) {
+                    if (drop is PinDrop.Land) {
                         // Pinning flies to the slot; unpinning goes across to the stack's column, where its row opens for it.
+                        val dest = drop.target
                         val end = Offset(dest.left - bounds.left, if (pinned) 0f else dest.top - bounds.top)
                         flight.travel.animateTo(end, arrive)
                         flight.landed = true

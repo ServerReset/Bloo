@@ -263,13 +263,8 @@ internal fun ExpandedCar(
                         lead = lead,
                         seat = seat,
                         trail = {
-                            // Followed only where a card can be pinned: the stack moves on every frame of a scroll.
-                            Box(
-                                if (expanded) Modifier.onGloballyPositioned { c ->
-                                    val at = c.positionInWindow()
-                                    flight.stack = androidx.compose.ui.geometry.Rect(at.x, at.y, at.x + c.size.width, at.y + c.size.height)
-                                } else Modifier,
-                            ) { trail() }
+                            // The stack's column, kept as its coordinates only (no rectangle per frame of a scroll); read when a card is let go.
+                            Box(Modifier.onGloballyPositioned { c -> flight.stackCoords = c }) { trail() }
                         },
                     ) } }
                 }
