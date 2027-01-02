@@ -214,7 +214,9 @@ internal class ReflowRows {
             bottom += before
             if (bottom > read) break
             bottom += gap
-            grown += row.height - before
+            // A row that had no height before has arrived, not grown: the controls handed back from the car's column at the end of
+            // the collapse, whose space the closing seat already gave up. Counting it scrolled the page by a card in one frame.
+            if (before > 0) grown += row.height - before
         }
         seen = rows.mapValues { it.value.height }
         return grown

@@ -1,6 +1,11 @@
 package com.bloo.uicommon
 
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.layout.fillMaxSize
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -60,15 +65,25 @@ public val LocalRefreshIndicator =
 @Composable
 public fun PullRefreshIndicatorHost(state: RefreshIndicatorState, hazeState: HazeState?, modifier: Modifier = Modifier) {
     val windowWidth = LocalWindowInfo.current.containerSize.width
-    state.lanes.forEach { lane ->
-        // A page kept ready beside the one shown, or slid off the screen, has no say here.
-        val centre = if (lane.wholeWindow) windowWidth / 2f else lane.centre
-        if (centre == null || centre < 0f || centre > windowWidth) return@forEach
-        key(lane) {
-            LaneDisc(
-                lane, hazeState,
-                Modifier.absoluteOffset { IntOffset(((if (lane.wholeWindow) null else lane.centre)?.let { it - windowWidth / 2f } ?: 0f).roundToInt(), 0) }.then(modifier),
-            )
+    // Where this host's own middle is in the window: a lane's disc is offset from there, not from the window's middle, which differs
+    // whenever something (a camera inset, a side pane) leaves the host off centre.
+    var hostMiddle by remember { mutableFloatStateOf(windowWidth / 2f) }
+    Box(
+        Modifier.fillMaxSize().onGloballyPositioned { hostMiddle = it.positionInWindow().x + it.size.width / 2f },
+    ) {
+        state.lanes.forEach { lane ->
+            // A page kept ready beside the one shown, or slid off the screen, has no say here.
+            val centre = if (lane.wholeWindow) windowWidth / 2f else lane.centre
+            if (centre == null || centre < 0f || centre > windowWidth) return@forEach
+            key(lane) {
+                LaneDisc(
+                    lane, hazeState,
+                    Modifier.absoluteOffset {
+                        val at = if (lane.wholeWindow) windowWidth / 2f else lane.centre ?: hostMiddle
+                        IntOffset((at - hostMiddle).roundToInt(), 0)
+                    }.then(modifier),
+                )
+            }
         }
     }
 }
