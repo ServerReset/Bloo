@@ -48,6 +48,9 @@ import androidx.compose.ui.text.font.FontWeight
  * The pebble's header row: glyph, title, summary, and at the far end the split action button or the
  * chevron.
  */
+/** Up to this long a card's status is kept on one line where its button can make room. */
+private const val ShortSummaryChars = 24
+
 @Composable
 fun PebbleHeaderRow(
     icon: ImageVector,
@@ -155,6 +158,8 @@ fun PebbleHeaderRow(
         val phraseWidth = maxOf(
             rememberPhraseWidth(title, titleStyle.copy(fontWeight = FontWeight.Bold)),
             summary?.let { rememberPhraseWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
+            // A short status reads as one line ("Plugged in · idle"): the button drops its word before this wraps.
+            summary?.takeIf { it.length <= ShortSummaryChars }?.let { rememberLineWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
         )
         // The controls at their smallest (icons only) behind the gap that separates them.
         // A compacted button is a circle, give or take a hair.
