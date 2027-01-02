@@ -91,8 +91,9 @@ fun BlooTheme(
     // Device font scale clamped to MaxFontScale, times uiScale: big fonts grow, capped where the fixed overlays still fit.
     // Spacing follows the same scale (see spaceScaleFor).
     val density = LocalDensity.current
-    val effectiveFontScale = density.fontScale.coerceIn(1f, MaxFontScale) * uiScale
-    val scaledDensity = Density(density.density, effectiveFontScale)
+    val scaled = themeDensity(density.density, density.fontScale, uiScale, androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height)
+    val scaledDensity = scaled.density
+    val effectiveFontScale = scaled.spaceScale
 
     // Process-wide cache: a synchronous binder IPC on the first-frame path, and the theme is applied on every screen.
     val reduceMotion = remember(context.contentResolver) { reduceMotionCached(context) }
@@ -119,6 +120,19 @@ fun BlooTheme(
             content = content,
         )
     }
+}
+
+/** The density the theme draws at, and the scale its gaps follow. */
+internal data class ThemeDensity(val density: Density, val spaceScale: Float)
+
+/**
+ * The app's size setting applied to a window. On a phone it sizes text and gaps. On a flip phone's cover screen or another short window,
+ * where whole controls are what take the room, it sizes everything: buttons and icons too.
+ */
+internal fun themeDensity(density: Float, fontScale: Float, uiScale: Float, windowHeightPx: Int): ThemeDensity {
+    val font = fontScale.coerceIn(1f, MaxFontScale)
+    val short = windowHeightPx > 0 && windowHeightPx / density < CoverHeightDp
+    return if (short) ThemeDensity(Density(density * uiScale, font), font) else ThemeDensity(Density(density, font * uiScale), font * uiScale)
 }
 
 /** Honours the app's Light/Dark override (only SYSTEM follows the phone); never read `isSystemInDarkTheme()` directly. */

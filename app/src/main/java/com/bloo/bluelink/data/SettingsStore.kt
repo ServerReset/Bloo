@@ -206,7 +206,7 @@ class SettingsStore(internal val context: Context) {
             columnsFlipped = prefs.flag(Keys.FLIPPED, false),
             showSmartClimate = prefs.flag(Keys.SHOW_SMART_CLIMATE, true),
             // Clamp on read so a corrupt or foreign backup (e.g. ui_scale="10") can't lock the user out of Settings.
-            uiScale = (prefs.floatOr(Keys.UI_SCALE, 1f)).coerceIn(0.85f, 1.3f),
+            uiScale = (prefs.floatOr(Keys.UI_SCALE, 1f)).coerceIn(0.8f, 1.3f),
             vibrancy = (prefs.floatOr(Keys.VIBRANCY, 1f)).coerceIn(0.5f, 1.6f),
             glassClarity = (prefs.floatOr(Keys.GLASS_CLARITY, 0.9f)).coerceIn(0f, 1f),
             ultraGlass = prefs.flag(Keys.ULTRA_GLASS, false),

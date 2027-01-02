@@ -54,4 +54,4 @@ internal fun heroPhotoCap(flip: Boolean, windowWidthDp: Float, windowHeightDp: F
 }
 
 /** Below this height a window is a cover screen or a split sliver. */
-private const val CoverHeightDp = 480f
+internal const val CoverHeightDp = 480f

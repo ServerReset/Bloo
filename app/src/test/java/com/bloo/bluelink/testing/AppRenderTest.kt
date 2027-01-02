@@ -113,7 +113,7 @@ class AppRenderTest(private val case: String) {
             return
         }
         rule.setContent {
-            BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK, classicHeadings = "serif" in flags) {
+            BlooTheme(themeMode = if ("light" in flags) ThemeMode.LIGHT else ThemeMode.DARK, classicHeadings = "serif" in flags, uiScale = if ("small" in flags) 0.8f else 1f) {
                 val density = LocalDensity.current
                 CompositionLocalProvider(
                     LocalDensity provides Density(density.density, fontScale),

@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.ui.platform.testTag
 import kotlin.math.roundToInt
 import com.bloo.uicommon.PrimaryTextStyle
 import androidx.compose.ui.graphics.graphicsLayer
@@ -167,7 +168,6 @@ internal fun SearchLayer(
         val barH = if (tight) com.bloo.uicommon.ButtonTargetHeight else com.bloo.uicommon.BlooSize.ChromeBar
         val barEdge = if (tight) com.bloo.uicommon.GapHairline else com.bloo.uicommon.BlooSize.SearchEdge
         val fadeH = if (tight) GapRow else com.bloo.uicommon.BlooSize.SearchFadeHeight
-        var form = searchFormFor(open, onSettings, dock)
         // More than one column: the bottom row follows Settings' column live, through the swipe (see SettingsTrack). Not while search is
         // open, which has its own place.
         val track = LocalSettingsTrack.current
@@ -178,6 +178,19 @@ internal fun SearchLayer(
         }
         val riding = ridingColumn != null
         val settingsRow = onSettings && !open && !riding
+        // Riding, the element's own resting place is the one it has away from Settings: the pill beside Settings' column is the ride's
+        // business. Resting as Settings' centred pill here sent it through the middle on its way back to its corner.
+        var form = searchFormFor(open, onSettings && !riding, dock)
+        // The columns changing starts or ends the ride in one frame: what was on screen is eased into the new place from there.
+        val rode = remember { booleanArrayOf(riding) }
+        val handover = remember(riding) {
+            androidx.compose.animation.core.Animatable(if (rode[0] != riding) 1f else 0f).also { rode[0] = riding }
+        }
+        val handoverSpec = BlooMotion.current.cross<Float>()
+        LaunchedEffect(handover) { handover.animateTo(0f, handoverSpec) }
+        // The mode tab's sideways ride offset as last drawn, and as it was when the columns changed.
+        val tabAcross = remember { intArrayOf(0) }
+        val tabAcrossFrom = remember(handover) { tabAcross[0] }
         // Settings' bottom row, closed: the search pill and the mode tab, side by side (see searchRowGeometry).
         // Open, the bar takes over and the tab leaves. Worked out on every screen, so the leaving tab keeps its width.
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -375,7 +388,8 @@ internal fun SearchLayer(
         )
         // Up from below the edge, as the search bar rises when the lock lifts; riding, it comes up with Settings' column.
         val tabRise = androidx.compose.animation.core.animateFloatAsState(
-            if (settingsRow) 1f else 0f, BlooMotion.current.cross(), label = "modeTabRise",
+            // Also up while riding on a settled Settings page, so losing the second column does not drop the tab and raise it again.
+            if (onSettings && !open) 1f else 0f, BlooMotion.current.cross(), label = "modeTabRise",
         )
         val tabPresence: () -> Float = { if (riding) rideShown.value else tabRise.value }
         val tabShown by remember(riding, rideShown) { derivedStateOf { tabPresence() > TabGone } }
@@ -390,7 +404,9 @@ internal fun SearchLayer(
                     // A layout offset, not a layer: the glass samples what is behind it by layout position.
                     .offset {
                         val below = (screenH - (tabBox.y.value - tabBox.height.value)).roundToPx()
-                        val across = if (riding) rideLeft().roundToPx() * (if (mirroredRow) -1 else 1) else 0
+                        val ride = if (riding) rideLeft().roundToPx() * (if (mirroredRow) -1 else 1) else 0
+                        val across = ride + ((tabAcrossFrom - ride) * handover.value).roundToInt()
+                        tabAcross[0] = across
                         IntOffset(across, (below * (1f - tabPresence().coerceIn(0f, 1f))).roundToInt())
                     }
                     .chromeCorner(tabBox, fromRight = tabFromRight, mirrored = mirroredRow, screenWidth = maxWidth),
@@ -409,12 +425,14 @@ internal fun SearchLayer(
         val ridePill by remember(riding, rideShown) { derivedStateOf { riding && rideShown.value > RidePillAt } }
 
         SearchElement(
-            form = when {
+            form = if (flipCover) SearchForm.BUBBLE else form,
+            shownForm = when {
                 flipCover -> SearchForm.BUBBLE
                 ridePill && rideRow.pillLabelled -> SearchForm.PILL
                 else -> form
             },
             ride = ride,
+            handover = handover.asState(),
             height = barH,
             edge = barEdge,
             // The mode tab takes the end side (the thumb side); the search bubble takes the start side.
@@ -455,7 +473,11 @@ internal fun SearchLayer(
  */
 @Composable
 private fun BoxScope.SearchElement(
+    /** The shape whose resting place the element keeps, and [shownForm] the one drawn (they differ only while riding). */
     form: SearchForm,
+    shownForm: SearchForm,
+    /** 1 as the ride starts or ends, easing to 0: how much of where the element just was is still in where it is. */
+    handover: androidx.compose.runtime.State<Float>,
     height: Dp,
     edge: Dp,
     dock: SearchDock,
@@ -513,9 +535,18 @@ private fun BoxScope.SearchElement(
     val h = box.height
     // Riding, part-way between its own place and the pill's beside Settings' column, as far as that column is on screen.
     val restRideY = containerHeight - targetH - edge - bottomInset
-    val wNow: () -> Dp = { ride?.let { androidx.compose.ui.unit.lerp(box.width.value, it.width(), it.progress()) } ?: box.width.value }
-    val xNow: () -> Dp = { ride?.let { androidx.compose.ui.unit.lerp(box.x.value, it.x(), it.progress()) } ?: box.x.value }
-    val yNow: () -> Dp = { ride?.let { androidx.compose.ui.unit.lerp(box.y.value, restRideY, it.progress()) } ?: box.y.value }
+    // Left, top and width as last drawn, and as they were when the ride last started or ended.
+    val last = remember { floatArrayOf(Float.NaN, Float.NaN, Float.NaN) }
+    val from = remember(handover) { last.copyOf() }
+    fun eased(target: Dp, i: Int): Dp {
+        val t = handover.value
+        val v = if (t > 0f && !from[i].isNaN()) androidx.compose.ui.unit.lerp(target, from[i].dp, t) else target
+        last[i] = v.value
+        return v
+    }
+    val wNow: () -> Dp = { eased(ride?.let { androidx.compose.ui.unit.lerp(box.width.value, it.width(), it.progress()) } ?: box.width.value, 2) }
+    val xNow: () -> Dp = { eased(ride?.let { androidx.compose.ui.unit.lerp(box.x.value, it.x(), it.progress()) } ?: box.x.value, 0) }
+    val yNow: () -> Dp = { eased(ride?.let { androidx.compose.ui.unit.lerp(box.y.value, restRideY, it.progress()) } ?: box.y.value, 1) }
 
     // Publish only the RESTING rect to the shared anchor. Never the dragged position, so a drag
     // never invalidates anything that reads the anchor.
@@ -523,6 +554,13 @@ private fun BoxScope.SearchElement(
     val density = LocalDensity.current
     DisposableEffect(anchor) { onDispose { anchor.publish(null, dock) } }
     SideEffect {
+        // Beside a Settings column, toasts lift above the pill where it is shown.
+        if (ride != null && shownForm == SearchForm.PILL) {
+            with(density) {
+                anchor.publish(Rect(ride.x().toPx(), restRideY.toPx(), (ride.x() + ride.width()).toPx(), (restRideY + targetH).toPx()), SearchDock.CENTER)
+            }
+            return@SideEffect
+        }
         // Pinned beside the mode tab, the whole row is published: it is centred, so toasts lift above it
         // instead of slotting beside the pill and over the tab.
         val left = with(density) { (if (pinned) laneLeft + rowInset else restX).toPx() }
@@ -535,13 +573,13 @@ private fun BoxScope.SearchElement(
     SearchPill(
         query = query,
         focused = focused,
-        form = form,
+        form = shownForm,
         width = { wNow() },
         height = { h.value },
         onQueryChange = onQueryChange,
         onFocusChange = onFocusChange,
         onSubmit = onSubmit,
-        onDrag = if ((form == SearchForm.BUBBLE || form == SearchForm.PILL) && !pinned) {
+        onDrag = if ((form == SearchForm.BUBBLE || form == SearchForm.PILL) && !pinned && !(ride != null && shownForm != form)) {
             { dx, _ ->
                 dragX = ((if (dragX.isNaN()) box.x.value else dragX.dp) + dx).coerceIn(laneLeft + minX, laneLeft + dragMaxX).value
                 lastDx = dx.value
@@ -564,7 +602,7 @@ private fun BoxScope.SearchElement(
         modifier = Modifier.align(Alignment.TopStart).offset {
             val left = xNow().roundToPx()
             IntOffset(if (mirrored) screenWidth.roundToPx() - left - wNow().roundToPx() else left, yNow().roundToPx())
-        },
+        }.testTag("search"),
         hazeState = hazeState,
     )
 }
