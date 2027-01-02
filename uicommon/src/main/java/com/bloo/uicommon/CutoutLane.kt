@@ -56,3 +56,19 @@ fun screenCutouts(): List<IntRect> {
             ?.map { IntRect(it.left, it.top, it.right, it.bottom) }.orEmpty()
     }
 }
+
+/**
+ * The cameras in the bottom of the screen, taken together, when they leave only one side free: a flip phone's cover screen, whose
+ * lenses and flash sit in one bottom corner. Everything comes from the rectangles the system reports ([cutouts]); nothing about a
+ * particular phone. Null when there are none, when they are no taller than [minHeight] (the ordinary row fits beside them), or when
+ * both sides or neither has [minStrip] of room. Pure, so it is tested.
+ */
+fun cornerCamera(width: Int, height: Int, cutouts: List<IntRect>, minStrip: Int, minHeight: Int): IntRect? {
+    val low = cutouts.filter { it.top > height / 2 && it.width > 0 && it.height > 0 }
+    if (low.isEmpty()) return null
+    val block = IntRect(low.minOf { it.left }, low.minOf { it.top }, low.maxOf { it.right }, low.maxOf { it.bottom })
+    if (block.height < minHeight) return null
+    val leftRoom = block.left >= minStrip
+    val rightRoom = width - block.right >= minStrip
+    return block.takeIf { leftRoom != rightRoom }
+}

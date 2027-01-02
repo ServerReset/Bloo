@@ -218,10 +218,39 @@ internal fun SearchLayer(
             dock == SearchDock.LEFT -> com.bloo.uicommon.BlooSize.Zero
             else -> screenW - stageW
         }
-        val laneLeft = if (column || open) stageLeft else with(LocalDensity.current) { lane.left.toDp() }
-        val laneW = if (column || open) stageW else with(LocalDensity.current) { lane.width.toDp() }
+        // A flip cover screen, with its lenses in a bottom corner: search goes just above the lenses on their side, and Settings' mode tab
+        // into the strip free beside them at the very bottom. Too narrow a strip keeps the usual row above the camera.
+        val density = LocalDensity.current
+        val camera = if (open) {
+            null
+        } else {
+            with(density) {
+                com.bloo.uicommon.cornerCamera(
+                    screenW.roundToPx(), screenH.roundToPx(), cutouts,
+                    minStrip = FlipStripMin.roundToPx(), minHeight = com.bloo.uicommon.BlooSize.ChromeBar.roundToPx(),
+                )
+            }
+        }
+        val flipCover = camera != null
+        val cameraRight = camera != null && with(density) { camera.left >= FlipStripMin.roundToPx() }
+        val freeBeside = camera?.let { c -> with(density) { if (cameraRight) c.left.toDp() else screenW - c.right.toDp() } } ?: com.bloo.uicommon.BlooSize.Zero
+        val laneLeft = when {
+            flipCover -> com.bloo.uicommon.BlooSize.Zero
+            column || open -> stageLeft
+            else -> with(density) { lane.left.toDp() }
+        }
+        val laneW = when {
+            flipCover -> screenW
+            column || open -> stageW
+            else -> with(density) { lane.width.toDp() }
+        }
         val barW = minOf(stageW - com.bloo.uicommon.BlooSize.SearchEdge * 2, com.bloo.uicommon.BlooSize.SearchBarMaxWidth)
-        val rowBottom = if (open) bottomInset else with(LocalDensity.current) { lane.bottom.toDp() }
+        val rowBottom = when {
+            open -> bottomInset
+            // Just above the lenses.
+            flipCover -> with(density) { screenH - camera.top.toDp() } - com.bloo.uicommon.BlooSize.SearchEdge + GapRow
+            else -> with(density) { lane.bottom.toDp() }
+        }
         val row = com.bloo.uicommon.searchRowGeometry(laneW, settingsModeTabNaturalWidth(), GapRow, pillLabelW)
         if (settingsRow && !row.pillLabelled) form = SearchForm.BUBBLE
         // Which absolute side the mode tab lives on (its end edge), for the direction it slides in from.
@@ -324,12 +353,23 @@ internal fun SearchLayer(
             rideW * if (rtl) rideColumns - 1 - c else c
         }
         val tabRow = if (riding) rideRow else row
-        val tabWidth = minOf(settingsModeTabNaturalWidth(), tabRow.tabWidth)
+        val tabWidth = if (flipCover) {
+            minOf(settingsModeTabNaturalWidth(), freeBeside - com.bloo.uicommon.BlooSize.SearchEdge - GapRow)
+        } else {
+            minOf(settingsModeTabNaturalWidth(), tabRow.tabWidth)
+        }
         val tabLeft = if (riding) com.bloo.uicommon.BlooSize.Zero else laneLeft
         val tabLane = if (riding) rideW else laneW
+        // On a flip cover the tab sits in the free strip: its outer edge a margin in from the side away from the lenses, at the bottom.
+        val tabFromRight = if (flipCover) !cameraRight else !mirroredRow
         val tabBox = rememberChromeBox(
-            x = if (mirroredRow) tabLeft + tabRow.sideInset else tabLeft + tabLane - tabRow.sideInset,
-            y = maxHeight - com.bloo.uicommon.BlooSize.SearchEdge - rowBottom,
+            x = when {
+                flipCover -> if (cameraRight) com.bloo.uicommon.BlooSize.SearchEdge else screenW - com.bloo.uicommon.BlooSize.SearchEdge
+                mirroredRow -> tabLeft + tabRow.sideInset
+                else -> tabLeft + tabLane - tabRow.sideInset
+            },
+            // The bottom of the strip: only the navigation bar below it, not the camera's own inset, which the strip is beside.
+            y = maxHeight - com.bloo.uicommon.BlooSize.SearchEdge - if (flipCover) barsInset else rowBottom,
             width = tabWidth,
             height = com.bloo.uicommon.BlooSize.ChromeBar,
         )
@@ -344,7 +384,7 @@ internal fun SearchLayer(
             SettingsModeTab(
                 settingsMode = mode,
                 onSettingsModeChange = { vm.setSettingsMode(it) },
-                maxWidth = tabRow.tabWidth,
+                maxWidth = if (flipCover) tabWidth else tabRow.tabWidth,
                 hazeState = hazeState,
                 modifier = Modifier.align(Alignment.TopStart)
                     // A layout offset, not a layer: the glass samples what is behind it by layout position.
@@ -353,7 +393,7 @@ internal fun SearchLayer(
                         val across = if (riding) rideLeft().roundToPx() * (if (mirroredRow) -1 else 1) else 0
                         IntOffset(across, (below * (1f - tabPresence().coerceIn(0f, 1f))).roundToInt())
                     }
-                    .chromeCorner(tabBox, fromRight = !mirroredRow, mirrored = mirroredRow, screenWidth = maxWidth),
+                    .chromeCorner(tabBox, fromRight = tabFromRight, mirrored = mirroredRow, screenWidth = maxWidth),
             )
         }
         val ride = if (riding) {
@@ -369,16 +409,22 @@ internal fun SearchLayer(
         val ridePill by remember(riding, rideShown) { derivedStateOf { riding && rideShown.value > RidePillAt } }
 
         SearchElement(
-            form = if (ridePill && rideRow.pillLabelled) SearchForm.PILL else form,
+            form = when {
+                flipCover -> SearchForm.BUBBLE
+                ridePill && rideRow.pillLabelled -> SearchForm.PILL
+                else -> form
+            },
             ride = ride,
             height = barH,
             edge = barEdge,
             // The mode tab takes the end side (the thumb side); the search bubble takes the start side.
-            dock = if (settingsRow) {
-                if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) SearchDock.RIGHT else SearchDock.LEFT
-            } else dock,
-            pinned = settingsRow,
-            rowInset = row.sideInset,
+            dock = when {
+                flipCover -> if (cameraRight) SearchDock.RIGHT else SearchDock.LEFT
+                settingsRow -> if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) SearchDock.RIGHT else SearchDock.LEFT
+                else -> dock
+            },
+            pinned = settingsRow || flipCover,
+            rowInset = if (flipCover) com.bloo.uicommon.BlooSize.SearchEdge else row.sideInset,
             query = query,
             focused = focused,
             laneLeft = laneLeft,
@@ -387,7 +433,7 @@ internal fun SearchLayer(
             containerHeight = maxHeight,
             bottomInset = rowBottom,
             barWidth = barW,
-            pillWidth = if (settingsRow) row.pillWidth else minOf(com.bloo.uicommon.BlooSize.SearchPillWidth, barW),
+            pillWidth = if (flipCover) com.bloo.uicommon.BlooSize.ChromeBar else if (settingsRow) row.pillWidth else minOf(com.bloo.uicommon.BlooSize.SearchPillWidth, barW),
             onQueryChange = { query = it },
             onFocusChange = { focused = it },
             onSubmit = { submitted = query },
@@ -525,6 +571,9 @@ private fun BoxScope.SearchElement(
 
 /** Beside a Settings column riding on screen: the pill's place, width and row, and how far toward it the element is. */
 private class SearchRide(val progress: () -> Float, val x: () -> Dp, val width: () -> Dp)
+
+/** The narrowest strip beside a cover screen's lenses the mode tab fits in. */
+private val FlipStripMin = androidx.compose.ui.unit.Dp(150f)
 
 /** Past this much of Settings' column on screen the element shows as a pill. */
 private const val RidePillAt = 0.5f

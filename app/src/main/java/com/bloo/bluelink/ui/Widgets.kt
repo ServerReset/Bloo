@@ -139,7 +139,7 @@ internal fun SettingsModeTab(
     ) {
         // On a tab narrower than the labels need (a cover screen, very large text), the text steps down rather than being cut.
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val fitScale = ((minOf(natural, maxWidth).value - 12f) / SettingsModeLabelsWidth).coerceAtLeast(0.75f)
+        val fitScale = ((minOf(natural, maxWidth).value - 12f) / SettingsModeLabelsWidth).coerceAtLeast(0.65f)
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, minOf(density.fontScale, fitScale)),
         ) {
@@ -159,7 +159,7 @@ internal fun SettingsModeTab(
 }
 
 /** The dp both mode labels and their margins take at text size 1. */
-private const val SettingsModeLabelsWidth = 170f
+private const val SettingsModeLabelsWidth = 200f
 
 /** The tab's natural width at the phone's text size: wider with it, so large text never pushes "Advanced" out. */
 @Composable
