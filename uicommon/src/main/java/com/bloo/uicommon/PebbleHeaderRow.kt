@@ -98,30 +98,38 @@ fun PebbleHeaderRow(
         val narrow = roomForTextIsNarrow()
         if (narrow && canToggle && headerAction != null && summary != null) {
             // Very large text or a tiny window: one short row. The icon stands for the card's name with its status beside it, and
-            // the action is its symbol at the end. Stacked in the middle of a full pill, the card swelled into an egg.
-            Row(
-                Modifier.weight(1f).semantics(mergeDescendants = false) { contentDescription = title },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(GapRow),
-            ) {
-                com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature, tint = titleColor.takeOrElse { LocalContentColor.current })
-                Column(Modifier.weight(1f)) {
-                    RollingNumber(
-                        summary,
-                        style = SecondaryTextStyle(),
-                        fontWeight = FontWeight.Medium,
-                        color = mutedContentColor(),
-                        maxLines = 3,
-                    )
-                    headerContent?.invoke()
-                }
-                if (!forceExpanded) {
-                    SplitExpandButton(
-                        action = headerAction.copy(label = "", contentDescription = headerAction.contentDescription ?: headerAction.label),
-                        expanded = expanded, onToggle = onToggle, canToggle = canToggle, onChevronPressChange = onChevronPressChange,
-                    )
-                }
-            }
+            // the action is its symbol at the end; where a short status would not fit on one line there, the buttons go below it.
+            val statusStyle = SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)
+            val statusWidth = if (summary.length <= ShortSummaryChars) rememberLineWidth(summary, statusStyle) else rememberWordWidth(summary, statusStyle)
+            FitOrStack(
+                startMin = com.bloo.uicommon.IconSize.Feature + GapRow + statusWidth,
+                modifier = Modifier.weight(1f).semantics(mergeDescendants = false) { contentDescription = title },
+                centerStacked = true,
+                stackedSpacing = GapRow,
+                start = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GapRow)) {
+                        com.bloo.uicommon.BlooIcon(icon, size = com.bloo.uicommon.IconSize.Feature, tint = titleColor.takeOrElse { LocalContentColor.current })
+                        Column(Modifier.weight(1f)) {
+                            RollingNumber(
+                                summary,
+                                style = SecondaryTextStyle(),
+                                fontWeight = FontWeight.Medium,
+                                color = mutedContentColor(),
+                                maxLines = 3,
+                            )
+                            headerContent?.invoke()
+                        }
+                    }
+                },
+                end = {
+                    if (!forceExpanded) {
+                        SplitExpandButton(
+                            action = headerAction.copy(label = "", contentDescription = headerAction.contentDescription ?: headerAction.label),
+                            expanded = expanded, onToggle = onToggle, canToggle = canToggle, onChevronPressChange = onChevronPressChange,
+                        )
+                    }
+                },
+            )
             return@Row
         }
         // Set by the title and controls below: stacked, the icon lines up with the name rather than floating between the two rows.
@@ -150,6 +158,8 @@ fun PebbleHeaderRow(
             growTitleOnExpand -> MaterialTheme.typography.titleMedium
             else -> PrimaryTextStyle()
         }
+        // A short status ("Plugged in · idle") reads as one line or not at all beside the controls: where it can't, they go below.
+        val shortLine = summary?.takeIf { it.length <= ShortSummaryChars }?.let { rememberLineWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero
         val wordWidth = maxOf(
             rememberTwoLineWidth(title, titleStyle.copy(fontWeight = FontWeight.Bold)),
             summary?.let { rememberTwoLineWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
@@ -158,14 +168,12 @@ fun PebbleHeaderRow(
         val phraseWidth = maxOf(
             rememberPhraseWidth(title, titleStyle.copy(fontWeight = FontWeight.Bold)),
             summary?.let { rememberPhraseWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
-            // A short status reads as one line ("Plugged in · idle"): the button drops its word before this wraps.
-            summary?.takeIf { it.length <= ShortSummaryChars }?.let { rememberLineWidth(it, SecondaryTextStyle().copy(fontWeight = FontWeight.Medium)) } ?: BlooSize.Zero,
         )
         // The controls at their smallest (icons only) behind the gap that separates them.
         // A compacted button is a circle, give or take a hair.
         val button = ButtonTargetHeight + GapHairline
         val controls = (if (headerAction != null && canToggle) button * 2 + BlooSize.SplitSeam else button)
-        FitOrStack(startMin = wordWidth, startWant = phraseWidth, endMin = GapGroup + controls, modifier = Modifier.weight(1f), centerStacked = true, stackedSpacing = GapRow, onStacked = { stacked = it }, start = {
+        FitOrStack(startMin = maxOf(wordWidth, shortLine), startWant = maxOf(phraseWidth, shortLine), endMin = GapGroup + controls, modifier = Modifier.weight(1f), centerStacked = true, stackedSpacing = GapRow, onStacked = { stacked = it }, start = {
         Column(Modifier.fillMaxWidth()) {
             PebbleTitleRow(
                 title = title, expanded = expanded, growTitleOnExpand = growTitleOnExpand, titleColor = titleColor,

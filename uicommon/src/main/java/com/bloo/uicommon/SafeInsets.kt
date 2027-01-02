@@ -1,6 +1,7 @@
 package com.bloo.uicommon
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
@@ -13,9 +14,9 @@ import androidx.compose.runtime.Composable
  * bar they equal the bars.
  */
 
-/** The top edge for controls: the status bar, or a camera cutout reaching further down. */
+/** The top edge for controls: the status bar, a pop-up window's caption (its drag handle), or a camera cutout reaching further down. */
 val safeTopInsets: WindowInsets
-    @Composable get() = WindowInsets.statusBars.union(WindowInsets.displayCutout)
+    @Composable get() = WindowInsets.statusBars.union(WindowInsets.captionBar).union(WindowInsets.displayCutout)
 
 /** The bottom edge for controls: the navigation bar, or a camera cutout reaching further up. */
 val safeBottomInsets: WindowInsets
