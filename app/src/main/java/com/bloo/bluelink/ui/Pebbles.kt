@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
 import com.bloo.bluelink.data.Vehicle
 import com.bloo.uicommon.calmSpring
+import com.bloo.uicommon.carryCard
 import com.bloo.uicommon.ReorderableRows
 import com.bloo.uicommon.mergeShownOrder
 import com.bloo.uicommon.rememberDisplayedItems
@@ -105,6 +106,8 @@ internal fun PebbleList(
     }
     val haptics = LocalHaptics.current
     val pinLabel = com.bloo.bluelink.ui.strings.LocalBlooStrings.current.pinWord
+    // Where there is a pinned place beside the stack, a card is carried to it (and back) rather than only reordered.
+    val carry = com.bloo.uicommon.LocalCardCarry.current?.takeIf { pinHotspot }
     // PERF: each pager page composes this stack; composing every pebble eagerly on the fling-settle frame is the
     // biggest car-swipe cost.
     val filledSections = remember(v.vin) { mutableStateSetOf<String>() }
@@ -171,6 +174,14 @@ internal fun PebbleList(
         onLanded = { haptics?.tick() },
         staggerInOnColdStart = true,
         introKey = v.vin,
+        carry = carry,
+        actionsFor = { section ->
+            if (carry != null && section != "controls") {
+                listOf(androidx.compose.ui.semantics.CustomAccessibilityAction(pinLabel) { vm.setHotspot(v, section); true })
+            } else {
+                emptyList()
+            }
+        },
     ) { section, itemDragHandle, isDragging ->
         Box(
             (if (lag != null) Modifier.offset { IntOffset(0, lag(displayed.indexOf(section))) } else Modifier)
@@ -183,11 +194,12 @@ internal fun PebbleList(
             rowState.targetState = rowVisible
             AnimatedVisibility(
                 visibleState = rowState,
-                enter = fadeIn(BlooMotion.current.appear()) + expandVertically(
+                // A card just carried in or out is already where it belongs: no growing or shrinking a second time.
+                enter = if (carry?.landed == section) androidx.compose.animation.EnterTransition.None else fadeIn(BlooMotion.current.appear()) + expandVertically(
                     expandFrom = Alignment.Top,
                     animationSpec = calmSpring(Spring.StiffnessMedium),
                 ),
-                exit = shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(BlooMotion.current.vanish()),
+                exit = if (carry?.landed == section) androidx.compose.animation.ExitTransition.None else shrinkVertically(calmSpring(Spring.StiffnessMedium)) + fadeOut(BlooMotion.current.vanish()),
             ) {
                 val ready by remember(section) {
                     derivedStateOf {
@@ -205,11 +217,9 @@ internal fun PebbleList(
                         Modifier.graphicsLayer { alpha = reveal.value }
                             .onSizeChanged { PebbleHeights.record(v.vin, section, it.height) },
                     ) {
-                        // Swiped into the car's column where there is a pinned place for it. The controls are that place's own.
-                        val swipe = if (pinHotspot && section != "controls") rememberPinSwipe(pinned = false, label = pinLabel) { haptics?.heavy(); vm.setHotspot(v, section) } else null
                         CompositionLocalProvider(LocalPebbleFloating provides isDragging) {
-                            Box(swipe?.card ?: Modifier) {
-                                com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, if (swipe != null) itemDragHandle.then(swipe.handle) else itemDragHandle) }
+                            Box(if (carry != null) Modifier.carryCard(carry, section, pinned = false) else Modifier) {
+                                com.bloo.uicommon.Traced(section) { SinglePebble(section, v, state, vm, itemDragHandle) }
                             }
                         }
                     }

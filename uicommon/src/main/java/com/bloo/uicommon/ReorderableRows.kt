@@ -1,5 +1,8 @@
 package com.bloo.uicommon
 
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
@@ -73,6 +76,9 @@ private val DragSettleSpec: SpringSpec<Float>
 
 /** The spring a released pebble flies into its drop target on (see [ReorderableRows]'s onDragEnd). */
 
+/** The drop zone's own place among the rows. */
+private const val CarryZoneId = "carry-drop-zone"
+
 /**
  * The app's one standard reorderable list, so drag, drop and neighbour settling match everywhere.
  * Rows keep their height while dragged: do not animate a row's own size inside [content].
@@ -100,6 +106,13 @@ fun <T> ReorderableRows(
     introKey: Any = Unit,
     /** The scroll the list sits in; given, dragging to the top or bottom of the window scrolls it. */
     autoScroll: androidx.compose.foundation.ScrollState? = null,
+    /**
+     * Where cards can be carried out of the list (see [CardCarry]): a long press then picks one up to go anywhere, and the list treats
+     * the card in the air as a gap (a drop zone, under the finger) while it is over the list, and as gone while it is elsewhere.
+     */
+    carry: CardCarry? = null,
+    /** More screen-reader actions for a row's handle, beside moving it. */
+    actionsFor: (T) -> List<CustomAccessibilityAction> = { emptyList() },
     content: @Composable (item: T, dragHandle: Modifier, isDragging: Boolean) -> Unit,
 ) {
     // Behind rememberUpdatedState so the remembered per-item drag Modifier never captures a stale callback.
@@ -186,10 +199,75 @@ fun <T> ReorderableRows(
     }
 
     // Sync with upstream changes only while not actively dragging.
-    LaunchedEffect(items) { if (draggingKey == null) order = items }
+    LaunchedEffect(items) { if (draggingKey == null && carry?.key == null) order = items }
+
+    // Carried cards: this list's place in the window, and the gap's place in it, for the drop.
+    val listCoords = remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val gapTop = remember { intArrayOf(0) }
+    val carried: Any? = carry?.key?.takeIf { k -> order.any { keyOfNow(it) == k } }
+    if (carry != null) {
+        carry.stackZone = {
+            listCoords.value?.takeIf { it.isAttached }?.let { c ->
+                val at = c.positionInWindow()
+                androidx.compose.ui.geometry.Rect(
+                    at.x, at.y + gapTop[0], at.x + c.size.width, at.y + gapTop[0] + carry.cardSize.height,
+                )
+            }
+        }
+        carry.commitStack = { onReorderNow(order) }
+        val spacingPx = with(density) { spacing.toPx() }
+        // Moves the gap to where the finger is: after every other row whose middle is above it.
+        LaunchedEffect(carry, carried) {
+            if (carried == null) return@LaunchedEffect
+            snapshotFlow { if (carry.overPinned) null else carry.finger.y }.collect { y ->
+                val coords = listCoords.value?.takeIf { it.isAttached } ?: return@collect
+                if (y == null) return@collect
+                val local = y - coords.positionInWindow().y
+                val mine = order.firstOrNull { keyOfNow(it) == carried } ?: return@collect
+                // The finger against the rows where they are drawn now, the gap included: the card goes after every row whose middle the finger
+                // has passed. Moving past one takes that row's middle further from the finger, so the order does not chatter. The finger, not
+                // the card's middle: an open card is taller than the screen.
+                var top = 0f
+                var at = 0
+                for (item in order) {
+                    val own = keyOfNow(item) == carried
+                    val h = if (own) carry.cardSize.height else heights[keyOfNow(item)] ?: 0
+                    if (h <= 0) continue
+                    if (!own && local > top + h / 2f) at = order.filter { keyOfNow(it) != carried }.indexOf(item) + 1
+                    top += h + spacingPx
+                }
+                val others = order.filter { keyOfNow(it) != carried }
+                val next = others.toMutableList().also { it.add(at, mine) }
+                if (next != order) {
+                    order = next
+                    onSwapNow?.invoke()
+                }
+            }
+        }
+        // A card carried to the top or bottom of the window scrolls the list under it.
+        LaunchedEffect(carry, carried, autoScroll) {
+            if (carried == null || autoScroll == null) return@LaunchedEffect
+            val edge = with(density) { AutoScrollEdge.toPx() }
+            val speed = with(density) { AutoScrollSpeed.toPx() }
+            var last = withFrameNanos { it }
+            while (true) {
+                val now = withFrameNanos { it }
+                val seconds = (now - last) / 1_000_000_000f
+                last = now
+                if (carry.overPinned) continue
+                val y = carry.finger.y
+                val push = when {
+                    y < edge -> -((edge - y) / edge).coerceAtMost(1f)
+                    y > windowHeight - edge -> ((y - (windowHeight - edge)) / edge).coerceAtMost(1f)
+                    else -> 0f
+                }
+                if (push != 0f) autoScroll.scrollBy(push * speed * seconds)
+            }
+        }
+    }
 
     Layout(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().onGloballyPositioned { listCoords.value = it },
         content = {
         order.forEachIndexed { index, item ->
             val k = keyOf(item)
@@ -218,7 +296,8 @@ fun <T> ReorderableRows(
                     }
                 }
                 Box(
-                    Modifier.zIndex(if (dragging) 1f else 0f)
+                    Modifier.layoutId(k)
+                        .zIndex(if (dragging) 1f else 0f)
                         // Non-dragged items glide to their new slot; the dragged one is positioned
                         // manually via graphicsLayer below.
                         .then(if (dragging) Modifier else Modifier.animatePlacement { order })
@@ -239,7 +318,7 @@ fun <T> ReorderableRows(
                     val handleCoords = remember { mutableStateOf<LayoutCoordinates?>(null) }
                     // Remembered (one instance per item) so pebbles taking it as `dragHandle` can skip
                     // recomposition; an inline chain would be a new argument every time.
-                    val handle = remember(k) {
+                    val handle = remember(k, carry) {
                         Modifier
                         .onGloballyPositioned { handleCoords.value = it }
                         // Semantics-only "Move up"/"Move down" actions, reusing the drag's reorder + commit logic.
@@ -256,9 +335,11 @@ fun <T> ReorderableRows(
                                     onReorderNow(order)
                                     true
                                 } else null,
-                            )
+                            ) + actionsFor(item)
                         }
-                        .pointerInput(k) {
+                        .then(
+                            if (carry != null && k is String) Modifier.carryHandle(carry, k, fromPinned = false)
+                            else Modifier.pointerInput(k) {
                     // A swap moves past a neighbour AND the gap, so the drag offset is corrected by both.
                     val gapPx = spacing.toPx()
                     // Springs the item back into its slot from wherever it was let go, then clears the drag.
@@ -308,29 +389,40 @@ fun <T> ReorderableRows(
                             swapPastNeighbour(k, gapPx)
                         },
                     )
-                    }
+                    },
+                        )
                     }
                     content(item, handle, dragging)
                 }
             }
         }
+        if (carried != null && !carry.overPinned) CarryDropZone(Modifier.layoutId(CarryZoneId))
         },
     ) { measurables, constraints ->
         // Add the gap only between items that have height, so a collapsed item contributes nothing.
         val gap = spacing.roundToPx()
         val childConstraints = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
-        val placeables = measurables.map { it.measure(childConstraints) }
+        val zone = measurables.firstOrNull { it.layoutId == CarryZoneId }
+        val rows = measurables.filter { it.layoutId != CarryZoneId }
+        val placeables = rows.map { it.measure(childConstraints) }
+        val carriedIdx = if (carried == null) -1 else rows.indexOfFirst { it.layoutId == carried }
+        // The card in the air takes no room while it is elsewhere, and exactly its own while it is over the list (the drop zone).
+        val gapHeight = if (carry != null && !carry.overPinned) carry.cardSize.height else 0
         val pos = IntArray(placeables.size)
         var total = 0
         placeables.forEachIndexed { i, p ->
+            val h = if (i == carriedIdx) gapHeight else p.height
             // The gap grows in with the row so an expanding row doesn't pop a whole gap on its first frame.
-            if (total > 0 && p.height > 0) total += (gap * minOf(1f, p.height / (gap * 4f))).toInt()
+            if (total > 0 && h > 0) total += (gap * minOf(1f, h / (gap * 4f))).toInt()
             pos[i] = total
-            total += p.height
+            total += h
         }
+        val zonePlaceable = zone?.measure(Constraints.fixed(constraints.maxWidth, gapHeight.coerceAtLeast(0)))
+        if (carriedIdx >= 0) gapTop[0] = pos[carriedIdx]
         // The dragged item is placed last so it draws on top of its neighbours.
         val dragIdx = order.indexOfFirst { keyOfNow(it) == draggingKey }
         layout(constraints.maxWidth, total) {
+            if (carriedIdx >= 0) zonePlaceable?.place(0, pos[carriedIdx])
             placeables.forEachIndexed { i, p -> if (i != dragIdx) p.place(0, pos[i]) }
             if (dragIdx in placeables.indices) placeables[dragIdx].place(0, pos[dragIdx])
         }

@@ -1,12 +1,23 @@
 package com.bloo.bluelink.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import com.bloo.uicommon.windowRect
+import com.bloo.uicommon.carryHandle
+import com.bloo.uicommon.carryCard
+import com.bloo.uicommon.CarryDropZone
+import com.bloo.uicommon.LocalCardCarry
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.Alignment
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
 import com.bloo.uicommon.BlooMotion
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.AnimatedContent
@@ -37,8 +48,8 @@ import com.bloo.uicommon.calmSpring
 
 /**
  * The car column's pinned cards, two columns only: the controls, always, and under them the one card the person pinned. Pinning is
- * swiping a card into this column (see PinSwipe); the card leaves the stack and grows in here, always open, and swiping it
- * out sends it back.
+ * picking a card up by its header and putting it down here (see [com.bloo.uicommon.CardCarry]); carried back to the stack it is
+ * unpinned. The pinned card is always open.
  */
 @Composable
 internal fun HotspotSlot(
@@ -52,28 +63,39 @@ internal fun HotspotSlot(
 ) {
     val primary = hotspots.firstOrNull() ?: "controls"
     val pinned = hotspots.getOrNull(1)?.takeIf { open }
-    var controlsHeight by remember { mutableIntStateOf(0) }
     val strings = com.bloo.bluelink.ui.strings.LocalBlooStrings.current
     // No spacedBy: it still inserts gaps around a zero-height child. The pinned card carries its own gap instead.
-    val flight = LocalPinFlight.current
+    val carry = LocalCardCarry.current
     val motion = BlooMotion.current
-    Column(
-        Modifier.fillMaxWidth().onGloballyPositioned {
-            // The pinned place is the foot of the controls, where the card lands. Read live when a card is let go, so it is never stale.
-            flight?.pinnedCoords = it
-        },
-    ) {
+    // A card in the air over this column opens its place under the controls; the one pinned now makes way for it.
+    val carried = carry?.key
+    val zoneOpen = carry != null && carried != null && carry.overPinned && carried != primary
+    var zoneCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    if (carry != null) carry.pinnedZone = { zoneCoords?.windowRect() }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    Column(Modifier.fillMaxWidth().onGloballyPositioned { carry?.pinnedColumn = it }) {
         CompositionLocalProvider(LocalForceExpanded provides true) {
-            SinglePebble(primary, v, stateSource, vm, Modifier.onSizeChanged {
-                controlsHeight = it.height
-                flight?.pinnedFootPx = it.height.toFloat()
-            })
+            SinglePebble(primary, v, stateSource, vm, Modifier)
+        }
+        AnimatedVisibility(
+            visible = zoneOpen,
+            enter = fadeIn(motion.appear()) + expandVertically(calmSpring(Spring.StiffnessMedium), expandFrom = Alignment.Top),
+            // Gone at once when the card lands in it: the card is there.
+            exit = if (carry?.landed != null) ExitTransition.None else fadeOut(motion.vanish()) + shrinkVertically(calmSpring(Spring.StiffnessMedium), shrinkTowards = Alignment.Top),
+        ) {
+            Column {
+                Spacer(Modifier.height(GapGroup))
+                CarryDropZone(
+                    Modifier.fillMaxWidth().height(with(density) { (carry?.cardSize?.height ?: 0).toDp() })
+                        .onGloballyPositioned { zoneCoords = it },
+                )
+            }
         }
         AnimatedContent(
             targetState = pinned,
             transitionSpec = {
-                // Flown in by hand it is already there.
-                if (flight?.landed == true) (EnterTransition.None togetherWith ExitTransition.None).using(SizeTransform(clip = false))
+                // Carried in by hand it is already there.
+                if (carry?.landed != null) (EnterTransition.None togetherWith ExitTransition.None).using(SizeTransform(clip = false))
                 else (fadeIn(motion.appear()) + scaleIn(calmSpring(Spring.StiffnessMediumLow), initialScale = 0.96f))
                     .togetherWith(fadeOut(motion.vanish()))
                     .using(SizeTransform(clip = false) { _, _ -> calmSpring(Spring.StiffnessMedium) })
@@ -83,11 +105,24 @@ internal fun HotspotSlot(
             if (section == null) {
                 Box(Modifier.fillMaxWidth())
             } else {
-                Column {
+                // Takes no room while it is in the air or another card is over its place; it stays composed, so the copy carried is it.
+                val away = carry != null && (carry.key == section || zoneOpen)
+                Column(
+                    Modifier.layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, if (away) 0 else placeable.height) { placeable.place(0, 0) }
+                    }.graphicsLayer { alpha = if (away) 0f else 1f },
+                ) {
                     Spacer(Modifier.height(GapGroup))
-                    val swipe = rememberPinSwipe(pinned = true, label = strings.unpinWord) { vm.setHotspot(v, section) }
                     CompositionLocalProvider(LocalForceExpanded provides true) {
-                        Box(swipe?.card ?: Modifier) { SinglePebble(section, v, stateSource, vm, swipe?.handle ?: Modifier) }
+                        val handle = if (carry == null) Modifier else Modifier
+                            .carryHandle(carry, section, fromPinned = true)
+                            .semantics {
+                                customActions = listOf(CustomAccessibilityAction(strings.unpinWord) { vm.setHotspot(v, section); true })
+                            }
+                        Box(if (carry != null) Modifier.carryCard(carry, section, pinned = true) else Modifier) {
+                            SinglePebble(section, v, stateSource, vm, handle)
+                        }
                     }
                 }
             }

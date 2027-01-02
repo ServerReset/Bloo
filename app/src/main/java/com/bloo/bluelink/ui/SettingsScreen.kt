@@ -121,8 +121,8 @@ internal fun SettingsScreen(
         ) {
             // Leading spacer, not a card.
             item {
-                // The mode tab lives in the bottom row now, so the first card only clears the status bar.
-                PullRoom(rest = topInset + com.bloo.uicommon.BlooSize.HeaderCornerGap)
+                // The first card starts right under the status bar: there are no header chips to make room for here.
+                PullRoom(rest = topInset)
             }
             // Page hero: app identity, version and build.
             item {

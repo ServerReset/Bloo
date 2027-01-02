@@ -1,5 +1,6 @@
 package com.bloo.bluelink.ui
 
+import com.bloo.uicommon.LocalHaptics
 import com.bloo.uicommon.BlooMotion
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.ui.layout.layoutId
@@ -249,24 +250,29 @@ internal fun ExpandedCar(
             ) {
                 // The page's scroll, for its Location card: the open map lines the next car's card up with the one it opened from.
                 CompositionLocalProvider(LocalPageScroll provides pebblesScroll) {
-                    val flight = remember { PinFlight() }
-                    // A landing is told to the slot for one frame only.
-                    LaunchedEffect(hotspots) { flight.landed = false }
-                    CompositionLocalProvider(LocalPinFlight provides flight) { PinFlightHost(flight) { ReflowPair(
-                        progress = expandedT,
-                        columnWidth = pageColumnWidth,
-                        scroll = pebblesScroll,
-                        leadScroll = leadScroll,
-                        leadScrolls = expanded,
-                        topInset = topInset,
-                        bottomInset = bottomInset,
-                        lead = lead,
-                        seat = seat,
-                        trail = {
-                            // The stack's column, kept as its coordinates only (no rectangle per frame of a scroll); read when a card is let go.
-                            Box(Modifier.onGloballyPositioned { c -> flight.stackCoords = c }) { trail() }
-                        },
-                    ) } }
+                    // Cards carried between the stack and the pinned place, drawn above both columns.
+                    val carry = com.bloo.uicommon.rememberCardCarry()
+                    val carryHaptics = LocalHaptics.current
+                    carry.onPin = { vm.setHotspot(v, it) }
+                    carry.onUnpin = { vm.setHotspot(v, it) }
+                    carry.pinnable = { it != "controls" }
+                    carry.onPickUp = { carryHaptics?.click() }
+                    carry.onCross = { carryHaptics?.tick() }
+                    carry.onDrop = { carryHaptics?.heavy() }
+                    CompositionLocalProvider(com.bloo.uicommon.LocalCardCarry provides carry.takeIf { expanded }) {
+                        com.bloo.uicommon.CardCarryHost(carry) { ReflowPair(
+                            progress = expandedT,
+                            columnWidth = pageColumnWidth,
+                            scroll = pebblesScroll,
+                            leadScroll = leadScroll,
+                            leadScrolls = expanded,
+                            topInset = topInset,
+                            bottomInset = bottomInset,
+                            lead = lead,
+                            seat = seat,
+                            trail = trail,
+                        ) }
+                    }
                 }
             }
         }

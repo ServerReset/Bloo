@@ -128,6 +128,8 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val mapExpanded by remember { derivedStateOf { state.mapExpanded } }
     // The search bar rises from below the edge whenever nothing hides it and drops out when the lock or full-screen
     // map takes it away; it stays composed off screen so the rise never pays for composing it.
+    // Where Settings' column is on screen, for the bottom row to ride with through a swipe.
+    val settingsTrack = remember { SettingsTrack() }
     val searchHidden = locked || mapExpanded
     val searchRise = remember { Animatable(if (searchHidden) 1f else 0f) }
     // Built in composition (lowPowerAwareSpring is @Composable). Same easing and length as ExpandableMap's
@@ -203,6 +205,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalIndication provides NoTapHighlight,
         LocalRippleConfiguration provides null,
         LocalSearchAnchor provides searchAnchor,
+        LocalSettingsTrack provides settingsTrack,
         LocalDialogHost provides dialogHost,
         LocalToasts provides toasts,
         LocalRefreshIndicator provides refreshIndicator,

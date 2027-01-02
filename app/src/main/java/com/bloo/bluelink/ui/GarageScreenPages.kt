@@ -138,6 +138,17 @@ internal fun CollapsedGaragePager(
         }
         // Resets the flag when the pager leaves composition, or a stale `true` could outlive the collect{} above.
         DisposableEffect(Unit) { onDispose { vm.setOnSettingsPageSlot(false); vm.setSettingsSpan(null) } }
+        // Where Settings' column is, live, for the bottom row to ride with through a swipe (more than one column only).
+        val settingsTrack = LocalSettingsTrack.current
+        DisposableEffect(settingsTrack, pager, perPage, firstPage, slots) {
+            settingsTrack?.columns = perPage.coerceAtLeast(1)
+            settingsTrack?.column = if (perPage > 1) {
+                { settingsColumnAt(pager.currentPage + pager.currentPageOffsetFraction, firstPage, perPage) { realItem(it) == slots } }
+            } else {
+                null
+            }
+            onDispose { settingsTrack?.column = null }
+        }
         // External changes to currentIndex (e.g. a shortcut picking a car) are followed here, since the above only pushes
         // the pager's own settles. Ctrl+, : travel to the Settings page at the end of the pager.
         LaunchedEffect(wrap, vm, slots) {

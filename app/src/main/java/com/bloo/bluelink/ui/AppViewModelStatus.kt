@@ -137,6 +137,9 @@ internal fun AppViewModel.loadStatus(
                 // The status payload carries last-known GPS for free, avoiding the rate-limited findMyCar (as the official app does).
                 val statusLoc = status.toGeoLocation()
                 _statuses.update { it + (v.vin to status) }
+                // When the car's information was last refreshed: the header's first chip. Only a locate recorded it before, so the
+                // chip was all but never there.
+                _lastFetched.update { it + (v.vin to System.currentTimeMillis()) }
                 if (statusLoc != null) _locations.update { it + (v.vin to statusLoc) }
                 onStatusApplied?.invoke()
                 persistSnapshots()
