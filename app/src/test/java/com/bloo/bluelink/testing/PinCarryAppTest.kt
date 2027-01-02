@@ -48,8 +48,14 @@ class PinCarryAppTest {
     }
 
     /** Where the first [label] on screen is, in the window. */
-    private fun where(label: String): Offset =
-        rule.onAllNodes(hasText(label)).fetchSemanticsNodes().first { it.boundsInRoot.width > 0f }.boundsInRoot.center
+    private fun where(label: String): Offset {
+        // The stack fills a card a frame after the view opens: wait for it rather than for a fixed time.
+        repeat(100) {
+            rule.onAllNodes(hasText(label)).fetchSemanticsNodes().firstOrNull { it.boundsInRoot.width > 0f }?.let { return it.boundsInRoot.center }
+            settle(100)
+        }
+        error("no '$label' on screen")
+    }
 
     private fun carry(from: Offset, to: Offset) {
         rule.onRoot().performTouchInput { down(from) }
