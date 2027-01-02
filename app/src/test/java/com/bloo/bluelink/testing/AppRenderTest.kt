@@ -119,6 +119,12 @@ class AppRenderTest(private val case: String) {
                     LocalDensity provides Density(density.density, fontScale),
                     LocalLayoutDirection provides if ("rtl" in flags) LayoutDirection.Rtl else LayoutDirection.Ltr,
                     com.bloo.uicommon.LocalScreenCutouts provides listOfNotNull(camera),
+                    // A clamshell half open, hinge across the middle (/flex), or open flat (/clamshell).
+                    com.bloo.bluelink.ui.LocalFoldOverride provides when {
+                        "flex" in flags -> com.bloo.bluelink.ui.FoldState(flip = true, tabletop = true, hingeTop = h / 2 - 8, hingeBottom = h / 2 + 8)
+                        "clamshell" in flags -> com.bloo.bluelink.ui.FoldState(flip = true)
+                        else -> null
+                    },
                 ) {
                     BlooApp(vm)
                     // The camera painted black over the picture, so anything it covers shows as hidden.

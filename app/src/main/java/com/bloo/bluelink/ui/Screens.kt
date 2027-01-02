@@ -128,6 +128,12 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     val mapExpanded by remember { derivedStateOf { state.mapExpanded } }
     // The search bar rises from below the edge whenever nothing hides it and drops out when the lock or full-screen
     // map takes it away; it stays composed off screen so the rise never pays for composing it.
+    // How a foldable is held: flex mode while half open, and a smaller car photo on a clamshell or cover screen.
+    val fold = rememberFoldState()
+    val windowPx = LocalWindowInfo.current.containerSize
+    val photoCap = with(androidx.compose.ui.platform.LocalDensity.current) {
+        heroPhotoCap(fold.flip, windowPx.width.toDp().value, windowPx.height.toDp().value, com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight.value)
+    }
     // Where Settings' column is on screen, for the bottom row to ride with through a swipe.
     val settingsTrack = remember { SettingsTrack() }
     val searchHidden = locked || mapExpanded
@@ -206,6 +212,7 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
         LocalRippleConfiguration provides null,
         LocalSearchAnchor provides searchAnchor,
         LocalSettingsTrack provides settingsTrack,
+        LocalHeroPhotoCap provides androidx.compose.ui.unit.Dp(photoCap),
         LocalDialogHost provides dialogHost,
         LocalToasts provides toasts,
         LocalRefreshIndicator provides refreshIndicator,
@@ -267,6 +274,14 @@ private fun BlooAppContent(vm: AppViewModel, centralMap: CentralMap) {
     // The map is drawn OUTSIDE the blur layer above, so the open map itself is never blurred; only the app behind it is. It sits over
     // the app and under the status bar's blur, so the part of it that goes behind the status bar is blurred rather than cut off.
     if (target == Screen.Garage && !(locked && !unlockedThisSession)) CentralMapHost(stateHolder, vm, centralMap, searchHazeState)
+    // A clamshell half open takes the whole screen for flex mode (garage only, never over the lock).
+    androidx.compose.animation.AnimatedVisibility(
+        visible = fold.tabletop && target == Screen.Garage && !locked && stateHolder.value.vehicles.isNotEmpty(),
+        enter = androidx.compose.animation.fadeIn(com.bloo.uicommon.BlooMotion.current.appear()),
+        exit = androidx.compose.animation.fadeOut(com.bloo.uicommon.BlooMotion.current.vanish()),
+    ) {
+        FlexMode(fold, stateHolder, vm)
+    }
     // The status bar's own strip: a blur of what is behind it, strongest at the top and nearly gone
     // by the bottom of the strip. It is the ONLY edge treatment in the app.
     StatusBarScrim(searchHazeState, backdropHaze, mapOpen = centralMap.vin != null)

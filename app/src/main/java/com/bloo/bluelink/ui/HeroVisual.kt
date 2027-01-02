@@ -50,6 +50,9 @@ import com.bloo.uicommon.cappedAspect
  * The hero's no-photo backdrop from the app palette: a diagonal primary-tertiary-secondary sweep (opposite the card
  * text's tone) with soft pooled lights in two corners, so it reads as a lit surface. Drawn, so it follows the theme.
  */
+/** The tallest the car photo may be drawn here (see [heroPhotoCap]). */
+internal val LocalHeroPhotoCap = androidx.compose.runtime.compositionLocalOf { com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight }
+
 @Composable
 internal fun Modifier.carTonalBackground(scheme: ColorScheme): Modifier {
     val dark = appIsDarkTheme()
@@ -223,7 +226,7 @@ internal fun HeroVisual(
         // 16:9 but height-capped: a plain aspect ratio made a slab on wide columns, a fixed height cut the text on a phone.
         aspectRatio != null -> Modifier.fillMaxWidth().cappedAspect(
             aspectRatio,
-            maxHeightPx = with(density) { com.bloo.uicommon.BlooSize.MaxHeroPhotoHeight.toPx() },
+            maxHeightPx = with(density) { LocalHeroPhotoCap.current.toPx() },
             minHeightPx = with(density) { heroTextHeight().toPx() },
         )
         else -> Modifier.fillMaxWidth().height(height)

@@ -355,6 +355,8 @@ dependencies {
     // collecting -- and preparing a recomposition for -- state nobody can see.
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.activity:activity-compose:1.13.0")
+    // Fold posture on foldables (flex mode, flip-phone sizing).
+    implementation("androidx.window:window:1.4.0")
     // The password manager's saved logins, asked for through one system sheet (the sign-in screen's "Use a saved login"). The
     // play-services-auth half is what serves it before Android 14, where managers are not Credential Manager providers yet.
     implementation("androidx.credentials:credentials:1.5.0")
